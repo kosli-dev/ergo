@@ -1,10 +1,10 @@
 # The four general message rules, in plain words
 
-When a check fails, its row has a cause and a message that says what went wrong. Four rules in [semantics.md](semantics.md#which-problems-a-message-says) hold for every row, whatever sentence it comes from: which problems the message says, where it says them, in what order, and which cause the row takes. This page explains each rule with one example. It only explains them: the rule text in `semantics.md` decides, and where this page says less or something else, the rule is right.
+When a check fails, its row has a cause and a message that says what went wrong. Four rules in [semantics.md](semantics.md#which-problems-a-message-says) hold for every row, whatever sentence it comes from: which problems the message says, where it says them, in what order, and which cause the row takes. This page explains each rule with one example. It only explains them, and when the two differ, the rule text in `semantics.md` is right.
 
-Two words come up often. A problem here is anything wrong with a value Ergo reads, like a field that is missing, `null` or of the wrong kind. ([GLOSSARY.md](../GLOSSARY.md) uses the word for a mistake in the policy, but these rules use it for the data.) A root is a value a sentence reads that doesn't depend on the item it is looking at: a field of the subject, `$params`, `$input`, a part or a parent.
+Two words come up often. A problem here is anything wrong with a value Ergo reads, like a field that is missing, `null` or of the wrong kind. ([GLOSSARY.md](../GLOSSARY.md) uses the word for a mistake in the policy, but these rules use it for the data.) A root is a value a sentence reads that doesn't depend on the item it is looking at: a field of the subject, `$params`, `$input`, a part or a parent. [for.roots](semantics.md#for) also counts the alias of an earlier `for` line as a root, but it is said with that line's item in front, so this page leaves it out of the list.
 
-Each example has a policy, an input, the params, and what `ergo.rego` reports for the rows that fail, with only the subject, the check, the cause and the message of each row. The causes, from worst to least bad, are `not_an_object`, `ambiguous`, `unusable`, `absent`, `null` and `value` ([Causes](semantics.md#causes)).
+Each example has a policy, an input, the params, and what `ergo.rego` reports for the rows that fail, with only the subject, the check, the cause and the message of each row. The causes, worst first, are `not_an_object`, `ambiguous`, `unusable`, `absent`, `null` and `value` ([Causes](semantics.md#causes)).
 
 ## A value gives the same result in every sentence
 
@@ -247,7 +247,7 @@ Cases:
 
 Rule: [problems.item_order](semantics.md#which-problems-a-message-says).
 
-Items are said in the order of their list, never sorted by cause. Only the roots of one sentence are sorted: the worst cause first, then by name, whichever side of the phrase they are on. The list a sentence walks isn't a root, so its own problem comes after the roots.
+Items are said in the order of their list, never sorted by cause. After three items of a list, the message ends with `; and N more` ([message.items](semantics.md#messages)). Only the roots of one sentence are sorted: the worst cause first, then by name, whichever side of the phrase they are on. The list a sentence walks isn't a root, so its own problem comes after the roots.
 
 With this `policy.yaml`:
 
@@ -318,7 +318,7 @@ the same command prints:
 
 In `every_commit`, the items of both subjects come as 1, 2, 3. Sorted by cause, item 3 of `d1`, the missing `signed`, would come first. In `owner`, the key `$params.team` and the value `teams` are both roots. For `d1` the missing key (`absent`) comes before the `null` value, and for `d2` the value that isn't an object (`unusable`) comes before the missing key, so the cause decides the order, not where the name is in the sentence.
 
-The Rust engine doesn't sort the roots of every sentence this way yet. [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ) says where.
+The example on this page gives the same report in both engines, but the Rust engine doesn't sort the roots of every sentence this way yet: see "The roots of a row come in the order their producers give in the Rust engine" under [Where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ).
 
 Cases:
 
