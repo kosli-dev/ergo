@@ -9,6 +9,8 @@ Draft 0.3. Ergo's spec is in these files, and `ergo.rego` is an implementation o
 - [`cases/`](cases) holds the cases that pin the rules down, one folder per topic.
 - [`CHANGELOG.md`](CHANGELOG.md) says what each version of the spec changed.
 
+[`general-rules.md`](general-rules.md) explains the four rules under [Which problems a message says](semantics.md#which-problems-a-message-says) in plain words, with an example for each. It isn't part of the spec, and `semantics.md` decides.
+
 When an implementation and the spec disagree, the implementation is wrong. A change to Ergo's behaviour starts here, with the rule and its cases, and then goes into each implementation.
 
 The spec covers reading values, causes, expressions, every operator of the model, requirements, scope, statuses, row order and violations. Params passed in and values JSON can't hold are still described only in [REFERENCE.md](../REFERENCE.md). [OPEN.md](OPEN.md) lists the questions the spec hasn't settled. The spec will change while it's 0.x.

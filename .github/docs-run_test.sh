@@ -344,3 +344,16 @@ grep -qF 'run= cannot contain a backtick' out.txt || {
   echo "docs-run.sh should say run= cannot contain a backtick, and said: $(cat out.txt)" >&2
   exit 1
 }
+
+echo "docs-run.sh checks by default every tracked markdown file that has a marker"
+repo=$(cd "$(dirname "$script")/.." && pwd)
+defaults=" $(sed -n 's/^  set -- //p' "$script") "
+for f in $(git -C "$repo" grep -l '^<!-- ergo-run: ' -- '*.md'); do
+  case $defaults in
+    *" $f "*) ;;
+    *)
+      echo "$f has ergo-run markers, but docs-run.sh with no argument doesn't check it: add it to the set -- line" >&2
+      exit 1
+      ;;
+  esac
+done
