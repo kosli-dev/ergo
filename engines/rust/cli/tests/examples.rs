@@ -1176,6 +1176,41 @@ fn tests_takes_a_map_of_named_inputs_next_to_examples_and_params() {
 }
 
 #[test]
+fn an_example_takes_a_meta_object_that_ergo_never_reads() {
+    for meta in [json!({"clause": "4.2", "tags": [1, null]}), json!({}), Value::Null] {
+        let mut policy = policy();
+        let mut tagged = example("tagged");
+        tagged["meta"] = meta.clone();
+        policy["tests"] = json!({"examples": [tagged]});
+        assert_eq!(
+            examples::read(&policy),
+            Ok(vec![Example {
+                name: "tagged".to_string(),
+                input: json!({}),
+                params: json!({}),
+                outcome: json!(["compliant"]),
+            }]),
+            "{meta}"
+        );
+    }
+}
+
+#[test]
+fn an_example_whose_meta_is_not_an_object_is_refused() {
+    for meta in [json!("4.2"), json!([]), json!(1), json!(true)] {
+        let mut policy = policy();
+        let mut tagged = example("tagged");
+        tagged["meta"] = meta.clone();
+        policy["tests"] = json!({"examples": [tagged]});
+        assert_eq!(
+            examples::read(&policy),
+            Err("example tagged has a meta that isn't an object".to_string()),
+            "{meta}"
+        );
+    }
+}
+
+#[test]
 fn an_input_written_as_text_is_the_named_input_used_whole() {
     let mut policy = policy();
     let mut named = example("named");
