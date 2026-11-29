@@ -65,6 +65,6 @@ version := "0.7.1-dev"
 
 _engine := {"name": "ergo-rego", "version": version}
 
-_spec := "v0.7"
+_spec := "v0.8-dev"
 
 _is_version(v) if regex.match(`^v[0-9]+\.[0-9]+(-dev)?$`, v)

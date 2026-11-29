@@ -2,6 +2,8 @@
 
 Each version says whether reports changed, so that anyone who only stores reports knows when to look.
 
+## 0.8
+
 ## 0.7
 
 ### New
