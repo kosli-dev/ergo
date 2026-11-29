@@ -73,13 +73,12 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
     };
     if let Some(key) = tests
         .keys()
-        .find(|k| !["examples", "params"].contains(&k.as_str()))
+        .find(|k| !["examples", "params", "inputs"].contains(&k.as_str()))
     {
-        return Err(if matches!(key.as_str(), "inputs" | "rules") {
-            format!("tests.{key} isn't supported yet")
-        } else {
-            format!("tests has an unknown key {key}")
-        });
+        return Err(format!("tests has an unknown key {key}"));
+    }
+    if !matches!(tests.get("inputs"), None | Some(Value::Object(_))) {
+        return Err("tests.inputs isn't an object".to_string());
     }
     let list = match tests.get("examples") {
         None | Some(Value::Null) => &Vec::new(),
