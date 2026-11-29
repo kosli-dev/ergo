@@ -10,7 +10,11 @@ Each version says whether reports changed, so that anyone who only stores report
 
 ### New
 
-- Experimental: `tests.inputs` maps a name to an input, and an example's `input` written as text is always the name of one of them, used whole, with nothing merged ([examples.shape](syntax.md#examples)). A runner refuses a name that isn't there, like `no input named two_other_aprovers in tests.inputs`, and never reads it as text, so an input that is text needs a name. Any other `input` is the input itself, as before. An example can carry `meta`, an object Ergo never reads. `for` and `when` on an example are kept for a later version, and a runner refuses an example that has either one. The policy schema lists `tests.inputs` and the example's `meta`, `for` and `when`. Reports don't change: a report ignores `tests`.
+- Experimental: `tests.inputs` maps a name to an input, used whole, with nothing merged ([examples.shape](syntax.md#examples)). An example can carry `meta`, an object Ergo never reads. `for` and `when` on an example are kept for a later version, and a runner refuses an example that has either one. The policy schema lists `tests.inputs` and the example's `meta`, `for` and `when`. Reports don't change: a report ignores `tests`.
+
+### Changed
+
+- An example's `input` written as text is now always the name of an input in `tests.inputs`, and used whole ([examples.shape](syntax.md#examples)). In 0.7 it was the input itself. A runner refuses a name that isn't there, like `no input named two_other_aprovers in tests.inputs`, and never reads it as text, so an input that is text needs a name. Any other `input` is the input itself, as before. Reports don't change.
 
 ## 0.7
 
