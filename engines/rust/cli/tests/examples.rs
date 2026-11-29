@@ -1176,6 +1176,49 @@ fn tests_takes_a_map_of_named_inputs_next_to_examples_and_params() {
 }
 
 #[test]
+fn an_input_written_as_text_is_the_named_input_used_whole() {
+    let mut policy = policy();
+    let mut named = example("named");
+    named["input"] = json!("two");
+    policy["tests"] = json!({
+        "inputs": {"two": {"deployments": [{"id": "d1"}]}, "\"two\"": 5},
+        "examples": [named]
+    });
+    assert_eq!(
+        examples::read(&policy).unwrap()[0].input,
+        json!({"deployments": [{"id": "d1"}]})
+    );
+}
+
+#[test]
+fn an_input_that_is_not_text_is_the_input_itself() {
+    for input in [json!({"two": 1}), json!(["two"]), json!(2), json!(true), Value::Null] {
+        let mut policy = policy();
+        let mut own = example("own");
+        own["input"] = input.clone();
+        policy["tests"] = json!({"inputs": {"two": {}}, "examples": [own]});
+        assert_eq!(examples::read(&policy).unwrap()[0].input, input);
+    }
+}
+
+#[test]
+fn an_input_written_as_text_that_names_no_input_is_refused_not_read_as_text() {
+    for inputs in [Some(json!({"two_other_approvers": {}})), Some(json!({})), None] {
+        let mut policy = policy();
+        let mut typo = example("typo");
+        typo["input"] = json!("two_other_aprovers");
+        policy["tests"] = json!({"examples": [typo]});
+        if let Some(inputs) = inputs {
+            policy["tests"]["inputs"] = inputs;
+        }
+        assert_eq!(
+            examples::read(&policy),
+            Err("example typo: no input named two_other_aprovers in tests.inputs".to_string())
+        );
+    }
+}
+
+#[test]
 fn a_key_under_tests_other_than_examples_params_and_inputs_is_refused() {
     for (tests, problem) in [
         (json!({"exmples": []}), "tests has an unknown key exmples"),
