@@ -583,11 +583,18 @@ test_a_policy_that_is_not_an_object_is_not_compliant if {
 	}
 }
 
-test_sections_ergo_does_not_know_leave_the_report_unchanged if {
+test_a_top_level_field_ergo_does_not_know_fails_the_policy if {
+	policy := object.union(lifted(params_req("id exists")), {"notes": "reviewed by the platform team"})
+	rep := ergo.report({"items": [{"id": 1}]}, policy, {})
+	rep.compliant == false
+	[r.inputs[2] | some r in rep.results] == [{"name": "policy", "value": ["unknown field notes"], "locations": []}]
+}
+
+test_tests_leave_the_report_unchanged if {
 	policy := lifted(params_req("id exists"))
 	rep := ergo.report({"items": [{"id": 1}]}, policy, {})
 	rep.compliant == true
-	ergo.report({"items": [{"id": 1}]}, object.union(policy, {"notes": "reviewed by the platform team"}), {}) == rep
+	ergo.report({"items": [{"id": 1}]}, object.union(policy, {"tests": {"exmples": 1}}), {}) == rep
 }
 
 trail_rows(check) := [[r.passed, r.cause, r.inputs] | some r in rows_for(report(trail_doc, trail_req(check)), "s", "c")]
