@@ -65,6 +65,7 @@
     "subjects",
     "requirements"
   ],
+  "additionalProperties": false,
   "$defs": {
     "example": {
       "type": "object",

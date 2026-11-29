@@ -20438,5 +20438,97 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a policy with test in place of tests",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+      "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}, "t": {"subject": "thing", "checks": {"c": "x exists"}}},
+      "test": {"examples": [{"name": "e", "input": {}, "outcome": ["compliant"]}]}
+    },
+    "cases": [
+      {
+        "description": "is written wrong, so the $well_formed row of every requirement lists the field under policy and no other row is read",
+        "rules": ["policy.unknown_fields"],
+        "input": {"things": [{"id": "t1", "x": 1}]},
+        "compliant": false,
+        "status": {"s": "not_met", "t": "not_met"},
+        "results": [
+          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "policy", "value": ["unknown field test"]}], "message": "policy: unknown field test", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}},
+          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "policy", "value": ["unknown field test"]}], "message": "policy: unknown field test", "passed": false, "requirement": "t", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a policy with examples and example_params at the top level, a wrong meta and a requirement with a field Ergo doesn't know",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+      "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}, "requires": "x"}},
+      "meta": "DEV-1",
+      "examples": [{"name": "e", "input": {}, "outcome": ["compliant"]}],
+      "example_params": {}
+    },
+    "cases": [
+      {
+        "description": "lists every unknown field under policy, sorted, after the requirement's own problems and before the policy's other problems",
+        "rules": ["policy.unknown_fields", "policy.old_fields"],
+        "input": {"things": [{"id": "t1", "x": 1}]},
+        "compliant": false,
+        "status": {"s": "not_met"},
+        "results": [
+          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "requires", "value": ["unknown field"]}, {"locations": [], "name": "policy", "value": ["unknown field example_params", "unknown field examples"]}, {"locations": [], "name": "policy meta", "value": ["not an object"]}], "message": "requires: unknown field; policy: unknown field example_params; policy: unknown field examples; policy meta: not an object", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a policy with Requirements in place of requirements",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+      "Requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}
+    },
+    "cases": [
+      {
+        "description": "lists the field under policy on the row of $policy, next to the missing requirements, sorted by name",
+        "rules": ["policy.unknown_fields", "policy.no_requirements"],
+        "input": {"things": [{"id": "t1", "x": 1}]},
+        "compliant": false,
+        "status": {"$policy": "not_met"},
+        "violations": [
+          {"cause": "value", "check": "$well_formed", "description": "The policy is written correctly", "expression": "count(problems) == 0", "inputs": [{"locations": [], "name": "policy", "value": ["unknown field Requirements"]}, {"locations": [], "name": "requirements", "value": ["missing"]}], "message": "policy: unknown field Requirements; requirements: missing", "requirement": "$policy", "subject": {"id": "$policy", "type": "$policy"}}
+        ],
+        "results": [
+          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "policy", "value": ["unknown field Requirements"]}, {"locations": [], "name": "requirements", "value": ["missing"]}], "message": "policy: unknown field Requirements; requirements: missing", "passed": false, "requirement": "$policy", "subject": {"id": "$policy", "type": "$policy"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a policy with every top-level field it takes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+      "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}},
+      "description": "Every thing has an x",
+      "meta": {"owner": "team a", "test": 1},
+      "tests": {"examples": [{"name": "e", "input": {"things": [{"id": "t1", "x": 1}]}, "outcome": ["compliant"]}]}
+    },
+    "cases": [
+      {
+        "description": "is written correctly, with anything extra kept under meta",
+        "rules": ["policy.unknown_fields"],
+        "input": {"things": [{"id": "t1", "x": 1}]},
+        "compliant": true,
+        "report": {"description": "Every thing has an x", "meta": {"owner": "team a", "test": 1}},
+        "results": [
+          {"cause": "satisfied", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}], "passed": true, "requirement": "s", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/x"], "name": "x", "value": 1}], "passed": true, "requirement": "s", "subject": {"id": "t1", "type": "thing"}}
+        ]
+      }
+    ]
   }
 ]
