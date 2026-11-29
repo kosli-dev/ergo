@@ -1165,11 +1165,24 @@ fn examples_left_at_the_top_level_are_refused_not_read_as_none() {
 }
 
 #[test]
-fn a_key_under_tests_other_than_examples_and_params_is_refused() {
+fn tests_takes_a_map_of_named_inputs_next_to_examples_and_params() {
+    let mut policy = policy();
+    policy["tests"] = json!({
+        "params": {},
+        "inputs": {"none": {}, "two": {"deployments": []}},
+        "examples": [example("e")]
+    });
+    assert_eq!(examples::read(&policy).map(|e| e.len()), Ok(1));
+}
+
+#[test]
+fn a_key_under_tests_other_than_examples_params_and_inputs_is_refused() {
     for (tests, problem) in [
         (json!({"exmples": []}), "tests has an unknown key exmples"),
-        (json!({"inputs": {}}), "tests.inputs isn't supported yet"),
-        (json!({"rules": []}), "tests.rules isn't supported yet"),
+        (json!({"rules": []}), "tests has an unknown key rules"),
+        (json!({"inputs": []}), "tests.inputs isn't an object"),
+        (json!({"inputs": null}), "tests.inputs isn't an object"),
+        (json!({"inputs": "two"}), "tests.inputs isn't an object"),
         (json!([]), "tests isn't an object"),
         (Value::Null, "tests isn't an object"),
     ] {

@@ -825,8 +825,8 @@ fn test_refuses_a_key_under_tests_that_is_not_one_of_its_fields() {
             "tests:\n  exmples: []\n",
             "tests has an unknown key exmples",
         ),
-        ("tests:\n  inputs: {}\n", "tests.inputs isn't supported yet"),
-        ("tests:\n  rules: []\n", "tests.rules isn't supported yet"),
+        ("tests:\n  inputs:\n", "tests.inputs isn't an object"),
+        ("tests:\n  rules: []\n", "tests has an unknown key rules"),
         ("tests: []\n", "tests isn't an object"),
         (
             "tests:\n  examples: []\n  params: {}\n  zzz: 1\n",
