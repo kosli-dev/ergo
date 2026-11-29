@@ -2,11 +2,15 @@
 
 Each release names the version of the spec it follows. The spec's own changes are in [spec/CHANGELOG.md](../../spec/CHANGELOG.md), and those of `ergo.rego` in [CHANGELOG.md](../../CHANGELOG.md).
 
-## 0.5.1 (not released yet)
+## 0.6.0 (not released yet)
+
+### Changed
+
+- A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](../../spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field under `policy`, like `{"name": "policy", "value": ["unknown field test"], "locations": []}` for `test` written in place of `tests`, so `ergo test` fails every example of such a policy. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
 
 ### Fixed
 
-- `ergo --version` prints just `ergo 0.5.1` when the build has no commit, like one made with `cargo install`, and no longer `ergo 0.5.1 (commit unknown)`. With a commit it prints `ergo 0.5.1 (commit <hash>)` as before.
+- `ergo --version` prints just `ergo 0.6.0` when the build has no commit, like one made with `cargo install`, and no longer `ergo 0.6.0 (commit unknown)`. With a commit it prints `ergo 0.6.0 (commit <hash>)` as before.
 
 ## 0.5.0
 

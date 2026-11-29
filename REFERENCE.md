@@ -57,7 +57,7 @@ A policy with no requirements is never compliant: it doesn't check anything, so 
 }
 ```
 
-`requirements` says `missing`, `not an object` or `empty`, and a wrong `ergo_spec`, `description` or `meta` is listed next to it, as `policy ergo_spec`. A requirement can't be called `$policy`, or anything else that starts with `$`: it is written wrong, with `requirement name` holding `a name can't start with $` in its `$well_formed` row. Ergo leaves out any other section of the policy, so it changes nothing in the report.
+`requirements` says `missing`, `not an object` or `empty`, and a wrong `ergo_spec`, `description` or `meta` is listed next to it, as `policy ergo_spec`. A requirement can't be called `$policy`, or anything else that starts with `$`: it is written wrong, with `requirement name` holding `a name can't start with $` in its `$well_formed` row. A policy takes no top-level field but `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and [`tests`](#examples), so a typo like `test` in place of `tests` isn't skipped without a word. Any other field is written wrong: every requirement's `$well_formed` row fails and lists it under `policy`, like `{"name": "policy", "value": ["unknown field test"], "locations": []}`, before the policy's other problems. Keep anything extra under [`meta`](#describing-a-policy).
 
 ### Describing a policy
 
@@ -96,7 +96,7 @@ the report starts with:
   "description": "Production changes are reviewed and approved",
   "engine": {
     "name": "ergo-rego",
-    "version": "0.7.1-dev"
+    "version": "0.8.0-dev"
   },
   "ergo": "v0.8-dev",
   "meta": {
@@ -117,7 +117,7 @@ A sentence reads them with `$params`, like `region is in $params.regions`. Param
 
 ### Examples
 
-**Experimental.** A policy can carry examples, to test it in any engine without writing Rego. Only the [`ergo` command](CLI.md#test-a-policy-with-examples-experimental) runs them for now, with `ergo test`, which builds the reports with the Rust engine, or with `ergo.rego` through `opa` with `--engine rego`, and `ergo report --format outcome` prints a report in the same form, ready to paste. Everything for testing sits under one field, `tests`, and a report ignores it, even when it is written wrong, so a mistake in an example never fails the policy. `ergo test` refuses a `tests` with a field it doesn't know, so a mistyped name isn't skipped without a word, and a policy that still writes `examples` or `example_params` at the top level, which are now `tests.examples` and `tests.params`.
+**Experimental.** A policy can carry examples, to test it in any engine without writing Rego. Only the [`ergo` command](CLI.md#test-a-policy-with-examples-experimental) runs them for now, with `ergo test`, which builds the reports with the Rust engine, or with `ergo.rego` through `opa` with `--engine rego`, and `ergo report --format outcome` prints a report in the same form, ready to paste. Everything for testing sits under one field, `tests`, and a report ignores it, even when it is written wrong, so a mistake in an example never fails the policy. `ergo test` refuses a `tests` with a field it doesn't know, so a mistyped name isn't skipped without a word, and a policy that still writes `examples` or `example_params` at the top level, which are now `tests.examples` and `tests.params`. The report lists those two as unknown fields too, like any other top-level field a policy doesn't take.
 
 `tests.examples` is a list. Each example has a `name`, any text, unique in the policy, an optional `description`, an `input` and an `outcome`, the lines its report must have. `tests.params` gives the params of every example, and an example's own `params` replace them completely. With neither, the example runs with `{}`. With the policy `approved` that checks `approver_set: approver is a non-empty string` on each `deployment`:
 
@@ -962,11 +962,9 @@ A few details:
 
 ### A requirement that only applies sometimes
 
-Some controls only apply to some inputs, like "new features must be tested", which doesn't apply to a bug fix. Make the thing that decides it the subject, and keep it only when the control applies, with `whose`. This one reads a [param](#params):
+Some controls only apply to some inputs, like "new features must be tested", which doesn't apply to a bug fix. Make the thing that decides it the subject, and keep it only when the control applies, with `whose`. This one reads a [param](#params), with the params `{"untested_change_types": ["bug_fix", "refactor"]}`:
 
 ```yaml
-params:
-  untested_change_types: [bug_fix, refactor]
 subjects:
   deployment:
     from: $input whose deployment.change_type is not in $params.untested_change_types
@@ -2325,7 +2323,7 @@ The report of a policy, an input and params is:
   "description": "",
   "engine": {
     "name": "ergo-rego",
-    "version": "0.7.1-dev"
+    "version": "0.8.0-dev"
   },
   "ergo": "v0.8-dev",
   "meta": {},
