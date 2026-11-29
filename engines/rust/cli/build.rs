@@ -27,8 +27,7 @@ fn main() {
         }
     }
     println!("cargo:rerun-if-changed=build.rs");
-    println!(
-        "cargo:rustc-env=ERGO_BUILD_COMMIT={}",
-        commit.unwrap_or_else(|| "unknown".to_string())
-    );
+    if let Some(commit) = commit {
+        println!("cargo:rustc-env=ERGO_BUILD_COMMIT={commit}");
+    }
 }

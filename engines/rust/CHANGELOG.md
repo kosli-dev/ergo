@@ -4,6 +4,10 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ## 0.5.1 (not released yet)
 
+### Fixed
+
+- `ergo --version` prints just `ergo 0.5.1` when the build has no commit, like one made with `cargo install`, and no longer `ergo 0.5.1 (commit unknown)`. With a commit it prints `ergo 0.5.1 (commit <hash>)` as before.
+
 ## 0.5.0
 
 ### New

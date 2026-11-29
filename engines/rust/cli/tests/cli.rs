@@ -726,16 +726,17 @@ fn version_prints_the_crate_version_and_the_commit_it_was_built_from() {
     let output = ergo(&["--version"]);
     assert_eq!(output.status.code(), Some(0));
     let text = out(&output);
+    let plain = format!("ergo {}\n", env!("CARGO_PKG_VERSION"));
+    if text == plain {
+        return;
+    }
     let prefix = format!("ergo {} (commit ", env!("CARGO_PKG_VERSION"));
     let commit = text
         .strip_prefix(&prefix)
         .and_then(|rest| rest.strip_suffix(")\n"))
         .unwrap_or_else(|| panic!("unexpected version line: {text:?}"));
     let looks_like_a_commit = commit.len() == 40 && commit.bytes().all(|b| b.is_ascii_hexdigit());
-    assert!(
-        looks_like_a_commit || commit == "unknown",
-        "unexpected commit: {commit:?}"
-    );
+    assert!(looks_like_a_commit, "unexpected commit: {commit:?}");
 }
 
 #[test]
