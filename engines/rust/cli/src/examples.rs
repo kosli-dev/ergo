@@ -105,9 +105,26 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
             Some(Value::String(name)) if !name.is_empty() => name.clone(),
             _ => return Err(format!("example {} has no name", n + 1)),
         };
-        let fields = ["name", "description", "meta", "input", "params", "outcome"];
+        let fields = [
+            "name",
+            "description",
+            "meta",
+            "input",
+            "params",
+            "for",
+            "when",
+            "outcome",
+        ];
         if let Some(field) = map.keys().find(|k| !fields.contains(&k.as_str())) {
             return Err(format!("example {name} has an unknown field {field}"));
+        }
+        let later: Vec<String> = ["for", "when"]
+            .iter()
+            .filter(|key| map.contains_key(**key))
+            .map(|key| format!("example {name}: {key} isn't supported yet"))
+            .collect();
+        if !later.is_empty() {
+            return Err(later.join("; "));
         }
         if !matches!(map.get("description"), None | Some(Value::String(_))) {
             return Err(format!("example {name} has a description that isn't text"));
