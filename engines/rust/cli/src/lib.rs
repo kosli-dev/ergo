@@ -315,10 +315,9 @@ pub fn run_with(
     let options = match args::parse(arguments)? {
         Parsed::Help => return Ok(Outcome::Print(usage(terminal))),
         Parsed::Version => {
-            return Ok(Outcome::Print(format!(
-                "ergo {} (commit {})\n",
+            return Ok(Outcome::Print(version::line(
                 env!("CARGO_PKG_VERSION"),
-                env!("ERGO_BUILD_COMMIT")
+                option_env!("ERGO_BUILD_COMMIT"),
             )));
         }
         Parsed::Run(options) => options,
