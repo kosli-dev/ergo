@@ -77,9 +77,11 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
     {
         return Err(format!("tests has an unknown key {key}"));
     }
-    if !matches!(tests.get("inputs"), None | Some(Value::Object(_))) {
-        return Err("tests.inputs isn't an object".to_string());
-    }
+    let inputs = match tests.get("inputs") {
+        None => &serde_json::Map::new(),
+        Some(Value::Object(inputs)) => inputs,
+        Some(_) => return Err("tests.inputs isn't an object".to_string()),
+    };
     let list = match tests.get("examples") {
         None | Some(Value::Null) => &Vec::new(),
         Some(Value::Array(list)) => list,
@@ -123,6 +125,12 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         }
         written(outcome, &policy["requirements"])
             .map_err(|problem| format!("example {name}: {problem}"))?;
+        let input = match input {
+            Value::String(named) => inputs.get(named).ok_or_else(|| {
+                format!("example {name}: no input named {named} in tests.inputs")
+            })?,
+            input => input,
+        };
         examples.push(Example {
             name,
             input: input.clone(),
