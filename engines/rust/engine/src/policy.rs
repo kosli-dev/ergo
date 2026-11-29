@@ -221,8 +221,26 @@ fn spec_problem(value: Option<&Value>) -> Option<String> {
     }
 }
 
+const POLICY_FIELDS: [&str; 6] = [
+    "ergo_spec",
+    "subjects",
+    "requirements",
+    "description",
+    "meta",
+    "tests",
+];
+
 fn policy_problems(map: &Map<String, Value>) -> Problems {
     let mut problems = Problems::new();
+    for key in map.keys() {
+        if !POLICY_FIELDS.contains(&key.as_str()) {
+            add_problem(
+                &mut problems,
+                "policy".to_string(),
+                format!("unknown field {key}"),
+            );
+        }
+    }
     if let Some(problem) = spec_problem(map.get("ergo_spec")) {
         add_problem(&mut problems, "policy ergo_spec".to_string(), problem);
     }
