@@ -1211,6 +1211,33 @@ fn an_example_whose_meta_is_not_an_object_is_refused() {
 }
 
 #[test]
+fn an_example_with_for_or_when_is_refused_until_they_are_supported_not_run_without_them() {
+    for (extra, problem) in [
+        (
+            json!({"for": "every deployments as d"}),
+            "example e: for isn't supported yet",
+        ),
+        (
+            json!({"when": "every d.approvers becomes d.author"}),
+            "example e: when isn't supported yet",
+        ),
+        (
+            json!({"for": "every deployments as d", "when": "d.approvers gets d.author"}),
+            "example e: for isn't supported yet; example e: when isn't supported yet",
+        ),
+        (json!({"when": null}), "example e: when isn't supported yet"),
+    ] {
+        let mut policy = policy();
+        let mut e = example("e");
+        for (key, value) in extra.as_object().unwrap() {
+            e[key] = value.clone();
+        }
+        policy["tests"] = json!({"examples": [e]});
+        assert_eq!(examples::read(&policy), Err(problem.to_string()), "{extra}");
+    }
+}
+
+#[test]
 fn an_input_written_as_text_is_the_named_input_used_whole() {
     let mut policy = policy();
     let mut named = example("named");
