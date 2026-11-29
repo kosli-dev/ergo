@@ -16,8 +16,8 @@ examples_policy = {
                 {"approved is not met": ["deployment d1 fails approver_set because approver is missing", "deployment d2 passes approver_set"]},
             ],
         },
-        {"name": "met", "input": {"deployments": [{"id": "d1", "approver": "ann"}]}, "outcome": [{"approved is met": None}]},
-    ]},
+        {"name": "met", "input": "approved", "meta": {"clause": "4.2"}, "outcome": [{"approved is met": None}]},
+    ], "inputs": {"approved": {"deployments": [{"id": "d1", "approver": "ann"}]}}},
 }
 bad_examples = [
     [],
@@ -32,6 +32,7 @@ bad_examples = [
     [{"name": "a", "input": {}, "outcome": [{"a": [], "b": []}]}],
     [{"name": "a", "input": {}, "outcome": ["compliant"], "description": 1}],
     [{"name": "a", "input": {}, "outcome": ["compliant"], "extra": 1}],
+    [{"name": "a", "input": {}, "outcome": ["compliant"], "meta": "4.2"}],
 ]
 spec = re.search(r'^_spec := "(v[^"]+)"$', open("engines/rego/src/shared/basics.rego").read(), re.M).group(1)
 subprocess.run([".github/build-ergo.sh"], check=True)
@@ -51,7 +52,7 @@ for e in policy.iter_errors(examples_policy):
 for bad in bad_examples:
     if policy.is_valid({**examples_policy, "tests": {"examples": bad}}):
         problems.append(f"examples written wrong match policy/schema.json: {json.dumps(bad)}")
-for bad in [{"exmples": []}, {"inputs": {}}, []]:
+for bad in [{"exmples": []}, {"rules": []}, {"inputs": []}, {"inputs": None}, []]:
     if policy.is_valid({**examples_policy, "tests": bad}):
         problems.append(f"tests written wrong match policy/schema.json: {json.dumps(bad)}")
 for case in cases:

@@ -119,7 +119,7 @@ A sentence reads them with `$params`, like `region is in $params.regions`. Param
 
 **Experimental.** A policy can carry examples, to test it in any engine without writing Rego. Only the [`ergo` command](CLI.md#test-a-policy-with-examples-experimental) runs them for now, with `ergo test`, which builds the reports with the Rust engine, or with `ergo.rego` through `opa` with `--engine rego`, and `ergo report --format outcome` prints a report in the same form, ready to paste. Everything for testing sits under one field, `tests`, and a report ignores it, even when it is written wrong, so a mistake in an example never fails the policy. `ergo test` refuses a `tests` with a field it doesn't know, so a mistyped name isn't skipped without a word, and a policy that still writes `examples` or `example_params` at the top level, which are now `tests.examples` and `tests.params`. The report lists those two as unknown fields too, like any other top-level field a policy doesn't take.
 
-`tests.examples` is a list. Each example has a `name`, any text, unique in the policy, an optional `description`, an `input` and an `outcome`, the lines its report must have. `tests.params` gives the params of every example, and an example's own `params` replace them completely. With neither, the example runs with `{}`. With the policy `approved` that checks `approver_set: approver is a non-empty string` on each `deployment`:
+`tests.examples` is a list. Each example has a `name`, any text, unique in the policy, an optional `description`, an optional `meta`, an object Ergo never reads, an `input` and an `outcome`, the lines its report must have. `tests.params` gives the params of every example, and an example's own `params` replace them completely. With neither, the example runs with `{}`. With the policy `approved` that checks `approver_set: approver is a non-empty string` on each `deployment`:
 
 ```yaml
 tests:
@@ -131,6 +131,23 @@ tests:
             - deployment d1 fails approver_set because approver is missing
             - deployment d2 passes approver_set
 ```
+
+`tests.inputs` gives inputs a name, so several examples can use one input. An `input` written as text is always the name of an input there, and the example runs on that input whole, with nothing merged into it. `ergo test` refuses a name that isn't there, like `no input named one_aproved in tests.inputs`, and never reads it as text. Any other `input`, an object, a list, a number, `true`, `false` or `null`, is the input itself, so an input that is text needs a name under `tests.inputs`:
+
+```yaml
+tests:
+  inputs:
+    one_approved:
+      deployments: [{id: d1, approver: bob}]
+  examples:
+    - name: an approved deployment passes
+      input: one_approved
+      meta: {clause: "4.2"}
+      outcome:
+        - approved is met
+```
+
+`for` and `when` on an example are kept for later, and `ergo test` refuses an example that has either one.
 
 An outcome is a list of lines:
 

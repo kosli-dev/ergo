@@ -8,6 +8,10 @@ Each version says whether reports changed, so that anyone who only stores report
 
 - A policy with a top-level field Ergo doesn't know is written wrong ([policy.unknown_fields](syntax.md#policies)). The top level takes `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests`, and the `$well_formed` row of every requirement lists any other field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`, so `ergo test` fails every example of such a policy. Anything extra goes under `meta`. A top-level `examples` or `example_params`, which a runner already refused, is an unknown field like any other. The policy schema no longer allows another top-level field. Reports change for a policy with another top-level field: its requirements were read as if the field wasn't there, and now each one is `not_met`, with only its `$well_formed` row, and the report isn't `compliant`.
 
+### New
+
+- Experimental: `tests.inputs` maps a name to an input, and an example's `input` written as text is always the name of one of them, used whole, with nothing merged ([examples.shape](syntax.md#examples)). A runner refuses a name that isn't there, like `no input named two_other_aprovers in tests.inputs`, and never reads it as text, so an input that is text needs a name. Any other `input` is the input itself, as before. An example can carry `meta`, an object Ergo never reads. `for` and `when` on an example are kept for a later version, and a runner refuses an example that has either one. The policy schema lists `tests.inputs` and the example's `meta`, `for` and `when`. Reports don't change: a report ignores `tests`.
+
 ## 0.7
 
 ### New

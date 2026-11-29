@@ -55,6 +55,10 @@
         },
         "params": {
           "description": "The params of every example that has no params of its own."
+        },
+        "inputs": {
+          "description": "Named inputs. An example whose input is text runs on the input of that name, whole.",
+          "type": "object"
         }
       },
       "additionalProperties": false
@@ -78,8 +82,21 @@
         "description": {
           "type": "string"
         },
+        "meta": {
+          "description": "Anything the author wants to keep with the example. Ergo never reads it.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "input": {
-          "description": "The input to build the report from."
+          "description": "The input to build the report from, or, when it is text, the name of an input in tests.inputs."
+        },
+        "for": {
+          "description": "Defined by a later version of the spec. A runner refuses it until then."
+        },
+        "when": {
+          "description": "Defined by a later version of the spec. A runner refuses it until then."
         },
         "params": {
           "description": "The params to build the report with, in place of tests.params."
