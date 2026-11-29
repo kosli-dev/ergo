@@ -9,6 +9,7 @@ pub mod opa;
 pub mod outcome;
 pub mod output;
 pub mod pretty;
+pub mod version;
 pub mod yaml;
 
 use args::{Command, Engine, Format, Parsed, StdinFormat};
