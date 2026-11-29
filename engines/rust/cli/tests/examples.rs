@@ -1177,7 +1177,11 @@ fn tests_takes_a_map_of_named_inputs_next_to_examples_and_params() {
 
 #[test]
 fn an_example_takes_a_meta_object_that_ergo_never_reads() {
-    for meta in [json!({"clause": "4.2", "tags": [1, null]}), json!({}), Value::Null] {
+    for meta in [
+        json!({"clause": "4.2", "tags": [1, null]}),
+        json!({}),
+        Value::Null,
+    ] {
         let mut policy = policy();
         let mut tagged = example("tagged");
         tagged["meta"] = meta.clone();
@@ -1254,7 +1258,13 @@ fn an_input_written_as_text_is_the_named_input_used_whole() {
 
 #[test]
 fn an_input_that_is_not_text_is_the_input_itself() {
-    for input in [json!({"two": 1}), json!(["two"]), json!(2), json!(true), Value::Null] {
+    for input in [
+        json!({"two": 1}),
+        json!(["two"]),
+        json!(2),
+        json!(true),
+        Value::Null,
+    ] {
         let mut policy = policy();
         let mut own = example("own");
         own["input"] = input.clone();
@@ -1265,7 +1275,11 @@ fn an_input_that_is_not_text_is_the_input_itself() {
 
 #[test]
 fn an_input_written_as_text_that_names_no_input_is_refused_not_read_as_text() {
-    for inputs in [Some(json!({"two_other_approvers": {}})), Some(json!({})), None] {
+    for inputs in [
+        Some(json!({"two_other_approvers": {}})),
+        Some(json!({})),
+        None,
+    ] {
         let mut policy = policy();
         let mut typo = example("typo");
         typo["input"] = json!("two_other_aprovers");

@@ -129,7 +129,10 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         if !matches!(map.get("description"), None | Some(Value::String(_))) {
             return Err(format!("example {name} has a description that isn't text"));
         }
-        if !matches!(map.get("meta"), None | Some(Value::Null) | Some(Value::Object(_))) {
+        if !matches!(
+            map.get("meta"),
+            None | Some(Value::Null) | Some(Value::Object(_))
+        ) {
             return Err(format!("example {name} has a meta that isn't an object"));
         }
         let (Some(input), Some(outcome)) = (map.get("input"), map.get("outcome")) else {
@@ -146,9 +149,9 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         written(outcome, &policy["requirements"])
             .map_err(|problem| format!("example {name}: {problem}"))?;
         let input = match input {
-            Value::String(named) => inputs.get(named).ok_or_else(|| {
-                format!("example {name}: no input named {named} in tests.inputs")
-            })?,
+            Value::String(named) => inputs
+                .get(named)
+                .ok_or_else(|| format!("example {name}: no input named {named} in tests.inputs"))?,
             input => input,
         };
         examples.push(Example {

@@ -898,7 +898,10 @@ fn test_runs_an_example_on_the_input_its_text_names_in_tests_inputs() {
     );
     assert_eq!(
         run(&args(&["test", &twice])),
-        examples_failure(&twice, "the key self_approved is written twice in tests.inputs")
+        examples_failure(
+            &twice,
+            "the key self_approved is written twice in tests.inputs"
+        )
     );
 }
 
