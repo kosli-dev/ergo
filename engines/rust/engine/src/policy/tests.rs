@@ -156,6 +156,38 @@ fn policy_problems_are_named_in_words_and_listed_by_name() {
 }
 
 #[test]
+fn a_top_level_field_the_policy_does_not_take_is_listed_under_policy() {
+    let mut policy = one(valid());
+    policy["test"] = json!({});
+    policy["examples"] = json!([]);
+    policy["description"] = json!("d");
+    policy["meta"] = json!({"k": 1});
+    policy["tests"] = json!(5);
+    let read = read(policy);
+    let problems: Vec<_> = read
+        .problems
+        .iter()
+        .map(|(n, p)| (n.clone(), p.iter().cloned().collect::<Vec<_>>()))
+        .collect();
+    assert_eq!(
+        problems,
+        [problem(
+            "policy",
+            &["unknown field examples", "unknown field test"]
+        )]
+    );
+}
+
+#[test]
+fn every_top_level_field_the_policy_takes_is_no_problem() {
+    let mut policy = one(valid());
+    policy["description"] = json!("d");
+    policy["meta"] = json!({"k": 1});
+    policy["tests"] = json!({"examples": 5});
+    assert!(read(policy).problems.is_empty());
+}
+
+#[test]
 fn policy_description_and_meta_are_kept_when_right() {
     let mut policy = one(valid());
     policy["description"] = json!("Every item has an x");
