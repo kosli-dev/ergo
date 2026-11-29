@@ -227,10 +227,18 @@ _section(policy, name) := object.get(policy, name, {}) if is_object(policy)
 
 _section(policy, _) := null if not is_object(policy)
 
-_policy_problem_inputs(policy) := [{"name": concat(" ", ["policy", f]), "value": sort(problems), "locations": []} |
+_policy_problem_inputs(policy) := array.concat(_unknown_policy_field_inputs(policy), [{"name": concat(" ", ["policy", f]), "value": sort(problems), "locations": []} |
 	is_object(policy)
 	some f in ["description", "ergo_spec", "meta"]
 	problems := _policy_problems_at(f, policy)
+	count(problems) > 0
+])
+
+_policy_fields := {"ergo_spec", "subjects", "requirements", "description", "meta", "tests"}
+
+_unknown_policy_field_inputs(policy) := [{"name": "policy", "value": sort(problems), "locations": []} |
+	is_object(policy)
+	problems := {concat("", ["unknown field ", _text(f)]) | some f in object.keys(policy); not f in _policy_fields}
 	count(problems) > 0
 ]
 
