@@ -1130,6 +1130,25 @@ fn a_subject_out_of_scope_under_require_some_is_not_a_failure_but_a_failed_subje
 }
 
 #[test]
+fn a_policy_with_no_examples_names_its_unknown_top_level_fields() {
+    let mut policy = policy();
+    policy["test"] = json!({"examples": [example("e")]});
+    assert_eq!(
+        examples::read(&policy),
+        Err("the policy has no examples; policy test: unknown field".to_string())
+    );
+    policy["tests"] = json!({"examples": []});
+    policy["a; b"] = json!(1);
+    assert_eq!(
+        examples::read(&policy),
+        Err(
+            "the policy has no examples; policy \"a; b\": unknown field; policy test: unknown field"
+                .to_string()
+        )
+    );
+}
+
+#[test]
 fn examples_left_at_the_top_level_are_refused_not_read_as_none() {
     let mut policy = policy();
     policy["examples"] = json!([example("e")]);

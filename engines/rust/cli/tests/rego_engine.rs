@@ -268,6 +268,29 @@ fn engine_rego_refuses_a_policy_whose_spec_ergo_rego_does_not_support() {
 }
 
 #[test]
+fn engine_rego_names_an_unknown_top_level_field_when_the_policy_has_no_examples() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file(
+        "typo",
+        "policy.yaml",
+        &POLICY.replacen("tests:", "test:", 1),
+    );
+    let refused = Err(Failure::File(format!(
+        "the examples in the policy file {policy} are written wrong: the policy has no examples; policy test: unknown field"
+    )));
+    assert_eq!(run(&args(&["test", &policy])), refused);
+    assert_eq!(
+        run_in(
+            &args(&["test", "--engine", "rego", &policy]),
+            &with_rego(&ergo_rego)
+        ),
+        refused
+    );
+}
+
+#[test]
 fn engine_rego_needs_the_path_of_ergo_rego_and_the_rust_engine_refuses_it() {
     let policy = file("where", "policy.yaml", POLICY);
     assert_eq!(
