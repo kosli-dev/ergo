@@ -1,7 +1,7 @@
 use crate::tree::*;
 use crate::words::is_word;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 
 mod changes;
@@ -141,6 +141,7 @@ pub(crate) struct Parser {
     assertion_memo: Heads<Noted<Assertion>>,
     item_memo: Heads<Noted<ForItem>>,
     example_item_memo: Heads<(ExampleForItem, changes::Words)>,
+    furthest: Option<RefCell<(usize, BTreeSet<String>)>>,
 }
 
 fn is_key_start(ch: char) -> bool {
@@ -161,17 +162,39 @@ impl Parser {
             assertion_memo: RefCell::new(HashMap::new()),
             item_memo: RefCell::new(HashMap::new()),
             example_item_memo: RefCell::new(HashMap::new()),
+            furthest: None,
         }
     }
 
     pub(crate) fn probe(text: &str) -> Self {
-        Parser::new(text, false)
+        Parser {
+            furthest: Some(RefCell::new((0, BTreeSet::new()))),
+            ..Parser::new(text, false)
+        }
     }
 
     pub(crate) fn stop(&self) -> Stop {
+        let (at, expected) = self
+            .furthest
+            .as_ref()
+            .map(|furthest| furthest.borrow().clone())
+            .unwrap_or_default();
         Stop {
-            column: 0,
-            expected: Vec::new(),
+            column: at + 1,
+            expected: expected.into_iter().collect(),
+        }
+    }
+
+    fn expect(&self, i: usize, what: &str) {
+        let Some(furthest) = &self.furthest else {
+            return;
+        };
+        let mut furthest = furthest.borrow_mut();
+        if i > furthest.0 {
+            *furthest = (i, BTreeSet::new());
+        }
+        if i == furthest.0 {
+            furthest.1.insert(what.to_string());
         }
     }
 
@@ -187,6 +210,9 @@ impl Parser {
         let mut j = i;
         for ch in text.chars() {
             if self.at(j) != Some(ch) {
+                if text.chars().all(|ch| ch.is_ascii_alphabetic() || ch == '-') {
+                    self.expect(i, text);
+                }
                 return None;
             }
             j += 1;
@@ -199,7 +225,11 @@ impl Parser {
         while self.at(j) == Some(' ') {
             j += 1;
         }
-        if j > i { Some(j) } else { None }
+        if j > i || (self.furthest.is_some() && i == self.len()) {
+            Some(j)
+        } else {
+            None
+        }
     }
 
     fn words(&self, i: usize, spelling: &str) -> Option<usize> {
