@@ -101,7 +101,7 @@ pub fn from_problems(line: &FromLine) -> Vec<String> {
 
 /// Lists what is written wrong in an example's `when` line that was read.
 ///
-/// The messages are the ones a check gives for the same rule, sorted, like `unknown name $foo` or `number out of range: 1e400`. The list is empty when nothing is wrong.
+/// The messages are the ones a check gives for the same rule, like `unknown name $foo` or `number out of range: 1e400`, and the ones only a `when` line gives, like `a when line changes the input, never $params`, sorted. The list is empty when nothing is wrong.
 ///
 /// ```
 /// use ergo_policy_sentences::{parse_when, when_problems};
@@ -163,7 +163,7 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
 
 /// Lists what is written wrong in an example's `for` line that was read.
 ///
-/// The messages are the ones a check's `for` line gives for the same rule, sorted, like `x is given twice`. The list is empty when nothing is wrong.
+/// The messages are the ones a check's `for` line gives for the same rule, like `x is given twice`, and the ones only an example's `for` line gives, like `an example's for line reads the input, never $params`, sorted. The list is empty when nothing is wrong.
 pub fn example_for_problems(line: &ExampleForLine) -> Vec<String> {
     example_for_base(line).into_iter().collect()
 }
