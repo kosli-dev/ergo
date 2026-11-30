@@ -441,3 +441,75 @@ test_a_sum_of_a_root_in_a_whose_with_a_value_it_cant_add_fails_before_any_item_s
 		}
 	}
 }
+
+test_a_count_beside_a_plus_in_a_sentence_under_a_for_line_reads_its_root_before_any_item if {
+	every row in [
+		[{"zs": "s"}, "unusable", [`zs is "s", which isn't a list or an object`]],
+		[{"zs": null}, "null", ["zs is null"]],
+		[{}, "absent", ["zs is missing"]],
+		[{"zs": [1]}, "", []],
+	] {
+		[fields, flaw, said] := row
+		subj := object.union({"xs": []}, fields)
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		every assertion in ["x.n is at least count of zs plus 1", "x.n is at least 1 plus count of zs", "count of zs plus 1 is at most x.n"] {
+			check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+			ergo._walk_root_flaw(check, subj) == flaw with input as names
+			ergo._walk_root_msgs(check, subj) == said with input as names
+		}
+	}
+}
+
+test_a_sum_in_a_sentence_under_a_for_line_reads_a_root_it_cant_add_before_any_item if {
+	subj := {"xs": [], "zx": [1, "x"], "zn": [1, null], "zg": [1, 2]}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	params := {"sv": [1, "x"], "sm": {"a": 1, "b": "x"}, "sn": {"a": null}}
+	every row in [
+		["x.n is at least sum of zx", "unusable", [`item 2 of zx is "x", which isn't a number`]],
+		["x.n is at least sum of zn", "null", ["item 2 of zn is null"]],
+		["x.n is at least sum of $params.sv", "unusable", [`item 2 of $params.sv is "x", which isn't a number`]],
+		["x.n is at least sum of member of $params.sm", "unusable", [`member b of $params.sm is "x", which isn't a number`]],
+		["x.n is at least sum of member of $params.sn", "null", ["member a of $params.sn is null"]],
+		["sum of zx plus 1 is at most x.n", "unusable", [`item 2 of zx is "x", which isn't a number`]],
+		["x.n is at least sum of zg", "", []],
+	] {
+		[assertion, flaw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params
+	}
+}
+
+test_a_root_a_plus_adds_in_a_sentence_under_a_for_line_is_read_before_any_item if {
+	subj := {"xs": [], "zs": "s", "zl": [1], "zn": null, "zg": 2}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["x.n is at least zs plus 1", "unusable", [`zs is "s", which isn't a number`]],
+		["1 plus zl is at most x.n", "unusable", ["zl is [1], which isn't a number"]],
+		["x.n is at least $params.q plus 1", "unusable", [`$params.q is "s", which isn't a number`]],
+		["x.n is at least 1 plus zn", "null", ["zn is null"]],
+		["x.n is at least zm plus 1", "absent", ["zm is missing"]],
+		["x.n is at least zg plus 1", "", []],
+	] {
+		[assertion, flaw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"q": "s"}
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"q": "s"}
+	}
+}
+
+test_a_root_named_by_a_key_that_a_sentence_under_a_for_line_compares_or_adds_is_read_before_any_item if {
+	subj := {"xs": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every assertion in ["x.n is at least $params.m named by $params.k", "x.n is at least $params.m named by $params.k plus 1", "1 plus $params.m named by $params.k is at most x.n"] {
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": {"a": "s"}, "k": "a"}
+		ergo._walk_root_msgs(check, subj) == [`$params.m named by $params.k is "s", which isn't a number`] with input as names with data.ergo_params as {"m": {"a": "s"}, "k": "a"}
+		ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as {"m": {"a": 2}, "k": "a"}
+	}
+}
+
+test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
+	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
+	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
+}

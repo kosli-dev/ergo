@@ -1,4 +1,4 @@
-use ergo_policy_engine::examples::{self, Variation};
+use ergo_policy_engine::examples::{self, Edit, PathStep, Variation};
 use serde_json::{Value, json};
 
 fn policy(for_word: &str, approvers: Value, examples: Value) -> Value {
@@ -50,22 +50,39 @@ fn an_example_with_a_when_line_is_read_with_the_variations_it_makes() {
     );
     let read = examples::read(&policy, true).unwrap();
     assert_eq!(read[0].input, written(json!(["bob", "cat"])));
+    let gets = |index: usize| {
+        vec![Edit::Gets {
+            path: vec![
+                PathStep::Key("deployments".to_string()),
+                PathStep::Index(0),
+                PathStep::Key("approvers".to_string()),
+            ],
+            index,
+            value: json!("ann"),
+        }]
+    };
+    let made = vec![
+        Variation {
+            input: written(json!(["ann", "bob", "cat"])),
+            edits: gets(0),
+        },
+        Variation {
+            input: written(json!(["bob", "ann", "cat"])),
+            edits: gets(1),
+        },
+        Variation {
+            input: written(json!(["bob", "cat", "ann"])),
+            edits: gets(2),
+        },
+    ];
+    assert_eq!(read[0].variations, Some(Ok(made.clone())));
     assert_eq!(
-        read[0].variations,
-        Some(Ok(vec![
-            Variation {
-                input: written(json!(["ann", "bob", "cat"])),
-                changed: "deployments[0].approvers is now [\"ann\", \"bob\", \"cat\"]".to_string()
-            },
-            Variation {
-                input: written(json!(["bob", "ann", "cat"])),
-                changed: "deployments[0].approvers is now [\"bob\", \"ann\", \"cat\"]".to_string()
-            },
-            Variation {
-                input: written(json!(["bob", "cat", "ann"])),
-                changed: "deployments[0].approvers is now [\"bob\", \"cat\", \"ann\"]".to_string()
-            },
-        ]))
+        made.iter().map(Variation::changed).collect::<Vec<_>>(),
+        [
+            "deployments[0].approvers is now [\"ann\", \"bob\", \"cat\"]",
+            "deployments[0].approvers is now [\"bob\", \"ann\", \"cat\"]",
+            "deployments[0].approvers is now [\"bob\", \"cat\", \"ann\"]",
+        ]
     );
 }
 
@@ -148,7 +165,7 @@ fn an_outcome_that_holds_only_on_the_input_as_written_fails_the_example() {
     assert_eq!(
         examples::run(&policy, false),
         Ok((
-            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\": the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\nwarning: no example shows not_by_author of four_eyes failing\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 0 passed, 1 failed\n".to_string(),
+            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\nwarning: no example shows not_by_author of four_eyes failing\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 0 passed, 1 failed\n".to_string(),
             1
         ))
     );
@@ -168,15 +185,16 @@ fn an_example_fails_when_any_variation_disagrees_and_counts_them_all() {
     let (text, code) = examples::run(&policy, false).unwrap();
     assert_eq!(code, 1);
     assert_eq!(
-        text.lines().take(3).collect::<Vec<_>>(),
+        text.lines().take(4).collect::<Vec<_>>(),
         [
             "failed: one more approver is fine",
             "  the outcome doesn't agree on 4 of 4 variations",
-            "  deployments[0].approvers is now [\"ann\", \"ann\", \"bob\", and 1 more]: the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"",
+            "  deployments[0].approvers is now [\"ann\", \"ann\", \"bob\", \"cat\"]",
+            "    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"",
         ]
     );
-    assert_eq!(text.lines().nth(5), Some("  and 1 more"));
-    assert_eq!(text.lines().nth(6).map(|line| &line[..8]), Some("warning:"));
+    assert_eq!(text.lines().nth(8), Some("  and 1 more"));
+    assert_eq!(text.lines().nth(9), Some("  expected:"));
 }
 
 #[test]
@@ -194,12 +212,13 @@ fn only_the_variations_that_disagree_are_named() {
     policy["tests"]["inputs"]["written"]["deployments"][0]["author"] = json!("cat");
     let (text, _) = examples::run(&policy, false).unwrap();
     assert_eq!(
-        text.lines().take(4).collect::<Vec<_>>(),
+        text.lines().take(5).collect::<Vec<_>>(),
         [
             "failed: one approver may be anyone",
             "  the outcome doesn't agree on 1 of 2 variations",
-            "  deployments[0].approvers[0] is now \"bob\": the report says deployment d1 fails not_by_author because item 2 of approvers: approver is \"cat\", and author is \"cat\"",
-            "warning: no example shows not_by_author of four_eyes failing",
+            "  deployments[0].approvers[0] is now \"bob\"",
+            "    the report says deployment d1 fails not_by_author because item 2 of approvers: approver is \"cat\", and author is \"cat\"",
+            "  expected:",
         ]
     );
 }

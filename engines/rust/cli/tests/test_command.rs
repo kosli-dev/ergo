@@ -50,7 +50,7 @@ fn args(args: &[&str]) -> Vec<String> {
 fn help_lists_test_format_outcome_and_strict_as_experimental() {
     let usage = ergo_policy_cli::USAGE;
     for needle in [
-        "\n       ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]\n       ergo report --format pretty ... [--show failed|all] [--color auto|always|never]\n       ergo test <policy file> [--strict] [--show failed|all] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]\n       ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]\n",
+        "\n       ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]\n       ergo report --format pretty ... [--show failed|all] [--color auto|always|never]\n       ergo test <policy file> [--strict] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]\n       ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]\n",
         "\n  test         experimental: run the examples in a policy\n",
         "\n--engine rego builds the report with ergo.rego through opa, in place of the\nRust engine, for report, violations and test. The path of ergo.rego is\n--ergo-rego, or ERGO_REGO when that flag isn't given, and it is never looked\nfor on its own. opa is the one on the PATH, or ERGO_OPA when it's set.\n",
         "\n  1  with --fail, a check failed; with test, an example failed, or --strict and a warning\n",
@@ -970,7 +970,7 @@ fn test_checks_the_outcome_of_an_example_with_a_when_line_on_each_variation() {
     assert_eq!(
         run(&args(&["test", &policy])),
         Ok(Outcome::PrintAndFail(
-            "passed: nobody approves their own deployment\nfailed: an approver is optional\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approver is now missing, and deployments[1].approver is now missing: the report says deployment d1 fails approver_set because approver is missing\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows approver_set of approved failing\nwarning: no example shows approver_set of approved passing\nwarning: no example shows not_self_approved of approved passing\n3 examples: 1 passed, 2 failed\n".to_string(),
+            "passed: nobody approves their own deployment\nfailed: an approver is optional\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approver is now missing, and deployments[1].approver is now missing\n    the report says deployment d1 fails approver_set because approver is missing\n    the report says deployment d2 fails approver_set because approver is missing\n  expected:\n    - approved:\n        - deployment d1 passes approver_set\n        - deployment d2 passes approver_set\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows approver_set of approved failing\nwarning: no example shows approver_set of approved passing\nwarning: no example shows not_self_approved of approved passing\n3 examples: 1 passed, 2 failed\n".to_string(),
             1
         ))
     );

@@ -806,3 +806,18 @@ fn an_assertion_doesnt_hold_the_list_its_every_walks_when_the_list_reads_fine() 
         ["runs", "pl.z[]", "$params.min"]
     );
 }
+
+#[test]
+fn an_assertion_that_reads_the_alias_and_fails_on_a_root_a_plus_adds_holds_the_sum_and_the_root() {
+    assert_eq!(
+        entries(
+            "every xs, if any, as x",
+            json!(["x.n is at least zs plus 1"]),
+            json!({"xs": [], "zs": "s"}),
+            json!({}),
+        ),
+        [
+            "assertion x.n is at least zs plus 1 [unusable] \"zs is \\\"s\\\", which isn't a number\" (\"zs plus 1\" null, \"zs\" \"unusable\")"
+        ]
+    );
+}

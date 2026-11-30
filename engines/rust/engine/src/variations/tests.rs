@@ -29,7 +29,7 @@ fn said(for_line: Option<&str>, when: &str, input: Value) -> Vec<String> {
     run(for_line, when, &input, &json!({}))
         .unwrap()
         .into_iter()
-        .map(|variation| variation.changed)
+        .map(|variation| variation.changed())
         .collect()
 }
 
@@ -590,6 +590,17 @@ fn a_change_that_may_change_nothing_fails_as_one_that_changes_nothing() {
 }
 
 #[test]
+fn a_change_to_a_number_that_cant_be_compared_says_so_and_still_fails() {
+    let huge = "1e9999999999999999999999999999999999999999999999";
+    let uncompared =
+        "the change may change nothing: a variation holds a number Ergo can't compare exactly";
+    let input: Value = serde_json::from_str(&format!("{{\"p\": {huge}}}")).unwrap();
+    assert_eq!(refusal(None, "p becomes 1", input), uncompared);
+    let input: Value = serde_json::from_str(&format!("{{\"xs\": [{huge}, 1]}}")).unwrap();
+    assert_eq!(refusal(None, "one of xs becomes 1", input), uncompared);
+}
+
+#[test]
 fn some_variations_equal_to_the_input_are_fine() {
     assert_eq!(
         inputs(
@@ -833,4 +844,245 @@ fn a_variation_is_said_by_the_place_that_changed_and_its_new_value() {
         said(None, "first of $input becomes 1", json!([0])),
         ["$input[0] is now 1"]
     );
+}
+
+fn key(name: &str) -> PathStep {
+    PathStep::Key(name.to_string())
+}
+
+fn edits(for_line: Option<&str>, when: &str, input: Value) -> Vec<Vec<Edit>> {
+    run(for_line, when, &input, &json!({}))
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.edits)
+        .collect()
+}
+
+#[test]
+fn a_variation_keeps_each_edit_as_a_path_in_the_input_and_a_new_value() {
+    let approvers = vec![key("deployments"), PathStep::Index(0), key("approvers")];
+    let at = |index: usize| [approvers.clone(), vec![PathStep::Index(index)]].concat();
+    assert_eq!(
+        edits(
+            Some("every deployments as d"),
+            "every d.approvers becomes d.author",
+            one_deployment()
+        ),
+        [vec![
+            Edit::Becomes {
+                path: at(0),
+                value: json!("ann")
+            },
+            Edit::Becomes {
+                path: at(1),
+                value: json!("ann")
+            },
+        ]]
+    );
+    assert_eq!(
+        edits(None, "one of xs goes missing", json!({"xs": [1, 2]})),
+        [
+            vec![Edit::GoesMissing {
+                path: vec![key("xs"), PathStep::Index(0)]
+            }],
+            vec![Edit::GoesMissing {
+                path: vec![key("xs"), PathStep::Index(1)]
+            }],
+        ]
+    );
+    assert_eq!(
+        edits(None, "p.\"b c\" goes missing", json!({"p": {"b c": 1}})),
+        [vec![Edit::GoesMissing {
+            path: vec![key("p"), key("b c")]
+        }]]
+    );
+}
+
+#[test]
+fn a_gets_edit_keeps_the_index_where_the_value_goes_and_the_value_not_the_whole_list() {
+    let approvers = vec![key("deployments"), PathStep::Index(0), key("approvers")];
+    let gets = |index: usize| {
+        vec![Edit::Gets {
+            path: approvers.clone(),
+            index,
+            value: json!("ann"),
+        }]
+    };
+    assert_eq!(
+        edits(
+            Some("every deployments as d"),
+            "d.approvers gets d.author",
+            one_deployment()
+        ),
+        [gets(0), gets(1), gets(2)]
+    );
+}
+
+#[test]
+fn one_variation_that_changes_every_item_of_a_long_list_takes_time_that_grows_with_the_items_not_their_square()
+ {
+    let items: Vec<Value> = (0..10_000).map(|v| json!({"v": v})).collect();
+    let started = std::time::Instant::now();
+    let made = run(
+        Some("every ds as d"),
+        "d.v becomes -1",
+        &json!({"ds": items}),
+        &json!({}),
+    )
+    .unwrap();
+    let took = started.elapsed();
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0].edits.len(), 10_000);
+    assert!(took < std::time::Duration::from_secs(3), "took {took:?}");
+}
+
+#[test]
+fn a_count_raised_to_a_power_equals_the_count_multiplied_that_many_times() {
+    let base = Count::of(999_999_937);
+    let mut slow = Count::of(1);
+    for _ in 0..700 {
+        slow = slow.times(&base);
+    }
+    assert_eq!(base.power(700).to_string(), slow.to_string());
+    assert_eq!(
+        Count::of(0).power(3).to_string(),
+        "0",
+        "a list with no items gives no variation"
+    );
+}
+
+#[test]
+fn a_count_with_hundreds_of_thousands_of_digits_keeps_every_digit() {
+    let count = Count::of(59_999).power(59_999).to_string();
+    assert_eq!(count.len(), 286_684);
+    assert!(count.starts_with("728753922699"));
+    assert!(count.ends_with("999999939999"));
+}
+
+#[test]
+fn a_gets_edit_whose_list_is_not_in_the_input_says_the_value_it_adds() {
+    let variation = Variation {
+        input: json!({}),
+        edits: vec![Edit::Gets {
+            path: vec![key("xs")],
+            index: 0,
+            value: json!("ann"),
+        }],
+    };
+    assert_eq!(variation.changed(), "xs gets \"ann\"");
+}
+
+#[test]
+fn a_gets_on_a_list_of_more_than_five_items_shows_the_added_item_between_its_neighbours_and_counts_two_or_more_others()
+ {
+    assert_eq!(
+        said(
+            None,
+            "approvers gets \"ann\"",
+            json!({"approvers": ["bob", "cat", "dan", "eve", "fay"]})
+        ),
+        [
+            "approvers is now [\"ann\", \"bob\", 4 more]",
+            "approvers is now [\"bob\", \"ann\", \"cat\", 3 more]",
+            "approvers is now [\"bob\", \"cat\", \"ann\", \"dan\", 2 more]",
+            "approvers is now [2 items, \"dan\", \"ann\", \"eve\", \"fay\"]",
+            "approvers is now [3 items, \"eve\", \"ann\", \"fay\"]",
+            "approvers is now [4 items, \"fay\", \"ann\"]",
+        ]
+    );
+}
+
+#[test]
+fn a_gets_places_the_added_item_by_its_index_even_when_a_neighbour_holds_the_same_value() {
+    assert_eq!(
+        said(
+            None,
+            "approvers gets \"ann\"",
+            json!({"approvers": ["bob", "ann", "cat", "ann", "dan"]})
+        ),
+        [
+            "approvers is now [\"ann\", \"bob\", 4 more]",
+            "approvers is now [\"bob\", \"ann\", \"ann\", 3 more]",
+            "approvers is now [\"bob\", \"ann\", \"ann\", \"cat\", 2 more]",
+            "approvers is now [2 items, \"cat\", \"ann\", \"ann\", \"dan\"]",
+            "approvers is now [3 items, \"ann\", \"ann\", \"dan\"]",
+            "approvers is now [4 items, \"dan\", \"ann\"]",
+        ]
+    );
+}
+
+#[test]
+fn a_gets_on_a_list_of_five_items_or_fewer_shows_every_item() {
+    assert_eq!(
+        said(
+            None,
+            "approvers gets \"ann\"",
+            json!({"approvers": ["bob", "cat", "dan", "eve"]})
+        )[4],
+        "approvers is now [\"bob\", \"cat\", \"dan\", \"eve\", \"ann\"]"
+    );
+    assert_eq!(
+        said(None, "approvers gets \"ann\"", json!({"approvers": []})),
+        ["approvers is now [\"ann\"]"]
+    );
+}
+
+#[test]
+fn a_gets_prints_each_shown_item_as_a_message_prints_a_value() {
+    let long = "x".repeat(70);
+    assert_eq!(
+        said(
+            None,
+            "xs gets 1",
+            json!({"xs": [long, 2, [3, 4, 5, 6], 7, 8]})
+        )[1],
+        format!("xs is now [\"{}…\", 1, 2, 3 more]", "x".repeat(60))
+    );
+}
+
+#[test]
+fn a_line_separator_in_a_key_is_written_escaped_in_the_path_as_in_a_name() {
+    for (separator, written) in [
+        ('\u{2028}', "\\u2028"),
+        ('\u{2029}', "\\u2029"),
+        ('\u{85}', "\\u0085"),
+    ] {
+        let odd = format!("a{separator}b");
+        let variation = Variation {
+            input: json!({"p": {odd.clone(): [1]}}),
+            edits: vec![
+                Edit::Becomes {
+                    path: vec![key("p"), key(&odd)],
+                    value: json!(1),
+                },
+                Edit::GoesMissing {
+                    path: vec![key(&odd)],
+                },
+                Edit::Gets {
+                    path: vec![key("p"), key(&odd)],
+                    index: 0,
+                    value: json!(1),
+                },
+                Edit::Gets {
+                    path: vec![key(&odd)],
+                    index: 0,
+                    value: json!(1),
+                },
+            ],
+        };
+        assert_eq!(
+            variation.changed(),
+            format!(
+                "p.\"a{written}b\" is now 1, and \"a{written}b\" is now missing, and p.\"a{written}b\" is now [1], and \"a{written}b\" gets 1"
+            )
+        );
+        assert_eq!(
+            refusal(
+                None,
+                &format!("p.\"a{separator}b\".c becomes 1"),
+                json!({"p": {}})
+            ),
+            format!("the change doesn't fit the input: p.\"a{written}b\" is missing")
+        );
+    }
 }

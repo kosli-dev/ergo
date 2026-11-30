@@ -140,6 +140,11 @@
         "input",
         "outcome"
       ],
+      "dependentRequired": {
+        "for": [
+          "when"
+        ]
+      },
       "additionalProperties": false
     },
     "subject": {

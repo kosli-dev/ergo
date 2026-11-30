@@ -142,8 +142,23 @@ _for_assertion_entry(row, at, where, t, i, a) := _for_free_entry(_for_assertion_
 
 _for_free_entry(e, row, at, where, i) := _tallied_entry(e, _for_text_said(e.message), where.check.checks[i], {"cause": e.cause}, at, where, row) if {
 	_ = row["ergo/subj"]
-	not _reads_alias_of(where.check.checks[i], {item.as | some item in where.check.items})
+	_for_entry_alone(e, where, i)
 } else := e
+
+_for_entry_alone(_, where, i) if not _reads_alias_of(where.check.checks[i], {item.as | some item in where.check.items})
+
+_for_entry_alone(e, where, i) if {
+	e.failures == []
+	not _walks(where.check.checks[i])
+	not _reads_a_key(where.check.checks[i])
+}
+
+_reads_a_key(c) if {
+	walk(c, [_, x])
+	is_array(x)
+	some s in x
+	_key_step(s)
+}
 
 _reads_alias_of(c, aliases) if {
 	some a in aliases
@@ -156,7 +171,10 @@ _for_assertion_base(row, at, where, t, i, a) := _policy_entry(
 	_worst_or_value(causes),
 	_once(array.concat(
 		array.concat(
-			[x | some [_, _, l] in lines; some x in _with_outcomes(object.get(l, "inputs", [])); not _alias_named(x.name, aliases); not _sentence_walked_read(x, where.check.checks[i])],
+			array.concat(
+				[x | lines == []; not a in {l.assertion | some l in t.free}; some name in _for_tally_texts(where.check.checks[i]); some x in row.inputs; x.name == name],
+				[x | some [_, _, l] in lines; some x in _with_outcomes(object.get(l, "inputs", [])); not _alias_named(x.name, aliases); not _sentence_walked_read(x, where.check.checks[i])],
+			),
 			[_with_row_part(x, row.inputs) | some l in t.free; l.assertion == a; some x in _with_outcomes(_anchored_inputs(l.inputs, at))],
 		),
 		[x | not a in {l.assertion | some l in t.free}; some x in _with_outcomes(row.inputs); _for_root_failed(x, lines); _for_sentence_read(x.name, where.check.checks[i]); not _alias_named(x.name, aliases); not x.name in {y.name | some [_, _, l] in lines; some y in object.get(l, "inputs", [])}],
@@ -172,6 +190,15 @@ _for_assertion_base(row, at, where, t, i, a) := _policy_entry(
 	causes := ({l.cause | some [_, _, l] in lines} | {l.cause | some l in t.free; l.assertion == a}) | {_for_entry_cause(object.get(t, ["said_causes", i], null), row.cause) | lines == []; not a in {l.assertion | some l in t.free}}
 	_for_assertion_said(t.said[i], items)
 }
+
+_for_tally_texts(c) := [y.text |
+	not _params_not_an_object
+	walk(c, [_, y])
+	is_object(y)
+	some k in {"count_of", "sum_of", "add"}
+	k in object.keys(y)
+	is_string(object.get(y, "text", null))
+]
 
 _for_root_failed(_, lines) if lines == []
 

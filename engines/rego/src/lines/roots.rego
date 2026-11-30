@@ -36,7 +36,7 @@ _named_root_states(subj, c) := _plain_root_states(subj, c) | {st |
 }
 
 _whose_sums(subj, c) := {y |
-	some y in _whose_tallies(c)
+	some y in _line_tallies(c)
 	_basic_form(y) == "sum_of"
 	p := y.sum_of
 	p in _root_reads(c)
@@ -140,7 +140,7 @@ _m_root_said_all(subj, c) := [[st, m] |
 
 _m_for_root_text(subj, c, p, st) := f.msg if {
 	f := _tally_root_fault(subj, c, p)
-} else := _m_isnt(_root_label(p), _root_value(subj, p), k) if k := _root_kind(subj, c, p)
+} else := _m_isnt(_root_written_label(p), _root_keyed_value(subj, p), k) if k := _root_kind(subj, c, p)
 
 else := _m_isnt(_root_label(p), v, _text_items_kind) if {
 	_text_list_root(c, p)
@@ -276,7 +276,12 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	c.op in _two_sided_ops
 	not _list_cmp(c)
 	_side_root(c, p)
-	k := _m_right_needs(c, _root_value(subj, p))
+	k := _m_right_needs(c, _root_keyed_value(subj, p))
+} else := "a number" if {
+	object.get(c, "ergo/for", false) == true
+	_added_root(c, p)
+	v := _root_keyed_value(subj, p)
+	not is_number(v)
 } else := "text" if {
 	object.get(c, "ergo/for", false) == true
 	_builtin(p)
@@ -309,6 +314,13 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	w := c.right.literal
 	w != null
 	type_name(_root_value(subj, p)) != type_name(w)
+}
+
+_added_root(c, p) if {
+	some f in _compare_sides
+	side := object.get(c, f, null)
+	is_object(side)
+	p in object.get(side, "add", [])
 }
 
 _keys_by(c, p) if {
@@ -432,6 +444,8 @@ _root_value(subj, p) := _ref_read(p) if {
 	_read_state(subj, shown) == "value"
 }
 
+_root_keyed_value(subj, p) := _root_value(subj, [_tally_key(s) | some s in p])
+
 _root_label(p) := _ref_name(p) if _builtin(p)
 
 else := _input_name(_as_subject_part(p))
@@ -533,7 +547,18 @@ else := object.union(r, {"ergo/keys": _for_root_keys(r)}) if {
 	r := object.union(x, object.union(object.union({"ergo/for": true}, {f: _for_rooted_part(x[f]) | some f in _ref_fields; f in object.keys(x)}), {f: {"ref": _root_fields(x[f].ref)} | some f in _list_argument_keys; _is_ref(object.get(x, f, null))}))
 }
 
-_for_rooted_part(p) := _rooted_side(p) if is_array(p)
+_for_rooted_part(p) := object.union(p, {"add": [_for_rooted_add_term(t) | some t in p.add]}) if {
+	is_object(p)
+	is_array(object.get(p, "add", null))
+}
+
+else := _for_rooted_term(p)
+
+_for_rooted_add_term(t) := object.union(t, _for_rooted_term(t)) if is_object(t)
+
+else := _for_rooted_term(t)
+
+_for_rooted_term(p) := _rooted_side(p) if is_array(p)
 
 else := object.union(object.remove(p, ["whose"]), {f: _rooted_side(p[f]) | some f in _tally_forms; is_array(object.get(p, f, null))}) if is_object(p)
 
@@ -563,16 +588,7 @@ _for_root_key(step) := [concat("", ["$", step.named_by])] if {
 }
 
 _tally_root(c, p) if {
-	object.get(c, "ergo/for", false) == true
-	some f in _compare_sides
-	y := object.get(c, f, null)
-	is_object(y)
-	some g in _tally_forms
-	object.get(y, g, null) == p
-}
-
-_tally_root(c, p) if {
-	some y in _whose_tallies(c)
+	some y in _line_tallies(c)
 	some g in _tally_forms
 	object.get(y, g, null) == p
 }
@@ -581,8 +597,8 @@ _tally_root_line(c) if object.get(c, "ergo/for", false) == true
 
 _tally_root_line(c) if object.get(c, "ergo/whose", false) == true
 
-_whose_tallies(c) := [y |
-	object.get(c, "ergo/whose", false) == true
+_line_tallies(c) := [y |
+	_tally_root_line(c)
 	some f in _compare_sides
 	side := object.get(c, f, null)
 	is_object(side)
@@ -591,17 +607,7 @@ _whose_tallies(c) := [y |
 ]
 
 _tally_list_root(c, p) if {
-	object.get(c, "ergo/for", false) == true
-	some f in _compare_sides
-	y := object.get(c, f, null)
-	is_object(y)
-	some g in _tally_forms
-	object.get(y, g, null) == p
-	object.get(y, "member", false) != true
-}
-
-_tally_list_root(c, p) if {
-	some y in _whose_tallies(c)
+	some y in _line_tallies(c)
 	some g in _tally_forms
 	object.get(y, g, null) == p
 	object.get(y, "member", false) != true
@@ -621,11 +627,14 @@ _tally_root_fault(subj, c, p) := [x | some x in _tally_steps(subj, _as_subject_p
 	k := _tally_kind(v, true, _tally_ends_in_list(c, p))
 }
 
-_tally_root_label(c, p, keyed) := concat("", array.concat([_root_label(array.slice(p, 0, i))], [_step_name(j, p[j]) | some j in numbers.range(i, count(p) - 1)])) if {
+_tally_root_label(c, p, keyed) := _root_written_label(p) if {
 	object.get(c, "ergo/whose", false) == true
+} else := _root_label(keyed)
+
+_root_written_label(p) := concat("", array.concat([_root_label(array.slice(p, 0, i))], [_step_name(j, p[j]) | some j in numbers.range(i, count(p) - 1)])) if {
 	i := min({j | some j, s in p; _tally_key(s) != s})
 	i > 0
-} else := _root_label(keyed)
+} else := _root_label(p)
 
 _tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(keyed, 0, j), list_end, j == count(keyed)) | some j in numbers.range(2, count(keyed))] if {
 	keyed := [_tally_key(s) | some s in shown]

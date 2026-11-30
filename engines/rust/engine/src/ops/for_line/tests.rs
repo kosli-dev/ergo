@@ -5623,3 +5623,145 @@ fn an_exists_condition_on_a_for_line_that_finds_its_field_missing_leaves_the_ite
         );
     }
 }
+
+#[test]
+fn a_count_beside_a_plus_in_a_sentence_reads_its_root_once_before_any_item_on_an_empty_list() {
+    for assertion in [
+        "x.n is at least count of zs plus 1",
+        "x.n is at least 1 plus count of zs",
+        "count of zs plus 1 is at most x.n",
+    ] {
+        for line in ["every xs, if any, as x", "every xs as x"] {
+            let (cause, message) =
+                for_row(line, &[assertion], json!({"xs": [], "zs": "s"}), json!({}));
+            assert_eq!(cause, "unusable", "{line} / {assertion}");
+            assert!(
+                message.starts_with("zs is \"s\", which isn't a list or an object"),
+                "{line} / {assertion}: {message}"
+            );
+        }
+        assert_eq!(
+            for_row(
+                "every xs as x",
+                &[assertion],
+                json!({"xs": [{"n": 5}, {"n": 6}], "zs": null}),
+                json!({})
+            ),
+            ("null".to_string(), "zs is null".to_string()),
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
+fn a_root_a_plus_adds_in_a_sentence_is_read_once_before_any_item_on_an_empty_list() {
+    let params = json!({"q": "s"});
+    for (assertion, cause, said) in [
+        (
+            "x.n is at least zs plus 1",
+            "unusable",
+            "zs is \"s\", which isn't a number",
+        ),
+        (
+            "1 plus zl is at most x.n",
+            "unusable",
+            "zl is [1], which isn't a number",
+        ),
+        (
+            "x.n is at least $params.q plus 1",
+            "unusable",
+            "$params.q is \"s\", which isn't a number",
+        ),
+        ("x.n is at least 1 plus zn", "null", "zn is null"),
+        ("x.n is at least zm plus 1", "absent", "zm is missing"),
+    ] {
+        let run = |line: &str, xs: Value| {
+            for_row(
+                line,
+                &[assertion],
+                json!({"xs": xs, "zs": "s", "zl": [1], "zn": null}),
+                params.clone(),
+            )
+        };
+        assert_eq!(
+            run("every xs, if any, as x", json!([])),
+            (cause.to_string(), said.to_string()),
+            "if any, empty / {assertion}"
+        );
+        assert_eq!(
+            run("every xs as x", json!([])),
+            (cause.to_string(), format!("{said}; xs is []")),
+            "empty / {assertion}"
+        );
+        assert_eq!(
+            run("every xs as x", json!([{"n": 5}, {"n": 6}])),
+            (cause.to_string(), said.to_string()),
+            "items / {assertion}"
+        );
+    }
+}
+
+#[test]
+fn a_sum_in_a_sentence_reads_a_root_that_holds_a_value_it_cant_add_once_before_any_item() {
+    let params = json!({"sv": [1, "x"], "sn": [1, null], "sm": {"a": 1, "b": "x"}});
+    let subject = |xs: Value| json!({"xs": xs, "pv": [1, "x"], "zx": [1, "x"], "zn": [1, null], "deep": {"v": [1, "x"]}});
+    for (assertion, cause, said) in [
+        (
+            "x.n is at least sum of $params.sv",
+            "unusable",
+            "item 2 of $params.sv is \"x\", which isn't a number",
+        ),
+        (
+            "x.n is at least sum of $params.sn",
+            "null",
+            "item 2 of $params.sn is null",
+        ),
+        (
+            "x.n is at least sum of member of $params.sm",
+            "unusable",
+            "member b of $params.sm is \"x\", which isn't a number",
+        ),
+        (
+            "x.n is at least sum of zx",
+            "unusable",
+            "item 2 of zx is \"x\", which isn't a number",
+        ),
+        ("x.n is at least sum of zn", "null", "item 2 of zn is null"),
+        (
+            "sum of zx plus 1 is at most x.n",
+            "unusable",
+            "item 2 of zx is \"x\", which isn't a number",
+        ),
+    ] {
+        assert_eq!(
+            for_row(
+                "every xs, if any, as x",
+                &[assertion],
+                subject(json!([])),
+                params.clone()
+            ),
+            (cause.to_string(), said.to_string()),
+            "if any, empty / {assertion}"
+        );
+        assert_eq!(
+            for_row(
+                "every xs as x",
+                &[assertion],
+                subject(json!([])),
+                params.clone()
+            ),
+            (cause.to_string(), format!("{said}; xs is []")),
+            "empty / {assertion}"
+        );
+        assert_eq!(
+            for_row(
+                "every xs as x",
+                &[assertion],
+                subject(json!([{"n": 5}, {"n": 6}])),
+                params.clone()
+            ),
+            (cause.to_string(), said.to_string()),
+            "items / {assertion}"
+        );
+    }
+}
