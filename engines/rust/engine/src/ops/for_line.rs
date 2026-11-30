@@ -4124,7 +4124,7 @@ fn counted_kind(value: &Value, last: bool, members: bool) -> Option<&'static str
     }
 }
 
-fn keyed_steps(path: &Path, ctx: &Ctx) -> Path {
+fn with_read_keys(path: &Path, ctx: &Ctx) -> Path {
     let steps = path
         .steps
         .iter()
@@ -4147,7 +4147,7 @@ fn keyed_steps(path: &Path, ctx: &Ctx) -> Path {
 
 fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
     let members = matches!(root.steps.last(), Some(Step::Members));
-    let root = &keyed_steps(root, ctx);
+    let root = &with_read_keys(root, ctx);
     if !path::is_root(&root.start) {
         let read = path::read(root, ctx);
         let value = read
