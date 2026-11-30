@@ -4,7 +4,9 @@ pub mod checks;
 
 pub const FROM_OK: &[(&str, &str)] = &[
     ("deep.ms", "deep.ms"),
+    ("deep.v", "deep.v"),
     ("every thing.cs", "every thing.cs"),
+    ("ss", "ss"),
     (
         "ts whose every xs.v, if any, is in $input.cs.name",
         "ts whose every xs.v, if any, is in $input.cs.name",
@@ -3343,8 +3345,9 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
 ];
 
 pub const PATH_OK: &[(&str, &str)] = &[
-    ("items.allowed", "items.allowed"),
     ("deep.ms", "deep.ms"),
+    ("deep.v", "deep.v"),
+    ("items.allowed", "items.allowed"),
     ("by", "by"),
     ("x.n", "x.n"),
     ("idd", "idd"),

@@ -2270,9 +2270,7 @@ fn roots_with(checks: &[&Check], ctx: &Ctx, item_keys: bool, keep_lists: bool) -
         });
     let counted = checks
         .iter()
-        .filter(|check| matches!(check, Check::Tally(_)))
-        .flat_map(|check| off_item(check, ctx, Cause::Unusable))
-        .map(|text| Clause::said(Cause::Unusable, text));
+        .flat_map(|check| counted_root_faults(check, ctx));
     let aliased: Vec<Clause> = checks
         .iter()
         .flat_map(|check| {
@@ -2431,6 +2429,109 @@ fn off_item_lists(check: &Check, ctx: &Ctx) -> Vec<String> {
         }
     }
     out
+}
+
+fn counted_root_faults(check: &Check, ctx: &Ctx) -> Vec<Clause> {
+    let mut out: Vec<Clause> = Vec::new();
+    for (_, faults) in counted_roots(check, ctx) {
+        for (cause, text) in faults {
+            push_new(&mut out, Clause::said(cause, text));
+        }
+    }
+    out
+}
+
+fn counted_roots(check: &Check, ctx: &Ctx) -> Vec<(String, Vec<(Cause, String)>)> {
+    let Check::Tally(tally_check) = check else {
+        return Vec::new();
+    };
+    let mut counts: Vec<(&Path, bool)> = Vec::new();
+    for side in tally::tally_sides(tally_check) {
+        if let TallySide::Derived(derived) = side {
+            counts.extend(
+                derived
+                    .terms
+                    .iter()
+                    .filter_map(|term| match term {
+                        tally::Term::Counted(counted) => {
+                            Some((&counted.path, counted.kind == tally::Kind::Sum))
+                        }
+                        _ => None,
+                    })
+                    .filter(|(path, _)| {
+                        matches!(
+                            path.start,
+                            Start::Alias(_) | Start::Part(_) | Start::Params | Start::Input
+                        )
+                    }),
+            );
+        }
+    }
+    counts.sort_by_key(|(path, sum)| (name::name(path), *sum));
+    counts.dedup();
+    let mut out: Vec<(String, Vec<(Cause, String)>)> = Vec::new();
+    for (path, sum) in counts {
+        let read = path::read(path, ctx);
+        let (Outcome::Found, Some(value)) = (read.outcome, read.value) else {
+            continue;
+        };
+        let shown = name::name(path);
+        let members = matches!(path.steps.last(), Some(Step::Members));
+        let kind = if members {
+            (!value.is_object()).then_some("an object")
+        } else if value.is_object() {
+            Some("a list")
+        } else {
+            (!value.is_array() && !value.is_null()).then_some("a list or an object")
+        };
+        let faults = match kind {
+            Some(kind) => vec![(Cause::Unusable, isnt(&shown, value, kind))],
+            None if sum => unsummed(&shown, value, members),
+            None => Vec::new(),
+        };
+        if !faults.is_empty() {
+            out.push((shown, faults));
+        }
+    }
+    out
+}
+
+/// The names of the roots a `count of` or `sum of` in `check` reads that
+/// it can't count or add, like `$input.v` for `count of $input.v` when it
+/// holds an object.
+pub(crate) fn counted_root_names(check: &Check, ctx: &Ctx) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (name, _) in counted_roots(check, ctx) {
+        push_new(&mut out, name);
+    }
+    out
+}
+
+fn unsummed(shown: &str, value: &Value, members: bool) -> Vec<(Cause, String)> {
+    let named: Vec<(String, &Value)> = match value {
+        Value::Object(map) if members => map
+            .iter()
+            .map(|(key, v)| (super::walk::member::named(key, shown), v))
+            .collect(),
+        Value::Array(items) if !members => items
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (format!("item {} of {shown}", i + 1), v))
+            .collect(),
+        _ => Vec::new(),
+    };
+    named
+        .into_iter()
+        .filter(|(_, v)| !v.is_number())
+        .map(|(name, v)| {
+            let cause = if v.is_null() {
+                Cause::Null
+            } else {
+                Cause::Unusable
+            };
+            (cause, stated(&name, cause, v, "a number"))
+        })
+        .collect()
 }
 
 fn off_item_rights(check: &Check, ctx: &Ctx) -> Vec<String> {

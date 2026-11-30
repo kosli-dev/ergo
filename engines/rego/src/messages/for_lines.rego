@@ -234,7 +234,7 @@ _for_blocked(_, p, _) if _ref_step_flawed(p)
 
 _for_blocked(c, p, subj) if {
 	_walk_outside(p)
-	_root_read_flaw(subj, c) != ""
+	_root_read_flaw(subj, _marked_whose([c])[0]) != ""
 }
 
 _for_own_first(true, pairs) := array.concat([m | some [m, true] in pairs], [m | some [m, false] in pairs])

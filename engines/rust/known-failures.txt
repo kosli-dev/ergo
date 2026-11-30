@@ -66,6 +66,9 @@ for / a count of a key of the params, with params as true / fails as unusable an
 for / a count of a part of a subject that is a list, in a for line's own whose, is said once / an item whose part holds null fails as null and is said once
 for / a count of a part of a subject that is a list, in a for line's own whose, is said once / an item whose part holds text fails as unusable and is said once
 for / a count of a part of a subject that is a list, in a for line's own whose, is said once / an item without the part fails as absent and is said once
+for / a count of beside a plus, or a sum of a root that holds a value it can't add, in a sentence under a for line, reads the root once, before any item, on an empty list too / fails on an empty list with if any as null when the counted root is null or a summed subject field holds null
+for / a count of beside a plus, or a sum of a root that holds a value it can't add, in a sentence under a for line, reads the root once, before any item, on an empty list too / fails on an empty list with if any as unusable when the counted root is text or a summed root holds text, and says the root once, before xs is [] without if any
+for / a count of beside a plus, or a sum of a root that holds a value it can't add, in a sentence under a for line, reads the root once, before any item, on an empty list too / says the root once with no item in front, with an item
 for / a count of on a for line walks a list in the middle of a part, a parent or $input / a null part fails as null, and a missing $input list as absent
 for / a count of on a for line walks a list in the middle of a part, a parent or $input / an item without the name fails as absent
 for / a count of the params whose field is a value, with a number in the params / fails as unusable and names the params and what they are
@@ -342,9 +345,6 @@ messages / two roots in one relative clause that fail in different ways / names 
 messages / two roots in one relative clause that fail in different ways / names them in front of what the items say when an item fails in a worse way
 parts / a count of or sum of a parent's part on the right side of a whose, alone and in a plus / counts the parent's part, not the parent's field of the same name, so a part with too many items fails
 parts / a param on the right side of a whose with plus / reads the param, and not the item's own field of the same name
-parts / a parent's name on the right side of a count of or sum of in a whose / fails as unusable when the parent's field is text
-parts / a part or the subject's name in a count of after that, over items that aren't objects / fails as unusable when the part's list is text
-parts / a part's alias on the right of a whose, with a part that is missing, null or not a list / fails closed for each thing, and never reads the items' own field instead
 parts / the same check written with an alias and with the path it stands for / gives the same rows when the part is missing, null or a string
 requirements / a child subject of the whole input when it is a list / reads the child under each item, though the items aren't all of one type
 row_parts / a count of and a sum of on a for line name the items they can't read under the item of the for line / items named through the alias, an inner list that is missing, a sentence that doesn't read the alias, and a second list
@@ -356,7 +356,6 @@ row_parts / an every or a some that asks whether a field exists gives a missing 
 sentences / a count of, a sum of and a plus read with named by a field / lists the field right after the list or the path it names, before the other side, on either side, and fails as the field says
 sentences / a field missing on the focus while its item has it / reads the focus, so the field is missing and the item's own field is never read
 sentences / a for alias inside an item's scope / an alias on the right is the alias, the left of a whose and a dotted name are the field, and the report prints the dot where it matters
-sentences / a for alias on the right of a whose, with an alias that is null, text or an object / fails closed for each thing, and never reads the items' own field instead
 sentences / a for alias on the right of a whose, with items that have a field of the same name / reads the alias on the right, in every, some, count of and sum of, and the item's field on the left and after a dot
 sentences / a for alias that holds anything but a string, after named by / fails as null when it holds null and as unusable otherwise, in an assertion, in a second item and in a one-line every or some, a number never read as a position, and the failed item shows what it held
 sentences / a for line item that reads a null before a named by field / fails as null whatever the field holds, and failed_items names the null, as the item does without the field, whether it reads the first alias or not

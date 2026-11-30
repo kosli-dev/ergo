@@ -695,7 +695,7 @@ _m_tally_walked_side(subj, side) := array.concat(
 	w := _tally_walk(subj, side)
 	roots := _dotted_roots([side[f]])
 	fs := array.concat(w.fails, _walk_stop(w))
-	said := _m_said_once([[concat("", ["root ", x[0]]), x[1]] | some c in side.whose; some x in array.concat(_m_root_said_all(subj, c), _m_tally_walked(c, w))])
+	said := _m_said_once([[concat("", ["root ", x[0]]), x[1]] | some c in _marked_whose(side.whose); some x in array.concat(_m_root_said_all(subj, c), _m_tally_walked(c, w))])
 }
 
 _m_said_once(xs) := [x | some i, x in xs; not x[1] in {y[1] | some y in array.slice(xs, 0, i)}]
@@ -901,13 +901,11 @@ _m_root_key_text(step, cause) := concat("", [_fk_text(step), " is ", _m_state_wo
 
 _m_off_item(subj, c, "unusable") := _once(array.concat(
 	array.concat(
-		[_m_isnt(_input_name(shown), v, "a list") |
+		[m |
 			some side in _m_tally_sides(c)
-			_m_off_path(side[_basic_form(side)])
-			shown := _as_subject_part(side[_basic_form(side)])
-			v := _value_at(subj, shown)
-			not is_array(v)
-			v != null
+			p := side[_basic_form(side)]
+			_m_off_path(p)
+			some m in _m_off_tally(subj, c, p)
 		],
 		_m_off_right(subj, c),
 	),
@@ -918,6 +916,18 @@ _m_off_item(subj, c, "unusable") := _once(array.concat(
 		some m in _m_parent_clause(subj, {"op": "present", "path": shown}, _input_name(shown))
 	],
 ))
+
+_m_off_tally(subj, c, p) := [f.msg] if {
+	f := _tally_root_fault(subj, _marked_whose([c])[0], p)
+	f.state == "unusable"
+} else := [] if _tally_root(_marked_whose([c])[0], p)
+
+else := [_m_isnt(_input_name(shown), v, "a list")] if {
+	shown := _as_subject_part(p)
+	v := _value_at(subj, shown)
+	not is_array(v)
+	v != null
+}
 
 _m_walked_root_text(c, cause) := ts[0] if {
 	ts := [t |

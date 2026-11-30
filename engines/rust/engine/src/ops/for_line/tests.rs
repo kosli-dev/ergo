@@ -2090,6 +2090,114 @@ fn a_part_that_is_text_null_missing_or_an_object_with_a_list_is_read_as_before_i
     }
 }
 
+#[test]
+fn a_count_of_member_of_a_part_in_the_lines_own_whose_counts_the_members_of_the_object() {
+    for (xs, cause) in [
+        (json!([{"n": 5}, {"n": 1}]), "satisfied"),
+        (json!([{"n": 1}]), "value"),
+    ] {
+        let (found, message) = pr_row(
+            json!({"pm": "deep.ms"}),
+            "every xs whose n is at least count of member of pm as x",
+            json!("x.n exists"),
+            json!({"xs": xs, "deep": {"ms": {"a": 1, "b": 2}}}),
+            json!({}),
+        );
+        assert_eq!(found, cause, "{message}");
+    }
+}
+
+#[test]
+fn an_items_own_problem_is_said_after_a_tally_root_of_the_lines_own_whose_that_cant_be_read() {
+    for root in ["$params.ms", "$params.m named by $params.k"] {
+        let (found, message) = pr_row(
+            Value::Null,
+            &format!("every xs whose n is at least count of member of {root}, if any, as x"),
+            json!("x.n exists"),
+            json!({"xs": [{"n": 5}, {"n": "x"}]}),
+            json!({"ms": "s", "m": {"a": "s"}, "k": "a"}),
+        );
+        assert_eq!(
+            (found.as_str(), message),
+            (
+                "unusable",
+                json!(format!(
+                    "{root} is \"s\", which isn't an object; item 2 of xs: n is \"x\", which isn't a number"
+                ))
+            ),
+        );
+    }
+}
+
+#[test]
+fn a_tally_of_a_root_named_by_a_key_in_the_lines_own_whose_is_said_once_and_under_no_item() {
+    for xs in [json!([]), json!([{"n": 5}, {"n": 1}])] {
+        let (found, message) = pr_row(
+            Value::Null,
+            "every xs whose n is at least count of member of $params.m named by $params.k, if any, as x",
+            json!("x.n exists"),
+            json!({"xs": xs}),
+            json!({"m": {"a": "s"}, "k": "a"}),
+        );
+        assert_eq!(
+            (found.as_str(), message),
+            (
+                "unusable",
+                json!("$params.m named by $params.k is \"s\", which isn't an object")
+            ),
+            "{xs}"
+        );
+    }
+}
+
+#[test]
+fn a_tally_of_a_root_in_the_lines_own_whose_is_said_once_before_any_item_even_on_an_empty_list() {
+    for (tally, ms, said) in [
+        (
+            "count of member of",
+            json!("s"),
+            "$params.ms is \"s\", which isn't an object",
+        ),
+        (
+            "1 plus count of member of",
+            json!("s"),
+            "$params.ms is \"s\", which isn't an object",
+        ),
+        ("1 plus count of member of", json!({"a": 1}), ""),
+        (
+            "count of member of",
+            json!([{"v": 1}]),
+            "$params.ms is [{\"v\": 1}], which isn't an object",
+        ),
+        (
+            "sum of member of",
+            json!(false),
+            "$params.ms is false, which isn't an object",
+        ),
+        (
+            "count of",
+            json!("s"),
+            "$params.ms is \"s\", which isn't a list or an object",
+        ),
+        (
+            "count of",
+            json!({"a": 1}),
+            "$params.ms is {\"a\": 1}, which isn't a list",
+        ),
+        ("count of member of", json!({"a": 1}), ""),
+        ("count of", json!([1]), ""),
+    ] {
+        for xs in [json!([]), json!([{"n": 5}])] {
+            let line = format!("every xs whose n is at least {tally} $params.ms, if any, as x");
+            assert_eq!(
+                for_roots(&line, &["x.n exists"], json!({"xs": xs}), json!({"ms": ms})),
+                said,
+                "{line} {ms} {xs}"
+            );
+        }
+    }
+}
+
 fn for_roots(for_line: &str, assertions: &[&str], subject: Value, params: Value) -> String {
     let clauses = for_root_clauses(for_line, assertions, subject, params);
     crate::ops::clause::text(&crate::ops::clause::shown(&clauses))
