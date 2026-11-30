@@ -547,7 +547,10 @@ else := object.union(r, {"ergo/keys": _for_root_keys(r)}) if {
 	r := object.union(x, object.union(object.union({"ergo/for": true}, {f: _for_rooted_part(x[f]) | some f in _ref_fields; f in object.keys(x)}), {f: {"ref": _root_fields(x[f].ref)} | some f in _list_argument_keys; _is_ref(object.get(x, f, null))}))
 }
 
-_for_rooted_part(p) := object.union(p, {"add": [_for_rooted_add_term(t) | some t in p.add]}) if is_array(object.get(p, "add", null))
+_for_rooted_part(p) := object.union(p, {"add": [_for_rooted_add_term(t) | some t in p.add]}) if {
+	is_object(p)
+	is_array(object.get(p, "add", null))
+}
 
 else := _for_rooted_term(p)
 
