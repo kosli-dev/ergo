@@ -2486,6 +2486,13 @@ fn counted_root_faults(check: &Check, ctx: &Ctx) -> Vec<Clause> {
     out
 }
 
+/// The names of the roots a `count of` or `sum of` in `check` reads that
+/// it can't count or add, like `$input.v` for `count of $input.v` when it
+/// holds an object.
+pub(crate) fn counted_root_names(_check: &Check, _ctx: &Ctx) -> Vec<String> {
+    Vec::new()
+}
+
 fn unsummed(shown: &str, value: &Value, members: bool) -> Vec<(Cause, String)> {
     let named: Vec<(String, &Value)> = match value {
         Value::Object(map) if members => map

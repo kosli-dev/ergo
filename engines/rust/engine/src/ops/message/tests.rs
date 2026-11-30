@@ -757,6 +757,41 @@ fn joined_counts_members_as_items_and_says_how_many_more_after_three() {
 }
 
 #[test]
+fn counted_root_names_name_each_root_a_count_or_a_sum_in_a_whose_cant_use() {
+    for (tally, v, said) in [
+        ("count of", json!({}), vec!["$input.v"]),
+        ("sum of member of", json!(false), vec!["$input.v"]),
+        ("sum of", json!([1, "x"]), vec!["$input.v"]),
+        ("count of member of", json!({"a": 1}), vec![]),
+        ("sum of", json!([1]), vec![]),
+    ] {
+        let sentence = format!("every xs whose n is at least {tally} $input.v, if any, exists");
+        let super::Check::Walk(walk) = lowered(&sentence) else {
+            panic!("not a walk");
+        };
+        let subject = json!({"xs": []});
+        let input = json!({"v": v});
+        let located = crate::path::Located {
+            value: &subject,
+            location: crate::path::Location::input_root().key("s"),
+        };
+        let ctx = crate::path::Ctx {
+            label: None,
+            item_by_item: false,
+            subject: located.clone(),
+            input: &input,
+            params: None,
+            aliases: std::collections::BTreeMap::from([(crate::path::OUTER.to_string(), located)]),
+        };
+        assert_eq!(
+            super::counted_root_names(&walk.whose[0], &ctx),
+            said,
+            "{sentence} {input}"
+        );
+    }
+}
+
+#[test]
 fn root_clauses_read_a_count_or_a_sum_in_a_whose_as_it_reads_on_its_own() {
     for (tally, ms, said) in [
         ("count of member of", json!({"a": 1}), vec![]),
