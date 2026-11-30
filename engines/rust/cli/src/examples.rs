@@ -435,7 +435,7 @@ fn indented(items: &[Item]) -> String {
 
 /// Runs every example of a policy with the Rust engine and gives what [results] gives. Gives why the examples are written wrong when they are.
 pub fn run(policy: &Value, strict: bool) -> Result<(String, u8), String> {
-    let examples = read(policy)?;
+    let examples = read(policy, true)?;
     let reports: Vec<Value> = examples
         .iter()
         .map(|e| ergo_policy_engine::report(&e.input, policy, &e.params))
