@@ -4,7 +4,7 @@
 
 Part of [Ergo](https://github.com/kosli-dev/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is for tools that only need to read Ergo's sentences, like an editor or a linter.
 
-Reads Ergo's check sentences, `for` lines, `from` lines and paths into a tree, and prints a tree back as a canonical sentence. It doesn't build reports, and its only dependency is `regex-syntax`, which it uses to check the patterns of `matches`, so an editor or a linter can use it without the engine. It builds for `wasm32-unknown-unknown`.
+Reads Ergo's check sentences, `for` lines, `from` lines, paths, and an example's `when` and `for` lines into a tree, and prints a tree back as a canonical sentence. It doesn't build reports, and its only dependency is `regex-syntax`, which it uses to check the patterns of `matches`, so an editor or a linter can use it without the engine. It builds for `wasm32-unknown-unknown`.
 
 ## What it gives
 
@@ -13,11 +13,16 @@ pub fn parse_check(line: &str) -> Result<Check, Vec<SyntaxError>>;
 pub fn parse_for(line: &str) -> Result<ForLine, Vec<SyntaxError>>;
 pub fn parse_from(line: &str) -> Result<FromLine, Vec<SyntaxError>>;
 pub fn parse_path(line: &str) -> Result<Path, Vec<SyntaxError>>;
+pub fn parse_when(line: &str) -> Result<WhenLine, Vec<SyntaxError>>;
+pub fn parse_example_for(line: &str) -> Result<ExampleForLine, Vec<SyntaxError>>;
 
 pub fn check_problems(check: &Check, aliases: &[&str]) -> Vec<String>;
 pub fn check_self_problems(check: &Check, aliases: &[&str]) -> Vec<String>;
 pub fn for_problems(line: &ForLine, aliases: &[&str]) -> Vec<String>;
 pub fn from_problems(line: &FromLine) -> Vec<String>;
+pub fn when_problems(line: &WhenLine) -> Vec<String>;
+pub fn example_for_problems(line: &ExampleForLine) -> Vec<String>;
+pub fn unread_aliases(line: &ExampleForLine, when: &WhenLine) -> Vec<String>;
 
 pub fn print_check(check: &Check, aliases: &[&str]) -> String;
 pub fn print_assertion(assertion: &Assertion, aliases: &[&str]) -> String;
@@ -63,6 +68,7 @@ An editor reads each line with the `parse_` function for its kind, shows the `Sy
 - A line that the grammar reads can still be written wrong. `check_problems`, `for_problems` and `from_problems` give the rules that need only the tree and, for the first two, the names in `aliases`, in `ergo.rego`'s words and sorted: `min above max`, `invalid pattern`, `<n> can't be a list position`, `number out of range: <n>`, `"is not null" is written "exists"`, the `takes a number`, `takes text` and `takes a time or a number` rules, the `within` rules, `unknown name $<word>` for a `$` name other than `$params` and `$input`, a misplaced `it`, `if any can't go with some`, a `for` alias that is a word or is given twice, `"sorted by"` reading an alias, and every `compared with itself`. `check_problems` and `for_problems` add `compared with itself`, for the names in `aliases` too, only when nothing else is wrong or every other problem is an `unknown name`, as `ergo.rego` does. Rules that need the policy's names, like an alias named like a subject, stay in the engine.
 - When a line fails to read, the messages also hold the rules above that the loose reading of the line finds, as `ergo.rego` lists them.
 - When a line is only a path, the message is what's wrong with the path, like `and is a word of the grammar: write .and`, or `nothing after the path at column N` when nothing is. A `from` line that reads as a `for` item says `an item starts with "every", "some" or a position`. Both are what `ergo.rego` says.
+- `parse_when` and `parse_example_for` read an example's `when` and `for` lines, which `ergo.rego` doesn't read, with a check's messages where the same rule applies. They refuse `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` with a message that names each, like `in a when line, write one of instead of some`. `when_problems` and `example_for_problems` give the rules that need only the tree, like `unknown name $foo` or `d is given twice`, and `unread_aliases` names each alias of a `for` line that neither its second item nor the `when` line reads.
 - Reading takes time in proportion to the length of the line, so a long pasted line doesn't stall an editor.
 - `invalid pattern` follows RE2, which `ergo.rego` uses: `regex-syntax` does the parsing, with fixes for the places where RE2 differs (`\Q...\E`, a `{` that is not a repeat, flags other than `i`, `m`, `s` and `U`, a repeat of a repeat, and repeat counts above 1000). `rust_pattern` gives the pattern as the `regex` crate should read it, or `None` when RE2 rejects it, with RE2's ASCII-only `\d`, `\w`, `\s` and `\b`. The engine matches with it.
 
@@ -70,43 +76,48 @@ An editor reads each line with the `parse_` function for its kind, shows the `Sy
 
 Every type derives `Debug`, `Clone`, `PartialEq`, `Eq` and `Hash`, and `SyntaxError` is also a `std::error::Error` whose `Display` is its message. With the `serde` feature, which is off by default, they also derive `Serialize` and `Deserialize`.
 
-| Type            | ABNF rule                       | Example                                                      |
-| --------------- | ------------------------------- | ------------------------------------------------------------ |
-| `Check`         | `check`                         | `a is 1 and b exists`                                        |
-| `Assertion`     | `assertion`                     | `x is 1`, `every xs whose y is 1 exists`, `count of xs is 2` |
-| `Quantifier`    | `quantifier`                    | `every`, `some`                                              |
-| `Condition`     | `condition`                     | `y is 1`                                                     |
-| `Left`          | `condition`                     | `y`, `count of ys`, `days elapsed from a to b`               |
-| `Term`          | `term`                          | `y`, `1`, `count of ys`                                      |
-| `Derived`       | `derived`, `derived-left`       | `sum of ys`, `count of ys whose z is 1`                      |
-| `DerivedKind`   | `derived`                       | `count`, `sum`                                               |
-| `Elapsed`       | `elapsed`                       | `hours elapsed from started to ended`                        |
-| `Unit`          | `elapsed`                       | `seconds`, `minutes`, `hours`, `days`, `weeks`               |
-| `Phrase`        | `phrase`                        | `is empty`, `is one of 1, 2`, `is 1 within 2`                |
-| `Order`         | `order-phrase`                  | `is at least`, `is at most`, `is more than`, `is less than`  |
-| `TimeOrder`     | `time-phrase`                   | `is before`, `is after`, `is on or after`, `is on or before` |
-| `Type`          | `type`                          | `list`, `string`, `number`, `boolean`, `object`              |
-| `Operand`       | `operand`                       | `1`, `y`, `y plus 1`                                         |
-| `List`          | `list`                          | `1, 2`, `$params.allowed`                                    |
-| `Value`         | `value`                         | `"a"`, `'a'`, `-1.5e3`, `true`, `false`, `null`              |
-| `Path`          | `path`, `right-path`, `it-path` | `a.b[1]`, `item 2 of xs`, `.empty`                           |
-| `Position`      | `position`                      | `item 3`, `item 2 from last`, `first`, `last`                |
-| `Start`         | `start`, `plain-right`, `it`    | `it`, `$params`, `$input`, `name`, `.name`                   |
-| `Step`          | `step`                          | `.key`, `named by k`, `[k]`, `["a b"]`, `[2]`                |
-| `Reference`     | `reference`                     | `$params.k`, `$input.k`, `k`                                 |
-| `ForLine`       | `for-line`                      | `every xs as x, last of ys as y`                             |
-| `ForItem`       | `for-item`                      | `some xs whose a is 1 as x`, `last of ys sorted by d as y`   |
-| `SortedBy`      | `sorted-by`                     | `sorted by created alphabetically`                           |
-| `FromLine`      | `from-line`                     | `every a.b named by each of $params.l whose c is 1`          |
-| `FromCondition` | `from-condition`                | `c is 1`, `some d.e, if any, exists`                         |
-| `Side`          | none                            | where a path is printed: left of a phrase, or right of it    |
-| `SyntaxError`   | none                            | `unclosed quote at column 14`                                |
+| Type             | ABNF rule                       | Example                                                      |
+| ---------------- | ------------------------------- | ------------------------------------------------------------ |
+| `Check`          | `check`                         | `a is 1 and b exists`                                        |
+| `Assertion`      | `assertion`                     | `x is 1`, `every xs whose y is 1 exists`, `count of xs is 2` |
+| `Quantifier`     | `quantifier`                    | `every`, `some`                                              |
+| `Condition`      | `condition`                     | `y is 1`                                                     |
+| `Left`           | `condition`                     | `y`, `count of ys`, `days elapsed from a to b`               |
+| `Term`           | `term`                          | `y`, `1`, `count of ys`                                      |
+| `Derived`        | `derived`, `derived-left`       | `sum of ys`, `count of ys whose z is 1`                      |
+| `DerivedKind`    | `derived`                       | `count`, `sum`                                               |
+| `Elapsed`        | `elapsed`                       | `hours elapsed from started to ended`                        |
+| `Unit`           | `elapsed`                       | `seconds`, `minutes`, `hours`, `days`, `weeks`               |
+| `Phrase`         | `phrase`                        | `is empty`, `is one of 1, 2`, `is 1 within 2`                |
+| `Order`          | `order-phrase`                  | `is at least`, `is at most`, `is more than`, `is less than`  |
+| `TimeOrder`      | `time-phrase`                   | `is before`, `is after`, `is on or after`, `is on or before` |
+| `Type`           | `type`                          | `list`, `string`, `number`, `boolean`, `object`              |
+| `Operand`        | `operand`                       | `1`, `y`, `y plus 1`                                         |
+| `List`           | `list`                          | `1, 2`, `$params.allowed`                                    |
+| `Value`          | `value`                         | `"a"`, `'a'`, `-1.5e3`, `true`, `false`, `null`              |
+| `Path`           | `path`, `right-path`, `it-path` | `a.b[1]`, `item 2 of xs`, `.empty`                           |
+| `Position`       | `position`                      | `item 3`, `item 2 from last`, `first`, `last`                |
+| `Start`          | `start`, `plain-right`, `it`    | `it`, `$params`, `$input`, `name`, `.name`                   |
+| `Step`           | `step`                          | `.key`, `named by k`, `[k]`, `["a b"]`, `[2]`                |
+| `Reference`      | `reference`                     | `$params.k`, `$input.k`, `k`                                 |
+| `ForLine`        | `for-line`                      | `every xs as x, last of ys as y`                             |
+| `ForItem`        | `for-item`                      | `some xs whose a is 1 as x`, `last of ys sorted by d as y`   |
+| `SortedBy`       | `sorted-by`                     | `sorted by created alphabetically`                           |
+| `FromLine`       | `from-line`                     | `every a.b named by each of $params.l whose c is 1`          |
+| `FromCondition`  | `from-condition`                | `c is 1`, `some d.e, if any, exists`                         |
+| `WhenLine`       | `when-line`                     | `every d.approvers becomes d.author`, `x goes missing`       |
+| `WhenValue`      | `when-value`                    | `"ann"`, `null`, `d.author`                                  |
+| `Choices`        | `change-word`                   | `every`, `one of`                                            |
+| `ExampleForLine` | `example-for-line`              | `every deployments as d, one of d.reviews as r`              |
+| `ExampleForItem` | `example-for-item`              | `one of deployments as d`, `last of deployments as d`        |
+| `Side`           | none                            | where a path is printed: left of a phrase, or right of it    |
+| `SyntaxError`    | none                            | `unclosed quote at column 14`                                |
 
 The tree is not part of the spec and carries no promise of staying the same yet.
 
 ## Testing
 
-`spec/check_grammar.py --rust <command>` reads thousands of sentences with this crate, `ergo.rego` and the ABNF, and fails when Rust and the ABNF disagree on whether a line reads, or when Rust and `ergo.rego` give a line different problems. `<command>` runs `examples/read.rs`. `compared with itself` is left out of that comparison, because `ergo.rego` raises it later, from its check model. The tests in `tests/rules.rs` pin it instead.
+`spec/check_grammar.py --rust <command>` reads thousands of sentences with this crate, `ergo.rego` and the ABNF, and fails when Rust and the ABNF disagree on whether a line reads, or when Rust and `ergo.rego` give a line different problems. `when` lines and an example's `for` lines are compared with the ABNF only, because `ergo.rego` doesn't read them. `<command>` runs `examples/read.rs`. `compared with itself` is left out of that comparison, because `ergo.rego` raises it later, from its check model. The tests in `tests/rules.rs` pin it instead.
 
 Run the checks in [`engines/rust/README.md`](https://github.com/kosli-dev/ergo/blob/main/engines/rust/README.md) from the root of the repo. They use `--all-features`, so the `serde` tests run too.
 

@@ -4,6 +4,10 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ## 0.6.0 (not released yet)
 
+### New
+
+- Experimental: `ergo test` reads an example's `when` and `for` lines, as spec 0.8 says ([when.line](../../spec/syntax.md#examples), [when.for](../../spec/syntax.md#examples)), and exits 2 for one that isn't text, doesn't read or is written wrong, with its message after `when: ` or `for: `, like `example a: when: in a when line, write one of instead of some`. It also refuses a `for` line with no `when` line, with `example a has for but no when`, and an alias nothing reads, with `example a: for: nothing reads the alias d`. It doesn't run an example with a `when` line yet: one whose lines read is refused with `example <name>: when isn't run yet`, and never run without them. `ergo-policy-sentences` gives `parse_when`, `parse_example_for`, `when_problems`, `example_for_problems` and `unread_aliases`, with the tree types `WhenLine`, `WhenValue`, `Choices`, `ExampleForLine` and `ExampleForItem`.
+
 ### Changed
 
 - A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](../../spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`, so `ergo test` fails every example of such a policy, and when the policy has no examples it names the field in its refusal, like `the policy has no examples; policy test: unknown field`, with the Rust engine only: `--engine rego` just says `the policy has no examples`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.

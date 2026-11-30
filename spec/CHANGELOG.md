@@ -4,6 +4,10 @@ Each version says whether reports changed, so that anyone who only stores report
 
 ## 0.8
 
+### New
+
+- Experimental: an example can have a `when` line, which says how its input changes, and a `for` line, which names the items it changes ([when.line](syntax.md#examples), [when.for](syntax.md#examples)). A `when` line is `<path> becomes <value>` or `<path> goes missing`, with `every` or `one of` in front or on their own, or `<path> gets <value>`, and a `for` line holds one or two items, each `every` or `one of` a list, or a position, then `as` and an alias. Both are read with a check's rules for paths, walks and aliases, with paths that start at the input and values read as the right side of a check is ([when.reading](syntax.md#examples), [when.value](syntax.md#examples)). `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` are refused there with a message that names them ([when.refused_words](syntax.md#examples)). `sentences.abnf` has two new rules for them, `when-line` and `example-for-line`. What each change makes isn't in the spec yet. Reports don't change: a report ignores `tests` ([examples.ignored](syntax.md#examples)).
+
 ### Changed
 
 - A policy with a top-level field Ergo doesn't know is written wrong ([policy.unknown_fields](syntax.md#policies)). The top level takes `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests`, and the `$well_formed` row of every requirement lists any other field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`, so `ergo test` fails every example of such a policy. Anything extra goes under `meta`. A top-level `examples` or `example_params`, which a runner already refused, is an unknown field like any other. The policy schema no longer allows another top-level field. Reports change for a policy with another top-level field: its requirements were read as if the field wasn't there, and now each one is `not_met`, with only its `$well_formed` row, and the report isn't `compliant`.
