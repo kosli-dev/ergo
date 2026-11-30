@@ -680,7 +680,7 @@ _with_id_faults(row, places, doc, req) := object.union(row, {
 	"passed": false,
 	"cause": _worst_of({p.cause | some p in places} | {row.cause | row.passed == false}),
 	"message": _id_joined(array.concat([_m_is(row.inputs[0].name, row.inputs[0].value) | row.passed == false], [p.text | some p in places])),
-	"inputs": array.concat(row.inputs, [{"name": _ms_place_name(req, p), "value": null, "locations": [p.at], "outcome": p.cause} | some p in places; not p.listed]),
+	"inputs": array.concat(row.inputs, [{"name": _ms_place_name(req, p), "value": p.value, "locations": [p.at], "outcome": p.cause} | some p in places; not p.listed]),
 	"failures": _id_failures(req, doc, places, [k | some k in _id_keys(req); is_string(k)]),
 }) if {
 	places != []
