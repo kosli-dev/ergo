@@ -1172,7 +1172,7 @@ fn tests_takes_a_map_of_named_inputs_next_to_examples_and_params() {
         "inputs": {"none": {}, "two": {"deployments": []}},
         "examples": [example("e")]
     });
-    assert_eq!(examples::read(&policy).map(|e| e.len()), Ok(1));
+    assert_eq!(examples::read(&policy, true).map(|e| e.len()), Ok(1));
 }
 
 #[test]
@@ -1187,7 +1187,7 @@ fn an_example_takes_a_meta_object_that_ergo_never_reads() {
         tagged["meta"] = meta.clone();
         policy["tests"] = json!({"examples": [tagged]});
         assert_eq!(
-            examples::read(&policy),
+            examples::read(&policy, true),
             Ok(vec![Example {
                 name: "tagged".to_string(),
                 input: json!({}),
@@ -1207,7 +1207,7 @@ fn an_example_whose_meta_is_not_an_object_is_refused() {
         tagged["meta"] = meta.clone();
         policy["tests"] = json!({"examples": [tagged]});
         assert_eq!(
-            examples::read(&policy),
+            examples::read(&policy, true),
             Err("example tagged has a meta that isn't an object".to_string()),
             "{meta}"
         );
@@ -1237,7 +1237,11 @@ fn an_example_with_for_or_when_is_refused_until_they_are_supported_not_run_witho
             e[key] = value.clone();
         }
         policy["tests"] = json!({"examples": [e]});
-        assert_eq!(examples::read(&policy), Err(problem.to_string()), "{extra}");
+        assert_eq!(
+            examples::read(&policy, true),
+            Err(problem.to_string()),
+            "{extra}"
+        );
     }
 }
 
@@ -1251,7 +1255,7 @@ fn an_input_written_as_text_is_the_named_input_used_whole() {
         "examples": [named]
     });
     assert_eq!(
-        examples::read(&policy).unwrap()[0].input,
+        examples::read(&policy, true).unwrap()[0].input,
         json!({"deployments": [{"id": "d1"}]})
     );
 }
@@ -1269,7 +1273,7 @@ fn an_input_that_is_not_text_is_the_input_itself() {
         let mut own = example("own");
         own["input"] = input.clone();
         policy["tests"] = json!({"inputs": {"two": {}}, "examples": [own]});
-        assert_eq!(examples::read(&policy).unwrap()[0].input, input);
+        assert_eq!(examples::read(&policy, true).unwrap()[0].input, input);
     }
 }
 
@@ -1288,7 +1292,7 @@ fn an_input_written_as_text_that_names_no_input_is_refused_not_read_as_text() {
             policy["tests"]["inputs"] = inputs;
         }
         assert_eq!(
-            examples::read(&policy),
+            examples::read(&policy, true),
             Err("example typo: no input named two_other_aprovers in tests.inputs".to_string())
         );
     }
