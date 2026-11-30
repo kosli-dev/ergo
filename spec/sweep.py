@@ -303,7 +303,7 @@ def kind(rego, rust):
     a, b = row_lists(rego), row_lists(rust)
     if set(a) != set(b) or any(sorted(x.get("passed") is True for x in a[key]) != sorted(x.get("passed") is True for x in b[key]) for key in a):
         return 1
-    if any(sorted(json.dumps(x.get("cause")) for x in a[key]) != sorted(json.dumps(x.get("cause")) for x in b[key]) for key in a):
+    if any(sorted(json.dumps([x.get("cause"), x.get("inputs")], sort_keys=True) for x in a[key]) != sorted(json.dumps([x.get("cause"), x.get("inputs")], sort_keys=True) for x in b[key]) for key in a):
         return 2
     return 3
 
@@ -311,7 +311,7 @@ def kind(rego, rust):
 def type_lines(found):
     lines = [
         f"type 1 (verdict differs): {len(found[1])}",
-        f"type 2 (a row's cause differs): {len(found[2])}",
+        f"type 2 (a row's cause or inputs differ): {len(found[2])}",
         f"type 3 (anything else): {len(found[3])}",
     ]
     for number in (1, 2):
