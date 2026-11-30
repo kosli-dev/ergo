@@ -262,6 +262,7 @@ list_items / a part read inside a whose on a subject that is a list, missing, nu
 list_items / a part read inside a whose on a subject that is a list, missing, null or not an object / a part that isn't an object fails as unusable
 list_items / a part that holds a list, walked after matches in a whose, is said once / values that aren't patterns fail as unusable and are said once
 list_items / a second for item that starts at an alias holding a list reads each item of it / an empty alias fails as value, and an item that isn't an object as not_an_object
+list_items / an any_of option and a sentence beside a walk, with a path from an input that is a list whose named by key comes from the params / keep the key's outcome for now, and say the key
 list_items / an any_of option that reads a field of a subject that is a list outside what it reads item by item fails on its own / the option that reads each item decides
 list_items / two names read from outside the item in a whose, each with items that can't be used, are each named once, worst cause first and then by name / an item of the part has no name
 list_items / two names read from outside the item in a whose, each with items that can't be used, are each named once, worst cause first and then by name / both hold more than one kind of value
