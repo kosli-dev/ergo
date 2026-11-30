@@ -40,6 +40,8 @@ derived / a count, a sum or an add whose sides can't be read in different ways, 
 derived / a count, a sum or an add whose sides can't be read in different ways, with a named by key from $input.k / the key is missing
 derived / a count, a sum or an add whose sides can't be read in different ways, with a named by key from $input.k / the key is null
 derived / a count, some or every over a list reached through a list, whose whose reads a root with a named by key from the item, names each item as before / names each item whose field isn't an object when the root is null
+derived / a sum whose that has a condition that leaves an item out and one that can't decide it, with a null or missing value / fails as absent when a value is missing, whatever order the conditions are in
+derived / a sum whose that has a condition that leaves an item out and one that can't decide it, with a null or missing value / fails as null when a value is null, whatever order the conditions are in
 derived / an every or some whose whose reads a part of the subject with a named by key from the item says the part once, first / the part is null and the first item is null
 derived / days elapsed in the whose of a count / fails as absent when an item cannot be decided because its end is missing
 derived / days elapsed in the whose of an every / fails as value when whose leaves no item
