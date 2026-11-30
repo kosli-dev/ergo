@@ -5285,5 +5285,144 @@
         ]
       }
     ]
+  },
+  {
+    "description": "count of member of and sum of member of a part, a parent and a parent's part on a for line",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"pm": "deep.ms"}}, "kid": {"from": "every thing.cs", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"part": {"for": "every xs as x", "assert": "count of member of pm is at most x.n"}, "part_sum": {"for": "every xs as x", "assert": "sum of member of pm is at most x.n"}}}, "rk": {"subject": "kid", "checks": {"parent": {"for": "every xs as x", "assert": "count of member of thing.ms is at most x.n"}, "parent_part": {"for": "every xs as x", "assert": "count of member of thing.pm is at most x.n"}}}}},
+    "cases": [
+      {
+        "description": "reads the object as its members, so a count or a sum the item allows passes",
+        "rules": ["tally.member", "walk.member", "for.roots"],
+        "input": {"things": [{"id": "t1", "xs": [{"n": 3}], "ms": {"a": 1, "b": 2}, "deep": {"ms": {"a": 1, "b": 2}}, "cs": [{"id": "c1", "xs": [{"n": 2}]}]}]},
+        "results": [
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "part", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "count of member of pm", "value": 2, "locations": ["/things/0/deep/ms/a", "/things/0/deep/ms/b"], "part": {"name": "pm", "id": null}},
+            {"name": "pm", "value": [1, 2], "locations": ["/things/0/deep/ms/a", "/things/0/deep/ms/b"], "part": {"name": "pm", "id": null}},
+            {"name": "xs[]", "value": [{"n": 3}], "locations": ["/things/0/xs/0"]}
+          ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "part_sum", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "pm", "value": [1, 2], "locations": ["/things/0/deep/ms/a", "/things/0/deep/ms/b"], "part": {"name": "pm", "id": null}},
+            {"name": "sum of member of pm", "value": 3, "locations": ["/things/0/deep/ms/a", "/things/0/deep/ms/b"], "part": {"name": "pm", "id": null}},
+            {"name": "xs[]", "value": [{"n": 3}], "locations": ["/things/0/xs/0"]}
+          ]},
+          {"requirement": "rk", "subject": {"type": "kid", "id": "c1", "in": {"thing": "t1"}}, "check": "parent", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "count of member of thing.ms", "value": 2, "locations": ["/things/0/ms/a", "/things/0/ms/b"]},
+            {"name": "thing.ms", "value": [1, 2], "locations": ["/things/0/ms/a", "/things/0/ms/b"]},
+            {"name": "xs[]", "value": [{"n": 2}], "locations": ["/things/0/cs/0/xs/0"]}
+          ]},
+          {"requirement": "rk", "subject": {"type": "kid", "id": "c1", "in": {"thing": "t1"}}, "check": "parent_part", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "count of member of thing.pm", "value": 2, "locations": ["/things/0/deep/ms/a", "/things/0/deep/ms/b"], "part": {"name": "thing.pm", "id": null}},
+            {"name": "thing.pm", "value": [1, 2], "locations": ["/things/0/deep/ms/a", "/things/0/deep/ms/b"], "part": {"name": "thing.pm", "id": null}},
+            {"name": "xs[]", "value": [{"n": 2}], "locations": ["/things/0/cs/0/xs/0"]}
+          ]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of member of an earlier for line's alias, $input.ms and the whole $params and $input on a for line",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"alias": {"for": "every ws as w, every w.ys as y", "assert": "count of member of w.ms is at most y.n"}, "input": {"for": "every xs as x", "assert": "count of member of $input.ms is at most x.n"}, "input_whole": {"for": "every xs as x", "assert": "count of member of $input is at most x.n"}, "params_whole": {"for": "every xs as x", "assert": "count of member of $params is at most x.n"}}}}},
+    "params": {"a": 1, "b": 2},
+    "cases": [
+      {
+        "description": "reads the object as its members, so a count the item allows passes",
+        "rules": ["tally.member", "walk.member", "for.roots"],
+        "input": {"things": [{"id": "t1", "xs": [{"n": 2}], "ws": [{"ms": {"a": 1}, "ys": [{"n": 1}, {"n": 5}]}, {"ms": {"a": 1, "b": 2}, "ys": [{"n": 2}]}]}], "ms": {"a": 1, "b": 2}},
+        "results": [
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "alias", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "w.ys[]", "value": [{"n": 1}, {"n": 5}, {"n": 2}], "locations": ["/things/0/ws/0/ys/0", "/things/0/ws/0/ys/1", "/things/0/ws/1/ys/0"]},
+            {"name": "ws[]", "value": [{"ms": {"a": 1}, "ys": [{"n": 1}, {"n": 5}]}, {"ms": {"a": 1, "b": 2}, "ys": [{"n": 2}]}], "locations": ["/things/0/ws/0", "/things/0/ws/1"]}
+          ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "input", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "$input.ms", "value": [1, 2], "locations": ["/ms/a", "/ms/b"]},
+            {"name": "count of member of $input.ms", "value": 2, "locations": ["/ms/a", "/ms/b"]},
+            {"name": "xs[]", "value": [{"n": 2}], "locations": ["/things/0/xs/0"]}
+          ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "input_whole", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "$input", "value": [{"a": 1, "b": 2}, [{"id": "t1", "xs": [{"n": 2}], "ws": [{"ms": {"a": 1}, "ys": [{"n": 1}, {"n": 5}]}, {"ms": {"a": 1, "b": 2}, "ys": [{"n": 2}]}]}]], "locations": ["/ms", "/things"]},
+            {"name": "count of member of $input", "value": 2, "locations": ["/ms", "/things"]},
+            {"name": "xs[]", "value": [{"n": 2}], "locations": ["/things/0/xs/0"]}
+          ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "params_whole", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "$params", "value": [1, 2], "locations": ["$params:/a", "$params:/b"]},
+            {"name": "count of member of $params", "value": 2, "locations": ["$params:/a", "$params:/b"]},
+            {"name": "xs[]", "value": [{"n": 2}], "locations": ["/things/0/xs/0"]}
+          ]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of member of $params on a for line when the params are an empty object",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"params_whole": {"for": "every xs as x", "assert": "count of member of $params is at most x.n"}}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "reads the empty object as no members, so the count is 0",
+        "rules": ["tally.member", "walk.member", "for.roots"],
+        "input": {"things": [{"id": "t1", "xs": [{"n": 0}]}]},
+        "results": [
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "params_whole", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "$params", "value": [], "locations": []},
+            {"name": "count of member of $params", "value": 0, "locations": []},
+            {"name": "xs[]", "value": [{"n": 0}], "locations": ["/things/0/xs/0"]}
+          ]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of member of and sum of member of a root that isn't an object on a for line",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"text": {"for": "every xs as x", "assert": "count of member of o.ms is 1"}, "params": {"for": "every xs as x", "assert": "sum of member of $params.ms is 1"}}}}},
+    "params": {"ms": true},
+    "cases": [
+      {
+        "description": "says once, before any item, that the root isn't an object",
+        "rules": ["walk.member.not_an_object", "problems.where_said", "problems.all_said", "for.roots"],
+        "input": {"things": [{"id": "t1", "xs": [{"n": 1}, {"n": 2}], "o": {"ms": "s"}}]},
+        "results": [
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "params", "passed": false, "cause": "unusable",
+            "inputs": [
+              {"name": "$params.ms", "value": [], "locations": [], "outcome": "unusable"},
+              {"name": "sum of member of $params.ms", "value": null, "locations": []},
+              {"name": "xs[]", "value": [{"n": 1}, {"n": 2}], "locations": ["/things/0/xs/0", "/things/0/xs/1"], "outcome": "usable"}
+            ],
+            "message": "$params.ms is true, which isn't an object",
+            "failures": [
+              {"kind": "assertion", "name": "sum of member of $params.ms is 1", "cause": "unusable", "message": "", "locations": ["$policy:/requirements/r/checks/params/assert"],
+                "inputs": [
+                  {"name": "sum of member of $params.ms", "value": null, "locations": []}
+                ],
+                "failures": [
+                  {"kind": "list", "name": "$params.ms", "cause": "unusable", "message": "$params.ms is true, which isn't an object",
+                    "inputs": [
+                      {"name": "$params.ms", "value": true, "locations": ["$params:/ms"], "outcome": "unusable"}
+                    ],
+                    "failures": []}
+                ]}
+            ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "text", "passed": false, "cause": "unusable",
+            "inputs": [
+              {"name": "count of member of o.ms", "value": null, "locations": []},
+              {"name": "o.ms", "value": [], "locations": [], "outcome": "unusable"},
+              {"name": "xs[]", "value": [{"n": 1}, {"n": 2}], "locations": ["/things/0/xs/0", "/things/0/xs/1"], "outcome": "usable"}
+            ],
+            "message": "o.ms is \"s\", which isn't an object",
+            "failures": [
+              {"kind": "assertion", "name": "count of member of o.ms is 1", "cause": "unusable", "message": "", "locations": ["$policy:/requirements/r/checks/text/assert"],
+                "inputs": [
+                  {"name": "count of member of o.ms", "value": null, "locations": []}
+                ],
+                "failures": [
+                  {"kind": "list", "name": "o.ms", "cause": "unusable", "message": "o.ms is \"s\", which isn't an object",
+                    "inputs": [
+                      {"name": "o.ms", "value": "s", "locations": ["/things/0/o/ms"], "outcome": "unusable"}
+                    ],
+                    "failures": []}
+                ]}
+            ]}
+        ]
+      }
+    ]
   }
 ]
