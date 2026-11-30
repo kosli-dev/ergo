@@ -434,6 +434,12 @@ _focus_entry(e) := object.union(object.remove(e, ["i", "iv", "r"]), {"i": e.c, "
 
 _focus_cause(c, e) := _row_cause(c, e.iv, "") if e.r == []
 
+else := "value" if {
+	_present_on_focus(c)
+	_focus_lost(e, c)
+	_focus_lost_state(e) in _no_value_states
+}
+
 else := _focus_lost_state(e) if _focus_lost(e, c)
 
 else := _row_cause(c, e.v, "")

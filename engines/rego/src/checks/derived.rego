@@ -318,6 +318,11 @@ _alias_or_parent_keys_unread(c) := [[name, v] |
 	not is_string(v)
 ]
 
+_present_on_focus(c) if {
+	c.op == "present"
+	c.path == []
+}
+
 _guarded_out(whose, causes) if {
 	some i, c in whose
 	c.op == "present"
@@ -420,6 +425,12 @@ _tally_judgement(side, e, flaws) := {"kept": kept, "read": read, "states": (unde
 }
 
 _tally_focus_cause(c, e, flaw) := _tally_cond_cause(c, e.iv, flaw) if e.r == []
+
+else := "value" if {
+	_present_on_focus(c)
+	_focus_lost(e, c)
+	_focus_lost_state(e) in _no_value_states
+}
 
 else := _focus_lost_state(e) if _focus_lost(e, c)
 
