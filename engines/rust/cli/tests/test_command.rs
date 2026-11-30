@@ -766,6 +766,24 @@ fn examples_failure(policy: &str, problem: &str) -> Result<Outcome, Failure> {
 }
 
 #[test]
+fn test_names_an_unknown_top_level_field_when_the_policy_has_no_examples() {
+    let policy = file(
+        "test-typo",
+        "policy.yaml",
+        &format!("{POLICY}{}", EXAMPLES.replacen("tests:", "test:", 1)),
+    );
+    let got = run(&args(&["test", &policy]));
+    assert_eq!(
+        got,
+        examples_failure(
+            &policy,
+            "the policy has no examples; policy test: unknown field"
+        )
+    );
+    assert_eq!(got.unwrap_err().code(), 2);
+}
+
+#[test]
 fn test_refuses_examples_left_at_the_top_level_and_says_they_moved_under_tests() {
     let cases = [
         (

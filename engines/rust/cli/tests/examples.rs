@@ -334,7 +334,7 @@ fn examples_are_read_in_order_with_their_params() {
     own["description"] = json!("Replaces tests.params");
     policy["tests"]["examples"] = json!([example("shared params"), own]);
     assert_eq!(
-        examples::read(&policy),
+        examples::read(&policy, true),
         Ok(vec![
             Example {
                 name: "shared params".to_string(),
@@ -352,7 +352,7 @@ fn examples_are_read_in_order_with_their_params() {
     );
     policy["tests"]["params"] = Value::Null;
     policy["tests"].as_object_mut().unwrap().remove("params");
-    assert_eq!(examples::read(&policy).unwrap()[0].params, json!({}));
+    assert_eq!(examples::read(&policy, true).unwrap()[0].params, json!({}));
 }
 
 #[test]
@@ -465,7 +465,7 @@ fn examples_written_wrong_are_refused() {
             policy["tests"]["examples"] = examples.clone();
         }
         assert_eq!(
-            examples::read(&policy),
+            examples::read(&policy, true),
             Err(problem.to_string()),
             "{examples}"
         );
@@ -567,7 +567,7 @@ fn a_heading_that_is_one_requirement_on_its_own_and_another_with_a_status_is_ref
             policy["tests"]["examples"] = json!([
                 {"name": "e", "input": {"ts": [{"id": "t1", "ok": true}]}, "outcome": [{heading: lines}]}
             ]);
-            let got = examples::read(&policy);
+            let got = examples::read(&policy, true);
             assert!(
                 got.as_ref().is_err_and(|problem| problem.starts_with(&format!(
                     "example e: the heading {heading} could name the requirement {heading} or the status of "
@@ -1130,17 +1130,36 @@ fn a_subject_out_of_scope_under_require_some_is_not_a_failure_but_a_failed_subje
 }
 
 #[test]
+fn a_policy_with_no_examples_names_its_unknown_top_level_fields() {
+    let mut policy = policy();
+    policy["test"] = json!({"examples": [example("e")]});
+    assert_eq!(
+        examples::read(&policy, true),
+        Err("the policy has no examples; policy test: unknown field".to_string())
+    );
+    policy["tests"] = json!({"examples": []});
+    policy["a; b"] = json!(1);
+    assert_eq!(
+        examples::read(&policy, true),
+        Err(
+            "the policy has no examples; policy \"a; b\": unknown field; policy test: unknown field"
+                .to_string()
+        )
+    );
+}
+
+#[test]
 fn examples_left_at_the_top_level_are_refused_not_read_as_none() {
     let mut policy = policy();
     policy["examples"] = json!([example("e")]);
     assert_eq!(
-        examples::read(&policy),
+        examples::read(&policy, true),
         Err("examples moved under tests, write it as tests.examples".to_string())
     );
     policy["example_params"] = json!({});
     policy["tests"] = json!({"examples": [example("e")]});
     assert_eq!(
-        examples::read(&policy),
+        examples::read(&policy, true),
         Err("examples moved under tests, write it as tests.examples; example_params moved under tests, write it as tests.params".to_string())
     );
 }
@@ -1156,7 +1175,11 @@ fn a_key_under_tests_other_than_examples_and_params_is_refused() {
     ] {
         let mut policy = policy();
         policy["tests"] = tests.clone();
-        assert_eq!(examples::read(&policy), Err(problem.to_string()), "{tests}");
+        assert_eq!(
+            examples::read(&policy, true),
+            Err(problem.to_string()),
+            "{tests}"
+        );
     }
 }
 

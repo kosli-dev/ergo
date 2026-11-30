@@ -54,8 +54,8 @@ pub fn repeated(paths: &[Vec<String>]) -> Result<(), String> {
     })
 }
 
-/// Reads the examples of a policy, or says why they're written wrong.
-pub fn read(policy: &Value) -> Result<Vec<Example>, String> {
+/// Reads the examples of a policy, or says why they're written wrong. With `name_unknown_fields`, a policy with no examples also lists the top-level fields the Rust engine doesn't take.
+pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, String> {
     let mut moved = Vec::new();
     if policy.get("examples").is_some() {
         moved.push("examples moved under tests, write it as tests.examples");
@@ -87,7 +87,11 @@ pub fn read(policy: &Value) -> Result<Vec<Example>, String> {
         _ => return Err("tests.examples isn't a list".to_string()),
     };
     if list.is_empty() {
-        return Err("the policy has no examples".to_string());
+        let mut problems = vec!["the policy has no examples".to_string()];
+        if name_unknown_fields {
+            problems.extend(ergo_policy_engine::unknown_fields(policy));
+        }
+        return Err(problems.join("; "));
     }
     let shared = tests.get("params").cloned().unwrap_or(json!({}));
     let mut names = BTreeSet::new();
@@ -431,7 +435,7 @@ fn indented(items: &[Item]) -> String {
 
 /// Runs every example of a policy with the Rust engine and gives what [results] gives. Gives why the examples are written wrong when they are.
 pub fn run(policy: &Value, strict: bool) -> Result<(String, u8), String> {
-    let examples = read(policy)?;
+    let examples = read(policy, true)?;
     let reports: Vec<Value> = examples
         .iter()
         .map(|e| ergo_policy_engine::report(&e.input, policy, &e.params))

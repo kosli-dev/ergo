@@ -155,6 +155,100 @@ fn policy_problems_are_named_in_words_and_listed_by_name() {
     assert_eq!(read.meta, json!({}));
 }
 
+fn policy_problems_of(policy: Value) -> Vec<(String, Vec<String>)> {
+    read(policy)
+        .problems
+        .iter()
+        .map(|(n, p)| (n.clone(), p.iter().cloned().collect()))
+        .collect()
+}
+
+#[test]
+fn a_top_level_field_the_policy_does_not_take_is_named_policy_and_its_name() {
+    let mut policy = one(valid());
+    policy["test"] = json!({});
+    policy["examples"] = json!([]);
+    policy["description"] = json!("d");
+    policy["meta"] = json!({"k": 1});
+    policy["tests"] = json!(5);
+    assert_eq!(
+        policy_problems_of(policy),
+        [
+            problem("policy examples", &["unknown field"]),
+            problem("policy test", &["unknown field"])
+        ]
+    );
+}
+
+#[test]
+fn an_unknown_top_level_field_is_listed_when_it_holds_null() {
+    let mut policy = one(valid());
+    policy["notes"] = Value::Null;
+    assert_eq!(
+        policy_problems_of(policy),
+        [problem("policy notes", &["unknown field"])]
+    );
+}
+
+#[test]
+fn an_unknown_top_level_field_is_quoted_like_a_requirements_field() {
+    let mut policy = one(valid());
+    policy["a; b"] = json!(1);
+    policy[""] = json!(2);
+    assert_eq!(
+        policy_problems_of(policy),
+        [
+            problem("policy \"\"", &["unknown field"]),
+            problem("policy \"a; b\"", &["unknown field"])
+        ]
+    );
+}
+
+#[test]
+fn unknown_top_level_fields_sort_by_name_with_the_other_policy_problems() {
+    let mut policy = one(valid());
+    policy["meta"] = json!("DEV");
+    policy["owner"] = json!("a");
+    policy["description"] = json!(5);
+    let names: Vec<_> = policy_problems_of(policy)
+        .into_iter()
+        .map(|(n, _)| n)
+        .collect();
+    assert_eq!(names, ["policy description", "policy meta", "policy owner"]);
+}
+
+#[test]
+fn a_policy_that_is_not_an_object_has_no_unknown_fields() {
+    for policy in [json!(null), json!(7), json!("test"), json!([{"test": 1}])] {
+        assert_eq!(unknown_fields(&policy), Vec::<String>::new(), "{policy}");
+    }
+}
+
+#[test]
+fn unknown_fields_are_given_as_the_problems_the_row_names_sorted_by_name() {
+    let mut policy = one(valid());
+    policy["zeta"] = json!(1);
+    policy["a b"] = json!(2);
+    policy["a"] = json!(3);
+    assert_eq!(
+        unknown_fields(&policy),
+        [
+            "policy \"a b\": unknown field",
+            "policy a: unknown field",
+            "policy zeta: unknown field",
+        ]
+    );
+}
+
+#[test]
+fn every_top_level_field_the_policy_takes_is_no_problem() {
+    let mut policy = one(valid());
+    policy["description"] = json!("d");
+    policy["meta"] = json!({"k": 1});
+    policy["tests"] = json!({"examples": 5});
+    assert!(read(policy).problems.is_empty());
+}
+
 #[test]
 fn policy_description_and_meta_are_kept_when_right() {
     let mut policy = one(valid());

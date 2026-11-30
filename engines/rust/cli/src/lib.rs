@@ -264,7 +264,7 @@ fn test(
         ))
     };
     examples::repeated(&repeated).map_err(written_wrong)?;
-    let examples = examples::read(&policy).map_err(written_wrong)?;
+    let examples = examples::read(&policy, ergo_rego.is_none()).map_err(written_wrong)?;
     let (engine, reports) = match ergo_rego {
         None => (
             String::new(),

@@ -80,7 +80,7 @@ The report is the one the [README](README.md#the-report) shows, and its `engine`
     "name": "ergo-rego",
     "version": "0.7.0"
   },
-  "ergo": "v0.7",
+  "ergo": "v0.8-dev",
   ...
 }
 ```
@@ -161,7 +161,7 @@ Params are the third argument to `ergo.report`. Ergo doesn't look for them anywh
 `ergo.rego` compares numbers in the input and the params on every digit, however many they have. OPA on its own treats some decimals as the same when they only differ after the 15th significant digit, like `1234567890.1209567890` and `1234567890.1209567990`, so Ergo checks the digits itself whenever OPA says two numbers are equal. With this policy and these params:
 
 ```yaml
-ergo_spec: v0.7
+ergo_spec: v0.8-dev
 subjects:
   row:
     from: rows
@@ -214,15 +214,15 @@ The module needs about 270 KB of memory before it starts, for the data `ergo.reg
 Treat a compiled policy like a compiler's object file. Make it in the build that uses it, don't commit it, and make it again whenever the policy or your copy of `ergo.rego` changes. Its shape is Ergo's own and changes between versions. A compiled policy holds the `engine` that compiled it, the same name and version a report gives. When it's missing or isn't the one running, `ergo.report` reads the policy the compiled one came from and fails every requirement's `$well_formed` row with an input like:
 
 ```json
-{"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.7.1-dev"], "locations": []}
+{"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.8.0-dev"], "locations": []}
 ```
 
-or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Ergo doesn't check that nobody edited it either, so don't edit it. One with a field missing or of the wrong type fails like a policy Ergo can't read, and compiling a compiled policy gives it back unchanged, even one from another engine.
+or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Ergo doesn't check that nobody edited it either, so don't edit it. One with a field missing, except `engine`, or with `ahead`, `resolved`, `sentences` or `subject_sentences` of the wrong type fails like a policy Ergo can't read: `ergo/compiled` is then a top-level field a policy doesn't take, so the row lists `policy "ergo/compiled"` with `["unknown field"]`, next to `policy ergo_spec` and `requirements`, both `["missing"]`. Compiling a compiled policy gives it back unchanged, even one from another engine.
 
 A `make` rule keeps it fresh, since it runs again when either file changes. With this `policy.yaml`:
 
 ```yaml
-ergo_spec: v0.7
+ergo_spec: v0.8-dev
 subjects:
   deployment:
     from: deployments
@@ -291,7 +291,7 @@ The [reference](REFERENCE.md#policies-written-before-01) says what spec 0.1 stop
 
 ### Moving a policy to sentences
 
-`ergo.as_sentences(policy)` rewrites a policy written the old way into sentences, wherever a sentence reads back as exactly what was written. It always sets `ergo_spec: v0.7` on what it returns. Anything it can't rewrite stays as it was, and under 0.1 that is written wrong, so you rewrite those parts by hand. With this `policy.yaml`:
+`ergo.as_sentences(policy)` rewrites a policy written the old way into sentences, wherever a sentence reads back as exactly what was written. It always sets `ergo_spec: v0.8-dev` on what it returns. Anything it can't rewrite stays as it was, and under 0.1 that is written wrong, so you rewrite those parts by hand. With this `policy.yaml`:
 
 <!-- ergo-run: as-sentences role=file path=policy.yaml -->
 ```yaml
@@ -325,7 +325,7 @@ prints:
 
 <!-- ergo-run: as-sentences role=output -->
 ```yaml
-ergo_spec: v0.7
+ergo_spec: v0.8-dev
 requirements:
   approved:
     checks:

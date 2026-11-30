@@ -3,7 +3,7 @@ use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The version of the spec this engine implements, in the form a policy's `ergo_spec` and a report's `ergo` use.
-pub const SPEC: &str = "v0.7";
+pub const SPEC: &str = "v0.8-dev";
 
 pub use crate::names::written_name_problems;
 
@@ -221,8 +221,43 @@ fn spec_problem(value: Option<&Value>) -> Option<String> {
     }
 }
 
+const POLICY_FIELDS: [&str; 6] = [
+    "ergo_spec",
+    "subjects",
+    "requirements",
+    "description",
+    "meta",
+    "tests",
+];
+
+const UNKNOWN_FIELD: &str = "unknown field";
+
+/// Gives a problem for each top-level field of a policy that it doesn't take, sorted by the name the `$well_formed` row gives it, like `policy test: unknown field` for `test`. A policy that isn't an object has none.
+pub fn unknown_fields(policy: &Value) -> Vec<String> {
+    match policy {
+        Value::Object(map) => unknown_fields_of(map)
+            .into_iter()
+            .map(|name| format!("{name}: {UNKNOWN_FIELD}"))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn unknown_fields_of(map: &Map<String, Value>) -> Vec<String> {
+    let mut names: Vec<String> = map
+        .keys()
+        .filter(|key| !POLICY_FIELDS.contains(&key.as_str()))
+        .map(|key| format!("policy {}", field_name(&[key])))
+        .collect();
+    names.sort();
+    names
+}
+
 fn policy_problems(map: &Map<String, Value>) -> Problems {
     let mut problems = Problems::new();
+    for name in unknown_fields_of(map) {
+        add_problem(&mut problems, name, UNKNOWN_FIELD);
+    }
     if let Some(problem) = spec_problem(map.get("ergo_spec")) {
         add_problem(&mut problems, "policy ergo_spec".to_string(), problem);
     }

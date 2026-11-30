@@ -95,7 +95,7 @@ test_a_compiled_policy_with_a_field_missing_or_of_a_type_ergo_cant_use_fails_lik
 			),
 		),
 	) {
-		ergo.report(doc, broken, {}) == ergo.report(doc, {"x": 1}, {})
+		ergo.report(doc, broken, {}) == ergo.report(doc, {k: 1 | some k, _ in broken}, {})
 	}
 }
 
@@ -149,7 +149,7 @@ test_compiling_a_policy_compiled_by_another_engine_gives_it_back_so_the_report_s
 
 test_a_compiled_policy_from_another_engine_without_its_policy_fails_like_a_policy_ergo_cant_read if {
 	form := object.remove(ergo.compile(_sentence_policy({"c": "x is 1"}))["ergo/compiled"], ["engine", "policy"])
-	ergo.report({"things": [{"id": "a", "x": 1}]}, {"ergo/compiled": form}, {}) == ergo.report({"things": [{"id": "a", "x": 1}]}, {"x": 1}, {})
+	ergo.report({"things": [{"id": "a", "x": 1}]}, {"ergo/compiled": form}, {}) == ergo.report({"things": [{"id": "a", "x": 1}]}, {"ergo/compiled": 1}, {})
 }
 
 test_data_named_like_ergos_compile_flag_changes_no_report if {
