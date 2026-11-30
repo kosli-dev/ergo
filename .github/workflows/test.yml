@@ -526,6 +526,12 @@ jobs:
         run: python3 spec/sweep_test.py
       - name: Check the corpus JSON matches the markdown
         run: python3 spec/sentences_corpus.py --check
+      - name: Check the rule length check and its allow-list
+        run: python3 spec/check_rules_test.py
+      - name: Check the script that writes examples under the rules
+        run: python3 spec/rule_examples_test.py
+      - name: Check the examples under the rules match the cases
+        run: python3 spec/rule_examples.py --check
       - name: Install the spec checks' Python packages
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
