@@ -10,6 +10,13 @@ test_a_for_entry_keeps_its_own_cause_when_it_has_one_and_the_rows_cause_otherwis
 	ergo._for_entry_cause(null, "absent") == "absent"
 }
 
+test_a_sentence_that_reads_the_alias_and_fails_only_on_its_roots_has_the_entries_it_has_alone if {
+	where := {"check": ergo._s_written_check({"for": "every xs, if any, as x", "assert": "x.n is at least count of zs plus 1"})}
+	ergo._for_entry_alone({"failures": []}, where, 0)
+	not ergo._for_entry_alone({"failures": [{"kind": "item"}]}, where, 0)
+	ergo._for_tally_texts(where.check.checks[0]) == ["count of zs plus 1", "count of zs"]
+}
+
 test_an_input_outcome_of_missing_is_the_cause_absent if {
 	ergo._cause_of_outcome("missing") == "absent"
 	ergo._cause_of_outcome("null") == "null"
