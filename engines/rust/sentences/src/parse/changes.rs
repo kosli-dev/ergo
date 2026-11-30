@@ -137,6 +137,12 @@ impl Parser {
                         for (if_any, n) in self.if_any_opt(s) {
                             for (line, end) in self.change(n, choices, member, &path) {
                                 let mut refused = words.clone();
+                                if choices.is_some() && matches!(line, WhenLine::Gets { .. }) {
+                                    if path.position.is_some() {
+                                        refused.push(crate::rules::WHEN_POSITION);
+                                    }
+                                    refused.push(GETS_CHOICES);
+                                }
                                 if distinct {
                                     refused.push(DISTINCT_IN_WHEN);
                                 }
@@ -146,9 +152,6 @@ impl Parser {
                                 }
                                 if if_any {
                                     refused.push(IF_ANY_IN_WHEN);
-                                }
-                                if choices.is_some() && matches!(line, WhenLine::Gets { .. }) {
-                                    refused.push(GETS_CHOICES);
                                 }
                                 reads.push(((line, refused), end));
                             }
