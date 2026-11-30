@@ -30,7 +30,7 @@ else := _named_root_states(subj, c)
 _walk_roots_on := false
 
 _named_root_states(subj, c) := _plain_root_states(subj, c) | {st |
-	some y in _walked_tallies(c) | _whose_sums(subj, c)
+	some y in (_walked_tallies(c) | _whose_sums(subj, c))
 	some st in _walked_tally_states(subj, y)
 	st in _failed_read_states
 }
@@ -39,11 +39,7 @@ _whose_sums(subj, c) := {y |
 	some y in _whose_tallies(c)
 	_basic_form(y) == "sum_of"
 	p := y.sum_of
-	_m_off_path(p)
-	not _m_key_ref_failed(p)
-	not _unbound_alias(p)
-	not _unbound_name_step(p)
-	not _root_walk_node(y, p)
+	p in _root_reads(c)
 	not _tally_root_broken(subj, c, p)
 }
 
@@ -490,8 +486,6 @@ _text_leaf_conds(check) := [c] if {
 } else := []
 
 _walk_whose_conds(check) := array.concat(array.concat(_marked_whose(object.get(check, "whose", [])), _for_line_whose_conds(check)), _for_nested_conds(check))
-
-_marked_whose(cs) := [object.union(c, {"ergo/whose": true}) | some c in cs]
 
 _for_line_whose_conds(check) := [object.union(c, {"ergo/whose": true}) | check.op == "for"; some item in check.items; some c in object.get(item, "whose", [])]
 

@@ -39,7 +39,7 @@ test_a_count_in_the_whose_of_a_count_reads_its_root_before_any_item_so_it_fails_
 	}
 }
 
-_count_keyed_by_item(root) :=ergo._m_tally_parts(ergo._s_written_check(concat("", ["count of xs whose v is ", root, " named by key is 1"])))[0]
+_count_keyed_by_item(root) := ergo._m_tally_parts(ergo._s_written_check(concat("", ["count of xs whose v is ", root, " named by key is 1"])))[0]
 
 test_a_count_takes_the_cause_of_the_root_a_key_from_the_item_is_read_in if {
 	ergo._tally({"xs": [{}]}, _count_keyed_by_item("$params.m")).states == {"absent", "unusable"} with data.ergo_params as {"m": 3}

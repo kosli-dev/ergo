@@ -6,6 +6,8 @@ default _two_sided(_) := false
 
 _two_sided(check) if check.op in _two_sided_ops
 
+_marked_whose(cs) := [object.union(c, {"ergo/whose": true}) | some c in cs]
+
 _basic_form(side) := "path" if is_array(side)
 
 _basic_form(side) := "literal" if {
