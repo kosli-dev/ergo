@@ -90,7 +90,7 @@ not_out() {
     fail "$tag is already released. Release $next instead."
   fi
   case $out in
-    *"HTTP 404"*) ;;
+    *"(HTTP 404)"*) ;;
     *) fail "Could not check GitHub for $tag (${out:-gh failed}), so nothing was tagged. Try again later." ;;
   esac
   [[ $tag == rust-v* ]] || return 0
