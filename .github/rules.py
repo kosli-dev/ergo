@@ -32,9 +32,10 @@ def read_rules():
             if m:
                 body = [m.group(2)]
                 for rest in lines[i + 1:]:
-                    if rest.strip() == "" or rest.startswith("#"):
+                    if rest.startswith("#") or rest.startswith("<!-- examples: ") or re.match(r"^\*\*\[[a-z_.]+\]\*\*", rest):
                         break
-                    body.append(rest)
+                    if rest.strip():
+                        body.append(rest)
                 rules[m.group(1)] = {"file": file, "heading": heading, "text": " ".join(body).strip()}
     return rules
 
