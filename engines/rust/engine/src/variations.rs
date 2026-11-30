@@ -18,7 +18,7 @@ pub struct Variation {
 }
 
 impl Variation {
-    /// What changed, as each place and its new value, built from [Variation::edits], like `deployments[0].approvers is now ["ann", "bob"]`. A `gets` change shows the whole list after the value was added.
+    /// What changed, as each place and its new value, built from [Variation::edits], like `deployments[0].approvers is now ["ann", "bob"]`. A `gets` change shows the list after the value was added: every item when it has 5 or fewer, and otherwise the added item between its neighbours, with the items before and after them as a count, like `[2 items, "dan", "ann", "eve", "fay"]`, or as the item itself when there is only one.
     pub fn changed(&self) -> String {
         let said: Vec<String> = self
             .edits
@@ -27,8 +27,10 @@ impl Variation {
                 let now = match edit {
                     Edit::Becomes { value, .. } => print(value),
                     Edit::GoesMissing { .. } => "missing".to_string(),
-                    Edit::Gets { path, value, .. } => match found(&self.input, path) {
-                        Some(list) => print(list),
+                    Edit::Gets {
+                        path, index, value, ..
+                    } => match found(&self.input, path) {
+                        Some(list) => window(list, *index),
                         None => return format!("{} gets {}", name(path, false), print(value)),
                     },
                 };
@@ -37,6 +39,33 @@ impl Variation {
             .collect();
         said.join(", and ")
     }
+}
+
+const WHOLE: usize = 5;
+
+fn window(list: &Value, index: usize) -> String {
+    let Some(items) = list.as_array().filter(|items| index < items.len()) else {
+        return print(list);
+    };
+    if items.len() <= WHOLE {
+        let all: Vec<String> = items.iter().map(print).collect();
+        return format!("[{}]", all.join(", "));
+    }
+    let first = index.saturating_sub(1);
+    let last = (index + 1).min(items.len() - 1);
+    let mut shown = Vec::new();
+    match first {
+        0 => {}
+        1 => shown.push(print(&items[0])),
+        hidden => shown.push(format!("{hidden} items")),
+    }
+    shown.extend(items[first..=last].iter().map(print));
+    match items.len() - 1 - last {
+        0 => {}
+        1 => shown.push(print(&items[last + 1])),
+        hidden => shown.push(format!("{hidden} more")),
+    }
+    format!("[{}]", shown.join(", "))
 }
 
 /// One step of a path in the input.
