@@ -36,7 +36,7 @@ _named_root_states(subj, c) := _plain_root_states(subj, c) | {st |
 }
 
 _whose_sums(subj, c) := {y |
-	some y in _whose_tallies(c)
+	some y in _line_tallies(c)
 	_basic_form(y) == "sum_of"
 	p := y.sum_of
 	p in _root_reads(c)
@@ -533,9 +533,13 @@ else := object.union(r, {"ergo/keys": _for_root_keys(r)}) if {
 	r := object.union(x, object.union(object.union({"ergo/for": true}, {f: _for_rooted_part(x[f]) | some f in _ref_fields; f in object.keys(x)}), {f: {"ref": _root_fields(x[f].ref)} | some f in _list_argument_keys; _is_ref(object.get(x, f, null))}))
 }
 
-_for_rooted_part(p) := object.union(p, {"add": [_for_rooted_term(t) | some t in p.add]}) if is_array(object.get(p, "add", null))
+_for_rooted_part(p) := object.union(p, {"add": [_for_rooted_add_term(t) | some t in p.add]}) if is_array(object.get(p, "add", null))
 
 else := _for_rooted_term(p)
+
+_for_rooted_add_term(t) := object.union(t, _for_rooted_term(t)) if is_object(t)
+
+else := _for_rooted_term(t)
 
 _for_rooted_term(p) := _rooted_side(p) if is_array(p)
 
@@ -567,14 +571,7 @@ _for_root_key(step) := [concat("", ["$", step.named_by])] if {
 }
 
 _tally_root(c, p) if {
-	object.get(c, "ergo/for", false) == true
-	some y in _side_tallies(c)
-	some g in _tally_forms
-	object.get(y, g, null) == p
-}
-
-_tally_root(c, p) if {
-	some y in _whose_tallies(c)
+	some y in _line_tallies(c)
 	some g in _tally_forms
 	object.get(y, g, null) == p
 }
@@ -583,11 +580,8 @@ _tally_root_line(c) if object.get(c, "ergo/for", false) == true
 
 _tally_root_line(c) if object.get(c, "ergo/whose", false) == true
 
-_whose_tallies(c) := _side_tallies(c) if object.get(c, "ergo/whose", false) == true
-
-else := []
-
-_side_tallies(c) := [y |
+_line_tallies(c) := [y |
+	_tally_root_line(c)
 	some f in _compare_sides
 	side := object.get(c, f, null)
 	is_object(side)
@@ -596,15 +590,7 @@ _side_tallies(c) := [y |
 ]
 
 _tally_list_root(c, p) if {
-	object.get(c, "ergo/for", false) == true
-	some y in _side_tallies(c)
-	some g in _tally_forms
-	object.get(y, g, null) == p
-	object.get(y, "member", false) != true
-}
-
-_tally_list_root(c, p) if {
-	some y in _whose_tallies(c)
+	some y in _line_tallies(c)
 	some g in _tally_forms
 	object.get(y, g, null) == p
 	object.get(y, "member", false) != true
