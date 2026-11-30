@@ -10,6 +10,8 @@ Ergo is still changing a lot before its first alpha, so the policy and report fo
 
 If the bug lets a check pass when it should fail, or you think it's a security problem, don't open a public issue. Report it privately, as [`SECURITY.md`](SECURITY.md) says.
 
+If the Rego engine and the Rust engine give different reports for the same policy and input, open an issue with the "The engines give different reports" template. We either fix it in a pull request or list it as one entry in [`spec/OPEN.md`](spec/OPEN.md), and link the fix or the entry in the issue before we close it. A different verdict comes first: it's a bug in one engine and gets a spec case that fails. A different cause comes next. A different wording, or a piece in another place, is listed and waits.
+
 ## Making a change
 
 You'll need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa) 1.22.0 and [Regal](https://www.openpolicyagent.org/projects/regal) 0.43.0. Some checks also need Docker.

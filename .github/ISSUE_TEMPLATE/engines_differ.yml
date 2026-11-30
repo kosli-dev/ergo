@@ -1,0 +1,69 @@
+name: The engines give different reports
+description: The Rego engine and the Rust engine give different results for the same policy and input
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the difference lets a check pass when it should fail, or you think it's a security problem, email security@kosli.com instead of opening a public issue.
+  - type: textarea
+    id: policy
+    attributes:
+      label: Policy
+      description: The smallest policy that shows the difference.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: params
+    attributes:
+      label: Params
+      description: The params you passed, or "none".
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands
+      description: The command you ran with the Rust engine, and the same one with `--engine rego`.
+      placeholder: |
+        ergo violations --policy policy.yaml --input input.json
+        ergo violations --policy policy.yaml --input input.json --engine rego
+    validations:
+      required: true
+  - type: textarea
+    id: rust
+    attributes:
+      label: What the Rust engine gave
+      description: The violations or the pretty output.
+    validations:
+      required: true
+  - type: textarea
+    id: rego
+    attributes:
+      label: What the Rego engine gave
+      description: The violations or the pretty output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Which engine is right, or what both should say. If you know which rule of [`spec/semantics.md`](https://github.com/kosli-dev/ergo/blob/main/spec/semantics.md) says so, name it.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: The output of `ergo --version`, and the release of the `ergo.rego` you use, which its `version :=` line says.
+    validations:
+      required: true
