@@ -106,6 +106,13 @@ test_a_compiled_policy_whose_well_formed_row_passes_a_check_it_could_not_read_is
 	_not_compiled({"ergo/compiled": _edit(form, ["ahead", "requirements", "s", "well_formed", "passed"], ["set", true])})
 }
 
+test_a_compiled_policy_whose_well_formed_row_passes_while_it_lists_a_problem_is_not_read_as_compiled if {
+	broken := ergo.compile(object.union(_sentence_policy({"c": "x is 1"}), {"requirements": {"s": {"subject": "thing", "checks": {"c": "x is 1"}, "zz": 1}}}))["ergo/compiled"]
+	ergo._compiled({"ergo/compiled": broken}) == broken
+	_not_compiled({"ergo/compiled": _edit(_edit(broken, ["ahead", "requirements", "s", "well_formed", "passed"], ["set", true]), ["ahead", "requirements", "s", "well_formed", "cause"], ["set", "satisfied"])})
+	_not_compiled({"ergo/compiled": _edit(_edit(_compiled_form, ["ahead", "requirements", "s", "well_formed", "passed"], ["set", false]), ["ahead", "requirements", "s", "well_formed", "cause"], ["set", "value"])})
+}
+
 test_a_compiled_policy_ergo_cant_read_names_each_field_that_is_not_what_compile_gives if {
 	every e in _compiled_edits {
 		e[2] in {trim_prefix(i.name, "ergo/compiled ") | some i in ergo._compiled_problem_inputs(_edited_form(e))}
