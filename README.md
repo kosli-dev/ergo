@@ -2,7 +2,7 @@
 
 Ergo checks that your deployments, pull requests or expenses follow rules written as plain sentences, like `approved_by is a non-empty string`, and gives back a report that says what it checked, what it found and why each check passed or failed. Whoever owns a rule can write it, and whoever has to trust the result can read the report without knowing how it was computed.
 
-Ergo is at 0.6. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
+`ergo.rego` is at 0.7.0, the spec at 0.7 and the `ergo` command at 0.5.0. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
 
 ## What Ergo does
 
@@ -37,7 +37,29 @@ Two engines build Ergo reports, and you choose one:
 - [Ergo with OPA](OPA.md): `ergo.rego` runs on [Open Policy Agent](https://www.openpolicyagent.org/). It is one file with no dependencies.
 - [Ergo CLI](CLI.md): the `ergo` command runs the Rust engine. It is experimental.
 
-Both run every case in [`spec/cases`](spec/cases) and give the same report, apart from `engine`, which says which one made it. Every rule Ergo follows is written down in the [spec](spec/README.md), with cases that pin it, and both the policy and the report have a JSON Schema. A policy says which spec version it's written for, and a report says which engine made it and which version it follows, so other tools can read the reports.
+The goal is that both give the same report for the same policy, input and params, apart from `engine`, which says which one made it. Both run every case in [`spec/cases`](spec/cases), and on every case they agree on the verdicts: which checks pass and fail, and whether each requirement is met. A nightly run checks this. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs. Tools that read a report rely on `cause` and `inputs`, so check [`engines/rust/known-failures.txt`](engines/rust/known-failures.txt), [`spec/OPEN.md`](spec/OPEN.md) and [#573](https://github.com/kosli-dev/ergo/issues/573) for today's status. Every rule Ergo follows is written down in the [spec](spec/README.md), with cases that pin it, and both the policy and the report have a JSON Schema. A policy says which spec version it's written for, and a report says which engine made it and which version it follows, so other tools can read the reports.
+
+What each engine gives you today:
+
+| What                                     | `ergo.rego`                              | Rust engine / `ergo` command             |
+| ---------------------------------------- | ---------------------------------------- | ---------------------------------------- |
+| The report and the violations            | Yes, `ergo.report` and `ergo.violations` | Yes, `ergo report` and `ergo violations` |
+| YAML policy, input and params            | Yes, if the host loads them              | Yes                                      |
+| Examples in a policy                     | No                                       | Yes, `ergo test`                         |
+| `--format pretty` and `--format outcome` | No                                       | Partly, `ergo report` only               |
+| `ergo.compile`                           | Yes, experimental                        | No                                       |
+| In a browser                             | Yes, OPA Wasm                            | Yes, `ergo-policy-wasm`                  |
+| Reading one sentence on its own          | No                                       | Yes, `ergo-policy-sentences`             |
+
+Notes:
+
+- The report and the violations: `ergo report --engine rego` and `ergo violations --engine rego` run `ergo.rego` through OPA.
+- YAML: OPA loads YAML files as data, so `ergo.rego` reads a YAML policy, input and params only when the host loads those files, as `opa` does with `-d` and `-i`, and OPA reads YAML from version 1.21. The `ergo` command reads it the same way.
+- Examples in a policy: `ergo.rego` has no examples of its own, but `ergo test --engine rego` runs them on `ergo.rego` (issue #815 is open).
+- `--format pretty` and `--format outcome`: these are `ergo` options, so they also work with `--engine rego`. `ergo violations` refuses both, and `ergo test` prints in the pretty style.
+- `ergo.compile`: it is experimental, and `ergo test --engine rego` uses it.
+- In a browser: `ergo.rego` runs with `@open-policy-agent/opa-wasm`. `ergo-policy-wasm` is not published, and the playground uses it.
+- Reading one sentence: both engines say what is wrong with a sentence in the `$well_formed` row, in the same words, like `checks.<name>: doesn't parse` or `unclosed quote at column 16`. Only the Rust engine also offers the sentence reader on its own, as the crate `ergo-policy-sentences` and as Wasm in `ergo-policy-sentences-wasm`, which the playground uses and which is not published. In both, a column comes only with a few kinds of error, like an unclosed quote, and not with `doesn't parse`.
 
 ## A first policy
 
@@ -92,7 +114,7 @@ With the following `deployments.json` input:
 }
 ```
 
-Run it with one of the two engines: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). Both give the same report, apart from `engine`, which says which one made it. For YAML files that needs OPA 1.21 or later, see [OPA.md](OPA.md). Neither engine reads a YAML file with several documents (`---`) past the first one, and the report doesn't say so: see [CLI.md](CLI.md#run-a-policy).
+Run it with one of the two engines: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). Both aim at the same report, as [Two engines, one spec](#two-engines-one-spec) says. For YAML files that needs OPA 1.21 or later, see [OPA.md](OPA.md). Neither engine reads a YAML file with several documents (`---`) past the first one, and the report doesn't say so: see [CLI.md](CLI.md#run-a-policy).
 
 The report records every check Ergo ran, including the ones that passed. It comes in four parts, after the policy's own `description` and `meta`, which this one doesn't have, and `engine` and `ergo`, which say what made the report and which version of the [spec](spec/README.md#versions) it follows:
 
