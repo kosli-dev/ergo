@@ -2428,7 +2428,7 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
             "item": item_name,
             "path": path,
             "cause": cause.name(),
-            "value": null,
+            "value": if by_value { at.value.clone() } else { Value::Null },
             "locations": [stop],
             "ergo/text": clause,
             "ergo/item": {"value": item.value, "locations": copies},
