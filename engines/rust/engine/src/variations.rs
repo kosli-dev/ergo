@@ -559,6 +559,15 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     })
 }
 
+fn count(
+    _for_line: Option<&ExampleForLine>,
+    _when: &WhenLine,
+    _input: &Value,
+    _params: &Value,
+) -> Result<Count, String> {
+    Ok(Count::of(0))
+}
+
 pub fn make(
     for_line: Option<&ExampleForLine>,
     when: &WhenLine,

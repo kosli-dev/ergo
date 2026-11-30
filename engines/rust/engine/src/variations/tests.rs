@@ -639,6 +639,69 @@ fn more_than_a_hundred_variations_fail_with_the_count() {
     );
 }
 
+fn counted(for_line: Option<&str>, when: &str, input: &Value) -> Result<String, String> {
+    let for_line = for_line.map(|line| parse_example_for(line).unwrap());
+    let when = parse_when(when).unwrap();
+    count(for_line.as_ref(), &when, input, &json!({})).map(|count| count.to_string())
+}
+
+#[test]
+fn the_count_comes_from_the_sizes_of_the_lists_with_no_variation_made() {
+    let xs: Vec<Value> = (0..100_000).map(|id| json!({"id": id})).collect();
+    assert_eq!(
+        counted(None, "xs gets xs", &json!({"xs": xs})),
+        Ok("100001".to_string())
+    );
+    let ds: Vec<Value> = (0..300).map(|v| json!({"v": v})).collect();
+    assert_eq!(
+        counted(
+            Some("one of ds as d, one of es as e"),
+            "e.v becomes d.v",
+            &json!({"ds": ds, "es": ds})
+        ),
+        Ok("90000".to_string())
+    );
+    let rows = json!({"ds": vec![json!({"xs": [0, 0]}); 20_000]});
+    let two = counted(Some("every ds as d"), "one of d.xs becomes 1", &rows).unwrap();
+    assert_eq!((two.len(), &two[..5]), (6021, "39802"));
+    assert_eq!(
+        counted(
+            Some("one of ds as d"),
+            "one of d.xs goes missing",
+            &json!({"ds": [{"xs": [1, 2]}, {"xs": [3]}, {"xs": [4, 5, 6]}]})
+        ),
+        Ok("6".to_string())
+    );
+    assert_eq!(
+        counted(
+            Some("every ds as d, one of d.xs as x"),
+            "x.v becomes 0",
+            &json!({"ds": [{"xs": [{"v": 1}, {"v": 2}]}, {"xs": [{"v": 3}, {"v": 4}, {"v": 5}]}]})
+        ),
+        Ok("6".to_string())
+    );
+}
+
+#[test]
+fn the_count_fails_where_the_change_does_not_fit() {
+    assert_eq!(
+        counted(
+            Some("every ds as d"),
+            "d.xs gets d.zz",
+            &json!({"ds": [{"xs": [], "zz": 1}, {"xs": []}]})
+        ),
+        Err("ds[1].zz is missing".to_string())
+    );
+    assert_eq!(
+        counted(None, "xs gets b", &json!({"xs": [], "b": null})),
+        Err("b is null".to_string())
+    );
+    assert_eq!(
+        counted(None, "one of xs becomes 1", &json!({"xs": []})),
+        Err("xs is []".to_string())
+    );
+}
+
 #[test]
 fn the_count_is_said_before_a_change_that_changes_nothing() {
     assert_eq!(
