@@ -236,8 +236,8 @@ fn policy_problems(map: &Map<String, Value>) -> Problems {
         if !POLICY_FIELDS.contains(&key.as_str()) {
             add_problem(
                 &mut problems,
-                "policy".to_string(),
-                format!("unknown field {key}"),
+                format!("policy {}", field_name(&[key])),
+                "unknown field",
             );
         }
     }
