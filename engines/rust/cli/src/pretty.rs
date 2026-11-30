@@ -181,7 +181,7 @@ fn read_row(
     if row["subject"]["type"].as_str().is_none() {
         return Err(format!("the subject of row {number} has no type"));
     }
-    let subject = crate::outcome::row_subject_words_quoted(row, policy, &|text| {
+    let subject = ergo_policy_engine::outcome::row_subject_words_quoted(row, policy, &|text| {
         format!("\"{}\"", escape(text))
     });
     let message = match &row["message"] {

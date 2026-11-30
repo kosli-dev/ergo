@@ -5,12 +5,12 @@ pub mod examples;
 pub mod files;
 pub mod get;
 pub mod opa;
-pub mod outcome;
 pub mod output;
 pub mod pretty;
 pub mod version;
 
 use args::{Command, Engine, Format, Parsed, StdinFormat};
+use ergo_policy_engine::outcome;
 use std::ffi::{OsStr, OsString};
 use std::io::IsTerminal;
 

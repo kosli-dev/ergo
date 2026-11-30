@@ -1,5 +1,5 @@
 use ergo_policy_cli::examples::{self, Example};
-use ergo_policy_cli::outcome::Item;
+use ergo_policy_engine::outcome::Item;
 use serde_json::{Value, json};
 
 fn policy() -> Value {
@@ -1151,8 +1151,9 @@ fn a_line_for_a_check_ergo_adds_on_a_child_subject_names_every_parent_or_none() 
 
 fn round_trip(policy: &Value, input: &Value) {
     let report = ergo_policy_engine::report(input, policy, &json!({}));
-    let printed =
-        ergo_policy_cli::outcome::yaml(&ergo_policy_cli::outcome::of(&report, policy).unwrap());
+    let printed = ergo_policy_engine::outcome::yaml(
+        &ergo_policy_engine::outcome::of(&report, policy).unwrap(),
+    );
     let outcome = ergo_policy_engine::yaml::parse(&printed).unwrap();
     assert_eq!(
         examples::check(&outcome, &report, policy).problems,

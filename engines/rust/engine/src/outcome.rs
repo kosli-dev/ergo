@@ -22,7 +22,7 @@ fn word_value(word: &str) -> Value {
 /// Whether two ids are the same: numbers by value, so `7.0` is `7`, and anything else as JSON values.
 pub fn same_id(a: &Value, b: &Value) -> bool {
     match (a, b) {
-        (Value::Number(a), Value::Number(b)) => ergo_policy_engine::number::same_value(a, b),
+        (Value::Number(a), Value::Number(b)) => crate::number::same_value(a, b),
         _ => a == b,
     }
 }
@@ -281,7 +281,7 @@ pub fn read_check_line(
 fn parents_of(row: &Value, policy: &Value) -> Result<Vec<(String, Value)>, String> {
     let subject = &row["subject"];
     let kind = subject["type"].as_str().unwrap_or_default();
-    let order = ergo_policy_engine::ancestors(policy, kind);
+    let order = crate::ancestors(policy, kind);
     let given = match subject.get("in") {
         None => Some(Map::new()),
         Some(Value::Object(given)) if !given.is_empty() => Some(given.clone()),
@@ -583,8 +583,7 @@ fn double_quoted(text: &str) -> String {
 }
 
 fn scalar(text: &str) -> String {
-    let reads_back =
-        |source: String, want: Value| ergo_policy_engine::yaml::parse(&source).ok() == Some(want);
+    let reads_back = |source: String, want: Value| crate::yaml::parse(&source).ok() == Some(want);
     let needs_escapes = text.chars().any(escaped);
     let plain = !needs_escapes
         && reads_back(format!("- {text}\n"), Value::from(vec![text]))

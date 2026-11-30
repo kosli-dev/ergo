@@ -1,4 +1,4 @@
-use ergo_policy_cli::outcome::{self, Item};
+use ergo_policy_engine::outcome::{self, Item};
 use serde_json::{Value, json};
 
 fn row(check: &str, id: Value, passed: bool, message: Option<&str>) -> Value {

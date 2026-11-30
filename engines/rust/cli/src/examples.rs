@@ -1,10 +1,10 @@
 //! Experimental: reads the examples of a policy and checks each one's outcome against its report.
 
-use crate::outcome::{self, Item, Region, heading, requirement_line};
 use crate::pretty::{Mark, Show, Style, escape};
 use ergo_policy_sentences::{
     SyntaxError, example_for_problems, parse_example_for, parse_when, unread_aliases, when_problems,
 };
+use ergo_policy_engine::outcome::{self, Item, Region, heading, requirement_line};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
