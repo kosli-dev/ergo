@@ -11,8 +11,10 @@ git config user.name test
 git config user.email test@example.com
 mkdir -p .github bin engines/rego/src/shared spec/policy spec/report engines/rust/engine engines/rust/cli engines/rust/sentences-wasm
 cp "$script" .github/release.sh
-printf '%s\n' '#!/bin/sh' 'echo 1' > bin/gh
-chmod +x bin/gh
+printf '%s\n' '#!/bin/sh' 'if [ "$1 $2" = "release view" ]; then' '  grep -qxF "$3" "$STUB_RELEASES" 2> /dev/null' '  exit' 'fi' 'echo 1' > bin/gh
+printf '%s\n' '#!/bin/sh' 'if [ -n "$STUB_CRATES_DOWN" ]; then' '  exit 7' 'fi' 'for last; do :; done' 'if grep -qxF "${last#https://crates.io/api/v1/crates/}" "$STUB_CRATES" 2> /dev/null; then' '  printf 200' 'else' '  printf "${STUB_CRATES_CODE:-404}"' 'fi' > bin/curl
+chmod +x bin/gh bin/curl
+export STUB_RELEASES="$dir/releases" STUB_CRATES="$dir/crates"
 export PATH="$dir/work/bin:$PATH"
 
 readme() {
@@ -152,4 +154,21 @@ git push --quiet origin HEAD:main 2> /dev/null
 refuses "REFERENCE.md on main still says v0.1-dev, the spec being released" rego-v0.1.0
 refuses "REFERENCE.md on main still says v0.1-dev, the spec being released" spec-v0.1
 
-echo "release.sh refuses a rust tag with -dev, with a version that isn't the workspace's, without notes, and until CLI.md shows the engine and the download, OPA.md the spec, and README.md the spec of the example, and until no page says the spec is -dev"
+setup 0.1.0 0.1.0
+echo rust-v0.1.0 > "$dir/releases"
+refuses "rust-v0.1.0 is already released. Release the next patch version instead." rust-v0.1.0
+echo rego-v0.1.0 > "$dir/releases"
+refuses "rego-v0.1.0 is already released. Release the next patch version instead." rego-v0.1.0
+: > "$dir/releases"
+refuses "Nothing pushed." rego-v0.1.0
+
+echo ergo-policy-engine/0.1.0 > "$dir/crates"
+refuses "ergo-policy-engine 0.1.0 is already on crates.io. Release the next patch version instead." rust-v0.1.0
+refuses "Nothing pushed." rego-v0.1.0
+: > "$dir/crates"
+STUB_CRATES_DOWN=1 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0, so nothing was tagged." rust-v0.1.0
+STUB_CRATES_DOWN=1 refuses "Nothing pushed." rego-v0.1.0
+STUB_CRATES_CODE=503 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0" rust-v0.1.0
+refuses "Nothing pushed." rust-v0.1.0
+
+echo "release.sh refuses a rust tag with -dev, with a version that isn't the workspace's, without notes, and until CLI.md shows the engine and the download, OPA.md the spec, and README.md the spec of the example, and until no page says the spec is -dev, and a version already released on GitHub or crates.io"
