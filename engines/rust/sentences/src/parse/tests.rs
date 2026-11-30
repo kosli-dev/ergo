@@ -20,3 +20,56 @@ fn a_check_stops_at_the_word_no_reading_takes_and_lists_the_words_it_could_take(
         }
     );
 }
+
+#[test]
+fn a_check_that_stops_after_a_value_lists_what_can_follow_the_value() {
+    assert_eq!(
+        check_stop("deployed_at is at most 7 days after built_at"),
+        Stop {
+            column: 26,
+            expected: words(&["and", "followed", "ignoring", "plus"]),
+        }
+    );
+}
+
+#[test]
+fn a_check_that_stops_after_every_and_a_path_lists_the_phrases_and_whose() {
+    assert_eq!(
+        check_stop("every pull_requests has at least 2 approvers"),
+        Stop {
+            column: 21,
+            expected: words(&[
+                "contains", "does", "ends", "equals", "exists", "is", "matches", "named", "starts",
+                "that", "whose",
+            ]),
+        }
+    );
+}
+
+#[test]
+fn a_check_that_stops_after_a_whose_lists_what_ends_the_condition_and_the_phrases() {
+    assert_eq!(
+        check_stop(r#"every tests whose kind is "unit" has status equal to "passed""#),
+        Stop {
+            column: 34,
+            expected: words(&[
+                "and", "contains", "does", "ends", "equals", "exists", "followed", "ignoring",
+                "is", "matches", "starts", "within",
+            ]),
+        }
+    );
+}
+
+#[test]
+fn a_check_that_ends_too_early_stops_after_its_last_word_and_names_what_reads_there() {
+    assert_eq!(
+        check_stop("x is at least"),
+        Stop {
+            column: 14,
+            expected: words(&[
+                "a number", "a path", "a string", "count", "days", "false", "first", "hours",
+                "item", "last", "minutes", "null", "seconds", "sum", "true", "weeks",
+            ]),
+        }
+    );
+}
