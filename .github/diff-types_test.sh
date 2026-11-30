@@ -15,14 +15,14 @@ import sys
 root, dump = sys.argv[1], sys.argv[2]
 
 
-def row(check, passed, cause, name="x", value=1, subject="s1"):
+def row(check, passed, cause, name="x", value=1, subject="s1", locations=None):
     return {
         "requirement": "r",
         "subject": {"type": "thing", "id": subject},
         "check": check,
         "passed": passed,
         "cause": cause,
-        "inputs": [{"name": name, "value": value, "locations": ["/x"]}],
+        "inputs": [{"name": name, "value": value, "locations": locations or ["/x"]}],
     }
 
 
@@ -40,6 +40,31 @@ scenarios = [
     ),
     ("cause differs", {"results": [failed]}, {"results": [row("c", False, "missing")]}),
     ("inputs differ", {"results": [satisfied]}, {"results": [row("c", True, "satisfied", name="y")]}),
+    (
+        "locations differ",
+        {"results": [satisfied]},
+        {"results": [row("c", True, "satisfied", locations=["/y"])]},
+    ),
+    (
+        "value differs",
+        {"results": [satisfied]},
+        {"results": [row("c", True, "satisfied", value=2)]},
+    ),
+    (
+        "message differs",
+        {"results": [dict(satisfied, message="a")]},
+        {"results": [dict(satisfied, message="b")]},
+    ),
+    (
+        "failures differ",
+        {"results": [dict(satisfied, failures=[{"inputs": [{"name": "a"}]}])]},
+        {"results": [dict(satisfied, failures=[{"inputs": [{"name": "b"}]}])]},
+    ),
+    (
+        "inputs not pinned",
+        {"results": [{k: v for k, v in satisfied.items() if k != "inputs"}]},
+        {"results": [row("c", True, "satisfied", name="y")]},
+    ),
     (
         "dollar row ignored",
         {"results": [satisfied]},
@@ -87,12 +112,18 @@ fail() {
 
 python3 "$script" --root "$root" --dump "$dump" > "$out" || fail "a run with a dump should exit 0"
 grep -q "type 1 (verdict differs): 5" "$out" || fail "five verdict differences expected"
-grep -q "type 2 (a row's cause differs): 1" "$out" || fail "one cause difference expected"
-grep -q "type 3 (anything else): 4" "$out" || fail "four other differences expected"
+grep -q "type 2 (a row's cause or inputs differ): 4" "$out" || fail "a cause, inputs, locations and a value difference expected"
+grep -q "type 3 (anything else): 6" "$out" || fail "six other differences expected"
+grep -q "^- t / g / inputs differ" "$out" || fail "an inputs difference is type 2"
+grep -q "^- t / g / locations differ" "$out" || fail "a locations difference inside inputs is type 2"
+grep -q "^- t / g / value differs" "$out" || fail "a value difference inside inputs is type 2"
+grep -q "^- t / g / message differs" "$out" && fail "a message difference is type 3 and must not be listed"
+grep -q "^- t / g / failures differ" "$out" && fail "a difference under failures is type 3 and must not be listed"
+grep -q "^- t / g / inputs not pinned" "$out" && fail "a case that doesn't pin inputs is type 3 and must not be listed"
 grep -q "^- t / g / passed differs" "$out" || fail "type 1 list should name the case"
 grep -q "^- t / g / cause differs" "$out" || fail "type 2 list should name the case"
 grep -q "^- t / g / nested cause" "$out" && fail "a nested cause is type 3 and must not be listed"
-grep -q "t: 5 / 1 / 4" "$out" || fail "the family line should count per type"
+grep -q "t: 5 / 4 / 6" "$out" || fail "the family line should count per type"
 grep -q "^- violations are not compared; 1 known failure pins them" "$out" || fail "the violations line should count the cases that pin them"
 grep -q "known_differences.*: 0" "$out" || fail "an empty known_differences should say 0"
 
@@ -104,7 +135,7 @@ if python3 "$script" --root "$root" --dump "$dump" --require-no-type-1 > "$out" 
   fail "--require-no-type-1 should exit non-zero when a type 1 is left"
 fi
 
-printf 't / g / cause differs\nt / g / inputs differ\n' > "$root/engines/rust/known-failures.txt"
+printf 't / g / cause differs\nt / g / inputs differ\nt / g / locations differ\n' > "$root/engines/rust/known-failures.txt"
 python3 "$script" --root "$root" --dump "$dump" --require-no-type-1 > "$out" || fail "--require-no-type-1 should pass without type 1"
 grep -q "type 1 (verdict differs): 0" "$out" || fail "no type 1 expected"
 

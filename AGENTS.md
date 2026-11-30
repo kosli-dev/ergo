@@ -141,8 +141,8 @@ When a change touches how a message or a cause is worked out, run `python3 spec/
 Sort every difference between the Rego engine and the Rust engine by what differs, as `.github/diff-types.py` does.
 
 - A **type 1** difference changes a verdict, so a check passes in one engine and fails in the other. It is never accepted: fix it in the same change, and a pull request doesn't merge with one.
-- A **type 2** difference changes only a row's cause. Fix it as soon as you can, in the same change when it's small.
-- A **type 3** difference changes only the wording or where a piece sits. Fix it when that's cheap, and otherwise defer it.
+- A **type 2** difference leaves every verdict as it is and changes a row's `cause` or `inputs`: a name, a value, a location or an outcome. Tools read both, so it ranks above wording. Fix it as soon as you can, in the same change when it's small.
+- A **type 3** difference changes only the wording of a message, the entries under `failures` or where a piece sits. Fix it when that's cheap, and otherwise defer it.
 
 A type 1 difference found, whether the engines agree on it or not, also gets a spec case with the right verdict, written by hand from the rule, in the same change that records it in `spec/OPEN.md`. The case fails in each engine that gets it wrong, and is listed as a known failure there (`engines/rust/known-failures.txt`, `known_differences` in `engines/rego/tests/spec_test.rego`), so the nightly shows it.
 

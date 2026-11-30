@@ -11,7 +11,7 @@ from decimal import Decimal
 
 TYPES = [
     (1, "type 1 (verdict differs)"),
-    (2, "type 2 (a row's cause differs)"),
+    (2, "type 2 (a row's cause or inputs differ)"),
     (3, "type 3 (anything else)"),
 ]
 
@@ -144,7 +144,7 @@ def verdict_differs(case, report):
     return False
 
 
-def cause_differs(case, report):
+def cause_or_inputs_differ(case, report):
     rows = rows_of(case, report)
     if rows is None:
         return False
@@ -152,6 +152,8 @@ def cause_differs(case, report):
     for key, expected in left.items():
         for a, b in zip(expected, right.get(key, [])):
             if key_of(a.get("cause")) != key_of(b.get("cause")):
+                return True
+            if "inputs" in a and key_of(a["inputs"]) != key_of(b.get("inputs")):
                 return True
     return False
 
@@ -161,7 +163,7 @@ def classify(case, report):
         return 3
     if verdict_differs(case, report):
         return 1
-    if cause_differs(case, report):
+    if cause_or_inputs_differ(case, report):
         return 2
     return 3
 
