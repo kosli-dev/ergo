@@ -57,6 +57,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of member of ms is at most x.n",
+        "count of member of ms is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of mm named by $params.k is at most x.n",
+        "count of member of mm named by $params.k is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "count of member of $params.ms is at most x.n",
         "count of member of $params.ms is at most x.n",
         &[],
@@ -13897,6 +13909,8 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
+    ("every es as x", "every es as x", &[], &[]),
+    ("every es, if any, as x", "every es, if any, as x", &[], &[]),
     (
         "every items as x, last of x.subs sorted by t named by $params.km as y",
         "every items as x, last of x.subs sorted by t named by $params.km as y",

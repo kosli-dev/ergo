@@ -5424,5 +5424,109 @@
         ]
       }
     ]
+  },
+  {
+    "description": "count of member of a root that isn't an object, or that a key from outside the item names, on a for line over an empty list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"list_if_any": {"for": "every es, if any, as x", "assert": "count of member of ms is at most x.n"}, "list": {"for": "every es as x", "assert": "count of member of ms is at most x.n"}, "key_if_any": {"for": "every es, if any, as x", "assert": "count of member of mm named by $params.k is at most x.n"}, "key": {"for": "every es as x", "assert": "count of member of mm named by $params.k is at most x.n"}}}}},
+    "params": {"k": "zz"},
+    "cases": [
+      {
+        "description": "fails on the root before any item, with or without if any, and says the empty list after it only without if any",
+        "rules": ["for.roots", "walk.member.not_an_object", "problems.all_said"],
+        "input": {"things": [{"id": "t1", "es": [], "ms": [{"v": 1}, {"v": 5}], "mm": {"a": {"v": 1}, "zz": "s"}}]},
+        "results": [
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "key", "passed": false, "cause": "unusable",
+            "inputs": [
+              {"name": "count of member of mm named by $params.k", "value": null, "locations": []},
+              {"name": "es[]", "value": [], "locations": [], "outcome": "usable"},
+              {"name": "mm named by $params.k", "value": [], "locations": [], "outcome": "unusable"}
+            ],
+            "message": "mm.zz is \"s\", which isn't an object; es is []",
+            "failures": [
+              {"kind": "assertion", "name": "count of member of mm named by $params.k is at most x.n", "cause": "unusable", "message": "", "locations": ["$policy:/requirements/r/checks/key/assert"],
+                "inputs": [
+                  {"name": "count of member of mm named by $params.k", "value": null, "locations": []}
+                ],
+                "failures": [
+                  {"kind": "list", "name": "mm.zz", "cause": "unusable", "message": "mm.zz is \"s\", which isn't an object",
+                    "inputs": [
+                      {"name": "mm.zz", "value": "s", "locations": ["/things/0/mm/zz"], "outcome": "unusable"}
+                    ],
+                    "failures": []}
+                ]},
+              {"kind": "list", "name": "es", "cause": "value", "message": "es is []",
+                "inputs": [
+                  {"name": "es", "value": [], "locations": ["/things/0/es"], "outcome": "usable"}
+                ],
+                "failures": []}
+            ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "key_if_any", "passed": false, "cause": "unusable",
+            "inputs": [
+              {"name": "count of member of mm named by $params.k", "value": null, "locations": []},
+              {"name": "es[]", "value": [], "locations": [], "outcome": "usable"},
+              {"name": "mm named by $params.k", "value": [], "locations": [], "outcome": "unusable"}
+            ],
+            "message": "mm.zz is \"s\", which isn't an object",
+            "failures": [
+              {"kind": "assertion", "name": "count of member of mm named by $params.k is at most x.n", "cause": "unusable", "message": "", "locations": ["$policy:/requirements/r/checks/key_if_any/assert"],
+                "inputs": [
+                  {"name": "count of member of mm named by $params.k", "value": null, "locations": []}
+                ],
+                "failures": [
+                  {"kind": "list", "name": "mm.zz", "cause": "unusable", "message": "mm.zz is \"s\", which isn't an object",
+                    "inputs": [
+                      {"name": "mm.zz", "value": "s", "locations": ["/things/0/mm/zz"], "outcome": "unusable"}
+                    ],
+                    "failures": []}
+                ]}
+            ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "list", "passed": false, "cause": "unusable",
+            "inputs": [
+              {"name": "count of member of ms", "value": null, "locations": []},
+              {"name": "es[]", "value": [], "locations": [], "outcome": "usable"},
+              {"name": "ms", "value": [], "locations": [], "outcome": "unusable"}
+            ],
+            "message": "ms is [{\"v\": 1}, {\"v\": 5}], which isn't an object; es is []",
+            "failures": [
+              {"kind": "assertion", "name": "count of member of ms is at most x.n", "cause": "unusable", "message": "", "locations": ["$policy:/requirements/r/checks/list/assert"],
+                "inputs": [
+                  {"name": "count of member of ms", "value": null, "locations": []}
+                ],
+                "failures": [
+                  {"kind": "list", "name": "ms", "cause": "unusable", "message": "ms is [{\"v\": 1}, {\"v\": 5}], which isn't an object",
+                    "inputs": [
+                      {"name": "ms", "value": [{"v": 1}, {"v": 5}], "locations": ["/things/0/ms"], "outcome": "unusable"}
+                    ],
+                    "failures": []}
+                ]},
+              {"kind": "list", "name": "es", "cause": "value", "message": "es is []",
+                "inputs": [
+                  {"name": "es", "value": [], "locations": ["/things/0/es"], "outcome": "usable"}
+                ],
+                "failures": []}
+            ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "list_if_any", "passed": false, "cause": "unusable",
+            "inputs": [
+              {"name": "count of member of ms", "value": null, "locations": []},
+              {"name": "es[]", "value": [], "locations": [], "outcome": "usable"},
+              {"name": "ms", "value": [], "locations": [], "outcome": "unusable"}
+            ],
+            "message": "ms is [{\"v\": 1}, {\"v\": 5}], which isn't an object",
+            "failures": [
+              {"kind": "assertion", "name": "count of member of ms is at most x.n", "cause": "unusable", "message": "", "locations": ["$policy:/requirements/r/checks/list_if_any/assert"],
+                "inputs": [
+                  {"name": "count of member of ms", "value": null, "locations": []}
+                ],
+                "failures": [
+                  {"kind": "list", "name": "ms", "cause": "unusable", "message": "ms is [{\"v\": 1}, {\"v\": 5}], which isn't an object",
+                    "inputs": [
+                      {"name": "ms", "value": [{"v": 1}, {"v": 5}], "locations": ["/things/0/ms"], "outcome": "unusable"}
+                    ],
+                    "failures": []}
+                ]}
+            ]}
+        ]
+      }
+    ]
   }
 ]

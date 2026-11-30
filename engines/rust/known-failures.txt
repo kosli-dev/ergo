@@ -274,6 +274,7 @@ list_starts / a name that walks a subject that is a list, read on the right of a
 list_starts / every, some, count of and sum of walk a subject that is a list / an empty list fails every and some as value and counts nothing
 list_starts / every, some, count of and sum of walk a subject that is a list / an item that isn't an object fails as not_an_object, and a missing field as absent
 list_starts / every, some, count of and sum of walk a subject that is a list / only the list the path starts at is walked, so a list inside it is an item that isn't an object
+members / count of member of a root that isn't an object, or that a key from outside the item names, on a for line over an empty list / fails on the root before any item, with or without if any, and says the empty list after it only without if any
 members / count of member of and sum of member of a root that isn't an object on a for line / says once, before any item, that the root isn't an object
 members / every member of on a for line whose whose reads a named by key from $params that isn't text, beside a member that fails on its own field / says the key in each member, the member that has its field too, in key order
 messages / a clause that an earlier sentence of the row already gave / is left out of the row's message and of the option's, and each sentence keeps its whole message
