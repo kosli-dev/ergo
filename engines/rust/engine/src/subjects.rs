@@ -2309,6 +2309,18 @@ fn without_tokens(pointer: &str, n: usize) -> String {
     out.to_string()
 }
 
+const PLAIN_VALUE: &str = "text, a number or true or false";
+
+fn subject_fault(id: Option<&Id>, own: &str, value: &Value) -> (Cause, String) {
+    match (id, value) {
+        (Some(Id::Value), Value::Object(_) | Value::Array(_)) => (
+            Cause::Unusable,
+            ops::message::stated(own, Cause::Unusable, value, PLAIN_VALUE),
+        ),
+        _ => (Cause::Null, format!("{own} is null")),
+    }
+}
+
 fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Option<IdFault> {
     if !judged.id.is_null() || judged.entry.key.is_some() {
         return None;
@@ -2335,7 +2347,8 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
     } else {
         Start::Subject
     };
-    let (cause, path, stop, clause) = if at.value.is_object() {
+    let by_value = lowered.id == Some(Id::Value);
+    let (cause, path, stop, clause) = if at.value.is_object() && !by_value {
         let steps = match &lowered.id {
             Some(Id::Path(steps)) => steps.clone(),
             _ => Vec::new(),
@@ -2387,13 +2400,21 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
     } else {
         let name = rooted_name(&segs, &[], &root, child);
         let mut said: Vec<String> = chain.clone();
+        let mut cause = Cause::Null;
         if key_steps.is_empty() {
             let own = said.pop().unwrap_or_else(|| name.clone());
-            said.push(format!("{own} is null"));
+            let (found, text) = subject_fault(lowered.id.as_ref(), &own, at.value);
+            cause = found;
+            said.push(text);
+        } else if by_value && !at.value.is_null() {
+            let (found, text) =
+                subject_fault(lowered.id.as_ref(), &steps_name(keys), at.value);
+            cause = found;
+            said.push(text);
         } else {
             said.push(present_text(Start::Subject, key_steps.clone(), &item_ctx));
         }
-        (Cause::Null, name, at.location.render(), said.join(": "))
+        (cause, name, at.location.render(), said.join(": "))
     };
     let item_name = if listed {
         rooted_name(item_segs, &[], &root, child)
