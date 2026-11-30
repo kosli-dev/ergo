@@ -31,6 +31,30 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("x.n exists", "x.n exists", &[], &[]),
     (
+        "x.n is at least count of zs plus 1",
+        "x.n is at least count of zs plus 1",
+        &[],
+        &[],
+    ),
+    (
+        "x.n is at least sum of $params.sv",
+        "x.n is at least sum of $params.sv",
+        &[],
+        &[],
+    ),
+    (
+        "x.n is at least sum of member of $params.sm",
+        "x.n is at least sum of member of $params.sm",
+        &[],
+        &[],
+    ),
+    (
+        "x.n is at least sum of zx",
+        "x.n is at least sum of zx",
+        &[],
+        &[],
+    ),
+    (
         "count of member of evidence whose kind is \"approval\" is 1",
         "count of member of evidence whose kind is \"approval\" is 1",
         &[],
@@ -14063,6 +14087,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
+    ("every xs, if any, as x", "every xs, if any, as x", &[], &[]),
     (
         "every ws as w, every w.ys whose n is at least count of w.rv, if any, as y",
         "every ws as w, every w.ys whose n is at least count of w.rv, if any, as y",

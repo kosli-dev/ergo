@@ -117079,5 +117079,1429 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a count of beside a plus, or a sum of a root that holds a value it can't add, in a sentence under a for line, reads the root once, before any item, on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "count_plus": {
+              "for": "every xs, if any, as x",
+              "assert": "x.n is at least count of zs plus 1"
+            },
+            "sum_field": {
+              "for": "every xs, if any, as x",
+              "assert": "x.n is at least sum of zx"
+            },
+            "sum_param": {
+              "for": "every xs, if any, as x",
+              "assert": "x.n is at least sum of $params.sv"
+            },
+            "sum_param_all": {
+              "for": "every xs as x",
+              "assert": "x.n is at least sum of $params.sv"
+            },
+            "sum_member_param": {
+              "for": "every xs, if any, as x",
+              "assert": "x.n is at least sum of member of $params.sm"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "sv": [
+        1,
+        "x"
+      ],
+      "sm": {
+        "a": 1,
+        "b": "x"
+      }
+    },
+    "cases": [
+      {
+        "description": "fails on an empty list with if any as unusable when the counted root is text or a summed root holds text, and says the root once, before xs is [] without if any",
+        "rules": [
+          "for.roots",
+          "tally.fail",
+          "tally.sum",
+          "tally.member",
+          "problems.where_said",
+          "problems.all_said",
+          "problems.same_path"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zs": "s",
+              "zx": [
+                1,
+                "x"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count_plus",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zs"
+                        ],
+                        "name": "zs",
+                        "outcome": "unusable",
+                        "value": "s"
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "zs is \"s\", which isn't a list or an object",
+                    "name": "zs"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of zs plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [],
+                    "name": "count of zs",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count_plus/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least count of zs plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of zs",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "count of zs plus 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "zs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "zs is \"s\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_field",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zx/1"
+                        ],
+                        "name": "zx[1]",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zx/1"
+                    ],
+                    "message": "item 2 of zx is \"x\", which isn't a number",
+                    "name": "item 2 of zx",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zx/0",
+                      "/ts/0/zx/1"
+                    ],
+                    "name": "sum of zx",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_field/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of zx"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zx/0",
+                  "/ts/0/zx/1"
+                ],
+                "name": "sum of zx",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zx/0",
+                  "/ts/0/zx/1"
+                ],
+                "name": "zx[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              }
+            ],
+            "message": "item 2 of zx is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_member_param",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sm/b"
+                        ],
+                        "name": "$params.sm.b",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sm/b"
+                    ],
+                    "message": "member b of $params.sm is \"x\", which isn't a number",
+                    "name": "member b of $params.sm",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sm/a",
+                      "$params:/sm/b"
+                    ],
+                    "name": "sum of member of $params.sm",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_member_param/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of member of $params.sm"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sm/a",
+                  "$params:/sm/b"
+                ],
+                "name": "$params.sm",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sm/a",
+                  "$params:/sm/b"
+                ],
+                "name": "sum of member of $params.sm",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "member b of $params.sm is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_param",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sv/1"
+                        ],
+                        "name": "$params.sv[1]",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sv/1"
+                    ],
+                    "message": "item 2 of $params.sv is \"x\", which isn't a number",
+                    "name": "item 2 of $params.sv",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sv/0",
+                      "$params:/sv/1"
+                    ],
+                    "name": "sum of $params.sv",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_param/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of $params.sv"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "$params.sv[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "sum of $params.sv",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.sv is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_param_all",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sv/1"
+                        ],
+                        "name": "$params.sv[1]",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sv/1"
+                    ],
+                    "message": "item 2 of $params.sv is \"x\", which isn't a number",
+                    "name": "item 2 of $params.sv",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sv/0",
+                      "$params:/sv/1"
+                    ],
+                    "name": "sum of $params.sv",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_param_all/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of $params.sv"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "$params.sv[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "sum of $params.sv",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.sv is \"x\", which isn't a number; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says the root once with no item in front, with an item",
+        "rules": [
+          "for.roots",
+          "tally.fail",
+          "tally.sum",
+          "tally.member",
+          "problems.where_said",
+          "problems.all_said"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 5
+                }
+              ],
+              "zs": "s",
+              "zx": [
+                1,
+                "x"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count_plus",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zs"
+                        ],
+                        "name": "zs",
+                        "outcome": "unusable",
+                        "value": "s"
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "zs is \"s\", which isn't a list or an object",
+                    "name": "zs"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of zs plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [],
+                    "name": "count of zs",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count_plus/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least count of zs plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of zs",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "count of zs plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "zs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "zs is \"s\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_field",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zx/1"
+                        ],
+                        "name": "zx[1]",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zx/1"
+                    ],
+                    "message": "item 2 of zx is \"x\", which isn't a number",
+                    "name": "item 2 of zx",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zx/0",
+                      "/ts/0/zx/1"
+                    ],
+                    "name": "sum of zx",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_field/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of zx"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zx/0",
+                  "/ts/0/zx/1"
+                ],
+                "name": "sum of zx",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zx/0",
+                  "/ts/0/zx/1"
+                ],
+                "name": "zx[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              }
+            ],
+            "message": "item 2 of zx is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_member_param",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sm/b"
+                        ],
+                        "name": "$params.sm.b",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sm/b"
+                    ],
+                    "message": "member b of $params.sm is \"x\", which isn't a number",
+                    "name": "member b of $params.sm",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sm/a",
+                      "$params:/sm/b"
+                    ],
+                    "name": "sum of member of $params.sm",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_member_param/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of member of $params.sm"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sm/a",
+                  "$params:/sm/b"
+                ],
+                "name": "$params.sm",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sm/a",
+                  "$params:/sm/b"
+                ],
+                "name": "sum of member of $params.sm",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  }
+                ]
+              }
+            ],
+            "message": "member b of $params.sm is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_param",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sv/1"
+                        ],
+                        "name": "$params.sv[1]",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sv/1"
+                    ],
+                    "message": "item 2 of $params.sv is \"x\", which isn't a number",
+                    "name": "item 2 of $params.sv",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sv/0",
+                      "$params:/sv/1"
+                    ],
+                    "name": "sum of $params.sv",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_param/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of $params.sv"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "$params.sv[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "sum of $params.sv",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.sv is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_param_all",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sv/1"
+                        ],
+                        "name": "$params.sv[1]",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sv/1"
+                    ],
+                    "message": "item 2 of $params.sv is \"x\", which isn't a number",
+                    "name": "item 2 of $params.sv",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sv/0",
+                      "$params:/sv/1"
+                    ],
+                    "name": "sum of $params.sv",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_param_all/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of $params.sv"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "$params.sv[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "sum of $params.sv",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.sv is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails on an empty list with if any as null when the counted root is null or a summed subject field holds null",
+        "rules": [
+          "for.roots",
+          "tally.fail",
+          "tally.sum",
+          "problems.where_said",
+          "problems.all_said"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zs": null,
+              "zx": [
+                1,
+                null
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count_plus",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zs"
+                        ],
+                        "name": "zs",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "zs is null",
+                    "name": "zs"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of zs plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [],
+                    "name": "count of zs",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count_plus/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least count of zs plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of zs",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "count of zs plus 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "zs",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "zs is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "sum_field",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zx/1"
+                        ],
+                        "name": "zx[1]",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zx/1"
+                    ],
+                    "message": "item 2 of zx is null",
+                    "name": "item 2 of zx",
+                    "value": null
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zx/0",
+                      "/ts/0/zx/1"
+                    ],
+                    "name": "sum of zx",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_field/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of zx"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zx/0",
+                  "/ts/0/zx/1"
+                ],
+                "name": "sum of zx",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zx/0",
+                  "/ts/0/zx/1"
+                ],
+                "name": "zx[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of zx is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_member_param",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sm/b"
+                        ],
+                        "name": "$params.sm.b",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sm/b"
+                    ],
+                    "message": "member b of $params.sm is \"x\", which isn't a number",
+                    "name": "member b of $params.sm",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sm/a",
+                      "$params:/sm/b"
+                    ],
+                    "name": "sum of member of $params.sm",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_member_param/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of member of $params.sm"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sm/a",
+                  "$params:/sm/b"
+                ],
+                "name": "$params.sm",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sm/a",
+                  "$params:/sm/b"
+                ],
+                "name": "sum of member of $params.sm",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "member b of $params.sm is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_param",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sv/1"
+                        ],
+                        "name": "$params.sv[1]",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sv/1"
+                    ],
+                    "message": "item 2 of $params.sv is \"x\", which isn't a number",
+                    "name": "item 2 of $params.sv",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sv/0",
+                      "$params:/sv/1"
+                    ],
+                    "name": "sum of $params.sv",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_param/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of $params.sv"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "$params.sv[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "sum of $params.sv",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.sv is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_param_all",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/sv/1"
+                        ],
+                        "name": "$params.sv[1]",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/sv/1"
+                    ],
+                    "message": "item 2 of $params.sv is \"x\", which isn't a number",
+                    "name": "item 2 of $params.sv",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/sv/0",
+                      "$params:/sv/1"
+                    ],
+                    "name": "sum of $params.sv",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_param_all/assert"
+                ],
+                "message": "",
+                "name": "x.n is at least sum of $params.sv"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "$params.sv[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/sv/0",
+                  "$params:/sv/1"
+                ],
+                "name": "sum of $params.sv",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.sv is \"x\", which isn't a number; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
