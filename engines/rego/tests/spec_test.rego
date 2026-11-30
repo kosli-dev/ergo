@@ -818,7 +818,7 @@ test_a_case_with_the_shown_mark_is_read_as_one_without if {
 	failures == set() with data.spec.cases as {"topic": [{
 		"description": "group",
 		"policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
-		"cases": [{"description": "case", "shown": true, "input": {"x": 1}, "results": [{
+		"cases": [{"description": "case", "shown": ["path.start"], "input": {"x": 1}, "results": [{
 			"requirement": "s", "subject": {"type": "subject", "id": {"x": 1}}, "check": "c",
 			"passed": true, "cause": "satisfied", "inputs": [{"name": "x", "value": 1, "locations": ["/x"]}],
 		}]}],

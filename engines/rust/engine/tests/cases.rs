@@ -499,7 +499,7 @@ fn a_case_field_that_is_not_an_object_fails() {
 
 #[test]
 fn a_case_with_the_shown_mark_is_read_as_one_without() {
-    let case = with(&sample_case(), "shown", json!(true));
+    let case = with(&sample_case(), "shown", json!(["path.start"]));
     assert!(passes(&case, &sample_report(), &no_violations));
 }
 

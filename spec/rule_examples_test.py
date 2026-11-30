@@ -23,7 +23,7 @@ CASES = [
         "cases": [
             {
                 "description": "shown case",
-                "shown": True,
+                "shown": ["a.one"],
                 "rules": ["a.one"],
                 "input": {"ts": [{"id": "t1", "x": 2}]},
                 "results": [{"check": "c", "cause": "value", "passed": False, "message": "x is 2 | not 1"}],
@@ -142,6 +142,33 @@ class RuleExamplesTest(unittest.TestCase):
             code, out = run(directory)
             self.assertEqual(code, 1)
             self.assertIn("shown", out)
+
+    def test_a_shown_mark_of_true_fails(self):
+        cases = [{**CASES[0], "cases": [{**CASES[0]["cases"][0], "shown": True}]}]
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=cases)
+            code, out = run(directory)
+            self.assertEqual(code, 1)
+            self.assertIn("shown case", out)
+
+    def test_a_case_is_shown_only_under_the_rules_its_mark_names(self):
+        cases = [{**CASES[0], "cases": [{**CASES[0]["cases"][0], "rules": ["a.one", "a.two"], "shown": ["a.two"]}]}]
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=cases)
+            self.assertEqual(run(directory), (0, ""))
+            text = read(directory)
+        one, two = text.split("**[a.two]**")
+        self.assertNotIn("examples", one)
+        self.assertIn("<!-- examples: a.two -->", two)
+
+    def test_a_mark_naming_a_rule_the_case_does_not_cite_fails_naming_both(self):
+        cases = [{**CASES[0], "cases": [{**CASES[0]["cases"][0], "shown": ["a.two"]}]}]
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=cases)
+            code, out = run(directory)
+            self.assertEqual(code, 1)
+            self.assertIn("shown case", out)
+            self.assertIn("a.two", out)
 
     def test_a_shown_case_that_cites_no_rule_of_the_spec_fails(self):
         cases = [{**CASES[0], "cases": [{**CASES[0]["cases"][0], "rules": ["no.such"]}]}]

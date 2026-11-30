@@ -18,11 +18,15 @@ def shown_cases(root):
                 if "shown" not in case:
                     continue
                 where = f"{os.path.relpath(path, root)}: {group['description']} / {case['description']}"
-                if case["shown"] is not True:
-                    problems.append(f"{where}: shown must be true or left out")
+                names = case["shown"]
+                if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
+                    problems.append(f"{where}: shown must be a list of the rules the case is an example of")
                     continue
-                for name in case["rules"]:
-                    shown.setdefault(name, []).append((group, case))
+                for name in names:
+                    if name not in case.get("rules", []):
+                        problems.append(f"{where}: shown names {name}, which the case doesn't cite in rules")
+                    else:
+                        shown.setdefault(name, []).append((group, case))
     return shown, problems
 
 
