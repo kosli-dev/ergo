@@ -97,6 +97,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of member of zm whose k is at least 1 is at most x.n",
+        "count of member of zm whose k is at least 1 is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw.k that is at least 1 is at most x.n",
+        "count of zw.k that is at least 1 is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "count of member of evidence whose kind is \"approval\" is 1",
         "count of member of evidence whose kind is \"approval\" is 1",
         &[],

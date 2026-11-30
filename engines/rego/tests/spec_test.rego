@@ -14,7 +14,6 @@ known_differences := {
 	"derived / an every or some whose whose reads a root from $input through a key the item holds fails on the root, said once, when each item reads fine / the root is missing",
 	"derived / an every or some whose whose reads a root from $input through a key the item holds fails on the root, said once, when each item reads fine / the root is null",
 	"derived / an every or some whose whose reads a root from $params through a key the item holds fails on the root, said once, when each item reads fine / the root is null",
-	"for / a count of in a sentence under a for line whose whose can't decide an item reads the root once, before any item, on an empty list too / fails on an empty list with if any as unusable and says the item the whose can't decide once, as the count says it alone",
 	"for / a for line whose second list has a named by key from $params that is missing / says the key once and then each item's list that fails whatever the key",
 	"for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too / fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text",
 	"for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is empty with no if any, saying es once and then the key for the item of xs that holds 3",
