@@ -2107,7 +2107,7 @@ fn walk_faults(walk: &Walk, outer_ctx: &Ctx) -> Vec<String> {
     }
 }
 
-mod member;
+pub(crate) mod member;
 
 #[cfg(test)]
 mod tests;

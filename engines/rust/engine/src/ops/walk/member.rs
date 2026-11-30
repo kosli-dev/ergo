@@ -59,7 +59,7 @@ pub(super) fn split(path: &Path) -> (Path, bool) {
     }
 }
 
-pub(super) fn named(key: &str, list: &str) -> String {
+pub(crate) fn named(key: &str, list: &str) -> String {
     format!("member {} of {list}", name::key_text(key))
 }
 

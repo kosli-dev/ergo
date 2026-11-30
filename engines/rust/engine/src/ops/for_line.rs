@@ -692,11 +692,12 @@ impl For {
             let first_alias = self.items[0].alias.as_str();
             let root = undecided_whose().find_map(|(check, _)| {
                 let keys = super::key_base::unreadable_keys(check, &outer);
-                let roots: Vec<Clause> = super::message::line_whose_root_clauses(&[check], &outer)
-                    .into_iter()
-                    .chain(super::message::walked_root_clauses(&[check], &outer))
-                    .filter(|root| !keys.iter().any(|(_, key)| *key == root.text))
-                    .collect();
+                let roots: Vec<Clause> =
+                    super::message::listed_root_clauses(&[check], &outer, true)
+                        .into_iter()
+                        .chain(super::message::walked_root_clauses(&[check], &outer))
+                        .filter(|root| !keys.iter().any(|(_, key)| *key == root.text))
+                        .collect();
                 let line = super::clause::lines(&roots).into_iter().next()?;
                 Some(if reads_alias(check, first_alias) {
                     line
@@ -1965,7 +1966,7 @@ impl For {
             .iter()
             .flat_map(|item| item.whose.iter())
             .collect();
-        let mut clauses = super::message::line_whose_root_clauses(&whose, &outer);
+        let mut clauses = super::message::listed_root_clauses(&whose, &outer, true);
         clauses.extend(super::message::walked_root_clauses(&whose, &outer));
         for key in self.items.iter().flat_map(|item| sort_keys(&item.how)) {
             if let Some((name, cause, text)) = sort_key_flaw(key, &outer) {
@@ -2025,7 +2026,7 @@ impl For {
             .iter()
             .flat_map(|item| item.whose.iter())
             .collect();
-        let mut clauses = super::message::line_whose_root_clauses(&whose, &outer);
+        let mut clauses = super::message::listed_root_clauses(&whose, &outer, true);
         clauses.extend(super::message::walked_root_clauses(&whose, &outer));
         listed_roots(lines_once(clauses))
             .into_iter()
@@ -2119,7 +2120,7 @@ impl For {
             .flat_map(|item| item.whose.iter())
             .collect();
         let mut clauses = self.root_clauses(ctx);
-        clauses.extend(super::message::line_whose_root_clauses(&whose, &outer));
+        clauses.extend(super::message::listed_root_clauses(&whose, &outer, true));
         for sentence in &self.sentences {
             clauses.extend(sentence_roots_listed(&sentence.check, &outer));
         }

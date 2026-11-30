@@ -426,7 +426,7 @@ fn root_clauses_say_a_list_from_the_subject_a_count_in_the_item_cant_walk() {
         .into_iter()
         .map(|clause| clause.text)
         .collect();
-    assert_eq!(text, ["pr.z is \"ab\", which isn't a list"]);
+    assert_eq!(text, ["pr.z is \"ab\", which isn't a list or an object"]);
 }
 
 #[test]
@@ -786,7 +786,11 @@ fn root_clauses_read_a_count_or_a_sum_in_a_whose_as_it_reads_on_its_own() {
             json!([1, "x"]),
             vec![r#"item 2 of $params.ms is "x", which isn't a number"#],
         ),
-        ("sum of", json!([1, null]), vec!["item 2 of $params.ms is null"]),
+        (
+            "sum of",
+            json!([1, null]),
+            vec!["item 2 of $params.ms is null"],
+        ),
         (
             "sum of member of",
             json!({"a": "x", "b": 1}),
