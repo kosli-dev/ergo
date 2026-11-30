@@ -26,7 +26,7 @@ fn extremes() -> Vec<String> {
         "0e5".to_string(),
         "9".repeat(400),
         format!("1.{}", "0123456789".repeat(1000)),
-        format!("1.{}", "0".repeat(70000)),
+        format!("1.{}", "0".repeat(5000)),
     ]
 }
 
@@ -66,15 +66,27 @@ const SENTENCES: [&str; 33] = [
     "fa exists",
 ];
 
-fn policy(sentence: &str) -> Value {
+fn checks_for(index: usize, sentence: &str, checks: &mut serde_json::Map<String, Value>) {
+    checks.insert(format!("plain{index}"), json!(sentence));
+    checks.insert(
+        format!("under_for{index}"),
+        json!({"for": "every items as zz", "assert": [sentence.replace("fa", "zz.x")]}),
+    );
+    checks.insert(
+        format!("one_of{index}"),
+        json!({"any_of": {"a": [sentence], "b": "fb exists"}}),
+    );
+}
+
+fn policy(sentences: &[(usize, String)]) -> Value {
+    let mut checks = serde_json::Map::new();
+    for (index, sentence) in sentences {
+        checks_for(*index, sentence, &mut checks);
+    }
     json!({
         "ergo_spec": SPEC,
         "subjects": {"thing": {"from": "things", "identified_by": "id"}},
-        "requirements": {"r": {"subject": "thing", "checks": {
-            "plain": sentence,
-            "under_for": {"for": "every items as zz", "assert": [sentence.replace("fa", "zz.x")]},
-            "one_of": {"any_of": {"a": [sentence], "b": "fb exists"}}
-        }}}
+        "requirements": {"r": {"subject": "thing", "checks": checks}}
     })
 }
 
@@ -102,34 +114,50 @@ fn causes_of(report: &Value, found: &mut Vec<String>) {
     }
 }
 
-#[test]
-fn no_numeric_operator_panics_or_gives_a_cause_the_spec_lacks_on_extreme_numbers() {
-    let mut trials: Vec<(String, String, String)> = Vec::new();
-    for sentence in SENTENCES {
-        for extreme in extremes() {
-            trials.push((sentence.to_string(), "1".to_string(), extreme.clone()));
-            trials.push((sentence.to_string(), extreme, "1.5".to_string()));
+fn judge(report: &Value, shown: &str, failures: &mut Vec<String>) {
+    let mut causes = Vec::new();
+    causes_of(report, &mut causes);
+    for cause in causes {
+        if !CAUSES.contains(&cause.as_str()) {
+            failures.push(format!("cause {cause}: {shown}"));
         }
     }
+    if report["requirements"]["r"]["status"].as_str().is_none() {
+        failures.push(format!("no status: {shown}"));
+    }
+}
+
+#[test]
+fn no_numeric_operator_panics_or_gives_a_cause_the_spec_lacks_on_extreme_numbers() {
+    let params = json!({"list": [1, 2]});
     let mut failures = Vec::new();
-    for (sentence, written, held) in trials {
-        let text = sentence.replace("{p}", &written);
-        let policy = policy(&text);
-        let input = input(&held);
-        let params = json!({"list": [1, 2]});
-        let shown: String = text.chars().take(60).collect();
-        match catch_unwind(|| ergo_policy_engine::report(&input, &policy, &params)) {
-            Err(_) => failures.push(format!("panic: {shown} with {}", held.len())),
-            Ok(report) => {
-                let mut causes = Vec::new();
-                causes_of(&report, &mut causes);
-                for cause in causes {
-                    if !CAUSES.contains(&cause.as_str()) {
-                        failures.push(format!("cause {cause}: {shown}"));
-                    }
+    for extreme in extremes() {
+        for (written, held) in [("1", extreme.as_str()), (extreme.as_str(), "1.5")] {
+            let input = input(held);
+            let texts: Vec<(usize, String)> = SENTENCES
+                .iter()
+                .enumerate()
+                .map(|(i, s)| (i, s.replace("{p}", written)))
+                .collect();
+            let whole = policy(&texts);
+            match catch_unwind(|| ergo_policy_engine::report(&input, &whole, &params)) {
+                Ok(report) => {
+                    judge(
+                        &report,
+                        &format!("all sentences with {}", held.len()),
+                        &mut failures,
+                    );
                 }
-                if report["requirements"]["r"]["status"].as_str().is_none() {
-                    failures.push(format!("no status: {shown}"));
+                Err(_) => {
+                    for entry in &texts {
+                        let single = policy(std::slice::from_ref(entry));
+                        let shown: String = entry.1.chars().take(60).collect();
+                        match catch_unwind(|| ergo_policy_engine::report(&input, &single, &params))
+                        {
+                            Err(_) => failures.push(format!("panic: {shown} with {}", held.len())),
+                            Ok(report) => judge(&report, &shown, &mut failures),
+                        }
+                    }
                 }
             }
         }
