@@ -1175,7 +1175,11 @@ fn a_key_under_tests_other_than_examples_and_params_is_refused() {
     ] {
         let mut policy = policy();
         policy["tests"] = tests.clone();
-        assert_eq!(examples::read(&policy, true), Err(problem.to_string()), "{tests}");
+        assert_eq!(
+            examples::read(&policy, true),
+            Err(problem.to_string()),
+            "{tests}"
+        );
     }
 }
 
