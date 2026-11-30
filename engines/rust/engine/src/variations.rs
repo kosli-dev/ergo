@@ -389,39 +389,11 @@ impl Count {
     }
 
     fn plus(&self, other: &Count) -> Count {
-        let mut limbs = Vec::new();
-        let mut carry = 0;
-        for at in 0..self.0.len().max(other.0.len()) {
-            let sum = carry
-                + u64::from(self.0.get(at).copied().unwrap_or(0))
-                + u64::from(other.0.get(at).copied().unwrap_or(0));
-            limbs.push((sum % LIMB) as u32);
-            carry = sum / LIMB;
-        }
-        if carry > 0 {
-            limbs.push(carry as u32);
-        }
-        Count(limbs)
+        Count(add(&self.0, &other.0))
     }
 
     fn times(&self, other: &Count) -> Count {
-        if self.0.is_empty() || other.0.is_empty() {
-            return Count(Vec::new());
-        }
-        let mut limbs = vec![0u64; self.0.len() + other.0.len()];
-        for (i, a) in self.0.iter().enumerate() {
-            let mut carry = 0;
-            for (j, b) in other.0.iter().enumerate() {
-                let sum = limbs[i + j] + u64::from(*a) * u64::from(*b) + carry;
-                limbs[i + j] = sum % LIMB;
-                carry = sum / LIMB;
-            }
-            limbs[i + other.0.len()] += carry;
-        }
-        while limbs.last() == Some(&0) {
-            limbs.pop();
-        }
-        Count(limbs.into_iter().map(|limb| limb as u32).collect())
+        Count(multiply(&self.0, &other.0))
     }
 
     fn power(&self, exponent: usize) -> Count {
@@ -443,6 +415,98 @@ impl Count {
     fn over(&self, most: u32) -> bool {
         self.0.len() > 1 || self.0.first().is_some_and(|limb| *limb > most)
     }
+}
+
+const SHORT: usize = 32;
+
+fn trimmed(mut limbs: Vec<u32>) -> Vec<u32> {
+    while limbs.last() == Some(&0) {
+        limbs.pop();
+    }
+    limbs
+}
+
+fn add(a: &[u32], b: &[u32]) -> Vec<u32> {
+    let mut limbs = Vec::with_capacity(a.len().max(b.len()) + 1);
+    let mut carry = 0;
+    for at in 0..a.len().max(b.len()) {
+        let sum = carry
+            + u64::from(a.get(at).copied().unwrap_or(0))
+            + u64::from(b.get(at).copied().unwrap_or(0));
+        limbs.push((sum % LIMB) as u32);
+        carry = sum / LIMB;
+    }
+    if carry > 0 {
+        limbs.push(carry as u32);
+    }
+    limbs
+}
+
+fn subtract(a: &[u32], b: &[u32]) -> Vec<u32> {
+    let mut limbs = Vec::with_capacity(a.len());
+    let mut borrow = 0;
+    for (at, limb) in a.iter().enumerate() {
+        let taken = u64::from(b.get(at).copied().unwrap_or(0)) + borrow;
+        let mut limb = u64::from(*limb);
+        borrow = u64::from(limb < taken);
+        if borrow == 1 {
+            limb += LIMB;
+        }
+        limbs.push((limb - taken) as u32);
+    }
+    trimmed(limbs)
+}
+
+fn add_at(total: &mut [u64], part: &[u32], shift: usize) {
+    let mut carry = 0;
+    let mut at = shift;
+    for limb in part {
+        let sum = total[at] + u64::from(*limb) + carry;
+        total[at] = sum % LIMB;
+        carry = sum / LIMB;
+        at += 1;
+    }
+    while carry > 0 {
+        let sum = total[at] + carry;
+        total[at] = sum % LIMB;
+        carry = sum / LIMB;
+        at += 1;
+    }
+}
+
+fn halves(limbs: &[u32], half: usize) -> (Vec<u32>, &[u32]) {
+    let cut = half.min(limbs.len());
+    (trimmed(limbs[..cut].to_vec()), &limbs[cut..])
+}
+
+fn multiply(a: &[u32], b: &[u32]) -> Vec<u32> {
+    if a.is_empty() || b.is_empty() {
+        return Vec::new();
+    }
+    let mut total = vec![0u64; a.len() + b.len() + 1];
+    if a.len().min(b.len()) < SHORT {
+        for (i, x) in a.iter().enumerate() {
+            let mut carry = 0;
+            for (j, y) in b.iter().enumerate() {
+                let sum = total[i + j] + u64::from(*x) * u64::from(*y) + carry;
+                total[i + j] = sum % LIMB;
+                carry = sum / LIMB;
+            }
+            total[i + b.len()] += carry;
+        }
+    } else {
+        let half = a.len().max(b.len()) / 2;
+        let (a_low, a_high) = halves(a, half);
+        let (b_low, b_high) = halves(b, half);
+        let low = multiply(&a_low, &b_low);
+        let high = multiply(a_high, b_high);
+        let both = multiply(&add(&a_low, a_high), &add(&b_low, b_high));
+        let middle = subtract(&subtract(&both, &low), &high);
+        add_at(&mut total, &low, 0);
+        add_at(&mut total, &middle, half);
+        add_at(&mut total, &high, 2 * half);
+    }
+    trimmed(total.into_iter().map(|limb| limb as u32).collect())
 }
 
 impl fmt::Display for Count {

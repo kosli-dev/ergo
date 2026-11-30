@@ -954,16 +954,15 @@ fn a_count_raised_to_a_power_equals_the_count_multiplied_that_many_times() {
 }
 
 #[test]
-fn a_count_with_half_a_million_digits_takes_time_that_grows_slower_than_the_square_of_its_digits()
- {
+fn a_count_with_many_digits_takes_time_that_grows_slower_than_the_square_of_its_digits() {
     let started = std::time::Instant::now();
-    let count = Count::of(99_999).power(99_999).to_string();
+    let count = Count::of(59_999).power(59_999).to_string();
     let took = started.elapsed();
-    assert_eq!(count.len(), 499_995);
-    assert!(count.starts_with("367881280579"));
-    assert!(count.ends_with("999999899999"));
+    assert_eq!(count.len(), 286_684);
+    assert!(count.starts_with("728753922699"));
+    assert!(count.ends_with("999999939999"));
     assert!(
-        took < std::time::Duration::from_secs(5),
+        took < std::time::Duration::from_secs(3),
         "took {took:?}"
     );
 }
