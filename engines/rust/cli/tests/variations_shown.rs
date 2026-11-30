@@ -196,13 +196,13 @@ fn on_a_terminal_show_all_lists_the_variations_that_agree_too_and_max_count_caps
 }
 
 #[test]
-fn a_variation_names_every_row_it_broke_once_and_the_row_under_a_status_line_that_did_not_agree()
- {
+fn a_variation_names_every_row_it_broke_once_and_the_row_under_a_status_line_that_did_not_agree() {
     let ann = "because approver is \"ann\", and author is \"ann\"";
     let expected = [
         "failed: approval by the author is caught on both".to_string(),
         "  the outcome doesn't agree on 1 of 1 variation".to_string(),
-        "  deployments[0].approver is now \"ann\", and deployments[1].approver is now \"ann\"".to_string(),
+        "  deployments[0].approver is now \"ann\", and deployments[1].approver is now \"ann\""
+            .to_string(),
         format!("    the report says deployment d1 fails c {ann}"),
         format!("    the report says deployment d2 fails c {ann}"),
         "  expected:".to_string(),
@@ -221,5 +221,8 @@ fn a_variation_names_every_row_it_broke_once_and_the_row_under_a_status_line_tha
         "    - four_eyes is met".to_string(),
     ];
     let out = text_of(TWO, &[], &piped());
-    assert_eq!(out.lines().take(expected.len()).collect::<Vec<_>>(), expected);
+    assert_eq!(
+        out.lines().take(expected.len()).collect::<Vec<_>>(),
+        expected
+    );
 }

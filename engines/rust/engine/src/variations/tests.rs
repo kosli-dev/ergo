@@ -592,7 +592,8 @@ fn a_change_that_may_change_nothing_fails_as_one_that_changes_nothing() {
 #[test]
 fn a_change_to_a_number_that_cant_be_compared_says_so_and_still_fails() {
     let huge = "1e9999999999999999999999999999999999999999999999";
-    let uncompared = "the change may change nothing: a variation holds a number Ergo can't compare exactly";
+    let uncompared =
+        "the change may change nothing: a variation holds a number Ergo can't compare exactly";
     let input: Value = serde_json::from_str(&format!("{{\"p\": {huge}}}")).unwrap();
     assert_eq!(refusal(None, "p becomes 1", input), uncompared);
     let input: Value = serde_json::from_str(&format!("{{\"xs\": [{huge}, 1]}}")).unwrap();
@@ -1008,7 +1009,11 @@ fn a_line_separator_in_a_key_is_written_escaped_in_the_path_as_in_a_name() {
             )
         );
         assert_eq!(
-            refusal(None, &format!("p.\"a{separator}b\".c becomes 1"), json!({"p": {}})),
+            refusal(
+                None,
+                &format!("p.\"a{separator}b\".c becomes 1"),
+                json!({"p": {}})
+            ),
             format!("the change doesn't fit the input: p.\"a{written}b\" is missing")
         );
     }
