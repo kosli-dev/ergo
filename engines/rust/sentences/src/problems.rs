@@ -21,7 +21,34 @@ pub(crate) fn errors(text: &str, kind: Kind) -> Vec<SyntaxError> {
         Kind::For => for_messages(text),
         Kind::Check | Kind::Path => messages(text, kind),
     };
-    found.into_iter().map(SyntaxError::new).collect()
+    with_stop(found, || {
+        let parser = Parser::probe(text);
+        match kind {
+            Kind::Check => parser.read_check().map(|_| ()),
+            Kind::For => parser.read_for(2).map(|_| ()),
+            Kind::From => parser.whole(parser.read_from_line(0)).map(|_| ()),
+            Kind::Path => parser.whole(parser.path(0, Side::Left)).map(|_| ()),
+        };
+        Some(parser.stop())
+    })
+}
+
+pub(crate) const DOES_NOT_PARSE: &str = "doesn't parse";
+
+pub(crate) fn with_stop(
+    found: Vec<String>,
+    stop: impl FnOnce() -> Option<parse::Stop>,
+) -> Vec<SyntaxError> {
+    let mut errors: Vec<SyntaxError> = found.into_iter().map(SyntaxError::new).collect();
+    if let Some(error) = errors
+        .iter_mut()
+        .find(|error| error.message == DOES_NOT_PARSE)
+        && let Some(stop) = stop()
+    {
+        error.column = Some(stop.column);
+        error.expected = stop.expected;
+    }
+    errors
 }
 
 fn after_every(text: &str) -> &str {

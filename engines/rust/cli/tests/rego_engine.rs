@@ -245,6 +245,25 @@ fn engine_rego_builds_each_report_with_ergo_rego_and_checks_it_as_the_rust_engin
 }
 
 #[test]
+fn engine_rego_gives_the_same_hint_as_the_rust_engine_for_a_sentence_that_does_not_parse() {
+    let unread = POLICY.replace(
+        "approver is a non-empty string",
+        "approver is a non empty string",
+    );
+    assert_ne!(unread, POLICY);
+    let policy = file("unread", "policy.yaml", &unread);
+    let hint = "    hint: /requirements/approved/checks/approver_set stops reading at column 15 (\"non\"), where it expected boolean, list, non-empty, number, object or string\n";
+    let rust = text(run(&args(&["test", &policy])));
+    assert!(rust.0.contains(hint), "{}", rust.0);
+    assert_eq!(rust.1, 1);
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let (rust, rego) = rust_and_rego(&policy, &ergo_rego);
+    assert_eq!(rust, rego);
+}
+
+#[test]
 fn engine_rego_runs_an_example_on_its_named_input_as_the_rust_engine_does() {
     let Some(ergo_rego) = built_ergo_rego() else {
         return;

@@ -383,11 +383,14 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
         .unwrap_or_default();
     for row in rows {
         if row["check"] == "$well_formed" && row["passed"] != true {
+            let requirement = row["requirement"].as_str().unwrap_or_default();
+            let message = row["message"].as_str().unwrap_or_default();
             checked.problems.push(format!(
-                "the policy is written wrong: {}: {}",
-                row["requirement"].as_str().unwrap_or_default(),
-                row["message"].as_str().unwrap_or_default()
+                "the policy is written wrong: {requirement}: {message}"
             ));
+            for hint in crate::pretty::hints(policy, row) {
+                checked.problems.push(format!("  {hint}"));
+            }
         }
     }
     if !checked.problems.is_empty() {

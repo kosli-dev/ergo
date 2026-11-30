@@ -10,8 +10,65 @@ fn errors_of(line: &str) -> Vec<SyntaxError> {
 fn one(message: &str, column: Option<usize>) -> Vec<SyntaxError> {
     vec![SyntaxError {
         column,
+        expected: Vec::new(),
         message: message.to_string(),
     }]
+}
+
+fn stop(errors: Vec<SyntaxError>) -> (Option<usize>, Vec<String>) {
+    let error = errors
+        .into_iter()
+        .find(|error| error.message == "doesn't parse")
+        .expect("no doesn't parse");
+    (error.column, error.expected)
+}
+
+fn expected(words: &[&str]) -> Vec<String> {
+    words.iter().map(|word| word.to_string()).collect()
+}
+
+#[test]
+fn every_kind_of_line_that_does_not_parse_says_where_its_reading_stopped() {
+    assert_eq!(
+        stop(parse_for("every items whose k is 1 j as i").unwrap_err()),
+        (
+            Some(26),
+            expected(&["and", "as", "followed", "ignoring", "plus", "within"])
+        )
+    );
+    assert_eq!(
+        stop(parse_from("x whose y is 1 j").unwrap_err()),
+        (
+            Some(16),
+            expected(&["and", "followed", "ignoring", "plus", "within"])
+        )
+    );
+    assert_eq!(
+        stop(parse_path("ab.b c").unwrap_err()),
+        (Some(6), expected(&["named"]))
+    );
+    assert_eq!(
+        stop(parse_when("x becomes 1 plus 2").unwrap_err()),
+        (Some(13), Vec::new())
+    );
+    assert_eq!(
+        stop(parse_example_for("every xs y as d").unwrap_err()),
+        (Some(10), expected(&["as", "named"]))
+    );
+}
+
+#[test]
+fn a_check_that_does_not_parse_says_where_its_reading_stopped_and_what_it_expected() {
+    assert_eq!(
+        parse_check("approved_by is a non empty string").unwrap_err(),
+        vec![SyntaxError {
+            column: Some(18),
+            expected: ["boolean", "list", "non-empty", "number", "object", "string"]
+                .map(String::from)
+                .to_vec(),
+            message: "doesn't parse".to_string(),
+        }]
+    );
 }
 
 #[test]
@@ -106,16 +163,11 @@ fn an_invalid_string_names_its_column() {
 fn every_invalid_string_gets_its_own_message() {
     assert_eq!(
         errors_of("x whose y is \"\\q\" and z is \"\\u12\""),
-        vec![
-            SyntaxError {
-                column: Some(14),
-                message: "invalid string at column 14".into()
-            },
-            SyntaxError {
-                column: Some(28),
-                message: "invalid string at column 28".into()
-            },
+        [
+            one("invalid string at column 14", Some(14)),
+            one("invalid string at column 28", Some(28))
         ]
+        .concat()
     );
 }
 
@@ -394,8 +446,8 @@ fn errors_say_nothing_about_a_line_that_parses() {
 #[test]
 fn a_path_that_does_not_parse_has_the_same_messages() {
     assert_eq!(
-        parse_path("ab.b c").unwrap_err(),
-        one("doesn't parse", None)
+        parse_path("ab.b c").unwrap_err()[0].message,
+        "doesn't parse"
     );
     assert_eq!(
         parse_path("ab.\"c").unwrap_err(),
@@ -407,8 +459,8 @@ fn a_path_that_does_not_parse_has_the_same_messages() {
         one("empty is a word of the grammar: write .empty", None)
     );
     assert_eq!(
-        parse_path("x whose y is 1").unwrap_err(),
-        one("doesn't parse", None)
+        parse_path("x whose y is 1").unwrap_err()[0].message,
+        "doesn't parse"
     );
 }
 

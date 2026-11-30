@@ -41,7 +41,7 @@ pub fn parse_check_text(line: &str) -> String {
     answer(ergo_policy_sentences::parse_check(line))
 }
 
-/// Reads a check sentence and returns `{"tree": ...}`, or `{"errors": [{"column": ..., "message": ...}]}` when it doesn't read. `column` is `null` when the message names none. Throws a `TypeError` when `line` isn't a string.
+/// Reads a check sentence and returns `{"tree": ...}`, or `{"errors": [{"column": ..., "message": ...}]}` when it doesn't read. `column` is `null` when the message names none. On `doesn't parse`, `column` is where the reading stopped and `expected` lists the words the sentence could have taken there, like `["boolean", "list", "non-empty", "number", "object", "string"]`; an error with no such words has no `expected`. Throws a `TypeError` when `line` isn't a string.
 #[wasm_bindgen(js_name = parseCheck)]
 pub fn parse_check(
     #[wasm_bindgen(unchecked_param_type = "string")] line: JsValue,

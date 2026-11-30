@@ -9,8 +9,20 @@ It has five crates. The first three, `ergo-policy-sentences`, `ergo-policy-engin
 - `ergo-policy-sentences` (`sentences/`) reads check sentences, `for` lines, `from` lines and paths, and nothing else, so an editor or a linter can use it without the engine.
 - `ergo-policy-engine` (`engine/`) builds the report, and reads sentences with `ergo-policy-sentences`.
 - `ergo-policy-cli` (`cli/`) is the `ergo` command: it reads a policy, an input and params from JSON or YAML files, or from standard input with `-`, and prints the report or the violations, as JSON or with `--format pretty` or `--format outcome` for a person. `ergo test` runs the examples a policy carries, and `--engine rego` builds the reports with `ergo.rego` through `opa`. [CLI.md](../../CLI.md) has the details.
-- `ergo-policy-wasm` (`wasm/`) wraps the engine for a browser: one function, `report`, that takes the input, the policy and the params as JSON text and gives the report back as JSON text.
-- `ergo-policy-sentences-wasm` (`sentences-wasm/`) wraps `ergo-policy-sentences` for a browser: `parseCheck`, `parseFor`, `parseFrom` and `parsePath` give a tree or the syntax errors as JSON text, and there are functions for the problems and for printing a tree back.
+- `ergo-policy-wasm` (`wasm/`) wraps the engine for a browser: `report` takes the input, the policy and the params as JSON text and gives the report back as JSON text, and `sentenceProblems` takes the policy and lists, as JSON text, each sentence that doesn't read, with its place, the column where the reading stopped and the words it expected there.
+- `ergo-policy-sentences-wasm` (`sentences-wasm/`) wraps `ergo-policy-sentences` for a browser: `parseCheck`, `parseFor`, `parseFrom` and `parsePath` give a tree or the syntax errors as JSON text, with the column and the expected words on `doesn't parse`, and there are functions for the problems and for printing a tree back.
+
+## Where a sentence stops reading
+
+A sentence that doesn't parse gives only `doesn't parse` in the report, from both engines, because the report has to be the same from both. The Rust sentence parser also knows where its reading stopped and which words it expected there, and gives them beside the report, never in it:
+
+- `ergo-policy-sentences` puts them on the `SyntaxError`, as `column` and `expected`.
+- `sentence_problems` in `ergo-policy-engine`, and `sentenceProblems` in its Wasm build, list them for a whole policy, with each sentence's place.
+- The `ergo` command prints them as a `hint:` line under the row in `--format pretty` and in `ergo test`, also with `--engine rego`, because it reads the policy's sentences with its own Rust parser whatever engine builds the report. It shows a hint only for a sentence that a failed `$well_formed` row names as `doesn't parse`, by the exact name and words in the row's `inputs`, like `checks.options` with `option o2: line 2: doesn't parse`. When two sentences would read the same in the report, none of them gets a hint. So a sentence that a newer `ergo.rego` reads but the command's parser doesn't gets no hint. The JSON of `report` and `violations` doesn't change.
+
+`expected` lists the next words the parser could have taken at that point, which is not always what the author meant: `deployed_at is at most 7 days after built_at` stops at `days` and expects `and`, `followed`, `ignoring` or `plus`, but the author wants `days elapsed from built_at to deployed_at is at most 7`.
+
+A host that runs only OPA sees `doesn't parse` and no column. A browser page that runs `ergo.rego` can load `ergo-policy-sentences-wasm` for the hint, and should show none when the parser and `ergo.rego` don't follow the same spec version, because then they may not read a sentence the same way.
 
 ## The cases
 
@@ -106,7 +118,7 @@ docker run --rm -v "$PWD":/src -v ergo-rust-target:/target -v ergo-cargo-registr
 
 CI loads it in Node with `sentences-wasm/check-node.mjs`, which reads one check sentence and fails when it doesn't give a tree.
 
-CI also loads the built module in Node with `wasm/check-node.mjs`, which builds one report and fails when that throws or the report doesn't come from `ergo-rust`. Run it with `node engines/rust/wasm/check-node.mjs` after the build.
+CI also loads the built module in Node with `wasm/check-node.mjs`, which builds one report and fails when that throws or the report doesn't come from `ergo-rust`, and lists the sentence problems of one policy and fails when they aren't the one it expects. Run it with `node engines/rust/wasm/check-node.mjs` after the build.
 
 The `wasm` profile aborts on a panic. In JavaScript that is a `WebAssembly.RuntimeError: unreachable` with no message about the cause, and the module's memory may be half way through a call, so don't call it again. Calling `initSync` or `init` again gives back the same instance, so load the module again, in a browser by reloading the page. Invalid JSON is not a panic: `report` throws an `Error` that says which of the three isn't JSON, and the module stays usable. An argument that isn't a string makes it throw a `TypeError` that names it, like `input must be a string, not number`.
 
