@@ -8,6 +8,9 @@
 pub struct SyntaxError {
     /// The place in the trimmed line, counted in characters from 1. It is only set when the message names a column.
     pub column: Option<usize>,
+    /// The words the line could have taken at `column`.
+    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
+    pub expected: Vec<String>,
     /// What is wrong.
     pub message: String,
 }
@@ -15,7 +18,11 @@ pub struct SyntaxError {
 impl SyntaxError {
     pub(crate) fn new(message: String) -> Self {
         let column = column_of(&message);
-        SyntaxError { column, message }
+        SyntaxError {
+            column,
+            expected: Vec::new(),
+            message,
+        }
     }
 }
 

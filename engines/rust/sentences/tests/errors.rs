@@ -10,8 +10,23 @@ fn errors_of(line: &str) -> Vec<SyntaxError> {
 fn one(message: &str, column: Option<usize>) -> Vec<SyntaxError> {
     vec![SyntaxError {
         column,
+        expected: Vec::new(),
         message: message.to_string(),
     }]
+}
+
+#[test]
+fn a_check_that_does_not_parse_says_where_its_reading_stopped_and_what_it_expected() {
+    assert_eq!(
+        parse_check("approved_by is a non empty string").unwrap_err(),
+        vec![SyntaxError {
+            column: Some(18),
+            expected: ["boolean", "list", "non-empty", "number", "object", "string"]
+                .map(String::from)
+                .to_vec(),
+            message: "doesn't parse".to_string(),
+        }]
+    );
 }
 
 #[test]
@@ -106,16 +121,8 @@ fn an_invalid_string_names_its_column() {
 fn every_invalid_string_gets_its_own_message() {
     assert_eq!(
         errors_of("x whose y is \"\\q\" and z is \"\\u12\""),
-        vec![
-            SyntaxError {
-                column: Some(14),
-                message: "invalid string at column 14".into()
-            },
-            SyntaxError {
-                column: Some(28),
-                message: "invalid string at column 28".into()
-            },
-        ]
+        [one("invalid string at column 14", Some(14)), one("invalid string at column 28", Some(28))]
+            .concat()
     );
 }
 

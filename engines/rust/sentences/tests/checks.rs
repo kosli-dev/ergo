@@ -299,6 +299,7 @@ fn the_check_errors_have_the_same_order_as_a_from_line() {
         parse_check("some l.m").unwrap_err(),
         vec![SyntaxError {
             column: Some(9),
+            expected: Vec::new(),
             message:
                 "nothing after the path at column 9: expected a phrase, like \"is\" or \"exists\""
                     .into()
