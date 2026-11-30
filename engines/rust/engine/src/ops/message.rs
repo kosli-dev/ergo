@@ -2432,6 +2432,16 @@ fn off_item_lists(check: &Check, ctx: &Ctx) -> Vec<String> {
 }
 
 fn counted_root_faults(check: &Check, ctx: &Ctx) -> Vec<Clause> {
+    let mut out: Vec<Clause> = Vec::new();
+    for (_, faults) in counted_roots(check, ctx) {
+        for (cause, text) in faults {
+            push_new(&mut out, Clause::said(cause, text));
+        }
+    }
+    out
+}
+
+fn counted_roots(check: &Check, ctx: &Ctx) -> Vec<(String, Vec<(Cause, String)>)> {
     let Check::Tally(tally_check) = check else {
         return Vec::new();
     };
@@ -2459,7 +2469,7 @@ fn counted_root_faults(check: &Check, ctx: &Ctx) -> Vec<Clause> {
     }
     counts.sort_by_key(|(path, sum)| (name::name(path), *sum));
     counts.dedup();
-    let mut out: Vec<Clause> = Vec::new();
+    let mut out: Vec<(String, Vec<(Cause, String)>)> = Vec::new();
     for (path, sum) in counts {
         let read = path::read(path, ctx);
         let (Outcome::Found, Some(value)) = (read.outcome, read.value) else {
@@ -2479,8 +2489,8 @@ fn counted_root_faults(check: &Check, ctx: &Ctx) -> Vec<Clause> {
             None if sum => unsummed(&shown, value, members),
             None => Vec::new(),
         };
-        for (cause, text) in faults {
-            push_new(&mut out, Clause::said(cause, text));
+        if !faults.is_empty() {
+            out.push((shown, faults));
         }
     }
     out
@@ -2489,8 +2499,12 @@ fn counted_root_faults(check: &Check, ctx: &Ctx) -> Vec<Clause> {
 /// The names of the roots a `count of` or `sum of` in `check` reads that
 /// it can't count or add, like `$input.v` for `count of $input.v` when it
 /// holds an object.
-pub(crate) fn counted_root_names(_check: &Check, _ctx: &Ctx) -> Vec<String> {
-    Vec::new()
+pub(crate) fn counted_root_names(check: &Check, ctx: &Ctx) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (name, _) in counted_roots(check, ctx) {
+        push_new(&mut out, name);
+    }
+    out
 }
 
 fn unsummed(shown: &str, value: &Value, members: bool) -> Vec<(Cause, String)> {

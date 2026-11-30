@@ -535,13 +535,27 @@ pub(crate) fn input_unfit(checks: &[&Check], input: &crate::ops::Input, ctx: &Ct
                 || walked_root_unfit(check, input, ctx)
                 || nested_text_unfit(check, &input.name, ctx)
                 || crate::ops::tally::unusable_whose_roots(tally, ctx).contains(&input.name)
+                || counted_unfit(check, &input.name, ctx)
         }
         _ => {
             said_unfit(check, input, ctx)
                 || walked_root_unfit(check, input, ctx)
                 || nested_text_unfit(check, &input.name, ctx)
+                || counted_unfit(check, &input.name, ctx)
         }
     })
+}
+
+fn counted_unfit(check: &Check, name: &str, ctx: &Ctx) -> bool {
+    let mut outer = ctx.clone();
+    outer
+        .aliases
+        .entry(path::OUTER.to_string())
+        .or_insert_with(|| ctx.subject.clone());
+    crate::ops::for_line::nested_checks(check)
+        .into_iter()
+        .skip(1)
+        .any(|one| crate::ops::message::counted_root_names(one, &outer).contains(&name.to_string()))
 }
 
 fn nested_text_unfit(check: &Check, name: &str, ctx: &Ctx) -> bool {

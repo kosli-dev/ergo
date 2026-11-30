@@ -68,8 +68,6 @@ for / a count of a part of a subject that is a list, in a for line's own whose, 
 for / a count of a part of a subject that is a list, in a for line's own whose, is said once / an item without the part fails as absent and is said once
 for / a count of on a for line walks a list in the middle of a part, a parent or $input / a null part fails as null, and a missing $input list as absent
 for / a count of on a for line walks a list in the middle of a part, a parent or $input / an item without the name fails as absent
-for / a count of or a sum of a root it can't count or add, in the whose of a for line, of a second for line or of a one-line every, fails the check once, before any item, on an empty list with if any / a count of an object and a sum of member of false in the whose of a one-line every fail as unusable on an empty list with if any
-for / a count of or a sum of a root it can't count or add, in the whose of a for line, of a second for line or of a one-line every, fails the check once, before any item, on an empty list with if any / a sum of member of a list in the whose of a one-line every fails as unusable on an empty list with if any
 for / a count of the params whose field is a value, with a number in the params / fails as unusable and names the params and what they are
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 5 items without the name
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 5 items without the name, and items of the line without their own
@@ -182,7 +180,6 @@ for / an item's own problem on a for line is said after a root of its whose that
 for / and N more counts each problem of a part of a subject that is a list once / four items that aren't objects are three shown and one more
 for / contains with a key of the params on the right, with params as a number / fails as unusable and names the left side first, then the params
 for / count of a position of the params, with params as an empty list / fails as unusable and names what it can't read
-for / count of member of a root in the whose of a one-line every or of a count of reads the object as it does on its own / a value that isn't an object fails as unusable on an empty list, with if any too
 for / every on a key of the params, with params as a number / fails as unusable and names the params and what they are
 for / every on a key of the params, with params as an empty list / fails as unusable and names the params and what they are
 for / every on a key of the params, with params as false / fails as unusable and names the params and what they are
