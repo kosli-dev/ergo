@@ -4124,8 +4124,30 @@ fn counted_kind(value: &Value, last: bool, members: bool) -> Option<&'static str
     }
 }
 
+fn keyed_steps(path: &Path, ctx: &Ctx) -> Path {
+    let steps = path
+        .steps
+        .iter()
+        .map(|step| match step {
+            Step::Ref(key) | Step::Field(key) => {
+                let read = path::read(key, ctx);
+                match (read.outcome, read.value) {
+                    (path::Outcome::Found, Some(Value::String(k))) => Step::Key(k.clone()),
+                    _ => step.clone(),
+                }
+            }
+            other => other.clone(),
+        })
+        .collect();
+    Path {
+        start: path.start.clone(),
+        steps,
+    }
+}
+
 fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
     let members = matches!(root.steps.last(), Some(Step::Members));
+    let root = &keyed_steps(root, ctx);
     if !path::is_root(&root.start) {
         let read = path::read(root, ctx);
         let value = read
