@@ -259,7 +259,7 @@ fn names_a_check_ergo_adds(text: &str) -> bool {
     })
 }
 
-/// Reads a line under `requirement`, whose subject is `own`, against the policy's `subjects` and the requirement's `checks`. A check line is the longest of `subjects` it starts with, then an id, then for each ` in ` the longest of `subjects` that follows and an id, then `passes` or `fails`, and the longest of `checks` that the rest is or that is followed by ` because `. A scope line has `is in scope`, `is out of scope` or `is out of scope because <message>` in place of `passes` or `fails` and a check, and reads as the check `$applies`. A line for a check Ergo adds ([ADDED]) has no id, and starts with `passes` or `fails` when its row is for `own` and has no `in`. Gives why it can't be read otherwise.
+/// Reads a line under `requirement`, whose subject is `own`, against the policy's `subjects` and the requirement's `checks`. A check line is the longest of `subjects` it starts with, then an id, then for each ` in ` the longest of `subjects` that follows and an id, then `passes` or `fails`, and the longest of `checks` that the rest is or that is followed by ` because `. A scope line has `is in scope`, `is out of scope` or `is out of scope because <message>` in place of `passes` or `fails` and a check, and reads as the check `$applies`. A line for a check Ergo adds (`ADDED`) has no id, and starts with `passes` or `fails` when its row is for `own` and has no `in`. Gives why it can't be read otherwise.
 pub fn read_check_line(
     text: &str,
     requirement: &str,
