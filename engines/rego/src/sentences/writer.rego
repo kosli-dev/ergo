@@ -460,6 +460,8 @@ _c_id(def) := {"identified_by": text} if {
 	is_array(object.get(def, "identified_by", null))
 	text := _path_name(def.identified_by)
 	object.get(_s_id_read(text), "path", null) == def.identified_by
+} else := {"identified_by": concat(" ", ["its", _id_form(def.identified_by)])} if {
+	_id_form(object.get(def, "identified_by", null))
 } else := {}
 
 _c_from_line(name, def, subjects) := concat("", [source, _c_whose(conds)]) if {
