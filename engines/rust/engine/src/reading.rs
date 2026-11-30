@@ -88,7 +88,7 @@ pub enum Id {
     Location,
     /// `its position`: a part for each list or members the `from` line read.
     Position,
-    /// `its value`: the subject itself, when it is text, a number or a boolean.
+    /// `its value`: the subject itself, when it is text, a number or true or false.
     Value,
 }
 
