@@ -40,14 +40,32 @@ def example_values(text):
     return found
 
 
+def counted(text):
+    kept = []
+    in_list = False
+    for line in text.split("\n"):
+        if line == "Follows from:":
+            in_list = True
+            continue
+        if in_list and (line.startswith("- ") or line.strip() == ""):
+            continue
+        in_list = False
+        if line.startswith("Known gaps: "):
+            continue
+        kept.append(line)
+    while kept and kept[-1].strip() == "":
+        kept.pop()
+    return "\n".join(kept)
+
+
 def too_long(text):
-    return len(text) > LIMIT
+    return len(counted(text)) > LIMIT
 
 
 def problems_of(text):
     why = []
     if too_long(text):
-        why.append(f"is {len(text)} characters long, over {LIMIT}")
+        why.append(f"is {len(counted(text))} characters long without its Follows from list, over {LIMIT}")
     values = example_values(text)
     if values:
         why.append(f"holds an example value, like {values[0]}")

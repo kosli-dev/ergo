@@ -65,6 +65,16 @@ class RuleTextTest(unittest.TestCase):
         self.assertFalse(rule_text.too_long("x" * rule_text.LIMIT))
         self.assertTrue(rule_text.too_long("x" * (rule_text.LIMIT + 1)))
 
+    def test_a_follows_from_list_and_a_known_gaps_line_do_not_count_toward_the_limit(self):
+        rule = "**[a.b]** " + "x" * (rule_text.LIMIT - 40) + "\n\nMore text.\n\nFollows from:\n\n- [a.c](#a): " + "y" * 400 + "\n- [a.d](#a): z\n\nKnown gaps: [OPEN.md](OPEN.md#" + "w" * 300 + ")"
+        self.assertEqual(rule_text.counted(rule), "**[a.b]** " + "x" * (rule_text.LIMIT - 40) + "\n\nMore text.")
+        self.assertEqual(rule_text.problems_of(rule), [])
+
+    def test_text_after_a_follows_from_list_still_counts(self):
+        rule = "**[a.b]** one\n\nFollows from:\n\n- [a.c](#a): two\n\nThree " + "x" * rule_text.LIMIT
+        self.assertIn("Three", rule_text.counted(rule))
+        self.assertTrue(rule_text.problems_of(rule))
+
 
 class AllowListTest(unittest.TestCase):
     def semantics(self):
