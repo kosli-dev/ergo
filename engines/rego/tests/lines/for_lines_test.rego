@@ -436,3 +436,9 @@ test_a_path_a_plus_adds_is_a_path_a_for_line_sentence_reads if {
 	check := ergo._s_written_check({"for": "every xs as x", "assert": "x.n is at least zs plus 1"})
 	["zs"] in ergo._for_read_paths(check.checks[0])
 }
+
+test_a_path_a_plus_adds_is_left_to_the_params_when_they_arent_an_object if {
+	check := ergo._s_written_check({"for": "every rs as r", "assert": "count of xs is r.n plus $params.q"})
+	not ["$$params", "q"] in ergo._for_read_paths(check.checks[0]) with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
+	ergo._for_tally_texts(check.checks[0]) == [] with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
+}
