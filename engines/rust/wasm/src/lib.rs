@@ -16,6 +16,13 @@ pub fn report_text(input: &str, policy: &str, params: &str) -> Result<String, St
     Ok(report.to_string())
 }
 
+/// Lists the sentences of `policy`, given as JSON text, that don't read, as JSON text: what [`ergo_policy_engine::sentence_problems`] gives. When the policy isn't valid JSON, the message says so.
+pub fn sentence_problems_text(policy: &str) -> Result<String, String> {
+    let policy = serde_json::from_str::<Value>(policy)
+        .map_err(|e| format!("the policy isn't valid JSON: {e}"))?;
+    Ok(ergo_policy_engine::sentence_problems(&policy).to_string())
+}
+
 #[wasm_bindgen(
     inline_js = "export function not_a_string(name, value) { return new TypeError(`${name} must be a string, not ${value === null ? 'null' : typeof value}`); }"
 )]
@@ -38,4 +45,13 @@ pub fn report(
     let policy = string(policy, "policy")?;
     let params = string(params, "params")?;
     report_text(&input, &policy, &params).map_err(|message| JsError::new(&message).into())
+}
+
+/// Lists the sentences of `policy`, given as JSON text, that don't read, and returns the list as JSON text: one `{"place", "message", "column", "expected"}` for each problem, where `place` is the JSON pointer of the sentence, `column` is where the reading stopped and `expected` lists the words it could have taken there. It isn't part of the report. Throws a `TypeError` when `policy` isn't a string, and an `Error` when it isn't valid JSON.
+#[wasm_bindgen(js_name = sentenceProblems)]
+pub fn sentence_problems(
+    #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,
+) -> Result<String, JsValue> {
+    let policy = string(policy, "policy")?;
+    sentence_problems_text(&policy).map_err(|message| JsError::new(&message).into())
 }

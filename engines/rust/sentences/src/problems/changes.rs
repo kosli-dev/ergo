@@ -11,17 +11,19 @@ fn quotes(c: &[char]) -> Option<Vec<String>> {
 }
 
 pub(crate) fn when_errors(text: &str) -> Vec<SyntaxError> {
-    when_messages(text)
-        .into_iter()
-        .map(SyntaxError::new)
-        .collect()
+    with_stop(when_messages(text), || {
+        let parser = Parser::probe(text);
+        parser.read_when();
+        Some(parser.stop())
+    })
 }
 
 pub(crate) fn example_for_errors(text: &str) -> Vec<SyntaxError> {
-    example_for_messages(text)
-        .into_iter()
-        .map(SyntaxError::new)
-        .collect()
+    with_stop(example_for_messages(text), || {
+        let parser = Parser::probe(text);
+        parser.read_example_for(2);
+        Some(parser.stop())
+    })
 }
 
 fn written_first(refused: Vec<&str>, found: BTreeSet<String>) -> Vec<String> {

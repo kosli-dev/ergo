@@ -118,6 +118,7 @@ struct Row {
     cause: Option<String>,
     subject: String,
     message: Option<String>,
+    hints: Vec<String>,
 }
 
 fn read_row(
@@ -161,6 +162,7 @@ fn read_row(
         cause: row["cause"].as_str().map(str::to_string),
         subject,
         message,
+        hints: hints(policy, row),
     })
 }
 
@@ -194,6 +196,163 @@ fn row_line(row: &Row) -> (Mark, String) {
 
 fn out_of_scope(row: &Row) -> bool {
     row.check == "$applies" && !row.passed && row.cause.as_deref() == Some("value")
+}
+
+fn either(words: &[&str]) -> String {
+    match words {
+        [] => String::new(),
+        [one] => one.to_string(),
+        [rest @ .., last] => format!("{} or {last}", rest.join(", ")),
+    }
+}
+
+fn hint(policy: &Value, problem: &Value) -> Option<String> {
+    let place = problem["place"].as_str()?;
+    let column = usize::try_from(problem["column"].as_u64()?).ok()?;
+    let sentence = policy.pointer(place)?.as_str()?.trim();
+    let word: String = sentence
+        .chars()
+        .skip(column.checked_sub(1)?)
+        .take_while(|c| *c != ' ')
+        .collect();
+    let at = if word.is_empty() {
+        "at its end".to_string()
+    } else {
+        format!("at column {column} (\"{word}\")")
+    };
+    let expected: Vec<&str> = problem["expected"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    Some(if expected.is_empty() {
+        format!("hint: {place} stops reading {at}")
+    } else {
+        format!(
+            "hint: {place} stops reading {at}, where it expected {}",
+            either(&expected)
+        )
+    })
+}
+
+fn line_of(policy: &Value, place: &str, at: &str) -> Option<String> {
+    let (lines, _) = place.rsplit_once('/')?;
+    let count = policy.pointer(lines)?.as_array()?.len();
+    let line = at.parse::<usize>().ok()?.checked_add(1)?;
+    Some(if count >= 2 {
+        format!("line {line}: ")
+    } else {
+        String::new()
+    })
+}
+
+fn said_as(policy: &Value, requirement: &str, place: &str) -> Option<(String, String)> {
+    let keys: Vec<String> = place
+        .strip_prefix('/')?
+        .split('/')
+        .map(|key| key.replace("~1", "/").replace("~0", "~"))
+        .collect();
+    let key: Vec<&str> = keys.iter().map(String::as_str).collect();
+    let field_name = crate::policy::field_name;
+    match key.as_slice() {
+        ["requirements", r, "checks", c, rest @ ..] if *r == requirement => {
+            let name = field_name(&["checks", c]);
+            let prefix = match rest {
+                [] | ["assert"] => String::new(),
+                ["assert", at] => line_of(policy, place, at)?,
+                ["for"] => "for: ".to_string(),
+                ["any_of", option] => format!("option {option}: "),
+                ["any_of", option, at] => {
+                    format!("option {option}: {}", line_of(policy, place, at)?)
+                }
+                _ => return None,
+            };
+            Some((name, prefix))
+        }
+        ["subjects", s, field @ ("from" | "identified_by")] => {
+            Some((field_name(&["subjects", s, field]), String::new()))
+        }
+        ["subjects", s, "has", part, rest @ ..] => {
+            let prefix = match rest {
+                [] | ["from"] => "from: ",
+                ["identified_by"] => "identified_by: ",
+                _ => return None,
+            };
+            Some((
+                field_name(&["subjects", s, "has", part]),
+                prefix.to_string(),
+            ))
+        }
+        _ => None,
+    }
+}
+
+fn sentence_places(value: &Value, at: &str, out: &mut Vec<String>) {
+    match value {
+        Value::String(_) => out.push(at.to_string()),
+        Value::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                sentence_places(item, &format!("{at}/{index}"), out);
+            }
+        }
+        Value::Object(map) => {
+            for (key, item) in map {
+                let key = key.replace('~', "~0").replace('/', "~1");
+                sentence_places(item, &format!("{at}/{key}"), out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn said_alike(policy: &Value, requirement: &str, key: &(String, String)) -> usize {
+    let mut places = Vec::new();
+    sentence_places(policy, "", &mut places);
+    places
+        .iter()
+        .filter(|place| said_as(policy, requirement, place).as_ref() == Some(key))
+        .count()
+}
+
+fn names(row: &Value, name: &str, text: &str) -> bool {
+    row["inputs"].as_array().into_iter().flatten().any(|input| {
+        input["name"] == name
+            && input["value"]
+                .as_array()
+                .is_some_and(|texts| texts.iter().any(|said| said == text))
+    })
+}
+
+/// The hints for the sentences of `policy` that `row` names as `doesn't parse`, one line each, like `hint: /requirements/r/checks/c stops reading at column 18 ("non"), where it expected boolean, list or string`.
+///
+/// Only a `$well_formed` row that failed gets any, and only for a sentence whose name and words, like `checks.c` with `option o2: line 2: doesn't parse`, are an entry of the row's `inputs`. A sentence that `ergo-policy-sentences` can't read but the row doesn't name gets no hint, and neither do two sentences that the report would name alike. The sentences are read with `ergo-policy-sentences`, whatever engine built the report, so the column and the expected words are its own.
+pub fn hints(policy: &Value, row: &Value) -> Vec<String> {
+    if row["check"] != "$well_formed" || row["passed"] == true {
+        return Vec::new();
+    }
+    let Some(requirement) = row["requirement"].as_str() else {
+        return Vec::new();
+    };
+    let problems = crate::sentence_problems(policy);
+    problems
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|problem| {
+            let (Some(place), Some(message)) =
+                (problem["place"].as_str(), problem["message"].as_str())
+            else {
+                return false;
+            };
+            message == "doesn't parse"
+                && said_as(policy, requirement, place).is_some_and(|(name, prefix)| {
+                    names(row, &name, &format!("{prefix}{message}"))
+                        && said_alike(policy, requirement, &(name, prefix)) == 1
+                })
+        })
+        .filter_map(|problem| hint(policy, problem))
+        .collect()
 }
 
 /// Shows `report`, made for `policy`, as text, or says what it can't read.
@@ -239,6 +398,9 @@ pub fn render(report: &Value, policy: &Value, style: &Style) -> Result<String, S
                 && let Some(message) = &row.message
             {
                 out.push_str(&format!("      because {}\n", escape(message)));
+                for hint in &row.hints {
+                    out.push_str(&format!("      {}\n", escape(hint)));
+                }
             }
         }
     }

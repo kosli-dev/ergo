@@ -31,7 +31,7 @@ export const readSentence = (parser, kind, text, aliases = []) => {
   if (!parser) return null;
   const read = parser.read(kind, text);
   if (read === null) return null;
-  if (read.errors) return { tree: null, problems: read.errors.map((e) => ({ column: e.column, message: e.message })) };
+  if (read.errors) return { tree: null, problems: read.errors.map((e) => ({ column: e.message === "doesn't parse" ? null : e.column, message: e.message })) };
   const found = parser.problems(kind, read.tree, aliases);
   if (found === null) return null;
   return { tree: read.tree, problems: found.map((message) => ({ column: null, message })) };

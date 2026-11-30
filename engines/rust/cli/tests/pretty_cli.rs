@@ -270,6 +270,35 @@ fn engine_rego_gives_the_same_view_as_the_rust_engine() {
     }
 }
 
+const UNREAD_VIEW: &str = "✗ prod_deploy is not met\n    ✗ deployment fails $well_formed\n      because checks.approved: doesn't parse\n      hint: /requirements/prod_deploy/checks/approved/assert stops reading at column 18 (\"non\"), where it expected boolean, list, non-empty, number, object or string\n\n  1 row: 0 passed, 1 failed, 0 out of scope\n\n∴ not compliant\n";
+
+#[test]
+fn a_sentence_that_does_not_parse_gets_a_hint_under_its_row_with_either_engine() {
+    let (policy, input) = files("unread", FAILING);
+    fs::write(
+        &policy,
+        POLICY
+            .replace("{{spec}}", SPEC)
+            .replace("non-empty", "non empty"),
+    )
+    .unwrap();
+    let args = [
+        "report", "--format", "pretty", "--policy", &policy, "--input", &input,
+    ];
+    let rust = ergo(&args, &[]);
+    assert_eq!(out(&rust), UNREAD_VIEW);
+    assert_eq!(rust.status.code(), Some(0));
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let rego = ergo(
+        &[&args[..], &["--engine", "rego", "--ergo-rego", &ergo_rego]].concat(),
+        &[],
+    );
+    assert_eq!(out(&rego), UNREAD_VIEW);
+    assert_eq!(rego.status.code(), Some(0));
+}
+
 #[test]
 fn engine_rego_colours_like_the_rust_engine() {
     let Some(ergo_rego) = built_ergo_rego() else {
