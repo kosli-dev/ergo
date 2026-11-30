@@ -108,8 +108,8 @@ _compiled(x) := c if {
 		f in object.keys(c)
 	}
 	is_object(c.requirements)
-	object.keys(c.requirements) == object.keys(_object_or_empty(_section(c.policy, "requirements")))
-	is_object(c.subjects) == is_object(_section(c.policy, "subjects"))
+	object.keys(c.requirements) == object.keys(_object_or_empty(object.get(_object_or_empty(c.policy), "requirements", {})))
+	is_object(c.subjects) == _subjects_written_as_object(c.policy)
 	every f in ["resolved", "subject_sentences", "ahead"] {
 		is_object(object.get(c, f, null))
 	}
@@ -122,6 +122,13 @@ _compiled(x) := c if {
 		is_object(object.get(c.ahead, f, null))
 	}
 	is_array(object.get(c.ahead, "policy_problems", null))
+}
+
+default _subjects_written_as_object(_) := false
+
+_subjects_written_as_object(policy) if {
+	is_object(policy)
+	is_object(object.get(policy, "subjects", {}))
 }
 
 _listed_of(policy, rd) := v if {
