@@ -17,6 +17,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every xs whose n is at least count of $input.co, if any, exists",
+        "every xs whose n is at least count of $input.co, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least sum of member of $input.so, if any, exists",
+        "every xs whose n is at least sum of member of $input.so, if any, exists",
+        &[],
+        &[],
+    ),
     ("x.n exists", "x.n exists", &[], &[]),
     (
         "count of member of evidence whose kind is \"approval\" is 1",
@@ -14051,6 +14063,24 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
+    (
+        "every ws as w, every w.ys whose n is at least count of w.rv, if any, as y",
+        "every ws as w, every w.ys whose n is at least count of w.rv, if any, as y",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least sum of $input.sv, if any, as x",
+        "every xs whose n is at least sum of $input.sv, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least sum of member of pm, if any, as x",
+        "every xs whose n is at least sum of member of pm, if any, as x",
+        &[],
+        &[],
+    ),
     (
         "every ws as w, every w.ys whose n is at least count of member of w.ms, if any, as y",
         "every ws as w, every w.ys whose n is at least count of member of w.ms, if any, as y",

@@ -4,6 +4,7 @@ pub mod checks;
 
 pub const FROM_OK: &[(&str, &str)] = &[
     ("deep.ms", "deep.ms"),
+    ("deep.v", "deep.v"),
     ("every thing.cs", "every thing.cs"),
     ("ss", "ss"),
     (
@@ -3345,6 +3346,7 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
 
 pub const PATH_OK: &[(&str, &str)] = &[
     ("deep.ms", "deep.ms"),
+    ("deep.v", "deep.v"),
     ("items.allowed", "items.allowed"),
     ("by", "by"),
     ("x.n", "x.n"),

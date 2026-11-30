@@ -82245,6 +82245,789 @@
     ]
   },
   {
+    "description": "a count of or a sum of a root it can't count or add, in the whose of a for line, of a second for line or of a one-line every, fails the check once, before any item, on an empty list with if any",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "s": {
+          "from": "ss",
+          "identified_by": "id",
+          "has": {
+            "pm": "deep.v"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "s",
+          "checks": {
+            "sum_input": {
+              "for": "every xs whose n is at least sum of $input.sv, if any, as x",
+              "assert": "x.n exists"
+            },
+            "sum_member_part": {
+              "for": "every xs whose n is at least sum of member of pm, if any, as x",
+              "assert": "x.n exists"
+            },
+            "count_alias": {
+              "for": "every ws as w, every w.ys whose n is at least count of w.rv, if any, as y",
+              "assert": "y.n exists"
+            },
+            "one_line_count": "every xs whose n is at least count of $input.co, if any, exists",
+            "one_line_sum_member": "every xs whose n is at least sum of member of $input.so, if any, exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "a sum of a list with an item that isn't a number, or a sum of member of an object with a member that isn't a number, in a for line's own whose fails as unusable on an empty list with if any",
+        "rules": [
+          "for.roots",
+          "tally.whose",
+          "tally.sum"
+        ],
+        "input": {
+          "ss": [
+            {
+              "id": "s1",
+              "xs": [],
+              "deep": {
+                "v": {
+                  "a": "x",
+                  "b": 1
+                }
+              },
+              "ws": [
+                {
+                  "rv": [
+                    1
+                  ],
+                  "ys": []
+                }
+              ]
+            }
+          ],
+          "sv": [
+            1,
+            "x"
+          ],
+          "co": [
+            1
+          ],
+          "so": {
+            "a": 1
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count_alias",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "w.ys[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ss/0/ws/0"
+                ],
+                "name": "ws[]",
+                "value": [
+                  {
+                    "rv": [
+                      1
+                    ],
+                    "ys": []
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "one_line_count",
+            "inputs": [
+              {
+                "locations": [
+                  "/co"
+                ],
+                "name": "$input.co",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "one_line_sum_member",
+            "inputs": [
+              {
+                "locations": [
+                  "/so"
+                ],
+                "name": "$input.so",
+                "value": {
+                  "a": 1
+                }
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_input",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "value": [],
+                    "outcome": "usable"
+                  }
+                ],
+                "kind": "list",
+                "message": "item 2 of $input.sv is \"x\", which isn't a number",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 2 of $input.sv is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_member_part",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "value": [],
+                    "outcome": "usable"
+                  }
+                ],
+                "kind": "list",
+                "message": "member a of pm is \"x\", which isn't a number",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable"
+              }
+            ],
+            "message": "member a of pm is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a count of an earlier line's alias that holds an object, in the whose of a second for line, fails the item of the first list as unusable on an empty second list with if any",
+        "rules": [
+          "for.roots",
+          "tally.whose"
+        ],
+        "input": {
+          "ss": [
+            {
+              "id": "s1",
+              "xs": [],
+              "deep": {
+                "v": {
+                  "a": 1
+                }
+              },
+              "ws": [
+                {
+                  "rv": {
+                    "a": 1
+                  },
+                  "ys": []
+                }
+              ]
+            }
+          ],
+          "sv": [
+            1
+          ],
+          "co": [
+            1
+          ],
+          "so": {
+            "a": 1
+          }
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count_alias",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count_alias/assert"
+                ],
+                "message": "item 1 of ws: w.rv is {\"a\": 1}, which isn't a list",
+                "name": "y.n exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "w.ys[]",
+                "value": [],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/ss/0/ws/0"
+                ],
+                "name": "ws[]",
+                "value": [
+                  {
+                    "rv": {
+                      "a": 1
+                    },
+                    "ys": []
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of ws: w.rv is {\"a\": 1}, which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "one_line_count",
+            "inputs": [
+              {
+                "locations": [
+                  "/co"
+                ],
+                "name": "$input.co",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "one_line_sum_member",
+            "inputs": [
+              {
+                "locations": [
+                  "/so"
+                ],
+                "name": "$input.so",
+                "value": {
+                  "a": 1
+                }
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum_input",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum_member_part",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a count of an object and a sum of member of false in the whose of a one-line every fail as unusable on an empty list with if any",
+        "rules": [
+          "tally.whose",
+          "for.roots",
+          "walk.member.not_an_object"
+        ],
+        "input": {
+          "ss": [
+            {
+              "id": "s1",
+              "xs": [],
+              "deep": {
+                "v": {
+                  "a": 1
+                }
+              },
+              "ws": [
+                {
+                  "rv": [
+                    1
+                  ],
+                  "ys": []
+                }
+              ]
+            }
+          ],
+          "sv": [
+            1
+          ],
+          "co": {},
+          "so": false
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count_alias",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "w.ys[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ss/0/ws/0"
+                ],
+                "name": "ws[]",
+                "value": [
+                  {
+                    "rv": [
+                      1
+                    ],
+                    "ys": []
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "one_line_count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/co"
+                    ],
+                    "name": "$input.co",
+                    "value": {},
+                    "outcome": "unusable"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/one_line_count"
+                ],
+                "message": "$input.co is {}, which isn't a list",
+                "name": "every xs whose n is at least count of $input.co, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/co"
+                ],
+                "name": "$input.co",
+                "value": {},
+                "outcome": "unusable"
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable"
+              }
+            ],
+            "message": "$input.co is {}, which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "one_line_sum_member",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/so"
+                    ],
+                    "name": "$input.so",
+                    "value": false,
+                    "outcome": "unusable"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/one_line_sum_member"
+                ],
+                "message": "$input.so is false, which isn't an object",
+                "name": "every xs whose n is at least sum of member of $input.so, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/so"
+                ],
+                "name": "$input.so",
+                "value": false,
+                "outcome": "unusable"
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable"
+              }
+            ],
+            "message": "$input.so is false, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum_input",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum_member_part",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a sum of member of a list in the whose of a one-line every fails as unusable on an empty list with if any",
+        "rules": [
+          "tally.whose",
+          "walk.member.not_an_object"
+        ],
+        "input": {
+          "ss": [
+            {
+              "id": "s1",
+              "xs": [],
+              "deep": {
+                "v": {
+                  "a": 1
+                }
+              },
+              "ws": [
+                {
+                  "rv": [
+                    1
+                  ],
+                  "ys": []
+                }
+              ]
+            }
+          ],
+          "sv": [
+            1
+          ],
+          "co": [
+            1
+          ],
+          "so": []
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count_alias",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "w.ys[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ss/0/ws/0"
+                ],
+                "name": "ws[]",
+                "value": [
+                  {
+                    "rv": [
+                      1
+                    ],
+                    "ys": []
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "one_line_count",
+            "inputs": [
+              {
+                "locations": [
+                  "/co"
+                ],
+                "name": "$input.co",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "one_line_sum_member",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/so"
+                    ],
+                    "name": "$input.so",
+                    "value": [],
+                    "outcome": "unusable"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/one_line_sum_member"
+                ],
+                "message": "$input.so is [], which isn't an object",
+                "name": "every xs whose n is at least sum of member of $input.so, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/so"
+                ],
+                "name": "$input.so",
+                "value": [],
+                "outcome": "unusable"
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable"
+              }
+            ],
+            "message": "$input.so is [], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum_input",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum_member_part",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "s1",
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a for line's own whose lists a list it walks, as a check without a for line does",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"c": {"from": "every cs", "identified_by": "id", "has": {"pos": "os"}}, "k": {"from": "every c.kids", "identified_by": "id"}}, "requirements": {"r": {"subject": "c", "checks": {"part": {"for": "every rows whose v is in pos.name as r", "assert": "r.v is \"bob\""}, "input": {"for": "every rows whose v is in $input.lst.name as r", "assert": "r.v is \"bob\""}}}, "p": {"subject": "k", "checks": {"parent": {"for": "every rows whose v is in c.os.name as r", "assert": "r.v is \"bob\""}, "parent_part": {"for": "every rows whose v is in c.pos.name as r", "assert": "r.v is \"bob\""}}}}},
     "cases": [
