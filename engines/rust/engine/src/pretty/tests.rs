@@ -721,3 +721,48 @@ fn a_status_this_ergo_does_not_know_is_escaped_inside_plain_quotes() {
         "{text:?}"
     );
 }
+
+#[test]
+fn two_places_the_report_would_name_alike_get_no_hint() {
+    let policy = json!({
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "deployment", "checks": {"c": {"any_of": {
+            "x": ["a exists", "a exists"],
+            "x: line 2": "a is very shiny"
+        }}}}}
+    });
+    let row = row_naming("r", &[("checks.c", &["option x: line 2: doesn't parse"])]);
+    assert_eq!(hints(&policy, &row), Vec::<String>::new());
+}
+
+#[test]
+fn two_places_that_both_fail_and_read_alike_get_no_hint() {
+    let policy = json!({
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "deployment", "checks": {"c": {"any_of": {
+            "x": ["a exists", "a is very shiny"],
+            "x: line 2": "a is very shiny"
+        }}}}}
+    });
+    let row = row_naming("r", &[("checks.c", &["option x: line 2: doesn't parse"])]);
+    assert_eq!(hints(&policy, &row), Vec::<String>::new());
+}
+
+#[test]
+fn the_same_check_name_under_two_requirements_still_gives_each_its_hint() {
+    let policy = json!({
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {
+            "r": {"subject": "deployment", "checks": {"c": "a is very shiny"}},
+            "s": {"subject": "deployment", "checks": {"c": "a is very shiny"}}
+        }
+    });
+    assert_eq!(
+        places(&hints(&policy, &well_formed_row("r", &["checks.c"]))),
+        ["/requirements/r/checks/c"]
+    );
+    assert_eq!(
+        places(&hints(&policy, &well_formed_row("s", &["checks.c"]))),
+        ["/requirements/s/checks/c"]
+    );
+}
