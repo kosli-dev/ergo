@@ -365,6 +365,22 @@ _case_part_passes(topic, n, parts) if _failures(topic, _case_part(topic, n, part
 	some c in group.cases
 }
 
+_dealt_part(topic, n, parts) := [object.union(group, {"cases": cases}) |
+	groups := _topic_cases(topic)
+	some i, group in groups
+	before := sum([count(g.cases) | some g in array.slice(groups, 0, i)])
+	cases := [c | some j, c in group.cases; (before + j) % parts == n]
+	count(cases) > 0
+]
+
+_dealt_part_passes(topic, n, parts) if {
+	groups := _dealt_part(topic, n, parts)
+	_failures(topic, groups) == known_differences & {concat(" / ", [topic, group.description, c.description]) |
+		some group in groups
+		some c in group.cases
+	}
+}
+
 _part_passes(topic, n, parts) if _failures(topic, _part(topic, n, parts)) == known_differences & {concat(" / ", [topic, group.description, c.description]) |
 	some group in _part(topic, n, parts)
 	some c in group.cases
@@ -450,69 +466,133 @@ test_the_derived_cases_pass_compiled_part_5_of_6 if _differences_compiled("deriv
 
 test_the_derived_cases_pass_compiled_part_6_of_6 if _differences_compiled("derived", _part("derived", 5, 6)) == set()
 
-test_the_for_cases_pass_part_1_of_12 if _case_part_passes("for", 0, 12)
+test_the_for_cases_pass_part_1_of_24 if _dealt_part_passes("for", 0, 24)
 
-test_the_for_cases_pass_part_2_of_12 if _case_part_passes("for", 1, 12)
+test_the_for_cases_pass_part_2_of_24 if _dealt_part_passes("for", 1, 24)
 
-test_the_for_cases_pass_part_3_of_12 if _case_part_passes("for", 2, 12)
+test_the_for_cases_pass_part_3_of_24 if _dealt_part_passes("for", 2, 24)
 
-test_the_for_cases_pass_part_4_of_12 if _case_part_passes("for", 3, 12)
+test_the_for_cases_pass_part_4_of_24 if _dealt_part_passes("for", 3, 24)
 
-test_the_for_cases_pass_part_5_of_12 if _case_part_passes("for", 4, 12)
+test_the_for_cases_pass_part_5_of_24 if _dealt_part_passes("for", 4, 24)
 
-test_the_for_cases_pass_part_6_of_12 if _case_part_passes("for", 5, 12)
+test_the_for_cases_pass_part_6_of_24 if _dealt_part_passes("for", 5, 24)
 
-test_the_for_cases_pass_part_7_of_12 if _case_part_passes("for", 6, 12)
+test_the_for_cases_pass_part_7_of_24 if _dealt_part_passes("for", 6, 24)
 
-test_the_for_cases_pass_part_8_of_12 if _case_part_passes("for", 7, 12)
+test_the_for_cases_pass_part_8_of_24 if _dealt_part_passes("for", 7, 24)
 
-test_the_for_cases_pass_part_9_of_12 if _case_part_passes("for", 8, 12)
+test_the_for_cases_pass_part_9_of_24 if _dealt_part_passes("for", 8, 24)
 
-test_the_for_cases_pass_part_10_of_12 if _case_part_passes("for", 9, 12)
+test_the_for_cases_pass_part_10_of_24 if _dealt_part_passes("for", 9, 24)
 
-test_the_for_cases_pass_part_11_of_12 if _case_part_passes("for", 10, 12)
+test_the_for_cases_pass_part_11_of_24 if _dealt_part_passes("for", 10, 24)
 
-test_the_for_cases_pass_part_12_of_12 if _case_part_passes("for", 11, 12)
+test_the_for_cases_pass_part_12_of_24 if _dealt_part_passes("for", 11, 24)
 
-test_the_for_cases_pass_compiled_part_1_of_20 if _differences_compiled("for", _case_part("for", 0, 20)) == set()
+test_the_for_cases_pass_part_13_of_24 if _dealt_part_passes("for", 12, 24)
 
-test_the_for_cases_pass_compiled_part_2_of_20 if _differences_compiled("for", _case_part("for", 1, 20)) == set()
+test_the_for_cases_pass_part_14_of_24 if _dealt_part_passes("for", 13, 24)
 
-test_the_for_cases_pass_compiled_part_3_of_20 if _differences_compiled("for", _case_part("for", 2, 20)) == set()
+test_the_for_cases_pass_part_15_of_24 if _dealt_part_passes("for", 14, 24)
 
-test_the_for_cases_pass_compiled_part_4_of_20 if _differences_compiled("for", _case_part("for", 3, 20)) == set()
+test_the_for_cases_pass_part_16_of_24 if _dealt_part_passes("for", 15, 24)
 
-test_the_for_cases_pass_compiled_part_5_of_20 if _differences_compiled("for", _case_part("for", 4, 20)) == set()
+test_the_for_cases_pass_part_17_of_24 if _dealt_part_passes("for", 16, 24)
 
-test_the_for_cases_pass_compiled_part_6_of_20 if _differences_compiled("for", _case_part("for", 5, 20)) == set()
+test_the_for_cases_pass_part_18_of_24 if _dealt_part_passes("for", 17, 24)
 
-test_the_for_cases_pass_compiled_part_7_of_20 if _differences_compiled("for", _case_part("for", 6, 20)) == set()
+test_the_for_cases_pass_part_19_of_24 if _dealt_part_passes("for", 18, 24)
 
-test_the_for_cases_pass_compiled_part_8_of_20 if _differences_compiled("for", _case_part("for", 7, 20)) == set()
+test_the_for_cases_pass_part_20_of_24 if _dealt_part_passes("for", 19, 24)
 
-test_the_for_cases_pass_compiled_part_9_of_20 if _differences_compiled("for", _case_part("for", 8, 20)) == set()
+test_the_for_cases_pass_part_21_of_24 if _dealt_part_passes("for", 20, 24)
 
-test_the_for_cases_pass_compiled_part_10_of_20 if _differences_compiled("for", _case_part("for", 9, 20)) == set()
+test_the_for_cases_pass_part_22_of_24 if _dealt_part_passes("for", 21, 24)
 
-test_the_for_cases_pass_compiled_part_11_of_20 if _differences_compiled("for", _case_part("for", 10, 20)) == set()
+test_the_for_cases_pass_part_23_of_24 if _dealt_part_passes("for", 22, 24)
 
-test_the_for_cases_pass_compiled_part_12_of_20 if _differences_compiled("for", _case_part("for", 11, 20)) == set()
+test_the_for_cases_pass_part_24_of_24 if _dealt_part_passes("for", 23, 24)
 
-test_the_for_cases_pass_compiled_part_13_of_20 if _differences_compiled("for", _case_part("for", 12, 20)) == set()
+test_the_for_cases_pass_compiled_part_1_of_40 if _differences_compiled("for", _dealt_part("for", 0, 40)) == set()
 
-test_the_for_cases_pass_compiled_part_14_of_20 if _differences_compiled("for", _case_part("for", 13, 20)) == set()
+test_the_for_cases_pass_compiled_part_2_of_40 if _differences_compiled("for", _dealt_part("for", 1, 40)) == set()
 
-test_the_for_cases_pass_compiled_part_15_of_20 if _differences_compiled("for", _case_part("for", 14, 20)) == set()
+test_the_for_cases_pass_compiled_part_3_of_40 if _differences_compiled("for", _dealt_part("for", 2, 40)) == set()
 
-test_the_for_cases_pass_compiled_part_16_of_20 if _differences_compiled("for", _case_part("for", 15, 20)) == set()
+test_the_for_cases_pass_compiled_part_4_of_40 if _differences_compiled("for", _dealt_part("for", 3, 40)) == set()
 
-test_the_for_cases_pass_compiled_part_17_of_20 if _differences_compiled("for", _case_part("for", 16, 20)) == set()
+test_the_for_cases_pass_compiled_part_5_of_40 if _differences_compiled("for", _dealt_part("for", 4, 40)) == set()
 
-test_the_for_cases_pass_compiled_part_18_of_20 if _differences_compiled("for", _case_part("for", 17, 20)) == set()
+test_the_for_cases_pass_compiled_part_6_of_40 if _differences_compiled("for", _dealt_part("for", 5, 40)) == set()
 
-test_the_for_cases_pass_compiled_part_19_of_20 if _differences_compiled("for", _case_part("for", 18, 20)) == set()
+test_the_for_cases_pass_compiled_part_7_of_40 if _differences_compiled("for", _dealt_part("for", 6, 40)) == set()
 
-test_the_for_cases_pass_compiled_part_20_of_20 if _differences_compiled("for", _case_part("for", 19, 20)) == set()
+test_the_for_cases_pass_compiled_part_8_of_40 if _differences_compiled("for", _dealt_part("for", 7, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_9_of_40 if _differences_compiled("for", _dealt_part("for", 8, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_10_of_40 if _differences_compiled("for", _dealt_part("for", 9, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_11_of_40 if _differences_compiled("for", _dealt_part("for", 10, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_12_of_40 if _differences_compiled("for", _dealt_part("for", 11, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_13_of_40 if _differences_compiled("for", _dealt_part("for", 12, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_14_of_40 if _differences_compiled("for", _dealt_part("for", 13, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_15_of_40 if _differences_compiled("for", _dealt_part("for", 14, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_16_of_40 if _differences_compiled("for", _dealt_part("for", 15, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_17_of_40 if _differences_compiled("for", _dealt_part("for", 16, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_18_of_40 if _differences_compiled("for", _dealt_part("for", 17, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_19_of_40 if _differences_compiled("for", _dealt_part("for", 18, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_20_of_40 if _differences_compiled("for", _dealt_part("for", 19, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_21_of_40 if _differences_compiled("for", _dealt_part("for", 20, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_22_of_40 if _differences_compiled("for", _dealt_part("for", 21, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_23_of_40 if _differences_compiled("for", _dealt_part("for", 22, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_24_of_40 if _differences_compiled("for", _dealt_part("for", 23, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_25_of_40 if _differences_compiled("for", _dealt_part("for", 24, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_26_of_40 if _differences_compiled("for", _dealt_part("for", 25, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_27_of_40 if _differences_compiled("for", _dealt_part("for", 26, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_28_of_40 if _differences_compiled("for", _dealt_part("for", 27, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_29_of_40 if _differences_compiled("for", _dealt_part("for", 28, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_30_of_40 if _differences_compiled("for", _dealt_part("for", 29, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_31_of_40 if _differences_compiled("for", _dealt_part("for", 30, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_32_of_40 if _differences_compiled("for", _dealt_part("for", 31, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_33_of_40 if _differences_compiled("for", _dealt_part("for", 32, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_34_of_40 if _differences_compiled("for", _dealt_part("for", 33, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_35_of_40 if _differences_compiled("for", _dealt_part("for", 34, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_36_of_40 if _differences_compiled("for", _dealt_part("for", 35, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_37_of_40 if _differences_compiled("for", _dealt_part("for", 36, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_38_of_40 if _differences_compiled("for", _dealt_part("for", 37, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_39_of_40 if _differences_compiled("for", _dealt_part("for", 38, 40)) == set()
+
+test_the_for_cases_pass_compiled_part_40_of_40 if _differences_compiled("for", _dealt_part("for", 39, 40)) == set()
 
 test_the_walks_cases_pass_part_1_of_6 if _case_part_passes("walks", 0, 6)
 
@@ -705,6 +785,17 @@ test_a_case_whose_compiled_policy_gives_another_report_is_listed_by_name if {
 		"cases": [{"description": "case", "input": {"x": 1}, "results": []}],
 	}]}
 		with data.ergo.compile as _wrapped_compile
+}
+
+test_a_dealt_part_takes_the_cases_of_every_group_in_turn if {
+	cases := {"topic": [
+		{"description": "a", "cases": [{"description": "1"}, {"description": "2"}, {"description": "3"}]},
+		{"description": "b", "cases": [{"description": "4"}]},
+		{"description": "c", "cases": [{"description": "5"}, {"description": "6"}]},
+	]}
+	dealt := [[concat("/", [group.description, c.description]) | some group in _dealt_part("topic", n, 4); some c in group.cases] | some n in numbers.range(0, 3)] with data.spec.cases as cases
+	dealt == [["a/1", "c/5"], ["a/2", "c/6"], ["a/3"], ["b/4"]]
+	[count(_dealt_part("topic", n, 4)) | some n in numbers.range(0, 3)] == [2, 2, 1, 1] with data.spec.cases as cases
 }
 
 test_the_spec_placeholder_is_filled_whole_and_inside_text if {
