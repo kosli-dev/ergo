@@ -1478,7 +1478,9 @@ _m_from_message(doc, req, false, cause) := {"message": m} if {
 
 _m_keyed_at_object(doc, req) if {
 	_keys_step(req)
-	is_object(_target(doc, req))
+	v := _target_read(doc, req)
+	v != _absent
+	is_object(v)
 }
 
 _fl_notes_once(ts) := [t |
