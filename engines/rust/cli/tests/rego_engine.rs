@@ -270,6 +270,90 @@ fn engine_rego_runs_an_example_on_its_named_input_as_the_rust_engine_does() {
     );
 }
 
+const VARIED: &str = r#"ergo_spec: {{spec}}
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks:
+      not_self_approved: approver does not equal author
+tests:
+  inputs:
+    approved_by_bob:
+      deployments:
+        - {id: d1, author: ann, approver: bob}
+        - {id: d2, author: cat, approver: bob}
+  examples:
+    - name: one self approval fails the requirement
+      input: approved_by_bob
+      for: one of deployments as d
+      when: d.approver becomes d.author
+      outcome:
+        - approved is not met
+    - name: an approver is optional
+      input: approved_by_bob
+      for: one of deployments as d
+      when: d.approver goes missing
+      outcome:
+        - approved is met
+    - name: an approver other than the author is fine
+      input: approved_by_bob
+      for: one of deployments as d
+      when: d.approver becomes "eve"
+      outcome:
+        - approved is met
+    - name: a reviewer can be added
+      input: approved_by_bob
+      for: every deployments as d
+      when: d.reviewers gets "eve"
+      outcome:
+        - approved is met
+"#;
+
+#[test]
+fn engine_rego_builds_a_report_for_each_variation_and_checks_it_as_the_rust_engine_does() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file("same-varied", "policy.yaml", VARIED);
+    let (rust, rego) = rust_and_rego(&policy, &ergo_rego);
+    assert_eq!(rust, rego);
+    assert_eq!(
+        rust,
+        (
+            "failed: one self approval fails the requirement\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now \"ann\": no line says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\"\n  deployments[1].approver is now \"cat\": no line says deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\"\nfailed: an approver is optional\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now missing: the report says approved is not met\n  deployments[1].approver is now missing: the report says approved is not met\npassed: an approver other than the author is fine\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n4 examples: 1 passed, 3 failed\n".to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn engine_rego_fails_examples_whose_changes_all_fail_without_a_report_from_opa() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let at = VARIED.find("    - name: one self approval").unwrap();
+    let last = VARIED.find("    - name: a reviewer can be added").unwrap();
+    let policy = file(
+        "varied-misfit",
+        "policy.yaml",
+        &format!("{}{}", &VARIED[..at], &VARIED[last..]),
+    );
+    assert_eq!(
+        run_in(
+            &args(&["test", "--engine", "rego", &policy]),
+            &with_rego(&ergo_rego),
+        ),
+        Ok(Outcome::PrintAndFail(
+            "failed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n1 example: 0 passed, 1 failed\n".to_string(),
+            1
+        ))
+    );
+}
+
 #[test]
 fn engine_rego_refuses_a_policy_whose_spec_ergo_rego_does_not_support() {
     let Some(ergo_rego) = built_ergo_rego() else {

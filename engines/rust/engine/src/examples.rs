@@ -3,7 +3,8 @@
 use crate::outcome::{self, Item, Region, heading, requirement_line};
 use crate::pretty::{Mark, Show, Style, escape};
 use ergo_policy_sentences::{
-    SyntaxError, example_for_problems, parse_example_for, parse_when, unread_aliases, when_problems,
+    ExampleForLine, SyntaxError, WhenLine, example_for_problems, parse_example_for, parse_when,
+    unread_aliases, when_problems,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -153,13 +154,16 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
                 .ok_or_else(|| format!("example {name}: no input named {named} in tests.inputs"))?,
             input => input,
         };
-        changes(&name, map)?;
+        let params = map.get("params").unwrap_or(&shared);
+        let variations = changes(&name, map)?.map(|(for_line, when)| {
+            crate::variations::make(for_line.as_ref(), &when, input, params)
+        });
         examples.push(Example {
             name,
             input: input.clone(),
-            params: map.get("params").unwrap_or(&shared).clone(),
+            params: params.clone(),
             outcome: outcome.clone(),
-            variations: None,
+            variations,
         });
     }
     Ok(examples)
@@ -176,7 +180,9 @@ fn messages(errors: Vec<SyntaxError>) -> Vec<String> {
     errors.into_iter().map(|error| error.message).collect()
 }
 
-fn changes(name: &str, map: &serde_json::Map<String, Value>) -> Result<(), String> {
+type Changes = Option<(Option<ExampleForLine>, WhenLine)>;
+
+fn changes(name: &str, map: &serde_json::Map<String, Value>) -> Result<Changes, String> {
     let text = |key: &str| match map.get(key) {
         None => Ok(None),
         Some(Value::String(line)) => Ok(Some(line.as_str())),
@@ -186,7 +192,7 @@ fn changes(name: &str, map: &serde_json::Map<String, Value>) -> Result<(), Strin
     let Some(when_text) = text("when")? else {
         return match for_text {
             Some(_) => Err(format!("example {name} has for but no when")),
-            None => Ok(()),
+            None => Ok(None),
         };
     };
     let mut problems = Vec::new();
@@ -216,10 +222,10 @@ fn changes(name: &str, map: &serde_json::Map<String, Value>) -> Result<(), Strin
     {
         problems.extend(prefixed("for", unread_aliases(for_line, when)));
     }
-    if problems.is_empty() {
-        problems.push("when isn't run yet".to_string());
+    match when {
+        Some(when) if problems.is_empty() => Ok(Some((for_line, when))),
+        _ => Err(format!("example {name}: {}", problems.join("; "))),
     }
-    Err(format!("example {name}: {}", problems.join("; ")))
 }
 
 struct Line {
@@ -523,20 +529,75 @@ fn indented(items: &[Item]) -> String {
 
 /// Gives what a report is built for, in order: an example without a `when` line as it is, and for one with a `when` line one copy of it for each variation, with the variation as its input. An example whose change failed gives none.
 pub fn runs(examples: &[Example]) -> Vec<Example> {
-    examples.to_vec()
+    let mut runs = Vec::new();
+    for example in examples {
+        match &example.variations {
+            None => runs.push(example.clone()),
+            Some(Err(_)) => {}
+            Some(Ok(variations)) => runs.extend(variations.iter().map(|variation| Example {
+                name: example.name.clone(),
+                input: variation.input.clone(),
+                params: example.params.clone(),
+                outcome: example.outcome.clone(),
+                variations: None,
+            })),
+        }
+    }
+    runs
+}
+
+const VARIATIONS_SHOWN: usize = 3;
+
+fn varied(
+    example: &Example,
+    variations: &[Variation],
+    reports: &mut std::slice::Iter<Value>,
+    policy: &Value,
+) -> Checked {
+    let mut checked = Checked::default();
+    let mut broke = Vec::new();
+    for variation in variations {
+        let one = check(
+            &example.outcome,
+            reports.next().unwrap_or(&Value::Null),
+            policy,
+        );
+        match one.problems.first() {
+            Some(problem) => broke.push(format!("{}: {problem}", variation.changed)),
+            None => checked.shown.extend(one.shown),
+        }
+    }
+    if broke.is_empty() {
+        return checked;
+    }
+    checked.shown.clear();
+    checked.problems.push(format!(
+        "the outcome doesn't agree on {} of {} variation{}",
+        broke.len(),
+        variations.len(),
+        if variations.len() == 1 { "" } else { "s" }
+    ));
+    let more = broke.len().saturating_sub(VARIATIONS_SHOWN);
+    checked
+        .problems
+        .extend(broke.into_iter().take(VARIATIONS_SHOWN));
+    if more > 0 {
+        checked.problems.push(format!("and {more} more"));
+    }
+    checked
 }
 
 /// Runs every example of a policy with the Rust engine and gives what [results] gives. Gives why the examples are written wrong when they are.
 pub fn run(policy: &Value, strict: bool) -> Result<(String, u8), String> {
     let examples = read(policy, true)?;
-    let reports: Vec<Value> = examples
+    let reports: Vec<Value> = runs(&examples)
         .iter()
         .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
     Ok(results(policy, &examples, &reports, strict))
 }
 
-/// Checks each example of a policy against its report, the one at the same place in `reports`, and gives the text to print with the exit code: 1 when an example failed, or when `strict` is set and there is a warning, and 0 otherwise.
+/// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 1 when an example failed, or when `strict` is set and there is a warning, and 0 otherwise.
 pub fn results(
     policy: &Value,
     examples: &[Example],
@@ -557,8 +618,20 @@ pub fn results_styled(
     let mut text = String::new();
     let mut failed = 0;
     let mut shown = BTreeSet::new();
-    for (example, report) in examples.iter().zip(reports) {
-        let checked = check(&example.outcome, report, policy);
+    let mut reports = reports.iter();
+    for example in examples {
+        let checked = match &example.variations {
+            None => check(
+                &example.outcome,
+                reports.next().unwrap_or(&Value::Null),
+                policy,
+            ),
+            Some(Err(problem)) => Checked {
+                problems: vec![problem.clone()],
+                ..Checked::default()
+            },
+            Some(Ok(variations)) => varied(example, variations, &mut reports, policy),
+        };
         if checked.problems.is_empty() {
             shown.extend(checked.shown);
             match style {
