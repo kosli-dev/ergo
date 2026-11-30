@@ -93,6 +93,50 @@ test_a_compiled_policy_whose_requirements_are_not_the_policys_is_not_read_as_com
 	_not_compiled(_compiled_with("requirements", object.union(_compiled_form.requirements, {"t": _compiled_form.requirements.s})))
 }
 
+test_a_compiled_policy_with_any_field_inside_it_edited_is_not_read_as_compiled if {
+	ergo._compiled({"ergo/compiled": _nested_form}) == _nested_form
+	every e in _compiled_edits {
+		_not_compiled(_edited_form(e))
+	}
+}
+
+test_a_compiled_policy_whose_well_formed_row_passes_a_check_it_could_not_read_is_not_read_as_compiled if {
+	form := ergo.compile(_sentence_policy({"c": "x is 1", "d": "x is"}))["ergo/compiled"]
+	ergo._compiled({"ergo/compiled": form}) == form
+	_not_compiled({"ergo/compiled": _edit(form, ["ahead", "requirements", "s", "well_formed", "passed"], ["set", true])})
+}
+
+test_a_compiled_policy_ergo_cant_read_names_each_field_that_is_not_what_compile_gives if {
+	every e in _compiled_edits {
+		e[2] in {trim_prefix(i.name, "ergo/compiled ") | some i in ergo._compiled_problem_inputs(_edited_form(e))}
+	}
+}
+
+test_a_compiled_policy_ergo_cant_read_says_missing_unknown_or_not_what_compile_gives if {
+	ergo._compiled_problem_inputs(_edited_form([["subjects"], ["set", {}]])) == [{"name": "ergo/compiled subjects.thing", "value": ["missing"], "locations": []}]
+	ergo._compiled_problem_inputs(_edited_form([["zz"], ["set", 1]])) == [{"name": "ergo/compiled zz", "value": ["unknown field"], "locations": []}]
+	ergo._compiled_problem_inputs(_edited_form([["subjects", "thing"], ["set", 7]])) == [{"name": "ergo/compiled subjects.thing", "value": ["not what ergo.compile gives"], "locations": []}]
+	ergo._compiled_problem_inputs(_edited_form([["requirements", "s", "checks", "c", "path"], ["set", 7]])) == [{"name": "ergo/compiled requirements.s.checks.c", "value": ["not what ergo.compile gives"], "locations": []}]
+	ergo._compiled_problem_inputs({"ergo/compiled": 7}) == [{"name": "ergo/compiled", "value": ["not an object"], "locations": []}]
+	ergo._compiled_problem_inputs({"ergo/compiled": object.remove(_nested_form, ["policy", "engine"])}) == [
+		{"name": "ergo/compiled engine", "value": ["missing"], "locations": []},
+		{"name": "ergo/compiled policy", "value": ["missing"], "locations": []},
+	]
+}
+
+test_a_compiled_policy_ergo_cant_read_quotes_a_name_the_way_a_well_formed_row_does if {
+	form := ergo.compile({"ergo_spec": ergo._spec, "subjects": {"a.b": {"from": "things", "identified_by": "id"}}, "requirements": {"r s": {"subject": "a.b", "checks": {"c d": "x is 1"}}}})["ergo/compiled"]
+	ergo._compiled_problem_inputs({"ergo/compiled": _edit(form, ["requirements", "r s", "checks", "c d"], ["set", 7])}) == [{"name": "ergo/compiled requirements.\"r s\".checks.\"c d\"", "value": ["not what ergo.compile gives"], "locations": []}]
+	ergo._compiled_problem_inputs({"ergo/compiled": _edit(form, ["subjects", "a.b"], ["set", 7])}) == [{"name": "ergo/compiled subjects.\"a.b\"", "value": ["not what ergo.compile gives"], "locations": []}]
+}
+
+test_compiling_a_compiled_policy_ergo_cant_read_gives_it_back if {
+	every e in _compiled_edits {
+		ergo.compile(_edited_form(e)) == _edited_form(e)
+	}
+	ergo.compile({"ergo/compiled": 7}) == {"ergo/compiled": 7}
+}
+
 test_a_policy_with_a_wrong_type_still_compiles_to_a_form_read_as_compiled if {
 	every policy in [
 		7, null, "x", [], true, {}, {"requirements": 7}, {"requirements": null},

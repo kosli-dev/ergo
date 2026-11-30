@@ -78,12 +78,21 @@ test_a_compiled_policy_reads_the_params_and_input_of_each_run_not_the_ones_it_wa
 	ergo.report(doc, form, {"l": ["q"]}).requirements.s.checks.c["$refs"] == [{"name": "$params.l", "value": ["q"], "locations": ["$params:/l"], "outcome": "usable"}]
 }
 
-test_a_compiled_policy_with_a_field_missing_or_of_a_type_ergo_cant_use_fails_like_a_policy_ergo_cant_read if {
+_policy_row_names(rep) := [i.name | some r in rep.results; r.requirement == "$policy"; some i in r.inputs]
+
+test_a_compiled_policy_next_to_another_field_fails_like_a_policy_ergo_cant_read if {
+	form := ergo.compile(_sentence_policy({"c": "x is 1"}))["ergo/compiled"]
+	doc := {"things": [{"id": "a", "x": 1}]}
+	ergo.report(doc, {"ergo/compiled": form, "x": 1}, {}) == ergo.report(doc, {"ergo/compiled": 1, "x": 1}, {})
+	ergo.report(doc, {"ergo/compiled": form, "x": 1}, {}).compliant == false
+}
+
+test_a_compiled_policy_with_a_field_missing_or_of_a_type_ergo_cant_use_fails_its_policy_row_naming_the_field if {
 	form := ergo.compile(_sentence_policy({"c": "x is 1"}))["ergo/compiled"]
 	doc := {"things": [{"id": "a", "x": 1}]}
 	ergo.report(doc, {"ergo/compiled": form}, {}).compliant
 	every broken in array.concat(
-		[{"ergo/compiled": null}, {"ergo/compiled": {}}, {"ergo/compiled": form, "x": 1}],
+		[{"ergo/compiled": null}, {"ergo/compiled": {}}],
 		array.concat(
 			array.concat(
 				[{"ergo/compiled": object.remove(form, [f])} | some f, _ in form; f != "engine"],
@@ -98,7 +107,13 @@ test_a_compiled_policy_with_a_field_missing_or_of_a_type_ergo_cant_use_fails_lik
 			),
 		),
 	) {
-		ergo.report(doc, broken, {}) == ergo.report(doc, {k: 1 | some k, _ in broken}, {})
+		rep := ergo.report(doc, broken, {})
+		rep.compliant == false
+		[v.requirement | some v in ergo.violations(rep)] == ["$policy"]
+		count(_policy_row_names(rep)) > 0
+		every name in _policy_row_names(rep) {
+			startswith(name, "ergo/compiled")
+		}
 	}
 }
 
@@ -111,6 +126,30 @@ test_a_compiled_policy_whose_policy_or_subjects_is_edited_to_a_wrong_type_is_not
 			rep.compliant == false
 			count(ergo.violations(rep)) == 1
 		}
+	}
+}
+
+test_a_compiled_policy_with_any_field_inside_it_edited_fails_one_policy_row_that_names_the_field if {
+	ergo.report(_nested_doc, {"ergo/compiled": _nested_form}, {}).compliant
+	every e in _compiled_edits {
+		rep := ergo.report(_nested_doc, _edited_form(e), {})
+		rep.compliant == false
+		[v.requirement | some v in ergo.violations(rep)] == ["$policy"]
+		concat(" ", ["ergo/compiled", e[2]]) in _policy_row_names(rep)
+	}
+}
+
+test_a_compiled_policy_whose_check_is_edited_to_a_wrong_type_fails_where_it_gave_no_row_and_no_violation if {
+	every v in [7, null, {}] {
+		rep := ergo.report(_nested_doc, _edited_form([["requirements", "s", "checks", "c"], ["set", v]]), {})
+		[[x.requirement, x.message] | some x in ergo.violations(rep)] == [["$policy", "ergo/compiled requirements.s.checks.c: not what ergo.compile gives"]]
+	}
+}
+
+test_a_compiled_policy_whose_well_formed_row_is_edited_to_a_wrong_type_fails_where_it_gave_no_row_at_all if {
+	every v in [7, null] {
+		rep := ergo.report(_nested_doc, _edited_form([["ahead", "requirements", "s", "well_formed"], ["set", v]]), {})
+		[[x.requirement, x.message] | some x in ergo.violations(rep)] == [["$policy", "ergo/compiled ahead.requirements.s.well_formed: not what ergo.compile gives"]]
 	}
 }
 
@@ -162,9 +201,10 @@ test_compiling_a_policy_compiled_by_another_engine_gives_it_back_so_the_report_s
 	ergo.compile(stale) == stale
 }
 
-test_a_compiled_policy_from_another_engine_without_its_policy_fails_like_a_policy_ergo_cant_read if {
+test_a_compiled_policy_from_another_engine_without_its_policy_fails_its_policy_row_naming_both if {
 	form := object.remove(ergo.compile(_sentence_policy({"c": "x is 1"}))["ergo/compiled"], ["engine", "policy"])
-	ergo.report({"things": [{"id": "a", "x": 1}]}, {"ergo/compiled": form}, {}) == ergo.report({"things": [{"id": "a", "x": 1}]}, {"ergo/compiled": 1}, {})
+	rep := ergo.report({"things": [{"id": "a", "x": 1}]}, {"ergo/compiled": form}, {})
+	[[x.requirement, x.message] | some x in ergo.violations(rep)] == [["$policy", "ergo/compiled engine: missing; ergo/compiled policy: missing"]]
 }
 
 test_data_named_like_ergos_compile_flag_changes_no_report if {

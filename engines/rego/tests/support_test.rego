@@ -469,6 +469,80 @@ _sentence_policy(checks) := {
 	"requirements": {"s": {"subject": "thing", "checks": checks}},
 }
 
+_nested_policy := _sentence_policy({"c": "x is 1", "e": "every tags is 1", "a": {"assert": ["x is 1", "y exists"]}})
+
+_nested_doc := {"things": [{"id": "a", "x": 1, "y": 2, "tags": [1]}]}
+
+_nested_form := ergo.compile(_nested_policy)["ergo/compiled"]
+
+_put(o, k, v) := object.union(object.remove(o, [k]), {k: v})
+
+_apply(o, k, ["drop"]) := object.remove(o, [k])
+
+_apply(o, k, ["set", v]) := _put(o, k, v)
+
+_edit(o, [a], e) := _apply(o, a, e)
+
+_edit(o, [a, b], e) := _put(o, a, _apply(o[a], b, e))
+
+_edit(o, [a, b, c], e) := _put(o, a, _put(o[a], b, _apply(o[a][b], c, e)))
+
+_edit(o, [a, b, c, d], e) := _put(o, a, _put(o[a], b, _put(o[a][b], c, _apply(o[a][b][c], d, e))))
+
+_edit(o, [a, b, c, d, f], e) := _put(o, a, _put(o[a], b, _put(o[a][b], c, _put(o[a][b][c], d, _apply(o[a][b][c][d], f, e)))))
+
+_compiled_edits := [
+	[["subjects", "thing"], ["set", 7], "subjects.thing"],
+	[["subjects", "thing"], ["set", null], "subjects.thing"],
+	[["subjects", "thing"], ["set", {}], "subjects.thing.from"],
+	[["subjects", "thing", "from"], ["set", 7], "subjects.thing.from"],
+	[["subjects"], ["set", {}], "subjects.thing"],
+	[["subject_sentences", "chains"], ["set", 7], "subject_sentences.chains"],
+	[["subject_sentences", "chains"], ["drop"], "subject_sentences.chains"],
+	[["resolved", "thing", "members"], ["set", 7], "resolved.thing.members"],
+	[["sentences"], ["set", [7]], "sentences"],
+	[["sentences"], ["set", []], "sentences"],
+	[["requirements", "s", "require"], ["set", "some"], "requirements.s.require"],
+	[["requirements", "s", "zz"], ["set", 1], "requirements.s.zz"],
+	[["requirements", "s", "checks"], ["set", 7], "requirements.s.checks"],
+	[["requirements", "s", "checks"], ["set", {}], "requirements.s.checks.c"],
+	[["requirements", "s", "checks"], ["drop"], "requirements.s.checks"],
+	[["requirements", "s", "checks", "c"], ["set", 7], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c"], ["set", null], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c"], ["set", {}], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c"], ["drop"], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c", "op"], ["set", "bogus"], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c", "op"], ["drop"], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c", "path"], ["set", 7], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c", "path"], ["drop"], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c", "expression"], ["set", 7], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "c", "$sentence"], ["set", ["doesn't parse"]], "requirements.s.checks.c"],
+	[["requirements", "s", "checks", "e", "check"], ["set", 7], "requirements.s.checks.e"],
+	[["requirements", "s", "checks", "e", "check"], ["set", {}], "requirements.s.checks.e"],
+	[["requirements", "s", "checks", "e", "whose"], ["set", 7], "requirements.s.checks.e"],
+	[["requirements", "s", "checks", "e", "if_any"], ["set", 7], "requirements.s.checks.e"],
+	[["requirements", "s", "checks", "e", "if_any"], ["drop"], "requirements.s.checks.e"],
+	[["requirements", "s", "checks", "a", "checks"], ["set", []], "requirements.s.checks.a"],
+	[["requirements", "s", "checks", "a", "checks"], ["set", [7]], "requirements.s.checks.a"],
+	[["requirements", "s", "checks", "a", "checks"], ["drop"], "requirements.s.checks.a"],
+	[["ahead", "listed"], ["set", {"thing": 7}], "ahead.listed.thing"],
+	[["ahead", "listed"], ["set", {}], "ahead.listed.thing"],
+	[["ahead", "policy_problems"], ["set", [7]], "ahead.policy_problems"],
+	[["ahead", "requirements"], ["set", {}], "ahead.requirements.s"],
+	[["ahead", "requirements", "s", "defs"], ["set", 7], "ahead.requirements.s.defs"],
+	[["ahead", "requirements", "s", "defs"], ["drop"], "ahead.requirements.s.defs"],
+	[["ahead", "requirements", "s", "well_formed"], ["set", 7], "ahead.requirements.s.well_formed"],
+	[["ahead", "requirements", "s", "well_formed"], ["set", null], "ahead.requirements.s.well_formed"],
+	[["ahead", "requirements", "s", "well_formed"], ["drop"], "ahead.requirements.s.well_formed"],
+	[["ahead", "requirements", "s", "well_formed", "passed"], ["set", 7], "ahead.requirements.s.well_formed"],
+	[["ahead", "requirements", "s", "well_formed", "passed"], ["drop"], "ahead.requirements.s.well_formed"],
+	[["ahead", "requirements", "s", "well_formed", "inputs"], ["set", 7], "ahead.requirements.s.well_formed"],
+	[["ahead", "requirements", "s", "well_formed", "requirement"], ["set", "t"], "ahead.requirements.s.well_formed.requirement"],
+	[["zz"], ["set", 1], "zz"],
+]
+
+_edited_form(e) := {"ergo/compiled": _edit(_nested_form, e[0], e[1])}
+
 _sentence_rows(checks, doc, params) := [[r.check, r.passed, r.cause, r.inputs] | some r in ergo.report(doc, _sentence_policy(checks), params).results; not startswith(r.check, "$")]
 
 _sentence_problems(check) := [i.value | some i in ergo.report({"things": []}, _sentence_policy({"c": check}), {}).results[0].inputs; i.name == "checks.c"][0]
