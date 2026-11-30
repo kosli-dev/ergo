@@ -214,10 +214,7 @@ fn unknown_top_level_fields_sort_by_name_with_the_other_policy_problems() {
         .into_iter()
         .map(|(n, _)| n)
         .collect();
-    assert_eq!(
-        names,
-        ["policy description", "policy meta", "policy owner"]
-    );
+    assert_eq!(names, ["policy description", "policy meta", "policy owner"]);
 }
 
 #[test]
