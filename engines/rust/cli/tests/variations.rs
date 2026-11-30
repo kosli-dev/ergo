@@ -189,7 +189,7 @@ fn an_example_fails_when_any_variation_disagrees_and_counts_them_all() {
         [
             "failed: one more approver is fine",
             "  the outcome doesn't agree on 4 of 4 variations",
-            "  deployments[0].approvers is now [\"ann\", \"ann\", \"bob\", and 1 more]",
+            "  deployments[0].approvers is now [\"ann\", \"ann\", \"bob\", \"cat\"]",
             "    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"",
         ]
     );

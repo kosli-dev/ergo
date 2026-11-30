@@ -123,11 +123,14 @@ fn a_failed_example_lists_the_first_three_variations_that_broke_it_each_with_wha
     let expected = [
         "failed: the author may approve too".to_string(),
         "  the outcome doesn't agree on 5 of 5 variations".to_string(),
-        "  deployments[0].approvers is now [\"ann\", \"bob\", \"cat\", and 2 more]".to_string(),
+        "  deployments[0].approvers is now [\"ann\", \"bob\", \"cat\", \"dan\", \"eve\"]"
+            .to_string(),
         broke(1),
-        "  deployments[0].approvers is now [\"bob\", \"ann\", \"cat\", and 2 more]".to_string(),
+        "  deployments[0].approvers is now [\"bob\", \"ann\", \"cat\", \"dan\", \"eve\"]"
+            .to_string(),
         broke(2),
-        "  deployments[0].approvers is now [\"bob\", \"cat\", \"ann\", and 2 more]".to_string(),
+        "  deployments[0].approvers is now [\"bob\", \"cat\", \"ann\", \"dan\", \"eve\"]"
+            .to_string(),
         broke(3),
         "  and 2 more".to_string(),
         "  expected:".to_string(),

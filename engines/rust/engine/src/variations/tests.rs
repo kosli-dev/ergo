@@ -973,6 +973,74 @@ fn a_gets_edit_whose_list_is_not_in_the_input_says_the_value_it_adds() {
 }
 
 #[test]
+fn a_gets_on_a_list_of_more_than_five_items_shows_the_added_item_between_its_neighbours_and_counts_two_or_more_others()
+ {
+    assert_eq!(
+        said(
+            None,
+            "approvers gets \"ann\"",
+            json!({"approvers": ["bob", "cat", "dan", "eve", "fay"]})
+        ),
+        [
+            "approvers is now [\"ann\", \"bob\", 4 more]",
+            "approvers is now [\"bob\", \"ann\", \"cat\", 3 more]",
+            "approvers is now [\"bob\", \"cat\", \"ann\", \"dan\", 2 more]",
+            "approvers is now [2 items, \"dan\", \"ann\", \"eve\", \"fay\"]",
+            "approvers is now [3 items, \"eve\", \"ann\", \"fay\"]",
+            "approvers is now [4 items, \"fay\", \"ann\"]",
+        ]
+    );
+}
+
+#[test]
+fn a_gets_places_the_added_item_by_its_index_even_when_a_neighbour_holds_the_same_value() {
+    assert_eq!(
+        said(
+            None,
+            "approvers gets \"ann\"",
+            json!({"approvers": ["bob", "ann", "cat", "ann", "dan"]})
+        ),
+        [
+            "approvers is now [\"ann\", \"bob\", 4 more]",
+            "approvers is now [\"bob\", \"ann\", \"ann\", 3 more]",
+            "approvers is now [\"bob\", \"ann\", \"ann\", \"cat\", 2 more]",
+            "approvers is now [2 items, \"cat\", \"ann\", \"ann\", \"dan\"]",
+            "approvers is now [3 items, \"ann\", \"ann\", \"dan\"]",
+            "approvers is now [4 items, \"dan\", \"ann\"]",
+        ]
+    );
+}
+
+#[test]
+fn a_gets_on_a_list_of_five_items_or_fewer_shows_every_item() {
+    assert_eq!(
+        said(
+            None,
+            "approvers gets \"ann\"",
+            json!({"approvers": ["bob", "cat", "dan", "eve"]})
+        )[4],
+        "approvers is now [\"bob\", \"cat\", \"dan\", \"eve\", \"ann\"]"
+    );
+    assert_eq!(
+        said(None, "approvers gets \"ann\"", json!({"approvers": []})),
+        ["approvers is now [\"ann\"]"]
+    );
+}
+
+#[test]
+fn a_gets_prints_each_shown_item_as_a_message_prints_a_value() {
+    let long = "x".repeat(70);
+    assert_eq!(
+        said(
+            None,
+            "xs gets 1",
+            json!({"xs": [long, 2, [3, 4, 5, 6], 7, 8]})
+        )[1],
+        format!("xs is now [\"{}…\", 1, 2, 3 more]", "x".repeat(60))
+    );
+}
+
+#[test]
 fn a_line_separator_in_a_key_is_written_escaped_in_the_path_as_in_a_name() {
     for (separator, written) in [
         ('\u{2028}', "\\u2028"),
