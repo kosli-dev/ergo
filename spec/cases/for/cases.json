@@ -118739,5 +118739,147 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a count of in a sentence under a for line whose whose can't decide an item reads the root once, before any item, on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "count_whose": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is 1 is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails on an empty list with if any as unusable and says the item the whose can't decide once, as the count says it alone",
+        "rules": [
+          "for.roots",
+          "tally.whose",
+          "problems.same_path",
+          "problems.where_said",
+          "row.parts"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count_whose",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zw/1/k"
+                        ],
+                        "name": "zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zw/0",
+                      "/ts/0/zw/1"
+                    ],
+                    "name": "count of zw whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count_whose/assert"
+                ],
+                "message": "",
+                "name": "count of zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "count of zw whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
