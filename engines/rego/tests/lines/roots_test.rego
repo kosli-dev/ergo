@@ -245,3 +245,28 @@ test_an_empty_list_a_for_line_sentence_walks_on_the_right_is_a_root_flaw_only_wh
 	check := ergo._s_written_check({"for": "every rows, if any, as r", "assert": "r.v is in q.name"})
 	ergo._walk_root_flaw(check, read) == "" with input as {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}} with ergo._walk_roots_on as true
 }
+
+test_a_tally_of_member_of_a_root_on_a_for_line_reads_the_object_as_its_members if {
+	read := {"xs": [{"n": 10}], "ms": {"a": {"v": 1}, "b": {"v": 5}}, "o": {"ms": {}}}
+	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
+	every assert in [
+		"count of member of ms whose v is at least x.n is 0",
+		"count of member of ms is at most x.n",
+		"sum of member of o.ms is at most x.n",
+		"count of member of $params.ms is at most x.n",
+		"sum of member of $input.ms is at most x.n",
+		"x.n is at least count of member of ms",
+	] {
+		check := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+		ergo._walk_root_flaw(check, read) == "" with input as names with data.ergo_params as {"ms": {"a": 1}} with data.ergo_document as {"ms": {"a": 1}}
+	}
+}
+
+test_a_tally_of_a_root_object_without_member_of_on_a_for_line_is_still_unusable if {
+	read := {"xs": [{"n": 10}], "ms": {"a": 1}}
+	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
+	every assert in ["count of ms is at most x.n", "count of $params.ms is at most x.n", "count of ms is at most count of member of ms"] {
+		check := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+		ergo._walk_root_flaw(check, read) == "unusable" with input as names with data.ergo_params as {"ms": {"a": 1}}
+	}
+}

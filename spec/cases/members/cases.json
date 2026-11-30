@@ -5167,5 +5167,123 @@
         ]
       }
     ]
+  },
+  {
+    "description": "count of member of and sum of member of a subject field or $params on a for line",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"count": {"for": "every xs as x", "assert": "count of member of ms whose v is at least x.n is 0"}, "sum": {"for": "every xs as x", "assert": "sum of member of ns is at most x.n"}, "params": {"for": "every xs as x", "assert": "count of member of $params.ms is at most x.n"}}}}},
+    "params": {"ms": {"a": 1, "b": 2}},
+    "cases": [
+      {
+        "description": "reads the object as its members, so a count or a sum the item allows passes",
+        "rules": ["tally.member", "walk.member", "for.roots"],
+        "input": {"things": [{"id": "t1", "xs": [{"n": 10}], "ms": {"a": {"v": 1}, "b": {"v": 5}}, "ns": {"a": 1, "b": 5}}]},
+        "results": [
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "count", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "ms", "value": [{"v": 1}, {"v": 5}], "locations": ["/things/0/ms/a", "/things/0/ms/b"]},
+            {"name": "xs[]", "value": [{"n": 10}], "locations": ["/things/0/xs/0"]}
+          ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "params", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "$params.ms", "value": [1, 2], "locations": ["$params:/ms/a", "$params:/ms/b"]},
+            {"name": "count of member of $params.ms", "value": 2, "locations": ["$params:/ms/a", "$params:/ms/b"]},
+            {"name": "xs[]", "value": [{"n": 10}], "locations": ["/things/0/xs/0"]}
+          ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "sum", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "ns", "value": [1, 5], "locations": ["/things/0/ns/a", "/things/0/ns/b"]},
+            {"name": "sum of member of ns", "value": 6, "locations": ["/things/0/ns/a", "/things/0/ns/b"]},
+            {"name": "xs[]", "value": [{"n": 10}], "locations": ["/things/0/xs/0"]}
+          ]}
+        ]
+      },
+      {
+        "description": "fails as value when the count or the sum of the members is more than the item allows",
+        "rules": ["tally.member", "walk.member", "for.roots"],
+        "input": {"things": [{"id": "t1", "xs": [{"n": 1}], "ms": {"a": {"v": 1}, "b": {"v": 5}}, "ns": {"a": 1, "b": 5}}]},
+        "results": [
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "count", "passed": false, "cause": "value",
+            "inputs": [
+              {"name": "ms", "value": [{"v": 1}, {"v": 5}], "locations": ["/things/0/ms/a", "/things/0/ms/b"], "outcome": "usable"},
+              {"name": "xs[]", "value": [{"n": 1}], "locations": ["/things/0/xs/0"], "outcome": "usable"}
+            ],
+            "message": "item 1 of xs: count of member of ms whose v is at least x.n is 2",
+            "failures": [
+              {"kind": "assertion", "name": "count of member of ms whose v is at least x.n is 0", "cause": "value", "message": "", "locations": ["$policy:/requirements/r/checks/count/assert"],
+                "inputs": [
+                  {"name": "ms", "value": [{"v": 1}, {"v": 5}], "locations": ["/things/0/ms/a", "/things/0/ms/b"], "outcome": "usable"}
+                ],
+                "failures": [
+                  {"kind": "item", "name": "item 1 of xs", "value": {"n": 1}, "cause": "value", "message": "count of member of ms whose v is at least x.n is 2", "locations": ["/things/0/xs/0"],
+                    "inputs": [
+                      {"name": "count of member of ms whose v is at least x.n", "value": 2, "locations": ["/things/0/ms/a", "/things/0/ms/b"]},
+                      {"name": "x.n", "value": 1, "locations": ["/things/0/xs/0/n"], "outcome": "usable"}
+                    ],
+                    "failures": []}
+                ]}
+            ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "params", "passed": false, "cause": "value",
+            "inputs": [
+              {"name": "$params.ms", "value": [1, 2], "locations": ["$params:/ms/a", "$params:/ms/b"], "outcome": "usable"},
+              {"name": "count of member of $params.ms", "value": 2, "locations": ["$params:/ms/a", "$params:/ms/b"], "outcome": "usable"},
+              {"name": "xs[]", "value": [{"n": 1}], "locations": ["/things/0/xs/0"], "outcome": "usable"}
+            ],
+            "message": "item 1 of xs: count of member of $params.ms is 2, and x.n is 1",
+            "failures": [
+              {"kind": "assertion", "name": "count of member of $params.ms is at most x.n", "cause": "value", "message": "", "locations": ["$policy:/requirements/r/checks/params/assert"],
+                "inputs": [
+                  {"name": "count of member of $params.ms", "value": 2, "locations": ["$params:/ms/a", "$params:/ms/b"]},
+                  {"name": "$params.ms", "value": [1, 2], "locations": ["$params:/ms/a", "$params:/ms/b"], "outcome": "usable"}
+                ],
+                "failures": [
+                  {"kind": "item", "name": "item 1 of xs", "value": {"n": 1}, "cause": "value", "message": "count of member of $params.ms is 2, and x.n is 1", "locations": ["/things/0/xs/0"],
+                    "inputs": [
+                      {"name": "x.n", "value": 1, "locations": ["/things/0/xs/0/n"], "outcome": "usable"}
+                    ],
+                    "failures": []}
+                ]}
+            ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "sum", "passed": false, "cause": "value",
+            "inputs": [
+              {"name": "ns", "value": [1, 5], "locations": ["/things/0/ns/a", "/things/0/ns/b"], "outcome": "usable"},
+              {"name": "sum of member of ns", "value": 6, "locations": ["/things/0/ns/a", "/things/0/ns/b"], "outcome": "usable"},
+              {"name": "xs[]", "value": [{"n": 1}], "locations": ["/things/0/xs/0"], "outcome": "usable"}
+            ],
+            "message": "item 1 of xs: sum of member of ns is 6, and x.n is 1",
+            "failures": [
+              {"kind": "assertion", "name": "sum of member of ns is at most x.n", "cause": "value", "message": "", "locations": ["$policy:/requirements/r/checks/sum/assert"],
+                "inputs": [
+                  {"name": "sum of member of ns", "value": 6, "locations": ["/things/0/ns/a", "/things/0/ns/b"]},
+                  {"name": "ns", "value": [1, 5], "locations": ["/things/0/ns/a", "/things/0/ns/b"], "outcome": "usable"}
+                ],
+                "failures": [
+                  {"kind": "item", "name": "item 1 of xs", "value": {"n": 1}, "cause": "value", "message": "sum of member of ns is 6, and x.n is 1", "locations": ["/things/0/xs/0"],
+                    "inputs": [
+                      {"name": "x.n", "value": 1, "locations": ["/things/0/xs/0/n"], "outcome": "usable"}
+                    ],
+                    "failures": []}
+                ]}
+            ]}
+        ]
+      },
+      {
+        "description": "reads an empty object as no members, so the count and the sum are 0",
+        "rules": ["tally.member", "walk.member", "for.roots"],
+        "input": {"things": [{"id": "t1", "xs": [{"n": 10}], "ms": {}, "ns": {}}]},
+        "results": [
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "count", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "ms", "value": [], "locations": []},
+            {"name": "xs[]", "value": [{"n": 10}], "locations": ["/things/0/xs/0"]}
+          ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "params", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "$params.ms", "value": [1, 2], "locations": ["$params:/ms/a", "$params:/ms/b"]},
+            {"name": "count of member of $params.ms", "value": 2, "locations": ["$params:/ms/a", "$params:/ms/b"]},
+            {"name": "xs[]", "value": [{"n": 10}], "locations": ["/things/0/xs/0"]}
+          ]},
+          {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "sum", "passed": true, "cause": "satisfied", "inputs": [
+            {"name": "ns", "value": [], "locations": []},
+            {"name": "sum of member of ns", "value": 0, "locations": []},
+            {"name": "xs[]", "value": [{"n": 10}], "locations": ["/things/0/xs/0"]}
+          ]}
+        ]
+      }
+    ]
   }
 ]

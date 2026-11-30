@@ -984,6 +984,38 @@ fn a_count_under_a_for_line_reads_the_alias_and_lists_the_number_then_the_list()
 }
 
 #[test]
+fn a_tally_of_member_of_an_object_in_params_on_a_for_line_counts_its_members() {
+    let counted = |n: i64| {
+        row_with(
+            "every xs as x",
+            json!("count of member of $params.ms is at most x.n"),
+            json!({"xs": [{"n": n}]}),
+            json!({"ms": {"a": 1, "b": 2}}),
+        )
+    };
+    assert_eq!(counted(3)["cause"], "satisfied");
+    assert_eq!(counted(1)["cause"], "value");
+    let added = row_with(
+        "every xs as x",
+        json!("sum of member of $params.ms is at most x.n"),
+        json!({"xs": [{"n": 3}]}),
+        json!({"ms": {"a": 1, "b": 2}}),
+    );
+    assert_eq!(added["cause"], "satisfied");
+}
+
+#[test]
+fn a_tally_of_an_object_in_params_without_member_of_on_a_for_line_is_still_unusable() {
+    let found = row_with(
+        "every xs as x",
+        json!("count of $params.ms is at most x.n"),
+        json!({"xs": [{"n": 3}]}),
+        json!({"ms": {"a": 1, "b": 2}}),
+    );
+    assert_eq!(found["cause"], "unusable");
+}
+
+#[test]
 fn a_failed_sentence_lists_each_value_it_read_in_the_order_it_reads_them() {
     let found = row(
         "every xs as x",
