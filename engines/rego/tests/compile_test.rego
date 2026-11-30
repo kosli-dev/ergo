@@ -26,6 +26,7 @@ _compile_policies := [
 	{},
 	null,
 	"policy",
+	{"ergo_spec": ergo._spec, "subjects": {"t": {"from": "every builds.tests", "identified_by": "its position"}, "u": {"from": "every builds.tests", "identified_by": "its location"}, "l": {"from": "ls", "identified_by": "its value"}}, "requirements": {"a": {"subject": "t", "checks": {"c": "ok exists"}}, "b": {"subject": "u", "checks": {"c": "ok exists"}}, "c": {"subject": "l", "checks": {"c": "l is a non-empty string"}}}},
 ]
 
 _compile_runs := [
@@ -41,6 +42,7 @@ _compile_runs := [
 	[5, {}, {}],
 	[6, {}, {}],
 	[7, {}, {}],
+	[8, {"builds": [{"tests": [{"ok": true}, {}]}], "ls": ["a", {"b": 1}, "a"]}, {}],
 ]
 
 test_a_report_from_a_saved_compiled_policy_is_the_report_from_its_policy if {
