@@ -755,3 +755,52 @@ fn joined_counts_members_as_items_and_says_how_many_more_after_three() {
         "member a of xs is 1; member b of xs is 1; member c of xs is 1; $params.m is missing; and 1 more"
     );
 }
+
+#[test]
+fn root_clauses_read_a_count_or_a_sum_in_a_whose_as_it_reads_on_its_own() {
+    for (tally, ms, said) in [
+        ("count of member of", json!({"a": 1}), vec![]),
+        (
+            "count of member of",
+            json!([1]),
+            vec!["$params.ms is [1], which isn't an object"],
+        ),
+        (
+            "sum of member of",
+            json!(false),
+            vec!["$params.ms is false, which isn't an object"],
+        ),
+        (
+            "count of",
+            json!({}),
+            vec!["$params.ms is {}, which isn't a list"],
+        ),
+        (
+            "count of",
+            json!("s"),
+            vec![r#"$params.ms is "s", which isn't a list or an object"#],
+        ),
+        ("count of", json!([1]), vec![]),
+        (
+            "sum of",
+            json!([1, "x"]),
+            vec![r#"item 2 of $params.ms is "x", which isn't a number"#],
+        ),
+        ("sum of", json!([1, null]), vec!["item 2 of $params.ms is null"]),
+        (
+            "sum of member of",
+            json!({"a": "x", "b": 1}),
+            vec![r#"member a of $params.ms is "x", which isn't a number"#],
+        ),
+        ("sum of", json!([1, 2]), vec![]),
+    ] {
+        let sentence = format!("every xs whose n is at least {tally} $params.ms, if any, exists");
+        let params = json!({"ms": ms});
+        let text: Vec<String> =
+            root_clauses_of(&sentence, &json!({"xs": []}), &json!({}), Some(&params))
+                .into_iter()
+                .map(|(_, text)| text)
+                .collect();
+        assert_eq!(text, said, "{sentence} {ms}");
+    }
+}
