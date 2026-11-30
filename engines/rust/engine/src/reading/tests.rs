@@ -116,7 +116,9 @@ fn a_near_miss_of_a_form_names_the_forms() {
         let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
         assert_eq!(
             texts(&r, "d", "subjects.d.identified_by"),
-            ["identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"],
+            [
+                "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+            ],
             "{written}"
         );
     }
@@ -127,7 +129,9 @@ fn a_path_in_identified_by_that_does_not_parse_is_listed_under_identified_by() {
     let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": "environment is"}}));
     assert_eq!(
         texts(&r, "d", "subjects.d.identified_by"),
-        ["identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"]
+        [
+            "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+        ]
     );
 }
 
@@ -146,7 +150,11 @@ fn its_location_its_position_and_its_value_are_forms_of_identified_by_with_no_pr
                 .contains_key("subjects.d.identified_by"),
             "{written}"
         );
-        assert_eq!(r.infos["d"].entry["identified_by"], json!(shown), "{written}");
+        assert_eq!(
+            r.infos["d"].entry["identified_by"],
+            json!(shown),
+            "{written}"
+        );
     }
 }
 
@@ -159,7 +167,11 @@ fn a_quoted_its_position_and_a_bare_its_are_paths() {
         ("its.value", "its.value"),
     ] {
         let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
-        assert_eq!(r.infos["d"].entry["identified_by"], json!(shown), "{written}");
+        assert_eq!(
+            r.infos["d"].entry["identified_by"],
+            json!(shown),
+            "{written}"
+        );
         assert!(
             matches!(&r.lowered("d").unwrap().id, Some(Id::Path(_))),
             "{written}"
@@ -571,7 +583,13 @@ fn identified_by_on_a_child_listed_by_named_by_each_of_is_written_wrong() {
 
 #[test]
 fn its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong() {
-    for from in ["builds.tests", "$input.ds", "art.pulls", "builds[0].tests", "art named by $params.k"] {
+    for from in [
+        "builds.tests",
+        "$input.ds",
+        "art.pulls",
+        "builds[0].tests",
+        "art named by $params.k",
+    ] {
         let (_, r) = reading(json!({
             "art": {"from": "arts", "identified_by": "id"},
             "d": {"from": from, "identified_by": "its position"}
@@ -629,7 +647,11 @@ fn a_form_on_a_keyed_or_narrowing_subject_has_only_that_subjects_problem() {
             "k": {"from": "art.suites named by each of $params.names", "identified_by": id},
             "n": {"from": "art whose x exists", "identified_by": id}
         }));
-        assert_eq!(texts(&r, "k", "subjects.k.identified_by"), [KEYED_ID_PROBLEM], "{id}");
+        assert_eq!(
+            texts(&r, "k", "subjects.k.identified_by"),
+            [KEYED_ID_PROBLEM],
+            "{id}"
+        );
         assert_eq!(
             texts(&r, "n", "subjects.n.identified_by"),
             ["not allowed on a subject that narrows another"],

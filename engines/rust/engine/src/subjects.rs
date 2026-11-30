@@ -2214,10 +2214,7 @@ fn entry_position(env: &Env, lowered: &Lowered, entry: &Entry, anc: &[Anc]) -> O
         (Source::Child { .. }, None) => return None,
         _ => input_root(env),
     };
-    let line = resolved_segs(
-        &flat_path(path).steps,
-        &context(env, input_root(env), anc),
-    )?;
+    let line = resolved_segs(&flat_path(path).steps, &context(env, input_root(env), anc))?;
     Some(position_of(&base, &entry.at.location, &line))
 }
 
@@ -2407,8 +2404,7 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
             cause = found;
             said.push(text);
         } else if by_value && !at.value.is_null() {
-            let (found, text) =
-                subject_fault(lowered.id.as_ref(), &steps_name(keys), at.value);
+            let (found, text) = subject_fault(lowered.id.as_ref(), &steps_name(keys), at.value);
             cause = found;
             said.push(text);
         } else {

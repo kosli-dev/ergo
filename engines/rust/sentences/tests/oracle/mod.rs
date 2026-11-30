@@ -3,6 +3,29 @@
 pub mod checks;
 
 pub const FROM_OK: &[(&str, &str)] = &[
+    ("art.pr", "art.pr"),
+    ("builds.tests", "builds.tests"),
+    ("every build.tests", "every build.tests"),
+    ("every builds.results", "every builds.results"),
+    ("every builds.tests", "every builds.tests"),
+    ("every builds[1].tests", "every builds[1].tests"),
+    ("every distinct builds", "every distinct builds"),
+    ("every distinct licenses", "every distinct licenses"),
+    ("every distinct tops", "every distinct tops"),
+    ("every member of flags", "every member of flags"),
+    (
+        "every member of record.evidence",
+        "every member of record.evidence",
+    ),
+    ("every mid.leaves", "every mid.leaves"),
+    ("every top.mids", "every top.mids"),
+    ("jobs", "jobs"),
+    ("licenses", "licenses"),
+    ("licenses that is \"MIT\"", "licenses that is \"MIT\""),
+    (
+        "scans named by each of $params.k",
+        "scans named by each of $params.k",
+    ),
     ("deep.ms", "deep.ms"),
     ("deep.v", "deep.v"),
     ("every thing.cs", "every thing.cs"),
@@ -3345,6 +3368,7 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
 ];
 
 pub const PATH_OK: &[(&str, &str)] = &[
+    ("\"its position\"", "\"its position\""),
     ("deep.ms", "deep.ms"),
     ("deep.v", "deep.v"),
     ("items.allowed", "items.allowed"),
@@ -3450,6 +3474,10 @@ pub const PATH_OK: &[(&str, &str)] = &[
 ];
 
 pub const PATH_ERRORS: &[&str] = &[
+    "its location",
+    "its order",
+    "its position",
+    "its value",
     "",
     "\"x",
     "$a",

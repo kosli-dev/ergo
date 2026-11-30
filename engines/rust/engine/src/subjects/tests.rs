@@ -219,7 +219,10 @@ fn its_location_is_the_subjects_pointer_whatever_the_subject_is() {
     for value in [json!({"id": 1}), json!(null), json!([1]), json!("a")] {
         assert_eq!(
             id_of_entry(Id::Location, &value, "/builds/0/results/1", None),
-            (json!("/builds/0/results/1"), Some("/builds/0/results/1".to_string())),
+            (
+                json!("/builds/0/results/1"),
+                Some("/builds/0/results/1".to_string())
+            ),
             "{value}"
         );
     }
@@ -242,7 +245,12 @@ fn its_position_is_its_one_part_or_the_list_of_its_parts_and_null_items_have_one
         (json!(2), at.clone())
     );
     assert_eq!(
-        id_of_entry(Id::Position, &json!(1), "/ds/1", Some(vec![json!(1), json!("sign-off")])),
+        id_of_entry(
+            Id::Position,
+            &json!(1),
+            "/ds/1",
+            Some(vec![json!(1), json!("sign-off")])
+        ),
         (json!([1, "sign-off"]), at.clone())
     );
     assert_eq!(
@@ -259,14 +267,27 @@ fn its_position_is_its_one_part_or_the_list_of_its_parts_and_null_items_have_one
 fn its_value_is_the_subject_only_when_it_is_text_a_number_or_a_boolean() {
     use crate::reading::Id;
     let at = Some("/ds/0".to_string());
-    for value in [json!("MIT"), json!(3), json!(0), json!(true), json!(false), json!("")] {
+    for value in [
+        json!("MIT"),
+        json!(3),
+        json!(0),
+        json!(true),
+        json!(false),
+        json!(""),
+    ] {
         assert_eq!(
             id_of_entry(Id::Value, &value, "/ds/0", None),
             (value.clone(), at.clone()),
             "{value}"
         );
     }
-    for value in [json!({"a": 1}), json!({}), json!([1]), json!([]), json!(null)] {
+    for value in [
+        json!({"a": 1}),
+        json!({}),
+        json!([1]),
+        json!([]),
+        json!(null),
+    ] {
         assert_eq!(
             id_of_entry(Id::Value, &value, "/ds/0", None),
             (json!(null), at.clone()),
@@ -300,7 +321,8 @@ fn position(input: &Value, base: &str, line: &[&str], pointer: &str) -> Vec<Valu
 
 #[test]
 fn a_position_has_a_part_for_each_list_and_members_read_and_none_for_a_written_position() {
-    let builds = json!({"builds": [{"tests": [1, 2], "tags": ["a", "b"]}, {"tests": [3], "tags": "c"}]});
+    let builds =
+        json!({"builds": [{"tests": [1, 2], "tags": ["a", "b"]}, {"tests": [3], "tags": "c"}]});
     assert_eq!(position(&builds, "", &["builds"], "/builds/1"), [json!(2)]);
     assert_eq!(
         position(&builds, "", &["builds", "tests"], "/builds/0/tests/1"),
@@ -314,16 +336,32 @@ fn a_position_has_a_part_for_each_list_and_members_read_and_none_for_a_written_p
         position(&builds, "", &["builds", "tags"], "/builds/0/tags/1"),
         [json!(1), json!(2)]
     );
-    assert_eq!(position(&builds, "", &["builds", "tags"], "/builds/1/tags"), [json!(2)]);
-    assert_eq!(position(&builds, "/builds/0", &["tests"], "/builds/0/tests/1"), [json!(2)]);
+    assert_eq!(
+        position(&builds, "", &["builds", "tags"], "/builds/1/tags"),
+        [json!(2)]
+    );
+    assert_eq!(
+        position(&builds, "/builds/0", &["tests"], "/builds/0/tests/1"),
+        [json!(2)]
+    );
     assert!(position(&builds, "", &[], "").is_empty());
     let records = json!({"records": [{"evidence": {"sign-off": {}, "a/b": {}}}]});
     assert_eq!(
-        position(&records, "", &["records", "evidence"], "/records/0/evidence/sign-off"),
+        position(
+            &records,
+            "",
+            &["records", "evidence"],
+            "/records/0/evidence/sign-off"
+        ),
         [json!(1), json!("sign-off")]
     );
     assert_eq!(
-        position(&records, "", &["records", "evidence"], "/records/0/evidence/a~1b"),
+        position(
+            &records,
+            "",
+            &["records", "evidence"],
+            "/records/0/evidence/a~1b"
+        ),
         [json!(1), json!("a/b")]
     );
     let list = json!([[1], {"x": 1}]);
