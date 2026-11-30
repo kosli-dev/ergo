@@ -8,6 +8,10 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 - A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
 
+### Fixed
+
+- A compiled policy whose `policy`, `subjects` or `requirements` doesn't have the type `ergo.compile` gives it, or whose `requirements` aren't the ones its `policy` has, fails like a policy Ergo can't read, as `OPA.md` says. With `ergo/compiled.policy` or `ergo/compiled.subjects` edited to `7`, `null`, text, a list or `true`, the report was compliant with every row passing, and now the `$policy` row fails with `policy "ergo/compiled": unknown field; policy ergo_spec: missing; requirements: missing`. With `requirements` edited to one of those, the `$policy` row said `the policy isn't written correctly` with no inputs, and now says the same as the others.
+
 ## 0.7.0
 
 ### New
