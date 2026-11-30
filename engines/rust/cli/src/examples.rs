@@ -73,14 +73,15 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
     };
     if let Some(key) = tests
         .keys()
-        .find(|k| !["examples", "params"].contains(&k.as_str()))
+        .find(|k| !["examples", "params", "inputs"].contains(&k.as_str()))
     {
-        return Err(if matches!(key.as_str(), "inputs" | "rules") {
-            format!("tests.{key} isn't supported yet")
-        } else {
-            format!("tests has an unknown key {key}")
-        });
+        return Err(format!("tests has an unknown key {key}"));
     }
+    let inputs = match tests.get("inputs") {
+        None => &serde_json::Map::new(),
+        Some(Value::Object(inputs)) => inputs,
+        Some(_) => return Err("tests.inputs isn't an object".to_string()),
+    };
     let list = match tests.get("examples") {
         None | Some(Value::Null) => &Vec::new(),
         Some(Value::Array(list)) => list,
@@ -104,12 +105,35 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
             Some(Value::String(name)) if !name.is_empty() => name.clone(),
             _ => return Err(format!("example {} has no name", n + 1)),
         };
-        let fields = ["name", "description", "input", "params", "outcome"];
+        let fields = [
+            "name",
+            "description",
+            "meta",
+            "input",
+            "params",
+            "for",
+            "when",
+            "outcome",
+        ];
         if let Some(field) = map.keys().find(|k| !fields.contains(&k.as_str())) {
             return Err(format!("example {name} has an unknown field {field}"));
         }
+        let later: Vec<String> = ["for", "when"]
+            .iter()
+            .filter(|key| map.contains_key(**key))
+            .map(|key| format!("example {name}: {key} isn't supported yet"))
+            .collect();
+        if !later.is_empty() {
+            return Err(later.join("; "));
+        }
         if !matches!(map.get("description"), None | Some(Value::String(_))) {
             return Err(format!("example {name} has a description that isn't text"));
+        }
+        if !matches!(
+            map.get("meta"),
+            None | Some(Value::Null) | Some(Value::Object(_))
+        ) {
+            return Err(format!("example {name} has a meta that isn't an object"));
         }
         let (Some(input), Some(outcome)) = (map.get("input"), map.get("outcome")) else {
             let missing = if map.contains_key("input") {
@@ -124,6 +148,12 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         }
         written(outcome, &policy["requirements"])
             .map_err(|problem| format!("example {name}: {problem}"))?;
+        let input = match input {
+            Value::String(named) => inputs
+                .get(named)
+                .ok_or_else(|| format!("example {name}: no input named {named} in tests.inputs"))?,
+            input => input,
+        };
         examples.push(Example {
             name,
             input: input.clone(),

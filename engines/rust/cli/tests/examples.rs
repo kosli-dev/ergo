@@ -1165,11 +1165,147 @@ fn examples_left_at_the_top_level_are_refused_not_read_as_none() {
 }
 
 #[test]
-fn a_key_under_tests_other_than_examples_and_params_is_refused() {
+fn tests_takes_a_map_of_named_inputs_next_to_examples_and_params() {
+    let mut policy = policy();
+    policy["tests"] = json!({
+        "params": {},
+        "inputs": {"none": {}, "two": {"deployments": []}},
+        "examples": [example("e")]
+    });
+    assert_eq!(examples::read(&policy, true).map(|e| e.len()), Ok(1));
+}
+
+#[test]
+fn an_example_takes_a_meta_object_that_ergo_never_reads() {
+    for meta in [
+        json!({"clause": "4.2", "tags": [1, null]}),
+        json!({}),
+        Value::Null,
+    ] {
+        let mut policy = policy();
+        let mut tagged = example("tagged");
+        tagged["meta"] = meta.clone();
+        policy["tests"] = json!({"examples": [tagged]});
+        assert_eq!(
+            examples::read(&policy, true),
+            Ok(vec![Example {
+                name: "tagged".to_string(),
+                input: json!({}),
+                params: json!({}),
+                outcome: json!(["compliant"]),
+            }]),
+            "{meta}"
+        );
+    }
+}
+
+#[test]
+fn an_example_whose_meta_is_not_an_object_is_refused() {
+    for meta in [json!("4.2"), json!([]), json!(1), json!(true)] {
+        let mut policy = policy();
+        let mut tagged = example("tagged");
+        tagged["meta"] = meta.clone();
+        policy["tests"] = json!({"examples": [tagged]});
+        assert_eq!(
+            examples::read(&policy, true),
+            Err("example tagged has a meta that isn't an object".to_string()),
+            "{meta}"
+        );
+    }
+}
+
+#[test]
+fn an_example_with_for_or_when_is_refused_until_they_are_supported_not_run_without_them() {
+    for (extra, problem) in [
+        (
+            json!({"for": "every deployments as d"}),
+            "example e: for isn't supported yet",
+        ),
+        (
+            json!({"when": "every d.approvers becomes d.author"}),
+            "example e: when isn't supported yet",
+        ),
+        (
+            json!({"for": "every deployments as d", "when": "d.approvers gets d.author"}),
+            "example e: for isn't supported yet; example e: when isn't supported yet",
+        ),
+        (json!({"when": null}), "example e: when isn't supported yet"),
+    ] {
+        let mut policy = policy();
+        let mut e = example("e");
+        for (key, value) in extra.as_object().unwrap() {
+            e[key] = value.clone();
+        }
+        policy["tests"] = json!({"examples": [e]});
+        assert_eq!(
+            examples::read(&policy, true),
+            Err(problem.to_string()),
+            "{extra}"
+        );
+    }
+}
+
+#[test]
+fn an_input_written_as_text_is_the_named_input_used_whole() {
+    let mut policy = policy();
+    let mut named = example("named");
+    named["input"] = json!("two");
+    policy["tests"] = json!({
+        "inputs": {"two": {"deployments": [{"id": "d1"}]}, "\"two\"": 5},
+        "examples": [named]
+    });
+    assert_eq!(
+        examples::read(&policy, true).unwrap()[0].input,
+        json!({"deployments": [{"id": "d1"}]})
+    );
+}
+
+#[test]
+fn an_input_that_is_not_text_is_the_input_itself() {
+    for input in [
+        json!({"two": 1}),
+        json!(["two"]),
+        json!(2),
+        json!(true),
+        Value::Null,
+    ] {
+        let mut policy = policy();
+        let mut own = example("own");
+        own["input"] = input.clone();
+        policy["tests"] = json!({"inputs": {"two": {}}, "examples": [own]});
+        assert_eq!(examples::read(&policy, true).unwrap()[0].input, input);
+    }
+}
+
+#[test]
+fn an_input_written_as_text_that_names_no_input_is_refused_not_read_as_text() {
+    for inputs in [
+        Some(json!({"two_other_approvers": {}})),
+        Some(json!({})),
+        None,
+    ] {
+        let mut policy = policy();
+        let mut typo = example("typo");
+        typo["input"] = json!("two_other_aprovers");
+        policy["tests"] = json!({"examples": [typo]});
+        if let Some(inputs) = inputs {
+            policy["tests"]["inputs"] = inputs;
+        }
+        assert_eq!(
+            examples::read(&policy, true),
+            Err("example typo: no input named two_other_aprovers in tests.inputs".to_string())
+        );
+    }
+}
+
+#[test]
+fn a_key_under_tests_other_than_examples_params_and_inputs_is_refused() {
     for (tests, problem) in [
         (json!({"exmples": []}), "tests has an unknown key exmples"),
-        (json!({"inputs": {}}), "tests.inputs isn't supported yet"),
-        (json!({"rules": []}), "tests.rules isn't supported yet"),
+        (json!({"rules": []}), "tests has an unknown key rules"),
+        (json!({"inputs": []}), "tests.inputs isn't an object"),
+        (json!({"inputs": null}), "tests.inputs isn't an object"),
+        (json!({"inputs": "two"}), "tests.inputs isn't an object"),
         (json!([]), "tests isn't an object"),
         (Value::Null, "tests isn't an object"),
     ] {

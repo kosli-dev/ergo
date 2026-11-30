@@ -244,6 +244,32 @@ fn engine_rego_builds_each_report_with_ergo_rego_and_checks_it_as_the_rust_engin
 }
 
 #[test]
+fn engine_rego_runs_an_example_on_its_named_input_as_the_rust_engine_does() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let named = POLICY
+        .replace(
+            "  examples:\n",
+            "  inputs:\n    one_approved:\n      deployments: [{id: d1, author: ann, approver: bob}]\n  examples:\n",
+        )
+        .replace(
+            "      input: {deployments: [{id: d1, author: ann, approver: bob}]}\n",
+            "      input: one_approved\n",
+        );
+    let policy = file("same-named", "policy.yaml", &named);
+    let (rust, rego) = rust_and_rego(&policy, &ergo_rego);
+    assert_eq!(rust, rego);
+    assert_eq!(
+        rust,
+        (
+            "passed: a deployment needs an approver\npassed: each example can have its own params\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string(),
+            0
+        )
+    );
+}
+
+#[test]
 fn engine_rego_refuses_a_policy_whose_spec_ergo_rego_does_not_support() {
     let Some(ergo_rego) = built_ergo_rego() else {
         return;
