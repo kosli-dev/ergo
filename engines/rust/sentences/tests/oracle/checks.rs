@@ -45,6 +45,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of member of ms whose v is at least x.n is 0",
+        "count of member of ms whose v is at least x.n is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of member of ns is at most x.n",
+        "sum of member of ns is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of $params.ms is at most x.n",
+        "count of member of $params.ms is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "every rs.m, if any, is 1",
         "every rs.m, if any, is 1",
         &[],

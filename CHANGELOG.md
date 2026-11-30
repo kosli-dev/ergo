@@ -8,6 +8,10 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 - A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
 
+### Fixed
+
+- On a `for` line, `count of member of` and `sum of member of` a subject field, `$params` or `$input` count or add the members of the object, as [tally.member](spec/semantics.md#counts-and-sums-in-sentences) says. With `{"xs": [{"n": 10}], "ms": {"a": {"v": 1}, "b": {"v": 5}}}`, `for: every xs as x` with `count of member of ms whose v is at least x.n is 0` passes, where it failed as `unusable` with `ms is {"a": {"v": 1}, "b": {"v": 5}}, which isn't a list`. Changes the report of such a check: it passes or fails on the count or the sum.
+
 ## 0.7.0
 
 ### New

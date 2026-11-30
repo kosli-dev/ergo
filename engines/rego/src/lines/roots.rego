@@ -551,18 +551,32 @@ _tally_root(c, p) if {
 	object.get(y, g, null) == p
 }
 
-_tally_root_fault(subj, c, p) := [x | some x in _tally_steps(subj, _as_subject_part(p)); not x.go][0] if {
+_tally_list_root(c, p) if {
+	object.get(c, "ergo/for", false) == true
+	some f in _compare_sides
+	y := object.get(c, f, null)
+	is_object(y)
+	some g in _tally_forms
+	object.get(y, g, null) == p
+	object.get(y, "member", false) != true
+}
+
+_tally_ends_in_list(c, p) if _tally_list_root(c, p)
+
+else := false
+
+_tally_root_fault(subj, c, p) := [x | some x in _tally_steps(subj, _as_subject_part(p), _tally_ends_in_list(c, p)); not x.go][0] if {
 	_tally_root(c, p)
 	p[0] == _root_marker
 } else := {"state": "unusable", "msg": _m_isnt(_root_label(p), v, k)} if {
 	_tally_root(c, p)
 	v := _root_value(subj, p)
-	k := _tally_kind(v, true)
+	k := _tally_kind(v, true, _tally_ends_in_list(c, p))
 }
 
-_tally_steps(subj, shown) := [_tally_step(subj, array.slice(shown, 0, j), j == count(shown)) | some j in numbers.range(2, count(shown))]
+_tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(shown, 0, j), list_end, j == count(shown)) | some j in numbers.range(2, count(shown))]
 
-_tally_step(subj, pre, last) := {"state": "", "go": false} if {
+_tally_step(subj, pre, list_end, last) := {"state": "", "go": false} if {
 	not type_name(pre[count(pre) - 1]) in {"string", "number"}
 } else := {"state": st, "msg": concat("", [_input_name(pre), " is ", _m_state_word(st)]), "go": false} if {
 	st := _any_read_state(subj, pre)
@@ -571,16 +585,17 @@ _tally_step(subj, pre, last) := {"state": "", "go": false} if {
 	is_array(_value_at(subj, pre))
 } else := {"state": "unusable", "msg": _m_isnt(_input_name(pre), v, k), "go": false} if {
 	v := _value_at(subj, pre)
-	k := _tally_kind(v, last)
+	k := _tally_kind(v, last, list_end)
 } else := {"state": "", "go": false} if last
 
 else := {"state": "", "go": true}
 
-_tally_kind(v, last) := "a list or an object" if not type_name(v) in _list_or_object_types
+_tally_kind(v, last, list_end) := "a list or an object" if not type_name(v) in _list_or_object_types
 
 else := "a list" if {
 	is_object(v)
 	last == true
+	list_end == true
 }
 
 _walk_count_conds(check) := [c |

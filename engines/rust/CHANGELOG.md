@@ -16,6 +16,8 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ### Fixed
 
+- On a `for` line, `count of member of` and `sum of member of` an object in `$params` or `$input` count or add its members, as [tally.member](../../spec/semantics.md#counts-and-sums-in-sentences) says. With `$params` `{"ms": {"a": 1, "b": 2}}`, `for: every xs as x` with `count of member of $params.ms is at most x.n` passes when `x.n` is 3, where it failed as `unusable` with `$params.ms is {"a": 1, "b": 2}, which isn't a list`. Changes the report of such a check: it passes or fails on the count or the sum.
+
 - `ergo --version` prints just `ergo 0.6.0` when the build has no commit, like one made with `cargo install`, and no longer `ergo 0.6.0 (commit unknown)`. With a commit it prints `ergo 0.6.0 (commit <hash>)` as before.
 
 ## 0.5.0

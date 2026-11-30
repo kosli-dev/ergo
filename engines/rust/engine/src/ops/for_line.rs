@@ -4128,7 +4128,8 @@ fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
         let value = read
             .value
             .filter(|_| read.outcome == path::Outcome::Found)?;
-        return counted_kind(value, true).map(|kind| {
+        let last = !matches!(root.steps.last(), Some(Step::Members));
+        return counted_kind(value, last).map(|kind| {
             (
                 Cause::Unusable,
                 super::message::isnt(&crate::name::name(root), value, kind),
