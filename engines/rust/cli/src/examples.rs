@@ -2,6 +2,10 @@
 
 use crate::outcome::{self, Item, Region, heading, requirement_line};
 use crate::pretty::{Mark, Show, Style, escape};
+use ergo_policy_sentences::{
+    SyntaxError, example_for_problems, parse_example_for, parse_when, unread_aliases,
+    when_problems,
+};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
@@ -118,14 +122,6 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         if let Some(field) = map.keys().find(|k| !fields.contains(&k.as_str())) {
             return Err(format!("example {name} has an unknown field {field}"));
         }
-        let later: Vec<String> = ["for", "when"]
-            .iter()
-            .filter(|key| map.contains_key(**key))
-            .map(|key| format!("example {name}: {key} isn't supported yet"))
-            .collect();
-        if !later.is_empty() {
-            return Err(later.join("; "));
-        }
         if !matches!(map.get("description"), None | Some(Value::String(_))) {
             return Err(format!("example {name} has a description that isn't text"));
         }
@@ -154,6 +150,7 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
                 .ok_or_else(|| format!("example {name}: no input named {named} in tests.inputs"))?,
             input => input,
         };
+        changes(&name, map)?;
         examples.push(Example {
             name,
             input: input.clone(),
@@ -162,6 +159,63 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         });
     }
     Ok(examples)
+}
+
+fn prefixed(place: &str, problems: impl IntoIterator<Item = String>) -> Vec<String> {
+    problems
+        .into_iter()
+        .map(|problem| format!("{place}: {problem}"))
+        .collect()
+}
+
+fn messages(errors: Vec<SyntaxError>) -> Vec<String> {
+    errors.into_iter().map(|error| error.message).collect()
+}
+
+fn changes(name: &str, map: &serde_json::Map<String, Value>) -> Result<(), String> {
+    let text = |key: &str| match map.get(key) {
+        None => Ok(None),
+        Some(Value::String(line)) => Ok(Some(line.as_str())),
+        Some(_) => Err(format!("example {name}: {key} isn't text")),
+    };
+    let for_text = text("for")?;
+    let Some(when_text) = text("when")? else {
+        return match for_text {
+            Some(_) => Err(format!("example {name} has for but no when")),
+            None => Ok(()),
+        };
+    };
+    let mut problems = Vec::new();
+    let for_line = match for_text.map(parse_example_for) {
+        None => None,
+        Some(Ok(line)) => {
+            problems.extend(prefixed("for", example_for_problems(&line)));
+            Some(line)
+        }
+        Some(Err(errors)) => {
+            problems.extend(prefixed("for", messages(errors)));
+            None
+        }
+    };
+    let when = match parse_when(when_text) {
+        Ok(line) => {
+            problems.extend(prefixed("when", when_problems(&line)));
+            Some(line)
+        }
+        Err(errors) => {
+            problems.extend(prefixed("when", messages(errors)));
+            None
+        }
+    };
+    if problems.is_empty()
+        && let (Some(for_line), Some(when)) = (&for_line, &when)
+    {
+        problems.extend(prefixed("for", unread_aliases(for_line, when)));
+    }
+    if problems.is_empty() {
+        problems.push("when isn't run yet".to_string());
+    }
+    Err(format!("example {name}: {}", problems.join("; ")))
 }
 
 struct Line {
