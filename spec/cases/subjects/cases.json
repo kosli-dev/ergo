@@ -8102,8 +8102,7 @@
         "rules": [
           "message.from",
           "message.value",
-          "subjects.sentence",
-          "subjects.keyed.list_before"
+          "subjects.sentence"
         ],
         "input": {
           "attestations": {
@@ -8142,8 +8141,7 @@
         "rules": [
           "message.from",
           "message.value",
-          "subjects.sentence",
-          "subjects.keyed.list_before"
+          "subjects.sentence"
         ],
         "input": {
           "attestations": {}
@@ -8206,8 +8204,7 @@
         "rules": [
           "message.from",
           "message.value",
-          "subjects.sentence",
-          "subjects.keyed.list_before"
+          "subjects.sentence"
         ],
         "input": {
           "scans": {
@@ -8416,8 +8413,7 @@
         "rules": [
           "message.from",
           "message.value",
-          "subjects.sentence",
-          "subjects.keyed.list_before"
+          "subjects.sentence"
         ],
         "input": {
           "sast": {
