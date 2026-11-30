@@ -1743,10 +1743,23 @@ fn object_target_message(env: &Env, lowered: &Lowered, anc: &[Anc]) -> Option<St
     let (Source::Root { path, .. } | Source::Child { path, .. }) = &lowered.source;
     let ctx = context(env, input_root(env), anc);
     let read = read_from(path, &ctx);
-    match (read.outcome, read.value) {
+    object_target_said(&lowered.source, read.outcome, read.value, || {
+        from_name(path, &lowered.source, anc, &ctx, true)
+    })
+}
+
+fn object_target_said(
+    source: &Source,
+    outcome: Outcome,
+    value: Option<&Value>,
+    name: impl FnOnce() -> String,
+) -> Option<String> {
+    if source.is_keyed() {
+        return None;
+    }
+    match (outcome, value) {
         (Outcome::Found, Some(value @ Value::Object(_))) => {
-            let name = from_name(path, &lowered.source, anc, &ctx, true);
-            Some(ops::message::isnt(&name, value, "a list"))
+            Some(ops::message::isnt(&name(), value, "a list"))
         }
         _ => None,
     }

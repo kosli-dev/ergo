@@ -14,11 +14,15 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 - A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](../../spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`, so `ergo test` fails every example of such a policy, and when the policy has no examples it names the field in its refusal, like `the policy has no examples; policy test: unknown field`, with the Rust engine only: `--engine rego` just says `the policy has no examples`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
 
+- A `$min_subjects` row whose `from` line reads the keys of an object with `named by each of` and gives too few subjects says the count, as spec 0.8 says ([message.from](../../spec/semantics.md#messages)). With `$params.names` `[]`, `attestations named by each of $params.names` on `{"attestations": {"unit": {"is_compliant": true}}}` says `in-scope suite count is 0`, where it said `attestations is {"unit": {"is_compliant": true}}, which isn't a list`. A line without `named by each of` that ends at an object keeps that message. Changes the report only in the `message` of such a row.
+
 - In `ergo test`, an example's `input` written as text used to be the input itself, as in 0.5.0, and now has to be the name of an input in `tests.inputs`. A name that isn't there exits 2, with `no input named <name> in tests.inputs`. To keep a text input, give it a name in `tests.inputs` and write that name.
 
 ### Fixed
 
 - `ergo --version` prints just `ergo 0.6.0` when the build has no commit, like one made with `cargo install`, and no longer `ergo 0.6.0 (commit unknown)`. With a commit it prints `ergo 0.6.0 (commit <hash>)` as before.
+
+- On a `for` line, the `assertion` entry of an `every`, a `some`, or a `count of` or `sum of` on either side no longer lists the list the sentence walks when that list reads fine, like `runs[]` for `count of runs whose name is suite is at least 1` under `for: every $params.suites as suite`, as `ergo.rego` does and [row.parts](../../spec/semantics.md#what-a-row-shows) says. The verdict, the cause and the messages don't change. A sentence that doesn't read the line's alias does the same, like `count of ys is 2` under `for: every xs as x` with `xs` holding `[]`.
 
 ## 0.5.0
 

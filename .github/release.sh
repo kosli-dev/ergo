@@ -82,6 +82,31 @@ check_rust() {
   grep -q '[^[:space:]]' <<<"$notes" || fail "engines/rust/CHANGELOG.md has nothing under \"## $version\", so there are no release notes"
 }
 
+not_out() {
+  local tag=$1 crate version code why next out
+  next="the next patch version"
+  [[ $tag == spec-v* ]] && next="the next version of the spec"
+  if out=$(gh api "repos/kosli-dev/ergo/releases/tags/$tag" 2>&1 > /dev/null); then
+    fail "$tag is already released. Release $next instead."
+  fi
+  case $out in
+    *"(HTTP 404)"*) ;;
+    *) fail "Could not check GitHub for $tag (${out:-gh failed}), so nothing was tagged. Try again later." ;;
+  esac
+  [[ $tag == rust-v* ]] || return 0
+  version=${tag#rust-v}
+  for crate in ergo-policy-sentences ergo-policy-engine ergo-policy-cli; do
+    why=
+    code=$(curl -sS --max-time 20 -A ergo-release-check -o /dev/null -w '%{http_code}' "https://crates.io/api/v1/crates/$crate/$version" 2> /dev/null) || why="curl error $?"
+    case ${why:-$code} in
+      200) fail "$crate $version is already on crates.io. Release the next patch version instead." ;;
+      404) ;;
+      "curl error"*) fail "Could not check crates.io for $crate $version ($why), so nothing was tagged. Try again later." ;;
+      *) fail "Could not check crates.io for $crate $version (HTTP $code), so nothing was tagged. Try again later." ;;
+    esac
+  done
+}
+
 for tag in "$@"; do
   if [[ $tag =~ ^rust-v[0-9]+\.[0-9]+\.[0-9]+(-dev)?$ ]]; then
     check_rust "${tag#rust-v}"
@@ -98,6 +123,7 @@ for tag in "$@"; do
     fi
     fail "The tag $tag exists here but not on origin. Delete it with git tag -d $tag, then run this again."
   fi
+  not_out "$tag"
 done
 
 passed=$(gh run list --workflow test.yml --commit "$commit" --status success --json databaseId --jq length)

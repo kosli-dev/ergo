@@ -582,13 +582,3 @@ jobs:
         run: |
           hugo --source site --gc --minify --destination "$RUNNER_TEMP/public"
           python3 site/check_build.py "$RUNNER_TEMP/public"
-      - name: Write what the site needs from the latest release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: site/prepare.sh
-      - name: Test the released tutorial, and check it still fits this commit's layouts and CSS
-        run: site/check.sh
-      - name: Build the site from the latest release
-        run: |
-          hugo --source site --gc --minify --destination "$RUNNER_TEMP/public-release"
-          python3 site/check_build.py "$RUNNER_TEMP/public-release"

@@ -636,7 +636,7 @@ fn one_piece_of_what_a_sentence_says_of_an_item_is_said_by_the_items_entry_and_n
             json!({}),
         ),
         [
-            "assertion count of ys whose n equals w.n is 1 [null] \"\" (\"ys[]\" \"usable\")",
+            "assertion count of ys whose n equals w.n is 1 [null] \"\" ()",
             "  item item 1 of ws [null] \"w.n is null; item 1 of ys: n is null\" (\"count of ys whose n equals w.n\" null, \"w.n\" \"null\")",
         ]
     );
@@ -734,5 +734,60 @@ fn an_assertion_says_each_piece_of_an_items_clause_that_holds_a_root_with_more_t
             json!({}),
         )[0],
         "assertion w.v is in pos.name [absent] \"item 1 of ws: w.v is missing, and item 2 of pos: name is missing; item 3 of pos: name is missing; item 4 of pos: name is missing\" (\"pos[].name\" \"usable\")"
+    );
+}
+
+fn sentence(text: &str) -> Check {
+    let tree = ergo_policy_sentences::parse_check(text).unwrap();
+    crate::lower::lower_assertion(&tree.assertions[0], &crate::lower::Scope::new()).unwrap()
+}
+
+fn kept(text: &str, aliases: &[&str]) -> Vec<String> {
+    let read = json!({"inputs": [
+        {"name": "runs[]", "outcome": "usable", "value": [{"name": "unit"}]},
+        {"name": "runs", "outcome": "absent", "value": []},
+        {"name": "count of runs whose name equals suite", "value": 0},
+        {"name": "suite", "outcome": "usable", "value": "e2e"},
+        {"name": "pl.z[]", "outcome": "usable", "value": [1]},
+        {"name": "$params.min", "outcome": "usable", "value": 1},
+    ]});
+    assertion_reads(&sentence(text), &read, aliases)
+        .iter()
+        .map(|x| super::text(x, "name"))
+        .collect()
+}
+
+#[test]
+fn an_assertion_doesnt_hold_the_list_its_count_walks_when_the_list_reads_fine() {
+    assert_eq!(
+        kept(
+            "count of runs whose name is suite is at least $params.min",
+            &["suite"]
+        ),
+        ["runs", "pl.z[]", "$params.min"]
+    );
+}
+
+#[test]
+fn an_assertion_that_doesnt_read_the_alias_doesnt_hold_the_list_its_count_walks() {
+    assert_eq!(
+        entries(
+            "every xs as x",
+            json!(["x.v is 1", "count of ys is 2"]),
+            json!({"xs": [], "ys": [{"n": 2}]}),
+            json!({}),
+        ),
+        [
+            "assertion count of ys is 2 [value] \"count of ys is 1\" (\"count of ys\" null)",
+            "list xs [value] \"xs is []\" (\"xs\" \"usable\")",
+        ]
+    );
+}
+
+#[test]
+fn an_assertion_doesnt_hold_the_list_its_every_walks_when_the_list_reads_fine() {
+    assert_eq!(
+        kept("every runs whose name is suite, if any, exists", &["suite"]),
+        ["runs", "pl.z[]", "$params.min"]
     );
 }

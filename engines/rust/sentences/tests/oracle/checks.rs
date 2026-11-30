@@ -8433,6 +8433,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of runs whose name is suite is at least 1",
+        "count of runs whose name equals suite is at least 1",
+        &[],
+        &[],
+    ),
+    (
         "d.correlation_id equals correlation_id",
         "d.correlation_id equals correlation_id",
         &[],
@@ -11411,6 +11417,43 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of check_runs whose conclusion is \"success\" and whose name is \"unit\" is at least 1",
+        "count of check_runs whose conclusion is \"success\" and whose name is \"unit\" is at least 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of check_runs whose name is \"unit\" and whose conclusion is \"success\" is at least 1",
+        "count of check_runs whose name is \"unit\" and whose conclusion is \"success\" is at least 1",
+        &[],
+        &[],
+    ),
+    ("is_compliant is true", "is_compliant is true", &[], &[]),
+    (
+        "some check_runs whose conclusion is \"success\" and whose name is \"unit\" exists",
+        "some check_runs whose conclusion is \"success\" and whose name is \"unit\" exists",
+        &[],
+        &[],
+    ),
+    (
+        "some check_runs whose name is \"unit\" and whose conclusion is \"success\" exists",
+        "some check_runs whose name is \"unit\" and whose conclusion is \"success\" exists",
+        &[],
+        &[],
+    ),
+    (
+        "sum of check_runs.minutes that is a number and that is at least 0 is 3",
+        "sum of check_runs.minutes that is a number and that is at least 0 is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of check_runs.minutes that is at least 0 and that is a number is 3",
+        "sum of check_runs.minutes that is at least 0 and that is a number is 3",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -14017,6 +14060,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("every $input.x as i", "every $input.x as i", &[], &[]),
     ("every $params.x as i", "every $params.x as i", &[], &[]),
+    (
+        "every $params.suites as suite",
+        "every $params.suites as suite",
+        &[],
+        &[],
+    ),
     ("every .\"a.b\" as x", "every \"a.b\" as x", &[], &[]),
     (
         "every .\"a.b\".q[0] as j, every ._x-1 as pr",
