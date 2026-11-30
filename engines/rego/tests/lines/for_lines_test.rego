@@ -309,6 +309,13 @@ test_a_tally_root_a_key_names_in_the_lines_own_whose_is_said_once_and_under_no_i
 	}
 }
 
+test_a_tally_of_the_first_lines_alias_in_the_second_lines_whose_is_said_once_for_the_item_of_the_first_list if {
+	check := ergo._s_written_check({"for": "every ws as w, every w.ys whose n is at least count of w.v, if any, as y", "assert": "y.n exists"})
+	subj := {"ws": [{"v": "s", "ys": [{"n": 5}, {"n": 1}]}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_said(ergo._for_row(check, subj)).message == `item 1 of ws: w.v is "s", which isn't a list or an object` with input as {"ergo/names": names}
+}
+
 test_a_tally_of_the_first_lines_alias_in_the_second_lines_whose_is_read_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
 	every c in [
 		["count of", "s", [["unusable", [`item 1 of ws: w.z is "s", which isn't a list or an object`]]]],
