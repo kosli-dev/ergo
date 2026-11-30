@@ -481,6 +481,7 @@ subjects / a from line with a ref step before named by each of, when the object 
 subjects / a from line with a ref step before named by each of, when the object it leads to can't be read / fails min_subjects as null when the object is null, and still makes a subject of each key
 subjects / a from line with a ref step before named by each of, when the object it leads to can't be read / fails min_subjects as unusable when the object is a list
 subjects / a from line with more than one name that meets a list without every / fails min_subjects as unusable when the list is at the end
+subjects / a from line with named by each of an empty list, over a list / still names the list and points to a child subject
 subjects / a from line with named by each of, when a ref before the list can't be read / the path is read before the list, so a ref in it that is missing, null or not a string decides the cause, absent, null or unusable, even with min_subjects 0 and whatever the list holds, and only a string ref leaves the cause to the list: a missing list gives absent, a null one null, a number unusable, and a list of strings makes each key a subject
 subjects / a from line with named by each of, when the object it names keys of can't be read / fails min_subjects as absent when the object is missing, and still makes a subject of each key, so the requirement can't be met
 subjects / a from line with named by each of, when the object it names keys of can't be read / fails min_subjects as null when the object is null, and still makes a subject of each key

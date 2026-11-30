@@ -1470,6 +1470,751 @@
     ]
   },
   {
+    "description": "a count whose whose has a condition that leaves an item out and one that can't decide it",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "commits",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "conclusion_first": "count of check_runs whose conclusion is \"success\" and whose name is \"unit\" is at least 1",
+            "name_first": "count of check_runs whose name is \"unit\" and whose conclusion is \"success\" is at least 1",
+            "some_conclusion_first": "some check_runs whose conclusion is \"success\" and whose name is \"unit\" exists",
+            "some_name_first": "some check_runs whose name is \"unit\" and whose conclusion is \"success\" exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as null when the item the name leaves out has a null conclusion, whatever order the conditions are in, and some passes",
+        "rules": [
+          "tally.whose",
+          "walk.items",
+          "sentence.whose.undecided",
+          "walk.some"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "name": "unit"
+                },
+                {
+                  "conclusion": null,
+                  "name": "lint"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "conclusion_first",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1/conclusion"
+                        ],
+                        "name": "check_runs[1].conclusion",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": "conclusion is null",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": null,
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0",
+                      "/commits/0/check_runs/1"
+                    ],
+                    "name": "count of check_runs whose conclusion is \"success\" and whose name is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/conclusion_first"
+                ],
+                "message": "",
+                "name": "count of check_runs whose conclusion is \"success\" and whose name is \"unit\" is at least 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "count of check_runs whose conclusion is \"success\" and whose name is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": null,
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: conclusion is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "name_first",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1/conclusion"
+                        ],
+                        "name": "check_runs[1].conclusion",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": "conclusion is null",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": null,
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0",
+                      "/commits/0/check_runs/1"
+                    ],
+                    "name": "count of check_runs whose name is \"unit\" and whose conclusion is \"success\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/name_first"
+                ],
+                "message": "",
+                "name": "count of check_runs whose name is \"unit\" and whose conclusion is \"success\" is at least 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "count of check_runs whose name is \"unit\" and whose conclusion is \"success\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": null,
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: conclusion is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "some_conclusion_first",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": null,
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "some_name_first",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": null,
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the item the name leaves out has no conclusion, whatever order the conditions are in, and some passes",
+        "rules": [
+          "tally.whose",
+          "walk.items",
+          "sentence.whose.undecided",
+          "walk.some"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "name": "unit"
+                },
+                {
+                  "name": "lint"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "conclusion_first",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1"
+                        ],
+                        "name": "check_runs[1].conclusion",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": "conclusion is missing",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0",
+                      "/commits/0/check_runs/1"
+                    ],
+                    "name": "count of check_runs whose conclusion is \"success\" and whose name is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/conclusion_first"
+                ],
+                "message": "",
+                "name": "count of check_runs whose conclusion is \"success\" and whose name is \"unit\" is at least 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "count of check_runs whose conclusion is \"success\" and whose name is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: conclusion is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "name_first",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1"
+                        ],
+                        "name": "check_runs[1].conclusion",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": "conclusion is missing",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0",
+                      "/commits/0/check_runs/1"
+                    ],
+                    "name": "count of check_runs whose name is \"unit\" and whose conclusion is \"success\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/name_first"
+                ],
+                "message": "",
+                "name": "count of check_runs whose name is \"unit\" and whose conclusion is \"success\" is at least 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "count of check_runs whose name is \"unit\" and whose conclusion is \"success\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: conclusion is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "some_conclusion_first",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "some_name_first",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum whose that has a condition that leaves an item out and one that can't decide it",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "commits",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "undecided_first": "sum of check_runs.minutes that is at least 0 and that is a number is 3",
+            "value_first": "sum of check_runs.minutes that is a number and that is at least 0 is 3"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable when a value that isn't a number can't be compared, whatever order the conditions are in",
+        "rules": [
+          "tally.whose",
+          "tally.sum",
+          "walk.items",
+          "sentence.whose.undecided"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "minutes": 3,
+                  "name": "unit"
+                },
+                {
+                  "minutes": "pending",
+                  "name": "lint"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "undecided_first",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1/minutes"
+                        ],
+                        "name": "check_runs[1].minutes",
+                        "outcome": "unusable",
+                        "value": "pending"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": ".minutes is \"pending\", which isn't a number",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "minutes": "pending",
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0/minutes",
+                      "/commits/0/check_runs/1/minutes"
+                    ],
+                    "name": "sum of check_runs.minutes that is at least 0 and that is a number",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/undecided_first"
+                ],
+                "message": "",
+                "name": "sum of check_runs.minutes that is at least 0 and that is a number is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1/minutes"
+                ],
+                "name": "sum of check_runs.minutes that is at least 0 and that is a number",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1/minutes"
+                ],
+                "name": "check_runs[].minutes",
+                "outcome": "usable",
+                "value": [
+                  3,
+                  "pending"
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: .minutes is \"pending\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "value_first",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1/minutes"
+                        ],
+                        "name": "check_runs[1].minutes",
+                        "outcome": "unusable",
+                        "value": "pending"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": ".minutes is \"pending\", which isn't a number",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "minutes": "pending",
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0/minutes",
+                      "/commits/0/check_runs/1/minutes"
+                    ],
+                    "name": "sum of check_runs.minutes that is a number and that is at least 0",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/value_first"
+                ],
+                "message": "",
+                "name": "sum of check_runs.minutes that is a number and that is at least 0 is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1/minutes"
+                ],
+                "name": "sum of check_runs.minutes that is a number and that is at least 0",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1/minutes"
+                ],
+                "name": "check_runs[].minutes",
+                "outcome": "usable",
+                "value": [
+                  3,
+                  "pending"
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: .minutes is \"pending\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "count of two lists",
     "policy": {
       "ergo_spec": "{{spec}}",
