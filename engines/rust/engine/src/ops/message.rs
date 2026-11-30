@@ -2239,20 +2239,33 @@ pub fn unlisted(clause: Clause) -> Vec<Clause> {
 }
 
 pub fn root_clauses(checks: &[&Check], ctx: &Ctx) -> Vec<Clause> {
-    roots_with(checks, ctx, true, false)
+    roots_with(checks, ctx, true, false, false)
 }
 
 pub fn side_root_clauses(checks: &[&Check], ctx: &Ctx) -> Vec<Clause> {
-    roots_with(checks, ctx, false, false)
+    roots_with(checks, ctx, false, false, false)
 }
 
 /// The roots `root_clauses` gives, or `side_root_clauses` without
 /// `item_keys`, with the items of each list a root walks under that root.
 pub fn listed_root_clauses(checks: &[&Check], ctx: &Ctx, item_keys: bool) -> Vec<Clause> {
-    roots_with(checks, ctx, item_keys, true)
+    roots_with(checks, ctx, item_keys, true, false)
 }
 
-fn roots_with(checks: &[&Check], ctx: &Ctx, item_keys: bool, keep_lists: bool) -> Vec<Clause> {
+/// The roots `listed_root_clauses` gives for the `whose` of a `for` line's
+/// own item, where a `count of` or `sum of` reads its root as it does on
+/// its own, the members of an object included for `member of`.
+pub fn line_whose_root_clauses(checks: &[&Check], ctx: &Ctx) -> Vec<Clause> {
+    roots_with(checks, ctx, true, true, true)
+}
+
+fn roots_with(
+    checks: &[&Check],
+    ctx: &Ctx,
+    item_keys: bool,
+    keep_lists: bool,
+    line_whose: bool,
+) -> Vec<Clause> {
     let reads = root_reads_with(checks, ctx, &[], &[], true)
         .map(|(_, reads)| reads)
         .unwrap_or_default();
@@ -2271,7 +2284,13 @@ fn roots_with(checks: &[&Check], ctx: &Ctx, item_keys: bool, keep_lists: bool) -
     let counted = checks
         .iter()
         .filter(|check| matches!(check, Check::Tally(_)))
-        .flat_map(|check| off_item(check, ctx, Cause::Unusable))
+        .flat_map(|check| {
+            if line_whose {
+                counted_root_faults(check, ctx)
+            } else {
+                off_item(check, ctx, Cause::Unusable)
+            }
+        })
         .map(|text| Clause::said(Cause::Unusable, text));
     let aliased: Vec<Clause> = checks
         .iter()
@@ -2428,6 +2447,53 @@ fn off_item_lists(check: &Check, ctx: &Ctx) -> Vec<String> {
         {
             let clause = isnt(&name::name(path), value, "a list");
             push_new(&mut out, clause);
+        }
+    }
+    out
+}
+
+fn counted_root_faults(check: &Check, ctx: &Ctx) -> Vec<String> {
+    let Check::Tally(tally_check) = check else {
+        return Vec::new();
+    };
+    let mut paths: Vec<&Path> = Vec::new();
+    for side in tally::tally_sides(tally_check) {
+        if let TallySide::Derived(derived) = side {
+            paths.extend(
+                derived
+                    .terms
+                    .iter()
+                    .filter_map(|term| match term {
+                        tally::Term::Counted(counted) => Some(&counted.path),
+                        _ => None,
+                    })
+                    .filter(|path| {
+                        matches!(
+                            path.start,
+                            Start::Alias(_) | Start::Part(_) | Start::Params | Start::Input
+                        )
+                    }),
+            );
+        }
+    }
+    paths.sort_by_key(|path| name::name(path));
+    paths.dedup();
+    let mut out: Vec<String> = Vec::new();
+    for path in paths {
+        let read = path::read(path, ctx);
+        let (Outcome::Found, Some(value)) = (read.outcome, read.value) else {
+            continue;
+        };
+        let members = matches!(path.steps.last(), Some(Step::Members));
+        let kind = if members {
+            (!value.is_object()).then_some("an object")
+        } else if value.is_object() {
+            Some("a list")
+        } else {
+            (!value.is_array() && !value.is_null()).then_some("a list or an object")
+        };
+        if let Some(kind) = kind {
+            push_new(&mut out, isnt(&name::name(path), value, kind));
         }
     }
     out
