@@ -10,7 +10,7 @@ rust engine: ergo 0.1.0
 a-shape [x]: 3 of 10 differ, written wrong: rego 0, rust 0
 2919 of 5440 cells differ
 type 1 (verdict differs): 2
-type 2 (a row's cause differs): 204
+type 2 (a row's cause or inputs differ): 204
 type 3 (anything else): 2713
 
 Type 1 cells:
@@ -33,14 +33,14 @@ cat > "$dir/pairs.txt" << 'DOC'
 rust engine: ergo 0.1.0
 210 of 307 pairs differ
 type 1 (verdict differs): 0
-type 2 (a row's cause differs): 50
+type 2 (a row's cause or inputs differ): 50
 type 3 (anything else): 160
 DOC
 cat > "$dir/types.txt" << 'DOC'
 ## Rust engine: known failures: 579
 
 - type 1 (verdict differs): 0
-- type 2 (a row's cause differs): 9
+- type 2 (a row's cause or inputs differ): 9
 - type 3 (anything else): 570
 - by family (type 1 / type 2 / type 3):
   - any_of: 0 / 0 / 1
@@ -61,7 +61,7 @@ Type 2 cases:
 ## ergo.rego: known_differences rows: 13
 
 - type 1 (verdict differs): 0
-- type 2 (a row's cause differs): 1
+- type 2 (a row's cause or inputs differ): 1
 - type 3 (anything else): 12
 - by family (type 1 / type 2 / type 3):
   - derived: 0 / 1 / 7
