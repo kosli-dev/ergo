@@ -683,6 +683,67 @@ fn the_count_comes_from_the_sizes_of_the_lists_with_no_variation_made() {
 }
 
 #[test]
+fn a_second_item_that_does_not_read_the_first_is_counted_once_for_all_of_its_items() {
+    let ds: Vec<Value> = (0..2000).map(|v| json!({"v": v})).collect();
+    assert_eq!(
+        counted(
+            Some("one of ds as d, one of es as e"),
+            "e.v becomes d.v",
+            &json!({"ds": ds, "es": ds})
+        ),
+        Ok("4000000".to_string())
+    );
+    let two = json!({"ds": [{"v": 1}, {"v": 2}, {"v": 3}], "es": [{"v": 4}, {"v": 5}]});
+    assert_eq!(
+        counted(
+            Some("every ds as d, one of es as e"),
+            "e.v becomes d.v",
+            &two
+        ),
+        Ok("8".to_string())
+    );
+    assert_eq!(
+        counted(
+            Some("every ds as d, first of es as e"),
+            "e.v gets d.v",
+            &json!({"ds": [{"v": 1}, {"v": 2}], "es": [{"v": [0, 0]}]})
+        ),
+        Ok("9".to_string())
+    );
+}
+
+#[test]
+fn a_value_read_through_the_first_item_is_read_for_each_of_its_items_in_order() {
+    let input = json!({"ds": [{"v": 1}, {"w": 2}, {}], "es": [{"v": 4}, {"v": 5}]});
+    assert_eq!(
+        counted(
+            Some("one of ds as d, one of es as e"),
+            "e.v becomes d.v",
+            &input
+        ),
+        Err("ds[1].v is missing".to_string())
+    );
+    let input = json!({"ds": [{"v": 1}, {"v": null}], "es": [{"v": 4}, {}]});
+    assert_eq!(
+        counted(
+            Some("one of ds as d, one of es as e"),
+            "e.v becomes d.v",
+            &input
+        ),
+        Err("es[1].v is missing".to_string())
+    );
+    let input = json!({"ds": [{"m": {"a": 1, "b": 2}}, {"m": {"a": 3}}], "es": ["a", "b"]});
+    assert_eq!(
+        counted(
+            Some("every ds as d, one of es as e"),
+            "e becomes d.m named by e",
+            &input
+        ),
+        Err("ds[1].m.b is missing".to_string())
+    );
+}
+
+#[test]
 fn an_example_over_the_limit_never_copies_its_value_for_each_choice() {
     let xs: Vec<Value> = (0..100_000).map(|id| json!({"id": id})).collect();
     assert_eq!(
