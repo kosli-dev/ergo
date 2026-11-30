@@ -375,7 +375,11 @@ impl Parser {
         if self.at(j) == Some('-') {
             j += 1;
         }
-        j = self.int(j)?;
+        let Some(after) = self.int(j) else {
+            self.expect(i, "a number");
+            return None;
+        };
+        j = after;
         if self.at(j) == Some('.') {
             let end = self.digits(j + 1);
             if end > j + 1 {
@@ -402,6 +406,8 @@ impl Parser {
             Some('\'') => out.extend(self.sq(i).map(|(s, j)| (Value::String(s), j))),
             Some('-' | '0'..='9') => out.extend(self.number(i).map(|(n, j)| (Value::Number(n), j))),
             _ => {
+                self.expect(i, "a number");
+                self.expect(i, "a string");
                 if let Some(j) = self.lit(i, "true") {
                     out.push((Value::True, j));
                 } else if let Some(j) = self.lit(i, "false") {
@@ -574,6 +580,7 @@ impl Parser {
 
     fn plain_path(&self, i: usize, side: Side) -> Reads<Path> {
         let Some((start, j)) = self.start(i, side) else {
+            self.expect(i, "a path");
             return Vec::new();
         };
         self.steps(j)
