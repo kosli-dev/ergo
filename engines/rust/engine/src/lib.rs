@@ -41,8 +41,8 @@ mod report;
 mod subjects;
 mod value;
 
-pub use policy::SPEC;
 use policy::{Policy, Problems};
+pub use policy::{SPEC, unknown_fields};
 use report::Evaluation;
 use serde_json::Value;
 use std::collections::BTreeMap;

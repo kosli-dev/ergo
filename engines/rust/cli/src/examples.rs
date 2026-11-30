@@ -87,7 +87,13 @@ pub fn read(policy: &Value) -> Result<Vec<Example>, String> {
         _ => return Err("tests.examples isn't a list".to_string()),
     };
     if list.is_empty() {
-        return Err("the policy has no examples".to_string());
+        let mut problems = vec!["the policy has no examples".to_string()];
+        problems.extend(
+            ergo_policy_engine::unknown_fields(policy)
+                .into_iter()
+                .map(|name| format!("{name}: unknown field")),
+        );
+        return Err(problems.join("; "));
     }
     let shared = tests.get("params").cloned().unwrap_or(json!({}));
     let mut names = BTreeSet::new();

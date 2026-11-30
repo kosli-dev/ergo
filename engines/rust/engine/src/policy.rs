@@ -230,16 +230,28 @@ const POLICY_FIELDS: [&str; 6] = [
     "tests",
 ];
 
+/// Names each top-level field of a policy that it doesn't take, sorted, the way the `$well_formed` row names it, like `policy test` for `test`. A policy that isn't an object has none.
+pub fn unknown_fields(policy: &Value) -> Vec<String> {
+    match policy {
+        Value::Object(map) => unknown_fields_of(map),
+        _ => Vec::new(),
+    }
+}
+
+fn unknown_fields_of(map: &Map<String, Value>) -> Vec<String> {
+    let mut names: Vec<String> = map
+        .keys()
+        .filter(|key| !POLICY_FIELDS.contains(&key.as_str()))
+        .map(|key| format!("policy {}", field_name(&[key])))
+        .collect();
+    names.sort();
+    names
+}
+
 fn policy_problems(map: &Map<String, Value>) -> Problems {
     let mut problems = Problems::new();
-    for key in map.keys() {
-        if !POLICY_FIELDS.contains(&key.as_str()) {
-            add_problem(
-                &mut problems,
-                format!("policy {}", field_name(&[key])),
-                "unknown field",
-            );
-        }
+    for name in unknown_fields_of(map) {
+        add_problem(&mut problems, name, "unknown field");
     }
     if let Some(problem) = spec_problem(map.get("ergo_spec")) {
         add_problem(&mut problems, "policy ergo_spec".to_string(), problem);
