@@ -372,6 +372,10 @@ fn disagreement(row: &Value, policy: &Value) -> String {
 
 /// Checks an outcome against a report made from `policy`, by the matching and coverage rules of the spec, reading its lines with the subject and check names of `policy`.
 pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
+    checking(outcome, report, policy, true)
+}
+
+fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Checked {
     let mut checked = Checked::default();
     let rows = report["results"]
         .as_array()
@@ -399,6 +403,7 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
     let mut region = Region::default();
     let mut lines = Vec::new();
     let mut problems = Vec::new();
+    let mut said: Vec<&Value> = Vec::new();
     let mut status = |name: &str, words: &str, problems: &mut Vec<String>| {
         region.requirements.insert(name.to_string());
         let actual = outcome::status_words(&report["requirements"][name]["status"]);
@@ -473,6 +478,7 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
         for row in matching {
             if !agrees(row, line) {
                 agreed = false;
+                said.push(row);
                 problems.push(disagreement(row, policy));
             }
         }
@@ -491,7 +497,8 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
             || region
                 .checks
                 .contains(&(requirement.to_string(), check.to_string()));
-        if row["passed"] == true || out_of_scope || !covered {
+        let again = !repeat && said.iter().any(|one| std::ptr::eq(*one, row));
+        if row["passed"] == true || out_of_scope || !covered || again {
             continue;
         }
         match outcome::line_for(row, policy) {
@@ -572,7 +579,7 @@ fn listed(tried: &[Tried], style: Option<&Style>, most: Option<usize>) -> Vec<St
             None => format!("  {}", one.changed),
             Some(style) => format!("  {}", style.line(mark, &one.changed)),
         });
-        lines.extend(one.problems.first().map(|problem| match style {
+        lines.extend(one.problems.iter().map(|problem| match style {
             None => format!("    {problem}"),
             Some(_) => format!("    {}", escape(problem)),
         }));
@@ -593,10 +600,11 @@ fn varied(
     let mut checked = Checked::default();
     let mut tried = Vec::new();
     for variation in variations {
-        let one = check(
+        let one = checking(
             &example.outcome,
             reports.next().unwrap_or(&Value::Null),
             policy,
+            false,
         );
         if checked.expected.is_empty() {
             checked.expected = one.expected;

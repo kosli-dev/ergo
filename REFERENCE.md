@@ -215,7 +215,7 @@ failed: the author may approve too, if someone else does
         - deployment d1 passes not_by_author
 ```
 
-Each variation that broke the example is shown by the place that changed, as a path from the input, and its new value, with the first thing that didn't agree under it. `ergo test` shows the first three and then `and N more`, and its `--max-count` option shows more ([CLI.md](CLI.md#run-a-policy)).
+Each variation that broke the example is shown by the place that changed, as a path from the input, and its new value, with each thing that didn't agree under it: a line that didn't agree, with what the report says, and a failed row that no line names, with its message. `ergo test` shows the first three and then `and N more`, and its `--max-count` option shows more ([CLI.md](CLI.md#run-a-policy)).
 
 | Line                              | Variations                                                          |
 | --------------------------------- | ------------------------------------------------------------------- |
