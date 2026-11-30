@@ -14,6 +14,8 @@ SEMANTICS = """# Title
 **[a.one]** First rule.
 
 **[a.two]** Second rule.
+
+**[for.each]** Third rule.
 """
 
 CASES = [
@@ -75,15 +77,48 @@ class RuleExamplesTest(unittest.TestCase):
         self.assertNotIn("hidden case", text)
         self.assertNotIn("examples", two)
 
-    def test_the_table_shows_policy_without_the_version_input_and_the_outcome(self):
+    def test_the_table_shows_the_check_sentence_the_input_and_the_outcome_and_no_policy(self):
         with tempfile.TemporaryDirectory() as directory:
             tree(directory)
             run(directory)
             text = read(directory)
+        self.assertIn("| Check", text)
+        self.assertIn("| Input", text)
+        self.assertIn("| Result", text)
         self.assertNotIn("ergo_spec", text)
-        self.assertIn('"x is 1"', text)
+        self.assertNotIn("subjects", text)
+        self.assertIn("`x is 1`", text)
         self.assertIn('{"ts": [{"id": "t1", "x": 2}]}', text)
-        self.assertIn("c: value, x is 2 \\| not 1", text)
+        self.assertIn("value, x is 2 \\| not 1", text)
+
+    def test_the_default_subject_is_left_out_and_said_once_above_the_first_table_of_the_file(self):
+        shown = {**CASES[0]["cases"][0], "rules": ["a.one", "a.two"], "shown": ["a.one", "a.two"]}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "cases": [shown]}])
+            run(directory)
+            text = read(directory)
+        self.assertEqual(text.count("leave out the subject"), 1)
+        self.assertLess(text.index("leave out the subject"), text.index("| Check"))
+
+    def test_params_are_shown_beside_the_input_when_the_group_has_them(self):
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "params": {"p": 1}}])
+            run(directory)
+            self.assertIn('params: `{"p": 1}`', read(directory))
+
+    def test_for_and_from_lines_are_shown_only_under_a_rule_about_them(self):
+        policy = {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "x is 1"}}}}}
+        about = {**CASES[0], "policy": policy, "cases": [{**CASES[0]["cases"][0], "rules": ["for.each", "a.one"], "shown": ["for.each", "a.one"]}]}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[about])
+            run(directory)
+            text = read(directory)
+        before, rest = text.split("**[a.two]**")
+        self.assertIn("for: every xs as x", rest)
+        self.assertIn("from: $input", rest)
+        self.assertIn("`x is 1`", before)
+        self.assertNotIn("every xs as x", before)
+        self.assertNotIn("from: $input", before)
 
     def test_the_table_rows_are_padded_to_the_same_width(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -171,12 +206,68 @@ class RuleExamplesTest(unittest.TestCase):
             self.assertIn("a.two", out)
 
     def test_a_shown_case_that_cites_no_rule_of_the_spec_fails(self):
-        cases = [{**CASES[0], "cases": [{**CASES[0]["cases"][0], "rules": ["no.such"]}]}]
+        cases = [{**CASES[0], "cases": [{**CASES[0]["cases"][0], "rules": ["no.such"], "shown": ["no.such"]}]}]
         with tempfile.TemporaryDirectory() as directory:
             tree(directory, cases=cases)
             code, out = run(directory)
             self.assertEqual(code, 1)
             self.assertIn("no.such", out)
+
+    def test_a_shown_case_with_more_than_one_row_fails_naming_it(self):
+        rows = CASES[0]["cases"][0]["results"] * 2
+        cases = [{**CASES[0], "cases": [{**CASES[0]["cases"][0], "results": rows}]}]
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=cases)
+            code, out = run(directory)
+            self.assertEqual(code, 1)
+            self.assertIn("shown case", out)
+            self.assertIn("one row", out)
+
+    def test_a_rule_with_more_than_three_shown_cases_fails_naming_it(self):
+        many = [{**CASES[0]["cases"][0], "description": f"shown {n}"} for n in range(4)]
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "cases": many}])
+            code, out = run(directory)
+            self.assertEqual(code, 1)
+            self.assertIn("a.one", out)
+            self.assertIn("at most 3", out)
+
+    def test_three_shown_cases_for_a_rule_are_fine(self):
+        many = [{**CASES[0]["cases"][0], "description": f"shown {n}"} for n in range(3)]
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "cases": many}])
+            self.assertEqual(run(directory), (0, ""))
+
+    def test_a_check_cell_wider_than_100_characters_fails_naming_the_case_and_the_cell(self):
+        policy = {**CASES[0]["policy"], "requirements": {"r": {"subject": "t", "checks": {"c": "x is " + "1" * 100}}}}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "policy": policy}])
+            code, out = run(directory)
+            self.assertEqual(code, 1)
+            self.assertIn("shown case", out)
+            self.assertIn("Check cell", out)
+            self.assertIn("100", out)
+
+    def test_a_check_cell_of_exactly_100_characters_is_fine(self):
+        policy = {**CASES[0]["policy"], "requirements": {"r": {"subject": "t", "checks": {"c": "x is " + "1" * 95}}}}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "policy": policy}])
+            self.assertEqual(run(directory), (0, ""))
+
+    def test_an_input_cell_wider_than_100_characters_fails_naming_the_case_and_the_cell(self):
+        wide = {**CASES[0]["cases"][0], "input": {"ts": [{"id": "t1", "x": "y" * 100}]}}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "cases": [wide]}])
+            code, out = run(directory)
+            self.assertEqual(code, 1)
+            self.assertIn("shown case", out)
+            self.assertIn("Input cell", out)
+
+    def test_a_case_without_the_mark_may_be_as_wide_as_it_likes(self):
+        wide = {**CASES[0]["cases"][1], "input": {"ts": [{"id": "t1", "x": "y" * 300}]}}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "cases": [wide]}])
+            self.assertEqual(run(directory), (0, ""))
 
 
 if __name__ == "__main__":
