@@ -20574,5 +20574,26 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a policy with a top-level $schema",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+      "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}},
+      "$schema": "https://example.com/policy.json"
+    },
+    "cases": [
+      {
+        "description": "writes the name as policy $schema, with the $ unquoted, as it writes a requirement's unknown field",
+        "rules": ["policy.unknown_fields"],
+        "input": {"things": [{"id": "t1", "x": 1}]},
+        "compliant": false,
+        "status": {"s": "not_met"},
+        "results": [
+          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "policy $schema", "value": ["unknown field"]}], "message": "policy $schema: unknown field", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
   }
 ]
