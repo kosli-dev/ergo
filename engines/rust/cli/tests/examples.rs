@@ -341,12 +341,14 @@ fn examples_are_read_in_order_with_their_params() {
                 input: json!({}),
                 params: json!({"max": 1}),
                 outcome: json!(["compliant"]),
+                variations: None,
             },
             Example {
                 name: "own params".to_string(),
                 input: json!({}),
                 params: json!({"other": 2}),
                 outcome: json!(["compliant"]),
+                variations: None,
             },
         ])
     );
@@ -483,18 +485,15 @@ fn read_with(lines: Value) -> Result<Vec<Example>, String> {
 }
 
 #[test]
-fn an_example_with_a_when_line_that_reads_is_refused_until_when_is_run() {
+fn an_example_with_a_when_line_that_reads_is_read_even_when_its_change_does_not_fit() {
     for lines in [
         json!({"when": "every deployments.approvers becomes null"}),
         json!({"for": "every deployments as d", "when": "every d.approvers becomes d.author"}),
         json!({"for": "one of deployments as d", "when": "d.approvers gets d.author"}),
         json!({"for": "every deployments as d, one of d.reviews as r", "when": "r goes missing"}),
     ] {
-        assert_eq!(
-            read_with(lines.clone()),
-            Err("example a: when isn't run yet".to_string()),
-            "{lines}"
-        );
+        let read = read_with(lines.clone()).unwrap();
+        assert!(matches!(read[0].variations, Some(Err(_))), "{lines}");
     }
 }
 
@@ -1301,6 +1300,7 @@ fn an_example_takes_a_meta_object_that_ergo_never_reads() {
                 input: json!({}),
                 params: json!({}),
                 outcome: json!(["compliant"]),
+                variations: None,
             }]),
             "{meta}"
         );
@@ -1329,14 +1329,6 @@ fn an_example_with_for_or_when_is_refused_with_the_reason_whatever_its_input_is(
             json!({"for": "every deployments as d"}),
             "example e has for but no when",
         ),
-        (
-            json!({"when": "every d.approvers becomes d.author"}),
-            "example e: when isn't run yet",
-        ),
-        (
-            json!({"for": "every deployments as d", "when": "d.approvers gets d.author"}),
-            "example e: when isn't run yet",
-        ),
         (json!({"when": null}), "example e: when isn't text"),
     ] {
         let mut policy = policy();
@@ -1357,9 +1349,9 @@ fn an_example_with_for_or_when_is_refused_with_the_reason_whatever_its_input_is(
 fn a_named_input_is_looked_up_before_the_for_and_when_lines_are_read() {
     for (input, lines, problem) in [
         (
-            "two",
+            "tow",
             json!({"for": "every deployments as d", "when": "d.approvers gets d.author"}),
-            "example e: when isn't run yet",
+            "example e: no input named tow in tests.inputs",
         ),
         (
             "tow",

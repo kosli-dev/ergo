@@ -8,9 +8,12 @@ use ergo_policy_sentences::{
 use serde_json::Value;
 use std::fmt;
 
+/// One input that an example's `when` line makes from the input as written.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Variation {
+    /// The changed input.
     pub input: Value,
+    /// What changed, as each place and its new value, like `deployments[0].approvers is now ["ann", "bob"]`.
     pub changed: String,
 }
 

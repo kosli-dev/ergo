@@ -10,6 +10,7 @@ fn example(name: &str, input: Value, params: Value) -> Example {
         input,
         params,
         outcome: json!(["compliant"]),
+        variations: None,
     }
 }
 

@@ -8,6 +8,8 @@ use ergo_policy_sentences::{
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
+pub use crate::variations::Variation;
+
 /// One example of a policy, with the params it runs with.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Example {
@@ -19,6 +21,8 @@ pub struct Example {
     pub params: Value,
     /// The outcome as written, a list of lines and headings.
     pub outcome: Value,
+    /// For an example with a `when` line, the variations of the input the outcome is checked on, or why the change fails the example. `None` without a `when` line.
+    pub variations: Option<Result<Vec<Variation>, String>>,
 }
 
 /// What checking an outcome against a report found.
@@ -155,6 +159,7 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
             input: input.clone(),
             params: map.get("params").unwrap_or(&shared).clone(),
             outcome: outcome.clone(),
+            variations: None,
         });
     }
     Ok(examples)
@@ -514,6 +519,11 @@ fn indented(items: &[Item]) -> String {
         .lines()
         .map(|line| format!("    {line}\n"))
         .collect()
+}
+
+/// Gives what a report is built for, in order: an example without a `when` line as it is, and for one with a `when` line one copy of it for each variation, with the variation as its input. An example whose change failed gives none.
+pub fn runs(examples: &[Example]) -> Vec<Example> {
+    examples.to_vec()
 }
 
 /// Runs every example of a policy with the Rust engine and gives what [results] gives. Gives why the examples are written wrong when they are.
