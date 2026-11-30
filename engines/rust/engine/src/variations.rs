@@ -1,5 +1,5 @@
 use crate::name::{is_word, key_text};
-use crate::ops::message::print;
+use crate::ops::message::{one_line, print};
 use crate::value::equal;
 use ergo_policy_sentences::{
     Choices, ExampleForItem, ExampleForLine, Path, Position, Reference, Start, Step,
@@ -143,8 +143,8 @@ fn name(place: &[PathStep], params: bool) -> String {
             PathStep::Key(key) if text.is_empty() && is_word(key) => {
                 text.push_str(&format!(".{key}"))
             }
-            PathStep::Key(key) if text.is_empty() => text.push_str(&key_text(key)),
-            PathStep::Key(key) => text.push_str(&format!(".{}", key_text(key))),
+            PathStep::Key(key) if text.is_empty() => text.push_str(&one_line(&key_text(key))),
+            PathStep::Key(key) => text.push_str(&format!(".{}", one_line(&key_text(key)))),
             PathStep::Index(index) => text.push_str(&format!("[{index}]")),
         }
     }
