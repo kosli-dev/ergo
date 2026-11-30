@@ -37,6 +37,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "x.n is at least zs plus 1",
+        "x.n is at least zs plus 1",
+        &[],
+        &[],
+    ),
+    (
+        "x.n is at least $params.m named by $params.k",
+        "x.n is at least $params.m named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "x.n is at least $params.m named by $params.k plus 1",
+        "x.n is at least $params.m named by $params.k plus 1",
+        &[],
+        &[],
+    ),
+    (
         "x.n is at least sum of $params.sv",
         "x.n is at least sum of $params.sv",
         &[],
