@@ -11,7 +11,7 @@ git config user.name test
 git config user.email test@example.com
 mkdir -p .github bin engines/rego/src/shared spec/policy spec/report engines/rust/engine engines/rust/cli engines/rust/sentences-wasm
 cp "$script" .github/release.sh
-printf '%s\n' '#!/bin/sh' 'if [ "$1 $2" = "release view" ]; then' '  grep -qxF "$3" "$STUB_RELEASES" 2> /dev/null' '  exit' 'fi' 'echo 1' > bin/gh
+printf '%s\n' '#!/bin/sh' 'if [ -n "$STUB_GH_FAIL" ] && { [ "$1 $2" = "release view" ] || [ "$1" = api ]; }; then' '  echo "gh: Bad gateway (HTTP 502)" >&2' '  exit 1' 'fi' 'if [ "$1 $2" = "release view" ]; then' '  grep -qxF "$3" "$STUB_RELEASES" 2> /dev/null' '  exit' 'fi' 'echo 1' > bin/gh
 printf '%s\n' '#!/bin/sh' 'if [ -n "$STUB_CRATES_DOWN" ]; then' '  exit 7' 'fi' 'for last; do :; done' 'if grep -qxF "${last#https://crates.io/api/v1/crates/}" "$STUB_CRATES" 2> /dev/null; then' '  printf 200' 'else' '  printf "${STUB_CRATES_CODE:-404}"' 'fi' > bin/curl
 chmod +x bin/gh bin/curl
 export STUB_RELEASES="$dir/releases" STUB_CRATES="$dir/crates"
@@ -168,6 +168,16 @@ refuses "Nothing pushed." rego-v0.1.0
 : > "$dir/crates"
 STUB_CRATES_DOWN=1 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0, so nothing was tagged." rust-v0.1.0
 STUB_CRATES_DOWN=1 refuses "Nothing pushed." rego-v0.1.0
+STUB_GH_FAIL=1 refuses "Could not check GitHub for rego-v0.1.0" rego-v0.1.0
+STUB_GH_FAIL=1 refuses "Could not check GitHub for rust-v0.1.0" rust-v0.1.0
+echo spec-v0.1 > "$dir/releases"
+refuses "spec-v0.1 is already released. Release the next version of the spec instead." spec-v0.1
+: > "$dir/releases"
+echo ergo-policy-sentences/0.1.0 > "$dir/crates"
+refuses "ergo-policy-sentences 0.1.0 is already on crates.io" rust-v0.1.0
+echo ergo-policy-cli/0.1.0 > "$dir/crates"
+refuses "ergo-policy-cli 0.1.0 is already on crates.io" rust-v0.1.0
+: > "$dir/crates"
 STUB_CRATES_CODE=503 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0" rust-v0.1.0
 refuses "Nothing pushed." rust-v0.1.0
 
