@@ -89,6 +89,8 @@ pub struct TestOptions {
     pub show: Show,
     /// Whether to colour the lines on a terminal.
     pub color: Color,
+    /// How many variations of an example with a `when` line the output lists before `and N more`, from `--max-count`: 3 when it isn't given, and `None` for `all`.
+    pub max_count: Option<usize>,
 }
 
 /// The result of reading the command line.
@@ -207,6 +209,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             ergo_rego,
             show,
             color,
+            max_count: Some(3),
         }));
     };
     if let Some(extra) = positional.first() {
