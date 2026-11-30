@@ -1228,6 +1228,18 @@ pub fn for_failures(
             continue;
         }
         let (mut causes, mut inputs, items) = std::mem::take(&mut under[i]);
+        if frees[i].is_none()
+            && items.is_empty()
+            && !odd_params
+            && !off_subject
+            && let Some(part) = undecided_alone(line, i, row_inputs, ctx)
+        {
+            out.push(Failure::Assertion {
+                part,
+                locations: places.get(i).cloned().into_iter().collect(),
+            });
+            continue;
+        }
         let said = match &frees[i] {
             Some((cause, said, free_inputs)) => {
                 if causes.is_empty() {
@@ -1350,6 +1362,36 @@ pub fn for_failures(
     out.extend(lists);
     out.extend(rest.into_iter().filter_map(said_item));
     out
+}
+
+fn undecided_alone(line: &For, i: usize, row_inputs: &[Value], ctx: &Ctx) -> Option<Part> {
+    let sentence = line.sentences.get(i)?;
+    let Check::Tally(tally) = &sentence.check else {
+        return None;
+    };
+    let roots = line.assertion_roots(i, ctx);
+    if roots.is_empty()
+        || !roots
+            .iter()
+            .all(|root| root.kind == Kind::List && !root.said.is_empty())
+    {
+        return None;
+    }
+    let cause = Cause::worst(roots.iter().map(|root| root.cause))?;
+    let counted = tally.counted_texts();
+    let inputs: Vec<Value> = row_inputs
+        .iter()
+        .filter(|x| counted.contains(&text(x, "name")))
+        .cloned()
+        .collect();
+    Some(crate::subjects::tally_part(
+        &sentence.text,
+        cause,
+        &inputs,
+        &[],
+        tally,
+        ctx,
+    ))
 }
 
 fn sentence_said(clause: &Clause) -> bool {

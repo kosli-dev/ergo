@@ -242,6 +242,15 @@ impl Tally {
             .collect()
     }
 
+    /// The text of each `count of` or `sum of` term, like
+    /// `count of xs whose k is 1`, as the row's inputs name it.
+    pub fn counted_texts(&self) -> Vec<String> {
+        self.counted_terms()
+            .into_iter()
+            .map(|counted| counted.text.clone())
+            .collect()
+    }
+
     fn counted_terms(&self) -> Vec<&Counted> {
         std::iter::once(&self.left)
             .chain(self.right.as_ref())
