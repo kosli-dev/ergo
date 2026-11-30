@@ -503,6 +503,34 @@ fn a_requirement_gets_the_hints_of_its_subject_too() {
     );
 }
 
+fn written_wrong(message: &str) -> Value {
+    json!({
+        "compliant": false,
+        "requirements": {"built": {"status": "not_met"}},
+        "results": [{
+            "requirement": "built",
+            "check": "$well_formed",
+            "passed": false,
+            "subject": {"type": "build"},
+            "message": message
+        }]
+    })
+}
+
+#[test]
+fn the_hints_go_under_a_well_formed_row_that_says_doesn_t_parse() {
+    assert_eq!(
+        render(&written_wrong("checks.c: doesn't parse"), &unread_policy(), &PLAIN).unwrap(),
+        "FAIL built is not met\n    FAIL build fails $well_formed\n      because checks.c: doesn't parse\n      hint: /requirements/built/checks/c stops reading at column 3 (\"isnt\"), where it expected contains, does, ends, equals, exists, is, matches, named, plus or starts\n      hint: /subjects/build/from stops reading at column 21 (\"j\"), where it expected and, followed, ignoring, plus or within\n\n  1 row: 0 passed, 1 failed, 0 out of scope\n\n-> not compliant\n"
+    );
+}
+
+#[test]
+fn a_well_formed_row_that_does_not_say_doesn_t_parse_gets_no_hint() {
+    let text = render(&written_wrong("unknown name $z"), &unread_policy(), &PLAIN).unwrap();
+    assert!(!text.contains("hint:"), "{text}");
+}
+
 #[test]
 fn a_status_this_ergo_does_not_know_is_escaped_inside_plain_quotes() {
     let report = json!({
