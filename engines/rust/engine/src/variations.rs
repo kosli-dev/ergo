@@ -586,7 +586,7 @@ pub fn make(
         .map_err(fit)?;
     if made
         .iter()
-        .all(|variation| equal(&variation.input, input) == Some(true))
+        .all(|variation| equal(&variation.input, input) != Some(false))
     {
         return Err(NOTHING.to_string());
     }
