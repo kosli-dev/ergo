@@ -268,6 +268,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("artifact[0].c", "artifact[0].c"),
     ("every $input", "every $input"),
     ("every $input.commits", "every $input.commits"),
+    ("every $input[1].tests", "every $input[1].tests"),
     ("every commits", "every commits"),
     ("first of $input", "first of $input"),
     ("fam.kids", "fam.kids"),

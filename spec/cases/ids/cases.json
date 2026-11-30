@@ -824,6 +824,210 @@
     ]
   },
   {
+    "description": "a position through a list the input starts with",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "every $input.tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has a part for the item of the input before the part for the test",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": [
+          {
+            "tests": [
+              {
+                "ok": true
+              }
+            ]
+          },
+          {
+            "tests": [
+              {
+                "ok": true
+              },
+              {
+                "ok": true
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/0/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                1
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                2,
+                1
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                2,
+                2
+              ],
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position through an item of the input picked by its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "every $input[1].tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has no part for the position written at the start of the line",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": [
+          {
+            "tests": [
+              {
+                "ok": true
+              }
+            ]
+          },
+          {
+            "tests": [
+              {
+                "ok": true
+              },
+              {
+                "ok": true
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a position through a name that holds a list in one item and not in another",
     "policy": {
       "ergo_spec": "{{spec}}",
