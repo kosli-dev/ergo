@@ -15,6 +15,42 @@ fn one(message: &str, column: Option<usize>) -> Vec<SyntaxError> {
     }]
 }
 
+fn stop(errors: Vec<SyntaxError>) -> (Option<usize>, Vec<String>) {
+    let error = errors
+        .into_iter()
+        .find(|error| error.message == "doesn't parse")
+        .expect("no doesn't parse");
+    (error.column, error.expected)
+}
+
+fn expected(words: &[&str]) -> Vec<String> {
+    words.iter().map(|word| word.to_string()).collect()
+}
+
+#[test]
+fn every_kind_of_line_that_does_not_parse_says_where_its_reading_stopped() {
+    assert_eq!(
+        stop(parse_for("every items whose k is 1 j as i").unwrap_err()),
+        (Some(26), expected(&["and", "as", "followed", "ignoring", "within"]))
+    );
+    assert_eq!(
+        stop(parse_from("x whose y is 1 j").unwrap_err()),
+        (Some(16), expected(&["and", "followed", "ignoring", "within"]))
+    );
+    assert_eq!(
+        stop(parse_path("ab.b c").unwrap_err()),
+        (Some(6), expected(&["named"]))
+    );
+    assert_eq!(
+        stop(parse_when("x becomes 1 plus 2").unwrap_err()),
+        (Some(13), Vec::new())
+    );
+    assert_eq!(
+        stop(parse_example_for("every xs y as d").unwrap_err()),
+        (Some(10), expected(&["as", "named"]))
+    );
+}
+
 #[test]
 fn a_check_that_does_not_parse_says_where_its_reading_stopped_and_what_it_expected() {
     assert_eq!(
