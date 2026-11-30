@@ -249,7 +249,23 @@ _compiled_row(row, name, req) if {
 		is_string(i.name)
 		is_array(i.locations)
 	}
+	row.passed == _compiled_lists_nothing(row.inputs)
 	_compiled_row_fits(row.passed, req)
+}
+
+default _compiled_lists_nothing(_) := false
+
+_compiled_lists_nothing(inputs) if {
+	every i in inputs {
+		_compiled_not_a_problem(i)
+	}
+}
+
+_compiled_not_a_problem(i) if i.name == "count(checks)"
+
+_compiled_not_a_problem(i) if {
+	i.name == "require"
+	is_string(i.value)
 }
 
 _compiled_row_fits(false, _)
