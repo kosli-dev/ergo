@@ -389,3 +389,13 @@ test_a_tie_on_a_sort_key_named_by_the_first_lines_alias_is_said_under_its_item_o
 	r := ergo._for_row(check, subj) with input as {"ergo/names": names}
 	[r.cause, r.message] == ["ambiguous", "item 1 of xs: item 1 and item 2 of es tie on m named by x"]
 }
+
+test_an_exists_condition_on_a_for_line_that_finds_its_field_missing_leaves_the_item_out_whatever_the_other_conditions_give if {
+	every line in ["every xs whose v exists and whose v is 1 as x", "every xs whose v is 1 and whose v exists as x"] {
+		check := ergo._s_written_check({"for": line, "assert": "x.v is 1"})
+		subj := {"xs": [{"v": 1}, {"v": null}, {"w": 2}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		w := ergo._for_walk(check.items[0], subj, names) with input as {"ergo/names": names}
+		[ergo._for_whose(check.items[0], e, names) | some e in w.items] == [{"undecided": [], "kept": true}, {"undecided": [], "kept": false}, {"undecided": [], "kept": false}]
+	}
+}
