@@ -66,3 +66,42 @@ test_a_subject_that_narrows_a_child_resolves_to_the_childs_path_and_both_conditi
 	count(rd.resolved.nb.def.applies_to) == 2
 	rd.resolved.nnb.problems == set()
 }
+
+_compiled_form := ergo.compile(_sentence_policy({"c": "x is 1"}))["ergo/compiled"]
+
+_compiled_with(f, v) := {"ergo/compiled": object.union(object.remove(_compiled_form, [f]), {f: v})}
+
+_not_compiled(x) if not ergo._compiled(x)
+
+test_a_compiled_policy_whose_policy_is_not_the_one_its_requirements_came_from_is_not_read_as_compiled if {
+	ergo._compiled({"ergo/compiled": _compiled_form}) == _compiled_form
+	every v in [7, null, "x", [], true, {}, object.remove(_sentence_policy({"c": "x is 1"}), ["requirements"])] {
+		_not_compiled(_compiled_with("policy", v))
+	}
+}
+
+test_a_compiled_policy_whose_subjects_or_requirements_are_not_objects_is_not_read_as_compiled if {
+	every f in ["subjects", "requirements"] {
+		every v in [7, null, "x", [], true] {
+			_not_compiled(_compiled_with(f, v))
+		}
+	}
+}
+
+test_a_compiled_policy_whose_requirements_are_not_the_policys_is_not_read_as_compiled if {
+	_not_compiled(_compiled_with("requirements", {}))
+	_not_compiled(_compiled_with("requirements", object.union(_compiled_form.requirements, {"t": _compiled_form.requirements.s})))
+}
+
+test_a_policy_with_a_wrong_type_still_compiles_to_a_form_read_as_compiled if {
+	every policy in [
+		7, null, "x", [], true, {}, {"requirements": 7}, {"requirements": null},
+		object.union(_sentence_policy({"c": "x is 1"}), {"subjects": 7}),
+		object.union(_sentence_policy({"c": "x is 1"}), {"subjects": null}),
+		object.union(_sentence_policy({"c": "x is 1"}), {"subjects": []}),
+		object.union(_sentence_policy({"c": "x is 1"}), {"requirements": {"r": 7}}),
+		object.remove(_sentence_policy({"c": "x is 1"}), ["subjects"]),
+	] {
+		ergo._compiled(ergo.compile(policy)) == ergo.compile(policy)["ergo/compiled"]
+	}
+}

@@ -87,7 +87,10 @@ test_a_compiled_policy_with_a_field_missing_or_of_a_type_ergo_cant_use_fails_lik
 		array.concat(
 			array.concat(
 				[{"ergo/compiled": object.remove(form, [f])} | some f, _ in form; f != "engine"],
-				[{"ergo/compiled": object.union(form, {f: "x"})} | some f in ["resolved", "subject_sentences", "ahead", "sentences"]],
+				array.concat(
+					[{"ergo/compiled": object.union(form, {f: "x"})} | some f in ["resolved", "subject_sentences", "ahead", "sentences"]],
+					[{"ergo/compiled": object.union(object.remove(form, [f]), {f: v})} | some f in ["policy", "subjects", "requirements"]; some v in [7, null, "x", [], true]],
+				),
 			),
 			array.concat(
 				[{"ergo/compiled": object.union(object.remove(form, ["ahead"]), {"ahead": object.remove(form.ahead, [f])})} | some f, _ in form.ahead],
@@ -96,6 +99,18 @@ test_a_compiled_policy_with_a_field_missing_or_of_a_type_ergo_cant_use_fails_lik
 		),
 	) {
 		ergo.report(doc, broken, {}) == ergo.report(doc, {k: 1 | some k, _ in broken}, {})
+	}
+}
+
+test_a_compiled_policy_whose_policy_or_subjects_is_edited_to_a_wrong_type_is_not_compliant if {
+	form := ergo.compile(_sentence_policy({"c": "x is 1"}))["ergo/compiled"]
+	doc := {"things": [{"id": "a", "x": 1}]}
+	every f in ["policy", "subjects"] {
+		every v in [7, null, "x", [], true] {
+			rep := ergo.report(doc, {"ergo/compiled": object.union(object.remove(form, [f]), {f: v})}, {})
+			rep.compliant == false
+			count(ergo.violations(rep)) == 1
+		}
 	}
 }
 
