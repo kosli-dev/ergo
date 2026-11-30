@@ -40,10 +40,18 @@ _whose_sums(subj, c) := {y |
 	_basic_form(y) == "sum_of"
 	p := y.sum_of
 	p in _root_reads(c)
-	not _tally_root_broken(subj, c, p)
+	_sum_root_kind(y, _root_value(subj, [_tally_key(s) | some s in p]))
 }
 
-_tally_root_broken(subj, c, p) if _tally_root_fault(subj, c, p).state != ""
+_sum_root_kind(y, v) if {
+	object.get(y, "member", false) == true
+	is_object(v)
+}
+
+_sum_root_kind(y, v) if {
+	object.get(y, "member", false) != true
+	is_array(v)
+}
 
 _walked_root_states(c) := {st |
 	walk(c, [_, x])
