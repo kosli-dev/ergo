@@ -61,6 +61,17 @@ fn max_count_is_refused_when_it_is_not_a_whole_number_of_at_least_one_or_all() {
 }
 
 #[test]
+fn help_says_what_max_count_caps_and_that_only_test_takes_it() {
+    let usage = ergo_policy_cli::USAGE;
+    for needle in [
+        "ergo test <policy file> [--strict] [--show failed|all] [--max-count <N|all>] [--color auto|always|never]",
+        "\nUnder a failed example with a when line, test lists the variations that\nbroke it, 3 at most and then and N more, and with --show all on a terminal\nevery variation. --max-count <N|all> says how many, and only test takes it.\n",
+    ] {
+        assert!(usage.contains(needle), "{usage}");
+    }
+}
+
+#[test]
 fn every_output_with_no_list_it_caps_refuses_max_count() {
     let outputs: [&[&str]; 6] = [
         &["report"],
