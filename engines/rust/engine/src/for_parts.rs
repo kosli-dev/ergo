@@ -170,6 +170,21 @@ fn root_reads(check: &Check, roots: &[Clause], ctx: &Ctx) -> Vec<Value> {
     out
 }
 
+fn added_texts(check: &Check) -> Vec<String> {
+    let Check::Tally(tally) = check else {
+        return Vec::new();
+    };
+    ops::tally::tally_sides(tally)
+        .into_iter()
+        .filter_map(|side| match side {
+            ops::tally::Side::Derived(derived) if derived.terms.len() > 1 => {
+                Some(derived.text.clone())
+            }
+            _ => None,
+        })
+        .collect()
+}
+
 fn text_root(check: &Check, input: &Value, ctx: &Ctx) -> bool {
     for_line::all_paths(check)
         .into_iter()
@@ -1228,6 +1243,15 @@ pub fn for_failures(
                 let all_read = !causes.is_empty() || empty_first;
                 if all_read {
                     causes.extend(roots.iter().map(|root| root.cause));
+                }
+                if all_read && !roots.is_empty() {
+                    for name in added_texts(&sentence.check) {
+                        if let Some(input) = row_inputs.iter().find(|x| text(x, "name") == name)
+                            && !inputs.iter().any(|x| text(x, "name") == name)
+                        {
+                            inputs.push(input.clone());
+                        }
+                    }
                 }
                 for input in root_reads(&sentence.check, &roots, ctx) {
                     let walked = |x: &Value| text(x, "name").replace("[]", "");

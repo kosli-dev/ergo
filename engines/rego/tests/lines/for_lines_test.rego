@@ -431,3 +431,14 @@ test_an_exists_condition_on_a_for_line_that_finds_its_field_missing_leaves_the_i
 		[ergo._for_whose(check.items[0], e, names) | some e in w.items] == [{"undecided": [], "kept": true}, {"undecided": [], "kept": false}, {"undecided": [], "kept": false}]
 	}
 }
+
+test_a_path_a_plus_adds_is_a_path_a_for_line_sentence_reads if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": "x.n is at least zs plus 1"})
+	["zs"] in ergo._for_read_paths(check.checks[0])
+}
+
+test_a_path_a_plus_adds_is_left_to_the_params_when_they_arent_an_object if {
+	check := ergo._s_written_check({"for": "every rs as r", "assert": "count of xs is r.n plus $params.q"})
+	not ["$$params", "q"] in ergo._for_read_paths(check.checks[0]) with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
+	ergo._for_tally_texts(check.checks[0]) == [] with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
+}

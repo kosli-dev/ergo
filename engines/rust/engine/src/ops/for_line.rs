@@ -4038,38 +4038,67 @@ fn root_forms(check: &Check) -> Vec<(Check, bool)> {
 fn rooted_tally_side(side: &Side) -> Side {
     match side {
         Side::Plain(plain) => Side::Plain(rooted_side(plain)),
-        Side::Derived(derived) if derived.terms.len() == 1 => {
-            Side::Derived(super::tally::Derived {
-                terms: derived
-                    .terms
-                    .iter()
-                    .map(|term| match term {
-                        Term::Counted(counted) => Term::Counted(super::tally::Counted {
-                            path: rooted_path(&counted.path),
-                            ..counted.clone()
-                        }),
-                        other => other.clone(),
-                    })
-                    .collect(),
-                ..derived.clone()
-            })
-        }
-        other => other.clone(),
+        Side::Derived(derived) => Side::Derived(super::tally::Derived {
+            terms: derived
+                .terms
+                .iter()
+                .map(|term| match term {
+                    Term::Counted(counted) => Term::Counted(super::tally::Counted {
+                        path: rooted_path(&counted.path),
+                        ..counted.clone()
+                    }),
+                    Term::Path(path) => Term::Path(rooted_path(path)),
+                    other => other.clone(),
+                })
+                .collect(),
+            ..derived.clone()
+        }),
     }
 }
 
-fn counts_root(check: &Check, root: &Path) -> bool {
+fn counted_terms(check: &Check) -> Vec<&super::tally::Counted> {
     let Check::Tally(tally) = check else {
-        return false;
+        return Vec::new();
     };
     std::iter::once(&tally.left)
         .chain(tally.right.as_ref())
         .filter_map(|side| match side {
-            Side::Derived(derived) if derived.terms.len() == 1 => Some(derived),
-            _ => None,
+            Side::Derived(derived) => Some(derived),
+            Side::Plain(_) => None,
         })
         .flat_map(|derived| derived.terms.iter())
-        .any(|term| matches!(term, Term::Counted(counted) if counted.path == *root))
+        .filter_map(|term| match term {
+            Term::Counted(counted) => Some(counted),
+            _ => None,
+        })
+        .collect()
+}
+
+fn counts_root(check: &Check, root: &Path) -> bool {
+    counted_terms(check)
+        .iter()
+        .any(|counted| counted.path == *root)
+}
+
+fn sums_root(check: &Check, root: &Path) -> bool {
+    counted_terms(check)
+        .iter()
+        .any(|counted| counted.path == *root && counted.kind == super::tally::Kind::Sum)
+}
+
+fn summed_root_faults(root: &Path, ctx: &Ctx) -> Vec<(Cause, String)> {
+    let members = matches!(root.steps.last(), Some(Step::Members));
+    let root = &with_read_keys(root, ctx);
+    let read_whole = root.steps[..root.steps.len() - usize::from(members)]
+        .iter()
+        .all(|step| matches!(step, Step::Key(_) | Step::Index(_)));
+    let read = path::read(root, ctx);
+    match (read_whole, read.outcome, read.value) {
+        (true, path::Outcome::Found, Some(value)) => {
+            super::message::unsummed(&crate::name::name(root), value, members)
+        }
+        _ => Vec::new(),
+    }
 }
 
 fn equals_kind_fault(check: &Check, root: &Path, read: &path::Read) -> Option<String> {
@@ -4348,6 +4377,15 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
             if counts_root(check, root) {
                 if let Some(fault) = counted_root_fault(root, ctx) {
                     found.push(fault);
+                    continue;
+                }
+                let summed = if sums_root(check, root) {
+                    summed_root_faults(root, ctx)
+                } else {
+                    Vec::new()
+                };
+                if !summed.is_empty() {
+                    found.extend(summed);
                     continue;
                 }
                 if path::is_root(&root.start)

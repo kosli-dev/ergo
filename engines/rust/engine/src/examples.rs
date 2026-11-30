@@ -9,7 +9,7 @@ use ergo_policy_sentences::{
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
-pub use crate::variations::Variation;
+pub use crate::variations::{Edit, PathStep, Variation};
 
 /// One example of a policy, with the params it runs with.
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -372,6 +372,10 @@ fn disagreement(row: &Value, policy: &Value) -> String {
 
 /// Checks an outcome against a report made from `policy`, by the matching and coverage rules of the spec, reading its lines with the subject and check names of `policy`.
 pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
+    checking(outcome, report, policy, true)
+}
+
+fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Checked {
     let mut checked = Checked::default();
     let rows = report["results"]
         .as_array()
@@ -402,6 +406,7 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
     let mut region = Region::default();
     let mut lines = Vec::new();
     let mut problems = Vec::new();
+    let mut said: Vec<&Value> = Vec::new();
     let mut status = |name: &str, words: &str, problems: &mut Vec<String>| {
         region.requirements.insert(name.to_string());
         let actual = outcome::status_words(&report["requirements"][name]["status"]);
@@ -476,6 +481,7 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
         for row in matching {
             if !agrees(row, line) {
                 agreed = false;
+                said.push(row);
                 problems.push(disagreement(row, policy));
             }
         }
@@ -494,7 +500,8 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
             || region
                 .checks
                 .contains(&(requirement.to_string(), check.to_string()));
-        if row["passed"] == true || out_of_scope || !covered {
+        let again = !repeat && said.iter().any(|one| std::ptr::eq(*one, row));
+        if row["passed"] == true || out_of_scope || !covered || again {
             continue;
         }
         match outcome::line_for(row, policy) {
@@ -551,43 +558,79 @@ pub fn runs(examples: &[Example]) -> Vec<Example> {
 
 const VARIATIONS_SHOWN: usize = 3;
 
+struct Tried {
+    changed: String,
+    problems: Vec<String>,
+    shown: BTreeSet<(String, String, bool)>,
+}
+
+fn listed(tried: &[Tried], style: Option<&Style>, most: Option<usize>) -> Vec<String> {
+    let every = style.is_some_and(|style| style.show == Show::All);
+    let picked: Vec<&Tried> = tried
+        .iter()
+        .filter(|one| every || !one.problems.is_empty())
+        .collect();
+    let most = most.unwrap_or(picked.len());
+    let mut lines = Vec::new();
+    for one in picked.iter().take(most) {
+        let mark = if one.problems.is_empty() {
+            Mark::Pass
+        } else {
+            Mark::Fail
+        };
+        lines.push(match style {
+            None => format!("  {}", one.changed),
+            Some(style) => format!("  {}", style.line(mark, &one.changed)),
+        });
+        lines.extend(one.problems.iter().map(|problem| match style {
+            None => format!("    {problem}"),
+            Some(_) => format!("    {}", escape(problem)),
+        }));
+    }
+    let more = picked.len().saturating_sub(most);
+    if more > 0 {
+        lines.push(format!("  and {more} more"));
+    }
+    lines
+}
+
 fn varied(
     example: &Example,
     variations: &[Variation],
     reports: &mut std::slice::Iter<Value>,
     policy: &Value,
-) -> Checked {
+) -> (Checked, Vec<Tried>) {
     let mut checked = Checked::default();
-    let mut broke = Vec::new();
+    let mut tried = Vec::new();
     for variation in variations {
-        let one = check(
+        let one = checking(
             &example.outcome,
             reports.next().unwrap_or(&Value::Null),
             policy,
+            false,
         );
-        match one.problems.first() {
-            Some(problem) => broke.push(format!("{}: {problem}", variation.changed)),
-            None => checked.shown.extend(one.shown),
+        if checked.expected.is_empty() {
+            checked.expected = one.expected;
         }
+        tried.push(Tried {
+            changed: variation.changed(),
+            problems: one.problems,
+            shown: one.shown,
+        });
     }
-    if broke.is_empty() {
-        return checked;
+    let broke = tried.iter().filter(|one| !one.problems.is_empty()).count();
+    if broke == 0 {
+        for one in &tried {
+            checked.shown.extend(one.shown.iter().cloned());
+        }
+        return (checked, tried);
     }
-    checked.shown.clear();
     checked.problems.push(format!(
-        "the outcome doesn't agree on {} of {} variation{}",
-        broke.len(),
+        "the outcome doesn't agree on {broke} of {} variation{}",
         variations.len(),
         if variations.len() == 1 { "" } else { "s" }
     ));
-    let more = broke.len().saturating_sub(VARIATIONS_SHOWN);
-    checked
-        .problems
-        .extend(broke.into_iter().take(VARIATIONS_SHOWN));
-    if more > 0 {
-        checked.problems.push(format!("and {more} more"));
-    }
-    checked
+    (checked, tried)
 }
 
 /// Runs every example of a policy with the Rust engine and gives what [results] gives. Gives why the examples are written wrong when they are.
@@ -607,40 +650,64 @@ pub fn results(
     reports: &[Value],
     strict: bool,
 ) -> (String, u8) {
-    results_styled(policy, examples, reports, strict, None)
+    results_styled(
+        policy,
+        examples,
+        reports,
+        strict,
+        None,
+        Some(VARIATIONS_SHOWN),
+    )
 }
 
-/// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `warning:`, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line.
+/// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `warning:`, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
 pub fn results_styled(
     policy: &Value,
     examples: &[Example],
     reports: &[Value],
     strict: bool,
     style: Option<&Style>,
+    most: Option<usize>,
 ) -> (String, u8) {
     let mut text = String::new();
     let mut failed = 0;
     let mut shown = BTreeSet::new();
     let mut reports = reports.iter();
     for example in examples {
-        let checked = match &example.variations {
-            None => check(
-                &example.outcome,
-                reports.next().unwrap_or(&Value::Null),
-                policy,
+        let (checked, tried) = match &example.variations {
+            None => (
+                check(
+                    &example.outcome,
+                    reports.next().unwrap_or(&Value::Null),
+                    policy,
+                ),
+                None,
             ),
-            Some(Err(problem)) => Checked {
-                problems: vec![problem.clone()],
-                ..Checked::default()
-            },
-            Some(Ok(variations)) => varied(example, variations, &mut reports, policy),
+            Some(Err(problem)) => (
+                Checked {
+                    problems: vec![problem.clone()],
+                    ..Checked::default()
+                },
+                None,
+            ),
+            Some(Ok(variations)) => {
+                let (checked, tried) = varied(example, variations, &mut reports, policy);
+                (checked, Some(tried))
+            }
         };
+        let lines: Vec<String> = tried
+            .as_deref()
+            .map(|tried| listed(tried, style, most))
+            .unwrap_or_default();
         if checked.problems.is_empty() {
             shown.extend(checked.shown);
             match style {
                 None => text.push_str(&format!("passed: {}\n", example.name)),
                 Some(style) if style.show == Show::All => {
                     text.push_str(&format!("{}\n", style.line(Mark::Pass, &example.name)));
+                    lines
+                        .iter()
+                        .for_each(|line| text.push_str(&format!("{line}\n")));
                 }
                 Some(_) => {}
             }
@@ -657,11 +724,16 @@ pub fn results_styled(
                 Some(_) => text.push_str(&format!("  {}\n", escape(problem))),
             }
         }
+        lines
+            .iter()
+            .for_each(|line| text.push_str(&format!("{line}\n")));
         if !checked.expected.is_empty() {
             text.push_str("  expected:\n");
             text.push_str(&shown_block(&checked.expected, style));
-            text.push_str("  actual:\n");
-            text.push_str(&shown_block(&checked.actual, style));
+            if tried.is_none() {
+                text.push_str("  actual:\n");
+                text.push_str(&shown_block(&checked.actual, style));
+            }
         }
     }
     let mut warnings = 0;
@@ -705,3 +777,6 @@ pub fn results_styled(
     };
     (text, code)
 }
+
+#[cfg(test)]
+mod tests;
