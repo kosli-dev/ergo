@@ -614,12 +614,18 @@ else := false
 _tally_root_fault(subj, c, p) := [x | some x in _tally_steps(subj, _as_subject_part(p), _tally_ends_in_list(c, p)); not x.go][0] if {
 	_tally_root(c, p)
 	p[0] == _root_marker
-} else := {"state": "unusable", "msg": _m_isnt(_root_label(keyed), v, k)} if {
+} else := {"state": "unusable", "msg": _m_isnt(_tally_root_label(c, p, keyed), v, k)} if {
 	_tally_root(c, p)
 	keyed := [_tally_key(s) | some s in p]
 	v := _root_value(subj, keyed)
 	k := _tally_kind(v, true, _tally_ends_in_list(c, p))
 }
+
+_tally_root_label(c, p, keyed) := concat("", array.concat([_root_label(array.slice(p, 0, i))], [_step_name(j, p[j]) | some j in numbers.range(i, count(p) - 1)])) if {
+	object.get(c, "ergo/whose", false) == true
+	i := min({j | some j, s in p; _tally_key(s) != s})
+	i > 0
+} else := _root_label(keyed)
 
 _tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(keyed, 0, j), list_end, j == count(keyed)) | some j in numbers.range(2, count(keyed))] if {
 	keyed := [_tally_key(s) | some s in shown]
