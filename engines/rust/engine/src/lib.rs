@@ -42,6 +42,7 @@ mod policy;
 pub mod pretty;
 mod reading;
 mod report;
+mod sentence_problems;
 mod subjects;
 mod value;
 mod variations;
