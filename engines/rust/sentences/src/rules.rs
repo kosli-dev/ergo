@@ -115,6 +115,8 @@ pub fn when_problems(line: &WhenLine) -> Vec<String> {
 
 const WALK_TOO_LONG: &str = "every and one of over more than ten steps aren't supported yet";
 const MOST_WALK_STEPS: usize = 10;
+const WHEN_PARAMS: &str = "a when line changes the input, never $params";
+const EXAMPLE_FOR_PARAMS: &str = "an example's for line reads the input, never $params";
 
 pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
     let mut walk = Walk::default();
@@ -129,6 +131,9 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
         WhenLine::Gets { path, value } => (None, path, Some(value)),
     };
     walk.path(path);
+    if path.start == Start::Params {
+        walk.out.insert(WHEN_PARAMS.to_string());
+    }
     if choices.is_some() && written_steps(path) > MOST_WALK_STEPS {
         walk.out.insert(WALK_TOO_LONG.to_string());
     }
@@ -179,6 +184,9 @@ pub(crate) fn example_for_base(line: &ExampleForLine) -> BTreeSet<String> {
         }
         let path = example_path(item);
         walk.path(path);
+        if path.start == Start::Params {
+            walk.out.insert(EXAMPLE_FOR_PARAMS.to_string());
+        }
         if written_steps(path) > MOST_WALK_STEPS {
             walk.out.insert(WALK_TOO_LONG.to_string());
         }
