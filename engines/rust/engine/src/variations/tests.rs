@@ -467,6 +467,48 @@ fn a_value_of_the_wrong_type_never_fits() {
 }
 
 #[test]
+fn a_value_read_from_a_path_that_ends_at_null_never_fits() {
+    assert_eq!(
+        refusal(None, "p becomes b", json!({"p": 1, "b": null})),
+        "the change doesn't fit the input: b is null"
+    );
+    assert_eq!(
+        refusal(None, "xs gets b.c", json!({"xs": [], "b": {"c": null}})),
+        "the change doesn't fit the input: b.c is null"
+    );
+    let made = run(
+        None,
+        "p becomes $params.name",
+        &json!({"p": 1}),
+        &json!({"name": null}),
+    );
+    assert_eq!(
+        made.unwrap_err(),
+        "the change doesn't fit the input: $params.name is null"
+    );
+    assert_eq!(
+        refusal(
+            Some("every ds as d"),
+            "d.by becomes d.zz",
+            json!({"ds": [{"by": "a", "zz": "b"}, {"by": "c", "zz": null}]})
+        ),
+        "the change doesn't fit the input: ds[1].zz is null"
+    );
+}
+
+#[test]
+fn a_value_written_as_null_still_fits() {
+    assert_eq!(
+        inputs(None, "p becomes null", json!({"p": 1})),
+        [json!({"p": null})]
+    );
+    assert_eq!(
+        inputs(None, "xs gets null", json!({"xs": []})),
+        [json!({"xs": [null]})]
+    );
+}
+
+#[test]
 fn an_empty_list_has_no_item_to_change() {
     assert_eq!(
         refusal(None, "every p becomes 1", json!({"p": []})),
