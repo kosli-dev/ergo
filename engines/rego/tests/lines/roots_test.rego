@@ -441,3 +441,21 @@ test_a_sum_of_a_root_in_a_whose_with_a_value_it_cant_add_fails_before_any_item_s
 		}
 	}
 }
+
+test_a_count_beside_a_plus_in_a_sentence_under_a_for_line_reads_its_root_before_any_item if {
+	every row in [
+		[{"zs": "s"}, "unusable", [`zs is "s", which isn't a list or an object`]],
+		[{"zs": null}, "null", ["zs is null"]],
+		[{}, "absent", ["zs is missing"]],
+		[{"zs": [1]}, "", []],
+	] {
+		[fields, flaw, said] := row
+		subj := object.union({"xs": []}, fields)
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		every assertion in ["x.n is at least count of zs plus 1", "x.n is at least 1 plus count of zs", "count of zs plus 1 is at most x.n"] {
+			check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+			ergo._walk_root_flaw(check, subj) == flaw with input as names
+			ergo._walk_root_msgs(check, subj) == said with input as names
+		}
+	}
+}
