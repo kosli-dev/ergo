@@ -78,6 +78,7 @@ for / a count or sum of a name read from outside the item on a for line says how
 for / a failed sentence on a for line lists its inputs in the order of its kind / a walk lists what starts at an alias first, both in name order, and a comparison or a count lists its left side and then its right side
 for / a failed sentence that counts items whose a parent's field matches lists the parent's value / lists the parent's value and its location beside the count
 for / a failed sentence that counts items whose a part matches lists the part's value / lists the part's value and its location, with the part, beside the count
+for / a failed sentence that counts items whose field matches the for line's alias doesn't list the counted list on its assertion / lists the count and the alias on the item, and nothing on the assertion, because the counted list reads fine
 for / a for alias read by a position, then a key, then a key from a field: w[0].a named by zz exists / fails as unusable when the item at the position is a number and the field is a number
 for / a for item that is a list, read by position and then by a key from a field: w[0] named by zz does not exist / with the key field a number
 for / a for item that is a list, read by position and then by a key from a field: w[0] named by zz is 1 / with the key field a number
