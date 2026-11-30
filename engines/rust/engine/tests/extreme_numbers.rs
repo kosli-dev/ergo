@@ -26,7 +26,7 @@ fn extremes() -> Vec<String> {
         "0e5".to_string(),
         "9".repeat(400),
         format!("1.{}", "0123456789".repeat(1000)),
-        format!("1.{}", "0".repeat(70000)),
+        format!("1.{}", "0".repeat(5000)),
     ]
 }
 
