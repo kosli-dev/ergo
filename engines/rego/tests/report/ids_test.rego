@@ -53,6 +53,11 @@ test_its_position_is_its_one_part_or_the_list_of_its_parts_and_a_null_item_has_o
 	_form_id([0], "position", {"subject": {}, "at": "/0"}) == []
 }
 
+test_its_position_counts_a_list_the_line_starts_at_before_any_name_unless_the_line_writes_its_position if {
+	_form_id(["tests"], "position", {"subject": 1, "at": "/0/tests/1", "c": [0, "tests", 1]}) == [1, 2]
+	_form_id([1, "tests"], "position", {"subject": 3, "at": "/1/tests/0", "c": [1, "tests", 0]}) == 1
+}
+
 test_its_value_is_the_subject_only_when_it_is_text_a_number_or_true_or_false if {
 	every subj in ["MIT", 3, 0, true, false, ""] {
 		_form_id(["ds"], "value", {"subject": subj, "at": "/ds/0", "i": 0}) == subj
