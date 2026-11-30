@@ -261,7 +261,7 @@ def case_sentences():
             policy = group.get("policy", {})
             if not isinstance(policy, dict):
                 continue
-            walk(policy)
+            walk({k: v for k, v in policy.items() if k != "tests"})
             requirements = policy.get("requirements")
             for requirement in requirements.values() if isinstance(requirements, dict) else []:
                 checks = requirement.get("checks") if isinstance(requirement, dict) else None
@@ -492,7 +492,7 @@ def main():
         said = f": {'; '.join(why)}" if why else ""
         problems.append(f"{kind} {json.dumps(text)} ({origin}): {side}{said}")
 
-    rust_summary = f", {len(rust_disagreements)} Rust disagreements, with {len(rust_samples)} sentences only Rust reads" if command is not None else ""
+    rust_summary = f", {len(rust_disagreements)} Rust disagreements, with {len(rust_samples)} sentences given to Rust only" if command is not None else ""
     origins = {o: sum(1 for s in samples if s[0] == o) for o in ["corpus", "case", "extra", "generated", "mutated", "edges"]}
     print(f"read {len(samples)} sentences ({origins}) in {time.time() - started:.1f}s; {len(disagreements)} disagreements, {len(listed)} listed{rust_summary}; ergo.rego rejected {semantic} for reasons that aren't syntax; {bad_generated} generated sentences the ABNF parser itself refused")
     for line in problems:
