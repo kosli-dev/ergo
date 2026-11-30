@@ -108,7 +108,7 @@ _m_cond_root_said(subj, c) := _once([[st, m] |
 		[m | some [p, s] in reads; s == st; m := _m_for_root_text(subj, c, p, st)],
 		_m_walked_tally_texts(subj, ys, st),
 	)
-]) if object.get(c, "ergo/for", false) == true
+]) if _tally_root_line(c)
 
 else := _m_root_said_all(subj, c)
 
@@ -475,7 +475,9 @@ _text_leaf_conds(check) := [c] if {
 	_text_walked_paths(c) != set()
 } else := []
 
-_walk_whose_conds(check) := array.concat(array.concat(object.get(check, "whose", []), [c | check.op == "for"; some item in check.items; some c in object.get(item, "whose", [])]), _for_nested_conds(check))
+_walk_whose_conds(check) := array.concat(array.concat(object.get(check, "whose", []), _for_line_whose_conds(check)), _for_nested_conds(check))
+
+_for_line_whose_conds(check) := [object.union(c, {"ergo/whose": true}) | check.op == "for"; some item in check.items; some c in object.get(item, "whose", [])]
 
 _for_nested_conds(check) := [c |
 	check.op == "for"
@@ -551,11 +553,37 @@ _tally_root(c, p) if {
 	object.get(y, g, null) == p
 }
 
+_tally_root(c, p) if {
+	some y in _whose_tallies(c)
+	some g in _tally_forms
+	object.get(y, g, null) == p
+}
+
+_tally_root_line(c) if object.get(c, "ergo/for", false) == true
+
+_tally_root_line(c) if object.get(c, "ergo/whose", false) == true
+
+_whose_tallies(c) := [y |
+	object.get(c, "ergo/whose", false) == true
+	some f in _compare_sides
+	side := object.get(c, f, null)
+	is_object(side)
+	some y in array.concat([side], [t | some t in object.get(side, "add", []); is_object(t)])
+	is_object(y)
+]
+
 _tally_list_root(c, p) if {
 	object.get(c, "ergo/for", false) == true
 	some f in _compare_sides
 	y := object.get(c, f, null)
 	is_object(y)
+	some g in _tally_forms
+	object.get(y, g, null) == p
+	object.get(y, "member", false) != true
+}
+
+_tally_list_root(c, p) if {
+	some y in _whose_tallies(c)
 	some g in _tally_forms
 	object.get(y, g, null) == p
 	object.get(y, "member", false) != true
