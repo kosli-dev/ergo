@@ -299,7 +299,11 @@ fn an_example_for_line_reads_the_input_never_params() {
         "last of $params.xs as x",
         "every xs as x, every $params.ys as y",
     ] {
-        assert_eq!(example_for_problems(&example_for(line)), [message], "{line}");
+        assert_eq!(
+            example_for_problems(&example_for(line)),
+            [message],
+            "{line}"
+        );
     }
     assert!(example_for_problems(&example_for("every xs named by $params.key as x")).is_empty());
 }
@@ -313,7 +317,11 @@ fn an_example_for_line_takes_a_list_inside_the_input_not_the_whole_of_it() {
         "last of $input as x",
         "every xs as x, one of $input as y",
     ] {
-        assert_eq!(example_for_problems(&example_for(line)), [message], "{line}");
+        assert_eq!(
+            example_for_problems(&example_for(line)),
+            [message],
+            "{line}"
+        );
     }
     assert!(example_for_problems(&example_for("every $input.deployments as d")).is_empty());
 }
@@ -326,6 +334,10 @@ fn a_position_takes_the_place_of_every_and_one_of() {
         "one of last of deployments as d",
         "every deployments as d, one of item 2 of d.reviews as r",
     ] {
-        assert_eq!(example_for_problems(&example_for(line)), [message], "{line}");
+        assert_eq!(
+            example_for_problems(&example_for(line)),
+            [message],
+            "{line}"
+        );
     }
 }

@@ -252,7 +252,10 @@ fn sorted_by_is_refused_with_a_message_that_names_it() {
         when_failure("every d.approvers sorted by x becomes 1"),
         [message]
     );
-    assert_eq!(when_failure("d.approvers sorted by x goes missing"), [message]);
+    assert_eq!(
+        when_failure("d.approvers sorted by x goes missing"),
+        [message]
+    );
     assert_eq!(
         when_failure("every d.approvers whose x is 1 sorted by y becomes 1"),
         [
