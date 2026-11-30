@@ -54,7 +54,7 @@ What each engine gives you today:
 Notes:
 
 - The report and the violations: `ergo report --engine rego` and `ergo violations --engine rego` run `ergo.rego` through OPA.
-- YAML: OPA reads YAML from version 1.21. The `ergo` command reads it the same way.
+- YAML: OPA loads YAML files as data, so `ergo.rego` reads a YAML policy, input and params only when the host loads those files, as `opa` does with `-d` and `-i`, and OPA reads YAML from version 1.21. The `ergo` command reads it the same way.
 - Examples in a policy: `ergo.rego` has no examples of its own, but `ergo test --engine rego` runs them on `ergo.rego` (issue #815 is open).
 - `--format pretty` and `--format outcome`: these are `ergo` options, so they also work with `--engine rego`. `ergo violations` refuses both, and `ergo test` prints in the pretty style.
 - `ergo.compile`: it is experimental, and `ergo test --engine rego` uses it.
