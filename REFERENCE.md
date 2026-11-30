@@ -204,10 +204,18 @@ The first example runs on three inputs, with `approvers` holding `[ann, bob, cat
 ```
 failed: the author may approve too, if someone else does
   the outcome doesn't agree on 3 of 3 variations
-  deployments[0].approvers is now ["ann", "bob", "cat"]: the report says deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"
-  deployments[0].approvers is now ["bob", "ann", "cat"]: the report says deployment d1 fails not_by_author because item 2 of approvers: approver is "ann", and author is "ann"
-  deployments[0].approvers is now ["bob", "cat", "ann"]: the report says deployment d1 fails not_by_author because item 3 of approvers: approver is "ann", and author is "ann"
+  deployments[0].approvers is now ["ann", "bob", "cat"]
+    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"
+  deployments[0].approvers is now ["bob", "ann", "cat"]
+    the report says deployment d1 fails not_by_author because item 2 of approvers: approver is "ann", and author is "ann"
+  deployments[0].approvers is now ["bob", "cat", "ann"]
+    the report says deployment d1 fails not_by_author because item 3 of approvers: approver is "ann", and author is "ann"
+  expected:
+    - four_eyes:
+        - deployment d1 passes not_by_author
 ```
+
+Each variation that broke the example is shown by the place that changed, as a path from the input, and its new value, with the first thing that didn't agree under it. `ergo test` shows the first three and then `and N more`, and its `--max-count` option shows more ([CLI.md](CLI.md#run-a-policy)).
 
 | Line                              | Variations                                                          |
 | --------------------------------- | ------------------------------------------------------------------- |
