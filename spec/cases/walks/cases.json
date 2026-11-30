@@ -49316,5 +49316,181 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an item an exists condition can't read is not left out, and a does not exist condition doesn't leave out an item for the others",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "commits",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "missing_not_rescued": "every check_runs whose conclusion does not exist and whose conclusion is \"success\" exists",
+            "unreadable_step": "every check_runs whose tags.name exists exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "does not exist finds the field missing and another condition on it can't be decided, and an exists whose path steps through a list can't be read, so both fail",
+        "rules": [
+          "walk.items",
+          "walk.every",
+          "present.missing",
+          "path.unusable",
+          "sentence.whose.undecided"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "name": "lint",
+                  "tags": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "missing_not_rescued",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0].conclusion",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/0"
+                    ],
+                    "message": "conclusion is missing",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "name": "lint",
+                      "tags": []
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/missing_not_rescued"
+                ],
+                "message": "",
+                "name": "every check_runs whose conclusion does not exist and whose conclusion is \"success\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "lint",
+                    "tags": []
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: conclusion is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "unreadable_step",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/0/tags"
+                        ],
+                        "name": "check_runs[0].tags.name",
+                        "outcome": "unusable",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/0"
+                    ],
+                    "message": "tags is [], which isn't an object",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "name": "lint",
+                      "tags": []
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/unreadable_step"
+                ],
+                "message": "",
+                "name": "every check_runs whose tags.name exists exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "lint",
+                    "tags": []
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: tags is [], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

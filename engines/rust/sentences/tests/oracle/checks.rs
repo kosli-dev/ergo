@@ -11467,6 +11467,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every check_runs whose conclusion does not exist and whose conclusion is \"success\" exists",
+        "every check_runs whose conclusion does not exist and whose conclusion is \"success\" exists",
+        &[],
+        &[],
+    ),
+    (
+        "every check_runs whose tags.name exists exists",
+        "every check_runs whose tags.name exists exists",
+        &[],
+        &[],
+    ),
+    (
         "count of check_runs whose conclusion is \"success\" is at least 2",
         "count of check_runs whose conclusion is \"success\" is at least 2",
         &[],
