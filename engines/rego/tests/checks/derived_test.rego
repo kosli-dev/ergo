@@ -25,7 +25,21 @@ test_a_count_takes_the_worst_cause_of_a_root_it_cant_read_and_of_its_items if {
 	ergo._tally({"ms": [{}, {"v": 1}]}, _count_of_ms("in")).states == {"null", "absent"} with data.ergo_params as {"r": null}
 }
 
-_count_keyed_by_item(root) := ergo._m_tally_parts(ergo._s_written_check(concat("", ["count of xs whose v is ", root, " named by key is 1"])))[0]
+test_a_count_in_the_whose_of_a_count_reads_its_root_before_any_item_so_it_fails_on_an_empty_list if {
+	every row in [
+		["count of member of", "s", {"unusable"}],
+		["count of member of", [1], {"unusable"}],
+		["count of", {}, {"unusable"}],
+		["count of member of", {"a": 1}, set()],
+		["count of", [1], set()],
+	] {
+		[t, ms, states] := row
+		side := ergo._m_tally_parts(ergo._s_written_check(concat("", ["count of xs whose n is at least ", t, " $params.ms is 1"])))[0]
+		ergo._tally({"xs": []}, side).states == states with data.ergo_params as {"ms": ms}
+	}
+}
+
+_count_keyed_by_item(root) :=ergo._m_tally_parts(ergo._s_written_check(concat("", ["count of xs whose v is ", root, " named by key is 1"])))[0]
 
 test_a_count_takes_the_cause_of_the_root_a_key_from_the_item_is_read_in if {
 	ergo._tally({"xs": [{}]}, _count_keyed_by_item("$params.m")).states == {"absent", "unusable"} with data.ergo_params as {"m": 3}
