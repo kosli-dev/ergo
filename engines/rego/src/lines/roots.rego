@@ -583,6 +583,7 @@ _tally_step(subj, pre, list_end, last) := {"state": "", "go": false} if {
 	st in _no_value_states
 } else := {"state": "", "go": false} if {
 	is_array(_value_at(subj, pre))
+	_tally_walks_list(last, list_end)
 } else := {"state": "unusable", "msg": _m_isnt(_input_name(pre), v, k), "go": false} if {
 	v := _value_at(subj, pre)
 	k := _tally_kind(v, last, list_end)
@@ -590,7 +591,15 @@ _tally_step(subj, pre, list_end, last) := {"state": "", "go": false} if {
 
 else := {"state": "", "go": true}
 
-_tally_kind(v, last, list_end) := "a list or an object" if not type_name(v) in _list_or_object_types
+_tally_walks_list(false, _)
+
+_tally_walks_list(_, true)
+
+_tally_kind(v, last, list_end) := "an object" if {
+	list_end == false
+	last == true
+	not is_object(v)
+} else := "a list or an object" if not type_name(v) in _list_or_object_types
 
 else := "a list" if {
 	is_object(v)
