@@ -619,7 +619,7 @@ _s_subject_problems(_, def, _, _) := {} if not is_object(def)
 
 _s_field_problems(name, def, "from", reads, _) := reads[name].problems if is_string(object.get(def, "from", null))
 
-_s_field_problems(name, def, "identified_by", reads, lines) := sort(array.concat(object.get(reads[name].identified_by, "problems", []), [p | some p in _s_keyed_id_problem(object.get(lines, name, {})) | _s_position_id_problem(object.get(lines, name, {}), reads[name].identified_by)])) if is_string(object.get(def, "identified_by", null))
+_s_field_problems(name, def, "identified_by", reads, lines) := sort(array.concat(object.get(reads[name].identified_by, "problems", []), [p | some p in (_s_keyed_id_problem(object.get(lines, name, {})) | _s_position_id_problem(object.get(lines, name, {}), reads[name].identified_by))])) if is_string(object.get(def, "identified_by", null))
 
 _s_position_id_problem(line, read) := {"its position needs a from line that reads a list: write its location"} if {
 	read == {"form": "position"}
