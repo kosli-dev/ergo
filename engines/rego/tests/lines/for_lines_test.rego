@@ -300,6 +300,15 @@ test_a_named_by_key_that_is_the_first_lines_alias_in_the_second_lines_whose_is_r
 	}
 }
 
+test_a_tally_root_a_key_names_in_the_lines_own_whose_is_said_once_and_under_no_item if {
+	check := ergo._s_written_check({"for": "every xs whose n is at least count of member of $params.m named by $params.k, if any, as x", "assert": "x.n exists"})
+	every xs in [[], [{"n": 5}, {"n": 1}]] {
+		subj := {"xs": xs}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		ergo._for_said(ergo._for_row(check, subj)).message == `$params.m named by $params.k is "s", which isn't an object` with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": "s"}, "k": "a"}
+	}
+}
+
 test_a_tally_of_the_first_lines_alias_in_the_second_lines_whose_is_read_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
 	every c in [
 		["count of", "s", [["unusable", [`item 1 of ws: w.z is "s", which isn't a list or an object`]]]],
