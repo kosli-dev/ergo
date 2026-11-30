@@ -347,3 +347,26 @@ fn every_and_one_of_walk_ten_steps_at_most() {
     );
     assert!(when_problems(&when("k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11.k12 gets 1")).is_empty());
 }
+
+#[test]
+fn a_when_line_changes_the_input_never_params() {
+    let message = "a when line changes the input, never $params";
+    for line in [
+        "$params.x becomes 1",
+        "$params becomes 1",
+        "$params.allowed gets \"x\"",
+        "$params goes missing",
+        "every $params.xs becomes 1",
+        "one of member of $params.labels goes missing",
+    ] {
+        assert_eq!(when_problems(&when(line)), [message], "{line}");
+    }
+}
+
+#[test]
+fn a_params_value_can_replace_part_of_the_input() {
+    assert!(when_problems(&when("d.author becomes $params.name")).is_empty());
+    assert!(when_problems(&when("d.approvers gets $params.name")).is_empty());
+    assert!(when_problems(&when("every d.approvers becomes $params")).is_empty());
+    assert!(when_problems(&when("x named by $params.key becomes 1")).is_empty());
+}

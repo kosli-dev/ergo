@@ -287,3 +287,17 @@ fn a_later_item_can_read_an_alias() {
         ["nothing reads the alias x", "nothing reads the alias y"]
     );
 }
+
+#[test]
+fn an_example_for_line_reads_the_input_never_params() {
+    let message = "an example's for line reads the input, never $params";
+    for line in [
+        "every $params.xs as x",
+        "one of member of $params as x",
+        "last of $params.xs as x",
+        "every xs as x, every $params.ys as y",
+    ] {
+        assert_eq!(example_for_problems(&example_for(line)), [message], "{line}");
+    }
+    assert!(example_for_problems(&example_for("every xs named by $params.key as x")).is_empty());
+}

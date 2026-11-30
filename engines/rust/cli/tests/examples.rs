@@ -534,6 +534,14 @@ fn a_for_or_when_line_written_wrong_is_refused_with_every_problem_it_has() {
             "example a: when: unknown name $foo",
         ),
         (
+            json!({"when": "$params.allowed gets \"x\""}),
+            "example a: when: a when line changes the input, never $params",
+        ),
+        (
+            json!({"for": "every $params.allowed as p", "when": "p becomes \"x\""}),
+            "example a: for: an example's for line reads the input, never $params",
+        ),
+        (
             json!({"when": "deployments"}),
             r#"example a: when: nothing after the path at column 12: expected a change, like "becomes", "gets" or "goes missing""#,
         ),
