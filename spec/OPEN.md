@@ -151,6 +151,7 @@ The spec doesn't settle these yet, because the two engines give different report
 
 ## Where both engines differ from a rule
 
+- **An edited compiled policy that is still read as compiled, in `ergo.rego` only.** `ergo.report` works out a compiled policy again from its `policy`, except the checks it read and their `$well_formed` rows, which it only checks for the fields and types `ergo.compile` gives. So a check edited to read another path, with the same edit in `sentences`, or a `$well_formed` row edited to pass together with its inputs, is read as compiled and can give `compliant: true` where its `policy` fails. Reading the checks again would cost the time compiling saves. No step is scheduled yet. The Rust engine has no compiled policy.
 - **A bad ref before `named by each of`, with a good list.** [subjects.sentence](semantics.md#requirements) says each key is a subject even when the path before `named by each of` doesn't end `found` on an object. With `from: scans named by $params.env named by each of $params.k`, `env` holding `1` and `k` holding `["a"]`, neither engine makes a subject of `a`: both give no subjects, and `$min_subjects` fails as `unusable`. The rule should either make the keys subjects there too, or say that a bad ref in the path gives none.
 
 ## Differs from the general rules

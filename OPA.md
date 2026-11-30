@@ -217,7 +217,13 @@ Treat a compiled policy like a compiler's object file. Make it in the build that
 {"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.8.0-dev"], "locations": []}
 ```
 
-or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Ergo doesn't check that nobody edited it either, so don't edit it. One with a field missing or of the wrong type, except `engine`, or whose `requirements` aren't the ones its `policy` has, fails like a policy Ergo can't read: `ergo/compiled` is then a top-level field a policy doesn't take, so the row lists `policy "ergo/compiled"` with `["unknown field"]`, next to `policy ergo_spec` and `requirements`, both `["missing"]`. Compiling a compiled policy gives it back unchanged, even one from another engine.
+or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Don't edit a compiled policy either. `ergo.report` works out every part of it again from its `policy`, except the checks it read and their `$well_formed` rows, and checks that each of those two has the fields and types `ergo.compile` gives. A compiled policy where something differs fails the row of `$policy`, with an input for each field that differs, like this one for the check `approved` of the `policy.yaml` below, edited to `7`:
+
+```json
+{"name": "ergo/compiled requirements.approved_deploy.checks.approved", "value": ["not what ergo.compile gives"], "locations": []}
+```
+
+A field that isn't there says `["missing"]`, and one `ergo.compile` doesn't write says `["unknown field"]`. An edit of what a check reads, made the same way in `requirements` and in `sentences`, still gets through, and so does a `$well_formed` row edited together with its inputs. Compiling a compiled policy gives it back unchanged, whatever it holds.
 
 A `make` rule keeps it fresh, since it runs again when either file changes. With this `policy.yaml`:
 

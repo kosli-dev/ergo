@@ -10,7 +10,7 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 ### Fixed
 
-- A compiled policy whose `policy`, `subjects` or `requirements` doesn't have the type `ergo.compile` gives it, or whose `requirements` aren't the ones its `policy` has, fails like a policy Ergo can't read, as `OPA.md` says. With `ergo/compiled.policy` or `ergo/compiled.subjects` edited to `7`, `null`, text, a list or `true`, the report was compliant with every row passing, and now the `$policy` row fails with `policy "ergo/compiled": unknown field; policy ergo_spec: missing; requirements: missing`. With `requirements` edited to one of those, the `$policy` row said `the policy isn't written correctly` with no inputs, and now says the same as the others.
+- A compiled policy with any field that `ergo.compile` wouldn't give it fails the `$policy` row, which names each such field, like `ergo/compiled subjects.thing: not what ergo.compile gives`, or says `missing` or `unknown field`, as `OPA.md` says. Changes the report of an edited compiled policy: with `ergo/compiled.policy`, `ergo/compiled.subjects` or `ergo/compiled.subjects.thing` edited to `7`, the report was compliant with every row passing, with a check under `requirements` edited to `7`, `null` or `{}` it wasn't compliant but had no failing row, and with a field left out the `$policy` row said `policy "ergo/compiled": unknown field; policy ergo_spec: missing; requirements: missing`, which didn't say which field. `ergo.compile` now gives back anything wrapped in `ergo/compiled` unchanged, and a report from a compiled policy takes longer than before, because it works out the policy's subjects again.
 
 ## 0.7.0
 
