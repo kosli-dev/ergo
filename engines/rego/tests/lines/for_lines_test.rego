@@ -431,3 +431,8 @@ test_an_exists_condition_on_a_for_line_that_finds_its_field_missing_leaves_the_i
 		[ergo._for_whose(check.items[0], e, names) | some e in w.items] == [{"undecided": [], "kept": true}, {"undecided": [], "kept": false}, {"undecided": [], "kept": false}]
 	}
 }
+
+test_a_path_a_plus_adds_is_a_path_a_for_line_sentence_reads if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": "x.n is at least zs plus 1"})
+	["zs"] in ergo._for_read_paths(check.checks[0])
+}
