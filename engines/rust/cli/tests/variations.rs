@@ -1,4 +1,4 @@
-use ergo_policy_engine::examples::{self, Variation};
+use ergo_policy_engine::examples::{self, Edit, PathStep, Variation};
 use serde_json::{Value, json};
 
 fn policy(for_word: &str, approvers: Value, examples: Value) -> Value {
@@ -50,20 +50,34 @@ fn an_example_with_a_when_line_is_read_with_the_variations_it_makes() {
     );
     let read = examples::read(&policy, true).unwrap();
     assert_eq!(read[0].input, written(json!(["bob", "cat"])));
+    let gets = |index: usize| {
+        vec![Edit::Gets {
+            path: vec![
+                PathStep::Key("deployments".to_string()),
+                PathStep::Index(0),
+                PathStep::Key("approvers".to_string()),
+            ],
+            index,
+            value: json!("ann"),
+        }]
+    };
     assert_eq!(
         read[0].variations,
         Some(Ok(vec![
             Variation {
                 input: written(json!(["ann", "bob", "cat"])),
-                changed: "deployments[0].approvers is now [\"ann\", \"bob\", \"cat\"]".to_string()
+                changed: "deployments[0].approvers is now [\"ann\", \"bob\", \"cat\"]".to_string(),
+                edits: gets(0),
             },
             Variation {
                 input: written(json!(["bob", "ann", "cat"])),
-                changed: "deployments[0].approvers is now [\"bob\", \"ann\", \"cat\"]".to_string()
+                changed: "deployments[0].approvers is now [\"bob\", \"ann\", \"cat\"]".to_string(),
+                edits: gets(1),
             },
             Variation {
                 input: written(json!(["bob", "cat", "ann"])),
-                changed: "deployments[0].approvers is now [\"bob\", \"cat\", \"ann\"]".to_string()
+                changed: "deployments[0].approvers is now [\"bob\", \"cat\", \"ann\"]".to_string(),
+                edits: gets(2),
             },
         ]))
     );

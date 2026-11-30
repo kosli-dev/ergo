@@ -9,7 +9,7 @@ use ergo_policy_sentences::{
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
-pub use crate::variations::Variation;
+pub use crate::variations::{Edit, PathStep, Variation};
 
 /// One example of a policy, with the params it runs with.
 #[derive(Debug, PartialEq, Eq, Clone)]

@@ -834,3 +834,75 @@ fn a_variation_is_said_by_the_place_that_changed_and_its_new_value() {
         ["$input[0] is now 1"]
     );
 }
+
+fn key(name: &str) -> PathStep {
+    PathStep::Key(name.to_string())
+}
+
+fn edits(for_line: Option<&str>, when: &str, input: Value) -> Vec<Vec<Edit>> {
+    run(for_line, when, &input, &json!({}))
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.edits)
+        .collect()
+}
+
+#[test]
+fn a_variation_keeps_each_edit_as_a_path_in_the_input_and_a_new_value() {
+    let approvers = vec![key("deployments"), PathStep::Index(0), key("approvers")];
+    let at = |index: usize| [approvers.clone(), vec![PathStep::Index(index)]].concat();
+    assert_eq!(
+        edits(
+            Some("every deployments as d"),
+            "every d.approvers becomes d.author",
+            one_deployment()
+        ),
+        [vec![
+            Edit::Becomes {
+                path: at(0),
+                value: json!("ann")
+            },
+            Edit::Becomes {
+                path: at(1),
+                value: json!("ann")
+            },
+        ]]
+    );
+    assert_eq!(
+        edits(None, "one of xs goes missing", json!({"xs": [1, 2]})),
+        [
+            vec![Edit::GoesMissing {
+                path: vec![key("xs"), PathStep::Index(0)]
+            }],
+            vec![Edit::GoesMissing {
+                path: vec![key("xs"), PathStep::Index(1)]
+            }],
+        ]
+    );
+    assert_eq!(
+        edits(None, "p.\"b c\" goes missing", json!({"p": {"b c": 1}})),
+        [vec![Edit::GoesMissing {
+            path: vec![key("p"), key("b c")]
+        }]]
+    );
+}
+
+#[test]
+fn a_gets_edit_keeps_the_index_where_the_value_goes_and_the_value_not_the_whole_list() {
+    let approvers = vec![key("deployments"), PathStep::Index(0), key("approvers")];
+    let gets = |index: usize| {
+        vec![Edit::Gets {
+            path: approvers.clone(),
+            index,
+            value: json!("ann"),
+        }]
+    };
+    assert_eq!(
+        edits(
+            Some("every deployments as d"),
+            "d.approvers gets d.author",
+            one_deployment()
+        ),
+        [gets(0), gets(1), gets(2)]
+    );
+}
