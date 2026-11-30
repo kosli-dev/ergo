@@ -39,6 +39,18 @@ Two engines build Ergo reports, and you choose one:
 
 The goal is that both give the same report for the same policy, input and params, apart from `engine`, which says which one made it. Both run every case in [`spec/cases`](spec/cases), and on every case they agree on the verdicts: which checks pass and fail, and whether each requirement is met. A nightly run checks this. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs. Tools that read a report rely on `cause` and `inputs`, so check [`engines/rust/known-failures.txt`](engines/rust/known-failures.txt), [`spec/OPEN.md`](spec/OPEN.md) and [#573](https://github.com/kosli-dev/ergo/issues/573) for today's status. Every rule Ergo follows is written down in the [spec](spec/README.md), with cases that pin it, and both the policy and the report have a JSON Schema. A policy says which spec version it's written for, and a report says which engine made it and which version it follows, so other tools can read the reports.
 
+What each engine gives you today:
+
+| What                                           | `ergo.rego`                                                     | Rust engine / `ergo` command                                                                      |
+| ---------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| The report and the violations                  | `ergo.report` and `ergo.violations`, called from Rego           | `ergo report` and `ergo violations`; `--engine rego` runs them through OPA                        |
+| YAML policy, input and params                  | Yes, when the host loads them (OPA 1.21 or later)               | Yes, read the way OPA 1.21 and later read them                                                    |
+| Examples in a policy (`ergo test`)             | No; only through `ergo test --engine rego` (issue #815 is open) | Yes, `ergo test`, with `--engine rego` to run them on `ergo.rego`                                 |
+| `--format pretty` and `--format outcome`       | No; they are `ergo` options, and work with `--engine rego` too  | Yes, on `ergo report`; `pretty` also on `ergo test`                                               |
+| `ergo.compile`                                 | Yes, experimental                                               | No                                                                                                |
+| In a browser                                   | OPA Wasm, with `@open-policy-agent/opa-wasm`                    | `ergo-policy-wasm`, not published; the playground uses it                                         |
+| Reading one sentence and what is wrong with it | Problems in the `$well_formed` row of the report                | `ergo-policy-sentences`, and `ergo-policy-sentences-wasm` in a browser, which the playground uses |
+
 ## A first policy
 
 Here is a policy that says "_every production deployment must have an approver_". It goes in a YAML file.
