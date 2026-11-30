@@ -4112,10 +4112,12 @@ fn equals_kind_fault(check: &Check, root: &Path, read: &path::Read) -> Option<St
     })
 }
 
-fn counted_kind(value: &Value, last: bool) -> Option<&'static str> {
-    if !value.is_array() && !value.is_object() {
+fn counted_kind(value: &Value, last: bool, members: bool) -> Option<&'static str> {
+    if members && last && !value.is_object() {
+        Some("an object")
+    } else if !value.is_array() && !value.is_object() {
         Some("a list or an object")
-    } else if value.is_object() && last {
+    } else if value.is_object() && last && !members {
         Some("a list")
     } else {
         None
@@ -4123,20 +4125,21 @@ fn counted_kind(value: &Value, last: bool) -> Option<&'static str> {
 }
 
 fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
+    let members = matches!(root.steps.last(), Some(Step::Members));
     if !path::is_root(&root.start) {
         let read = path::read(root, ctx);
         let value = read
             .value
             .filter(|_| read.outcome == path::Outcome::Found)?;
-        let last = !matches!(root.steps.last(), Some(Step::Members));
-        return counted_kind(value, last).map(|kind| {
+        return counted_kind(value, true, members).map(|kind| {
             (
                 Cause::Unusable,
                 super::message::isnt(&crate::name::name(root), value, kind),
             )
         });
     }
-    for end in 1..=root.steps.len() {
+    let ends = root.steps.len() - usize::from(members);
+    for end in 1..=ends {
         if !matches!(root.steps[end - 1], Step::Key(_) | Step::Index(_)) {
             return None;
         }
@@ -4144,7 +4147,7 @@ fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
             start: root.start.clone(),
             steps: root.steps[..end].to_vec(),
         };
-        let last = end == root.steps.len();
+        let last = end == ends;
         let read = path::read(&prefix, ctx);
         let name = crate::name::name(&prefix);
         match (read.outcome, read.value) {
@@ -4152,9 +4155,11 @@ fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
                 return Some((Cause::Absent, format!("{name} is missing")));
             }
             (path::Outcome::Null, _) => return Some((Cause::Null, format!("{name} is null"))),
-            (path::Outcome::Found, Some(value)) if value.is_array() => return None,
+            (path::Outcome::Found, Some(value)) if value.is_array() && !(members && last) => {
+                return None;
+            }
             (path::Outcome::Found, Some(value)) => {
-                if let Some(kind) = counted_kind(value, last) {
+                if let Some(kind) = counted_kind(value, last, members) {
                     return Some((Cause::Unusable, super::message::isnt(&name, value, kind)));
                 }
             }
