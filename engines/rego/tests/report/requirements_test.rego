@@ -47,6 +47,8 @@ test_an_object_or_a_list_under_its_value_has_no_id_and_is_unusable_and_not_absen
 		p.listed == true
 		p.text == concat("", ["item 2 of licenses is ", pair[1], ", which isn't text, a number or true or false"])
 		p.at == "/licenses/1"
+		p.value == pair[0]
+		ergo._ms_item_read({"subject": "d"}, p, ["licenses"]).value == null with ergo._id_of as by_value
 	}
 }
 
