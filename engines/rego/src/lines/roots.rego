@@ -475,7 +475,9 @@ _text_leaf_conds(check) := [c] if {
 	_text_walked_paths(c) != set()
 } else := []
 
-_walk_whose_conds(check) := array.concat(array.concat(object.get(check, "whose", []), _for_line_whose_conds(check)), _for_nested_conds(check))
+_walk_whose_conds(check) := array.concat(array.concat(_marked_whose(object.get(check, "whose", [])), _for_line_whose_conds(check)), _for_nested_conds(check))
+
+_marked_whose(cs) := [object.union(c, {"ergo/whose": true}) | some c in cs]
 
 _for_line_whose_conds(check) := [object.union(c, {"ergo/whose": true}) | check.op == "for"; some item in check.items; some c in object.get(item, "whose", [])]
 
