@@ -19101,6 +19101,138 @@
     ]
   },
   {
+    "description": "a failed sentence that counts items whose field matches the for line's alias doesn't list the counted list on its assertion",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "c": {
+              "assert": "count of runs whose name is suite is at least 1",
+              "for": "every $params.suites as suite"
+            }
+          },
+          "subject": "t"
+        }
+      },
+      "subjects": {
+        "t": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      }
+    },
+    "params": {
+      "suites": [
+        "unit",
+        "e2e"
+      ]
+    },
+    "cases": [
+      {
+        "compliant": false,
+        "description": "lists the count and the alias on the item, and nothing on the assertion, because the counted list reads fine",
+        "rules": [
+          "row.parts",
+          "for.failure_inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "a",
+              "runs": [
+                {
+                  "name": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/runs/0"
+                        ],
+                        "name": "count of runs whose name equals suite",
+                        "value": 0
+                      },
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "count of runs whose name equals suite is 0",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of runs whose name equals suite is at least 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/runs/0"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.suites: count of runs whose name equals suite is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a failed sentence on a picked item lists the values it compared",
     "policy": {
       "ergo_spec": "{{spec}}",

@@ -8433,6 +8433,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of runs whose name is suite is at least 1",
+        "count of runs whose name equals suite is at least 1",
+        &[],
+        &[],
+    ),
+    (
         "d.correlation_id equals correlation_id",
         "d.correlation_id equals correlation_id",
         &[],
@@ -14017,6 +14023,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("every $input.x as i", "every $input.x as i", &[], &[]),
     ("every $params.x as i", "every $params.x as i", &[], &[]),
+    (
+        "every $params.suites as suite",
+        "every $params.suites as suite",
+        &[],
+        &[],
+    ),
     ("every .\"a.b\" as x", "every \"a.b\" as x", &[], &[]),
     (
         "every .\"a.b\".q[0] as j, every ._x-1 as pr",

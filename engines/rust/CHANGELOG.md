@@ -18,6 +18,8 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 - `ergo --version` prints just `ergo 0.6.0` when the build has no commit, like one made with `cargo install`, and no longer `ergo 0.6.0 (commit unknown)`. With a commit it prints `ergo 0.6.0 (commit <hash>)` as before.
 
+- On a `for` line, the `assertion` entry of an `every`, a `some`, or a `count of` or `sum of` on either side no longer lists the list the sentence walks when that list reads fine, like `runs[]` for `count of runs whose name is suite is at least 1` under `for: every $params.suites as suite`, as `ergo.rego` does and [row.parts](../../spec/semantics.md#what-a-row-shows) says. The verdict, the cause and the messages don't change. A sentence that doesn't read the line's alias does the same, like `count of ys is 2` under `for: every xs as x` with `xs` holding `[]`.
+
 ## 0.5.0
 
 ### New
