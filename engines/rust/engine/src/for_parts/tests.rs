@@ -769,6 +769,22 @@ fn an_assertion_doesnt_hold_the_list_its_count_walks_when_the_list_reads_fine() 
 }
 
 #[test]
+fn an_assertion_that_doesnt_read_the_alias_doesnt_hold_the_list_its_count_walks() {
+    assert_eq!(
+        entries(
+            "every xs as x",
+            json!(["x.v is 1", "count of ys is 2"]),
+            json!({"xs": [], "ys": [{"n": 2}]}),
+            json!({}),
+        ),
+        [
+            "assertion count of ys is 2 [value] \"count of ys is 1\" (\"count of ys\" null)",
+            "list xs [value] \"xs is []\" (\"xs\" \"usable\")",
+        ]
+    );
+}
+
+#[test]
 fn an_assertion_doesnt_hold_the_list_its_every_walks_when_the_list_reads_fine() {
     assert_eq!(
         kept("every runs whose name is suite, if any, exists", &["suite"]),

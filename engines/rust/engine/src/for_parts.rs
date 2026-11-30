@@ -506,7 +506,7 @@ fn alias_inputs(l: &Value, aliases: &[&str]) -> Vec<Value> {
         .collect()
 }
 
-fn assertion_reads(sentence: &Check, l: &Value, aliases: &[&str]) -> Vec<Value> {
+fn walked_list(sentence: &Check, input: &Value) -> bool {
     let walks: Vec<String> = match sentence {
         Check::Walk(walk) => vec![crate::name::name(&walk.path)],
         Check::Tally(tally) => tally
@@ -516,14 +516,15 @@ fn assertion_reads(sentence: &Check, l: &Value, aliases: &[&str]) -> Vec<Value> 
             .collect(),
         _ => Vec::new(),
     };
-    let walked = |name: &str| name.contains("[]") && walks.contains(&name.replace("[]", ""));
+    let name = text(input, "name");
+    name.contains("[]") && walks.contains(&name.replace("[]", ""))
+}
+
+fn assertion_reads(sentence: &Check, l: &Value, aliases: &[&str]) -> Vec<Value> {
     list(l, "inputs")
         .into_iter()
         .chain(list(l, "items").iter().flat_map(|y| list(y, "inputs")))
-        .filter(|x| {
-            let name = text(x, "name");
-            !alias_named(&name, aliases) && !walked(&name)
-        })
+        .filter(|x| !alias_named(&text(x, "name"), aliases) && !walked_list(sentence, x))
         .collect()
 }
 
