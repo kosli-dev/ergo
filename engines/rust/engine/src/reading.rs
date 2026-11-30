@@ -1225,7 +1225,7 @@ impl Reading {
                     None => add_problem(
                         &mut problems,
                         id_at.clone(),
-                        "identified_by is a path, like \"id\" or \"build.number\"",
+                        "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
                     ),
                 },
                 Text::Missing | Text::Invalid => {}
