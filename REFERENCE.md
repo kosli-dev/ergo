@@ -204,10 +204,18 @@ The first example runs on three inputs, with `approvers` holding `[ann, bob, cat
 ```
 failed: the author may approve too, if someone else does
   the outcome doesn't agree on 3 of 3 variations
-  deployments[0].approvers is now ["ann", "bob", "cat"]: the report says deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"
-  deployments[0].approvers is now ["bob", "ann", "cat"]: the report says deployment d1 fails not_by_author because item 2 of approvers: approver is "ann", and author is "ann"
-  deployments[0].approvers is now ["bob", "cat", "ann"]: the report says deployment d1 fails not_by_author because item 3 of approvers: approver is "ann", and author is "ann"
+  deployments[0].approvers is now ["ann", "bob", "cat"]
+    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"
+  deployments[0].approvers is now ["bob", "ann", "cat"]
+    the report says deployment d1 fails not_by_author because item 2 of approvers: approver is "ann", and author is "ann"
+  deployments[0].approvers is now ["bob", "cat", "ann"]
+    the report says deployment d1 fails not_by_author because item 3 of approvers: approver is "ann", and author is "ann"
+  expected:
+    - four_eyes:
+        - deployment d1 passes not_by_author
 ```
+
+Each variation that broke the example is shown by the place that changed, as a path from the input, and its new value, with each thing that didn't agree under it: a line that didn't agree, with what the report says, and a failed row that no line names, with its message. A list over 5 items after a `gets` shows only the added item and the items next to it, and counts the others when there are two or more, like `[2 items, "dan", "ann", "eve", "fay"]` for `ann` added to `[bob, cat, dan, eve, fay]`. `ergo test` shows the first three and then `and N more`, and its `--max-count` option shows more ([CLI.md](CLI.md#run-a-policy)).
 
 | Line                              | Variations                                                          |
 | --------------------------------- | ------------------------------------------------------------------- |

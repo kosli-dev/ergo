@@ -324,7 +324,7 @@ fn engine_rego_builds_a_report_for_each_variation_and_checks_it_as_the_rust_engi
     assert_eq!(
         rust,
         (
-            "failed: one self approval fails the requirement\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now \"ann\": no line says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\"\n  deployments[1].approver is now \"cat\": no line says deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\"\nfailed: an approver is optional\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now missing: the report says approved is not met\n  deployments[1].approver is now missing: the report says approved is not met\npassed: an approver other than the author is fine\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n4 examples: 1 passed, 3 failed\n".to_string(),
+            "failed: one self approval fails the requirement\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now \"ann\"\n    no line says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\"\n  deployments[1].approver is now \"cat\"\n    no line says deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\"\n  expected:\n    - approved is not met\nfailed: an approver is optional\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now missing\n    the report says approved is not met\n    no line says deployment d1 fails not_self_approved because approver is missing\n  deployments[1].approver is now missing\n    the report says approved is not met\n    no line says deployment d2 fails not_self_approved because approver is missing\n  expected:\n    - approved is met\npassed: an approver other than the author is fine\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n4 examples: 1 passed, 3 failed\n".to_string(),
             1
         )
     );
@@ -660,6 +660,7 @@ fn test_takes_an_engine_and_the_path_of_ergo_rego() {
                 ergo_rego,
                 show: ergo_policy_engine::pretty::Show::Failed,
                 color: ergo_policy_cli::pretty::Color::Auto,
+                max_count: Some(3),
             })),
             "{all:?}"
         );

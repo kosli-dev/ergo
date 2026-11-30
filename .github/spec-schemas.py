@@ -36,6 +36,7 @@ bad_examples = [
     [{"name": "a", "input": {}, "outcome": ["compliant"], "meta": "4.2"}],
     [{"name": "a", "input": {}, "outcome": ["compliant"], "when": 5}],
     [{"name": "a", "input": {}, "outcome": ["compliant"], "when": "x goes missing", "for": ["every xs as x"]}],
+    [{"name": "a", "input": {}, "outcome": ["compliant"], "for": "every xs as x"}],
 ]
 spec = re.search(r'^_spec := "(v[^"]+)"$', open("engines/rego/src/shared/basics.rego").read(), re.M).group(1)
 subprocess.run([".github/build-ergo.sh"], check=True)

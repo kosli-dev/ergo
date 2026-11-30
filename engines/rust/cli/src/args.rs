@@ -89,6 +89,8 @@ pub struct TestOptions {
     pub show: Show,
     /// Whether to colour the lines on a terminal.
     pub color: Color,
+    /// How many variations of an example with a `when` line the output lists before `and N more`, from `--max-count`: 3 when it isn't given, and `None` for `all`.
+    pub max_count: Option<usize>,
 }
 
 /// The result of reading the command line.
@@ -136,7 +138,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
                 switches.insert(name);
             }
             "--policy" | "--input" | "--params" | "--format" | "--engine" | "--ergo-rego"
-            | "--show" | "--color" | "--stdin-format" => {
+            | "--show" | "--color" | "--stdin-format" | "--max-count" => {
                 let value = match attached {
                     Some(value) => Some(value),
                     None => rest.next().filter(|v| !v.starts_with("--")).cloned(),
@@ -183,7 +185,20 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
         ));
     }
     let Some(command) = command else {
-        let shared = ["--engine", "--show", "--color", "--stdin-format"];
+        let max_count = match values.get("--max-count").map(String::as_str) {
+            None => Some(3),
+            Some("all") => None,
+            Some(value) => Some(whole(value).ok_or_else(|| {
+                usage("--max-count must be a whole number of at least 1, or all".to_string())
+            })?),
+        };
+        let shared = [
+            "--engine",
+            "--show",
+            "--color",
+            "--stdin-format",
+            "--max-count",
+        ];
         let report_only = values.keys().copied().filter(|v| !shared.contains(v));
         let report_only = report_only.chain(switches.iter().copied().filter(|s| *s != "--strict"));
         if let Some(flag) = report_only.min() {
@@ -207,13 +222,16 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             ergo_rego,
             show,
             color,
+            max_count,
         }));
     };
     if let Some(extra) = positional.first() {
         return Err(usage(format!("unexpected argument '{extra}'")));
     }
-    if switches.contains("--strict") {
-        return Err(usage("--strict only goes with test".to_string()));
+    for flag in ["--strict", "--max-count"] {
+        if switches.contains(flag) || values.contains_key(flag) {
+            return Err(usage(format!("{flag} only goes with test")));
+        }
     }
     let format = match values.get("--format").map(String::as_str) {
         None | Some("json") => Format::Json,
@@ -268,6 +286,17 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
         show,
         color,
     }))
+}
+
+fn whole(value: &str) -> Option<usize> {
+    if value.is_empty() || !value.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    match value.parse::<usize>() {
+        Ok(0) => None,
+        Ok(count) => Some(count),
+        Err(_) => Some(usize::MAX),
+    }
 }
 
 fn check_stdin(dashes: usize, format: Option<StdinFormat>) -> Result<(), Failure> {

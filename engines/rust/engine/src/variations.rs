@@ -1,5 +1,5 @@
 use crate::name::{is_word, key_text};
-use crate::ops::message::print;
+use crate::ops::message::{one_line, print};
 use crate::value::equal;
 use ergo_policy_sentences::{
     Choices, ExampleForItem, ExampleForLine, Path, Position, Reference, Start, Step,
@@ -13,24 +13,107 @@ use std::fmt;
 pub struct Variation {
     /// The changed input.
     pub input: Value,
-    /// What changed, as each place and its new value, like `deployments[0].approvers is now ["ann", "bob"]`.
-    pub changed: String,
+    /// Each change the variation makes to the input as written, in the order they are made.
+    pub edits: Vec<Edit>,
+}
+
+impl Variation {
+    /// What changed, as each place and its new value, built from [Variation::edits], like `deployments[0].approvers is now ["ann", "bob"]`. A `gets` change shows the list after the value was added: every item when it has 5 or fewer, and otherwise the added item between its neighbours, with the items before and after them as a count, like `[2 items, "dan", "ann", "eve", "fay"]`, or as the item itself when there is only one.
+    pub fn changed(&self) -> String {
+        let said: Vec<String> = self
+            .edits
+            .iter()
+            .map(|edit| {
+                let now = match edit {
+                    Edit::Becomes { value, .. } => print(value),
+                    Edit::GoesMissing { .. } => "missing".to_string(),
+                    Edit::Gets {
+                        path, index, value, ..
+                    } => match found(&self.input, path) {
+                        Some(list) => window(list, *index),
+                        None => return format!("{} gets {}", name(path, false), print(value)),
+                    },
+                };
+                format!("{} is now {now}", name(edit.place(), false))
+            })
+            .collect();
+        said.join(", and ")
+    }
+}
+
+const WHOLE: usize = 5;
+
+fn window(list: &Value, index: usize) -> String {
+    let Some(items) = list.as_array().filter(|items| index < items.len()) else {
+        return print(list);
+    };
+    if items.len() <= WHOLE {
+        let all: Vec<String> = items.iter().map(print).collect();
+        return format!("[{}]", all.join(", "));
+    }
+    let first = index.saturating_sub(1);
+    let last = (index + 1).min(items.len() - 1);
+    let mut shown = Vec::new();
+    match first {
+        0 => {}
+        1 => shown.push(print(&items[0])),
+        hidden => shown.push(format!("{hidden} items")),
+    }
+    shown.extend(items[first..=last].iter().map(print));
+    match items.len() - 1 - last {
+        0 => {}
+        1 => shown.push(print(&items[last + 1])),
+        hidden => shown.push(format!("{hidden} more")),
+    }
+    format!("[{}]", shown.join(", "))
+}
+
+/// One step of a path in the input.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PathStep {
+    /// A key of an object.
+    Key(String),
+    /// An index of a list, counted from 0.
+    Index(usize),
+}
+
+/// One change a variation makes to the input as written. Each `path` starts at the input.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Edit {
+    /// `becomes`: the value at `path` is replaced by `value`.
+    Becomes {
+        /// Where the value is.
+        path: Vec<PathStep>,
+        /// The new value.
+        value: Value,
+    },
+    /// `goes missing`: the value at `path` is removed, a field from its object or an item from its list.
+    GoesMissing {
+        /// Where the value was.
+        path: Vec<PathStep>,
+    },
+    /// `gets`: `value` is added to the list at `path`, as a new item at `index`.
+    Gets {
+        /// Where the list is.
+        path: Vec<PathStep>,
+        /// The index of the new item in the list after it is added, counted from 0.
+        index: usize,
+        /// The value added.
+        value: Value,
+    },
 }
 
 pub const MOST: u32 = 100;
 
 const NOTHING: &str = "the change changes nothing: every variation is the input as written";
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-enum Seg {
-    Key(String),
-    Index(usize),
-}
+const UNCOMPARED: &str =
+    "the change may change nothing: a variation holds a number Ergo can't compare exactly";
 
 #[derive(Debug, Clone)]
 struct Spot<'a> {
     value: &'a Value,
-    place: Vec<Seg>,
+    place: Vec<PathStep>,
     params: bool,
 }
 
@@ -39,7 +122,7 @@ impl<'a> Spot<'a> {
         name(&self.place, self.params)
     }
 
-    fn child(&self, seg: Seg, value: &'a Value) -> Spot<'a> {
+    fn child(&self, seg: PathStep, value: &'a Value) -> Spot<'a> {
         let mut place = self.place.clone();
         place.push(seg);
         Spot {
@@ -61,12 +144,12 @@ impl<'a> Spot<'a> {
         }
     }
 
-    fn step(&self, seg: &Seg) -> Result<Spot<'a>, String> {
+    fn step(&self, seg: &PathStep) -> Result<Spot<'a>, String> {
         let next = match (seg, self.value) {
-            (Seg::Key(key), Value::Object(map)) => map.get(key),
-            (Seg::Key(_), _) => return Err(self.not("an object")),
-            (Seg::Index(index), Value::Array(items)) => items.get(*index),
-            (Seg::Index(_), _) => return Err(self.not("a list")),
+            (PathStep::Key(key), Value::Object(map)) => map.get(key),
+            (PathStep::Key(_), _) => return Err(self.not("an object")),
+            (PathStep::Index(index), Value::Array(items)) => items.get(*index),
+            (PathStep::Index(_), _) => return Err(self.not("a list")),
         };
         match next {
             Some(value) => Ok(self.child(seg.clone(), value)),
@@ -79,18 +162,20 @@ impl<'a> Spot<'a> {
     }
 }
 
-fn name(place: &[Seg], params: bool) -> String {
+fn name(place: &[PathStep], params: bool) -> String {
     let mut text = match (params, place.first()) {
         (true, _) => "$params".to_string(),
-        (false, Some(Seg::Key(_))) => String::new(),
+        (false, Some(PathStep::Key(_))) => String::new(),
         (false, _) => "$input".to_string(),
     };
     for seg in place {
         match seg {
-            Seg::Key(key) if text.is_empty() && is_word(key) => text.push_str(&format!(".{key}")),
-            Seg::Key(key) if text.is_empty() => text.push_str(&key_text(key)),
-            Seg::Key(key) => text.push_str(&format!(".{}", key_text(key))),
-            Seg::Index(index) => text.push_str(&format!("[{index}]")),
+            PathStep::Key(key) if text.is_empty() && is_word(key) => {
+                text.push_str(&format!(".{key}"))
+            }
+            PathStep::Key(key) if text.is_empty() => text.push_str(&one_line(&key_text(key))),
+            PathStep::Key(key) => text.push_str(&format!(".{}", one_line(&key_text(key)))),
+            PathStep::Index(index) => text.push_str(&format!("[{index}]")),
         }
     }
     text
@@ -126,8 +211,8 @@ impl<'a> Env<'a> {
         env
     }
 
-    fn start(&self, path: &Path) -> Result<(Spot<'a>, Vec<Seg>), String> {
-        let field = |key: &String| (self.root(), vec![Seg::Key(key.clone())]);
+    fn start(&self, path: &Path) -> Result<(Spot<'a>, Vec<PathStep>), String> {
+        let field = |key: &String| (self.root(), vec![PathStep::Key(key.clone())]);
         let (spot, mut segs) = match &path.start {
             Start::Field { key, dot: false } => match self.alias(key) {
                 Some(spot) => (spot, Vec::new()),
@@ -147,10 +232,10 @@ impl<'a> Env<'a> {
         };
         for step in &path.steps {
             segs.push(match step {
-                Step::Key(key) | Step::BracketKey(key) => Seg::Key(key.clone()),
-                Step::Index(digits) => Seg::Index(digits.parse().unwrap_or(usize::MAX)),
+                Step::Key(key) | Step::BracketKey(key) => PathStep::Key(key.clone()),
+                Step::Index(digits) => PathStep::Index(digits.parse().unwrap_or(usize::MAX)),
                 Step::NamedBy(reference) | Step::Brackets(reference) => {
-                    Seg::Key(self.key(reference)?)
+                    PathStep::Key(self.key(reference)?)
                 }
             });
         }
@@ -164,11 +249,11 @@ impl<'a> Env<'a> {
                 place: Vec::new(),
                 params: true,
             }
-            .step(&Seg::Key(key.clone()))?,
-            Reference::Input(key) => self.root().step(&Seg::Key(key.clone()))?,
+            .step(&PathStep::Key(key.clone()))?,
+            Reference::Input(key) => self.root().step(&PathStep::Key(key.clone()))?,
             Reference::Name(word) => match self.alias(word) {
                 Some(spot) => spot,
-                None => self.root().step(&Seg::Key(word.clone()))?,
+                None => self.root().step(&PathStep::Key(word.clone()))?,
             },
             Reference::Unknown { .. } => return Err("the path can't be read".to_string()),
         };
@@ -190,7 +275,7 @@ impl<'a> Env<'a> {
                     return Err(spot.not("a list"));
                 };
                 picked(position, &spot.name(), items.len())
-                    .map(|index| spot.child(Seg::Index(index), &items[index]))
+                    .map(|index| spot.child(PathStep::Index(index), &items[index]))
             }
         }
     }
@@ -200,7 +285,7 @@ impl<'a> Env<'a> {
         let mut reached = vec![spot];
         let mut walked = false;
         for seg in &segs {
-            if matches!(seg, Seg::Key(_)) && reached.iter().any(|spot| spot.value.is_array()) {
+            if matches!(seg, PathStep::Key(_)) && reached.iter().any(|spot| spot.value.is_array()) {
                 reached = items(&reached, empty)?;
                 walked = true;
             }
@@ -255,7 +340,7 @@ fn items<'a>(reached: &[Spot<'a>], empty: bool) -> Result<Vec<Spot<'a>>, String>
         all.extend(
             list.iter()
                 .enumerate()
-                .map(|(index, item)| spot.child(Seg::Index(index), item)),
+                .map(|(index, item)| spot.child(PathStep::Index(index), item)),
         );
     }
     Ok(all)
@@ -274,7 +359,7 @@ fn members<'a>(reached: &[Spot<'a>], empty: bool) -> Result<Vec<Spot<'a>>, Strin
         keys.sort();
         all.extend(
             keys.into_iter()
-                .map(|key| spot.child(Seg::Key(key.clone()), &map[key])),
+                .map(|key| spot.child(PathStep::Key(key.clone()), &map[key])),
         );
     }
     Ok(all)
@@ -302,17 +387,12 @@ fn picked(position: &Position, list: &str, count: usize) -> Result<usize, String
     index.ok_or_else(|| format!("{words} of {list} is missing"))
 }
 
-#[derive(Debug, Clone)]
-enum Edit {
-    Set(Vec<Seg>, Value),
-    Remove(Vec<Seg>),
-    Insert(Vec<Seg>, usize, Value),
-}
-
 impl Edit {
-    fn place(&self) -> &[Seg] {
+    fn place(&self) -> &[PathStep] {
         match self {
-            Edit::Set(place, _) | Edit::Remove(place) | Edit::Insert(place, _, _) => place,
+            Edit::Becomes { path, .. } | Edit::GoesMissing { path } | Edit::Gets { path, .. } => {
+                path
+            }
         }
     }
 }
@@ -341,39 +421,11 @@ impl Count {
     }
 
     fn plus(&self, other: &Count) -> Count {
-        let mut limbs = Vec::new();
-        let mut carry = 0;
-        for at in 0..self.0.len().max(other.0.len()) {
-            let sum = carry
-                + u64::from(self.0.get(at).copied().unwrap_or(0))
-                + u64::from(other.0.get(at).copied().unwrap_or(0));
-            limbs.push((sum % LIMB) as u32);
-            carry = sum / LIMB;
-        }
-        if carry > 0 {
-            limbs.push(carry as u32);
-        }
-        Count(limbs)
+        Count(add(&self.0, &other.0))
     }
 
     fn times(&self, other: &Count) -> Count {
-        if self.0.is_empty() || other.0.is_empty() {
-            return Count(Vec::new());
-        }
-        let mut limbs = vec![0u64; self.0.len() + other.0.len()];
-        for (i, a) in self.0.iter().enumerate() {
-            let mut carry = 0;
-            for (j, b) in other.0.iter().enumerate() {
-                let sum = limbs[i + j] + u64::from(*a) * u64::from(*b) + carry;
-                limbs[i + j] = sum % LIMB;
-                carry = sum / LIMB;
-            }
-            limbs[i + other.0.len()] += carry;
-        }
-        while limbs.last() == Some(&0) {
-            limbs.pop();
-        }
-        Count(limbs.into_iter().map(|limb| limb as u32).collect())
+        Count(multiply(&self.0, &other.0))
     }
 
     fn power(&self, exponent: usize) -> Count {
@@ -397,6 +449,98 @@ impl Count {
     }
 }
 
+const SHORT: usize = 32;
+
+fn trimmed(mut limbs: Vec<u32>) -> Vec<u32> {
+    while limbs.last() == Some(&0) {
+        limbs.pop();
+    }
+    limbs
+}
+
+fn add(a: &[u32], b: &[u32]) -> Vec<u32> {
+    let mut limbs = Vec::with_capacity(a.len().max(b.len()) + 1);
+    let mut carry = 0;
+    for at in 0..a.len().max(b.len()) {
+        let sum = carry
+            + u64::from(a.get(at).copied().unwrap_or(0))
+            + u64::from(b.get(at).copied().unwrap_or(0));
+        limbs.push((sum % LIMB) as u32);
+        carry = sum / LIMB;
+    }
+    if carry > 0 {
+        limbs.push(carry as u32);
+    }
+    limbs
+}
+
+fn subtract(a: &[u32], b: &[u32]) -> Vec<u32> {
+    let mut limbs = Vec::with_capacity(a.len());
+    let mut borrow = 0;
+    for (at, limb) in a.iter().enumerate() {
+        let taken = u64::from(b.get(at).copied().unwrap_or(0)) + borrow;
+        let mut limb = u64::from(*limb);
+        borrow = u64::from(limb < taken);
+        if borrow == 1 {
+            limb += LIMB;
+        }
+        limbs.push((limb - taken) as u32);
+    }
+    trimmed(limbs)
+}
+
+fn add_at(total: &mut [u64], part: &[u32], shift: usize) {
+    let mut carry = 0;
+    let mut at = shift;
+    for limb in part {
+        let sum = total[at] + u64::from(*limb) + carry;
+        total[at] = sum % LIMB;
+        carry = sum / LIMB;
+        at += 1;
+    }
+    while carry > 0 {
+        let sum = total[at] + carry;
+        total[at] = sum % LIMB;
+        carry = sum / LIMB;
+        at += 1;
+    }
+}
+
+fn halves(limbs: &[u32], half: usize) -> (Vec<u32>, &[u32]) {
+    let cut = half.min(limbs.len());
+    (trimmed(limbs[..cut].to_vec()), &limbs[cut..])
+}
+
+fn multiply(a: &[u32], b: &[u32]) -> Vec<u32> {
+    if a.is_empty() || b.is_empty() {
+        return Vec::new();
+    }
+    let mut total = vec![0u64; a.len() + b.len() + 1];
+    if a.len().min(b.len()) < SHORT {
+        for (i, x) in a.iter().enumerate() {
+            let mut carry = 0;
+            for (j, y) in b.iter().enumerate() {
+                let sum = total[i + j] + u64::from(*x) * u64::from(*y) + carry;
+                total[i + j] = sum % LIMB;
+                carry = sum / LIMB;
+            }
+            total[i + b.len()] += carry;
+        }
+    } else {
+        let half = a.len().max(b.len()) / 2;
+        let (a_low, a_high) = halves(a, half);
+        let (b_low, b_high) = halves(b, half);
+        let low = multiply(&a_low, &b_low);
+        let high = multiply(a_high, b_high);
+        let both = multiply(&add(&a_low, a_high), &add(&b_low, b_high));
+        let middle = subtract(&subtract(&both, &low), &high);
+        add_at(&mut total, &low, 0);
+        add_at(&mut total, &middle, half);
+        add_at(&mut total, &high, 2 * half);
+    }
+    trimmed(total.into_iter().map(|limb| limb as u32).collect())
+}
+
 impl fmt::Display for Count {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.0.split_last() {
@@ -412,27 +556,58 @@ impl fmt::Display for Count {
 }
 
 impl Node {
-    fn choices(&self) -> Vec<Choice> {
+    fn size(&self) -> usize {
         match self {
-            Node::Leaf(choices) => choices.clone(),
-            Node::Any(nodes) => nodes.iter().flat_map(Node::choices).collect(),
-            Node::All(nodes) => nodes.iter().fold(vec![Vec::new()], |made, node| {
-                let next = node.choices();
-                made.iter()
-                    .flat_map(|first| {
-                        next.iter()
-                            .map(|second| first.iter().chain(second).cloned().collect())
-                    })
-                    .collect()
-            }),
+            Node::Leaf(choices) => choices.len(),
+            Node::Any(nodes) => nodes.iter().map(Node::size).sum(),
+            Node::All(nodes) => nodes.iter().map(Node::size).product(),
         }
+    }
+
+    fn pick(&self, mut at: usize, into: &mut Choice) {
+        match self {
+            Node::Leaf(choices) => into.extend(choices[at].iter().cloned()),
+            Node::Any(nodes) => {
+                for node in nodes {
+                    let size = node.size();
+                    if at < size {
+                        return node.pick(at, into);
+                    }
+                    at -= size;
+                }
+            }
+            Node::All(nodes) => {
+                let sizes: Vec<usize> = nodes.iter().map(Node::size).collect();
+                let mut rest: usize = sizes.iter().product();
+                for (node, size) in nodes.iter().zip(sizes) {
+                    rest /= size;
+                    node.pick(at / rest, into);
+                    at %= rest;
+                }
+            }
+        }
+    }
+
+    fn choices(&self) -> Vec<Choice> {
+        (0..self.size())
+            .map(|at| {
+                let mut choice = Vec::new();
+                self.pick(at, &mut choice);
+                choice
+            })
+            .collect()
     }
 }
 
 fn edit(set: Option<&Value>, spot: &Spot) -> Edit {
     match set {
-        Some(value) => Edit::Set(spot.place.clone(), value.clone()),
-        None => Edit::Remove(spot.place.clone()),
+        Some(value) => Edit::Becomes {
+            path: spot.place.clone(),
+            value: value.clone(),
+        },
+        None => Edit::GoesMissing {
+            path: spot.place.clone(),
+        },
     }
 }
 
@@ -446,7 +621,13 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
             };
             return Ok(Node::Leaf(
                 (0..=items.len())
-                    .map(|at| vec![Edit::Insert(list.place.clone(), at, value.clone())])
+                    .map(|index| {
+                        vec![Edit::Gets {
+                            path: list.place.clone(),
+                            index,
+                            value: value.clone(),
+                        }]
+                    })
                     .collect(),
             ));
         }
@@ -509,15 +690,22 @@ fn node<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Resu
     }
 }
 
-fn at<'a>(value: &'a mut Value, place: &[Seg]) -> Option<&'a mut Value> {
+fn at<'a>(value: &'a mut Value, place: &[PathStep]) -> Option<&'a mut Value> {
     place.iter().try_fold(value, |value, seg| match seg {
-        Seg::Key(key) => value.get_mut(key),
-        Seg::Index(index) => value.get_mut(index),
+        PathStep::Key(key) => value.get_mut(key),
+        PathStep::Index(index) => value.get_mut(index),
+    })
+}
+
+fn found<'a>(value: &'a Value, place: &[PathStep]) -> Option<&'a Value> {
+    place.iter().try_fold(value, |value, seg| match seg {
+        PathStep::Key(key) => value.get(key),
+        PathStep::Index(index) => value.get(index),
     })
 }
 
 fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
-    let mut places: Vec<&[Seg]> = choice.iter().map(Edit::place).collect();
+    let mut places: Vec<&[PathStep]> = choice.iter().map(Edit::place).collect();
     places.sort();
     if let Some(pair) = places.windows(2).find(|pair| pair[1].starts_with(pair[0])) {
         return Err(format!(
@@ -527,38 +715,28 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     }
     let lost = || "a place that changes is missing".to_string();
     let mut changed = input.clone();
-    let mut removed: Vec<&[Seg]> = Vec::new();
+    let mut removed: Vec<&[PathStep]> = Vec::new();
     for edit in choice {
         match edit {
-            Edit::Set(place, value) => *at(&mut changed, place).ok_or_else(lost)? = value.clone(),
-            Edit::Insert(place, index, value) => at(&mut changed, place)
+            Edit::Becomes { path, value } => {
+                *at(&mut changed, path).ok_or_else(lost)? = value.clone()
+            }
+            Edit::Gets { path, index, value } => at(&mut changed, path)
                 .and_then(Value::as_array_mut)
                 .filter(|list| *index <= list.len())
                 .ok_or_else(lost)?
                 .insert(*index, value.clone()),
-            Edit::Remove(place) => removed.push(place),
+            Edit::GoesMissing { path } => removed.push(path),
         }
     }
-    let said: Vec<String> = choice
-        .iter()
-        .map(|edit| {
-            let now = match edit {
-                Edit::Set(_, value) => print(value),
-                Edit::Remove(_) => "missing".to_string(),
-                Edit::Insert(place, _, _) => at(&mut changed, place).map(|list| print(list))?,
-            };
-            Some(format!("{} is now {now}", name(edit.place(), false)))
-        })
-        .collect::<Option<_>>()
-        .ok_or_else(lost)?;
     removed.sort();
     for place in removed.into_iter().rev() {
         let (last, parent) = place.split_last().ok_or_else(lost)?;
         match (last, at(&mut changed, parent).ok_or_else(lost)?) {
-            (Seg::Key(key), Value::Object(map)) => {
+            (PathStep::Key(key), Value::Object(map)) => {
                 map.remove(key);
             }
-            (Seg::Index(index), Value::Array(list)) if *index < list.len() => {
+            (PathStep::Index(index), Value::Array(list)) if *index < list.len() => {
                 list.remove(*index);
             }
             _ => return Err(lost()),
@@ -566,7 +744,7 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     }
     Ok(Variation {
         input: changed,
-        changed: said.join(", and "),
+        edits: choice.clone(),
     })
 }
 
@@ -751,11 +929,18 @@ pub fn make(
         .map(|choice| variation(input, choice))
         .collect::<Result<_, _>>()
         .map_err(fit)?;
-    if made
+    let compared: Vec<Option<bool>> = made
         .iter()
-        .all(|variation| equal(&variation.input, input) != Some(false))
-    {
+        .map(|variation| match &variation.input == input {
+            true => Some(true),
+            false => equal(&variation.input, input),
+        })
+        .collect();
+    if compared.iter().all(|same| *same == Some(true)) {
         return Err(NOTHING.to_string());
+    }
+    if compared.iter().all(|same| *same != Some(false)) {
+        return Err(UNCOMPARED.to_string());
     }
     Ok(made)
 }
