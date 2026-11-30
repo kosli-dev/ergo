@@ -4038,7 +4038,7 @@ fn root_forms(check: &Check) -> Vec<(Check, bool)> {
 fn rooted_tally_side(side: &Side) -> Side {
     match side {
         Side::Plain(plain) => Side::Plain(rooted_side(plain)),
-        Side::Derived(derived) if derived.terms.len() == 1 => {
+        Side::Derived(derived) => {
             Side::Derived(super::tally::Derived {
                 terms: derived
                     .terms
@@ -4054,7 +4054,6 @@ fn rooted_tally_side(side: &Side) -> Side {
                 ..derived.clone()
             })
         }
-        other => other.clone(),
     }
 }
 
@@ -4065,8 +4064,8 @@ fn counts_root(check: &Check, root: &Path) -> bool {
     std::iter::once(&tally.left)
         .chain(tally.right.as_ref())
         .filter_map(|side| match side {
-            Side::Derived(derived) if derived.terms.len() == 1 => Some(derived),
-            _ => None,
+            Side::Derived(derived) => Some(derived),
+            Side::Plain(_) => None,
         })
         .flat_map(|derived| derived.terms.iter())
         .any(|term| matches!(term, Term::Counted(counted) if counted.path == *root))
