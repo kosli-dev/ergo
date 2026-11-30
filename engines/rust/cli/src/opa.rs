@@ -1,6 +1,7 @@
 //! Experimental: builds the reports of a policy's examples with `ergo.rego`, run with `opa`.
 
 use ergo_policy_engine::examples::Example;
+use ergo_policy_engine::pretty::escape;
 use serde_json::{Value, json};
 use std::ffi::OsStr;
 use std::fs;
@@ -288,8 +289,8 @@ pub fn engine_line(report: &Value) -> String {
     let engine = &report["engine"];
     format!(
         "engine: {} {}\n",
-        ergo_policy_engine::pretty::escape(engine["name"].as_str().unwrap_or_default()),
-        ergo_policy_engine::pretty::escape(engine["version"].as_str().unwrap_or_default())
+        escape(engine["name"].as_str().unwrap_or_default()),
+        escape(engine["version"].as_str().unwrap_or_default())
     )
 }
 
