@@ -3891,6 +3891,83 @@
     ]
   },
   {
+    "description": "a form on a part",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "ds",
+          "identified_by": "id",
+          "has": {
+            "m": {
+              "from": "meta",
+              "identified_by": "its position"
+            }
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because a part is identified by a path",
+        "rules": [
+          "parts.syntax",
+          "sentence.id.forms"
+        ],
+        "input": {
+          "ds": [
+            {
+              "id": "a",
+              "ok": true,
+              "meta": {}
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.d.has.m",
+                "value": [
+                  "identified_by: doesn't parse"
+                ]
+              }
+            ],
+            "message": "subjects.d.has.m: identified_by: doesn't parse",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a near miss of a form",
     "policy": {
       "ergo_spec": "{{spec}}",
