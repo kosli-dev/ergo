@@ -117,6 +117,13 @@ const WALK_TOO_LONG: &str = "every and one of over more than ten steps aren't su
 const MOST_WALK_STEPS: usize = 10;
 const WHEN_PARAMS: &str = "a when line changes the input, never $params";
 const EXAMPLE_FOR_PARAMS: &str = "an example's for line reads the input, never $params";
+const WHEN_WHOLE_INPUT: &str = "a when line changes a part of the input, not the whole of it";
+const EXAMPLE_FOR_WHOLE_INPUT: &str =
+    "an example's for line takes a list inside the input, not the whole of it";
+
+fn whole_input(path: &Path) -> bool {
+    path.start == Start::Input && path.steps.is_empty() && path.position.is_none()
+}
 
 pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
     let mut walk = Walk::default();
@@ -133,6 +140,9 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
     walk.path(path);
     if path.start == Start::Params {
         walk.out.insert(WHEN_PARAMS.to_string());
+    }
+    if whole_input(path) {
+        walk.out.insert(WHEN_WHOLE_INPUT.to_string());
     }
     if choices.is_some() && written_steps(path) > MOST_WALK_STEPS {
         walk.out.insert(WALK_TOO_LONG.to_string());
@@ -186,6 +196,9 @@ pub(crate) fn example_for_base(line: &ExampleForLine) -> BTreeSet<String> {
         walk.path(path);
         if path.start == Start::Params {
             walk.out.insert(EXAMPLE_FOR_PARAMS.to_string());
+        }
+        if whole_input(path) {
+            walk.out.insert(EXAMPLE_FOR_WHOLE_INPUT.to_string());
         }
         if written_steps(path) > MOST_WALK_STEPS {
             walk.out.insert(WALK_TOO_LONG.to_string());
