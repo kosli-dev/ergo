@@ -970,3 +970,46 @@ fn a_gets_edit_whose_list_is_not_in_the_input_says_the_value_it_adds() {
     };
     assert_eq!(variation.changed(), "xs gets \"ann\"");
 }
+
+#[test]
+fn a_line_separator_in_a_key_is_written_escaped_in_the_path_as_in_a_name() {
+    for (separator, written) in [
+        ('\u{2028}', "\\u2028"),
+        ('\u{2029}', "\\u2029"),
+        ('\u{85}', "\\u0085"),
+    ] {
+        let odd = format!("a{separator}b");
+        let variation = Variation {
+            input: json!({"p": {odd.clone(): [1]}}),
+            edits: vec![
+                Edit::Becomes {
+                    path: vec![key("p"), key(&odd)],
+                    value: json!(1),
+                },
+                Edit::GoesMissing {
+                    path: vec![key(&odd)],
+                },
+                Edit::Gets {
+                    path: vec![key("p"), key(&odd)],
+                    index: 0,
+                    value: json!(1),
+                },
+                Edit::Gets {
+                    path: vec![key(&odd)],
+                    index: 0,
+                    value: json!(1),
+                },
+            ],
+        };
+        assert_eq!(
+            variation.changed(),
+            format!(
+                "p.\"a{written}b\" is now 1, and \"a{written}b\" is now missing, and p.\"a{written}b\" is now [1], and \"a{written}b\" gets 1"
+            )
+        );
+        assert_eq!(
+            refusal(None, &format!("p.\"a{separator}b\".c becomes 1"), json!({"p": {}})),
+            format!("the change doesn't fit the input: p.\"a{written}b\" is missing")
+        );
+    }
+}
