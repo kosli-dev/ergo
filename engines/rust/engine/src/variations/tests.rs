@@ -939,6 +939,36 @@ fn one_variation_that_changes_every_item_of_a_long_list_takes_time_that_grows_wi
 }
 
 #[test]
+fn a_count_raised_to_a_power_equals_the_count_multiplied_that_many_times() {
+    let base = Count::of(999_999_937);
+    let mut slow = Count::of(1);
+    for _ in 0..700 {
+        slow = slow.times(&base);
+    }
+    assert_eq!(base.power(700).to_string(), slow.to_string());
+    assert_eq!(
+        Count::of(0).power(3).to_string(),
+        "0",
+        "a list with no items gives no variation"
+    );
+}
+
+#[test]
+fn a_count_with_half_a_million_digits_takes_time_that_grows_slower_than_the_square_of_its_digits()
+ {
+    let started = std::time::Instant::now();
+    let count = Count::of(99_999).power(99_999).to_string();
+    let took = started.elapsed();
+    assert_eq!(count.len(), 499_995);
+    assert!(count.starts_with("367881280579"));
+    assert!(count.ends_with("999999899999"));
+    assert!(
+        took < std::time::Duration::from_secs(5),
+        "took {took:?}"
+    );
+}
+
+#[test]
 fn a_gets_edit_whose_list_is_not_in_the_input_says_the_value_it_adds() {
     let variation = Variation {
         input: json!({}),
