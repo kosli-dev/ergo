@@ -1,6 +1,6 @@
 # Ergo CLI
 
-**Experimental.** The `ergo` command runs the Rust engine of Ergo. It reads a policy, an input and params from files, or from standard input, and prints the report or the violations as JSON. It aims at the same report as [`ergo.rego`](OPA.md), apart from `engine`, which says which one made it. The verdicts agree, but some messages and entries still differ: see [#573](https://github.com/kosli-dev/ergo/issues/573). What a policy can say, and what a report holds, is the same for both engines, so it is in the [README](README.md) and the [reference](REFERENCE.md).
+**Experimental.** The `ergo` command runs the Rust engine of Ergo. It reads a policy, an input and params from files, or from standard input, and prints the report or the violations as JSON. It aims at the same report as [`ergo.rego`](OPA.md), apart from `engine`, which says which one made it. On every spec case the verdicts agree. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs: see [#573](https://github.com/kosli-dev/ergo/issues/573), [`known-failures.txt`](engines/rust/known-failures.txt) and [`spec/OPEN.md`](spec/OPEN.md). What a policy can say, and what a report holds, is the same for both engines, so it is in the [README](README.md) and the [reference](REFERENCE.md).
 
 This page follows the latest release of the CLI.
 

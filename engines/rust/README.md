@@ -2,7 +2,7 @@
 
 **Experimental.** Nothing here is released, and every crate, function and output may change without notice. Use `ergo.rego` for real policies.
 
-A second engine for Ergo, in Rust, that aims at the same report as `ergo.rego` for every case in [`spec/cases`](../../spec/cases). The verdicts agree on every case, but some messages and entries still differ, and `known-failures.txt` lists the cases. It's in progress: see [#319](https://github.com/kosli-dev/ergo/issues/319).
+A second engine for Ergo, in Rust, that aims at the same report as `ergo.rego` for every case in [`spec/cases`](../../spec/cases). On every case the verdicts agree, which a nightly run checks. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs. [`known-failures.txt`](known-failures.txt) lists the cases, [`spec/OPEN.md`](../../spec/OPEN.md) the differences, and [#573](https://github.com/kosli-dev/ergo/issues/573) shows the nightly status. It's in progress: see [#691](https://github.com/kosli-dev/ergo/issues/691).
 
 It has five crates. The first three, `ergo-policy-sentences`, `ergo-policy-engine` and `ergo-policy-cli`, are published on crates.io from `rust-v*` tags, see [CONTRIBUTING.md](../../CONTRIBUTING.md#releases). The two Wasm crates are not published:
 
@@ -14,7 +14,7 @@ It has five crates. The first three, `ergo-policy-sentences`, `ergo-policy-engin
 
 ## The cases
 
-`engine/tests/cases.rs` builds the report for every case in `spec/cases` and compares it the way [`spec_test.rego`](../rego/tests/spec_test.rego) does, as [`spec/README.md`](../../spec/README.md#cases) describes. It prints how many cases pass, like `1365 of 1365 cases pass`.
+`engine/tests/cases.rs` builds the report for every case in `spec/cases` and compares it the way [`spec_test.rego`](../rego/tests/spec_test.rego) does, as [`spec/README.md`](../../spec/README.md#cases) describes. It prints how many cases pass, like `N of M cases pass`, and skips the cases in `known-failures.txt`, so it doesn't check their verdicts: the nightly does.
 
 `known-failures.txt` lists the cases the engine fails, one per line, named like in [`spec_test.rego`](../rego/tests/spec_test.rego): the folder, the group's description and the case's description, joined by ` / `. The test fails when a case fails that isn't listed, and when a listed case passes, so the list only shrinks. When a case starts passing, the test names it, and you delete its line.
 

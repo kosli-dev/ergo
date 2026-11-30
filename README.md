@@ -37,7 +37,7 @@ Two engines build Ergo reports, and you choose one:
 - [Ergo with OPA](OPA.md): `ergo.rego` runs on [Open Policy Agent](https://www.openpolicyagent.org/). It is one file with no dependencies.
 - [Ergo CLI](CLI.md): the `ergo` command runs the Rust engine. It is experimental.
 
-The goal is that both give the same report for the same policy, input and params, apart from `engine`, which says which one made it. Both run every case in [`spec/cases`](spec/cases), and on every one of them they agree on the verdicts: which checks pass and fail, and whether each requirement is met. The Rust engine's tests check this, and a nightly run checks it again. Some messages and entries still differ in wording or detail. [`spec/OPEN.md`](spec/OPEN.md) lists them and [#573](https://github.com/kosli-dev/ergo/issues/573) shows today's status. Every rule Ergo follows is written down in the [spec](spec/README.md), with cases that pin it, and both the policy and the report have a JSON Schema. A policy says which spec version it's written for, and a report says which engine made it and which version it follows, so other tools can read the reports.
+The goal is that both give the same report for the same policy, input and params, apart from `engine`, which says which one made it. Both run every case in [`spec/cases`](spec/cases), and on every case they agree on the verdicts: which checks pass and fail, and whether each requirement is met. A nightly run checks this. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs. Tools that read a report rely on `cause` and `inputs`, so check [`engines/rust/known-failures.txt`](engines/rust/known-failures.txt), [`spec/OPEN.md`](spec/OPEN.md) and [#573](https://github.com/kosli-dev/ergo/issues/573) for today's status. Every rule Ergo follows is written down in the [spec](spec/README.md), with cases that pin it, and both the policy and the report have a JSON Schema. A policy says which spec version it's written for, and a report says which engine made it and which version it follows, so other tools can read the reports.
 
 ## A first policy
 
@@ -92,7 +92,7 @@ With the following `deployments.json` input:
 }
 ```
 
-Run it with one of the two engines: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). Both aim at the same report, apart from `engine`, which says which one made it, and agree on every verdict, but some messages still differ. For YAML files that needs OPA 1.21 or later, see [OPA.md](OPA.md). Neither engine reads a YAML file with several documents (`---`) past the first one, and the report doesn't say so: see [CLI.md](CLI.md#run-a-policy).
+Run it with one of the two engines: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). Both aim at the same report, as [Two engines, one spec](#two-engines-one-spec) says. For YAML files that needs OPA 1.21 or later, see [OPA.md](OPA.md). Neither engine reads a YAML file with several documents (`---`) past the first one, and the report doesn't say so: see [CLI.md](CLI.md#run-a-policy).
 
 The report records every check Ergo ran, including the ones that passed. It comes in four parts, after the policy's own `description` and `meta`, which this one doesn't have, and `engine` and `ergo`, which say what made the report and which version of the [spec](spec/README.md#versions) it follows:
 
