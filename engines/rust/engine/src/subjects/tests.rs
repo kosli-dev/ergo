@@ -2476,3 +2476,55 @@ fn a_from_line_whose_reads_an_item_of_an_input_list_with_no_name_as_a_check_does
         Some("item 1 of $input.cs: name is missing")
     );
 }
+
+fn source_of(from: &str) -> crate::reading::Source {
+    let policy = crate::policy::Policy::read(&json!({
+        "ergo_spec": SPEC,
+        "subjects": {"t": {"from": from}},
+        "requirements": {}
+    }));
+    crate::reading::Reading::of(&policy)
+        .lowered("t")
+        .unwrap()
+        .source
+        .clone()
+}
+
+fn object_said(from: &str, value: &Value) -> Option<String> {
+    super::object_target_said(
+        &source_of(from),
+        crate::path::Outcome::Found,
+        Some(value),
+        || "xs".to_string(),
+    )
+}
+
+#[test]
+fn a_from_line_that_reads_the_keys_of_an_object_leaves_too_few_subjects_to_the_count() {
+    for from in [
+        "xs named by each of $params.names",
+        "$input named by each of $params.names",
+        "xs named by $params.env named by each of $params.names",
+        "xs[0] named by each of $params.names",
+    ] {
+        assert_eq!(object_said(from, &json!({"unit": {}})), None, "{from}");
+    }
+}
+
+#[test]
+fn a_from_line_without_named_by_each_of_that_ends_at_an_object_says_it_isnt_a_list() {
+    for from in [
+        "xs",
+        "xs whose k is 1",
+        "xs named by $params.k",
+        "$input",
+        "xs[0]",
+    ] {
+        assert_eq!(
+            object_said(from, &json!({"k": 2})),
+            Some("xs is {\"k\": 2}, which isn't a list".to_string()),
+            "{from}"
+        );
+    }
+    assert_eq!(object_said("xs", &json!([1])), None);
+}

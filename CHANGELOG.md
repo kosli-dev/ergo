@@ -8,6 +8,8 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 - A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
 
+- A `$min_subjects` row whose `from` line reads the keys of an object with `named by each of` and gives too few subjects says the count, as spec 0.8 says ([message.from](spec/semantics.md#messages)). With `$params.names` `[]`, `attestations named by each of $params.names` on `{"attestations": {"unit": {"is_compliant": true}}}` says `in-scope suite count is 0`, where it said `attestations is {"unit": {"is_compliant": true}}, which isn't a list`. A line without `named by each of` that ends at an object keeps that message. Changes the report only in the `message` of such a row.
+
 ## 0.7.0
 
 ### New
