@@ -324,6 +324,8 @@ _guarded_out(whose, causes) if {
 	causes[i] in {"value", "missing"}
 }
 
+_tally_left_out(side, e, flaws) if _guarded_out(side.whose, [_tally_focus_cause(c, e, flaws[i]) | some i, c in side.whose])
+
 _tally_alone_states(subj, side, w) := {s |
 	alone := _whose_alone(subj, side)
 	some c in alone.whose
