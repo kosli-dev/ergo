@@ -1,5 +1,29 @@
 pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
+        "count of xs whose n is at least count of member of pm is 1",
+        "count of xs whose n is at least count of member of pm is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least count of member of $input.ms, if any, exists",
+        "every xs whose n is at least count of member of $input.ms, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least count of member of pm, if any, exists",
+        "every xs whose n is at least count of member of pm, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "x.n exists",
+        "x.n exists",
+        &[],
+        &[],
+    ),
+    (
         "count of member of evidence whose kind is \"approval\" is 1",
         "count of member of evidence whose kind is \"approval\" is 1",
         &[],
@@ -14032,6 +14056,48 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
+    (
+        "every ws as w, every w.ys whose n is at least count of member of w.ms, if any, as y",
+        "every ws as w, every w.ys whose n is at least count of member of w.ms, if any, as y",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least count of $input.ls, if any, as x",
+        "every xs whose n is at least count of $input.ls, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least count of member of pm as x",
+        "every xs whose n is at least count of member of pm as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least count of member of pm, if any, as x",
+        "every xs whose n is at least count of member of pm, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least count of member of t.ms as x",
+        "every xs whose n is at least count of member of t.ms as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least sum of member of $input.ms, if any, as x",
+        "every xs whose n is at least sum of member of $input.ms, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is at least sum of member of t.tp as x",
+        "every xs whose n is at least sum of member of t.tp as x",
+        &[],
+        &[],
+    ),
     (
         "every items as x, last of x.subs sorted by t named by $params.km as y",
         "every items as x, last of x.subs sorted by t named by $params.km as y",
