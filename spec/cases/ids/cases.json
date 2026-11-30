@@ -1839,6 +1839,16 @@
             "status": "not_met"
           }
         },
+        "report": {
+          "subjects": {
+            "t": {
+              "description": "",
+              "from": "builds.tests",
+              "identified_by": "its position",
+              "parts": {}
+            }
+          }
+        },
         "results": [
           {
             "cause": "value",
