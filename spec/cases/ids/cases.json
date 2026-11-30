@@ -2504,6 +2504,290 @@
     ]
   },
   {
+    "description": "a child of merged copies identified by its location",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "every distinct builds",
+          "identified_by": "id"
+        },
+        "test": {
+          "from": "every build.tests",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "test",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "takes its place under the first copy of its parent",
+        "rules": [
+          "ids.input",
+          "subjects.distinct",
+          "ids.forms"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "a",
+              "tests": [
+                {
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "tests": [
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/ok",
+                  "/builds/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/builds/0/tests/0",
+              "in": {
+                "build": "a"
+              },
+              "type": "test"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a grandchild of merged copies identified by its location",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "top": {
+          "from": "every distinct tops",
+          "identified_by": "id"
+        },
+        "mid": {
+          "from": "every top.mids",
+          "identified_by": "id"
+        },
+        "leaf": {
+          "from": "every mid.leaves",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "leaf",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "takes its place under the first copy of its grandparent",
+        "rules": [
+          "ids.input",
+          "subjects.distinct",
+          "ids.forms",
+          "subjects.chain.levels"
+        ],
+        "input": {
+          "tops": [
+            {
+              "id": "t",
+              "mids": [
+                {
+                  "id": "m",
+                  "leaves": [
+                    {
+                      "ok": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "t",
+              "mids": [
+                {
+                  "id": "m",
+                  "leaves": [
+                    {
+                      "ok": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/tops/0/mids/0/leaves/0/ok",
+                  "/tops/1/mids/0/leaves/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/tops/0/mids/0/leaves/0",
+              "in": {
+                "mid": "m",
+                "top": "t"
+              },
+              "type": "leaf"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a child of merged copies identified by its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "every distinct builds",
+          "identified_by": "id"
+        },
+        "test": {
+          "from": "every build.tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "test",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "counts its position from its parent",
+        "rules": [
+          "ids.forms",
+          "subjects.distinct"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "a",
+              "tests": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "tests": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/ok",
+                  "/builds/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "in": {
+                "build": "a"
+              },
+              "type": "test"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/1/ok",
+                  "/builds/1/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "in": {
+                "build": "a"
+              },
+              "type": "test"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "subjects identified by their value",
     "policy": {
       "ergo_spec": "{{spec}}",
