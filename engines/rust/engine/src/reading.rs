@@ -76,11 +76,25 @@ impl Source {
     }
 }
 
+/// Where a subject's id comes from: a path inside the subject, or one of the
+/// forms `its location`, `its position` and `its value`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Id {
+    /// A path read inside the subject, like `build.number`.
+    Path(Vec<Step>),
+    /// `its location`: the subject's place in the input, as a JSON Pointer.
+    Location,
+    /// `its position`: a part for each list or members the `from` line read.
+    Position,
+    /// `its value`: the subject itself, when it is text, a number or a boolean.
+    Value,
+}
+
 #[derive(Debug, Clone)]
 pub struct Lowered {
     pub source: Source,
     pub filters: Vec<Filter>,
-    pub id: Option<Vec<Step>>,
+    pub id: Option<Id>,
     pub from_text: String,
 }
 
@@ -124,7 +138,7 @@ struct Raw<'a> {
 struct Own {
     source: Option<Source>,
     filters: Vec<Filter>,
-    id: Option<Vec<Step>>,
+    id: Option<Id>,
     id_text: Option<String>,
     from_text: String,
 }
@@ -744,7 +758,25 @@ fn plain_text(steps: &[Step]) -> String {
     }
 }
 
-fn read_id(text: &str) -> Option<(Vec<Step>, String)> {
+fn id_form(text: &str) -> Option<(Id, String)> {
+    let rest = text.trim().strip_prefix("its")?;
+    let word = rest.trim_start_matches(' ');
+    if word.len() == rest.len() {
+        return None;
+    }
+    let form = match word {
+        "location" => Id::Location,
+        "position" => Id::Position,
+        "value" => Id::Value,
+        _ => return None,
+    };
+    Some((form, format!("its {word}")))
+}
+
+fn read_id(text: &str) -> Option<(Id, String)> {
+    if let Some(form) = id_form(text) {
+        return Some(form);
+    }
     let line = s::parse_from(text).ok()?;
     if line.every || line.distinct || line.named_by_each_of.is_some() || !line.whose.is_empty() {
         return None;
@@ -754,7 +786,7 @@ fn read_id(text: &str) -> Option<(Vec<Step>, String)> {
         start: Start::Subject,
         steps: steps.clone(),
     });
-    Some((steps, text))
+    Some((Id::Path(steps), text))
 }
 
 fn source_of(

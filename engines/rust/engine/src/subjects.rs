@@ -7,7 +7,7 @@ use crate::ops::{self, Check, Input, Verdict};
 use crate::parts::{self, Failure, Part};
 use crate::path::{self, Ctx, Located, Location, Outcome, Path, Start, Step};
 use crate::policy::{Policy, Requirement, SubjectName};
-use crate::reading::{Filter, Lowered, Reading, Source};
+use crate::reading::{Filter, Id, Lowered, Reading, Source};
 use crate::report::{
     Evaluation, IdFault, Row, min_subjects_row, no_subjects, row_of, unique_ancestor_ids_row,
     unique_ids_row, unreadable_params, with_id_faults,
@@ -2053,8 +2053,10 @@ fn id_of(lowered: &Lowered, entry: &Entry, ctx: &Ctx) -> (Value, Option<String>)
         return (entry.at.value.clone(), Some(entry.at.location.render()));
     }
     match &lowered.id {
-        None => (entry.at.value.clone(), Some(entry.at.location.render())),
-        Some(steps) => {
+        None | Some(Id::Location | Id::Position | Id::Value) => {
+            (entry.at.value.clone(), Some(entry.at.location.render()))
+        }
+        Some(Id::Path(steps)) => {
             let read = read_from(
                 &Path {
                     start: Start::Subject,
@@ -2273,7 +2275,10 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
         Start::Subject
     };
     let (cause, path, stop, clause) = if at.value.is_object() {
-        let steps = lowered.id.clone().unwrap_or_default();
+        let steps = match &lowered.id {
+            Some(Id::Path(steps)) => steps.clone(),
+            _ => Vec::new(),
+        };
         let ctx = context(env, at.clone(), anc);
         let read = read_from(
             &Path {
