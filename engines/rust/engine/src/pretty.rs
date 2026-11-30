@@ -196,6 +196,10 @@ fn out_of_scope(row: &Row) -> bool {
     row.check == "$applies" && !row.passed && row.cause.as_deref() == Some("value")
 }
 
+pub(crate) fn hints(_policy: &Value, _requirement: &str) -> Vec<String> {
+    Vec::new()
+}
+
 /// Shows `report`, made for `policy`, as text, or says what it can't read.
 pub fn render(report: &Value, policy: &Value, style: &Style) -> Result<String, String> {
     let compliant = report["compliant"]

@@ -457,6 +457,52 @@ fn line_separators_and_bidi_controls_are_written_as_visible_escapes() {
     assert_eq!(escape("é ✓ \u{200d}"), "é ✓ \u{200d}");
 }
 
+fn unread_policy() -> Value {
+    json!({
+        "subjects": {
+            "deployment": {"from": "every deployments"},
+            "build": {"from": "builds whose x is 1 j"}
+        },
+        "requirements": {
+            "prod_deploy": {
+                "subject": "deployment",
+                "checks": {
+                    "fresh": {"assert": "deployed_at is at most 7 days after built_at"},
+                    "approved": "approved_by is a non empty string",
+                    "ok": "approvals is at least 2",
+                    "early": "approvals is at least",
+                    "glued": "x is\"a\""
+                }
+            },
+            "built": {"subject": "build", "checks": {"c": "x isnt 1"}}
+        }
+    })
+}
+
+#[test]
+fn each_sentence_of_a_requirement_that_does_not_parse_gives_a_hint_with_where_it_stopped() {
+    assert_eq!(
+        hints(&unread_policy(), "prod_deploy"),
+        [
+            "hint: /requirements/prod_deploy/checks/approved stops reading at column 18 (\"non\"), where it expected boolean, list, non-empty, number, object or string",
+            "hint: /requirements/prod_deploy/checks/early stops reading at its end, where it expected a number, a path, a string, count, days, false, first, hours, item, last, minutes, null, seconds, sum, true or weeks",
+            "hint: /requirements/prod_deploy/checks/fresh/assert stops reading at column 26 (\"days\"), where it expected and, followed, ignoring or plus",
+            "hint: /requirements/prod_deploy/checks/glued stops reading at column 5 (\"\"a\"\")",
+        ]
+    );
+}
+
+#[test]
+fn a_requirement_gets_the_hints_of_its_subject_too() {
+    assert_eq!(
+        hints(&unread_policy(), "built"),
+        [
+            "hint: /requirements/built/checks/c stops reading at column 3 (\"isnt\"), where it expected contains, does, ends, equals, exists, is, matches, named, plus or starts",
+            "hint: /subjects/build/from stops reading at column 19 (\"j\"), where it expected and, followed, ignoring, plus or within",
+        ]
+    );
+}
+
 #[test]
 fn a_status_this_ergo_does_not_know_is_escaped_inside_plain_quotes() {
     let report = json!({
