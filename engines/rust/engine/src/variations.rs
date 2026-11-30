@@ -458,20 +458,46 @@ impl fmt::Display for Count {
 }
 
 impl Node {
-    fn choices(&self) -> Vec<Choice> {
+    fn size(&self) -> usize {
         match self {
-            Node::Leaf(choices) => choices.clone(),
-            Node::Any(nodes) => nodes.iter().flat_map(Node::choices).collect(),
-            Node::All(nodes) => nodes.iter().fold(vec![Vec::new()], |made, node| {
-                let next = node.choices();
-                made.iter()
-                    .flat_map(|first| {
-                        next.iter()
-                            .map(|second| first.iter().chain(second).cloned().collect())
-                    })
-                    .collect()
-            }),
+            Node::Leaf(choices) => choices.len(),
+            Node::Any(nodes) => nodes.iter().map(Node::size).sum(),
+            Node::All(nodes) => nodes.iter().map(Node::size).product(),
         }
+    }
+
+    fn pick(&self, mut at: usize, into: &mut Choice) {
+        match self {
+            Node::Leaf(choices) => into.extend(choices[at].iter().cloned()),
+            Node::Any(nodes) => {
+                for node in nodes {
+                    let size = node.size();
+                    if at < size {
+                        return node.pick(at, into);
+                    }
+                    at -= size;
+                }
+            }
+            Node::All(nodes) => {
+                let sizes: Vec<usize> = nodes.iter().map(Node::size).collect();
+                let mut rest: usize = sizes.iter().product();
+                for (node, size) in nodes.iter().zip(sizes) {
+                    rest /= size;
+                    node.pick(at / rest, into);
+                    at %= rest;
+                }
+            }
+        }
+    }
+
+    fn choices(&self) -> Vec<Choice> {
+        (0..self.size())
+            .map(|at| {
+                let mut choice = Vec::new();
+                self.pick(at, &mut choice);
+                choice
+            })
+            .collect()
     }
 }
 
