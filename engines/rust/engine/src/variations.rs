@@ -1,5 +1,12 @@
-use ergo_policy_sentences::{ExampleForLine, WhenLine};
+use crate::name::{is_word, key_text};
+use crate::ops::message::print;
+use crate::value::equal;
+use ergo_policy_sentences::{
+    Choices, ExampleForItem, ExampleForLine, Path, Position, Reference, Start, Step,
+    Value as Written, WhenLine, WhenValue,
+};
 use serde_json::Value;
+use std::fmt;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Variation {
@@ -9,13 +16,578 @@ pub struct Variation {
 
 pub const MOST: u32 = 100;
 
+const NOTHING: &str = "the change changes nothing: every variation is the input as written";
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum Seg {
+    Key(String),
+    Index(usize),
+}
+
+#[derive(Debug, Clone)]
+struct Spot<'a> {
+    value: &'a Value,
+    place: Vec<Seg>,
+    params: bool,
+}
+
+impl<'a> Spot<'a> {
+    fn name(&self) -> String {
+        name(&self.place, self.params)
+    }
+
+    fn child(&self, seg: Seg, value: &'a Value) -> Spot<'a> {
+        let mut place = self.place.clone();
+        place.push(seg);
+        Spot {
+            value,
+            place,
+            params: self.params,
+        }
+    }
+
+    fn not(&self, what: &str) -> String {
+        if self.value.is_null() {
+            format!("{} is null", self.name())
+        } else {
+            format!(
+                "{} is {}, which isn't {what}",
+                self.name(),
+                print(self.value)
+            )
+        }
+    }
+
+    fn step(&self, seg: &Seg) -> Result<Spot<'a>, String> {
+        let next = match (seg, self.value) {
+            (Seg::Key(key), Value::Object(map)) => map.get(key),
+            (Seg::Key(_), _) => return Err(self.not("an object")),
+            (Seg::Index(index), Value::Array(items)) => items.get(*index),
+            (Seg::Index(_), _) => return Err(self.not("a list")),
+        };
+        match next {
+            Some(value) => Ok(self.child(seg.clone(), value)),
+            None => {
+                let mut place = self.place.clone();
+                place.push(seg.clone());
+                Err(format!("{} is missing", name(&place, self.params)))
+            }
+        }
+    }
+}
+
+fn name(place: &[Seg], params: bool) -> String {
+    let mut text = match (params, place.first()) {
+        (true, _) => "$params".to_string(),
+        (false, Some(Seg::Key(_))) => String::new(),
+        (false, _) => "$input".to_string(),
+    };
+    for seg in place {
+        match seg {
+            Seg::Key(key) if text.is_empty() && is_word(key) => text.push_str(&format!(".{key}")),
+            Seg::Key(key) if text.is_empty() => text.push_str(&key_text(key)),
+            Seg::Key(key) => text.push_str(&format!(".{}", key_text(key))),
+            Seg::Index(index) => text.push_str(&format!("[{index}]")),
+        }
+    }
+    text
+}
+
+#[derive(Clone)]
+struct Env<'a> {
+    input: &'a Value,
+    params: &'a Value,
+    aliases: Vec<(&'a str, Spot<'a>)>,
+}
+
+impl<'a> Env<'a> {
+    fn root(&self) -> Spot<'a> {
+        Spot {
+            value: self.input,
+            place: Vec::new(),
+            params: false,
+        }
+    }
+
+    fn alias(&self, word: &str) -> Option<Spot<'a>> {
+        self.aliases
+            .iter()
+            .rev()
+            .find(|(alias, _)| *alias == word)
+            .map(|(_, spot)| spot.clone())
+    }
+
+    fn bound(&self, alias: &'a str, spot: Spot<'a>) -> Env<'a> {
+        let mut env = self.clone();
+        env.aliases.push((alias, spot));
+        env
+    }
+
+    fn start(&self, path: &Path) -> Result<(Spot<'a>, Vec<Seg>), String> {
+        let field = |key: &String| (self.root(), vec![Seg::Key(key.clone())]);
+        let (spot, mut segs) = match &path.start {
+            Start::Field { key, dot: false } => match self.alias(key) {
+                Some(spot) => (spot, Vec::new()),
+                None => field(key),
+            },
+            Start::Field { key, .. } | Start::Quoted(key) => field(key),
+            Start::Input => (self.root(), Vec::new()),
+            Start::Params => (
+                Spot {
+                    value: self.params,
+                    place: Vec::new(),
+                    params: true,
+                },
+                Vec::new(),
+            ),
+            Start::That | Start::Unknown(_) => return Err("the path can't be read".to_string()),
+        };
+        for step in &path.steps {
+            segs.push(match step {
+                Step::Key(key) | Step::BracketKey(key) => Seg::Key(key.clone()),
+                Step::Index(digits) => Seg::Index(digits.parse().unwrap_or(usize::MAX)),
+                Step::NamedBy(reference) | Step::Brackets(reference) => {
+                    Seg::Key(self.key(reference)?)
+                }
+            });
+        }
+        Ok((spot, segs))
+    }
+
+    fn key(&self, reference: &Reference) -> Result<String, String> {
+        let spot = match reference {
+            Reference::Params(key) => Spot {
+                value: self.params,
+                place: Vec::new(),
+                params: true,
+            }
+            .step(&Seg::Key(key.clone()))?,
+            Reference::Input(key) => self.root().step(&Seg::Key(key.clone()))?,
+            Reference::Name(word) => match self.alias(word) {
+                Some(spot) => spot,
+                None => self.root().step(&Seg::Key(word.clone()))?,
+            },
+            Reference::Unknown { .. } => return Err("the path can't be read".to_string()),
+        };
+        match spot.value {
+            Value::String(key) => Ok(key.clone()),
+            _ => Err(spot.not("text")),
+        }
+    }
+
+    fn plain(&self, path: &Path) -> Result<Spot<'a>, String> {
+        let (mut spot, segs) = self.start(path)?;
+        for seg in &segs {
+            spot = spot.step(seg)?;
+        }
+        match &path.position {
+            None => Ok(spot),
+            Some(position) => {
+                let Value::Array(items) = spot.value else {
+                    return Err(spot.not("a list"));
+                };
+                picked(position, &spot.name(), items.len())
+                    .map(|index| spot.child(Seg::Index(index), &items[index]))
+            }
+        }
+    }
+
+    fn walk(&self, path: &Path, member: bool, empty: bool) -> Result<Vec<Spot<'a>>, String> {
+        let (spot, segs) = self.start(path)?;
+        let mut reached = vec![spot];
+        let mut walked = false;
+        for seg in &segs {
+            if matches!(seg, Seg::Key(_)) && reached.iter().any(|spot| spot.value.is_array()) {
+                reached = items(&reached, empty)?;
+                walked = true;
+            }
+            reached = reached
+                .iter()
+                .map(|spot| spot.step(seg))
+                .collect::<Result<_, _>>()?;
+        }
+        if member {
+            return members(&reached, empty);
+        }
+        if reached.iter().any(|spot| spot.value.is_array()) {
+            return items(&reached, empty);
+        }
+        match (walked, reached.first()) {
+            (false, Some(spot)) => Err(spot.not("a list")),
+            _ => Ok(reached),
+        }
+    }
+
+    fn value(&self, value: &WhenValue) -> Result<Value, String> {
+        Ok(match value {
+            WhenValue::Value(Written::String(text)) => Value::String(text.clone()),
+            WhenValue::Value(Written::Number(text)) => crate::number::number(text),
+            WhenValue::Value(Written::True) => Value::Bool(true),
+            WhenValue::Value(Written::False) => Value::Bool(false),
+            WhenValue::Value(Written::Null) => Value::Null,
+            WhenValue::Path(path) => self.plain(path)?.value.clone(),
+        })
+    }
+}
+
+fn items<'a>(reached: &[Spot<'a>], empty: bool) -> Result<Vec<Spot<'a>>, String> {
+    let mut all = Vec::new();
+    for spot in reached {
+        let Value::Array(list) = spot.value else {
+            return Err(spot.not("a list"));
+        };
+        if list.is_empty() && !empty {
+            return Err(format!("{} is []", spot.name()));
+        }
+        all.extend(
+            list.iter()
+                .enumerate()
+                .map(|(index, item)| spot.child(Seg::Index(index), item)),
+        );
+    }
+    Ok(all)
+}
+
+fn members<'a>(reached: &[Spot<'a>], empty: bool) -> Result<Vec<Spot<'a>>, String> {
+    let mut all = Vec::new();
+    for spot in reached {
+        let Value::Object(map) = spot.value else {
+            return Err(spot.not("an object"));
+        };
+        if map.is_empty() && !empty {
+            return Err(format!("{} is {{}}", spot.name()));
+        }
+        let mut keys: Vec<&String> = map.keys().collect();
+        keys.sort();
+        all.extend(
+            keys.into_iter()
+                .map(|key| spot.child(Seg::Key(key.clone()), &map[key])),
+        );
+    }
+    Ok(all)
+}
+
+fn picked(position: &Position, list: &str, count: usize) -> Result<usize, String> {
+    let (index, words) = match position {
+        Position::First => ((count > 0).then_some(0), "first".to_string()),
+        Position::Last => (count.checked_sub(1), "last".to_string()),
+        Position::Item { number, from_last } => {
+            let n = number.parse::<usize>().ok().filter(|n| *n > 0);
+            if *from_last {
+                (
+                    n.and_then(|n| count.checked_sub(n)),
+                    format!("item {number} from last"),
+                )
+            } else {
+                (
+                    n.map(|n| n - 1).filter(|index| *index < count),
+                    format!("item {number}"),
+                )
+            }
+        }
+    };
+    index.ok_or_else(|| format!("{words} of {list} is missing"))
+}
+
+#[derive(Debug, Clone)]
+enum Edit {
+    Set(Vec<Seg>, Value),
+    Remove(Vec<Seg>),
+    Insert(Vec<Seg>, usize, Value),
+}
+
+impl Edit {
+    fn place(&self) -> &[Seg] {
+        match self {
+            Edit::Set(place, _) | Edit::Remove(place) | Edit::Insert(place, _, _) => place,
+        }
+    }
+}
+
+type Choice = Vec<Edit>;
+
+enum Node {
+    Leaf(Vec<Choice>),
+    All(Vec<Node>),
+    Any(Vec<Node>),
+}
+
+struct Count(Vec<u32>);
+
+const LIMB: u64 = 1_000_000_000;
+
+impl Count {
+    fn of(number: usize) -> Count {
+        let mut limbs = Vec::new();
+        let mut rest = number as u64;
+        while rest > 0 {
+            limbs.push((rest % LIMB) as u32);
+            rest /= LIMB;
+        }
+        Count(limbs)
+    }
+
+    fn plus(&self, other: &Count) -> Count {
+        let mut limbs = Vec::new();
+        let mut carry = 0;
+        for at in 0..self.0.len().max(other.0.len()) {
+            let sum = carry
+                + u64::from(self.0.get(at).copied().unwrap_or(0))
+                + u64::from(other.0.get(at).copied().unwrap_or(0));
+            limbs.push((sum % LIMB) as u32);
+            carry = sum / LIMB;
+        }
+        if carry > 0 {
+            limbs.push(carry as u32);
+        }
+        Count(limbs)
+    }
+
+    fn times(&self, other: &Count) -> Count {
+        if self.0.is_empty() || other.0.is_empty() {
+            return Count(Vec::new());
+        }
+        let mut limbs = vec![0u64; self.0.len() + other.0.len()];
+        for (i, a) in self.0.iter().enumerate() {
+            let mut carry = 0;
+            for (j, b) in other.0.iter().enumerate() {
+                let sum = limbs[i + j] + u64::from(*a) * u64::from(*b) + carry;
+                limbs[i + j] = sum % LIMB;
+                carry = sum / LIMB;
+            }
+            limbs[i + other.0.len()] += carry;
+        }
+        while limbs.last() == Some(&0) {
+            limbs.pop();
+        }
+        Count(limbs.into_iter().map(|limb| limb as u32).collect())
+    }
+
+    fn over(&self, most: u32) -> bool {
+        self.0.len() > 1 || self.0.first().is_some_and(|limb| *limb > most)
+    }
+}
+
+impl fmt::Display for Count {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0.split_last() {
+            None => write!(f, "0"),
+            Some((top, rest)) => {
+                write!(f, "{top}")?;
+                rest.iter()
+                    .rev()
+                    .try_for_each(|limb| write!(f, "{limb:09}"))
+            }
+        }
+    }
+}
+
+impl Node {
+    fn count(&self) -> Count {
+        match self {
+            Node::Leaf(choices) => Count::of(choices.len()),
+            Node::All(nodes) => nodes
+                .iter()
+                .fold(Count::of(1), |count, node| count.times(&node.count())),
+            Node::Any(nodes) => nodes
+                .iter()
+                .fold(Count::of(0), |count, node| count.plus(&node.count())),
+        }
+    }
+
+    fn choices(&self) -> Vec<Choice> {
+        match self {
+            Node::Leaf(choices) => choices.clone(),
+            Node::Any(nodes) => nodes.iter().flat_map(Node::choices).collect(),
+            Node::All(nodes) => nodes.iter().fold(vec![Vec::new()], |made, node| {
+                let next = node.choices();
+                made.iter()
+                    .flat_map(|first| {
+                        next.iter()
+                            .map(|second| first.iter().chain(second).cloned().collect())
+                    })
+                    .collect()
+            }),
+        }
+    }
+}
+
+fn edit(set: Option<&Value>, spot: &Spot) -> Edit {
+    match set {
+        Some(value) => Edit::Set(spot.place.clone(), value.clone()),
+        None => Edit::Remove(spot.place.clone()),
+    }
+}
+
+fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
+    let (choices, member, path, set) = match when {
+        WhenLine::Gets { path, value } => {
+            let value = env.value(value)?;
+            let list = env.plain(path)?;
+            let Value::Array(items) = list.value else {
+                return Err(list.not("a list"));
+            };
+            return Ok(Node::Leaf(
+                (0..=items.len())
+                    .map(|at| vec![Edit::Insert(list.place.clone(), at, value.clone())])
+                    .collect(),
+            ));
+        }
+        WhenLine::Becomes {
+            choices,
+            member,
+            path,
+            value,
+        } => (choices, member, path, Some(env.value(value)?)),
+        WhenLine::GoesMissing {
+            choices,
+            member,
+            path,
+        } => (choices, member, path, None),
+    };
+    let edit = |spot: &Spot| edit(set.as_ref(), spot);
+    Ok(Node::Leaf(match choices {
+        None => vec![vec![edit(&env.plain(path)?)]],
+        Some(Choices::Every) => vec![env.walk(path, *member, false)?.iter().map(edit).collect()],
+        Some(Choices::OneOf) => env
+            .walk(path, *member, false)?
+            .iter()
+            .map(|spot| vec![edit(spot)])
+            .collect(),
+    }))
+}
+
+fn node<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Result<Node, String> {
+    let Some((item, rest)) = items.split_first() else {
+        return change(when, env);
+    };
+    match item {
+        ExampleForItem::Walk {
+            choices,
+            member,
+            path,
+            alias,
+        } => {
+            let nodes = env
+                .walk(path, *member, false)?
+                .into_iter()
+                .map(|spot| node(rest, when, &env.bound(alias, spot)))
+                .collect::<Result<_, _>>()?;
+            Ok(match choices {
+                Choices::Every => Node::All(nodes),
+                Choices::OneOf => Node::Any(nodes),
+            })
+        }
+        ExampleForItem::Pick {
+            position,
+            path,
+            alias,
+        } => {
+            let (start, segs) = env.start(path)?;
+            let list = name(&[start.place, segs].concat(), start.params);
+            let reached = env.walk(path, false, true)?;
+            let index = picked(position, &list, reached.len())?;
+            node(rest, when, &env.bound(alias, reached[index].clone()))
+        }
+    }
+}
+
+fn at<'a>(value: &'a mut Value, place: &[Seg]) -> Option<&'a mut Value> {
+    place.iter().try_fold(value, |value, seg| match seg {
+        Seg::Key(key) => value.get_mut(key),
+        Seg::Index(index) => value.get_mut(index),
+    })
+}
+
+fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
+    let mut places: Vec<&[Seg]> = choice.iter().map(Edit::place).collect();
+    places.sort();
+    if let Some(pair) = places.windows(2).find(|pair| pair[1].starts_with(pair[0])) {
+        return Err(format!(
+            "{} is changed more than once in one variation",
+            name(pair[0], false)
+        ));
+    }
+    let lost = || "a place that changes is missing".to_string();
+    let mut changed = input.clone();
+    let mut removed: Vec<&[Seg]> = Vec::new();
+    for edit in choice {
+        match edit {
+            Edit::Set(place, value) => *at(&mut changed, place).ok_or_else(lost)? = value.clone(),
+            Edit::Insert(place, index, value) => at(&mut changed, place)
+                .and_then(Value::as_array_mut)
+                .filter(|list| *index <= list.len())
+                .ok_or_else(lost)?
+                .insert(*index, value.clone()),
+            Edit::Remove(place) => removed.push(place),
+        }
+    }
+    let said: Vec<String> = choice
+        .iter()
+        .map(|edit| {
+            let now = match edit {
+                Edit::Set(_, value) => print(value),
+                Edit::Remove(_) => "missing".to_string(),
+                Edit::Insert(place, _, _) => at(&mut changed, place).map(|list| print(list))?,
+            };
+            Some(format!("{} is now {now}", name(edit.place(), false)))
+        })
+        .collect::<Option<_>>()
+        .ok_or_else(lost)?;
+    removed.sort();
+    for place in removed.into_iter().rev() {
+        let (last, parent) = place.split_last().ok_or_else(lost)?;
+        match (last, at(&mut changed, parent).ok_or_else(lost)?) {
+            (Seg::Key(key), Value::Object(map)) => {
+                map.remove(key);
+            }
+            (Seg::Index(index), Value::Array(list)) if *index < list.len() => {
+                list.remove(*index);
+            }
+            _ => return Err(lost()),
+        }
+    }
+    Ok(Variation {
+        input: changed,
+        changed: said.join(", and "),
+    })
+}
+
 pub fn make(
-    _for_line: Option<&ExampleForLine>,
-    _when: &WhenLine,
-    _input: &Value,
-    _params: &Value,
+    for_line: Option<&ExampleForLine>,
+    when: &WhenLine,
+    input: &Value,
+    params: &Value,
 ) -> Result<Vec<Variation>, String> {
-    Ok(Vec::new())
+    let fit = |problem: String| format!("the change doesn't fit the input: {problem}");
+    let env = Env {
+        input,
+        params,
+        aliases: Vec::new(),
+    };
+    let items = for_line
+        .map(|line| line.items.as_slice())
+        .unwrap_or_default();
+    let node = node(items, when, &env).map_err(fit)?;
+    let count = node.count();
+    if count.over(MOST) {
+        return Err(format!(
+            "this when makes {count} variations; at most {MOST}"
+        ));
+    }
+    let made: Vec<Variation> = node
+        .choices()
+        .iter()
+        .map(|choice| variation(input, choice))
+        .collect::<Result<_, _>>()
+        .map_err(fit)?;
+    if made
+        .iter()
+        .all(|variation| equal(&variation.input, input) == Some(true))
+    {
+        return Err(NOTHING.to_string());
+    }
+    Ok(made)
 }
 
 #[cfg(test)]

@@ -113,20 +113,20 @@ fn becomes_on_its_own_sets_the_value_null_included() {
         [json!({"deployments": [{"author": "zed"}]})]
     );
     assert_eq!(
-        inputs(None, "a.b becomes null", json!({"a": {"b": [1]}})),
-        [json!({"a": {"b": null}})]
+        inputs(None, "p.b becomes null", json!({"p": {"b": [1]}})),
+        [json!({"p": {"b": null}})]
     );
     assert_eq!(
-        inputs(None, "a becomes b", json!({"a": 1, "b": {"c": [2]}})),
-        [json!({"a": {"c": [2]}, "b": {"c": [2]}})]
+        inputs(None, "p becomes b", json!({"p": 1, "b": {"c": [2]}})),
+        [json!({"p": {"c": [2]}, "b": {"c": [2]}})]
     );
 }
 
 #[test]
 fn goes_missing_on_its_own_removes_the_field() {
     assert_eq!(
-        inputs(None, "a.b goes missing", json!({"a": {"b": 1, "c": 2}})),
-        [json!({"a": {"c": 2}})]
+        inputs(None, "p.b goes missing", json!({"p": {"b": 1, "c": 2}})),
+        [json!({"p": {"c": 2}})]
     );
 }
 
@@ -307,7 +307,11 @@ fn member_of_changes_the_members_of_an_object_in_key_order() {
         [json!({"statuses": {"build": "X", "sign-off": "X"}})]
     );
     assert_eq!(
-        inputs(None, "one of member of statuses goes missing", input.clone()),
+        inputs(
+            None,
+            "one of member of statuses goes missing",
+            input.clone()
+        ),
         [
             json!({"statuses": {"sign-off": "FAILED"}}),
             json!({"statuses": {"build": "DONE"}}),
@@ -355,10 +359,7 @@ fn a_key_read_from_elsewhere_is_read_on_the_input_as_written() {
         &json!({"k": "a"}),
     )
     .unwrap();
-    assert_eq!(
-        made[0].input,
-        json!({"m": {"a": 2, "b": 2}, "other": "b"})
-    );
+    assert_eq!(made[0].input, json!({"m": {"a": 2, "b": 2}, "other": "b"}));
 }
 
 #[test]
@@ -388,23 +389,23 @@ fn a_path_that_is_missing_never_fits() {
         "the change doesn't fit the input: aproved_at is missing"
     );
     assert_eq!(
-        refusal(None, "a.b goes missing", json!({"a": {}})),
-        "the change doesn't fit the input: a.b is missing"
+        refusal(None, "p.b goes missing", json!({"p": {}})),
+        "the change doesn't fit the input: p.b is missing"
     );
     assert_eq!(
-        refusal(None, "a gets 1", json!({})),
-        "the change doesn't fit the input: a is missing"
+        refusal(None, "p gets 1", json!({})),
+        "the change doesn't fit the input: p is missing"
     );
     assert_eq!(
         refusal(Some("every ds as d"), "d.a becomes 1", json!({})),
         "the change doesn't fit the input: ds is missing"
     );
     assert_eq!(
-        refusal(None, "a becomes b.c", json!({"a": 1, "b": {}})),
+        refusal(None, "p becomes b.c", json!({"p": 1, "b": {}})),
         "the change doesn't fit the input: b.c is missing"
     );
     assert_eq!(
-        refusal(None, "a becomes $params.c", json!({"a": 1})),
+        refusal(None, "p becomes $params.c", json!({"p": 1})),
         "the change doesn't fit the input: $params.c is missing"
     );
     assert_eq!(
@@ -424,24 +425,24 @@ fn a_value_of_the_wrong_type_never_fits() {
         "the change doesn't fit the input: deployments[0].author is \"ann\", which isn't a list"
     );
     assert_eq!(
-        refusal(None, "a gets 1", json!({"a": null})),
-        "the change doesn't fit the input: a is null"
+        refusal(None, "p gets 1", json!({"p": null})),
+        "the change doesn't fit the input: p is null"
     );
     assert_eq!(
-        refusal(None, "every a becomes 1", json!({"a": {"b": 1}})),
-        "the change doesn't fit the input: a is {\"b\": 1}, which isn't a list"
+        refusal(None, "every p becomes 1", json!({"p": {"b": 1}})),
+        "the change doesn't fit the input: p is {\"b\": 1}, which isn't a list"
     );
     assert_eq!(
-        refusal(None, "one of a goes missing", json!({"a": null})),
-        "the change doesn't fit the input: a is null"
+        refusal(None, "one of p goes missing", json!({"p": null})),
+        "the change doesn't fit the input: p is null"
     );
     assert_eq!(
-        refusal(None, "a.b becomes 1", json!({"a": [{"b": 0}]})),
-        "the change doesn't fit the input: a is [{\"b\": 0}], which isn't an object"
+        refusal(None, "p.b becomes 1", json!({"p": [{"b": 0}]})),
+        "the change doesn't fit the input: p is [{\"b\": 0}], which isn't an object"
     );
     assert_eq!(
-        refusal(None, "a.b.c becomes 1", json!({"a": {"b": null}})),
-        "the change doesn't fit the input: a.b is null"
+        refusal(None, "p.b.c becomes 1", json!({"p": {"b": null}})),
+        "the change doesn't fit the input: p.b is null"
     );
     assert_eq!(
         refusal(None, "every xs.a.b becomes 1", json!({"xs": [{"a": 3}]})),
@@ -456,8 +457,8 @@ fn a_value_of_the_wrong_type_never_fits() {
         "the change doesn't fit the input: xs[1].ys is 2, which isn't a list"
     );
     assert_eq!(
-        refusal(None, "every member of a becomes 1", json!({"a": [1]})),
-        "the change doesn't fit the input: a is [1], which isn't an object"
+        refusal(None, "every member of p becomes 1", json!({"p": [1]})),
+        "the change doesn't fit the input: p is [1], which isn't an object"
     );
     assert_eq!(
         refusal(None, "m named by k becomes 1", json!({"m": {}, "k": 3})),
@@ -468,8 +469,8 @@ fn a_value_of_the_wrong_type_never_fits() {
 #[test]
 fn an_empty_list_has_no_item_to_change() {
     assert_eq!(
-        refusal(None, "every a becomes 1", json!({"a": []})),
-        "the change doesn't fit the input: a is []"
+        refusal(None, "every p becomes 1", json!({"p": []})),
+        "the change doesn't fit the input: p is []"
     );
     assert_eq!(
         refusal(
@@ -488,8 +489,8 @@ fn an_empty_list_has_no_item_to_change() {
         "the change doesn't fit the input: deployments is []"
     );
     assert_eq!(
-        refusal(None, "one of member of a goes missing", json!({"a": {}})),
-        "the change doesn't fit the input: a is {}"
+        refusal(None, "one of member of p goes missing", json!({"p": {}})),
+        "the change doesn't fit the input: p is {}"
     );
 }
 
@@ -520,10 +521,7 @@ fn a_position_past_the_end_never_fits() {
 #[test]
 fn a_change_that_changes_nothing_fails() {
     let nothing = "the change changes nothing: every variation is the input as written";
-    assert_eq!(
-        refusal(None, "a becomes null", json!({"a": null})),
-        nothing
-    );
+    assert_eq!(refusal(None, "p becomes null", json!({"p": null})), nothing);
     assert_eq!(
         refusal(
             Some("every deployments as d"),
@@ -532,7 +530,7 @@ fn a_change_that_changes_nothing_fails() {
         ),
         nothing
     );
-    assert_eq!(refusal(None, "a becomes 1.0", json!({"a": 1})), nothing);
+    assert_eq!(refusal(None, "p becomes 1.0", json!({"p": 1})), nothing);
     assert_eq!(
         refusal(None, "one of xs becomes 1", json!({"xs": [1, 1e0]})),
         nothing
@@ -643,8 +641,8 @@ fn a_variation_is_said_by_the_place_that_changed_and_its_new_value() {
         ]
     );
     assert_eq!(
-        said(None, "a.\"b c\" goes missing", json!({"a": {"b c": 1}})),
-        ["a.\"b c\" is now missing"]
+        said(None, "p.\"b c\" goes missing", json!({"p": {"b c": 1}})),
+        ["p.\"b c\" is now missing"]
     );
     assert_eq!(
         said(None, "first of $input becomes 1", json!([0])),
