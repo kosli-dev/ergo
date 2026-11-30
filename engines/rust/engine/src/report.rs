@@ -489,7 +489,7 @@ impl RequirementRead<'_> {
             .is_some_and(|texts| {
                 texts
                     .iter()
-                    .any(|text| text != crate::reading::KEYED_ID_PROBLEM)
+                    .any(|text| !crate::reading::keeps_id_text(text))
             });
         if id_unreadable && !follows_parent {
             entry["identified_by"] = json!(crate::reading::INVALID_IDENTIFIED_BY);

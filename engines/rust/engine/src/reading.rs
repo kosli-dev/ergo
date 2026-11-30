@@ -16,6 +16,9 @@ pub const INVALID_IDENTIFIED_BY: &str = "<invalid identified_by>";
 pub const KEYED_ID_PROBLEM: &str = "not allowed with named by each of: the key is the id";
 pub const POSITION_ID_PROBLEM: &str =
     "its position needs a from line that reads a list: write its location";
+pub fn keeps_id_text(problem: &str) -> bool {
+    problem == KEYED_ID_PROBLEM || problem == POSITION_ID_PROBLEM
+}
 pub const EACH_START_PROBLEM: &str = "named by each of takes a list from $params or $input, so it can't start at a field or a subject";
 const MAX_WALK_STEPS: usize = 10;
 
@@ -683,7 +686,7 @@ impl Raws<'_, '_> {
                 let other_problem = problems
                     .get(&at)
                     .and_then(|p| p.get(&id_at))
-                    .is_some_and(|texts| texts.iter().any(|text| text != KEYED_ID_PROBLEM));
+                    .is_some_and(|texts| texts.iter().any(|text| !keeps_id_text(text)));
                 if other_problem {
                     Some(INVALID_IDENTIFIED_BY.to_string())
                 } else {
