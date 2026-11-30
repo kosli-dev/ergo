@@ -221,17 +221,24 @@ impl<'a> Env<'a> {
         }
     }
 
-    fn value(&self, value: &WhenValue) -> Result<Value, String> {
-        Ok(match value {
-            WhenValue::Value(Written::String(text)) => Value::String(text.clone()),
-            WhenValue::Value(Written::Number(text)) => crate::number::number(text),
-            WhenValue::Value(Written::True) => Value::Bool(true),
-            WhenValue::Value(Written::False) => Value::Bool(false),
-            WhenValue::Value(Written::Null) => Value::Null,
+    fn found(&self, value: &WhenValue) -> Result<Option<&'a Value>, String> {
+        match value {
+            WhenValue::Value(_) => Ok(None),
             WhenValue::Path(path) => match self.plain(path)? {
-                spot if spot.value.is_null() => return Err(spot.not("a value")),
-                spot => spot.value.clone(),
+                spot if spot.value.is_null() => Err(spot.not("a value")),
+                spot => Ok(Some(spot.value)),
             },
+        }
+    }
+
+    fn value(&self, value: &WhenValue) -> Result<Value, String> {
+        Ok(match (self.found(value)?, value) {
+            (Some(found), _) => found.clone(),
+            (None, WhenValue::Value(Written::String(text))) => Value::String(text.clone()),
+            (None, WhenValue::Value(Written::Number(text))) => crate::number::number(text),
+            (None, WhenValue::Value(Written::True)) => Value::Bool(true),
+            (None, WhenValue::Value(Written::False)) => Value::Bool(false),
+            (None, _) => Value::Null,
         })
     }
 }
@@ -389,18 +396,6 @@ impl fmt::Display for Count {
 }
 
 impl Node {
-    fn count(&self) -> Count {
-        match self {
-            Node::Leaf(choices) => Count::of(choices.len()),
-            Node::All(nodes) => nodes
-                .iter()
-                .fold(Count::of(1), |count, node| count.times(&node.count())),
-            Node::Any(nodes) => nodes
-                .iter()
-                .fold(Count::of(0), |count, node| count.plus(&node.count())),
-        }
-    }
-
     fn choices(&self) -> Vec<Choice> {
         match self {
             Node::Leaf(choices) => choices.clone(),
@@ -559,13 +554,95 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     })
 }
 
-fn count(
-    _for_line: Option<&ExampleForLine>,
-    _when: &WhenLine,
-    _input: &Value,
-    _params: &Value,
+fn reached(
+    choices: &Option<Choices>,
+    member: bool,
+    path: &Path,
+    env: &Env,
 ) -> Result<Count, String> {
-    Ok(Count::of(0))
+    Ok(match choices {
+        None => env.plain(path).map(|_| Count::of(1))?,
+        Some(Choices::Every) => env.walk(path, member, false).map(|_| Count::of(1))?,
+        Some(Choices::OneOf) => Count::of(env.walk(path, member, false)?.len()),
+    })
+}
+
+fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
+    match when {
+        WhenLine::Gets { path, value } => {
+            env.found(value)?;
+            let list = env.plain(path)?;
+            match list.value {
+                Value::Array(items) => Ok(Count::of(items.len() + 1)),
+                _ => Err(list.not("a list")),
+            }
+        }
+        WhenLine::Becomes {
+            choices,
+            member,
+            path,
+            value,
+        } => {
+            env.found(value)?;
+            reached(choices, *member, path, env)
+        }
+        WhenLine::GoesMissing {
+            choices,
+            member,
+            path,
+        } => reached(choices, *member, path, env),
+    }
+}
+
+fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Result<Count, String> {
+    let Some((item, rest)) = items.split_first() else {
+        return leaf(when, env);
+    };
+    match item {
+        ExampleForItem::Walk {
+            choices,
+            member,
+            path,
+            alias,
+        } => env.walk(path, *member, false)?.into_iter().try_fold(
+            Count::of(usize::from(matches!(choices, Choices::Every))),
+            |total, spot| {
+                let inside = size(rest, when, &env.bound(alias, spot))?;
+                Ok(match choices {
+                    Choices::Every => total.times(&inside),
+                    Choices::OneOf => total.plus(&inside),
+                })
+            },
+        ),
+        ExampleForItem::Pick {
+            position,
+            path,
+            alias,
+        } => {
+            let (start, segs) = env.start(path)?;
+            let list = name(&[start.place, segs].concat(), start.params);
+            let reached = env.walk(path, false, true)?;
+            let index = picked(position, &list, reached.len())?;
+            size(rest, when, &env.bound(alias, reached[index].clone()))
+        }
+    }
+}
+
+fn count(
+    for_line: Option<&ExampleForLine>,
+    when: &WhenLine,
+    input: &Value,
+    params: &Value,
+) -> Result<Count, String> {
+    let env = Env {
+        input,
+        params,
+        aliases: Vec::new(),
+    };
+    let items = for_line
+        .map(|line| line.items.as_slice())
+        .unwrap_or_default();
+    size(items, when, &env)
 }
 
 pub fn make(
@@ -575,6 +652,12 @@ pub fn make(
     params: &Value,
 ) -> Result<Vec<Variation>, String> {
     let fit = |problem: String| format!("the change doesn't fit the input: {problem}");
+    let count = count(for_line, when, input, params).map_err(fit)?;
+    if count.over(MOST) {
+        return Err(format!(
+            "this when makes {count} variations; at most {MOST}"
+        ));
+    }
     let env = Env {
         input,
         params,
@@ -584,12 +667,6 @@ pub fn make(
         .map(|line| line.items.as_slice())
         .unwrap_or_default();
     let node = node(items, when, &env).map_err(fit)?;
-    let count = node.count();
-    if count.over(MOST) {
-        return Err(format!(
-            "this when makes {count} variations; at most {MOST}"
-        ));
-    }
     let made: Vec<Variation> = node
         .choices()
         .iter()

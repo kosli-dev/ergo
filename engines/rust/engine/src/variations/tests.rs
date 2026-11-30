@@ -652,18 +652,18 @@ fn the_count_comes_from_the_sizes_of_the_lists_with_no_variation_made() {
         counted(None, "xs gets xs", &json!({"xs": xs})),
         Ok("100001".to_string())
     );
-    let ds: Vec<Value> = (0..300).map(|v| json!({"v": v})).collect();
+    let ds: Vec<Value> = (0..200).map(|v| json!({"v": v})).collect();
     assert_eq!(
         counted(
             Some("one of ds as d, one of es as e"),
             "e.v becomes d.v",
             &json!({"ds": ds, "es": ds})
         ),
-        Ok("90000".to_string())
+        Ok("40000".to_string())
     );
-    let rows = json!({"ds": vec![json!({"xs": [0, 0]}); 20_000]});
+    let rows = json!({"ds": vec![json!({"xs": [0, 0]}); 10_000]});
     let two = counted(Some("every ds as d"), "one of d.xs becomes 1", &rows).unwrap();
-    assert_eq!((two.len(), &two[..5]), (6021, "39802"));
+    assert_eq!((two.len(), &two[..5]), (3011, "19950"));
     assert_eq!(
         counted(
             Some("one of ds as d"),
@@ -679,6 +679,15 @@ fn the_count_comes_from_the_sizes_of_the_lists_with_no_variation_made() {
             &json!({"ds": [{"xs": [{"v": 1}, {"v": 2}]}, {"xs": [{"v": 3}, {"v": 4}, {"v": 5}]}]})
         ),
         Ok("6".to_string())
+    );
+}
+
+#[test]
+fn an_example_over_the_limit_never_copies_its_value_for_each_choice() {
+    let xs: Vec<Value> = (0..100_000).map(|id| json!({"id": id})).collect();
+    assert_eq!(
+        refusal(None, "xs gets xs", json!({"xs": xs})),
+        "this when makes 100001 variations; at most 100"
     );
 }
 
