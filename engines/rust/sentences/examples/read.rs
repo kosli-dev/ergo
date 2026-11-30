@@ -1,7 +1,8 @@
 #![allow(dead_code)]
 
 use ergo_policy_sentences::{
-    SyntaxError, check_problems, for_problems, from_problems, parse_check, parse_for, parse_from,
+    SyntaxError, check_problems, example_for_problems, for_problems, from_problems, parse_check,
+    parse_example_for, parse_for, parse_from, parse_when, when_problems,
 };
 use serde_json::{Value, json};
 use std::io::Read;
@@ -24,6 +25,8 @@ fn read_kind(kind: &str, text: &str) -> Value {
         "check" => messages(parse_check(text), |c| check_problems(c, &[])),
         "for-line" => messages(parse_for(text), |f| for_problems(f, &[])),
         "from-line" => messages(parse_from(text), from_problems),
+        "when-line" => messages(parse_when(text), when_problems),
+        "example-for-line" => messages(parse_example_for(text), example_for_problems),
         other => {
             let unknown = vec![format!("unknown kind {other}")];
             (unknown.clone(), unknown)

@@ -3,6 +3,10 @@ use crate::parse::{self, Parser};
 use crate::rules;
 use crate::tree::*;
 
+mod changes;
+
+pub(crate) use changes::{example_for_errors, when_errors};
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Kind {
     Check,

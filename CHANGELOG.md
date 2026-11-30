@@ -14,6 +14,8 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 - On a `for` line, a root of `count of member of` or `sum of member of` that isn't an object is said once, before any item, as a check says where it needs an object ([walk.member.not_an_object](spec/semantics.md#every-and-some), [problems.where_said](spec/semantics.md#which-problems-a-message-says)). With `{"xs": [{"n": 1}, {"n": 2}], "o": {"ms": "s"}}`, `for: every xs as x` with `count of member of o.ms is at most x.n` says `o.ms is "s", which isn't an object`, where it said `o.ms is "s", which isn't a list or an object; item 1 of xs: o.ms is "s", which isn't an object; item 2 of xs: o.ms is "s", which isn't an object`. A list says it once too, where each item said it. A root named by a key read from outside the item, like `mm named by $params.k`, is said once and named by the key it read, like `mm.a is "s", which isn't an object`, with `count of` and `sum of` too. Changes the message of such a check, and not its verdict or its cause.
 
+- A `$min_subjects` row whose `from` line reads the keys of an object with `named by each of` and gives too few subjects says the count, as spec 0.8 says ([message.from](spec/semantics.md#messages)). With `$params.names` `[]`, `attestations named by each of $params.names` on `{"attestations": {"unit": {"is_compliant": true}}}` says `in-scope suite count is 0`, where it said `attestations is {"unit": {"is_compliant": true}}, which isn't a list`. A line without `named by each of` that ends at an object keeps that message. Changes the report only in the `message` of such a row.
+
 ## 0.7.0
 
 ### New

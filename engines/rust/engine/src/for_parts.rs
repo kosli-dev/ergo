@@ -506,6 +506,28 @@ fn alias_inputs(l: &Value, aliases: &[&str]) -> Vec<Value> {
         .collect()
 }
 
+fn walked_list(sentence: &Check, input: &Value) -> bool {
+    let walks: Vec<String> = match sentence {
+        Check::Walk(walk) => vec![crate::name::name(&walk.path)],
+        Check::Tally(tally) => tally
+            .counted_paths()
+            .into_iter()
+            .map(crate::name::name)
+            .collect(),
+        _ => Vec::new(),
+    };
+    let name = text(input, "name");
+    name.contains("[]") && walks.contains(&name.replace("[]", ""))
+}
+
+fn assertion_reads(sentence: &Check, l: &Value, aliases: &[&str]) -> Vec<Value> {
+    list(l, "inputs")
+        .into_iter()
+        .chain(list(l, "items").iter().flat_map(|y| list(y, "inputs")))
+        .filter(|x| !alias_named(&text(x, "name"), aliases) && !walked_list(sentence, x))
+        .collect()
+}
+
 fn whose_reads(whose: &[Check], f: &Value, ctx: &Ctx) -> Vec<Value> {
     let Some(object) = f.get("value").filter(|v| v.is_object()) else {
         return Vec::new();
@@ -974,14 +996,8 @@ pub fn for_failures(
                         continue;
                     }
                     causes.push(cause_of(&l));
-                    let pairs = list(&l, "items");
-                    for x in list(&l, "inputs")
-                        .into_iter()
-                        .chain(pairs.iter().flat_map(|y| list(y, "inputs")))
-                    {
-                        if !alias_named(&text(&x, "name"), &aliases) {
-                            ops::push_new(&mut inputs, x);
-                        }
+                    for x in assertion_reads(&sentence.check, &l, &aliases) {
+                        ops::push_new(&mut inputs, x);
                     }
                     if frees[i].is_none() {
                         let walked = walked_under(line, &sentence.check, f, &l, &aliases, ctx);
@@ -1191,7 +1207,9 @@ pub fn for_failures(
                 if causes.is_empty() {
                     causes.push(*cause);
                     for x in free_inputs {
-                        ops::push_new(&mut inputs, x.clone());
+                        if !walked_list(&sentence.check, x) {
+                            ops::push_new(&mut inputs, x.clone());
+                        }
                     }
                 }
                 said.clone()

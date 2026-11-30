@@ -3,6 +3,33 @@ package ergo_test
 import data.ergo
 import rego.v1
 
+test_message_of_a_from_line_that_reads_the_keys_of_an_object_leaves_too_few_subjects_to_the_count if {
+	keyed := {"each_as": "subject", "keys": {"ref": ["$$params", "names"]}}
+	doc := {"attestations": {"unit": {}}, "envs": {"prod": {"unit": {}}}}
+	every from in [["attestations", keyed], [keyed], ["envs", {"ref": ["$$params", "env"]}, keyed]] {
+		resolved := ergo._resolved_subjects with data.ergo_subjects as {"suite": {"from": from}}
+		ergo._m_from_message(doc, {"subject": "suite"}, false, "value") == {} with data.ergo_resolved as resolved with data.ergo_params as {"names": [], "env": "prod"}
+	}
+}
+
+test_message_of_a_keyed_from_line_takes_a_missing_object_as_missing_and_not_as_an_object if {
+	resolved := ergo._resolved_subjects with data.ergo_subjects as {"suite": {"from": [{"each_as": "subject", "keys": {"ref": ["$$params", "names"]}}]}}
+	not ergo._m_keyed_at_object(ergo._absent, {"subject": "suite"}) with data.ergo_resolved as resolved
+	ergo._m_keyed_at_object({"unit": {}}, {"subject": "suite"}) with data.ergo_resolved as resolved
+}
+
+test_message_of_a_keyed_from_line_keeps_its_old_reading_when_the_object_is_null_a_list_or_a_string if {
+	resolved := ergo._resolved_subjects with data.ergo_subjects as {"suite": {"from": [{"each_as": "subject", "keys": {"ref": ["$$params", "names"]}}]}}
+	every v in [null, [], [{"unit": {}}], "unit"] {
+		not ergo._m_keyed_at_object(v, {"subject": "suite"}) with data.ergo_resolved as resolved
+	}
+}
+
+test_message_of_a_from_line_without_named_by_each_of_that_ends_at_an_object_says_it_isnt_a_list if {
+	resolved := ergo._resolved_subjects with data.ergo_subjects as {"s": {"from": ["xs"]}}
+	ergo._m_from_message({"xs": {"k": 2}}, {"subject": "s"}, false, "value") == {"message": "xs is {\"k\": 2}, which isn't a list"} with data.ergo_resolved as resolved
+}
+
 test_a_for_row_whose_root_cant_be_read_keeps_each_clause_cause_only_when_the_tree_makes_the_row_fail_worse if {
 	p := {"roots": [{"text": "pos is null", "cause": "null"}], "line": [{"text": "xs is []", "cause": "value"}], "own": {1: "absent"}}
 	moved := {"texts": {"pos is null": "null", "xs is []": "value"}, "items": {1: "absent"}}

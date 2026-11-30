@@ -4,15 +4,19 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ## 0.6.0 (not released yet)
 
+### New
+
+- Experimental: `ergo test` reads an example's `when` and `for` lines, as spec 0.8 says ([when.line](../../spec/syntax.md#examples), [when.for](../../spec/syntax.md#examples)), and exits 2 for one that isn't text, doesn't read or is written wrong, with its message after `when: ` or `for: `, like `example a: when: in a when line, write one of instead of some`. It also refuses a `for` line with no `when` line, with `example a has for but no when`, and an alias nothing reads, with `example a: for: nothing reads the alias d`. It doesn't run an example with a `when` line yet: one whose lines read is refused with `example <name>: when isn't run yet`, and never run without them. `ergo-policy-sentences` gives `parse_when`, `parse_example_for`, `when_problems`, `example_for_problems` and `unread_aliases`, with the tree types `WhenLine`, `WhenValue`, `Choices`, `ExampleForLine` and `ExampleForItem`.
+
+- Experimental: `ergo test` reads `tests.inputs`, named inputs, as spec 0.8 says ([examples.shape](../../spec/syntax.md#examples)). An example's `input` written as text is always the name of one of them, and the example runs on it whole, with nothing merged. A name that isn't there exits 2, with `no input named <name> in tests.inputs`, and is never read as text. An example can carry `meta`, an object Ergo never reads, and any other `meta` exits 2. `tests.rules` exits 2 as any other field under `tests` it doesn't know, with `tests has an unknown key rules`.
+
 ### Changed
 
 - A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](../../spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`, so `ergo test` fails every example of such a policy, and when the policy has no examples it names the field in its refusal, like `the policy has no examples; policy test: unknown field`, with the Rust engine only: `--engine rego` just says `the policy has no examples`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
 
+- A `$min_subjects` row whose `from` line reads the keys of an object with `named by each of` and gives too few subjects says the count, as spec 0.8 says ([message.from](../../spec/semantics.md#messages)). With `$params.names` `[]`, `attestations named by each of $params.names` on `{"attestations": {"unit": {"is_compliant": true}}}` says `in-scope suite count is 0`, where it said `attestations is {"unit": {"is_compliant": true}}, which isn't a list`. A line without `named by each of` that ends at an object keeps that message. Changes the report only in the `message` of such a row.
+
 - In `ergo test`, an example's `input` written as text used to be the input itself, as in 0.5.0, and now has to be the name of an input in `tests.inputs`. A name that isn't there exits 2, with `no input named <name> in tests.inputs`. To keep a text input, give it a name in `tests.inputs` and write that name.
-
-### New
-
-- Experimental: `ergo test` reads `tests.inputs`, named inputs, as spec 0.8 says ([examples.shape](../../spec/syntax.md#examples)). An example's `input` written as text is always the name of one of them, and the example runs on it whole, with nothing merged. A name that isn't there exits 2, with `no input named <name> in tests.inputs`, and is never read as text. An example can carry `meta`, an object Ergo never reads, and any other `meta` exits 2. An example with `for` or `when` exits 2, because they aren't supported yet. `tests.rules` exits 2 as any other field under `tests` it doesn't know, with `tests has an unknown key rules`.
 
 ### Fixed
 
@@ -21,6 +25,8 @@ Each release names the version of the spec it follows. The spec's own changes ar
 - On a `for` line, a root of `count of member of` or `sum of member of` that isn't an object is said once, before any item, as a check says where it needs an object ([walk.member.not_an_object](../../spec/semantics.md#every-and-some), [problems.where_said](../../spec/semantics.md#which-problems-a-message-says)). With `{"xs": [{"n": 1}, {"n": 2}], "o": {"ms": "s"}}`, `for: every xs as x` with `count of member of o.ms is at most x.n` says `o.ms is "s", which isn't an object`, where it said `o.ms is "s", which isn't a list or an object; item 1 of xs: o.ms is "s", which isn't an object; item 2 of xs: o.ms is "s", which isn't an object`. A list says it once too, where each item said it. A root named by a key read from outside the item, like `mm named by $params.k`, is said once and named by the key it read, like `mm.a is "s", which isn't an object`, with `count of` and `sum of` too. Changes the message of such a check, and not its verdict or its cause.
 
 - `ergo --version` prints just `ergo 0.6.0` when the build has no commit, like one made with `cargo install`, and no longer `ergo 0.6.0 (commit unknown)`. With a commit it prints `ergo 0.6.0 (commit <hash>)` as before.
+
+- On a `for` line, the `assertion` entry of an `every`, a `some`, or a `count of` or `sum of` on either side no longer lists the list the sentence walks when that list reads fine, like `runs[]` for `count of runs whose name is suite is at least 1` under `for: every $params.suites as suite`, as `ergo.rego` does and [row.parts](../../spec/semantics.md#what-a-row-shows) says. The verdict, the cause and the messages don't change. A sentence that doesn't read the line's alias does the same, like `count of ys is 2` under `for: every xs as x` with `xs` holding `[]`.
 
 ## 0.5.0
 

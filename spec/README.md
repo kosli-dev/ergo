@@ -70,7 +70,7 @@ This is the case:
 
 `spec/sentences-corpus.json` holds every sentence, `for` line and `from` line of `sentences-corpus.md` as a list, so that the Rego tests in [`engines/rego/tests`](../engines/rego/tests) can parse each one. `python3 spec/sentences_corpus.py` writes it from the markdown, and `python3 spec/sentences_corpus.py --check` fails when it's out of date.
 
-`spec/check_grammar.py` reads every sentence of the corpus and the cases, and a few thousand more generated from [`sentences.abnf`](sentences.abnf), with `ergo.rego` and with a parser built from the ABNF (`abnf` on PyPI). It fails when one reads a sentence and the other rejects it as a matter of syntax, apart from the ones listed under [Sentences the ABNF and ergo.rego read differently](OPEN.md#sentences-the-abnf-and-ergorego-read-differently) in `OPEN.md`.
+`spec/check_grammar.py` reads every sentence of the corpus and the cases, and a few thousand more generated from [`sentences.abnf`](sentences.abnf), with `ergo.rego` and with a parser built from the ABNF (`abnf` on PyPI). It fails when one reads a sentence and the other rejects it as a matter of syntax, apart from the ones listed under [Sentences the ABNF and ergo.rego read differently](OPEN.md#sentences-the-abnf-and-ergorego-read-differently) in `OPEN.md`. `ergo.rego` doesn't read an example's `when` and `for` lines (`when-line` and `example-for-line`), so with `--rust` the script generates them too and compares them with the Rust engine's reader only.
 
 ## Running the cases
 

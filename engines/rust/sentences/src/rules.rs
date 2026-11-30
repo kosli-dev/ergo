@@ -99,6 +99,177 @@ pub fn from_problems(line: &FromLine) -> Vec<String> {
     from_base(line).into_iter().collect()
 }
 
+/// Lists what is written wrong in an example's `when` line that was read.
+///
+/// The messages are the ones a check gives for the same rule, like `unknown name $foo` or `number out of range: 1e400`, and the ones only a `when` line gives, like `a when line changes the input, never $params`, sorted. The list is empty when nothing is wrong.
+///
+/// ```
+/// use ergo_policy_sentences::{parse_when, when_problems};
+///
+/// let line = parse_when("$foo becomes 1").unwrap();
+/// assert_eq!(when_problems(&line), ["unknown name $foo"]);
+/// ```
+pub fn when_problems(line: &WhenLine) -> Vec<String> {
+    when_base(line).into_iter().collect()
+}
+
+const WALK_TOO_LONG: &str = "every and one of over more than ten steps aren't supported yet";
+const MOST_WALK_STEPS: usize = 10;
+const WHEN_PARAMS: &str = "a when line changes the input, never $params";
+const EXAMPLE_FOR_PARAMS: &str = "an example's for line reads the input, never $params";
+pub(crate) const WHEN_POSITION: &str =
+    "in a when line, a position takes the place of every and one of";
+const EXAMPLE_FOR_POSITION: &str =
+    "in an example's for line, a position takes the place of every and one of";
+const WHEN_WHOLE_INPUT: &str = "a when line changes a part of the input, not the whole of it";
+const EXAMPLE_FOR_WHOLE_INPUT: &str =
+    "an example's for line takes a list inside the input, not the whole of it";
+
+fn whole_input(path: &Path) -> bool {
+    path.start == Start::Input && path.steps.is_empty() && path.position.is_none()
+}
+
+pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
+    let mut walk = Walk::default();
+    let (choices, path, value) = match line {
+        WhenLine::Becomes {
+            choices,
+            path,
+            value,
+            ..
+        } => (*choices, path, Some(value)),
+        WhenLine::GoesMissing { choices, path, .. } => (*choices, path, None),
+        WhenLine::Gets { path, value } => (None, path, Some(value)),
+    };
+    walk.path(path);
+    if path.start == Start::Params {
+        walk.out.insert(WHEN_PARAMS.to_string());
+    }
+    if whole_input(path) {
+        walk.out.insert(WHEN_WHOLE_INPUT.to_string());
+    }
+    if choices.is_some() && path.position.is_some() {
+        walk.out.insert(WHEN_POSITION.to_string());
+    }
+    if choices.is_some() && written_steps(path) > MOST_WALK_STEPS {
+        walk.out.insert(WALK_TOO_LONG.to_string());
+    }
+    match value {
+        Some(WhenValue::Value(value)) => walk.value(value),
+        Some(WhenValue::Path(path)) => walk.path(path),
+        None => {}
+    }
+    walk.finish()
+}
+
+/// Lists what is written wrong in an example's `for` line that was read.
+///
+/// The messages are the ones a check's `for` line gives for the same rule, like `x is given twice`, and the ones only an example's `for` line gives, like `an example's for line reads the input, never $params`, sorted. The list is empty when nothing is wrong.
+pub fn example_for_problems(line: &ExampleForLine) -> Vec<String> {
+    example_for_base(line).into_iter().collect()
+}
+
+fn example_alias(item: &ExampleForItem) -> &str {
+    match item {
+        ExampleForItem::Walk { alias, .. } | ExampleForItem::Pick { alias, .. } => alias,
+    }
+}
+
+fn example_path(item: &ExampleForItem) -> &Path {
+    match item {
+        ExampleForItem::Walk { path, .. } | ExampleForItem::Pick { path, .. } => path,
+    }
+}
+
+pub(crate) fn example_for_base(line: &ExampleForLine) -> BTreeSet<String> {
+    let mut walk = Walk::default();
+    let aliases: Vec<&str> = line.items.iter().map(example_alias).collect();
+    for (n, item) in line.items.iter().enumerate() {
+        let alias = aliases[n];
+        if aliases[..n].contains(&alias) {
+            walk.out.insert(format!("{alias} is given twice"));
+        }
+        if bad_name(alias) {
+            walk.out.insert(format!("{alias} can't be an alias"));
+        }
+        if let ExampleForItem::Pick {
+            position: Position::Item { number, .. },
+            ..
+        } = item
+        {
+            walk.index(number);
+        }
+        let path = example_path(item);
+        if matches!(item, ExampleForItem::Walk { .. }) && path.position.is_some() {
+            walk.out.insert(EXAMPLE_FOR_POSITION.to_string());
+        }
+        walk.path(path);
+        if path.start == Start::Params {
+            walk.out.insert(EXAMPLE_FOR_PARAMS.to_string());
+        }
+        if matches!(item, ExampleForItem::Walk { .. }) && whole_input(path) {
+            walk.out.insert(EXAMPLE_FOR_WHOLE_INPUT.to_string());
+        }
+        if written_steps(path) > MOST_WALK_STEPS {
+            walk.out.insert(WALK_TOO_LONG.to_string());
+        }
+    }
+    walk.finish()
+}
+
+fn reads_alias(path: &Path, alias: &str) -> bool {
+    let start = matches!(&path.start, Start::Field { key, dot: false } if key == alias);
+    start
+        || path.steps.iter().any(|step| {
+            matches!(
+                step,
+                Step::NamedBy(Reference::Name(name)) | Step::Brackets(Reference::Name(name))
+                    if name == alias
+            )
+        })
+}
+
+fn when_paths(line: &WhenLine) -> Vec<&Path> {
+    let (path, value) = match line {
+        WhenLine::Becomes { path, value, .. } | WhenLine::Gets { path, value } => {
+            (path, Some(value))
+        }
+        WhenLine::GoesMissing { path, .. } => (path, None),
+    };
+    let mut paths = vec![path];
+    if let Some(WhenValue::Path(value)) = value {
+        paths.push(value);
+    }
+    paths
+}
+
+/// Names each alias of an example's `for` line that neither a later item nor the `when` line reads, like `nothing reads the alias d`.
+///
+/// A path reads an alias when it starts with it, bare, or names a key with it after `named by` or in brackets. A path that starts with a dot, like `.d`, reads the field.
+///
+/// ```
+/// use ergo_policy_sentences::{parse_example_for, parse_when, unread_aliases};
+///
+/// let line = parse_example_for("every deployments as d").unwrap();
+/// let when = parse_when("every deployments.approvers becomes null").unwrap();
+/// assert_eq!(unread_aliases(&line, &when), ["nothing reads the alias d"]);
+/// ```
+pub fn unread_aliases(line: &ExampleForLine, when: &WhenLine) -> Vec<String> {
+    let in_when = when_paths(when);
+    line.items
+        .iter()
+        .enumerate()
+        .map(|(n, item)| (n, example_alias(item)))
+        .filter(|(n, alias)| {
+            let later = line.items[n + 1..]
+                .iter()
+                .any(|item| reads_alias(example_path(item), alias));
+            !later && !in_when.iter().any(|path| reads_alias(path, alias))
+        })
+        .map(|(_, alias)| format!("nothing reads the alias {alias}"))
+        .collect()
+}
+
 pub(crate) fn check_base(check: &Check, hidden: &[Condition]) -> BTreeSet<String> {
     let mut walk = Walk::default();
     for condition in hidden {

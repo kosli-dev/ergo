@@ -17,8 +17,8 @@ pub use print::{
     print_from_condition, print_left_term, print_path, print_path_as_written, print_term,
 };
 pub use rules::{
-    SUBJECT_MARK, check_problems, check_self_problems, for_problems, from_problems,
-    from_self_problems,
+    SUBJECT_MARK, check_problems, check_self_problems, example_for_problems, for_problems,
+    from_problems, from_self_problems, unread_aliases, when_problems,
 };
 pub use tree::*;
 
@@ -91,6 +91,42 @@ pub fn parse_check(line: &str) -> Result<Check, Vec<SyntaxError>> {
         .read_check()
         .map(|(check, _)| check)
         .ok_or_else(|| errors(text, Kind::Check))
+}
+
+/// Reads an example's `when` line, like `every d.approvers becomes d.author`.
+///
+/// It accepts what the `when-line` rule of `spec/sentences.abnf` accepts and nothing else. Whitespace at both ends is dropped. When the line does not read, it returns why, with the messages a check gives where the same rule applies, and names a word a check takes but a `when` line refuses, like `some` or `whose`.
+///
+/// ```
+/// use ergo_policy_sentences::parse_when;
+///
+/// assert!(parse_when("every d.approvers becomes d.author").is_ok());
+/// let errors = parse_when("some d.approvers becomes d.author").unwrap_err();
+/// assert_eq!(errors[0].message, "in a when line, write one of instead of some");
+/// ```
+pub fn parse_when(line: &str) -> Result<WhenLine, Vec<SyntaxError>> {
+    let text = trim(line);
+    Parser::new(text, false)
+        .read_when()
+        .ok_or_else(|| problems::when_errors(text))
+}
+
+/// Reads an example's `for` line, like `every deployments as d`.
+///
+/// It accepts what the `example-for-line` rule of `spec/sentences.abnf` accepts and nothing else. Whitespace at both ends is dropped. When the line does not read, it returns why, with the messages a check's `for` line gives where the same rule applies, and names a word a check's `for` line takes but an example's refuses, like `some`, `whose`, `distinct` or `sorted by`.
+///
+/// ```
+/// use ergo_policy_sentences::parse_example_for;
+///
+/// assert!(parse_example_for("one of deployments as d").is_ok());
+/// assert!(parse_example_for("some deployments as d").is_err());
+/// ```
+pub fn parse_example_for(line: &str) -> Result<ExampleForLine, Vec<SyntaxError>> {
+    let text = trim(line);
+    Parser::new(text, false)
+        .read_example_for(2)
+        .map(|(line, _)| line)
+        .ok_or_else(|| problems::example_for_errors(text))
 }
 
 /// Reads a `for` line, like `every xs as x, last of ys as y`.
