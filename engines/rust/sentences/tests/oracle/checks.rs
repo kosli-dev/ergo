@@ -45,6 +45,96 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of member of ms whose v is at least x.n is 0",
+        "count of member of ms whose v is at least x.n is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of member of ns is at most x.n",
+        "sum of member of ns is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of ms is at most x.n",
+        "count of member of ms is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of mm named by $params.k is at most x.n",
+        "count of member of mm named by $params.k is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of $params.ms is at most x.n",
+        "count of member of $params.ms is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of pm is at most x.n",
+        "count of member of pm is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of member of pm is at most x.n",
+        "sum of member of pm is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of thing.ms is at most x.n",
+        "count of member of thing.ms is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of thing.pm is at most x.n",
+        "count of member of thing.pm is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of w.ms is at most y.n",
+        "count of member of w.ms is at most y.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of $input.ms is at most x.n",
+        "count of member of $input.ms is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of $input is at most x.n",
+        "count of member of $input is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of $params is at most x.n",
+        "count of member of $params is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of o.ms is 1",
+        "count of member of o.ms is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of member of $params.ms is 1",
+        "sum of member of $params.ms is 1",
+        &[],
+        &[],
+    ),
+    (
         "every rs.m, if any, is 1",
         "every rs.m, if any, is 1",
         &[],
@@ -13940,6 +14030,8 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
+    ("every es as x", "every es as x", &[], &[]),
+    ("every es, if any, as x", "every es, if any, as x", &[], &[]),
     (
         "every items as x, last of x.subs sorted by t named by $params.km as y",
         "every items as x, last of x.subs sorted by t named by $params.km as y",

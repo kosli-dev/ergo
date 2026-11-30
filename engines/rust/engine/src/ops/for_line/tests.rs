@@ -984,6 +984,206 @@ fn a_count_under_a_for_line_reads_the_alias_and_lists_the_number_then_the_list()
 }
 
 #[test]
+fn a_tally_of_member_of_an_object_in_params_on_a_for_line_counts_its_members() {
+    let counted = |n: i64| {
+        row_with(
+            "every xs as x",
+            json!("count of member of $params.ms is at most x.n"),
+            json!({"xs": [{"n": n}]}),
+            json!({"ms": {"a": 1, "b": 2}}),
+        )
+    };
+    assert_eq!(counted(3)["cause"], "satisfied");
+    assert_eq!(counted(1)["cause"], "value");
+    let added = row_with(
+        "every xs as x",
+        json!("sum of member of $params.ms is at most x.n"),
+        json!({"xs": [{"n": 3}]}),
+        json!({"ms": {"a": 1, "b": 2}}),
+    );
+    assert_eq!(added["cause"], "satisfied");
+}
+
+#[test]
+fn a_tally_of_an_object_in_params_without_member_of_on_a_for_line_is_still_unusable() {
+    let found = row_with(
+        "every xs as x",
+        json!("count of $params.ms is at most x.n"),
+        json!({"xs": [{"n": 3}]}),
+        json!({"ms": {"a": 1, "b": 2}}),
+    );
+    assert_eq!(found["cause"], "unusable");
+}
+
+#[test]
+fn a_tally_of_member_of_a_root_on_a_for_line_that_isnt_an_object_says_it_needs_an_object_once() {
+    let subject = json!({
+        "xs": [{"n": 1}, {"n": 2}],
+        "o": {"ms": "s"},
+        "t": true,
+        "f": false,
+        "n": 3,
+        "ls": [{"v": 1}]
+    });
+    let params = json!({"ms": "s", "ls": [1, 2]});
+    for (assertion, said) in [
+        (
+            "count of member of o.ms is at most x.n",
+            "o.ms is \"s\", which isn't an object",
+        ),
+        (
+            "count of member of o.ms whose v is 1 is 1",
+            "o.ms is \"s\", which isn't an object",
+        ),
+        (
+            "count of member of t is at most x.n",
+            "t is true, which isn't an object",
+        ),
+        (
+            "sum of member of f is at most x.n",
+            "f is false, which isn't an object",
+        ),
+        (
+            "x.n is at least sum of member of n",
+            "n is 3, which isn't an object",
+        ),
+        (
+            "count of member of ls is at most x.n",
+            "ls is [{\"v\": 1}], which isn't an object",
+        ),
+        (
+            "count of member of $params.ms is at most x.n",
+            "$params.ms is \"s\", which isn't an object",
+        ),
+        (
+            "count of member of $params.ls is at most x.n",
+            "$params.ls is [1, 2], which isn't an object",
+        ),
+    ] {
+        assert_eq!(
+            for_roots(
+                "every xs as x",
+                &[assertion],
+                subject.clone(),
+                params.clone()
+            ),
+            said,
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
+fn a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_says_its_problem_once() {
+    let subject = json!({
+        "xs": [{"n": 1}, {"n": 2}],
+        "k": "a",
+        "mm": {"a": "s"},
+        "ml": {"a": [{"v": 1}]},
+        "mo": {"a": {"v": 1}}
+    });
+    let params = json!({"k": "a", "j": "b", "pm": {"a": "s"}});
+    for (assertion, said) in [
+        (
+            "count of member of mm named by $params.k is at most x.n",
+            "mm.a is \"s\", which isn't an object",
+        ),
+        (
+            "sum of member of ml named by $params.k is at most x.n",
+            "ml.a is [{\"v\": 1}], which isn't an object",
+        ),
+        (
+            "count of member of mm named by k is at most x.n",
+            "mm.a is \"s\", which isn't an object",
+        ),
+        (
+            "count of mm named by $params.k is at most x.n",
+            "mm.a is \"s\", which isn't a list or an object",
+        ),
+        (
+            "count of mo named by $params.k is at most x.n",
+            "mo.a is {\"v\": 1}, which isn't a list",
+        ),
+        (
+            "count of member of mm named by $params.j is at most x.n",
+            "mm.b is missing",
+        ),
+        (
+            "count of member of $params.pm named by $params.k is at most x.n",
+            "$params.pm.a is \"s\", which isn't an object",
+        ),
+        (
+            "count of member of mo named by $params.k is at most x.n",
+            "",
+        ),
+        ("count of ml named by $params.k is at most x.n", ""),
+    ] {
+        assert_eq!(
+            for_roots(
+                "every xs as x",
+                &[assertion],
+                subject.clone(),
+                params.clone()
+            ),
+            said,
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
+fn a_tally_of_member_of_a_root_on_a_for_line_over_an_empty_list_fails_on_the_root_with_or_without_if_any()
+ {
+    use crate::cause::Cause;
+    let subject = json!({
+        "xs": [],
+        "ms": [{"v": 1}, {"v": 5}],
+        "mm": {"a": {"v": 1}, "zz": "s", "n": null}
+    });
+    let params = json!({"k": "zz", "j": "b", "i": "n"});
+    for line in ["every xs as x", "every xs, if any, as x"] {
+        for (assertion, cause, said) in [
+            (
+                "count of member of ms is at most x.n",
+                Cause::Unusable,
+                "ms is [{\"v\": 1}, {\"v\": 5}], which isn't an object",
+            ),
+            (
+                "sum of member of ms is at most x.n",
+                Cause::Unusable,
+                "ms is [{\"v\": 1}, {\"v\": 5}], which isn't an object",
+            ),
+            (
+                "count of member of mm named by $params.k is at most x.n",
+                Cause::Unusable,
+                "mm.zz is \"s\", which isn't an object",
+            ),
+            (
+                "count of member of mm named by $params.j is at most x.n",
+                Cause::Absent,
+                "mm.b is missing",
+            ),
+            (
+                "count of member of mm named by $params.i is at most x.n",
+                Cause::Null,
+                "mm.n is null",
+            ),
+        ] {
+            let found: Vec<(Cause, String)> =
+                for_root_clauses(line, &[assertion], subject.clone(), params.clone())
+                    .into_iter()
+                    .map(|clause| (clause.cause, clause.text))
+                    .collect();
+            assert_eq!(
+                found,
+                vec![(cause, said.to_string())],
+                "{line}: {assertion}"
+            );
+        }
+    }
+}
+
+#[test]
 fn a_failed_sentence_lists_each_value_it_read_in_the_order_it_reads_them() {
     let found = row(
         "every xs as x",
