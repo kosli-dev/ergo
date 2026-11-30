@@ -2815,18 +2815,6 @@
                 },
                 {
                   "locations": [
-                    "/things/0/items/0/v",
-                    "/things/0/items/1/v"
-                  ],
-                  "name": "items[].v",
-                  "outcome": "usable",
-                  "value": [
-                    3,
-                    4
-                  ]
-                },
-                {
-                  "locations": [
                     "/things/0/k"
                   ],
                   "name": "k",
@@ -3394,32 +3382,6 @@
                   ],
                   "name": "count of items",
                   "value": 2
-                },
-                {
-                  "locations": [
-                    "/things/0/items/0",
-                    "/things/0/items/1"
-                  ],
-                  "name": "items[]",
-                  "outcome": "usable",
-                  "value": [
-                    {
-                      "k": "a",
-                      "subs": [
-                        {
-                          "w": 1
-                        }
-                      ],
-                      "v": 3,
-                      "x": 1
-                    },
-                    {
-                      "k": "b",
-                      "subs": [],
-                      "v": 4,
-                      "x": 2
-                    }
-                  ]
                 }
               ],
               "kind": "assertion",
@@ -3683,32 +3645,6 @@
                   ],
                   "name": "count of items",
                   "value": 2
-                },
-                {
-                  "locations": [
-                    "/things/0/items/0",
-                    "/things/0/items/1"
-                  ],
-                  "name": "items[]",
-                  "outcome": "usable",
-                  "value": [
-                    {
-                      "k": "a",
-                      "subs": [
-                        {
-                          "w": 1
-                        }
-                      ],
-                      "v": 3,
-                      "x": 1
-                    },
-                    {
-                      "k": "b",
-                      "subs": [],
-                      "v": 4,
-                      "x": 2
-                    }
-                  ]
                 },
                 {
                   "locations": [
