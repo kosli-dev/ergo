@@ -1470,10 +1470,16 @@ _m_from_message(doc, req, false, cause) := {"message": m} if {
 	m := concat("; ", _once(ms))
 } else := {"message": m} if {
 	not _every_from(req)
+	not _m_keyed_at_object(doc, req)
 	fails := _every_walk(doc, _from_keys(req)).fails
 	count(fails) > 0
 	m := _m_joined([_m_named_fail(object.union(f, {"path": _m_from_item_name(req, f.path)})) | some p in sort({f.path | some f in fails}); some f in fails; f.path == p])
 } else := {}
+
+_m_keyed_at_object(doc, req) if {
+	_keys_step(req)
+	is_object(_target(doc, req))
+}
 
 _fl_notes_once(ts) := [t |
 	some k, x in ts
