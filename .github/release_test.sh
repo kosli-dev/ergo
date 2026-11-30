@@ -11,7 +11,7 @@ git config user.name test
 git config user.email test@example.com
 mkdir -p .github bin engines/rego/src/shared spec/policy spec/report engines/rust/engine engines/rust/cli engines/rust/sentences-wasm
 cp "$script" .github/release.sh
-printf '%s\n' '#!/bin/sh' 'if [ "$1" = api ]; then' '  if [ -n "$STUB_GH_FAIL" ]; then' '    echo "gh: Bad gateway (HTTP 502)" >&2' '    exit 1' '  fi' '  if grep -qxF "${2#repos/kosli-dev/ergo/releases/tags/}" "$STUB_RELEASES" 2> /dev/null; then' '    echo "{}"' '    exit 0' '  fi' '  echo "gh: Not Found (HTTP 404)" >&2' '  exit 1' 'fi' 'echo 1' > bin/gh
+printf '%s\n' '#!/bin/sh' 'if [ "$1" = api ]; then' '  if [ -n "${STUB_GH_ERR+x}" ]; then' '    [ -n "$STUB_GH_ERR" ] && echo "$STUB_GH_ERR" >&2' '    exit 1' '  fi' '  if grep -qxF "${2#repos/kosli-dev/ergo/releases/tags/}" "$STUB_RELEASES" 2> /dev/null; then' '    echo "{}"' '    exit 0' '  fi' '  echo "gh: Not Found (HTTP 404)" >&2' '  exit 1' 'fi' 'echo 1' > bin/gh
 printf '%s\n' '#!/bin/sh' 'if [ -n "$STUB_CRATES_DOWN" ]; then' '  exit "$STUB_CRATES_DOWN"' 'fi' 'for last; do :; done' 'if grep -qxF "${last#https://crates.io/api/v1/crates/}" "$STUB_CRATES" 2> /dev/null; then' '  printf 200' 'else' '  printf "${STUB_CRATES_CODE:-404}"' 'fi' > bin/curl
 chmod +x bin/gh bin/curl
 export STUB_RELEASES="$dir/releases" STUB_CRATES="$dir/crates"
@@ -169,8 +169,13 @@ refuses "Nothing pushed." rego-v0.1.0
 STUB_CRATES_DOWN=7 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0 (curl error 7), so nothing was tagged." rust-v0.1.0
 STUB_CRATES_DOWN=28 refuses "(curl error 28)" rust-v0.1.0
 STUB_CRATES_DOWN=7 refuses "Nothing pushed." rego-v0.1.0
-STUB_GH_FAIL=1 refuses "Could not check GitHub for rego-v0.1.0" rego-v0.1.0
-STUB_GH_FAIL=1 refuses "Could not check GitHub for rust-v0.1.0" rust-v0.1.0
+STUB_GH_ERR="gh: Bad gateway (HTTP 502)" refuses "Could not check GitHub for rego-v0.1.0" rego-v0.1.0
+STUB_GH_ERR="gh: Bad gateway (HTTP 502)" refuses "Could not check GitHub for rust-v0.1.0" rust-v0.1.0
+STUB_GH_ERR="gh: Bad credentials (HTTP 401)" refuses "Could not check GitHub for rego-v0.1.0 (gh: Bad credentials (HTTP 401))" rego-v0.1.0
+STUB_GH_ERR="" refuses "Could not check GitHub for rego-v0.1.0 (gh failed)" rego-v0.1.0
+STUB_GH_ERR="proxyconnect: HTTP 4040" refuses "Could not check GitHub for rego-v0.1.0" rego-v0.1.0
+STUB_GH_ERR="gh: Not Found (HTTP 404" refuses "Could not check GitHub for rego-v0.1.0" rego-v0.1.0
+STUB_GH_ERR="gh: Not Found HTTP 404" refuses "Could not check GitHub for rego-v0.1.0" rego-v0.1.0
 echo spec-v0.1 > "$dir/releases"
 refuses "spec-v0.1 is already released. Release the next version of the spec instead." spec-v0.1
 : > "$dir/releases"
