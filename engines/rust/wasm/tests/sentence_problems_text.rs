@@ -3,7 +3,8 @@ use serde_json::{Value, json};
 
 #[test]
 fn the_sentences_that_do_not_read_come_back_as_json_text_with_their_place() {
-    let policy = r#"{"requirements": {"r": {"checks": {"c": "approved_by is a non empty string"}}}}"#;
+    let policy =
+        r#"{"requirements": {"r": {"checks": {"c": "approved_by is a non empty string"}}}}"#;
     let problems: Value = serde_json::from_str(&sentence_problems_text(policy).unwrap()).unwrap();
     assert_eq!(
         problems,

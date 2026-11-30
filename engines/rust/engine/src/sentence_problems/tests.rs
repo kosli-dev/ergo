@@ -107,10 +107,7 @@ fn reversed(value: &Value) -> Value {
 #[test]
 fn the_list_is_the_same_whatever_order_the_policy_was_written_in() {
     let policy = every_place();
-    assert_eq!(
-        of(&reversed(&policy)).to_string(),
-        of(&policy).to_string()
-    );
+    assert_eq!(of(&reversed(&policy)).to_string(), of(&policy).to_string());
 }
 
 #[test]

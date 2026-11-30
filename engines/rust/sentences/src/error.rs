@@ -9,7 +9,10 @@ pub struct SyntaxError {
     /// The place in the trimmed line, counted in characters from 1. It is set when the message names a column, and on `doesn't parse`, where it is the place the reading that got furthest stopped.
     pub column: Option<usize>,
     /// On `doesn't parse`, the words the line could have taken at `column`, sorted, with `a path`, `a number`, `a string` and `a name` where one of those could go. Empty for every other message.
-    #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "Vec::is_empty"))]
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Vec::is_empty")
+    )]
     pub expected: Vec<String>,
     /// What is wrong.
     pub message: String,

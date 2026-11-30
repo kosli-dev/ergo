@@ -163,8 +163,11 @@ fn an_invalid_string_names_its_column() {
 fn every_invalid_string_gets_its_own_message() {
     assert_eq!(
         errors_of("x whose y is \"\\q\" and z is \"\\u12\""),
-        [one("invalid string at column 14", Some(14)), one("invalid string at column 28", Some(28))]
-            .concat()
+        [
+            one("invalid string at column 14", Some(14)),
+            one("invalid string at column 28", Some(28))
+        ]
+        .concat()
     );
 }
 

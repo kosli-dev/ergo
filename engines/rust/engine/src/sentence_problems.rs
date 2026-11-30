@@ -38,7 +38,10 @@ impl Found {
     fn add(&mut self, keys: &[&str], value: &Value, read: Read) {
         let Value::String(text) = value else { return };
         for error in read(text).err().into_iter().flatten() {
-            let place: String = keys.iter().map(|key| format!("/{}", escaped(key))).collect();
+            let place: String = keys
+                .iter()
+                .map(|key| format!("/{}", escaped(key)))
+                .collect();
             self.problems.push(json!({
                 "place": place,
                 "message": error.message,

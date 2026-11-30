@@ -520,7 +520,12 @@ fn written_wrong(message: &str) -> Value {
 #[test]
 fn the_hints_go_under_a_well_formed_row_that_says_doesn_t_parse() {
     assert_eq!(
-        render(&written_wrong("checks.c: doesn't parse"), &unread_policy(), &PLAIN).unwrap(),
+        render(
+            &written_wrong("checks.c: doesn't parse"),
+            &unread_policy(),
+            &PLAIN
+        )
+        .unwrap(),
         "FAIL built is not met\n    FAIL build fails $well_formed\n      because checks.c: doesn't parse\n      hint: /requirements/built/checks/c stops reading at column 3 (\"isnt\"), where it expected contains, does, ends, equals, exists, is, matches, named, plus or starts\n      hint: /subjects/build/from stops reading at column 21 (\"j\"), where it expected and, followed, ignoring, plus or within\n\n  1 row: 0 passed, 1 failed, 0 out of scope\n\n-> not compliant\n"
     );
 }
