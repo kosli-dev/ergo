@@ -5766,7 +5766,12 @@ fn a_sum_in_a_sentence_reads_a_root_that_holds_a_value_it_cant_add_once_before_a
     }
 }
 
-const UNDECIDED_COUNTS: [(&str, &str, &str); 6] = [
+const UNDECIDED_COUNTS: [(&str, &str, &str); 7] = [
+    (
+        "count of zw whose k is at least $params.min is at most x.n",
+        "unusable",
+        "$params.min is missing; item 2 of zw: k is \"z\", which isn't a number",
+    ),
     (
         "count of zw whose k is 1 is at most x.n",
         "unusable",

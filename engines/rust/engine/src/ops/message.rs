@@ -2237,7 +2237,7 @@ fn listed(list: &str, said: Vec<Clause>) -> Vec<Clause> {
 }
 
 fn is_listed(clause: &Clause) -> bool {
-    clause.kind == clause::Kind::Root && !clause.said.is_empty()
+    matches!(clause.kind, clause::Kind::Root | clause::Kind::List) && !clause.said.is_empty()
 }
 
 pub fn unlisted(clause: Clause) -> Vec<Clause> {
