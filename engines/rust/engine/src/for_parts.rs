@@ -853,19 +853,11 @@ pub fn for_failures(
             }
             let name = match clause.kind {
                 Kind::Root if line_roots.contains(&said) => list_names[0].clone(),
-                Kind::List
-                    if !dead_said.contains(&said)
-                        && !clause
-                            .owners
-                            .iter()
-                            .any(|owner| matches!(owner, Owner::Sentence(_))) =>
-                {
-                    list_names
-                        .iter()
-                        .find(|n| **n == clause.name)
-                        .unwrap_or(&list_names[0])
-                        .clone()
-                }
+                Kind::List if !dead_said.contains(&said) => list_names
+                    .iter()
+                    .find(|n| **n == clause.name)
+                    .unwrap_or(&list_names[0])
+                    .clone(),
                 _ => continue,
             };
             match walked.first_mut() {
@@ -1370,10 +1362,11 @@ fn undecided_alone(line: &For, i: usize, row_inputs: &[Value], ctx: &Ctx) -> Opt
         return None;
     };
     let roots = line.assertion_roots(i, ctx);
+    let undecided = line.undecided_roots(i, ctx);
     if roots.is_empty()
-        || !roots
+        || !clause::lines(&roots)
             .iter()
-            .all(|root| root.kind == Kind::List && !root.said.is_empty())
+            .all(|root| undecided.contains(root))
     {
         return None;
     }

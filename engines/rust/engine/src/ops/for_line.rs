@@ -1896,6 +1896,18 @@ impl For {
         texts
     }
 
+    /// What the sentence at `idx` says about the items that a `count of`'s
+    /// `whose` can't decide, when the count reads a root from outside the
+    /// items and its `whose` reads no alias of the line: one line per count.
+    pub fn undecided_roots(&self, idx: usize, ctx: &Ctx) -> Vec<String> {
+        self.sentences
+            .get(idx)
+            .map(|sentence| {
+                super::clause::lines(&undecided_count_clauses(&sentence.check, &outer_ctx(ctx)))
+            })
+            .unwrap_or_default()
+    }
+
     /// What the `whose` clauses of the `for` line's own items say about a
     /// root they read outside the items, when it can't be read or used.
     pub fn whose_roots(&self, ctx: &Ctx) -> Vec<String> {
@@ -3434,14 +3446,9 @@ fn row_clauses(roots: Vec<Clause>, items: &[Clause], free: usize) -> Vec<Clause>
         group if group < free => group,
         group => after + group,
     };
-    let (read, broke): (Vec<Clause>, Vec<Clause>) = roots.into_iter().partition(|root| {
-        root.kind == super::clause::Kind::Root
-            || root.kind == super::clause::Kind::List
-                && root
-                    .owners
-                    .iter()
-                    .any(|owner| matches!(owner, Owner::Sentence(_)))
-    });
+    let (read, broke): (Vec<Clause>, Vec<Clause>) = roots
+        .into_iter()
+        .partition(|root| root.kind == super::clause::Kind::Root);
     read.into_iter()
         .chain(broke.iter().chain(items).map(|clause| Clause {
             said: named_once(clause.said.clone()),
@@ -4369,7 +4376,7 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
                 let text = super::clause::text(&super::clause::shown(&items));
                 said.push(Clause {
                     said: items,
-                    ..Clause::list(&crate::name::name(root), cause, text)
+                    ..Clause::root(&crate::name::name(root), cause, text)
                 });
             }
         }
