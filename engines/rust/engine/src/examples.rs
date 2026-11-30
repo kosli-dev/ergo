@@ -548,6 +548,17 @@ pub fn runs(examples: &[Example]) -> Vec<Example> {
 
 const VARIATIONS_SHOWN: usize = 3;
 
+struct Tried {
+    changed: String,
+    problems: Vec<String>,
+    shown: BTreeSet<(String, String, bool)>,
+}
+
+fn listed(tried: &[Tried], style: Option<&Style>, most: Option<usize>) -> Vec<String> {
+    let _ = (tried, style, most);
+    Vec::new()
+}
+
 fn varied(
     example: &Example,
     variations: &[Variation],
@@ -702,3 +713,6 @@ pub fn results_styled(
     };
     (text, code)
 }
+
+#[cfg(test)]
+mod tests;
