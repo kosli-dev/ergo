@@ -61533,7 +61533,7 @@
     "cases": [
       {
         "description": "on the left of a compare, on the right and in a followed by piece",
-        "rules": ["path.field_step", "compare.inputs", "compare.join"],
+        "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs"],
         "input": {"things": [{"id": "t", "ab": "x", "m": {"x": "x"}, "p": "x", "q": "x"}]},
         "results": [
           {
@@ -61788,7 +61788,7 @@
       },
       {
         "description": "when the field can't be read",
-        "rules": ["path.field_step", "compare.inputs", "compare.join"],
+        "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs"],
         "input": {"things": [{"id": "t", "ab": "x", "m": {"x": "x"}, "q": "x"}]},
         "results": [
           {
@@ -62551,7 +62551,7 @@
     "cases": [
       {
         "description": "lists the field right after the list or the path it names, before the other side, on either side, and fails as the field says",
-        "rules": ["path.field_step", "tally.inputs", "location.worked_out"],
+        "rules": ["path.field_step", "tally.inputs", "location.worked_out", "path.field_step.inputs"],
         "input": {"things": [{"id": "t1", "m": {"k": [1, 2]}, "n": {"k": 1}, "q": 2, "p": "k"}, {"id": "t2", "m": {"k": [1, 2]}, "n": {"k": 1}, "q": 2}, {"id": "t3", "m": {"k": [1, 2]}, "n": {"k": 1}, "q": 2, "p": null}, {"id": "t4", "m": {"k": [1, 2]}, "n": {"k": 1}, "q": 2, "p": 3}]},
         "results": [
           {
@@ -65111,7 +65111,7 @@
     "cases": [
       {
         "description": "lists the field right after the walked list",
-        "rules": ["path.field_step", "walk.inputs"],
+        "rules": ["path.field_step", "walk.inputs", "path.field_step.inputs"],
         "input": {"things": [{"id": "t1", "m": {"k": [1, 2]}, "p": "k"}, {"id": "t2", "m": {"k": [1, 2]}}, {"id": "t3", "m": {"k": [1, 2]}, "p": null}, {"id": "t4", "m": {"k": [1, 2]}, "p": 3}]},
         "results": [
           {

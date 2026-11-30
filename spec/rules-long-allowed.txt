@@ -43,11 +43,6 @@ outcome.print
 parts.tag
 parts.where
 parts.written_wrong
-path.field_step
-path.not_an_object
-path.ref_step
-path.start
-path.unusable
 policy.no_requirements
 policy.old_fields
 policy.unknown_fields
