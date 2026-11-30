@@ -8,7 +8,7 @@ USAGE = """usage: .github/rules.sh [--any] WORD...
        .github/rules.sh --name RULE
 
 Always check the spec rules first, before a question or a decision. This prints the rules of spec/semantics.md and spec/syntax.md
-whose name or text contains every WORD (any of them with --any), with how many spec
+whose name, text or examples contain every WORD (any of them with --any), with how many spec
 cases cite each. --name prints one rule in full and the cases that cite it."""
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,13 +31,28 @@ def read_rules():
             m = re.match(r"^\*\*\[([a-z_.]+)\]\*\*\s*(.*)$", line)
             if m:
                 body = [m.group(2)]
-                for rest in lines[i + 1:]:
-                    if rest.startswith("#") or rest.startswith("<!-- examples: ") or re.match(r"^\*\*\[[a-z_.]+\]\*\*", rest):
+                examples = []
+                rest = lines[i + 1:]
+                for j, line in enumerate(rest):
+                    if line.startswith("<!-- examples: "):
+                        examples = example_rows(rest[j + 1:])
                         break
-                    if rest.strip():
-                        body.append(rest)
-                rules[m.group(1)] = {"file": file, "heading": heading, "text": " ".join(body).strip()}
+                    if line.startswith(("#", "```", "|")) or re.match(r"^\*\*\[[a-z_.]+\]\*\*", line):
+                        break
+                    if line.strip():
+                        body.append(line)
+                rules[m.group(1)] = {"file": file, "heading": heading, "text": " ".join(body).strip(), "examples": " ".join(examples)}
     return rules
+
+
+def example_rows(lines):
+    rows = []
+    for line in lines:
+        if line.startswith("<!-- end examples"):
+            break
+        if line.startswith("|"):
+            rows.append(line)
+    return rows[2:]
 
 
 def read_cases():
@@ -93,7 +108,7 @@ def main(argv):
         return 0
     found = []
     for name, rule in rules.items():
-        searchable = name.replace(".", " ").replace("_", " ") + " " + name + " " + rule["text"]
+        searchable = name.replace(".", " ").replace("_", " ") + " " + name + " " + rule["text"] + " " + rule["examples"]
         matched = sum(1 for w in argv if has_any_spelling(w, searchable))
         if matched == len(argv) or (any_mode and matched > 0):
             found.append((-matched, name))

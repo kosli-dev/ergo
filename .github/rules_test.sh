@@ -140,6 +140,47 @@ if out=$(RULES_SPEC_DIR=$dir/steps sh "$script" gadget); then
   exit 1
 fi
 
+echo "rules.sh finds a rule by a word in the rows of its examples table, but not by the table's header or note"
+out=$(RULES_SPEC_DIR=$dir/steps sh "$script" widget)
+case $out in *"steps.read"*) ;; *) echo "a word in an example row should find steps.read: $out" >&2; exit 1 ;; esac
+case $out in *"widget"*) echo "the example rows should not be printed: $out" >&2; exit 1 ;; esac
+if out=$(RULES_SPEC_DIR=$dir/steps sh "$script" Policy); then
+  echo "the header of an examples table is not searched: $out" >&2
+  exit 1
+fi
+
+echo "rules.sh stops a rule at a code block or a table, so the words of a yaml block or of a section's table don't find it"
+mkdir -p "$dir/blocks/cases"
+cat > "$dir/blocks/semantics.md" <<'DOC'
+# Blocks
+
+## Reading
+
+**[blocks.code]** A rule with a code block.
+
+```yaml
+sprocket: 1
+```
+
+A paragraph about a gizmo.
+
+**[blocks.table]** A rule before a section table.
+
+The words of the section:
+
+| word    | meaning |
+| ------- | ------- |
+| doohick | a thing |
+DOC
+for word in yaml sprocket gizmo doohick; do
+  if out=$(RULES_SPEC_DIR=$dir/blocks sh "$script" "$word"); then
+    echo "$word should find no rule: $out" >&2
+    exit 1
+  fi
+done
+out=$(RULES_SPEC_DIR=$dir/blocks sh "$script" section)
+case $out in *"blocks.table"*) ;; *) echo "the paragraph before a table is still the rule's: $out" >&2; exit 1 ;; esac
+
 echo "rules.sh prints no traceback when its output is cut short by head"
 mkdir -p "$dir/big/cases"
 awk 'BEGIN {
