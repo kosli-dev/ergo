@@ -40,3 +40,36 @@ test_distinct_member_of_without_every_says_each_of_its_three_problems if {
 		`on a from line, member of goes after every, like "every member of record.evidence"`,
 	}
 }
+
+_id_problems(from, id) := ergo._s_field_problems("d", {"from": from, "identified_by": id}, "identified_by", {"d": {"identified_by": ergo._s_id_read(id)}}, {"d": ergo._from_line(from)})
+
+test_its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong if {
+	every from in ["builds.tests", "$input.ds", "art.pulls", "builds[0].tests", "art named by $params.k"] {
+		_id_problems(from, "its position") == ["its position needs a from line that reads a list: write its location"]
+	}
+}
+
+test_its_position_on_a_from_line_that_can_read_a_list_has_no_problem if {
+	every from in ["ds", "$input", "builds[0]", "$input[0]", "first of builds", "every builds.tests", "every member of records.evidence", "every distinct sbom.components whose x exists"] {
+		_id_problems(from, "its position") == []
+	}
+}
+
+test_its_location_and_its_value_need_no_list if {
+	every id in ["its location", "its value"] {
+		_id_problems("builds.tests", id) == []
+	}
+}
+
+test_a_form_on_a_keyed_subject_has_only_the_keyed_problem if {
+	every id in ["its location", "its position", "its value"] {
+		_id_problems("art.suites named by each of $params.names", id) == ["not allowed with named by each of: the key is the id"]
+	}
+}
+
+test_a_form_is_carried_into_the_compiled_subject if {
+	every form in ["location", "position", "value"] {
+		ergo._s_id_field({"identified_by": {"form": form}}) == {"identified_by": {"form": form}}
+	}
+	ergo._s_id_field({"identified_by": {"path": ["id"]}}) == {"identified_by": ["id"]}
+}
