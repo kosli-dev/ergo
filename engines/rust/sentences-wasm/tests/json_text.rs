@@ -40,6 +40,25 @@ fn a_syntax_error_gives_its_message_and_column() {
 }
 
 #[test]
+fn a_line_that_does_not_parse_gives_where_it_stopped_and_the_words_it_expected() {
+    let answer = json(&parse_check_text("approved_by is a non empty string"));
+    assert_eq!(
+        answer["errors"],
+        serde_json::json!([{
+            "column": 18,
+            "expected": ["boolean", "list", "non-empty", "number", "object", "string"],
+            "message": "doesn't parse"
+        }])
+    );
+}
+
+#[test]
+fn an_error_that_expects_no_words_has_no_expected() {
+    let answer = json(&parse_check_text("x is \"a"));
+    assert!(answer["errors"][0].get("expected").is_none());
+}
+
+#[test]
 fn an_error_without_a_column_gives_null() {
     let answer = json(&parse_for_text("every xs"));
     let error = &answer["errors"][0];

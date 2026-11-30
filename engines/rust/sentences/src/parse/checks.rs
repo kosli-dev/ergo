@@ -213,7 +213,11 @@ impl Parser {
 
     pub(super) fn alias_after(&self, i: usize) -> Option<(String, usize)> {
         let j = self.ws(i).and_then(|m| self.lead(m, "as"))?;
-        self.bare_key(j)
+        let name = self.bare_key(j);
+        if name.is_none() {
+            self.expect(j, "a name");
+        }
+        name
     }
 
     fn strict_item(&self, i: usize) -> Reads<(ForItem, Notes)> {

@@ -229,7 +229,13 @@ fn a_policy_written_wrong_breaks_every_example_whatever_the_lines_say() {
         &report,
         &policy,
     );
-    assert_eq!(checked.problems.len(), 1, "{:?}", checked.problems);
+    assert!(
+        checked.problems[1..]
+            .iter()
+            .all(|line| line.starts_with("  hint: ")),
+        "{:?}",
+        checked.problems
+    );
     assert!(
         checked.problems[0].starts_with("the policy is written wrong: reviewed: "),
         "{:?}",
@@ -1210,6 +1216,22 @@ fn a_line_for_well_formed_does_not_stop_a_policy_written_wrong_from_breaking_the
     assert_eq!(
         checked.problems,
         vec!["the policy is written wrong: approved: subject: not in subjects"]
+    );
+}
+
+#[test]
+fn a_sentence_that_does_not_parse_gives_a_hint_under_the_policy_written_wrong() {
+    let mut policy = policy();
+    policy["requirements"]["approved"]["checks"]["approver_set"] =
+        json!("approver is a non empty string");
+    let report = ergo_policy_engine::report(&input(), &policy, &json!({}));
+    let checked = examples::check(&json!(["not compliant"]), &report, &policy);
+    assert_eq!(
+        checked.problems,
+        vec![
+            "the policy is written wrong: approved: checks.approver_set: doesn't parse",
+            "  hint: /requirements/approved/checks/approver_set stops reading at column 15 (\"non\"), where it expected boolean, list, non-empty, number, object or string"
+        ]
     );
 }
 

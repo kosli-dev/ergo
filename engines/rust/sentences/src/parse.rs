@@ -1,11 +1,13 @@
 use crate::tree::*;
 use crate::words::is_word;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 
 mod changes;
 mod checks;
+#[cfg(test)]
+mod tests;
 
 pub(crate) use changes::EXAMPLE_ITEM_START;
 pub(crate) use checks::{DISTINCT_PLACE, ITEM_START, Note, Notes};
@@ -125,6 +127,12 @@ impl FromRead {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Stop {
+    pub(crate) column: usize,
+    pub(crate) expected: Vec<String>,
+}
+
 pub(crate) struct Parser {
     c: Vec<char>,
     lenient: bool,
@@ -133,6 +141,7 @@ pub(crate) struct Parser {
     assertion_memo: Heads<Noted<Assertion>>,
     item_memo: Heads<Noted<ForItem>>,
     example_item_memo: Heads<(ExampleForItem, changes::Words)>,
+    furthest: Option<RefCell<(usize, BTreeSet<String>)>>,
 }
 
 fn is_key_start(ch: char) -> bool {
@@ -153,6 +162,45 @@ impl Parser {
             assertion_memo: RefCell::new(HashMap::new()),
             item_memo: RefCell::new(HashMap::new()),
             example_item_memo: RefCell::new(HashMap::new()),
+            furthest: None,
+        }
+    }
+
+    pub(crate) fn probe(text: &str) -> Self {
+        Parser {
+            furthest: Some(RefCell::new((0, BTreeSet::new()))),
+            ..Parser::new(text, false)
+        }
+    }
+
+    pub(crate) fn stop(&self) -> Stop {
+        let (at, expected) = self
+            .furthest
+            .as_ref()
+            .map(|furthest| furthest.borrow().clone())
+            .unwrap_or_default();
+        Stop {
+            column: at + 1,
+            expected: expected.into_iter().collect(),
+        }
+    }
+
+    fn expect(&self, i: usize, what: &str) {
+        self.reach(i, Some(what));
+    }
+
+    fn reach(&self, i: usize, what: Option<&str>) {
+        let Some(furthest) = &self.furthest else {
+            return;
+        };
+        let mut furthest = furthest.borrow_mut();
+        if i > furthest.0 {
+            *furthest = (i, BTreeSet::new());
+        }
+        if i == furthest.0
+            && let Some(what) = what
+        {
+            furthest.1.insert(what.to_string());
         }
     }
 
@@ -164,13 +212,24 @@ impl Parser {
         self.c.get(i).copied()
     }
 
+    fn between_words(&self, i: usize) -> bool {
+        i == 0 || !(self.at(i - 1).is_some_and(is_key_char) && self.at(i).is_some_and(is_key_char))
+    }
+
     fn lit(&self, i: usize, text: &str) -> Option<usize> {
+        let word = text.chars().all(|ch| ch.is_ascii_alphabetic() || ch == '-');
         let mut j = i;
         for ch in text.chars() {
             if self.at(j) != Some(ch) {
+                if word {
+                    self.expect(i, text);
+                }
                 return None;
             }
             j += 1;
+        }
+        if word && !self.between_words(j) {
+            self.expect(i, text);
         }
         Some(j)
     }
@@ -180,7 +239,14 @@ impl Parser {
         while self.at(j) == Some(' ') {
             j += 1;
         }
-        if j > i { Some(j) } else { None }
+        if j > i || (self.furthest.is_some() && i == self.len()) {
+            Some(j)
+        } else {
+            if self.between_words(i) {
+                self.reach(i, None);
+            }
+            None
+        }
     }
 
     fn words(&self, i: usize, spelling: &str) -> Option<usize> {
@@ -326,7 +392,11 @@ impl Parser {
         if self.at(j) == Some('-') {
             j += 1;
         }
-        j = self.int(j)?;
+        let Some(after) = self.int(j) else {
+            self.expect(i, "a number");
+            return None;
+        };
+        j = after;
         if self.at(j) == Some('.') {
             let end = self.digits(j + 1);
             if end > j + 1 {
@@ -353,6 +423,8 @@ impl Parser {
             Some('\'') => out.extend(self.sq(i).map(|(s, j)| (Value::String(s), j))),
             Some('-' | '0'..='9') => out.extend(self.number(i).map(|(n, j)| (Value::Number(n), j))),
             _ => {
+                self.expect(i, "a number");
+                self.expect(i, "a string");
                 if let Some(j) = self.lit(i, "true") {
                     out.push((Value::True, j));
                 } else if let Some(j) = self.lit(i, "false") {
@@ -525,6 +597,7 @@ impl Parser {
 
     fn plain_path(&self, i: usize, side: Side) -> Reads<Path> {
         let Some((start, j)) = self.start(i, side) else {
+            self.expect(i, "a path");
             return Vec::new();
         };
         self.steps(j)
@@ -1255,6 +1328,12 @@ impl Parser {
     }
 
     pub(crate) fn whole<T>(&self, reads: Reads<T>) -> Option<T> {
+        for (_, end) in &reads {
+            if *end < self.len() && self.between_words(*end) {
+                let next = self.ws(*end).unwrap_or(*end);
+                self.reach(next, None);
+            }
+        }
         reads
             .into_iter()
             .find(|(_, end)| *end == self.len())

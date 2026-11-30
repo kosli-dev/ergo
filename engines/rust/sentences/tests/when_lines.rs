@@ -293,6 +293,7 @@ fn an_unclosed_quote_names_its_column_as_in_a_check() {
         parse_when("x becomes \"a").unwrap_err(),
         [SyntaxError {
             column: Some(11),
+            expected: Vec::new(),
             message: "unclosed quote at column 11".into(),
         }]
     );
