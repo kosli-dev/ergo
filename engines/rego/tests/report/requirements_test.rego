@@ -48,7 +48,13 @@ test_an_object_or_a_list_under_its_value_has_no_id_and_is_unusable_and_not_absen
 		p.text == concat("", ["item 2 of licenses is ", pair[1], ", which isn't text, a number or true or false"])
 		p.at == "/licenses/1"
 		p.value == pair[0]
-		ergo._ms_item_read({"subject": "d"}, p, ["licenses"]).value == null with ergo._id_of as by_value
+	}
+}
+
+test_the_read_of_an_id_by_its_value_holds_the_value_it_read_when_it_cannot_be_used if {
+	every v in [{"a": 1}, ["GPL"]] {
+		p := ergo._id_fault_place({"subject": v, "at": "/licenses/1", "c": ["licenses", 1]}, {"subject": "d"}, {"licenses": ["MIT", v]}) with ergo._id_of as by_value
+		ergo._ms_item_read({"subject": "d"}, p, ["licenses"]) == {"name": "licenses[1]", "value": v, "locations": ["/licenses/1"], "outcome": "unusable"} with ergo._id_of as by_value
 	}
 }
 
