@@ -39,13 +39,12 @@ _named_root_states(subj, c) := (_plain_root_states(subj, c) | {st |
 }
 
 _undecided_tallies(subj, c) := {y |
-	_reads_unbound_alias(c)
 	some y in _line_tallies(c)
-	_basic_form(y) == "count_of"
 	object.get(y, "whose", []) != []
-	p := y.count_of
+	p := object.get(y, "count_of", null)
 	is_array(p)
 	p[0] == _root_marker
+	_reads_unbound_alias(c)
 	not _tally_root_failed(subj, c, p)
 	not _whose_reads_unbound(y)
 	_undecided_states(subj, y) != set()
