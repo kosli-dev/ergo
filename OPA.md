@@ -9,6 +9,7 @@ This page follows the latest release of `ergo.rego`.
 - [Calling ergo.rego from Rego](#calling-ergorego-from-rego)
 - [Numbers](#numbers)
 - [Compiling to Wasm](#compiling-to-wasm)
+- [A sentence that doesn't parse](#a-sentence-that-doesnt-parse)
 - [Compiling a policy](#compiling-a-policy)
 - [Failing closed](#failing-closed)
 - [Policies written before 0.1](#policies-written-before-01)
@@ -204,6 +205,12 @@ const policy = await loadPolicy(wasm, undefined, { "time.parse_rfc3339_ns": pars
 ```
 
 The module needs about 270 KB of memory before it starts, for the data `ergo.rego` compiles to. `@open-policy-agent/opa-wasm` gives a module 5 pages of 64 KB, 320 KB, when `loadPolicy` gets no memory argument, and that is enough today. If your host creates its own `WebAssembly.Memory`, give it more than that, for example `{ initial: 16 }` (1 MB), to leave room. The number can change between releases. When the memory is too small, loading fails before anything is evaluated, with an error like `WebAssembly.instantiate(): data segment 4 is out of bounds`.
+
+## A sentence that doesn't parse
+
+A sentence that `ergo.rego` can't read gives `doesn't parse` in the `$well_formed` row, like `checks.approved: doesn't parse`, and nothing more. A host that runs only OPA sees that and no column.
+
+The Rust sentence parser also says where its reading stopped and which words it expected there, beside the report and never in it. For `approved_by is a non empty string`, it stops at column 18, `non`, and expects `boolean`, `list`, `non-empty`, `number`, `object` or `string`. The `ergo` command prints that as a hint with either engine, see [CLI.md](CLI.md). A browser page that runs `ergo.rego` can load the parser's Wasm build, `ergo-policy-sentences-wasm`, to show the hint: see [Where a sentence stops reading](engines/rust/README.md#where-a-sentence-stops-reading). It should show no hint when the parser and `ergo.rego` don't follow the same spec version, because then they may not read a sentence the same way.
 
 ## Compiling a policy
 

@@ -53,13 +53,19 @@ assert_eq!(check_problems(&wrong, &[]), [r#""is not null" is written "exists""#]
 let errors = parse_check("x is \"a").unwrap_err();
 assert_eq!(errors[0].message, "unclosed quote at column 6");
 assert_eq!(errors[0].column, Some(6));
+
+let stopped = parse_check("approved_by is a non empty string").unwrap_err();
+assert_eq!(stopped[0].message, "doesn't parse");
+assert_eq!(stopped[0].column, Some(18));
+assert_eq!(stopped[0].expected, ["boolean", "list", "non-empty", "number", "object", "string"]);
 ```
 
 An editor reads each line with the `parse_` function for its kind, shows the `SyntaxError`s of a line that doesn't read, and the `_problems` of one that does.
 
 - `parse_check`, `parse_for`, `parse_from` and `parse_path` read what [`spec/sentences.abnf`](https://github.com/kosli-dev/ergo/blob/main/spec/sentences.abnf) allows and nothing else. Whitespace at both ends is dropped: every character with Unicode's `White_Space` property, as [sentence.ends](https://github.com/kosli-dev/ergo/blob/main/spec/syntax.md#the-grammar) lists them, which is what Rust's `str::trim` drops. Between words only spaces count, so a tab there doesn't read. A bare first key is never a word of the grammar: write `.empty` for a field called `empty`. A quoted first key, like `"empty"`, is read as `.empty`, and prints that way.
 - When the grammar allows two readings, the tree is the one `ergo.rego` picks, and a line that the first choice can't finish is read the other way.
-- A failed read gives the messages `ergo.rego` gives for the same line, in its order, as `SyntaxError { column, message }`. `column` counts characters of the trimmed line from 1, and is only set when the message names a column. For a `from` line the columns count from the text after a leading `every`, as `ergo.rego` does.
+- A failed read gives the messages `ergo.rego` gives for the same line, in its order, as `SyntaxError { column, expected, message }`. `column` counts characters of the trimmed line from 1, and is set when the message names a column. For a `from` line the columns in a message count from the text after a leading `every`, as `ergo.rego` does.
+- `doesn't parse` says nothing about where, so it also gets a hint that `ergo.rego` doesn't give: `column` is where the reading that got furthest stopped, and `expected` lists the words the line could have taken there, sorted, with `a path`, `a number`, `a string` or `a name` where one of those could go. The column counts in the trimmed line, for a `from` line too. A reading stops only between words, so `x isnt 1` stops at `isnt`, and when it reached the end of the line the column is one past the last character. `expected` is empty for every other message, and for `doesn't parse` when the line should have ended at the column, like `x becomes 1 plus 2`, where a `when` line ends after `1`.
 - A `$<word>` other than `$params` and `$input` reads as a start or a reference, as `Start::Unknown` and `Reference::Unknown`, and the line is written wrong with `unknown name`. `parse_path` is the exception: it rejects a path that holds one. Keys and strings are decoded. Numbers, positions and bracket indexes keep their digits as written, so the caller decides what a number that is too big means.
 - The printed sentence is canonical: one space between words, `equals` before a field and `is` before a value, `is in` before a path and `is one of` before values, numbers in plain decimal form, keys bare when they can be, strings in single quotes when they hold a backslash and nothing that needs escaping, and a bracket index that ends a path as `item N of`. A bracket index too big to be a list position, which is written wrong, prints as written.
 - `aliases` are the names that shadow a field, like a `for` alias or a part. A field written with a dot and called like one of them keeps its dot when printed.

@@ -25,7 +25,7 @@ assert_eq!(report["compliant"], json!(false));
 assert_eq!(violations(&report).as_array().unwrap().len(), 1);
 ```
 
-`report` gives the whole report and `violations` lists only what failed. It reads sentences with [`ergo-policy-sentences`](https://crates.io/crates/ergo-policy-sentences). To run it from a terminal, use [`ergo-policy-cli`](https://crates.io/crates/ergo-policy-cli).
+`report` gives the whole report and `violations` lists only what failed. `sentence_problems` isn't part of the report: it lists each sentence of a policy that doesn't read, with its place in the policy as a JSON pointer, like `/requirements/prod_deploy/checks/fresh/assert`, the message, the column where the reading stopped and the words it expected there. The report still says only `doesn't parse`, as `ergo.rego`'s does. It reads sentences with [`ergo-policy-sentences`](https://crates.io/crates/ergo-policy-sentences). To run it from a terminal, use [`ergo-policy-cli`](https://crates.io/crates/ergo-policy-cli).
 
 ## Order of the modules
 

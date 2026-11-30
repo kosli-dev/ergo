@@ -2,7 +2,7 @@
 
 Reads Ergo's sentences in a browser or in Node, without the engine. It wraps [`ergo-policy-sentences`](../sentences/README.md), and only strings cross the boundary: a line goes in, JSON text comes out.
 
-- `parseCheck(line)`, `parseFor(line)`, `parseFrom(line)` and `parsePath(line)` return `{"tree": ...}`, or `{"errors": [{"column": ..., "message": ...}]}` when the line doesn't read. `column` is `null` when the message names none.
+- `parseCheck(line)`, `parseFor(line)`, `parseFrom(line)` and `parsePath(line)` return `{"tree": ...}`, or `{"errors": [{"column": ..., "message": ...}]}` when the line doesn't read. `column` is `null` when the message names none. On `doesn't parse`, `column` is where the reading stopped and `expected` lists the words the line could have taken there, like `["boolean", "list", "non-empty", "number", "object", "string"]` for `approved_by is a non empty string`, which stops at column 18. An error with no such words has no `expected`, so read it as `error.expected ?? []`.
 - `checkProblems(tree, aliases)` and `forProblems(tree, aliases)` return `{"problems": [...]}` for a tree you give as JSON text. `aliases` is a JSON array of names.
 - `fromProblems(tree)` does the same for a `from` line.
 - `printCheck(tree, aliases)` and `printFor(tree, aliases)` write a tree back as a line, and `printFrom(tree, aliases, parents)` does it for a `from` line.
