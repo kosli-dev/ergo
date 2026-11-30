@@ -44,7 +44,7 @@ impl Parser {
         )
     }
 
-    fn whose_opt(&self, i: usize) -> Reads<Chain<Condition>> {
+    pub(super) fn whose_opt(&self, i: usize) -> Reads<Chain<Condition>> {
         let mut out = Vec::new();
         if let Some(k) = self.ws(i) {
             out.extend(self.conditions(k));
@@ -53,7 +53,7 @@ impl Parser {
         out
     }
 
-    fn if_any_opt(&self, i: usize) -> Vec<(bool, usize)> {
+    pub(super) fn if_any_opt(&self, i: usize) -> Vec<(bool, usize)> {
         let mut out = Vec::new();
         if let Some(j) = self.if_any(i) {
             out.push((true, j));
@@ -177,7 +177,7 @@ impl Parser {
         })
     }
 
-    fn sorted_opt(&self, i: usize) -> Reads<Option<SortedBy>> {
+    pub(super) fn sorted_opt(&self, i: usize) -> Reads<Option<SortedBy>> {
         let mut out = Vec::new();
         if let Some(j) = self.ws(i).and_then(|m| self.lead(m, "sorted by")) {
             let paths: Reads<Path> = if self.lenient {
@@ -211,7 +211,7 @@ impl Parser {
         out
     }
 
-    fn alias_after(&self, i: usize) -> Option<(String, usize)> {
+    pub(super) fn alias_after(&self, i: usize) -> Option<(String, usize)> {
         let j = self.ws(i).and_then(|m| self.lead(m, "as"))?;
         self.bare_key(j)
     }

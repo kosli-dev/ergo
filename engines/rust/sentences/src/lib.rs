@@ -105,8 +105,10 @@ pub fn parse_check(line: &str) -> Result<Check, Vec<SyntaxError>> {
 /// assert_eq!(errors[0].message, "in a when line, write one of instead of some");
 /// ```
 pub fn parse_when(line: &str) -> Result<WhenLine, Vec<SyntaxError>> {
-    let _ = line;
-    Err(vec![SyntaxError::new("doesn't parse".to_string())])
+    let text = trim(line);
+    Parser::new(text, false)
+        .read_when()
+        .ok_or_else(|| problems::when_errors(text))
 }
 
 /// Reads an example's `for` line, like `every deployments as d`.

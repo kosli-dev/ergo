@@ -4,6 +4,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+mod changes;
 mod checks;
 
 pub(crate) use checks::{DISTINCT_PLACE, ITEM_START, Note, Notes};

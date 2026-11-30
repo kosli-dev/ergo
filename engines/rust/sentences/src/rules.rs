@@ -110,8 +110,34 @@ pub fn from_problems(line: &FromLine) -> Vec<String> {
 /// assert_eq!(when_problems(&line), ["unknown name $foo"]);
 /// ```
 pub fn when_problems(line: &WhenLine) -> Vec<String> {
-    let _ = line;
-    Vec::new()
+    when_base(line).into_iter().collect()
+}
+
+const WALK_TOO_LONG: &str = "every and one of over more than ten steps aren't supported yet";
+const MOST_WALK_STEPS: usize = 10;
+
+pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
+    let mut walk = Walk::default();
+    let (choices, path, value) = match line {
+        WhenLine::Becomes {
+            choices,
+            path,
+            value,
+            ..
+        } => (*choices, path, Some(value)),
+        WhenLine::GoesMissing { choices, path, .. } => (*choices, path, None),
+        WhenLine::Gets { path, value } => (None, path, Some(value)),
+    };
+    walk.path(path);
+    if choices.is_some() && written_steps(path) > MOST_WALK_STEPS {
+        walk.out.insert(WALK_TOO_LONG.to_string());
+    }
+    match value {
+        Some(WhenValue::Value(value)) => walk.value(value),
+        Some(WhenValue::Path(path)) => walk.path(path),
+        None => {}
+    }
+    walk.finish()
 }
 
 /// Lists what is written wrong in an example's `for` line that was read.
