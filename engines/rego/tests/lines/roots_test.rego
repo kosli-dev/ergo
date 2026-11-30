@@ -479,3 +479,21 @@ test_a_sum_in_a_sentence_under_a_for_line_reads_a_root_it_cant_add_before_any_it
 		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params
 	}
 }
+
+test_a_root_a_plus_adds_in_a_sentence_under_a_for_line_is_read_before_any_item if {
+	subj := {"xs": [], "zs": "s", "zl": [1], "zn": null, "zg": 2}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["x.n is at least zs plus 1", "unusable", [`zs is "s", which isn't a number`]],
+		["1 plus zl is at most x.n", "unusable", ["zl is [1], which isn't a number"]],
+		["x.n is at least $params.q plus 1", "unusable", [`$params.q is "s", which isn't a number`]],
+		["x.n is at least 1 plus zn", "null", ["zn is null"]],
+		["x.n is at least zm plus 1", "absent", ["zm is missing"]],
+		["x.n is at least zg plus 1", "", []],
+	] {
+		[assertion, flaw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"q": "s"}
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"q": "s"}
+	}
+}
