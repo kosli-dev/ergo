@@ -140,7 +140,9 @@ fn name(place: &[PathStep], params: bool) -> String {
     };
     for seg in place {
         match seg {
-            PathStep::Key(key) if text.is_empty() && is_word(key) => text.push_str(&format!(".{key}")),
+            PathStep::Key(key) if text.is_empty() && is_word(key) => {
+                text.push_str(&format!(".{key}"))
+            }
             PathStep::Key(key) if text.is_empty() => text.push_str(&key_text(key)),
             PathStep::Key(key) => text.push_str(&format!(".{}", key_text(key))),
             PathStep::Index(index) => text.push_str(&format!("[{index}]")),
@@ -686,7 +688,9 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     let mut removed: Vec<&[PathStep]> = Vec::new();
     for edit in choice {
         match edit {
-            Edit::Becomes { path, value } => *at(&mut changed, path).ok_or_else(lost)? = value.clone(),
+            Edit::Becomes { path, value } => {
+                *at(&mut changed, path).ok_or_else(lost)? = value.clone()
+            }
             Edit::Gets { path, index, value } => at(&mut changed, path)
                 .and_then(Value::as_array_mut)
                 .filter(|list| *index <= list.len())

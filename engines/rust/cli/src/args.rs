@@ -192,7 +192,13 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
                 usage("--max-count must be a whole number of at least 1, or all".to_string())
             })?),
         };
-        let shared = ["--engine", "--show", "--color", "--stdin-format", "--max-count"];
+        let shared = [
+            "--engine",
+            "--show",
+            "--color",
+            "--stdin-format",
+            "--max-count",
+        ];
         let report_only = values.keys().copied().filter(|v| !shared.contains(v));
         let report_only = report_only.chain(switches.iter().copied().filter(|s| *s != "--strict"));
         if let Some(flag) = report_only.min() {

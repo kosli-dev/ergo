@@ -84,7 +84,14 @@ fn every_output_with_no_list_it_caps_refuses_max_count() {
     for output in outputs {
         for value in ["3", "all", "0", "x"] {
             let mut all = output.to_vec();
-            all.extend(["--policy", "p.yaml", "--input", "i.json", "--max-count", value]);
+            all.extend([
+                "--policy",
+                "p.yaml",
+                "--input",
+                "i.json",
+                "--max-count",
+                value,
+            ]);
             assert_eq!(
                 refusal(&all),
                 "--max-count only goes with test",

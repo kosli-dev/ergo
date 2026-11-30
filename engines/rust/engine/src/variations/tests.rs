@@ -932,10 +932,7 @@ fn one_variation_that_changes_every_item_of_a_long_list_takes_time_that_grows_wi
     let took = started.elapsed();
     assert_eq!(made.len(), 1);
     assert_eq!(made[0].edits.len(), 10_000);
-    assert!(
-        took < std::time::Duration::from_secs(3),
-        "took {took:?}"
-    );
+    assert!(took < std::time::Duration::from_secs(3), "took {took:?}");
 }
 
 #[test]
@@ -961,10 +958,7 @@ fn a_count_with_many_digits_takes_time_that_grows_slower_than_the_square_of_its_
     assert_eq!(count.len(), 286_684);
     assert!(count.starts_with("728753922699"));
     assert!(count.ends_with("999999939999"));
-    assert!(
-        took < std::time::Duration::from_secs(3),
-        "took {took:?}"
-    );
+    assert!(took < std::time::Duration::from_secs(3), "took {took:?}");
 }
 
 #[test]

@@ -128,10 +128,7 @@ fn piped_output_lists_only_the_variations_that_broke_an_example_whatever_show_sa
 
 #[test]
 fn on_a_terminal_show_all_lists_the_variations_that_agree_too_and_max_count_caps_them() {
-    let out = text(
-        &["--show", "all", "--color", "never"],
-        &on_a_terminal(),
-    );
+    let out = text(&["--show", "all", "--color", "never"], &on_a_terminal());
     let lines: Vec<&str> = out.lines().collect();
     let second = lines
         .iter()

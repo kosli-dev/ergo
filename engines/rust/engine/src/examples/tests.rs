@@ -27,7 +27,8 @@ fn style(show: Show) -> Style {
 }
 
 #[test]
-fn the_variations_that_broke_an_example_are_listed_in_order_each_with_the_first_thing_that_did_not_agree() {
+fn the_variations_that_broke_an_example_are_listed_in_order_each_with_the_first_thing_that_did_not_agree()
+ {
     assert_eq!(
         listed(&five(), None, Some(3)),
         [
@@ -74,10 +75,7 @@ fn a_variation_and_what_did_not_agree_are_escaped_on_a_terminal() {
     let odd = vec![tried("xs is now \"\u{1b}\"", &["the report says \u{1b}"])];
     assert_eq!(
         listed(&odd, Some(&style(Show::Failed)), Some(3)),
-        [
-            "  ✗ xs is now \"\\u{1b}\"",
-            "    the report says \\u{1b}"
-        ]
+        ["  ✗ xs is now \"\\u{1b}\"", "    the report says \\u{1b}"]
     );
 }
 

@@ -563,7 +563,11 @@ fn listed(tried: &[Tried], style: Option<&Style>, most: Option<usize>) -> Vec<St
     let most = most.unwrap_or(picked.len());
     let mut lines = Vec::new();
     for one in picked.iter().take(most) {
-        let mark = if one.problems.is_empty() { Mark::Pass } else { Mark::Fail };
+        let mark = if one.problems.is_empty() {
+            Mark::Pass
+        } else {
+            Mark::Fail
+        };
         lines.push(match style {
             None => format!("  {}", one.changed),
             Some(style) => format!("  {}", style.line(mark, &one.changed)),
@@ -635,7 +639,14 @@ pub fn results(
     reports: &[Value],
     strict: bool,
 ) -> (String, u8) {
-    results_styled(policy, examples, reports, strict, None, Some(VARIATIONS_SHOWN))
+    results_styled(
+        policy,
+        examples,
+        reports,
+        strict,
+        None,
+        Some(VARIATIONS_SHOWN),
+    )
 }
 
 /// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `warning:`, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
@@ -683,7 +694,9 @@ pub fn results_styled(
                 None => text.push_str(&format!("passed: {}\n", example.name)),
                 Some(style) if style.show == Show::All => {
                     text.push_str(&format!("{}\n", style.line(Mark::Pass, &example.name)));
-                    lines.iter().for_each(|line| text.push_str(&format!("{line}\n")));
+                    lines
+                        .iter()
+                        .for_each(|line| text.push_str(&format!("{line}\n")));
                 }
                 Some(_) => {}
             }
@@ -700,7 +713,9 @@ pub fn results_styled(
                 Some(_) => text.push_str(&format!("  {}\n", escape(problem))),
             }
         }
-        lines.iter().for_each(|line| text.push_str(&format!("{line}\n")));
+        lines
+            .iter()
+            .for_each(|line| text.push_str(&format!("{line}\n")));
         if !checked.expected.is_empty() {
             text.push_str("  expected:\n");
             text.push_str(&shown_block(&checked.expected, style));
