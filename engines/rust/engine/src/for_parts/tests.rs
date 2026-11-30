@@ -361,6 +361,21 @@ fn a_root_of_the_lines_own_whose_sits_on_the_lists_entry_capped_and_on_no_assert
 }
 
 #[test]
+fn a_root_a_count_of_member_of_reads_in_the_lines_own_whose_is_no_item_entry() {
+    assert_eq!(
+        entries(
+            "every rows whose n is at least count of member of $params.ms as r",
+            json!("r.n exists"),
+            json!({"rows": [{"n": 5}, {"n": 1}]}),
+            json!({"ms": [1]}),
+        ),
+        [
+            "list rows [unusable] \"$params.ms is [1], which isn't an object\" (\"rows[]\" \"usable\")",
+        ]
+    );
+}
+
+#[test]
 fn a_key_of_a_second_list_that_cant_be_read_is_no_entry_of_the_first_list() {
     let said = entries(
         "every ws as w, every w.o named by $params.k as x",

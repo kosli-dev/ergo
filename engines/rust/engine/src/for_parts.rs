@@ -935,11 +935,14 @@ pub fn for_failures(
         .filter(|f| list(f, "failed_assertions").is_empty() || bare(f))
     {
         let said = text(f, "ergo/text");
+        let prefix = format!("{}: ", text(f, "item"));
         if !said.is_empty()
             && list(f, "failed_items").is_empty()
-            && clauses(&said)
-                .into_iter()
-                .all(|p| whose_roots.iter().any(|t| t == p))
+            && clauses(&said).into_iter().all(|p| {
+                whose_roots.iter().any(|t| t == p)
+                    || p.strip_prefix(prefix.as_str())
+                        .is_some_and(|own| line_roots.iter().any(|t| t == own))
+            })
         {
             let second = line.items.len() == 2
                 && !matches!(line.items[1].how, for_line::How::Pick { .. })

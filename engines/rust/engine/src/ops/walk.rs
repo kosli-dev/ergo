@@ -1437,13 +1437,14 @@ fn stood_in(check: &Check, focus: &Ctx, blocked: impl Fn(&Path) -> bool) -> Opti
                 (true, false) => right.clone(),
                 _ => return None,
             };
+            let cmp = match &tally.test {
+                super::tally::Test::Compare { cmp, .. } => *cmp,
+                _ => super::compare::Cmp::Eq,
+            };
             Some(Check::Tally(super::tally::Tally {
                 left: own.clone(),
                 right: Some(own),
-                test: super::tally::Test::Compare {
-                    cmp: super::compare::Cmp::Eq,
-                    within: None,
-                },
+                test: super::tally::Test::Compare { cmp, within: None },
             }))
         }
         _ => None,
@@ -2107,7 +2108,7 @@ fn walk_faults(walk: &Walk, outer_ctx: &Ctx) -> Vec<String> {
     }
 }
 
-mod member;
+pub(crate) mod member;
 
 #[cfg(test)]
 mod tests;

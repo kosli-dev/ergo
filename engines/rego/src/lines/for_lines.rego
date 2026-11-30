@@ -267,7 +267,7 @@ _for_sentence_said(check, c, subj) := said if {
 
 _for_said_parts(check, subj) := {"all": line, "said": said} if {
 	top := _for_conds_said(subj, object.get(check, "whose", []))
-	own := _for_conds_said(subj, [c | some item in check.items; some c in object.get(item, "whose", [])])
+	own := _for_conds_said(subj, _for_line_whose_conds(check))
 	ps := [_for_sentence_parts(subj, {"op": "for", "checks": [c]}) | some c in check.checks]
 	line := _once(array.concat(_said_by_text([x | some p in ps; some x in p.count]), array.concat(array.concat(array.concat(top, own), [x | some p in ps; some x in p.nested]), [x | some p in ps; some x in p.conds])))
 	said := [_once(array.concat(_said_by_text(p.count), array.concat(array.concat(top, p.nested), p.conds))) | some p in ps]
@@ -293,7 +293,7 @@ _for_second_roots(check, subj) := [{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_ali
 	item := check.items[0]
 	w := _for_walk(item, subj, _for_names)
 	outer := _walk_root_msgs(check, subj)
-	whose := object.get(check.items[1], "whose", [])
+	whose := _marked_whose(object.get(check.items[1], "whose", []))
 	conds := array.concat(whose, _for_sentence_conds(check))
 	some e in w.items
 	wh := _for_whose(item, e, _for_names)

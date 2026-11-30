@@ -14,6 +14,9 @@ known_differences := {
 	"derived / an every or some whose whose reads a root from $input through a key the item holds fails on the root, said once, when each item reads fine / the root is missing",
 	"derived / an every or some whose whose reads a root from $input through a key the item holds fails on the root, said once, when each item reads fine / the root is null",
 	"derived / an every or some whose whose reads a root from $params through a key the item holds fails on the root, said once, when each item reads fine / the root is null",
+	"for / a count of beside a plus, or a sum of a root that holds a value it can't add, in a sentence under a for line, reads the root once, before any item, on an empty list too / fails on an empty list with if any as null when the counted root is null or a summed subject field holds null",
+	"for / a count of beside a plus, or a sum of a root that holds a value it can't add, in a sentence under a for line, reads the root once, before any item, on an empty list too / fails on an empty list with if any as unusable when the counted root is text or a summed root holds text, and says the root once, before xs is [] without if any",
+	"for / a count of beside a plus, or a sum of a root that holds a value it can't add, in a sentence under a for line, reads the root once, before any item, on an empty list too / says the root once with no item in front, with an item",
 	"for / a for line whose second list has a named by key from $params that is missing / says the key once and then each item's list that fails whatever the key",
 	"for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too / fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text",
 	"for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is empty with no if any, saying es once and then the key for the item of xs that holds 3",
@@ -25,8 +28,10 @@ known_differences := {
 	"for / the roots of the line's own whose come before the roots of its sentences, whatever their causes / $params.min is missing and says first, though $params.a has the worse cause",
 	"members / count of member of a root that isn't an object, or that a key from outside the item names, on a for line over an empty list / fails on the root before any item, with or without if any, and says the empty list after it only without if any",
 	"messages / nothing hides a problem / the roots come first and then each item, and the row takes the worst cause",
+	"parts / a part's alias on the right of a whose, with a part that is missing, null or not a list / fails closed for each thing, and never reads the items' own field instead",
 	"row_parts / a count whose reads a null root through a key the item holds says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key",
 	"row_parts / a count whose reads a null root through a key the item holds, and a field after the key, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key",
+	"sentences / a for alias on the right of a whose, with an alias that is null, text or an object / fails closed for each thing, and never reads the items' own field instead",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))

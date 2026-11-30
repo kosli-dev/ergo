@@ -30,9 +30,27 @@ else := _named_root_states(subj, c)
 _walk_roots_on := false
 
 _named_root_states(subj, c) := _plain_root_states(subj, c) | {st |
-	some y in _walked_tallies(c)
+	some y in (_walked_tallies(c) | _whose_sums(subj, c))
 	some st in _walked_tally_states(subj, y)
 	st in _failed_read_states
+}
+
+_whose_sums(subj, c) := {y |
+	some y in _whose_tallies(c)
+	_basic_form(y) == "sum_of"
+	p := y.sum_of
+	p in _root_reads(c)
+	_sum_root_kind(y, _root_value(subj, [_tally_key(s) | some s in p]))
+}
+
+_sum_root_kind(y, v) if {
+	object.get(y, "member", false) == true
+	is_object(v)
+}
+
+_sum_root_kind(y, v) if {
+	object.get(y, "member", false) != true
+	is_array(v)
 }
 
 _walked_root_states(c) := {st |
@@ -101,14 +119,14 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 _m_cond_root_texts(subj, c) := _once([x[1] | some x in _m_cond_root_said(subj, c)])
 
 _m_cond_root_said(subj, c) := _once([[st, m] |
-	ys := _walked_tallies(c)
+	ys := _walked_tallies(c) | _whose_sums(subj, c)
 	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c))]
 	some st in _cause_precedence
 	some m in array.concat(
 		[m | some [p, s] in reads; s == st; m := _m_for_root_text(subj, c, p, st)],
 		_m_walked_tally_texts(subj, ys, st),
 	)
-]) if object.get(c, "ergo/for", false) == true
+]) if _tally_root_line(c)
 
 else := _m_root_said_all(subj, c)
 
@@ -475,7 +493,9 @@ _text_leaf_conds(check) := [c] if {
 	_text_walked_paths(c) != set()
 } else := []
 
-_walk_whose_conds(check) := array.concat(array.concat(object.get(check, "whose", []), [c | check.op == "for"; some item in check.items; some c in object.get(item, "whose", [])]), _for_nested_conds(check))
+_walk_whose_conds(check) := array.concat(array.concat(_marked_whose(object.get(check, "whose", [])), _for_line_whose_conds(check)), _for_nested_conds(check))
+
+_for_line_whose_conds(check) := [object.union(c, {"ergo/whose": true}) | check.op == "for"; some item in check.items; some c in object.get(item, "whose", [])]
 
 _for_nested_conds(check) := [c |
 	check.op == "for"
@@ -551,11 +571,37 @@ _tally_root(c, p) if {
 	object.get(y, g, null) == p
 }
 
+_tally_root(c, p) if {
+	some y in _whose_tallies(c)
+	some g in _tally_forms
+	object.get(y, g, null) == p
+}
+
+_tally_root_line(c) if object.get(c, "ergo/for", false) == true
+
+_tally_root_line(c) if object.get(c, "ergo/whose", false) == true
+
+_whose_tallies(c) := [y |
+	object.get(c, "ergo/whose", false) == true
+	some f in _compare_sides
+	side := object.get(c, f, null)
+	is_object(side)
+	some y in array.concat([side], [t | some t in object.get(side, "add", []); is_object(t)])
+	is_object(y)
+]
+
 _tally_list_root(c, p) if {
 	object.get(c, "ergo/for", false) == true
 	some f in _compare_sides
 	y := object.get(c, f, null)
 	is_object(y)
+	some g in _tally_forms
+	object.get(y, g, null) == p
+	object.get(y, "member", false) != true
+}
+
+_tally_list_root(c, p) if {
+	some y in _whose_tallies(c)
 	some g in _tally_forms
 	object.get(y, g, null) == p
 	object.get(y, "member", false) != true
@@ -568,12 +614,18 @@ else := false
 _tally_root_fault(subj, c, p) := [x | some x in _tally_steps(subj, _as_subject_part(p), _tally_ends_in_list(c, p)); not x.go][0] if {
 	_tally_root(c, p)
 	p[0] == _root_marker
-} else := {"state": "unusable", "msg": _m_isnt(_root_label(keyed), v, k)} if {
+} else := {"state": "unusable", "msg": _m_isnt(_tally_root_label(c, p, keyed), v, k)} if {
 	_tally_root(c, p)
 	keyed := [_tally_key(s) | some s in p]
 	v := _root_value(subj, keyed)
 	k := _tally_kind(v, true, _tally_ends_in_list(c, p))
 }
+
+_tally_root_label(c, p, keyed) := concat("", array.concat([_root_label(array.slice(p, 0, i))], [_step_name(j, p[j]) | some j in numbers.range(i, count(p) - 1)])) if {
+	object.get(c, "ergo/whose", false) == true
+	i := min({j | some j, s in p; _tally_key(s) != s})
+	i > 0
+} else := _root_label(keyed)
 
 _tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(keyed, 0, j), list_end, j == count(keyed)) | some j in numbers.range(2, count(keyed))] if {
 	keyed := [_tally_key(s) | some s in shown]

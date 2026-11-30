@@ -360,3 +360,84 @@ test_a_tally_of_member_of_a_root_named_by_a_key_on_a_for_line_walks_a_list_befor
 		ergo._walk_root_flaw(check, read) == "" with input as names with data.ergo_params as {"k": "a"}
 	}
 }
+
+test_a_tally_of_a_root_in_the_whose_of_a_for_line_is_read_before_any_item_so_it_fails_on_an_empty_list if {
+	subj := {"xs": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["count of member of", "", "s", "unusable", [`$params.ms is "s", which isn't an object`]],
+		["count of member of", "", [{"v": 1}], "unusable", [`$params.ms is [{"v": 1}], which isn't an object`]],
+		["sum of member of", "", false, "unusable", [`$params.ms is false, which isn't an object`]],
+		["count of member of", " plus 1", "s", "unusable", [`$params.ms is "s", which isn't an object`]],
+		["count of", "", "s", "unusable", [`$params.ms is "s", which isn't a list or an object`]],
+		["count of", "", {"a": 1}, "unusable", [`$params.ms is {"a": 1}, which isn't a list`]],
+		["count of member of", "", {"a": 1}, "", []],
+		["count of member of", " plus 1", {"a": 1}, "", []],
+		["count of", "", [1], "", []],
+	] {
+		[tally, added, ms, flaw, said] := row
+		check := ergo._s_written_check({"for": concat("", ["every xs whose n is at least ", tally, " $params.ms", added, ", if any, as x"]), "assert": "x.n exists"})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"ms": ms}
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"ms": ms}
+	}
+}
+
+test_a_tally_of_a_root_in_the_whose_of_a_one_line_every_is_read_before_any_item_so_it_fails_on_an_empty_list if {
+	subj := {"xs": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["count of member of", "s", "unusable", [`$params.ms is "s", which isn't an object`]],
+		["count of member of", [1], "unusable", [`$params.ms is [1], which isn't an object`]],
+		["sum of member of", false, "unusable", [`$params.ms is false, which isn't an object`]],
+		["count of", "s", "unusable", [`$params.ms is "s", which isn't a list or an object`]],
+		["count of", {}, "unusable", [`$params.ms is {}, which isn't a list`]],
+		["sum of", {"a": 1}, "unusable", [`$params.ms is {"a": 1}, which isn't a list`]],
+		["count of member of", {"a": 1}, "", []],
+		["count of", [1], "", []],
+	] {
+		[tally, ms, flaw, said] := row
+		check := ergo._s_written_check(concat("", ["every xs whose n is at least ", tally, " $params.ms, if any, exists"]))
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"ms": ms}
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"ms": ms}
+	}
+}
+
+test_a_tally_of_a_root_named_by_a_key_in_the_whose_of_a_for_line_is_named_by_the_key_as_written if {
+	every xs in [[], [{"n": 5}, {"n": 1}]] {
+		subj := {"xs": xs}
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		check := ergo._s_written_check({"for": "every xs whose n is at least count of member of $params.m named by $params.k, if any, as x", "assert": "x.n exists"})
+		ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": {"a": "s"}, "k": "a"}
+		ergo._walk_root_msgs(check, subj) == [`$params.m named by $params.k is "s", which isn't an object`] with input as names with data.ergo_params as {"m": {"a": "s"}, "k": "a"}
+	}
+}
+
+test_a_sum_of_a_root_in_a_whose_whose_list_is_missing_says_the_missing_name_once if {
+	subj := {"xs": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	check := ergo._s_written_check({"for": "every xs whose n is at least sum of $params.ms.k, if any, as x", "assert": "x.n exists"})
+	ergo._walk_root_flaw(check, subj) == "absent" with input as names with data.ergo_params as {}
+	ergo._walk_root_msgs(check, subj) == ["$params.ms.k is missing"] with input as names with data.ergo_params as {}
+}
+
+test_a_sum_of_a_root_in_a_whose_with_a_value_it_cant_add_fails_before_any_item_so_it_fails_on_an_empty_list if {
+	subj := {"xs": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["sum of", [1, "x"], "unusable", [`item 2 of $params.ms is "x", which isn't a number`]],
+		["sum of", [1, null], "null", ["item 2 of $params.ms is null"]],
+		["sum of", [{"name": "b"}, {}], "unusable", [`item 1 of $params.ms is {"name": "b"}, which isn't a number`, `item 2 of $params.ms is {}, which isn't a number`]],
+		["sum of member of", {"a": "x", "b": 1}, "unusable", [`member a of $params.ms is "x", which isn't a number`]],
+		["sum of", [1, 2], "", []],
+		["sum of member of", {"a": 1}, "", []],
+	] {
+		[tally, ms, flaw, said] := row
+		every check in [
+			ergo._s_written_check(concat("", ["every xs whose n is at least ", tally, " $params.ms, if any, exists"])),
+			ergo._s_written_check({"for": concat("", ["every xs whose n is at least ", tally, " $params.ms, if any, as x"]), "assert": "x.n exists"}),
+		] {
+			ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"ms": ms}
+			ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"ms": ms}
+		}
+	}
+}
