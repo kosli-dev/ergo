@@ -150,7 +150,21 @@ _for_entry_alone(_, where, i) if not _reads_alias_of(where.check.checks[i], {ite
 _for_entry_alone(e, where, i) if {
 	e.failures == []
 	not _walks(where.check.checks[i])
+	not _reads_a_key(where.check.checks[i])
 }
+
+_reads_a_key(c) if {
+	walk(c, [_, x])
+	is_array(x)
+	some s in x
+	_key_step(s)
+}
+
+_key_step(s) if _is_ref(s)
+
+_key_step(s) if _field_step(s)
+
+_key_step(s) if _name_step(s)
 
 _reads_alias_of(c, aliases) if {
 	some a in aliases
