@@ -5765,3 +5765,87 @@ fn a_sum_in_a_sentence_reads_a_root_that_holds_a_value_it_cant_add_once_before_a
         );
     }
 }
+
+const UNDECIDED_COUNTS: [(&str, &str, &str); 6] = [
+    (
+        "count of zw whose k is 1 is at most x.n",
+        "unusable",
+        "item 2 of zw: k is \"z\", which isn't a number",
+    ),
+    (
+        "count of zw whose k is at least $params.q is at most x.n",
+        "unusable",
+        "item 2 of zw: k is \"z\", which isn't a number",
+    ),
+    (
+        "count of member of zm whose k is at least 1 is at most x.n",
+        "null",
+        "member b of zm: k is null",
+    ),
+    (
+        "1 plus count of zw whose $params.q is at most k is at most x.n",
+        "unusable",
+        "item 2 of zw: k is \"z\", which isn't a number",
+    ),
+    (
+        "count of zw.k that is at least $params.q is at most x.n",
+        "unusable",
+        "item 2 of zw: k is \"z\", which isn't a number",
+    ),
+    (
+        "count of zw whose k is at least zr is at most x.n",
+        "absent",
+        "item 1 of zw: zr is missing; item 2 of zw: zr is missing",
+    ),
+];
+
+fn undecided_subject(xs: Value) -> Value {
+    json!({
+        "xs": xs,
+        "zr": 1,
+        "zw": [{"k": 1}, {"k": "z"}],
+        "zm": {"a": {"k": 1}, "b": {"k": null}},
+    })
+}
+
+#[test]
+fn root_clauses_say_an_item_a_count_whose_cant_decide_in_a_sentence_once_on_an_empty_list() {
+    for (assertion, _, said) in UNDECIDED_COUNTS {
+        assert_eq!(
+            for_roots(
+                "every xs, if any, as x",
+                &[assertion],
+                undecided_subject(json!([])),
+                json!({"q": 1}),
+            ),
+            said,
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
+fn a_count_whose_cant_decide_an_item_in_a_sentence_fails_once_before_any_item() {
+    for (assertion, cause, said) in UNDECIDED_COUNTS {
+        let run = |line: &str, xs: Value| {
+            for_row(line, &[assertion], undecided_subject(xs), json!({"q": 1}))
+        };
+        assert_eq!(
+            run("every xs, if any, as x", json!([])),
+            (cause.to_string(), said.to_string()),
+            "if any, empty / {assertion}"
+        );
+        assert_eq!(
+            run("every xs as x", json!([])),
+            (cause.to_string(), format!("{said}; xs is []")),
+            "empty / {assertion}"
+        );
+        for xs in [json!([{"n": 5}]), json!([{"n": 5}, {"n": 6}])] {
+            assert_eq!(
+                run("every xs as x", xs.clone()),
+                (cause.to_string(), said.to_string()),
+                "{xs} / {assertion}"
+            );
+        }
+    }
+}
