@@ -5,7 +5,30 @@ import rego.v1
 
 _form_id(from, form, entry) := id if {
 	resolved := ergo._resolved_subjects with data.ergo_subjects as {"d": {"from": from, "identified_by": {"form": form}}}
-	id := ergo._entry_subject_ref(entry, {"subject": "d"}).id with data.ergo_resolved as resolved
+	id := ergo._entry_subject_ref(entry, {"subject": "d"}, form).id with data.ergo_resolved as resolved
+}
+
+_resolved_with_id(id) := r if {
+	r := ergo._resolved_subjects with data.ergo_subjects as {"d": {"from": ["ds"], "identified_by": id}}
+}
+
+test_the_id_form_is_worked_out_once_per_subject_and_is_empty_for_a_path if {
+	ergo._id_form_of({"subject": "d"}) == "" with data.ergo_resolved as _resolved_with_id(["id"])
+	every form in ["location", "position", "value"] {
+		ergo._id_form_of({"subject": "d"}) == form with data.ergo_resolved as _resolved_with_id({"form": form})
+	}
+}
+
+test_an_entry_of_a_subject_with_no_id_form_reads_its_id_path if {
+	entry := {"subject": {"id": "x"}, "at": "/ds/0", "i": 0}
+	ref := ergo._entry_subject_ref(entry, {"subject": "d"}, "") with data.ergo_resolved as _resolved_with_id(["id"])
+	ref == {"type": "d", "id": "x"}
+}
+
+test_a_keyed_entry_keeps_its_key_as_id_even_with_an_id_form if {
+	entry := {"subject": {}, "at": "/ds/k", "key": "k"}
+	ref := ergo._entry_subject_ref(entry, {"subject": "d"}, "position") with data.ergo_resolved as _resolved_with_id({"form": "position"})
+	ref == {"type": "d", "id": "k"}
 }
 
 test_its_location_is_the_place_of_the_entry_whatever_the_subject_is if {
