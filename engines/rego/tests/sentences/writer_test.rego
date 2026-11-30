@@ -21,6 +21,13 @@ test_its_location_its_position_and_its_value_are_forms_and_quoted_they_are_paths
 	ergo._s_id_read("its.value") == {"path": ["its", "value"]}
 }
 
+test_a_compiled_form_is_written_back_as_its_words if {
+	every form in ["location", "position", "value"] {
+		ergo._c_id({"identified_by": {"form": form}}) == {"identified_by": concat(" ", ["its", form])}
+	}
+	ergo._c_id({"identified_by": ["its position"]}) == {"identified_by": `"its position"`}
+}
+
 test_a_near_miss_of_a_form_names_the_three_forms if {
 	every text in ["its order", "its  value is", "its\tvalue", "it's value"] {
 		ergo._s_id_read(text) == {"problems": [`identified_by is a path, like "id" or "build.number", or its location, its position or its value`]}
