@@ -509,6 +509,27 @@ test_a_root_named_by_a_key_that_a_sentence_under_a_for_line_compares_or_adds_is_
 	}
 }
 
+test_an_item_a_count_whose_cant_decide_in_a_sentence_under_a_for_line_is_read_before_any_item if {
+	subj := {"xs": [], "zr": 1, "zw": [{"k": 1}, {"k": "z"}], "zm": {"a": {"k": 1}, "b": {"k": null}}}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["count of zw whose k is 1 is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw whose k is at least $params.q is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw whose k is at least $params.min is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`, "$params.min is missing"]],
+		["count of member of zm whose k is at least 1 is at most x.n", "null", ["member b of zm: k is null"]],
+		["1 plus count of zw whose $params.q is at most k is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw.k that is at least $params.q is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw whose k is at least zr is at most x.n", "absent", ["item 1 of zw: zr is missing; item 2 of zw: zr is missing"]],
+		["count of zw whose k is at least x.n is 0", "", []],
+		["count of zw whose k exists is at most x.n", "", []],
+	] {
+		[assertion, flaw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"q": 1}
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"q": 1}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
