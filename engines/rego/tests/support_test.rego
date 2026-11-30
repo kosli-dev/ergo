@@ -537,7 +537,7 @@ _compiled_edits := [
 	[["ahead", "requirements", "s", "well_formed", "passed"], ["set", 7], "ahead.requirements.s.well_formed"],
 	[["ahead", "requirements", "s", "well_formed", "passed"], ["drop"], "ahead.requirements.s.well_formed"],
 	[["ahead", "requirements", "s", "well_formed", "inputs"], ["set", 7], "ahead.requirements.s.well_formed"],
-	[["ahead", "requirements", "s", "well_formed", "requirement"], ["set", "t"], "ahead.requirements.s.well_formed.requirement"],
+	[["ahead", "requirements", "s", "well_formed", "requirement"], ["set", "t"], "ahead.requirements.s.well_formed"],
 	[["zz"], ["set", 1], "zz"],
 ]
 

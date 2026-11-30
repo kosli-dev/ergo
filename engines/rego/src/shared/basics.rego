@@ -12,6 +12,10 @@ _object_or_empty(x) := {} if not is_object(x)
 
 _checks_of(req) := _object_or_empty(_req_field(req, "checks", {}))
 
+_section(policy, name) := object.get(policy, name, {}) if is_object(policy)
+
+_section(policy, _) := null if not is_object(policy)
+
 _has_type("applies_to", v) if is_object(v)
 
 _has_type("checks", v) if is_object(v)

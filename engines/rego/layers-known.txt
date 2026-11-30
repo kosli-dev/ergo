@@ -104,7 +104,6 @@ _leaf_cause -> _unusable_states
 _leaf_root_flaw -> _m_root_paths
 _leaf_root_msgs -> _m_root_alone
 _listed_of -> _reported_subjects
-_listed_of -> _section
 _listed_ref -> _s_walked
 _literal_dot -> _s_dot
 _literal_text -> _out_of_range
@@ -168,11 +167,9 @@ _policy_problems_of -> _policy_problem_inputs
 _range_problems -> _number_flaw
 _range_problems -> _out_of_range
 _range_problems -> _too_long_problem
-_read -> _section
 _read_ahead -> _policy_problem_inputs
 _read_ahead -> _reported_subjects
 _read_ahead -> _requirement_check_defs
-_read_ahead -> _section
 _read_ahead -> _well_formed_row_of
 _read_cause -> _ref_failed_walk
 _readable_cause -> _op_passed

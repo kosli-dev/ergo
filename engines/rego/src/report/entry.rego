@@ -56,8 +56,12 @@ _policy_row(policy) := {
 	"check": "$well_formed",
 	"passed": false,
 	"cause": "value",
-	"inputs": [i | some i in sort(array.concat(_policy_problem_inputs(policy), _requirements_input(policy)))],
+	"inputs": _policy_row_inputs(policy),
 }
+
+_policy_row_inputs(policy) := _compiled_problem_inputs(policy) if _compiled_wrapper(policy)
+
+else := [i | some i in sort(array.concat(_policy_problem_inputs(policy), _requirements_input(policy)))]
 
 _requirements_input(policy) := [{"name": "policy", "value": ["not an object"], "locations": []}] if not is_object(policy)
 
@@ -222,10 +226,6 @@ _id_text(p) := _path_name(p) if {
 }
 
 _id_text(p) := "<invalid identified_by>" if not is_array(p)
-
-_section(policy, name) := object.get(policy, name, {}) if is_object(policy)
-
-_section(policy, _) := null if not is_object(policy)
 
 _policy_problem_inputs(policy) := [{"name": p[0], "value": sort(p[1]), "locations": []} | some p in sort(_policy_problem_pairs(policy))]
 

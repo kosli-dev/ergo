@@ -115,6 +115,8 @@ test_a_compiled_policy_ergo_cant_read_names_each_field_that_is_not_what_compile_
 test_a_compiled_policy_ergo_cant_read_says_missing_unknown_or_not_what_compile_gives if {
 	ergo._compiled_problem_inputs(_edited_form([["subjects"], ["set", {}]])) == [{"name": "ergo/compiled subjects.thing", "value": ["missing"], "locations": []}]
 	ergo._compiled_problem_inputs(_edited_form([["zz"], ["set", 1]])) == [{"name": "ergo/compiled zz", "value": ["unknown field"], "locations": []}]
+	ergo._compiled_problem_inputs(_edited_form([["ahead", "requirements", "s", "well_formed"], ["drop"]])) == [{"name": "ergo/compiled ahead.requirements.s.well_formed", "value": ["missing"], "locations": []}]
+	ergo._compiled_problem_inputs(_edited_form([["requirements", "s", "checks", "c", "path"], ["set", ["y"]]])) == [{"name": "ergo/compiled sentences", "value": ["not what ergo.compile gives"], "locations": []}]
 	ergo._compiled_problem_inputs(_edited_form([["subjects", "thing"], ["set", 7]])) == [{"name": "ergo/compiled subjects.thing", "value": ["not what ergo.compile gives"], "locations": []}]
 	ergo._compiled_problem_inputs(_edited_form([["requirements", "s", "checks", "c", "path"], ["set", 7]])) == [{"name": "ergo/compiled requirements.s.checks.c", "value": ["not what ergo.compile gives"], "locations": []}]
 	ergo._compiled_problem_inputs({"ergo/compiled": 7}) == [{"name": "ergo/compiled", "value": ["not an object"], "locations": []}]
