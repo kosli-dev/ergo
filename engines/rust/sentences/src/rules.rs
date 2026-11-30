@@ -99,6 +99,45 @@ pub fn from_problems(line: &FromLine) -> Vec<String> {
     from_base(line).into_iter().collect()
 }
 
+/// Lists what is written wrong in an example's `when` line that was read.
+///
+/// The messages are the ones a check gives for the same rule, sorted, like `unknown name $foo` or `number out of range: 1e400`. The list is empty when nothing is wrong.
+///
+/// ```
+/// use ergo_policy_sentences::{parse_when, when_problems};
+///
+/// let line = parse_when("$foo becomes 1").unwrap();
+/// assert_eq!(when_problems(&line), ["unknown name $foo"]);
+/// ```
+pub fn when_problems(line: &WhenLine) -> Vec<String> {
+    let _ = line;
+    Vec::new()
+}
+
+/// Lists what is written wrong in an example's `for` line that was read.
+///
+/// The messages are the ones a check's `for` line gives for the same rule, sorted, like `x is given twice`. The list is empty when nothing is wrong.
+pub fn example_for_problems(line: &ExampleForLine) -> Vec<String> {
+    let _ = line;
+    Vec::new()
+}
+
+/// Names each alias of an example's `for` line that neither a later item nor the `when` line reads, like `nothing reads the alias d`.
+///
+/// A path reads an alias when it starts with it, bare, or names a key with it after `named by` or in brackets. A path that starts with a dot, like `.d`, reads the field.
+///
+/// ```
+/// use ergo_policy_sentences::{parse_example_for, parse_when, unread_aliases};
+///
+/// let line = parse_example_for("every deployments as d").unwrap();
+/// let when = parse_when("every deployments.approvers becomes null").unwrap();
+/// assert_eq!(unread_aliases(&line, &when), ["nothing reads the alias d"]);
+/// ```
+pub fn unread_aliases(line: &ExampleForLine, when: &WhenLine) -> Vec<String> {
+    let _ = (line, when);
+    Vec::new()
+}
+
 pub(crate) fn check_base(check: &Check, hidden: &[Condition]) -> BTreeSet<String> {
     let mut walk = Walk::default();
     for condition in hidden {

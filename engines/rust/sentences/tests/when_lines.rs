@@ -1,0 +1,336 @@
+mod support;
+
+use ergo_policy_sentences::*;
+use support::*;
+
+fn when(line: &str) -> WhenLine {
+    match parse_when(line) {
+        Ok(read) => read,
+        Err(errors) => panic!("{line:?} did not parse: {errors:?}"),
+    }
+}
+
+fn when_failure(line: &str) -> Vec<String> {
+    match parse_when(line) {
+        Ok(read) => panic!("{line:?} parsed as {read:?}"),
+        Err(errors) => errors.into_iter().map(|e| e.message).collect(),
+    }
+}
+
+fn d(name: &str) -> Path {
+    with_steps(key("d"), vec![dot(name)])
+}
+
+#[test]
+fn every_path_becomes_a_path_changes_every_item_to_the_value_read() {
+    assert_eq!(
+        when("every d.approvers becomes d.author"),
+        WhenLine::Becomes {
+            choices: Some(Choices::Every),
+            member: false,
+            path: d("approvers"),
+            value: WhenValue::Path(d("author")),
+        }
+    );
+}
+
+#[test]
+fn one_of_path_becomes_a_value_changes_one_item_at_a_time() {
+    assert_eq!(
+        when("one of d.approvers becomes \"ann\""),
+        WhenLine::Becomes {
+            choices: Some(Choices::OneOf),
+            member: false,
+            path: d("approvers"),
+            value: WhenValue::Value(text("ann")),
+        }
+    );
+}
+
+#[test]
+fn a_path_becomes_null_on_its_own() {
+    assert_eq!(
+        when("d.approvers becomes null"),
+        WhenLine::Becomes {
+            choices: None,
+            member: false,
+            path: d("approvers"),
+            value: WhenValue::Value(Value::Null),
+        }
+    );
+}
+
+#[test]
+fn the_value_is_read_like_the_right_side_of_a_check() {
+    let value = |line: &str| match when(line) {
+        WhenLine::Becomes { value, .. } | WhenLine::Gets { value, .. } => value,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(value("x becomes 1.5"), WhenValue::Value(number("1.5")));
+    assert_eq!(value("x becomes true"), WhenValue::Value(Value::True));
+    assert_eq!(value("x becomes 'a'"), WhenValue::Value(text("a")));
+    assert_eq!(
+        value("x gets .\"Ann\""),
+        WhenValue::Path(dotted("Ann"))
+    );
+    assert_eq!(value("x becomes .empty"), WhenValue::Path(dotted("empty")));
+    assert_eq!(
+        value("x becomes $params.y"),
+        WhenValue::Path(Path {
+            position: None,
+            start: Start::Params,
+            steps: vec![dot("y")],
+        })
+    );
+    assert_eq!(value("x becomes missing"), WhenValue::Path(key("missing")));
+}
+
+#[test]
+fn a_lone_dot_is_not_a_value() {
+    assert_eq!(when_failure("x gets ."), ["doesn't parse"]);
+}
+
+#[test]
+fn a_path_goes_missing_with_every_one_of_or_on_its_own() {
+    for (line, choices) in [
+        ("d.approved_at goes missing", None),
+        ("every d.approvers goes missing", Some(Choices::Every)),
+        ("one of d.approvers goes missing", Some(Choices::OneOf)),
+    ] {
+        let path = if choices.is_none() {
+            d("approved_at")
+        } else {
+            d("approvers")
+        };
+        assert_eq!(
+            when(line),
+            WhenLine::GoesMissing {
+                choices,
+                member: false,
+                path,
+            },
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn a_list_gets_a_value() {
+    assert_eq!(
+        when("d.approvers gets d.author"),
+        WhenLine::Gets {
+            path: d("approvers"),
+            value: WhenValue::Path(d("author")),
+        }
+    );
+}
+
+#[test]
+fn member_of_and_a_position_read_as_in_a_check() {
+    assert_eq!(
+        when("every member of d.labels becomes \"x\""),
+        WhenLine::Becomes {
+            choices: Some(Choices::Every),
+            member: true,
+            path: d("labels"),
+            value: WhenValue::Value(text("x")),
+        }
+    );
+    assert_eq!(
+        when("item 2 of d.approvers goes missing"),
+        WhenLine::GoesMissing {
+            choices: None,
+            member: false,
+            path: Path {
+                position: Some(Position::Item {
+                    number: "2".into(),
+                    from_last: false,
+                }),
+                start: Start::Field {
+                    key: "d".into(),
+                    dot: false,
+                },
+                steps: vec![dot("approvers")],
+            },
+        }
+    );
+}
+
+#[test]
+fn spaces_between_words_and_whitespace_at_the_ends_read_as_one() {
+    assert_eq!(
+        when("\tevery  d.approvers   becomes  d.author\n"),
+        when("every d.approvers becomes d.author")
+    );
+    assert_eq!(when("x goes   missing"), when("x goes missing"));
+}
+
+#[test]
+fn a_when_line_takes_one_change_and_nothing_a_check_adds() {
+    assert_eq!(when_failure("x becomes 1 plus 2"), ["doesn't parse"]);
+    assert_eq!(when_failure("x becomes count of y"), ["doesn't parse"]);
+    assert_eq!(when_failure("x becomes 1 and y becomes 2"), ["doesn't parse"]);
+    assert_eq!(when_failure("x is 1"), ["doesn't parse"]);
+    assert_eq!(when_failure("x becomes"), ["doesn't parse"]);
+}
+
+#[test]
+fn some_is_refused_with_a_message_that_suggests_one_of() {
+    assert_eq!(
+        when_failure("some d.approvers becomes d.author"),
+        ["in a when line, write one of instead of some"]
+    );
+    assert_eq!(
+        when_failure("some d.approvers goes missing"),
+        ["in a when line, write one of instead of some"]
+    );
+}
+
+#[test]
+fn whose_is_refused_with_a_message_that_names_it() {
+    let whose = "a when line takes no whose: to change only some items, write another input";
+    assert_eq!(
+        when_failure("every d.approvers whose state is \"x\" becomes null"),
+        [whose]
+    );
+    assert_eq!(when_failure("d.approvers whose state is 1 goes missing"), [whose]);
+    assert_eq!(
+        when_failure("one of d.approvers that is \"bob\" becomes \"ann\""),
+        ["a when line takes no that: to change only some items, write another input"]
+    );
+}
+
+#[test]
+fn distinct_and_if_any_are_refused_with_a_message_that_names_them() {
+    assert_eq!(
+        when_failure("every distinct d.approvers becomes 1"),
+        ["a when line takes no distinct"]
+    );
+    assert_eq!(
+        when_failure("every d.approvers, if any, becomes 1"),
+        ["a when line takes no if any"]
+    );
+}
+
+#[test]
+fn gets_takes_no_every_or_one_of() {
+    let message = "gets takes no every or one of: to add to lists inside lists, put them on the for line";
+    assert_eq!(when_failure("every d.approvers gets \"ann\""), [message]);
+    assert_eq!(when_failure("one of d.approvers gets \"ann\""), [message]);
+}
+
+#[test]
+fn every_refused_word_is_named() {
+    assert_eq!(
+        when_failure("some distinct d.approvers whose x is 1 becomes 2"),
+        [
+            "a when line takes no distinct",
+            "a when line takes no whose: to change only some items, write another input",
+            "in a when line, write one of instead of some",
+        ]
+    );
+}
+
+#[test]
+fn an_unclosed_quote_names_its_column_as_in_a_check() {
+    assert_eq!(
+        parse_when("x becomes \"a").unwrap_err(),
+        [SyntaxError {
+            column: Some(11),
+            message: "unclosed quote at column 11".into(),
+        }]
+    );
+}
+
+#[test]
+fn a_lone_path_says_a_change_is_expected() {
+    assert_eq!(
+        when_failure("d.approvers"),
+        [r#"nothing after the path at column 12: expected a change, like "becomes", "gets" or "goes missing""#]
+    );
+    assert_eq!(
+        when_failure("every d.approvers"),
+        [r#"nothing after the path at column 18: expected a change, like "becomes", "gets" or "goes missing""#]
+    );
+}
+
+#[test]
+fn a_word_of_the_grammar_is_written_with_a_dot_on_either_side() {
+    assert_eq!(
+        when_failure("empty becomes 1"),
+        ["empty is a word of the grammar: write .empty"]
+    );
+    assert_eq!(
+        when_failure("x becomes every"),
+        ["every is a word of the grammar: write .every"]
+    );
+    assert_eq!(
+        when(".empty becomes 1"),
+        WhenLine::Becomes {
+            choices: None,
+            member: false,
+            path: dotted("empty"),
+            value: WhenValue::Value(number("1")),
+        }
+    );
+}
+
+#[test]
+fn the_new_words_need_no_dot() {
+    assert_eq!(
+        when("becomes.gets becomes goes"),
+        WhenLine::Becomes {
+            choices: None,
+            member: false,
+            path: with_steps(key("becomes"), vec![dot("gets")]),
+            value: WhenValue::Path(key("goes")),
+        }
+    );
+}
+
+#[test]
+fn a_line_that_reads_lists_what_a_check_would_say_about_its_names_and_numbers() {
+    assert_eq!(when_problems(&when("$foo becomes 1")), ["unknown name $foo"]);
+    assert_eq!(
+        when_problems(&when("x becomes $bar.y")),
+        ["unknown name $bar"]
+    );
+    assert_eq!(
+        when_problems(&when("x becomes 1e400")),
+        ["number out of range: 1e400"]
+    );
+    assert_eq!(
+        when_problems(&when("x becomes 1.0000000000000001")),
+        ["number with more than 15 significant digits: 1.0000000000000001"]
+    );
+    assert_eq!(
+        when_problems(&when("item 9007199254740993 of xs goes missing")),
+        ["9007199254740993 can't be a list position"]
+    );
+    assert_eq!(
+        when_problems(&when("x named by params becomes 1")),
+        ["params can't be an alias"]
+    );
+    assert!(when_problems(&when("every d.approvers becomes d.author")).is_empty());
+}
+
+#[test]
+fn every_and_one_of_walk_ten_steps_at_most() {
+    let message = "every and one of over more than ten steps aren't supported yet";
+    assert!(when_problems(&when("every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing")).is_empty());
+    assert_eq!(
+        when_problems(&when("one of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 becomes 1")),
+        [message]
+    );
+    assert_eq!(
+        when_problems(&when("every first of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing")),
+        [message]
+    );
+    assert!(
+        when_problems(&when("every $input.k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing"))
+            .is_empty()
+    );
+    assert!(
+        when_problems(&when("k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11.k12 gets 1")).is_empty()
+    );
+}
