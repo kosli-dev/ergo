@@ -2,7 +2,7 @@
 
 **Experimental.** This crate may change without notice. Use [`ergo.rego`](https://github.com/kosli-dev/ergo) for real policies.
 
-Part of [Ergo](https://github.com/kosli-dev/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is the Rust engine: it builds the same report as `ergo.rego`, the Rego engine, from a policy, an input and params, all as JSON.
+Part of [Ergo](https://github.com/kosli-dev/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is the Rust engine: it aims at the same report as `ergo.rego`, the Rego engine, with the same verdicts and some messages still different, from a policy, an input and params, all as JSON.
 
 ```rust
 use ergo_policy_engine::{report, violations};
