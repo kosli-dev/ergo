@@ -328,3 +328,17 @@ test_a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_reads_
 		ergo._walk_root_flaw(check, read) == "" with input as names with data.ergo_params as {"k": "a"}
 	}
 }
+
+test_a_tally_of_member_of_a_root_named_by_a_key_on_a_for_line_walks_a_list_before_the_key if {
+	read := {"xs": [{"n": 10}], "k": "a", "mm": [{"a": {"v": 1}}, {"a": {"v": 5}}], "o": {"mm": [{"a": {"v": 1}}]}}
+	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
+	every assert in [
+		"count of member of mm named by $params.k is at most x.n",
+		"count of member of mm named by k is at most x.n",
+		"count of member of o.mm named by $params.k is at most x.n",
+	] {
+		check := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+		ergo._walk_root_msgs(check, read) == [] with input as names with data.ergo_params as {"k": "a"}
+		ergo._walk_root_flaw(check, read) == "" with input as names with data.ergo_params as {"k": "a"}
+	}
+}
