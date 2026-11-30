@@ -5654,6 +5654,54 @@ fn a_count_beside_a_plus_in_a_sentence_reads_its_root_once_before_any_item_on_an
 }
 
 #[test]
+fn a_root_a_plus_adds_in_a_sentence_is_read_once_before_any_item_on_an_empty_list() {
+    let params = json!({"q": "s"});
+    for (assertion, cause, said) in [
+        (
+            "x.n is at least zs plus 1",
+            "unusable",
+            "zs is \"s\", which isn't a number",
+        ),
+        (
+            "1 plus zl is at most x.n",
+            "unusable",
+            "zl is [1], which isn't a number",
+        ),
+        (
+            "x.n is at least $params.q plus 1",
+            "unusable",
+            "$params.q is \"s\", which isn't a number",
+        ),
+        ("x.n is at least 1 plus zn", "null", "zn is null"),
+        ("x.n is at least zm plus 1", "absent", "zm is missing"),
+    ] {
+        let run = |line: &str, xs: Value| {
+            for_row(
+                line,
+                &[assertion],
+                json!({"xs": xs, "zs": "s", "zl": [1], "zn": null}),
+                params.clone(),
+            )
+        };
+        assert_eq!(
+            run("every xs, if any, as x", json!([])),
+            (cause.to_string(), said.to_string()),
+            "if any, empty / {assertion}"
+        );
+        assert_eq!(
+            run("every xs as x", json!([])),
+            (cause.to_string(), format!("{said}; xs is []")),
+            "empty / {assertion}"
+        );
+        assert_eq!(
+            run("every xs as x", json!([{"n": 5}, {"n": 6}])),
+            (cause.to_string(), said.to_string()),
+            "items / {assertion}"
+        );
+    }
+}
+
+#[test]
 fn a_sum_in_a_sentence_reads_a_root_that_holds_a_value_it_cant_add_once_before_any_item() {
     let params = json!({"sv": [1, "x"], "sn": [1, null], "sm": {"a": 1, "b": "x"}});
     let subject = |xs: Value| json!({"xs": xs, "pv": [1, "x"], "zx": [1, "x"], "zn": [1, null], "deep": {"v": [1, "x"]}});
