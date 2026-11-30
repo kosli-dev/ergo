@@ -1016,6 +1016,64 @@ fn a_tally_of_an_object_in_params_without_member_of_on_a_for_line_is_still_unusa
 }
 
 #[test]
+fn a_tally_of_member_of_a_root_on_a_for_line_that_isnt_an_object_says_it_needs_an_object_once() {
+    let subject = json!({
+        "xs": [{"n": 1}, {"n": 2}],
+        "o": {"ms": "s"},
+        "t": true,
+        "f": false,
+        "n": 3,
+        "ls": [{"v": 1}]
+    });
+    let params = json!({"ms": "s", "ls": [1, 2]});
+    for (assertion, said) in [
+        (
+            "count of member of o.ms is at most x.n",
+            "o.ms is \"s\", which isn't an object",
+        ),
+        (
+            "count of member of o.ms whose v is 1 is 1",
+            "o.ms is \"s\", which isn't an object",
+        ),
+        (
+            "count of member of t is at most x.n",
+            "t is true, which isn't an object",
+        ),
+        (
+            "sum of member of f is at most x.n",
+            "f is false, which isn't an object",
+        ),
+        (
+            "x.n is at least sum of member of n",
+            "n is 3, which isn't an object",
+        ),
+        (
+            "count of member of ls is at most x.n",
+            "ls is [{\"v\": 1}], which isn't an object",
+        ),
+        (
+            "count of member of $params.ms is at most x.n",
+            "$params.ms is \"s\", which isn't an object",
+        ),
+        (
+            "count of member of $params.ls is at most x.n",
+            "$params.ls is [1, 2], which isn't an object",
+        ),
+    ] {
+        assert_eq!(
+            for_roots(
+                "every xs as x",
+                &[assertion],
+                subject.clone(),
+                params.clone()
+            ),
+            said,
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
 fn a_failed_sentence_lists_each_value_it_read_in_the_order_it_reads_them() {
     let found = row(
         "every xs as x",
