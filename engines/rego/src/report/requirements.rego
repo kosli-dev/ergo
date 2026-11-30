@@ -538,7 +538,7 @@ _ms_item_read(req, p, keys) := {"name": _ms_read_name(req, array.concat(p.c, [k]
 	_ms_walked(p.c, keys, count(p.c) - 1)
 	ks := [x | some x in keys; is_string(x)]
 	k := ks[count([x | some x in p.c; is_string(x)])]
-} else := {"name": _ms_place_name(req, p), "value": object.get(p, "read_value", p.value), "locations": [p.at], "outcome": _ms_read_outcome(p)}
+} else := {"name": _ms_place_name(req, p), "value": p.value, "locations": [p.at], "outcome": _ms_read_outcome(p)}
 
 _ms_list_outcome(p) := "usable" if p.note
 
@@ -766,7 +766,7 @@ _id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]),
 	place := _id_place(entry, req, doc)
 }
 
-_id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]), {"c": ec, "at": entry.at, "cause": "unusable", "value": entry.subject, "read_value": null, "text": _m_isnt(_id_subject_name(req, ec), entry.subject, "text, a number or true or false"), "note": false, "plain": false}) if {
+_id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]), {"c": ec, "at": entry.at, "cause": "unusable", "value": entry.subject, "text": _m_isnt(_id_subject_name(req, ec), entry.subject, "text, a number or true or false"), "note": false, "plain": false}) if {
 	_by_value(req)
 	_whole_value(entry.subject)
 	ec := _entry_c(entry, req)
