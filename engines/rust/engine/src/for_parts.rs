@@ -1207,7 +1207,9 @@ pub fn for_failures(
                 if causes.is_empty() {
                     causes.push(*cause);
                     for x in free_inputs {
-                        ops::push_new(&mut inputs, x.clone());
+                        if !walked_list(&sentence.check, x) {
+                            ops::push_new(&mut inputs, x.clone());
+                        }
                     }
                 }
                 said.clone()

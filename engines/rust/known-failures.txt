@@ -124,7 +124,6 @@ for / a for line with if any whose sentence reads a subject field on the left of
 for / a for line with if any whose sentence reads a subject field on the left of a compare / fails on an empty list when the field is text, and names it once
 for / a for line with if any whose sentence reads a subject field on the left of a compare / names a field that is text once, with one item
 for / a for line with one item runs the sentences that don't read its alias on an empty list it tolerates / fails as null when a field a sentence reads is null and there are no commits
-for / a for line with one item runs the sentences that don't read its alias on an empty list it tolerates / fails each sentence that doesn't read commit when there are no commits, names what it read once with no item, and skips the sentences that read commit
 for / a for line's sentence reads a field it can't use / an empty list still lists the root on the sentence
 for / a for line's sentence reads a field it can't use / the field is unusable on the row, as a $params ref is
 for / a for line's sentence that reads a root of the wrong type, which doesn't depend on the item / names the root first, then the empty list, and fails with the worse cause
@@ -142,9 +141,6 @@ for / a parent's part that a for line's sentence walks fails it on an empty list
 for / a parent's part that a for line's sentence walks fails it on an empty list when an item of it can't be read / fails, with an empty rows, when an item of it is null
 for / a parent's part that a for line's sentence walks fails it on an empty list when an item of it can't be read / fails, with an empty rows, when it holds names of more than one kind
 for / a part that a for line walks as a list fails it on an empty list when an item of it can't be read / fails, with an empty rows, when it holds names of more than one kind
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds an empty list and the list has no item
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds null and the list has no item
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds text and the list has no item
 for / a part that holds a list is walked in the whose of a for line and in a whose under it / a missing part fails as absent
 for / a part that holds a list is walked in the whose of a for line and in a whose under it / a null part fails as null
 for / a part that holds a list is walked in the whose of a for line and in a whose under it / a part that is text fails as unusable
