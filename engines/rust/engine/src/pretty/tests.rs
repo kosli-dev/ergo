@@ -517,14 +517,14 @@ fn a_requirement_gets_the_hints_of_its_subject_too() {
     );
 }
 
-fn well_formed_row(requirement: &str, unread: &[&str]) -> Value {
-    let message: Vec<String> = unread
+fn row_naming(requirement: &str, named: &[(&str, &[&str])]) -> Value {
+    let message: Vec<String> = named
         .iter()
-        .map(|name| format!("{name}: doesn't parse"))
+        .flat_map(|(name, texts)| texts.iter().map(move |text| format!("{name}: {text}")))
         .collect();
-    let inputs: Vec<Value> = unread
+    let inputs: Vec<Value> = named
         .iter()
-        .map(|name| json!({"name": name, "value": ["doesn't parse"], "locations": []}))
+        .map(|(name, texts)| json!({"name": name, "value": texts, "locations": []}))
         .collect();
     json!({
         "requirement": requirement,
@@ -534,6 +534,147 @@ fn well_formed_row(requirement: &str, unread: &[&str]) -> Value {
         "message": message.join("; "),
         "inputs": inputs
     })
+}
+
+fn well_formed_row(requirement: &str, unread: &[&str]) -> Value {
+    let named: Vec<(&str, &[&str])> = unread
+        .iter()
+        .map(|name| (*name, &["doesn't parse"][..]))
+        .collect();
+    row_naming(requirement, &named)
+}
+
+fn places(hints: &[String]) -> Vec<&str> {
+    hints
+        .iter()
+        .filter_map(|hint| hint.strip_prefix("hint: "))
+        .filter_map(|hint| hint.split(" stops reading").next())
+        .collect()
+}
+
+#[test]
+fn a_hint_shows_only_for_a_sentence_the_row_names_as_doesn_t_parse() {
+    let policy = json!({
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"prod_deploy": {"subject": "deployment", "checks": {
+            "approved": "approved_by is a non empty string",
+            "polished": "approved_by is very shiny"
+        }}}
+    });
+    let row = well_formed_row("prod_deploy", &["checks.approved"]);
+    assert_eq!(
+        places(&hints(&policy, &row)),
+        ["/requirements/prod_deploy/checks/approved"]
+    );
+}
+
+fn every_place_policy() -> Value {
+    json!({
+        "subjects": {
+            "parent": {
+                "from": "things",
+                "identified_by": "id",
+                "has": {
+                    "bad_part": {"from": "items whose"},
+                    "plain": "x y z",
+                    "worse": {"from": "items", "identified_by": "a b c"}
+                }
+            },
+            "kid": {"from": "parent.items whose zz zz", "identified_by": "n m o"}
+        },
+        "requirements": {"r": {"subject": "kid", "checks": {
+            "c; d: e": "every pull_requests has at least 2 approvers",
+            "lines": {"assert": ["x exists", "y is a non empty string"]},
+            "one": {"assert": ["y is a non empty string"]},
+            "looped": {"for": "every xs whose k is 1 j as x", "assert": "x exists"},
+            "options": {"any_of": {
+                "o1": "x is a non empty string",
+                "o2": ["x exists", "y is at most 7 days after z"]
+            }}
+        }}}
+    })
+}
+
+#[test]
+fn each_place_gets_its_hint_under_the_name_and_words_the_report_gives_it() {
+    let row = row_naming(
+        "r",
+        &[
+            ("checks.\"c; d: e\"", &["doesn't parse"]),
+            ("checks.lines", &["line 2: doesn't parse"]),
+            ("checks.looped", &["for: doesn't parse"]),
+            ("checks.one", &["doesn't parse"]),
+            (
+                "checks.options",
+                &[
+                    "option o1: doesn't parse",
+                    "option o2: line 2: doesn't parse",
+                ],
+            ),
+            ("subjects.kid.from", &["doesn't parse"]),
+            (
+                "subjects.kid.identified_by",
+                &["identified_by is a path, like \"id\" or \"build.number\""],
+            ),
+            ("subjects.parent.has.bad_part", &["from: doesn't parse"]),
+            ("subjects.parent.has.plain", &["from: doesn't parse"]),
+            (
+                "subjects.parent.has.worse",
+                &["identified_by: doesn't parse"],
+            ),
+        ],
+    );
+    assert_eq!(
+        places(&hints(&every_place_policy(), &row)),
+        [
+            "/requirements/r/checks/c; d: e",
+            "/requirements/r/checks/lines/assert/1",
+            "/requirements/r/checks/looped/for",
+            "/requirements/r/checks/one/assert/0",
+            "/requirements/r/checks/options/any_of/o1",
+            "/requirements/r/checks/options/any_of/o2/1",
+            "/subjects/kid/from",
+            "/subjects/parent/has/bad_part/from",
+            "/subjects/parent/has/plain",
+            "/subjects/parent/has/worse/identified_by",
+        ]
+    );
+}
+
+#[test]
+fn a_place_the_row_names_with_other_words_gets_no_hint() {
+    let row = row_naming(
+        "r",
+        &[
+            ("checks.c; d: e", &["doesn't parse"]),
+            ("checks.lines", &["doesn't parse"]),
+            ("checks.looped", &["doesn't parse"]),
+            ("checks.one", &["line 1: doesn't parse"]),
+            (
+                "checks.options",
+                &["o1: doesn't parse", "option o2: doesn't parse"],
+            ),
+            ("subjects.kid.from", &["from: doesn't parse"]),
+            ("subjects.parent.has.bad_part", &["doesn't parse"]),
+            ("subjects.parent.has.plain.from", &["doesn't parse"]),
+            ("subjects.parent.has.worse", &["from: doesn't parse"]),
+        ],
+    );
+    assert_eq!(hints(&every_place_policy(), &row), Vec::<String>::new());
+}
+
+#[test]
+fn a_row_with_no_inputs_gets_no_hint() {
+    let mut row = well_formed_row("prod_deploy", &["checks.approved"]);
+    row.as_object_mut().unwrap().remove("inputs");
+    assert_eq!(hints(&unread_policy(), &row), Vec::<String>::new());
+}
+
+#[test]
+fn a_row_that_is_not_well_formed_gets_no_hint_whatever_its_inputs_say() {
+    let mut row = well_formed_row("prod_deploy", &["checks.approved"]);
+    row["check"] = json!("approved");
+    assert_eq!(hints(&unread_policy(), &row), Vec::<String>::new());
 }
 
 fn written_wrong(row: Value) -> Value {
@@ -562,8 +703,7 @@ fn the_hints_go_under_a_well_formed_row_that_says_doesn_t_parse() {
 
 #[test]
 fn a_well_formed_row_that_does_not_say_doesn_t_parse_gets_no_hint() {
-    let mut row = well_formed_row("built", &["checks.c"]);
-    row["message"] = json!("unknown name $z");
+    let row = row_naming("built", &[("checks.c", &["unknown name $z"])]);
     let text = render(&written_wrong(row), &unread_policy(), &PLAIN).unwrap();
     assert!(!text.contains("hint:"), "{text}");
 }
