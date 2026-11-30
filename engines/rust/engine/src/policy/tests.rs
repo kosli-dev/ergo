@@ -218,6 +218,29 @@ fn unknown_top_level_fields_sort_by_name_with_the_other_policy_problems() {
 }
 
 #[test]
+fn a_policy_that_is_not_an_object_has_no_unknown_fields() {
+    for policy in [json!(null), json!(7), json!("test"), json!([{"test": 1}])] {
+        assert_eq!(unknown_fields(&policy), Vec::<String>::new(), "{policy}");
+    }
+}
+
+#[test]
+fn unknown_fields_are_given_as_the_problems_the_row_names_sorted_by_name() {
+    let mut policy = one(valid());
+    policy["zeta"] = json!(1);
+    policy["a b"] = json!(2);
+    policy["a"] = json!(3);
+    assert_eq!(
+        unknown_fields(&policy),
+        [
+            "policy \"a b\": unknown field",
+            "policy a: unknown field",
+            "policy zeta: unknown field",
+        ]
+    );
+}
+
+#[test]
 fn every_top_level_field_the_policy_takes_is_no_problem() {
     let mut policy = one(valid());
     policy["description"] = json!("d");
