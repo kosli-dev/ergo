@@ -288,6 +288,33 @@ fn said_as(policy: &Value, requirement: &str, place: &str) -> Option<(String, St
     }
 }
 
+fn sentence_places(value: &Value, at: &str, out: &mut Vec<String>) {
+    match value {
+        Value::String(_) => out.push(at.to_string()),
+        Value::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                sentence_places(item, &format!("{at}/{index}"), out);
+            }
+        }
+        Value::Object(map) => {
+            for (key, item) in map {
+                let key = key.replace('~', "~0").replace('/', "~1");
+                sentence_places(item, &format!("{at}/{key}"), out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn said_alike(policy: &Value, requirement: &str, key: &(String, String)) -> usize {
+    let mut places = Vec::new();
+    sentence_places(policy, "", &mut places);
+    places
+        .iter()
+        .filter(|place| said_as(policy, requirement, place).as_ref() == Some(key))
+        .count()
+}
+
 fn names(row: &Value, name: &str, text: &str) -> bool {
     row["inputs"].as_array().into_iter().flatten().any(|input| {
         input["name"] == name
@@ -299,7 +326,7 @@ fn names(row: &Value, name: &str, text: &str) -> bool {
 
 /// The hints for the sentences of `policy` that `row` names as `doesn't parse`, one line each, like `hint: /requirements/r/checks/c stops reading at column 18 ("non"), where it expected boolean, list or string`.
 ///
-/// Only a `$well_formed` row that failed gets any, and only for a sentence whose name and words, like `checks.c` with `option o2: line 2: doesn't parse`, are an entry of the row's `inputs`. A sentence that `ergo-policy-sentences` can't read but the row doesn't name gets no hint. The sentences are read with `ergo-policy-sentences`, whatever engine built the report, so the column and the expected words are its own.
+/// Only a `$well_formed` row that failed gets any, and only for a sentence whose name and words, like `checks.c` with `option o2: line 2: doesn't parse`, are an entry of the row's `inputs`. A sentence that `ergo-policy-sentences` can't read but the row doesn't name gets no hint, and neither do two sentences that the report would name alike. The sentences are read with `ergo-policy-sentences`, whatever engine built the report, so the column and the expected words are its own.
 pub fn hints(policy: &Value, row: &Value) -> Vec<String> {
     if row["check"] != "$well_formed" || row["passed"] == true {
         return Vec::new();
@@ -319,8 +346,10 @@ pub fn hints(policy: &Value, row: &Value) -> Vec<String> {
                 return false;
             };
             message == "doesn't parse"
-                && said_as(policy, requirement, place)
-                    .is_some_and(|(name, prefix)| names(row, &name, &format!("{prefix}{message}")))
+                && said_as(policy, requirement, place).is_some_and(|(name, prefix)| {
+                    names(row, &name, &format!("{prefix}{message}"))
+                        && said_alike(policy, requirement, &(name, prefix)) == 1
+                })
         })
         .filter_map(|problem| hint(policy, problem))
         .collect()
