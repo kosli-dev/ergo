@@ -89,3 +89,68 @@ fn every_place_a_sentence_goes_is_read_with_the_reader_for_its_kind() {
     .collect();
     assert_eq!(places(&of(&every_place())), expected);
 }
+
+fn reversed(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let mut out = serde_json::Map::new();
+            for (key, value) in map.iter().rev() {
+                out.insert(key.clone(), reversed(value));
+            }
+            Value::Object(out)
+        }
+        Value::Array(items) => Value::Array(items.iter().map(reversed).collect()),
+        other => other.clone(),
+    }
+}
+
+#[test]
+fn the_list_is_the_same_whatever_order_the_policy_was_written_in() {
+    let policy = every_place();
+    assert_eq!(
+        of(&reversed(&policy)).to_string(),
+        of(&policy).to_string()
+    );
+}
+
+#[test]
+fn a_policy_whose_sentences_all_read_lists_nothing() {
+    let policy = json!({
+        "subjects": {"s": {"from": "every xs", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "s", "checks": {"c": "x is 1"}}}
+    });
+    assert_eq!(of(&policy), json!([]));
+}
+
+#[test]
+fn a_value_that_is_not_text_is_not_a_sentence_problem() {
+    let policy = json!({
+        "subjects": {"s": {"from": 1, "has": {"p": null}}},
+        "requirements": {"r": {"checks": {"c": 2, "d": {"assert": [3], "for": true}}}},
+        "tests": {"examples": [{"when": 4}]}
+    });
+    assert_eq!(of(&policy), json!([]));
+}
+
+#[test]
+fn a_problem_that_names_its_column_keeps_it_and_expects_nothing() {
+    let policy = json!({"requirements": {"r": {"checks": {"c": "x is \"a"}}}});
+    assert_eq!(
+        of(&policy),
+        json!([{
+            "place": "/requirements/r/checks/c",
+            "message": "unclosed quote at column 6",
+            "column": 6,
+            "expected": []
+        }])
+    );
+}
+
+#[test]
+fn a_name_with_a_slash_or_a_tilde_is_escaped_in_the_place() {
+    let policy = json!({"requirements": {"a/b": {"checks": {"c~d": "x isnt 1"}}}});
+    assert_eq!(
+        of(&policy)[0]["place"],
+        json!("/requirements/a~1b/checks/c~0d")
+    );
+}

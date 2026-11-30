@@ -110,6 +110,39 @@ pub fn report(input: &Value, policy: &Value, params: &Value) -> Value {
     report_with(input, policy, params, &BTreeMap::new())
 }
 
+/// Lists each sentence of `policy` that doesn't read, with where the reading stopped.
+///
+/// It reads the policy's sentences as `ergo-policy-sentences` does, and isn't
+/// part of the report: the report still says only `doesn't parse`. It returns
+/// a JSON array with one object for each problem: `place`, the JSON pointer of
+/// the sentence in the policy, `message`, `column`, where the reading stopped,
+/// counted in characters of the trimmed sentence from 1 (`null` when the
+/// message names none), and `expected`, the words the sentence could have
+/// taken there. Only `doesn't parse` has expected words. The list is sorted by
+/// place, and the same policy gives the same bytes whatever order it was
+/// written in.
+///
+/// ```
+/// use ergo_policy_engine::sentence_problems;
+/// use serde_json::json;
+///
+/// let policy = json!({"requirements": {"r": {"checks": {
+///     "c": {"assert": "approved_by is a non empty string"}
+/// }}}});
+/// assert_eq!(
+///     sentence_problems(&policy),
+///     json!([{
+///         "place": "/requirements/r/checks/c/assert",
+///         "message": "doesn't parse",
+///         "column": 18,
+///         "expected": ["boolean", "list", "non-empty", "number", "object", "string"]
+///     }])
+/// );
+/// ```
+pub fn sentence_problems(policy: &Value) -> Value {
+    sentence_problems::of(policy)
+}
+
 /// The subjects whose ids a row of `subject` carries under `in`, parent first.
 ///
 /// Only the policy's `subjects` are read. With `file` read from
