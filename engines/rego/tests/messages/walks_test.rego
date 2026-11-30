@@ -3,6 +3,21 @@ package ergo_test
 import data.ergo
 import rego.v1
 
+test_a_count_in_the_whose_of_a_count_says_what_its_root_isnt_as_it_does_on_its_own if {
+	every row in [
+		["count of member of", "s", [`$params.ms is "s", which isn't an object`]],
+		["count of member of", [1], ["$params.ms is [1], which isn't an object"]],
+		["count of", {}, ["$params.ms is {}, which isn't a list"]],
+		["count of", "s", [`$params.ms is "s", which isn't a list or an object`]],
+		["count of member of", {"a": 1}, []],
+	] {
+		[t, ms, said] := row
+		side := ergo._m_tally_parts(ergo._s_written_check(concat("", ["count of xs whose n is at least ", t, " $params.ms is 1"])))[0]
+		c := ergo._marked_whose(side.whose)[0]
+		ergo._m_off_item({"xs": []}, c, "unusable") == said with data.ergo_params as {"ms": ms}
+	}
+}
+
 test_message_of_a_passed_walk_has_no_parts if {
 	ergo._m_fail_parts("satisfied", [], set()) == []
 }
