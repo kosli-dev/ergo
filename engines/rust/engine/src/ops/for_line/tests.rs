@@ -2108,6 +2108,27 @@ fn a_count_of_member_of_a_part_in_the_lines_own_whose_counts_the_members_of_the_
 }
 
 #[test]
+fn a_tally_of_a_root_named_by_a_key_in_the_lines_own_whose_is_said_once_and_under_no_item() {
+    for xs in [json!([]), json!([{"n": 5}, {"n": 1}])] {
+        let (found, message) = pr_row(
+            Value::Null,
+            "every xs whose n is at least count of member of $params.m named by $params.k, if any, as x",
+            json!("x.n exists"),
+            json!({"xs": xs}),
+            json!({"m": {"a": "s"}, "k": "a"}),
+        );
+        assert_eq!(
+            (found.as_str(), message),
+            (
+                "unusable",
+                json!("$params.m named by $params.k is \"s\", which isn't an object")
+            ),
+            "{xs}"
+        );
+    }
+}
+
+#[test]
 fn a_tally_of_a_root_in_the_lines_own_whose_is_said_once_before_any_item_even_on_an_empty_list() {
     for (tally, ms, said) in [
         (
