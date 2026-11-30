@@ -190,7 +190,7 @@ _parent_pick_of(doc, preq) := {"cause": c} if {
 		here := _s_written_here(preq, "applies_to", n)
 		flaw := _flaw(check, _from_names(preq, here))
 	}
-	refs := {i: _entry_ref_of(entry, preq) | some i, entry in raw}
+	refs := {i: _entry_subject_ref(entry, preq) | some i, entry in raw}
 	evals := {i: _applies_evals(preq, entry.subject, flaws) | some i, entry in raw}
 	applies := {i: {"passed": matched, "cause": _applies_cause(evals[i], matched)} |
 		some i, _ in raw

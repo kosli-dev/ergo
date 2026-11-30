@@ -218,9 +218,9 @@ else := set() if [s | some s in {entry.subject | some entry in raw}; _has_number
 
 else := {i | some i, entry in raw; _has_number(entry.subject); _long_text(json.marshal(entry.subject))}
 
-_entry_ref_alone(entry, req, false) := _entry_ref(entry, req)
+_entry_ref_alone(entry, req, false) := object.union(_entry_subject_ref(entry, req), _row_in)
 
-_entry_ref_alone(entry, req, true) := r if r := _entry_ref(entry, req) with data.ergo_item as entry
+_entry_ref_alone(entry, req, true) := r if r := object.union(_entry_subject_ref(entry, req), _row_in) with data.ergo_item as entry
 
 _applies_evals_alone(req, entry, flaws, false) := _applies_evals(req, entry.subject, flaws)
 
