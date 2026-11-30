@@ -21096,11 +21096,8 @@
         },
         {
           "description": "says the key and then the empty list",
-          "rules": [
-            "walk.flaws",
-            "row.parts",
-            "path.ref_step"
-          ],
+          "rules": ["walk.flaws", "row.parts", "path.ref_step"],
+          "shown": true,
           "input": {
             "things": [
               {

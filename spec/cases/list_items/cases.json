@@ -30323,6 +30323,7 @@
       {
         "description": "say once that the input isn't an object, with no item in front and nothing about the items, which are objects",
         "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
+        "shown": true,
         "input": [{"id": "t", "k": "a", "ls": {"a": [1]}, "m": {"a": "a"}, "rs": [{"v": "a", "m": {"a": "a"}}, {"v": "b"}], "xs": [{"v": "a", "m": {"a": "a"}}]}],
         "results": [
           {
@@ -35188,6 +35189,7 @@
       {
         "description": "fails min_subjects as unusable, not as not_an_object",
         "rules": ["path.not_an_object.key"],
+        "shown": true,
         "input": [{"id": "t", "k": "a", "m": {"a": {"id": "x"}}}],
         "results": [
           {
@@ -35236,6 +35238,7 @@
       {
         "description": "keep the key's outcome for now, and say the key",
         "rules": ["path.not_an_object.key"],
+        "shown": true,
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "rs": [{"v": "a"}]}],
         "results": [
           {

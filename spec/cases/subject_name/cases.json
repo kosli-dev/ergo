@@ -3341,6 +3341,7 @@
       {
         "description": "reads one item of a subject that is a list, as for a field's list, and names it item 1 of the subject name",
         "rules": ["sentence.path.subject", "sentence.path.index", "name.index", "path.not_an_object"],
+        "shown": true,
         "input": {"xs": [[1, "x"], [], "s", null]},
         "results": [
           {

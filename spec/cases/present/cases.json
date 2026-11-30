@@ -313,6 +313,7 @@
       {
         "description": "fails as not_an_object when the subject is null",
         "rules": ["present.other", "path.not_an_object"],
+        "shown": true,
         "input": {"things": [null]},
         "results": [
           {
@@ -369,6 +370,7 @@
       {
         "description": "fails as value when the parent is missing",
         "rules": ["present.missing", "path.absent", "path.inputs"],
+        "shown": true,
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -469,6 +471,7 @@
       {
         "description": "fails as unusable when the parent is a string",
         "rules": ["present.other", "path.unusable"],
+        "shown": true,
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -519,6 +522,7 @@
       {
         "description": "fails as unusable when the parent is a list, because a string key only reads an object",
         "rules": ["present.other", "path.unusable"],
+        "shown": true,
         "input": {"things": [{"id": "t1", "x": [{"y": 1}]}]},
         "results": [
           {
@@ -601,6 +605,7 @@
       {
         "description": "fails as value when the list is too short",
         "rules": ["present.missing", "path.absent", "name.index"],
+        "shown": true,
         "input": {"things": [{"id": "t1", "x": ["a"]}]},
         "results": [
           {
@@ -701,6 +706,7 @@
       {
         "description": "fails as unusable when the parent is an object, because an index only reads a list",
         "rules": ["present.other", "path.unusable", "name.index"],
+        "shown": true,
         "input": {"things": [{"id": "t1", "x": {"1": "a"}}]},
         "results": [
           {

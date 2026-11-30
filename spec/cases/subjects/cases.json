@@ -35640,6 +35640,7 @@
       {
         "description": "makes no subjects and fails $min_subjects as unusable, naming the params",
         "rules": ["path.start", "message.from", "subjects.sentence"],
+        "shown": true,
         "input": {
           "things": {
             "prod": [
@@ -35833,6 +35834,7 @@
       {
         "description": "don't say what the params are yet: the min_subjects row fails as unusable and says the count",
         "rules": ["path.start"],
+        "shown": true,
         "input": {"ts": [{"id": "a", "m": {"prod": [{"id": "x"}]}}], "things": [{"id": "t"}]},
         "results": [
           {
