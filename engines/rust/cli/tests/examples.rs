@@ -472,6 +472,97 @@ fn examples_written_wrong_are_refused() {
     }
 }
 
+fn read_with(lines: Value) -> Result<Vec<Example>, String> {
+    let mut example = example("a");
+    for (key, value) in lines.as_object().unwrap() {
+        example[key] = value.clone();
+    }
+    let mut policy = policy();
+    policy["tests"]["examples"] = json!([example]);
+    examples::read(&policy, true)
+}
+
+#[test]
+fn an_example_with_a_when_line_that_reads_is_refused_until_when_is_run() {
+    for lines in [
+        json!({"when": "every deployments.approvers becomes null"}),
+        json!({"for": "every deployments as d", "when": "every d.approvers becomes d.author"}),
+        json!({"for": "one of deployments as d", "when": "d.approvers gets d.author"}),
+        json!({"for": "every deployments as d, one of d.reviews as r", "when": "r goes missing"}),
+    ] {
+        assert_eq!(
+            read_with(lines.clone()),
+            Err("example a: when isn't run yet".to_string()),
+            "{lines}"
+        );
+    }
+}
+
+#[test]
+fn an_example_with_a_for_line_and_no_when_line_is_refused() {
+    assert_eq!(
+        read_with(json!({"for": "every deployments as d"})),
+        Err("example a has for but no when".to_string())
+    );
+}
+
+#[test]
+fn a_for_or_when_line_that_is_not_text_is_refused() {
+    assert_eq!(
+        read_with(json!({"when": 5})),
+        Err("example a: when isn't text".to_string())
+    );
+    assert_eq!(
+        read_with(json!({"when": null})),
+        Err("example a: when isn't text".to_string())
+    );
+    assert_eq!(
+        read_with(json!({"for": ["every xs as x"], "when": "x goes missing"})),
+        Err("example a: for isn't text".to_string())
+    );
+}
+
+#[test]
+fn a_for_or_when_line_written_wrong_is_refused_with_every_problem_it_has() {
+    let cases = [
+        (
+            json!({"when": "some deployments.approvers becomes null"}),
+            "example a: when: in a when line, write one of instead of some",
+        ),
+        (
+            json!({"when": "$foo goes missing"}),
+            "example a: when: unknown name $foo",
+        ),
+        (
+            json!({"when": "deployments"}),
+            r#"example a: when: nothing after the path at column 12: expected a change, like "becomes", "gets" or "goes missing""#,
+        ),
+        (
+            json!({"for": "every deployments whose env is \"prod\" as d", "when": "d.env becomes 1"}),
+            "example a: for: an example's for line takes no whose: to change only some items, write another input",
+        ),
+        (
+            json!({"for": "every xs as params", "when": "params goes missing"}),
+            "example a: for: params can't be an alias",
+        ),
+        (
+            json!({"for": "some xs as x", "when": "some x goes missing"}),
+            "example a: for: in an example's for line, write one of instead of some; when: in a when line, write one of instead of some",
+        ),
+        (
+            json!({"for": "every deployments as d", "when": "every deployments.approvers becomes null"}),
+            "example a: for: nothing reads the alias d",
+        ),
+        (
+            json!({"for": "every xs as x, every ys as y", "when": "z goes missing"}),
+            "example a: for: nothing reads the alias x; for: nothing reads the alias y",
+        ),
+    ];
+    for (lines, problem) in cases {
+        assert_eq!(read_with(lines.clone()), Err(problem.to_string()), "{lines}");
+    }
+}
+
 fn colliding_policy() -> Value {
     json!({
         "ergo_spec": ergo_policy_engine::SPEC,
