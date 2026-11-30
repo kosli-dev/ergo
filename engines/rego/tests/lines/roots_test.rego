@@ -497,3 +497,14 @@ test_a_root_a_plus_adds_in_a_sentence_under_a_for_line_is_read_before_any_item i
 		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"q": "s"}
 	}
 }
+
+test_a_root_named_by_a_key_that_a_sentence_under_a_for_line_compares_or_adds_is_read_before_any_item if {
+	subj := {"xs": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every assertion in ["x.n is at least $params.m named by $params.k", "x.n is at least $params.m named by $params.k plus 1", "1 plus $params.m named by $params.k is at most x.n"] {
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": {"a": "s"}, "k": "a"}
+		ergo._walk_root_msgs(check, subj) == [`$params.m named by $params.k is "s", which isn't a number`] with input as names with data.ergo_params as {"m": {"a": "s"}, "k": "a"}
+		ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as {"m": {"a": 2}, "k": "a"}
+	}
+}
