@@ -918,9 +918,9 @@ _m_off_item(subj, c, "unusable") := _once(array.concat(
 ))
 
 _m_off_tally(subj, c, p) := [f.msg] if {
-	f := _tally_root_fault(subj, c, p)
+	f := _tally_root_fault(subj, _marked_whose([c])[0], p)
 	f.state == "unusable"
-} else := [] if _tally_root(c, p)
+} else := [] if _tally_root(_marked_whose([c])[0], p)
 
 else := [_m_isnt(_input_name(shown), v, "a list")] if {
 	shown := _as_subject_part(p)
