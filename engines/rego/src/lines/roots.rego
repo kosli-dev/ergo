@@ -568,9 +568,10 @@ else := false
 _tally_root_fault(subj, c, p) := [x | some x in _tally_steps(subj, _as_subject_part(p), _tally_ends_in_list(c, p)); not x.go][0] if {
 	_tally_root(c, p)
 	p[0] == _root_marker
-} else := {"state": "unusable", "msg": _m_isnt(_root_label(p), v, k)} if {
+} else := {"state": "unusable", "msg": _m_isnt(_root_label(keyed), v, k)} if {
 	_tally_root(c, p)
-	v := _root_value(subj, p)
+	keyed := [_tally_key(subj, s) | some s in p]
+	v := _root_value(subj, keyed)
 	k := _tally_kind(v, true, _tally_ends_in_list(c, p))
 }
 
