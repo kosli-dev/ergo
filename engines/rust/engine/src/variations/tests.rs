@@ -908,6 +908,27 @@ fn a_gets_edit_keeps_the_index_where_the_value_goes_and_the_value_not_the_whole_
 }
 
 #[test]
+fn one_variation_that_changes_every_item_of_a_long_list_takes_time_that_grows_with_the_items_not_their_square()
+ {
+    let items: Vec<Value> = (0..10_000).map(|v| json!({"v": v})).collect();
+    let started = std::time::Instant::now();
+    let made = run(
+        Some("every ds as d"),
+        "d.v becomes -1",
+        &json!({"ds": items}),
+        &json!({}),
+    )
+    .unwrap();
+    let took = started.elapsed();
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0].edits.len(), 10_000);
+    assert!(
+        took < std::time::Duration::from_secs(3),
+        "took {took:?}"
+    );
+}
+
+#[test]
 fn a_gets_edit_whose_list_is_not_in_the_input_says_the_value_it_adds() {
     let variation = Variation {
         input: json!({}),
