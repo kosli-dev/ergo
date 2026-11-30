@@ -117,7 +117,8 @@ const WALK_TOO_LONG: &str = "every and one of over more than ten steps aren't su
 const MOST_WALK_STEPS: usize = 10;
 const WHEN_PARAMS: &str = "a when line changes the input, never $params";
 const EXAMPLE_FOR_PARAMS: &str = "an example's for line reads the input, never $params";
-pub(crate) const WHEN_POSITION: &str = "in a when line, a position takes the place of every and one of";
+pub(crate) const WHEN_POSITION: &str =
+    "in a when line, a position takes the place of every and one of";
 const EXAMPLE_FOR_POSITION: &str =
     "in an example's for line, a position takes the place of every and one of";
 const WHEN_WHOLE_INPUT: &str = "a when line changes a part of the input, not the whole of it";
