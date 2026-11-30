@@ -707,6 +707,17 @@ test_a_case_whose_compiled_policy_gives_another_report_is_listed_by_name if {
 		with data.ergo.compile as _wrapped_compile
 }
 
+test_a_dealt_part_takes_the_cases_of_every_group_in_turn if {
+	cases := {"topic": [
+		{"description": "a", "cases": [{"description": "1"}, {"description": "2"}, {"description": "3"}]},
+		{"description": "b", "cases": [{"description": "4"}]},
+		{"description": "c", "cases": [{"description": "5"}, {"description": "6"}]},
+	]}
+	dealt := [[concat("/", [group.description, c.description]) | some group in _dealt_part("topic", n, 4); some c in group.cases] | some n in numbers.range(0, 3)] with data.spec.cases as cases
+	dealt == [["a/1", "c/5"], ["a/2", "c/6"], ["a/3"], ["b/4"]]
+	[count(_dealt_part("topic", n, 4)) | some n in numbers.range(0, 3)] == [2, 2, 1, 1] with data.spec.cases as cases
+}
+
 test_the_spec_placeholder_is_filled_whole_and_inside_text if {
 	cases := {"topic": [{"policy": {"ergo_spec": "{{spec}}"}, "cases": [{"results": [{"message": "expected {{spec}} here"}]}]}]}
 	filled := _topic_cases("topic") with data.spec.cases as cases
