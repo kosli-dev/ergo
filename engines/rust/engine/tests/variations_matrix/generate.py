@@ -288,6 +288,8 @@ FOR_LINES = [
     [{"kind": "every", "path": p("ds"), "alias": "d"}, {"kind": "one of", "path": p("d", "xs"), "alias": "x"}],
     [{"kind": "one of", "path": p("ds"), "alias": "d"}, {"kind": "every", "path": p("d", "xs"), "alias": "x"}],
     [{"kind": "every", "path": p("ds"), "alias": "d"}, {"kind": "last", "path": p("d", "xs"), "alias": "x"}],
+    [{"kind": "every", "path": p("ds"), "alias": "d"}, {"kind": "one of", "path": p("o"), "member": True, "alias": "m"}],
+    [{"kind": "one of", "path": p("ds"), "alias": "d"}, {"kind": "every", "path": p("single"), "alias": "x"}],
 ]
 
 VALUES = [
@@ -386,7 +388,8 @@ def main():
                     small.append((input, for_items, when))
     fits = [one for one in small if "fit" not in expected(*one)]
     misfits = [one for one in small if "fit" in expected(*one)]
-    picked = random.sample(fits, 300) + random.sample(misfits, 150) + near_the_limit()
+    apart = [one for one in small if len(one[1]) == 2 and not reads(one[1][1]["path"], one[1][0]["alias"])]
+    picked = random.sample(fits, 300) + random.sample(misfits, 150) + near_the_limit() + random.sample(apart, 40)
     cases = []
     for input, for_items, when in picked:
         case = {"input": input, "when": when_text(when), "expected": expected(input, for_items, when)}

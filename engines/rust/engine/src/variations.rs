@@ -376,6 +376,22 @@ impl Count {
         Count(limbs.into_iter().map(|limb| limb as u32).collect())
     }
 
+    fn power(&self, exponent: usize) -> Count {
+        let mut total = Count::of(1);
+        let mut base = Count(self.0.clone());
+        let mut rest = exponent;
+        while rest > 0 {
+            if rest % 2 == 1 {
+                total = total.times(&base);
+            }
+            rest /= 2;
+            if rest > 0 {
+                base = base.times(&base);
+            }
+        }
+        total
+    }
+
     fn over(&self, most: u32) -> bool {
         self.0.len() > 1 || self.0.first().is_some_and(|limb| *limb > most)
     }
@@ -594,6 +610,53 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
     }
 }
 
+fn reads(path: &Path, alias: &str) -> bool {
+    matches!(&path.start, Start::Field { key, dot: false } if key == alias)
+        || path.steps.iter().any(|step| {
+            matches!(
+                step,
+                Step::NamedBy(Reference::Name(name)) | Step::Brackets(Reference::Name(name))
+                    if name == alias
+            )
+        })
+}
+
+fn reads_value(value: &WhenValue, alias: &str) -> bool {
+    matches!(value, WhenValue::Path(path) if reads(path, alias))
+}
+
+fn item_parts(item: &ExampleForItem) -> (&Path, &str) {
+    match item {
+        ExampleForItem::Walk { path, alias, .. } | ExampleForItem::Pick { path, alias, .. } => {
+            (path, alias)
+        }
+    }
+}
+
+fn when_path(when: &WhenLine) -> &Path {
+    match when {
+        WhenLine::Gets { path, .. }
+        | WhenLine::Becomes { path, .. }
+        | WhenLine::GoesMissing { path, .. } => path,
+    }
+}
+
+fn when_value(when: &WhenLine) -> Option<&WhenValue> {
+    match when {
+        WhenLine::Gets { value, .. } | WhenLine::Becomes { value, .. } => Some(value),
+        WhenLine::GoesMissing { .. } => None,
+    }
+}
+
+fn alike(alias: &str, rest: &[ExampleForItem], when: &WhenLine) -> bool {
+    let later = rest.iter().map(item_parts);
+    !later.clone().any(|(path, _)| reads(path, alias))
+        && !reads(when_path(when), alias)
+        && when_value(when).is_none_or(|value| {
+            !reads_value(value, alias) || !later.clone().any(|(_, inner)| reads_value(value, inner))
+        })
+}
+
 fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Result<Count, String> {
     let Some((item, rest)) = items.split_first() else {
         return leaf(when, env);
@@ -604,16 +667,31 @@ fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Resu
             member,
             path,
             alias,
-        } => env.walk(path, *member, false)?.into_iter().try_fold(
-            Count::of(usize::from(matches!(choices, Choices::Every))),
-            |total, spot| {
-                let inside = size(rest, when, &env.bound(alias, spot))?;
-                Ok(match choices {
-                    Choices::Every => total.times(&inside),
-                    Choices::OneOf => total.plus(&inside),
-                })
-            },
-        ),
+        } => {
+            let spots = env.walk(path, *member, false)?;
+            if let (Some((first, others)), true) = (spots.split_first(), alike(alias, rest, when)) {
+                let inside = size(rest, when, &env.bound(alias, first.clone()))?;
+                if let Some(value) = when_value(when).filter(|value| reads_value(value, alias)) {
+                    for spot in others {
+                        env.bound(alias, spot.clone()).found(value)?;
+                    }
+                }
+                return Ok(match choices {
+                    Choices::Every => inside.power(spots.len()),
+                    Choices::OneOf => inside.times(&Count::of(spots.len())),
+                });
+            }
+            spots.into_iter().try_fold(
+                Count::of(usize::from(matches!(choices, Choices::Every))),
+                |total, spot| {
+                    let inside = size(rest, when, &env.bound(alias, spot))?;
+                    Ok(match choices {
+                        Choices::Every => total.times(&inside),
+                        Choices::OneOf => total.plus(&inside),
+                    })
+                },
+            )
+        }
         ExampleForItem::Pick {
             position,
             path,
