@@ -160,12 +160,6 @@ _reads_a_key(c) if {
 	_key_step(s)
 }
 
-_key_step(s) if _is_ref(s)
-
-_key_step(s) if _field_step(s)
-
-_key_step(s) if _name_step(s)
-
 _reads_alias_of(c, aliases) if {
 	some a in aliases
 	_reads_name(c, a)
