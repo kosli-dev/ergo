@@ -1112,7 +1112,10 @@ fn a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_says_its
             "count of member of $params.pm named by $params.k is at most x.n",
             "$params.pm.a is \"s\", which isn't an object",
         ),
-        ("count of member of mo named by $params.k is at most x.n", ""),
+        (
+            "count of member of mo named by $params.k is at most x.n",
+            "",
+        ),
         ("count of ml named by $params.k is at most x.n", ""),
     ] {
         assert_eq!(
