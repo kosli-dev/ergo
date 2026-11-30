@@ -35826,6 +35826,131 @@
     ]
   },
   {
+    "description": "a child subject's from line and a whose in a from line that read params that aren't an object",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "id"}, "k": {"from": "t.m named by $params.env", "identified_by": "id"}, "w": {"from": "things whose id is $params.x", "identified_by": "id"}}, "requirements": {"child": {"subject": "k", "checks": {"c": "id exists"}}, "whose": {"subject": "w", "checks": {"c": "id exists"}}}},
+    "params": 3,
+    "cases": [
+      {
+        "description": "don't say what the params are yet: the min_subjects row fails as unusable and says the count",
+        "rules": ["path.start"],
+        "input": {"ts": [{"id": "a", "m": {"prod": [{"id": "x"}]}}], "things": [{"id": "t"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope k count",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "$params",
+                "value": [
+                  "not an object"
+                ]
+              }
+            ],
+            "message": "in-scope k count is 0",
+            "passed": false,
+            "requirement": "child",
+            "subject": {
+              "id": null,
+              "type": "k"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope w count",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "$params",
+                "value": [
+                  "not an object"
+                ]
+              }
+            ],
+            "message": "in-scope w count is 0",
+            "passed": false,
+            "requirement": "whose",
+            "subject": {
+              "id": null,
+              "type": "w"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.x",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/id"
+                    ],
+                    "name": "id",
+                    "outcome": "usable",
+                    "value": "t"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/w/from"
+                ],
+                "message": "$params is 3, which isn't an object",
+                "name": "id equals $params.x"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.x",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/id"
+                ],
+                "name": "id",
+                "outcome": "usable",
+                "value": "t"
+              }
+            ],
+            "message": "$params is 3, which isn't an object",
+            "passed": false,
+            "requirement": "whose",
+            "subject": {
+              "id": "t",
+              "type": "w"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a from line with more than one name that meets a list without every",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "trails.r.prs", "identified_by": "id"}}, "requirements": {"s": {"subject": "pr", "checks": {"c": "id exists"}}}},
     "cases": [

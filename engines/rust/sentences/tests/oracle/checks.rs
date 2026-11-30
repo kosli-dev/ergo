@@ -11744,6 +11744,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("x is in $params", "x is in $params", &[], &[]),
+    ("x is $params[0]", "x equals item 1 of $params", &[], &[]),
+    ("count of rs is 5", "count of rs is 5", &[], &[]),
+    ("every rs.v is \"z\"", "every rs.v is \"z\"", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

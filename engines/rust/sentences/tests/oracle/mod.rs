@@ -2312,6 +2312,11 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "attestations named by each of $params.names",
     ),
     ("scans", "scans"),
+    ("t.m named by $params.env", "t.m named by $params.env"),
+    (
+        "things whose id is $params.x",
+        "things whose id equals $params.x",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
