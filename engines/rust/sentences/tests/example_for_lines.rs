@@ -314,7 +314,6 @@ fn an_example_for_line_takes_a_list_inside_the_input_not_the_whole_of_it() {
     for line in [
         "every $input as x",
         "one of member of $input as x",
-        "last of $input as x",
         "every xs as x, one of $input as y",
     ] {
         assert_eq!(
@@ -324,6 +323,26 @@ fn an_example_for_line_takes_a_list_inside_the_input_not_the_whole_of_it() {
         );
     }
     assert!(example_for_problems(&example_for("every $input.deployments as d")).is_empty());
+}
+
+#[test]
+fn a_position_on_the_whole_input_reads_as_a_from_line_reads_it() {
+    for line in [
+        "first of $input as x",
+        "last of $input as x",
+        "item 2 of $input as x",
+        "item 2 from last of $input as x",
+        "every xs as x, first of $input as y",
+    ] {
+        assert!(
+            example_for_problems(&example_for(line)).is_empty(),
+            "{line}"
+        );
+    }
+    assert_eq!(
+        example_for_problems(&example_for("first of $params as x")),
+        ["an example's for line reads the input, never $params"]
+    );
 }
 
 #[test]
