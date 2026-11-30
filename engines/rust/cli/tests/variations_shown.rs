@@ -42,7 +42,45 @@ tests:
             - deployment d1 passes not_by_author
 "#;
 
+const TWO: &str = r#"ergo_spec: {{spec}}
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  four_eyes:
+    subject: deployment
+    checks:
+      c:
+        assert: approver does not equal author
+      has_ticket:
+        assert: ticket exists
+tests:
+  inputs:
+    w:
+      deployments:
+        - {id: d1, author: ann, approver: bob, ticket: t1}
+        - {id: d2, author: ann, approver: bob, ticket: t2}
+  examples:
+    - name: approval by the author is caught on both
+      input: w
+      when: every deployments.approver becomes "ann"
+      outcome:
+        - four_eyes:
+            - deployment d1 passes c
+            - deployment d2 passes c
+    - name: a missing ticket is fine
+      input: w
+      when: one of deployments.ticket goes missing
+      outcome:
+        - four_eyes is met
+"#;
+
 fn text(extra: &[&str], terminal: &Terminal) -> String {
+    text_of(POLICY, extra, terminal)
+}
+
+fn text_of(policy: &str, extra: &[&str], terminal: &Terminal) -> String {
     let dir = std::env::temp_dir().join(format!(
         "ergo-policy-cli-variations-shown-{}-{}",
         std::process::id(),
@@ -50,7 +88,7 @@ fn text(extra: &[&str], terminal: &Terminal) -> String {
     ));
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join("policy.yaml");
-    fs::write(&path, POLICY.replace("{{spec}}", SPEC)).unwrap();
+    fs::write(&path, policy.replace("{{spec}}", SPEC)).unwrap();
     let mut all = vec!["test".to_string(), path.to_string_lossy().into_owned()];
     all.extend(extra.iter().map(|a| a.to_string()));
     let result = run_with(&all, &Environment::default(), terminal);
@@ -155,4 +193,33 @@ fn on_a_terminal_show_all_lists_the_variations_that_agree_too_and_max_count_caps
         )),
         "{capped}"
     );
+}
+
+#[test]
+fn a_variation_names_every_row_it_broke_once_and_the_row_under_a_status_line_that_did_not_agree()
+ {
+    let ann = "because approver is \"ann\", and author is \"ann\"";
+    let expected = [
+        "failed: approval by the author is caught on both".to_string(),
+        "  the outcome doesn't agree on 1 of 1 variation".to_string(),
+        "  deployments[0].approver is now \"ann\", and deployments[1].approver is now \"ann\"".to_string(),
+        format!("    the report says deployment d1 fails c {ann}"),
+        format!("    the report says deployment d2 fails c {ann}"),
+        "  expected:".to_string(),
+        "    - four_eyes:".to_string(),
+        "        - deployment d1 passes c".to_string(),
+        "        - deployment d2 passes c".to_string(),
+        "failed: a missing ticket is fine".to_string(),
+        "  the outcome doesn't agree on 2 of 2 variations".to_string(),
+        "  deployments[0].ticket is now missing".to_string(),
+        "    the report says four_eyes is not met".to_string(),
+        "    no line says deployment d1 fails has_ticket because ticket is missing".to_string(),
+        "  deployments[1].ticket is now missing".to_string(),
+        "    the report says four_eyes is not met".to_string(),
+        "    no line says deployment d2 fails has_ticket because ticket is missing".to_string(),
+        "  expected:".to_string(),
+        "    - four_eyes is met".to_string(),
+    ];
+    let out = text_of(TWO, &[], &piped());
+    assert_eq!(out.lines().take(expected.len()).collect::<Vec<_>>(), expected);
 }
