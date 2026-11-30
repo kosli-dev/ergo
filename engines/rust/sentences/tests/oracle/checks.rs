@@ -11411,6 +11411,43 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of check_runs whose conclusion is \"success\" and whose name is \"unit\" is at least 1",
+        "count of check_runs whose conclusion is \"success\" and whose name is \"unit\" is at least 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of check_runs whose name is \"unit\" and whose conclusion is \"success\" is at least 1",
+        "count of check_runs whose name is \"unit\" and whose conclusion is \"success\" is at least 1",
+        &[],
+        &[],
+    ),
+    ("is_compliant is true", "is_compliant is true", &[], &[]),
+    (
+        "some check_runs whose conclusion is \"success\" and whose name is \"unit\" exists",
+        "some check_runs whose conclusion is \"success\" and whose name is \"unit\" exists",
+        &[],
+        &[],
+    ),
+    (
+        "some check_runs whose name is \"unit\" and whose conclusion is \"success\" exists",
+        "some check_runs whose name is \"unit\" and whose conclusion is \"success\" exists",
+        &[],
+        &[],
+    ),
+    (
+        "sum of check_runs.minutes that is a number and that is at least 0 is 3",
+        "sum of check_runs.minutes that is a number and that is at least 0 is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of check_runs.minutes that is at least 0 and that is a number is 3",
+        "sum of check_runs.minutes that is at least 0 and that is a number is 3",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

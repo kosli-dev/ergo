@@ -2513,7 +2513,13 @@ fn a_from_line_that_reads_the_keys_of_an_object_leaves_too_few_subjects_to_the_c
 
 #[test]
 fn a_from_line_without_named_by_each_of_that_ends_at_an_object_says_it_isnt_a_list() {
-    for from in ["xs", "xs whose k is 1", "xs named by $params.k", "$input", "xs[0]"] {
+    for from in [
+        "xs",
+        "xs whose k is 1",
+        "xs named by $params.k",
+        "$input",
+        "xs[0]",
+    ] {
         assert_eq!(
             object_said(from, &json!({"k": 2})),
             Some("xs is {\"k\": 2}, which isn't a list".to_string()),

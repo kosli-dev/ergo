@@ -2299,6 +2299,15 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "things whose x is at least $params.min",
         "things whose x is at least $params.min",
     ),
+    (
+        "$input named by each of $params.required",
+        "$input named by each of $params.required",
+    ),
+    (
+        "attestations named by each of $params.names",
+        "attestations named by each of $params.names",
+    ),
+    ("scans", "scans"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
