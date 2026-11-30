@@ -317,3 +317,15 @@ fn an_example_for_line_takes_a_list_inside_the_input_not_the_whole_of_it() {
     }
     assert!(example_for_problems(&example_for("every $input.deployments as d")).is_empty());
 }
+
+#[test]
+fn a_position_takes_the_place_of_every_and_one_of() {
+    let message = "in an example's for line, a position takes the place of every and one of";
+    for line in [
+        "every first of deployments as d",
+        "one of last of deployments as d",
+        "every deployments as d, one of item 2 of d.reviews as r",
+    ] {
+        assert_eq!(example_for_problems(&example_for(line)), [message], "{line}");
+    }
+}

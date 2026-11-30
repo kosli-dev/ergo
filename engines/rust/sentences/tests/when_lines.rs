@@ -364,7 +364,10 @@ fn every_and_one_of_walk_ten_steps_at_most() {
         when_problems(&when(
             "every first of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing"
         )),
-        [message]
+        [
+            message,
+            "in a when line, a position takes the place of every and one of"
+        ]
     );
     assert!(
         when_problems(&when(
@@ -417,4 +420,23 @@ fn a_path_into_the_input_is_a_part_of_it() {
     assert!(when_problems(&when("$input.deployments becomes 1")).is_empty());
     assert!(when_problems(&when("deployments goes missing")).is_empty());
     assert!(when_problems(&when("x becomes $input")).is_empty());
+}
+
+#[test]
+fn a_position_picks_one_item_and_takes_the_place_of_every_and_one_of() {
+    let message = "in a when line, a position takes the place of every and one of";
+    for line in [
+        "first of d.approvers becomes \"x\"",
+        "last of d.approvers goes missing",
+        "item 2 from last of d.approvers gets \"x\"",
+    ] {
+        assert!(when_problems(&when(line)).is_empty(), "{line}");
+    }
+    for line in [
+        "every first of d.approvers becomes \"x\"",
+        "one of last of d.approvers goes missing",
+        "every member of item 2 of d.labels becomes 1",
+    ] {
+        assert_eq!(when_problems(&when(line)), [message], "{line}");
+    }
 }
