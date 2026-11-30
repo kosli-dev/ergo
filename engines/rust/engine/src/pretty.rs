@@ -302,6 +302,11 @@ pub fn render(report: &Value, policy: &Value, style: &Style) -> Result<String, S
                 && let Some(message) = &row.message
             {
                 out.push_str(&format!("      because {}\n", escape(message)));
+                if row.check == "$well_formed" && message.contains("doesn't parse") {
+                    for hint in hints(policy, &row.requirement) {
+                        out.push_str(&format!("      {}\n", escape(&hint)));
+                    }
+                }
             }
         }
     }
