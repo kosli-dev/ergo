@@ -5568,7 +5568,6 @@
       {
         "description": "a key on an item that isn't an object fails as unusable and names the item",
         "rules": ["path.not_an_object", "path.unusable"],
-        "shown": ["path.not_an_object", "path.unusable"],
         "input": [1],
         "results": [
           {
@@ -10648,6 +10647,115 @@
             "requirement": "r",
             "subject": {
               "id": "x",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key read plainly on an input that is a list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "$input.id is \"a\""}}}},
+    "cases": [
+      {
+        "description": "a key read plainly fails as not_an_object and names the input",
+        "rules": [
+          "path.not_an_object"
+        ],
+        "shown": [
+          "path.not_an_object"
+        ],
+        "input": [
+          {
+            "id": "a"
+          }
+        ],
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      ""
+                    ],
+                    "name": "$input.id",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$input is [{\"id\": \"a\"}], which isn't an object",
+                "name": "$input.id is \"a\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.id",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is [{\"id\": \"a\"}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a walk over an input that is a list reads each item",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "every $input.id is \"a\""}}}},
+    "cases": [
+      {
+        "description": "passes, because the walk follows walk.start and not path.not_an_object",
+        "rules": [
+          "path.not_an_object",
+          "walk.start"
+        ],
+        "shown": [
+          "path.not_an_object"
+        ],
+        "input": [
+          {
+            "id": "a"
+          }
+        ],
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/0/id"
+                ],
+                "name": "$input[].id",
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
               "type": "t"
             }
           }

@@ -37242,5 +37242,180 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a named by key read from an input that is a list, in a plain check",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "k is m named by $input.k"}}}},
+    "cases": [
+      {
+        "description": "fails as not_an_object and says once that the input isn't an object",
+        "rules": [
+          "path.not_an_object.key",
+          "path.ref_step"
+        ],
+        "shown": [
+          "path.not_an_object.key"
+        ],
+        "input": [
+          {
+            "id": "t",
+            "k": "a",
+            "m": {
+              "a": "a"
+            }
+          }
+        ],
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  },
+                  {
+                    "locations": [
+                      "/0/m"
+                    ],
+                    "name": "m named by $input.k",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"m\": {\"a\": \"a\"}}], which isn't an object",
+                "name": "k equals m named by $input.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/0/m"
+                ],
+                "name": "m named by $input.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"m\": {\"a\": \"a\"}}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a path from an input that is a list whose named by key comes from the params, in a plain check",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "k is $input.m named by $params.k"}}}},
+    "params": {
+      "k": 3
+    },
+    "cases": [
+      {
+        "description": "fails as not_an_object whatever the key holds",
+        "rules": [
+          "path.not_an_object.key",
+          "path.ref_step"
+        ],
+        "shown": [
+          "path.not_an_object.key"
+        ],
+        "input": [
+          {
+            "id": "t",
+            "k": "a",
+            "m": {
+              "a": "a"
+            }
+          }
+        ],
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  },
+                  {
+                    "locations": [
+                      ""
+                    ],
+                    "name": "$input.m named by $params.k",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"m\": {\"a\": \"a\"}}], which isn't an object",
+                "name": "k equals $input.m named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.m named by $params.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"m\": {\"a\": \"a\"}}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

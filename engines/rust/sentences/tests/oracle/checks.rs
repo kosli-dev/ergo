@@ -11748,6 +11748,21 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("x is $params[0]", "x equals item 1 of $params", &[], &[]),
     ("count of rs is 5", "count of rs is 5", &[], &[]),
     ("every rs.v is \"z\"", "every rs.v is \"z\"", &[], &[]),
+    (
+        "every m named by k is 1",
+        "every m named by k is 1",
+        &[],
+        &[],
+    ),
+    ("item 2 of xs is 1", "item 2 of xs is 1", &[], &[]),
+    (
+        "m named by $params.k is 1",
+        "m named by $params.k is 1",
+        &[],
+        &[],
+    ),
+    ("m named by k is n", "m named by k equals n", &[], &[]),
+    ("n is m named by k", "n equals m named by k", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

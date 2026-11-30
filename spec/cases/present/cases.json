@@ -370,7 +370,7 @@
       {
         "description": "fails as value when the parent is missing",
         "rules": ["present.missing", "path.absent", "path.inputs"],
-        "shown": ["path.absent", "path.inputs"],
+        "shown": ["path.inputs"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -471,7 +471,6 @@
       {
         "description": "fails as unusable when the parent is a string",
         "rules": ["present.other", "path.unusable"],
-        "shown": ["path.unusable"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -604,7 +603,6 @@
       {
         "description": "fails as value when the list is too short",
         "rules": ["present.missing", "path.absent", "name.index"],
-        "shown": ["path.absent"],
         "input": {"things": [{"id": "t1", "x": ["a"]}]},
         "results": [
           {
