@@ -1353,6 +1353,45 @@ fn an_example_with_for_or_when_is_refused_with_the_reason_whatever_its_input_is(
 }
 
 #[test]
+fn a_named_input_is_looked_up_before_the_for_and_when_lines_are_read() {
+    for (input, lines, problem) in [
+        (
+            "two",
+            json!({"for": "every deployments as d", "when": "d.approvers gets d.author"}),
+            "example e: when isn't run yet",
+        ),
+        (
+            "tow",
+            json!({"when": "some x becomes 1"}),
+            "example e: no input named tow in tests.inputs",
+        ),
+        (
+            "tow",
+            json!({"for": "every deployments as d"}),
+            "example e: no input named tow in tests.inputs",
+        ),
+        (
+            "two",
+            json!({"for": "every deployments as d"}),
+            "example e has for but no when",
+        ),
+    ] {
+        let mut policy = policy();
+        let mut e = example("e");
+        e["input"] = json!(input);
+        for (key, value) in lines.as_object().unwrap() {
+            e[key] = value.clone();
+        }
+        policy["tests"] = json!({"inputs": {"two": {}}, "examples": [e]});
+        assert_eq!(
+            examples::read(&policy, true),
+            Err(problem.to_string()),
+            "{input} {lines}"
+        );
+    }
+}
+
+#[test]
 fn an_input_written_as_text_is_the_named_input_used_whole() {
     let mut policy = policy();
     let mut named = example("named");
