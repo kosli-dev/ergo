@@ -182,6 +182,14 @@ test_an_exists_condition_does_not_leave_out_an_item_it_cannot_read if {
 	}
 }
 
+test_an_exists_condition_on_the_value_walked_leaves_out_an_item_where_the_value_is_missing if {
+	every s in ["every xs.v that exists is 1", "every xs.v that is 1 and that exists is 1"] {
+		r := ergo._walk_row(ergo._s_written_check(s), {"xs": [{"v": 1}, {}, {"v": null}]})
+		r.cause == "satisfied"
+		r.fails == []
+	}
+}
+
 test_an_exists_condition_on_one_field_does_not_leave_out_an_item_another_condition_cannot_read if {
 	r := ergo._walk_row(ergo._s_written_check("every xs whose w exists and whose v is 1 exists"), {"xs": [{"v": 1, "w": 1}, {"v": null, "w": 1}]})
 	[f.cause | some f in r.fails] == ["null"]
