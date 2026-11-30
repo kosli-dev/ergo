@@ -110,7 +110,10 @@ def walk(input, path, aliases, member=False, empty=False):
 
 def read_value(input, value, aliases):
     if "path" in value:
-        return copy.deepcopy(get(input, plain(input, value["path"], aliases)))
+        found = get(input, plain(input, value["path"], aliases))
+        if found is None:
+            raise Misfit()
+        return copy.deepcopy(found)
     return value["value"]
 
 
@@ -312,6 +315,7 @@ def whens(aliases):
         values.append({"path": p("d", "zz")})
     else:
         values.append({"path": p("s")})
+        values.append({"path": p("n")})
     out = []
     for target in targets:
         for value in values:

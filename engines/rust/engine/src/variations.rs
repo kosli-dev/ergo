@@ -228,7 +228,10 @@ impl<'a> Env<'a> {
             WhenValue::Value(Written::True) => Value::Bool(true),
             WhenValue::Value(Written::False) => Value::Bool(false),
             WhenValue::Value(Written::Null) => Value::Null,
-            WhenValue::Path(path) => self.plain(path)?.value.clone(),
+            WhenValue::Path(path) => match self.plain(path)? {
+                spot if spot.value.is_null() => return Err(spot.not("a value")),
+                spot => spot.value.clone(),
+            },
         })
     }
 }
