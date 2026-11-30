@@ -147,8 +147,6 @@ tests:
         - approved is met
 ```
 
-`for` and `when` on an example are kept for later, and `ergo test` refuses an example that has either one.
-
 An outcome is a list of lines:
 
 | Line                                                 | Says                                                   | Covers                         |
@@ -176,17 +174,57 @@ The [checks Ergo adds](#checks-ergo-adds) `$min_subjects`, `$unique_ids`, `$uniq
 
 For now, lines can't name an `$applies` row that failed because Ergo couldn't read a condition, or an id that is an object or a list, and an example whose lines cover such a failed row fails. Nor can they name some rows of the checks Ergo adds. A `$min_subjects` row with only some of its parents in `in`, like a test run read inside an artifact inside a deployment that has no `artifacts` field, has no line yet, so `--format outcome` refuses the report. A row that a longer subject name of the policy starts the same way as, like subjects `sign` and `sign in`, or a requirement on `artifact in deployment` next to a child `artifact`, has no line either, because these lines have no id to quote. And two out-of-scope rows for one id with different `because` messages make `--format outcome` refuse the report, while `deployment d3 is out of scope` with no `because` agrees with both in `ergo test`. The rules are in [syntax.md](spec/syntax.md#examples) and [semantics.md](spec/semantics.md#examples).
 
-An example can also have a `when` line, which changes the example's input, and a `for` line, which names the items it changes. `when` isn't a condition on running the example. Running these examples, on every change the `when` line makes, comes in a later version: for now `ergo test` reads both lines, refuses one written wrong with its message, and then refuses the example with `example <name>: when isn't run yet`.
+An example can also have a `when` line, which changes the example's input, and a `for` line, which names the items it changes. `when` isn't a condition on running the example: `ergo test` makes every variation of the input that the line allows, and expects the outcome on each one. It never checks the outcome on the input as written. With `four_eyes`, whose check `not_by_author` is `approver does not equal author` under `for: some approvers as approver`:
 
 ```yaml
+tests:
+  inputs:
+    two_other_approvers:
+      deployments:
+        - {id: d1, environment: prod, author: ann, approvers: [bob, cat]}
+  examples:
+    - name: the author may approve too, if someone else does
+      input: two_other_approvers
+      for: every deployments as d
+      when: d.approvers gets d.author
+      outcome:
+        - four_eyes:
+            - deployment d1 passes not_by_author
     - name: approval by the author alone isn't enough
-      input: {deployments: [{id: d1, author: ann, approvers: [bob, cat]}]}
+      input: two_other_approvers
       for: every deployments as d
       when: every d.approvers becomes d.author
       outcome:
         - four_eyes:
             - deployment d1 fails not_by_author
 ```
+
+The first example runs on three inputs, with `approvers` holding `[ann, bob, cat]`, `[bob, ann, cat]` and `[bob, cat, ann]`, and the second on one, with `[ann, ann]`. Both pass. With `every` in place of `some` in the check, the first one fails on all three:
+
+```
+failed: the author may approve too, if someone else does
+  the outcome doesn't agree on 3 of 3 variations
+  deployments[0].approvers is now ["ann", "bob", "cat"]: the report says deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"
+  deployments[0].approvers is now ["bob", "ann", "cat"]: the report says deployment d1 fails not_by_author because item 2 of approvers: approver is "ann", and author is "ann"
+  deployments[0].approvers is now ["bob", "cat", "ann"]: the report says deployment d1 fails not_by_author because item 3 of approvers: approver is "ann", and author is "ann"
+```
+
+| Line                              | Variations                                                          |
+| --------------------------------- | ------------------------------------------------------------------- |
+| `<path> becomes <value>`          | 1: the value at the path is replaced, `null` included               |
+| `<path> goes missing`             | 1: the field leaves its object, or the item its list                |
+| `every <path> becomes <value>`    | 1: every item the path reaches is replaced                          |
+| `one of <path> becomes <value>`   | one for each item, in list order, with only that item replaced      |
+| `every <path> goes missing`       | 1: every item is removed                                            |
+| `one of <path> goes missing`      | one for each item, with only that item removed                      |
+| `first of <path> becomes <value>` | 1: that one item changes, and the same goes for the other positions |
+| `<list> gets <value>`             | one for each place in the list, start to end: n + 1 for n items     |
+
+On the `for` line, `every` changes every item in each variation, `one of` changes one item per variation and leaves the others as written, and a position changes only that item. When the `for` line and the `when` line both make choices, every combination is made, with the first item changing slowest: with a second deployment whose `approvers` are `[eve]`, `for: every deployments as d` with `when: one of d.approvers becomes d.author` makes 2 × 1 variations, and `for: one of deployments as d` makes 2 + 1. Every path and value is read once, on the input as written.
+
+The example passes when its outcome holds on every variation. The outcome lines are the same as without `when`, so a heading without a status checks only the checks its lines name. Leave out `because` there: the message usually changes from one variation to the next, and a `because` must match it whole on each.
+
+A change that doesn't fit the input fails the example, and never passes without a word: a path that isn't there, like `deployments[0].aprovers is missing`, a `gets` on a value that isn't a list, an `every` or `one of` over an empty list, a value read from a path that ends at `null`, like `d.approvers becomes d.reviewers` with `reviewers` `null`, or a place changed twice in one variation. So `becomes` doesn't add a field: an input that needs it gives it as `null`. To set a place to `null`, write `null` as the value, like `d.approvers becomes null`. An example whose variations all equal the input as written fails too, with `the change changes nothing: every variation is the input as written`. An example makes at most 100 variations, and one that would make more fails with the count, like `this when makes 101 variations; at most 100`. The limit is a rule of the spec, so there is no option to raise it. A `when` line says what the outcome must be after a change. `--vary`, an option planned to make changes that must not matter, like lists in another order, isn't built yet, so every change is a `when` line written by hand.
 
 A `when` line is one of `<path> becomes <value>`, `<path> goes missing` and `<path> gets <value>`. `becomes` and `goes missing` take `every` or `one of` in front: `every d.approvers becomes d.author` changes every approver, and `one of d.approvers becomes d.author` one at a time. `gets` adds the value to a list and takes neither. The value is read as the right side of a check is: `"ann"` is text, `null`, `true`, `false` and numbers are values, and `d.author`, `."ann"` and `$params.x` are paths. Paths start at the input, as in a `from` line. The path a line changes, and the path of a `for` item, go into the input, so `$params.x becomes 1` and `$input goes missing` are refused. `$input.deployments goes missing` reads, because it goes into the input. A value can read `$params` or `$input`, like `d.author becomes $params.name`. A position, like `first of d.approvers becomes "x"`, changes that one item and takes the place of `every` and `one of`, so `every first of d.approvers` is refused. A `for` line holds one or two items, each `every` or `one of` a list, or a position like `last of`, then `as` and an alias that the `when` line, or the second item, reads. `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` are refused there with a message that names them, like `in a when line, write one of instead of some`, and so are a `for` line with no `when` line and an alias nothing reads.
 

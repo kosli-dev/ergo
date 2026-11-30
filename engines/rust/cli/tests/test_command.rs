@@ -906,12 +906,8 @@ fn test_runs_an_example_on_the_input_its_text_names_in_tests_inputs() {
 }
 
 #[test]
-fn test_reads_an_example_s_for_and_when_lines_and_refuses_to_run_when_for_now() {
+fn test_refuses_an_example_whose_for_or_when_line_is_written_wrong() {
     let cases = [
-        (
-            "      for: every deployments as d\n      when: every d.approvers becomes d.author\n",
-            "example a deployment needs an approver: when isn't run yet",
-        ),
         (
             "      when: some deployments.approvers goes missing\n",
             "example a deployment needs an approver: when: in a when line, write one of instead of some",
@@ -935,6 +931,49 @@ fn test_reads_an_example_s_for_and_when_lines_and_refuses_to_run_when_for_now() 
             "{lines}"
         );
     }
+}
+
+const VARIED: &str = r#"tests:
+  inputs:
+    approved_by_bob:
+      deployments:
+        - {id: d1, author: ann, approver: bob}
+        - {id: d2, author: cat, approver: bob}
+  examples:
+    - name: nobody approves their own deployment
+      input: approved_by_bob
+      for: every deployments as d
+      when: d.approver becomes d.author
+      outcome:
+        - approved:
+            - deployment d1 fails not_self_approved
+            - deployment d2 fails not_self_approved
+    - name: an approver is optional
+      input: approved_by_bob
+      for: every deployments as d
+      when: d.approver goes missing
+      outcome:
+        - approved:
+            - deployment d1 passes approver_set
+            - deployment d2 passes approver_set
+    - name: a reviewer can be added
+      input: approved_by_bob
+      for: every deployments as d
+      when: d.reviewers gets "eve"
+      outcome:
+        - approved is met
+"#;
+
+#[test]
+fn test_checks_the_outcome_of_an_example_with_a_when_line_on_each_variation() {
+    let policy = file("test-varied", "policy.yaml", &format!("{POLICY}{VARIED}"));
+    assert_eq!(
+        run(&args(&["test", &policy])),
+        Ok(Outcome::PrintAndFail(
+            "passed: nobody approves their own deployment\nfailed: an approver is optional\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approver is now missing, and deployments[1].approver is now missing: the report says deployment d1 fails approver_set because approver is missing\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows approver_set of approved failing\nwarning: no example shows approver_set of approved passing\nwarning: no example shows not_self_approved of approved passing\n3 examples: 1 passed, 2 failed\n".to_string(),
+            1
+        ))
+    );
 }
 
 #[test]

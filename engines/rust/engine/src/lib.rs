@@ -44,6 +44,7 @@ mod reading;
 mod report;
 mod subjects;
 mod value;
+mod variations;
 pub mod yaml;
 
 use policy::{Policy, Problems};

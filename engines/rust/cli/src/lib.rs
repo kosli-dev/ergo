@@ -264,24 +264,27 @@ fn test(
     };
     examples::repeated(&repeated).map_err(written_wrong)?;
     let examples = examples::read(&policy, ergo_rego.is_none()).map_err(written_wrong)?;
+    let runs = examples::runs(&examples);
     let (engine, reports) = match ergo_rego {
         None => (
             String::new(),
-            examples
-                .iter()
+            runs.iter()
                 .map(|e| ergo_policy_engine::report(&e.input, &policy, &e.params))
                 .collect(),
         ),
         Some(ergo_rego) => {
             let opa = environment.opa.as_deref().unwrap_or(OsStr::new("opa"));
-            let reports = opa::run(opa, &ergo_rego, &policy, &examples).map_err(Failure::Engine)?;
+            let reports = opa::run(opa, &ergo_rego, &policy, &runs).map_err(Failure::Engine)?;
             if let Some(problem) = reports.iter().find_map(opa::unsupported_spec) {
                 return Err(Failure::Engine(format!(
                     "the ergo.rego at {ergo_rego} refuses {}: {problem}",
                     files::name("policy", &options.policy)
                 )));
             }
-            (opa::engine_line(&reports[0]), reports)
+            (
+                reports.first().map(opa::engine_line).unwrap_or_default(),
+                reports,
+            )
         }
     };
     let styled = (terminal.stdout || options.color == pretty::Color::Always)
