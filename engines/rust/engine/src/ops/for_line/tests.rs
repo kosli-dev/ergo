@@ -1074,6 +1074,61 @@ fn a_tally_of_member_of_a_root_on_a_for_line_that_isnt_an_object_says_it_needs_a
 }
 
 #[test]
+fn a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_says_its_problem_once() {
+    let subject = json!({
+        "xs": [{"n": 1}, {"n": 2}],
+        "k": "a",
+        "mm": {"a": "s"},
+        "ml": {"a": [{"v": 1}]},
+        "mo": {"a": {"v": 1}}
+    });
+    let params = json!({"k": "a", "j": "b", "pm": {"a": "s"}});
+    for (assertion, said) in [
+        (
+            "count of member of mm named by $params.k is at most x.n",
+            "mm.a is \"s\", which isn't an object",
+        ),
+        (
+            "sum of member of ml named by $params.k is at most x.n",
+            "ml.a is [{\"v\": 1}], which isn't an object",
+        ),
+        (
+            "count of member of mm named by k is at most x.n",
+            "mm.a is \"s\", which isn't an object",
+        ),
+        (
+            "count of mm named by $params.k is at most x.n",
+            "mm.a is \"s\", which isn't a list or an object",
+        ),
+        (
+            "count of mo named by $params.k is at most x.n",
+            "mo.a is {\"v\": 1}, which isn't a list",
+        ),
+        (
+            "count of member of mm named by $params.j is at most x.n",
+            "mm.b is missing",
+        ),
+        (
+            "count of member of $params.pm named by $params.k is at most x.n",
+            "$params.pm.a is \"s\", which isn't an object",
+        ),
+        ("count of member of mo named by $params.k is at most x.n", ""),
+        ("count of ml named by $params.k is at most x.n", ""),
+    ] {
+        assert_eq!(
+            for_roots(
+                "every xs as x",
+                &[assertion],
+                subject.clone(),
+                params.clone()
+            ),
+            said,
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
 fn a_failed_sentence_lists_each_value_it_read_in_the_order_it_reads_them() {
     let found = row(
         "every xs as x",
