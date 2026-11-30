@@ -1,7 +1,8 @@
 //! Reads the command line by hand.
 
 use crate::Failure;
-use crate::pretty::{Color, Show};
+use crate::pretty::Color;
+use ergo_policy_engine::pretty::Show;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The two commands that print something built from the files.

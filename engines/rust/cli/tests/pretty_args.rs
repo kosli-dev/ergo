@@ -1,6 +1,7 @@
 use ergo_policy_cli::Failure;
 use ergo_policy_cli::args::{Format, Parsed, parse};
-use ergo_policy_cli::pretty::{Color, Show};
+use ergo_policy_cli::pretty::Color;
+use ergo_policy_engine::pretty::Show;
 
 fn args(args: &[&str]) -> Vec<String> {
     args.iter().map(|a| a.to_string()).collect()

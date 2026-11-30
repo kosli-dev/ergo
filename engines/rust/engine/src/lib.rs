@@ -38,6 +38,7 @@ pub mod outcome;
 mod parts;
 mod path;
 mod policy;
+pub mod pretty;
 mod reading;
 mod report;
 mod subjects;

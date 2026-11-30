@@ -72,8 +72,12 @@ impl Terminal {
         }
     }
 
-    fn style(&self, color: pretty::Color, show: pretty::Show) -> pretty::Style {
-        pretty::Style {
+    fn style(
+        &self,
+        color: pretty::Color,
+        show: ergo_policy_engine::pretty::Show,
+    ) -> ergo_policy_engine::pretty::Style {
+        ergo_policy_engine::pretty::Style {
             color: pretty::color_on(color, self.stdout, self.no_color),
             glyphs: pretty::utf8(self.locale.as_deref()),
             show,
@@ -169,7 +173,10 @@ pub fn usage(terminal: &Terminal) -> String {
 
 /// The line `ergo` writes to stderr for a failure with `message`.
 pub fn error_line(message: &str) -> String {
-    format!("ergo: {}\n", pretty::escape_but(message, |c| c == '\n'))
+    format!(
+        "ergo: {}\n",
+        ergo_policy_engine::pretty::escape_but(message, |c| c == '\n')
+    )
 }
 
 /// What a run gives back.
@@ -378,7 +385,7 @@ pub fn run_with(
         )?),
         (_, Format::Pretty) => {
             let style = terminal.style(options.color, options.show);
-            pretty::render(&report, &policy, &style).map_err(|problem| {
+            ergo_policy_engine::pretty::render(&report, &policy, &style).map_err(|problem| {
                 let from = if options.policy == "-" {
                     "standard input"
                 } else {

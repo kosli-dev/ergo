@@ -573,7 +573,7 @@ fn test_takes_an_engine_and_the_path_of_ergo_rego() {
                 stdin_format: None,
                 engine,
                 ergo_rego,
-                show: ergo_policy_cli::pretty::Show::Failed,
+                show: ergo_policy_engine::pretty::Show::Failed,
                 color: ergo_policy_cli::pretty::Color::Auto,
             })),
             "{all:?}"
