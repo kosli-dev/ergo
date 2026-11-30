@@ -2401,6 +2401,28 @@ fn a_subject_whose_id_is_missing_or_null_fails_unique_ids_named_by_its_place() {
 }
 
 #[test]
+fn the_read_of_an_id_by_its_value_holds_the_value_it_read_when_it_cannot_be_used() {
+    let row = unique_row(
+        json!({"thing": {"from": "ds", "identified_by": "its value"}}),
+        json!({"ds": ["a", {"a": 1}, null, ["b"]]}),
+    );
+    let inputs: Vec<Value> = row["failures"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| entry["inputs"].clone())
+        .collect();
+    assert_eq!(
+        inputs,
+        [
+            json!([{"name": "ds[1]", "value": {"a": 1}, "locations": ["/ds/1"], "outcome": "unusable"}]),
+            json!([{"name": "ds[2]", "value": null, "locations": ["/ds/2"], "outcome": "null"}]),
+            json!([{"name": "ds[3]", "value": ["b"], "locations": ["/ds/3"], "outcome": "unusable"}]),
+        ]
+    );
+}
+
+#[test]
 fn a_null_item_is_its_own_id_so_it_fails_unique_ids_with_or_without_identified_by() {
     for subject in [
         json!({"from": "ds"}),
