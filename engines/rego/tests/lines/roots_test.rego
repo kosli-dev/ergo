@@ -508,3 +508,8 @@ test_a_root_named_by_a_key_that_a_sentence_under_a_for_line_compares_or_adds_is_
 		ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as {"m": {"a": 2}, "k": "a"}
 	}
 }
+
+test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
+	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
+	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
+}
