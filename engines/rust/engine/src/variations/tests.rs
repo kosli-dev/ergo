@@ -590,6 +590,16 @@ fn a_change_that_may_change_nothing_fails_as_one_that_changes_nothing() {
 }
 
 #[test]
+fn a_change_to_a_number_that_cant_be_compared_says_so_and_still_fails() {
+    let huge = "1e9999999999999999999999999999999999999999999999";
+    let uncompared = "the change can't be shown to change the input: a variation holds a number Ergo can't compare exactly";
+    let input: Value = serde_json::from_str(&format!("{{\"p\": {huge}}}")).unwrap();
+    assert_eq!(refusal(None, "p becomes 1", input), uncompared);
+    let input: Value = serde_json::from_str(&format!("{{\"xs\": [{huge}, 1]}}")).unwrap();
+    assert_eq!(refusal(None, "one of xs becomes 1", input), uncompared);
+}
+
+#[test]
 fn some_variations_equal_to_the_input_are_fine() {
     assert_eq!(
         inputs(
