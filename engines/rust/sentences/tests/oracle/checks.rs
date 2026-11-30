@@ -17,12 +17,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    (
-        "x.n exists",
-        "x.n exists",
-        &[],
-        &[],
-    ),
+    ("x.n exists", "x.n exists", &[], &[]),
     (
         "count of member of evidence whose kind is \"approval\" is 1",
         "count of member of evidence whose kind is \"approval\" is 1",

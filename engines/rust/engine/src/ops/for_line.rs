@@ -692,12 +692,11 @@ impl For {
             let first_alias = self.items[0].alias.as_str();
             let root = undecided_whose().find_map(|(check, _)| {
                 let keys = super::key_base::unreadable_keys(check, &outer);
-                let roots: Vec<Clause> =
-                    super::message::line_whose_root_clauses(&[check], &outer)
-                        .into_iter()
-                        .chain(super::message::walked_root_clauses(&[check], &outer))
-                        .filter(|root| !keys.iter().any(|(_, key)| *key == root.text))
-                        .collect();
+                let roots: Vec<Clause> = super::message::line_whose_root_clauses(&[check], &outer)
+                    .into_iter()
+                    .chain(super::message::walked_root_clauses(&[check], &outer))
+                    .filter(|root| !keys.iter().any(|(_, key)| *key == root.text))
+                    .collect();
                 let line = super::clause::lines(&roots).into_iter().next()?;
                 Some(if reads_alias(check, first_alias) {
                     line

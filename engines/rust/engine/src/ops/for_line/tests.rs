@@ -2147,12 +2147,7 @@ fn a_tally_of_a_root_in_the_lines_own_whose_is_said_once_before_any_item_even_on
         for xs in [json!([]), json!([{"n": 5}])] {
             let line = format!("every xs whose n is at least {tally} $params.ms, if any, as x");
             assert_eq!(
-                for_roots(
-                    &line,
-                    &["x.n exists"],
-                    json!({"xs": xs}),
-                    json!({"ms": ms})
-                ),
+                for_roots(&line, &["x.n exists"], json!({"xs": xs}), json!({"ms": ms})),
                 said,
                 "{line} {ms} {xs}"
             );
