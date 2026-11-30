@@ -307,6 +307,19 @@ test_a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_says_i
 	}
 }
 
+test_a_tally_of_params_named_by_a_key_on_a_for_line_says_its_problem_once_by_the_key_it_read if {
+	read := {"xs": [{"n": 1}, {"n": 2}]}
+	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
+	every assert, said in {
+		"count of member of $params.pm named by $params.k is at most x.n": `$params.pm.a is "s", which isn't an object`,
+		"count of $params.pm named by $params.k is at most x.n": `$params.pm.a is "s", which isn't a list or an object`,
+	} {
+		check := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+		ergo._walk_root_msgs(check, read) == [said] with input as names with data.ergo_params as {"k": "a", "pm": {"a": "s"}}
+		ergo._walk_root_flaw(check, read) == "unusable" with input as names with data.ergo_params as {"k": "a", "pm": {"a": "s"}}
+	}
+}
+
 test_a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_reads_the_members_it_names if {
 	read := {"xs": [{"n": 1}], "mo": {"a": {"v": 1}}, "ml": {"a": [1]}}
 	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
