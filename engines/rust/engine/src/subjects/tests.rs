@@ -331,6 +331,31 @@ fn a_position_has_a_part_for_each_list_and_members_read_and_none_for_a_written_p
 }
 
 #[test]
+fn an_object_or_a_list_under_its_value_is_unusable_and_not_absent_and_null_stays_null() {
+    use crate::cause::Cause;
+    use crate::reading::Id;
+    assert_eq!(
+        super::subject_fault(Some(&Id::Value), "item 2 of ds", &json!({"a": 1})),
+        (
+            Cause::Unusable,
+            "item 2 of ds is {\"a\": 1}, which isn't text, a number or true or false".to_string()
+        )
+    );
+    assert_eq!(
+        super::subject_fault(Some(&Id::Value), "thing", &json!([1])).0,
+        Cause::Unusable
+    );
+    assert_eq!(
+        super::subject_fault(Some(&Id::Value), "item 3 of ds", &json!(null)),
+        (Cause::Null, "item 3 of ds is null".to_string())
+    );
+    assert_eq!(
+        super::subject_fault(None, "item 3 of ds", &json!(null)),
+        (Cause::Null, "item 3 of ds is null".to_string())
+    );
+}
+
+#[test]
 fn a_subject_without_a_readable_id_has_a_null_id_that_never_repeats() {
     let r = run(
         json!({"thing": {"from": "ds", "identified_by": "meta.id"}}),

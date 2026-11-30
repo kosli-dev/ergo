@@ -2045,17 +2045,40 @@ fn apply(filters: &[Filter], ctx: &Ctx, unreadable: bool) -> Applied {
     }
 }
 
-fn id_of(lowered: &Lowered, entry: &Entry, ctx: &Ctx) -> (Value, Option<String>) {
+fn id_of(
+    lowered: &Lowered,
+    entry: &Entry,
+    ctx: &Ctx,
+    position: Option<Vec<Value>>,
+) -> (Value, Option<String>) {
+    let at = Some(entry.at.location.render());
     if let Some(key) = &entry.key {
-        return (json!(key), Some(entry.at.location.render()));
-    }
-    if !entry.at.value.is_object() {
-        return (entry.at.value.clone(), Some(entry.at.location.render()));
+        return (json!(key), at);
     }
     match &lowered.id {
-        None | Some(Id::Location | Id::Position | Id::Value) => {
-            (entry.at.value.clone(), Some(entry.at.location.render()))
+        Some(Id::Location) => return (json!(entry.at.location.render()), at),
+        Some(Id::Position) => {
+            let id = match position {
+                Some(mut parts) if parts.len() == 1 => parts.remove(0),
+                Some(parts) => Value::Array(parts),
+                None => Value::Null,
+            };
+            return (id, at);
         }
+        Some(Id::Value) => {
+            let id = match entry.at.value {
+                Value::String(_) | Value::Number(_) | Value::Bool(_) => entry.at.value.clone(),
+                _ => Value::Null,
+            };
+            return (id, at);
+        }
+        _ => {}
+    }
+    if !entry.at.value.is_object() {
+        return (entry.at.value.clone(), at);
+    }
+    match &lowered.id {
+        None | Some(Id::Location | Id::Position | Id::Value) => (entry.at.value.clone(), at),
         Some(Id::Path(steps)) => {
             let read = read_from(
                 &Path {
@@ -2096,7 +2119,10 @@ fn judge<'a>(
         .into_iter()
         .map(|entry| {
             let mut ctx = context(env, entry.at.clone(), anc);
-            let (id, id_location) = id_of(lowered, &entry, &ctx);
+            let position = (lowered.id == Some(Id::Position))
+                .then(|| entry_position(env, lowered, &entry, anc))
+                .flatten();
+            let (id, id_location) = id_of(lowered, &entry, &ctx, position);
             ctx.label = Some(env.subject.to_string());
             let applied = (!lowered.filters.is_empty())
                 .then(|| apply(&lowered.filters, &ctx, !env.unreadable.is_empty()));
@@ -2158,6 +2184,41 @@ fn repeated_ids(judged: &[Judged]) -> (Vec<Value>, Vec<String>) {
         }
     }
     (ids, locations)
+}
+
+fn position_of(base: &Located, at: &Location, line: &[walk::Seg]) -> Vec<Value> {
+    let mut next = 0;
+    let mut parts = Vec::new();
+    for seg in segs_below(base, at) {
+        let written = match (&seg, line.get(next)) {
+            (walk::Seg::Index(_), Some(walk::Seg::Index(_))) => true,
+            (walk::Seg::Index(_), _) => false,
+            (_, written) => written.is_some(),
+        };
+        if written {
+            next += 1;
+            continue;
+        }
+        parts.push(match seg {
+            walk::Seg::Index(i) => json!(i + 1),
+            walk::Seg::Key(key) | walk::Seg::Member(key) => json!(key),
+        });
+    }
+    parts
+}
+
+fn entry_position(env: &Env, lowered: &Lowered, entry: &Entry, anc: &[Anc]) -> Option<Vec<Value>> {
+    let (Source::Root { path, .. } | Source::Child { path, .. }) = &lowered.source;
+    let base = match (&lowered.source, anc.last()) {
+        (Source::Child { .. }, Some(parent)) => parent.at.clone(),
+        (Source::Child { .. }, None) => return None,
+        _ => input_root(env),
+    };
+    let line = resolved_segs(
+        &flat_path(path).steps,
+        &context(env, input_root(env), anc),
+    )?;
+    Some(position_of(&base, &entry.at.location, &line))
 }
 
 fn segs_below(base: &Located, at: &Location) -> Vec<walk::Seg> {
