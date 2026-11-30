@@ -229,7 +229,13 @@ fn a_policy_written_wrong_breaks_every_example_whatever_the_lines_say() {
         &report,
         &policy,
     );
-    assert_eq!(checked.problems.len(), 1, "{:?}", checked.problems);
+    assert!(
+        checked.problems[1..]
+            .iter()
+            .all(|line| line.starts_with("  hint: ")),
+        "{:?}",
+        checked.problems
+    );
     assert!(
         checked.problems[0].starts_with("the policy is written wrong: reviewed: "),
         "{:?}",

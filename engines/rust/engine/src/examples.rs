@@ -379,11 +379,16 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
         .unwrap_or_default();
     for row in rows {
         if row["check"] == "$well_formed" && row["passed"] != true {
+            let requirement = row["requirement"].as_str().unwrap_or_default();
+            let message = row["message"].as_str().unwrap_or_default();
             checked.problems.push(format!(
-                "the policy is written wrong: {}: {}",
-                row["requirement"].as_str().unwrap_or_default(),
-                row["message"].as_str().unwrap_or_default()
+                "the policy is written wrong: {requirement}: {message}"
             ));
+            if message.contains("doesn't parse") {
+                for hint in crate::pretty::hints(policy, requirement) {
+                    checked.problems.push(format!("  {hint}"));
+                }
+            }
         }
     }
     if !checked.problems.is_empty() {
