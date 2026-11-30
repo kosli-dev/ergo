@@ -92,7 +92,7 @@ fn subject_at<'a>(text: &str, subjects: &[&'a str]) -> Option<&'a str> {
 }
 
 /// The names of a policy's `subjects` or of a requirement's `checks`, leaving out Ergo's own.
-pub fn names(map: &Value) -> Vec<&str> {
+pub(crate) fn names(map: &Value) -> Vec<&str> {
     map.as_object()
         .into_iter()
         .flat_map(|m| m.keys().map(String::as_str))
@@ -101,7 +101,7 @@ pub fn names(map: &Value) -> Vec<&str> {
 }
 
 /// The checks Ergo adds whose rows have no id, so their lines have none: `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids` and `$well_formed`.
-pub const ADDED: [&str; 4] = [
+pub(crate) const ADDED: [&str; 4] = [
     "$min_subjects",
     "$unique_ids",
     "$unique_ancestor_ids",
@@ -398,7 +398,7 @@ pub fn row_subject_words(row: &Value, policy: &Value) -> String {
 }
 
 /// `row_subject_words`, with an id that needs quotes written by `quote` in place of JSON.
-pub fn row_subject_words_quoted(
+pub(crate) fn row_subject_words_quoted(
     row: &Value,
     policy: &Value,
     quote: &dyn Fn(&str) -> String,
@@ -424,7 +424,11 @@ pub fn row_subject_words_quoted(
 }
 
 /// The subject a check line names, with its id, if it has one, and each parent after `in`, like `artifact web in deployment d1`.
-pub fn subject_words(subject: &str, id: Option<&Value>, parents: &[(String, Value)]) -> String {
+pub(crate) fn subject_words(
+    subject: &str,
+    id: Option<&Value>,
+    parents: &[(String, Value)],
+) -> String {
     written_subject(subject, id, parents, None, false, &|text| {
         Value::String(text.to_string()).to_string()
     })
@@ -486,7 +490,7 @@ fn same_ids(a: Option<&Value>, b: Option<&Value>) -> bool {
 }
 
 /// Whether two check lines say the same, with ids compared as [same_id] does.
-pub fn same_line(a: &CheckLine, b: &CheckLine) -> bool {
+pub(crate) fn same_line(a: &CheckLine, b: &CheckLine) -> bool {
     a.subject == b.subject
         && same_ids(a.id.as_ref(), b.id.as_ref())
         && a.passes == b.passes
@@ -509,7 +513,7 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
 }
 
 /// The line for any report row, even one `--format outcome` leaves out, like a subject in scope: the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
-pub fn said(row: &Value, policy: &Value) -> Result<String, String> {
+pub(crate) fn said(row: &Value, policy: &Value) -> Result<String, String> {
     let line = row_parts(row, policy)?;
     Ok(read_back(row, policy, &line)
         .unwrap_or_else(|_| write(&line, own_subject(row, policy), false)))
@@ -659,7 +663,7 @@ pub fn part(report: &Value, policy: &Value, region: &Region) -> Vec<Item> {
 }
 
 /// The words a requirement line puts after the requirement's name for a report status, like `is not met` for `not_met`.
-pub fn status_words(status: &Value) -> Option<&'static str> {
+pub(crate) fn status_words(status: &Value) -> Option<&'static str> {
     match status.as_str()? {
         "met" => Some("is met"),
         "not_met" => Some("is not met"),
@@ -669,7 +673,7 @@ pub fn status_words(status: &Value) -> Option<&'static str> {
 }
 
 /// What is wrong with the `status` of requirement `name`: it has none, or it isn't one this ergo knows.
-pub fn status_problem(name: &str, status: &Value) -> String {
+pub(crate) fn status_problem(name: &str, status: &Value) -> String {
     match status.as_str() {
         Some(text) => format!("{name}: status {text:?} is not one this ergo knows"),
         None => format!("{name} has no status"),
@@ -677,7 +681,7 @@ pub fn status_problem(name: &str, status: &Value) -> String {
 }
 
 /// Reads a requirement line, like `released is met`, against the `requirements` of a policy or a report, and gives the requirement's name and the status words.
-pub fn requirement_line<'a>(
+pub(crate) fn requirement_line<'a>(
     text: &'a str,
     requirements: &Value,
 ) -> Option<(&'a str, &'static str)> {
@@ -693,7 +697,7 @@ pub fn requirement_line<'a>(
 pub type Heading<'a> = Option<(&'a str, Option<&'static str>)>;
 
 /// Reads a heading against `requirements`, or gives why it is written wrong when it is one requirement's name and also another's name with a status.
-pub fn heading<'a>(text: &'a str, requirements: &Value) -> Result<Heading<'a>, String> {
+pub(crate) fn heading<'a>(text: &'a str, requirements: &Value) -> Result<Heading<'a>, String> {
     match (
         requirement_line(text, requirements),
         requirements.get(text).is_some(),
