@@ -29,7 +29,7 @@ fn said(for_line: Option<&str>, when: &str, input: Value) -> Vec<String> {
     run(for_line, when, &input, &json!({}))
         .unwrap()
         .into_iter()
-        .map(|variation| variation.changed)
+        .map(|variation| variation.changed())
         .collect()
 }
 
@@ -905,4 +905,17 @@ fn a_gets_edit_keeps_the_index_where_the_value_goes_and_the_value_not_the_whole_
         ),
         [gets(0), gets(1), gets(2)]
     );
+}
+
+#[test]
+fn a_gets_edit_whose_list_is_not_in_the_input_says_the_value_it_adds() {
+    let variation = Variation {
+        input: json!({}),
+        edits: vec![Edit::Gets {
+            path: vec![key("xs")],
+            index: 0,
+            value: json!("ann"),
+        }],
+    };
+    assert_eq!(variation.changed(), "xs gets \"ann\"");
 }

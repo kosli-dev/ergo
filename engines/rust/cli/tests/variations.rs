@@ -61,25 +61,28 @@ fn an_example_with_a_when_line_is_read_with_the_variations_it_makes() {
             value: json!("ann"),
         }]
     };
+    let made = vec![
+        Variation {
+            input: written(json!(["ann", "bob", "cat"])),
+            edits: gets(0),
+        },
+        Variation {
+            input: written(json!(["bob", "ann", "cat"])),
+            edits: gets(1),
+        },
+        Variation {
+            input: written(json!(["bob", "cat", "ann"])),
+            edits: gets(2),
+        },
+    ];
+    assert_eq!(read[0].variations, Some(Ok(made.clone())));
     assert_eq!(
-        read[0].variations,
-        Some(Ok(vec![
-            Variation {
-                input: written(json!(["ann", "bob", "cat"])),
-                changed: "deployments[0].approvers is now [\"ann\", \"bob\", \"cat\"]".to_string(),
-                edits: gets(0),
-            },
-            Variation {
-                input: written(json!(["bob", "ann", "cat"])),
-                changed: "deployments[0].approvers is now [\"bob\", \"ann\", \"cat\"]".to_string(),
-                edits: gets(1),
-            },
-            Variation {
-                input: written(json!(["bob", "cat", "ann"])),
-                changed: "deployments[0].approvers is now [\"bob\", \"cat\", \"ann\"]".to_string(),
-                edits: gets(2),
-            },
-        ]))
+        made.iter().map(Variation::changed).collect::<Vec<_>>(),
+        [
+            "deployments[0].approvers is now [\"ann\", \"bob\", \"cat\"]",
+            "deployments[0].approvers is now [\"bob\", \"ann\", \"cat\"]",
+            "deployments[0].approvers is now [\"bob\", \"cat\", \"ann\"]",
+        ]
     );
 }
 

@@ -563,7 +563,7 @@ fn varied(
             policy,
         );
         match one.problems.first() {
-            Some(problem) => broke.push(format!("{}: {problem}", variation.changed)),
+            Some(problem) => broke.push(format!("{}: {problem}", variation.changed())),
             None => checked.shown.extend(one.shown),
         }
     }

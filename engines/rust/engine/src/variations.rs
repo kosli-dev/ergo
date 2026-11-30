@@ -13,10 +13,30 @@ use std::fmt;
 pub struct Variation {
     /// The changed input.
     pub input: Value,
-    /// What changed, as each place and its new value, like `deployments[0].approvers is now ["ann", "bob"]`.
-    pub changed: String,
     /// Each change the variation makes to the input as written, in the order they are made.
     pub edits: Vec<Edit>,
+}
+
+impl Variation {
+    /// What changed, as each place and its new value, built from [Variation::edits], like `deployments[0].approvers is now ["ann", "bob"]`. A `gets` change shows the whole list after the value was added.
+    pub fn changed(&self) -> String {
+        let said: Vec<String> = self
+            .edits
+            .iter()
+            .map(|edit| {
+                let now = match edit {
+                    Edit::Becomes { value, .. } => print(value),
+                    Edit::GoesMissing { .. } => "missing".to_string(),
+                    Edit::Gets { path, value, .. } => match found(&self.input, path) {
+                        Some(list) => print(list),
+                        None => return format!("{} gets {}", name(path, false), print(value)),
+                    },
+                };
+                format!("{} is now {now}", name(edit.place(), false))
+            })
+            .collect();
+        said.join(", and ")
+    }
 }
 
 /// One step of a path in the input.
@@ -553,6 +573,13 @@ fn at<'a>(value: &'a mut Value, place: &[PathStep]) -> Option<&'a mut Value> {
     })
 }
 
+fn found<'a>(value: &'a Value, place: &[PathStep]) -> Option<&'a Value> {
+    place.iter().try_fold(value, |value, seg| match seg {
+        PathStep::Key(key) => value.get(key),
+        PathStep::Index(index) => value.get(index),
+    })
+}
+
 fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     let mut places: Vec<&[PathStep]> = choice.iter().map(Edit::place).collect();
     places.sort();
@@ -576,18 +603,6 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
             Edit::GoesMissing { path } => removed.push(path),
         }
     }
-    let said: Vec<String> = choice
-        .iter()
-        .map(|edit| {
-            let now = match edit {
-                Edit::Becomes { value, .. } => print(value),
-                Edit::GoesMissing { .. } => "missing".to_string(),
-                Edit::Gets { path, .. } => at(&mut changed, path).map(|list| print(list))?,
-            };
-            Some(format!("{} is now {now}", name(edit.place(), false)))
-        })
-        .collect::<Option<_>>()
-        .ok_or_else(lost)?;
     removed.sort();
     for place in removed.into_iter().rev() {
         let (last, parent) = place.split_last().ok_or_else(lost)?;
@@ -603,8 +618,7 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     }
     Ok(Variation {
         input: changed,
-        changed: said.join(", and "),
-        edits: Vec::new(),
+        edits: choice.clone(),
     })
 }
 
