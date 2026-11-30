@@ -5652,3 +5652,68 @@ fn a_count_beside_a_plus_in_a_sentence_reads_its_root_once_before_any_item_on_an
         );
     }
 }
+
+#[test]
+fn a_sum_in_a_sentence_reads_a_root_that_holds_a_value_it_cant_add_once_before_any_item() {
+    let params = json!({"sv": [1, "x"], "sn": [1, null], "sm": {"a": 1, "b": "x"}});
+    let subject = |xs: Value| json!({"xs": xs, "pv": [1, "x"], "zx": [1, "x"], "zn": [1, null], "deep": {"v": [1, "x"]}});
+    for (assertion, cause, said) in [
+        (
+            "x.n is at least sum of $params.sv",
+            "unusable",
+            "item 2 of $params.sv is \"x\", which isn't a number",
+        ),
+        (
+            "x.n is at least sum of $params.sn",
+            "null",
+            "item 2 of $params.sn is null",
+        ),
+        (
+            "x.n is at least sum of member of $params.sm",
+            "unusable",
+            "member b of $params.sm is \"x\", which isn't a number",
+        ),
+        (
+            "x.n is at least sum of zx",
+            "unusable",
+            "item 2 of zx is \"x\", which isn't a number",
+        ),
+        ("x.n is at least sum of zn", "null", "item 2 of zn is null"),
+        (
+            "sum of zx plus 1 is at most x.n",
+            "unusable",
+            "item 2 of zx is \"x\", which isn't a number",
+        ),
+    ] {
+        assert_eq!(
+            for_row(
+                "every xs, if any, as x",
+                &[assertion],
+                subject(json!([])),
+                params.clone()
+            ),
+            (cause.to_string(), said.to_string()),
+            "if any, empty / {assertion}"
+        );
+        assert_eq!(
+            for_row(
+                "every xs as x",
+                &[assertion],
+                subject(json!([])),
+                params.clone()
+            ),
+            (cause.to_string(), format!("{said}; xs is []")),
+            "empty / {assertion}"
+        );
+        assert_eq!(
+            for_row(
+                "every xs as x",
+                &[assertion],
+                subject(json!([{"n": 5}, {"n": 6}])),
+                params.clone()
+            ),
+            (cause.to_string(), said.to_string()),
+            "items / {assertion}"
+        );
+    }
+}

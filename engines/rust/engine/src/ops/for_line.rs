@@ -4038,22 +4038,20 @@ fn root_forms(check: &Check) -> Vec<(Check, bool)> {
 fn rooted_tally_side(side: &Side) -> Side {
     match side {
         Side::Plain(plain) => Side::Plain(rooted_side(plain)),
-        Side::Derived(derived) => {
-            Side::Derived(super::tally::Derived {
-                terms: derived
-                    .terms
-                    .iter()
-                    .map(|term| match term {
-                        Term::Counted(counted) => Term::Counted(super::tally::Counted {
-                            path: rooted_path(&counted.path),
-                            ..counted.clone()
-                        }),
-                        other => other.clone(),
-                    })
-                    .collect(),
-                ..derived.clone()
-            })
-        }
+        Side::Derived(derived) => Side::Derived(super::tally::Derived {
+            terms: derived
+                .terms
+                .iter()
+                .map(|term| match term {
+                    Term::Counted(counted) => Term::Counted(super::tally::Counted {
+                        path: rooted_path(&counted.path),
+                        ..counted.clone()
+                    }),
+                    other => other.clone(),
+                })
+                .collect(),
+            ..derived.clone()
+        }),
     }
 }
 
