@@ -186,6 +186,10 @@ impl Parser {
     }
 
     fn expect(&self, i: usize, what: &str) {
+        self.reach(i, Some(what));
+    }
+
+    fn reach(&self, i: usize, what: Option<&str>) {
         let Some(furthest) = &self.furthest else {
             return;
         };
@@ -193,7 +197,9 @@ impl Parser {
         if i > furthest.0 {
             *furthest = (i, BTreeSet::new());
         }
-        if i == furthest.0 {
+        if i == furthest.0
+            && let Some(what) = what
+        {
             furthest.1.insert(what.to_string());
         }
     }
@@ -1311,6 +1317,12 @@ impl Parser {
     }
 
     pub(crate) fn whole<T>(&self, reads: Reads<T>) -> Option<T> {
+        for (_, end) in &reads {
+            if *end < self.len() {
+                let next = self.ws(*end).unwrap_or(*end);
+                self.reach(next, None);
+            }
+        }
         reads
             .into_iter()
             .find(|(_, end)| *end == self.len())

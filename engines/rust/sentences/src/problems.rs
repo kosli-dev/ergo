@@ -25,7 +25,9 @@ pub(crate) fn errors(text: &str, kind: Kind) -> Vec<SyntaxError> {
         let parser = Parser::probe(text);
         match kind {
             Kind::Check => parser.read_check().map(|_| ()),
-            Kind::For | Kind::From | Kind::Path => return None,
+            Kind::For => parser.read_for(2).map(|_| ()),
+            Kind::From => parser.whole(parser.read_from_line(0)).map(|_| ()),
+            Kind::Path => parser.whole(parser.path(0, Side::Left)).map(|_| ()),
         };
         Some(parser.stop())
     })
