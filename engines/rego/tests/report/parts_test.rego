@@ -17,6 +17,13 @@ test_a_sentence_that_reads_the_alias_and_fails_only_on_its_roots_has_the_entries
 	ergo._for_tally_texts(where.check.checks[0]) == ["count of zs plus 1", "count of zs"]
 }
 
+test_a_sentence_that_reads_the_alias_and_a_named_by_key_keeps_the_entry_that_says_the_key if {
+	every assertion in ["count of m named by p is at least row.k", "count of $params.m named by $params.k is at least row.k"] {
+		where := {"check": ergo._s_written_check({"for": "every rows as row", "assert": assertion})}
+		not ergo._for_entry_alone({"failures": []}, where, 0)
+	}
+}
+
 test_an_input_outcome_of_missing_is_the_cause_absent if {
 	ergo._cause_of_outcome("missing") == "absent"
 	ergo._cause_of_outcome("null") == "null"
