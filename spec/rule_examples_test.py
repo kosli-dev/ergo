@@ -6,8 +6,6 @@ import tempfile
 import unittest
 
 here = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, here)
-import rule_examples
 
 SEMANTICS = """# Title
 
@@ -52,7 +50,8 @@ def run(directory, *args):
 
 
 def read(directory):
-    return open(os.path.join(directory, "spec", "semantics.md")).read()
+    with open(os.path.join(directory, "spec", "semantics.md")) as f:
+        return f.read()
 
 
 class RuleExamplesTest(unittest.TestCase):
@@ -72,7 +71,7 @@ class RuleExamplesTest(unittest.TestCase):
         one, two = text.split("**[a.two]**")
         self.assertIn("<!-- examples: a.one -->", one)
         self.assertIn("<!-- end examples -->", one)
-        self.assertIn("shown case", one)
+        self.assertIn("| Policy", one)
         self.assertNotIn("hidden case", text)
         self.assertNotIn("examples", two)
 
@@ -113,7 +112,9 @@ class RuleExamplesTest(unittest.TestCase):
             tree(directory)
             run(directory)
             path = os.path.join(directory, "spec", "semantics.md")
-            open(path, "w").write(read(directory).replace("shown case", "edited"))
+            edited = read(directory).replace("x is 2", "x is 3")
+            with open(path, "w") as f:
+                f.write(edited)
             self.assertEqual(run(directory, "--check")[0], 1)
 
     def test_running_twice_gives_the_same_file(self):
@@ -129,7 +130,8 @@ class RuleExamplesTest(unittest.TestCase):
             tree(directory)
             run(directory)
             path = os.path.join(directory, "spec", "cases", "one", "cases.json")
-            json.dump([{**CASES[0], "cases": [CASES[0]["cases"][1]]}], open(path, "w"))
+            with open(path, "w") as f:
+                json.dump([{**CASES[0], "cases": [CASES[0]["cases"][1]]}], f)
             run(directory)
             self.assertEqual(read(directory), SEMANTICS)
 
