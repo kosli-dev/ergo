@@ -92,12 +92,6 @@
         "input": {
           "description": "The input to build the report from, or, when it is text, the name of an input in tests.inputs."
         },
-        "for": {
-          "description": "Defined by a later version of the spec. A runner refuses it until then."
-        },
-        "when": {
-          "description": "Defined by a later version of the spec. A runner refuses it until then."
-        },
         "params": {
           "description": "The params to build the report with, in place of tests.params."
         },

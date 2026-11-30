@@ -1322,21 +1322,21 @@ fn an_example_whose_meta_is_not_an_object_is_refused() {
 }
 
 #[test]
-fn an_example_with_for_or_when_is_refused_until_they_are_supported_not_run_without_them() {
+fn an_example_with_for_or_when_is_refused_with_the_reason_whatever_its_input_is() {
     for (extra, problem) in [
         (
             json!({"for": "every deployments as d"}),
-            "example e: for isn't supported yet",
+            "example e has for but no when",
         ),
         (
             json!({"when": "every d.approvers becomes d.author"}),
-            "example e: when isn't supported yet",
+            "example e: when isn't run yet",
         ),
         (
             json!({"for": "every deployments as d", "when": "d.approvers gets d.author"}),
-            "example e: for isn't supported yet; example e: when isn't supported yet",
+            "example e: when isn't run yet",
         ),
-        (json!({"when": null}), "example e: when isn't supported yet"),
+        (json!({"when": null}), "example e: when isn't text"),
     ] {
         let mut policy = policy();
         let mut e = example("e");
