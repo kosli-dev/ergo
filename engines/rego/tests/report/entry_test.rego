@@ -9,6 +9,14 @@ test_a_from_that_cannot_be_printed_is_invalid_even_when_nothing_flagged_it if {
 	}
 }
 
+test_a_form_of_identified_by_is_listed_as_its_words if {
+	ergo._id_text({"form": "location"}) == "its location"
+	ergo._id_text({"form": "position"}) == "its position"
+	ergo._id_text({"form": "value"}) == "its value"
+	ergo._id_text(["its position"]) == `"its position"`
+	ergo._id_text({"form": "order"}) == "<invalid identified_by>"
+}
+
 test_a_top_level_field_the_policy_does_not_take_is_named_policy_and_its_name if {
 	policy := {"ergo_spec": ergo._spec, "subjects": {}, "requirements": {}, "test": {}, "examples": [], "description": "d", "meta": {"k": 1}, "tests": 5}
 	ergo._policy_problem_inputs(policy) == [
