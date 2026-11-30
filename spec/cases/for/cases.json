@@ -32042,7 +32042,7 @@
       {
         "description": "fails as not_an_object when the key field is text",
         "rules": ["path.field_step", "for.named_by"],
-        "shown": true,
+        "shown": ["path.field_step"],
         "input": {
           "things": [
             {
@@ -32106,7 +32106,7 @@
       {
         "description": "fails as absent when the key field is missing",
         "rules": ["path.field_step", "for.named_by"],
-        "shown": true,
+        "shown": ["path.field_step"],
         "input": {
           "things": [
             {
@@ -35806,7 +35806,7 @@
       {
         "description": "fails as unusable and names the params and what they are",
         "rules": ["path.start", "path.unusable", "message.cause"],
-        "shown": true,
+        "shown": ["path.start", "path.unusable"],
         "input": {"things": [{"id": "t"}]},
         "results": [
           {
@@ -38897,7 +38897,7 @@
       {
         "description": "fails as absent and says the params are missing",
         "rules": ["path.start", "path.absent", "message.cause"],
-        "shown": true,
+        "shown": ["path.start", "path.absent"],
         "input": {"things": [{"id": "t"}]},
         "results": [
           {
@@ -40830,7 +40830,6 @@
       {
         "description": "say what they say with any params, and nothing about the params themselves",
         "rules": ["path.start"],
-        "shown": true,
         "input": {"things": [{"id": "t", "x": 1}]},
         "results": [
           {

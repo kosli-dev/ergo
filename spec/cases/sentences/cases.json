@@ -61534,7 +61534,6 @@
       {
         "description": "on the left of a compare, on the right and in a followed by piece",
         "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs"],
-        "shown": true,
         "input": {"things": [{"id": "t", "ab": "x", "m": {"x": "x"}, "p": "x", "q": "x"}]},
         "results": [
           {
@@ -65113,7 +65112,6 @@
       {
         "description": "lists the field right after the walked list",
         "rules": ["path.field_step", "walk.inputs", "path.field_step.inputs"],
-        "shown": true,
         "input": {"things": [{"id": "t1", "m": {"k": [1, 2]}, "p": "k"}, {"id": "t2", "m": {"k": [1, 2]}}, {"id": "t3", "m": {"k": [1, 2]}, "p": null}, {"id": "t4", "m": {"k": [1, 2]}, "p": 3}]},
         "results": [
           {
@@ -83680,7 +83678,6 @@
       {
         "description": "a number key fails as unusable and never reads a list position, so m with [5, 1] and k 1 fails and doesn't read 1",
         "rules": ["path.ref_step", "sentence.path.dynamic", "sentence.path.brackets"],
-        "shown": true,
         "input": {"k": 1, "things": [{"id": "t1", "m": [5, 1], "n": [[5], [1]], "s": "ab", "t": ["x", "b"]}]},
         "results": [
           {

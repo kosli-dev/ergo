@@ -73,7 +73,7 @@ class RuleExamplesTest(unittest.TestCase):
         one, two = text.split("**[a.two]**")
         self.assertIn("<!-- examples: a.one -->", one)
         self.assertIn("<!-- end examples -->", one)
-        self.assertIn("| Policy", one)
+        self.assertIn("| Check", one)
         self.assertNotIn("hidden case", text)
         self.assertNotIn("examples", two)
 
@@ -222,6 +222,16 @@ class RuleExamplesTest(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("shown case", out)
             self.assertIn("one row", out)
+
+    def test_a_shown_case_whose_row_is_not_a_checked_requirement_fails_naming_it(self):
+        row = {**CASES[0]["cases"][0]["results"][0], "check": "$min_subjects"}
+        cases = [{**CASES[0], "cases": [{**CASES[0]["cases"][0], "results": [row]}]}]
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=cases)
+            code, out = run(directory)
+            self.assertEqual(code, 1)
+            self.assertIn("shown case", out)
+            self.assertIn("$min_subjects", out)
 
     def test_a_rule_with_more_than_three_shown_cases_fails_naming_it(self):
         many = [{**CASES[0]["cases"][0], "description": f"shown {n}"} for n in range(4)]

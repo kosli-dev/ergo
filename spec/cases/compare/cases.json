@@ -17518,7 +17518,6 @@
       {
         "description": "the key is null and k missing",
         "rules": ["compare.fail", "path.ref_step", "scope.filters", "message.applies", "message.cause"],
-        "shown": true,
         "input": {"things": [{"id": "t", "m": {"a": "a"}}], "k": null},
         "results": [
           {

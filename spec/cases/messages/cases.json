@@ -7723,7 +7723,7 @@
       {
         "description": "the field is a number and x is missing",
         "rules": ["path.field_step", "missing.pass"],
-        "shown": true,
+        "shown": ["path.field_step"],
         "input": {"things": [{"id": "t", "zz": 3}]},
         "results": [
           {
@@ -7860,7 +7860,6 @@
       {
         "description": "the field is text and x is null, so the path is read and stops at the null",
         "rules": ["path.field_step", "missing.pass"],
-        "shown": true,
         "input": {"things": [{"id": "t", "x": null, "zz": "k"}]},
         "results": [
           {
@@ -17350,7 +17349,6 @@
       {
         "description": "fails as null and names the step that is null",
         "rules": ["path.null", "parts.swap", "message.cause"],
-        "shown": true,
         "input": {"c": null, "prs": [{"c": null, "id": "p", "k": "z", "xs": [{"g": null}], "ys": null}]},
         "results": [
           {
@@ -18706,7 +18704,6 @@
       {
         "description": "decides when the null is just before it, and isn't read when the null is further back",
         "rules": ["path.null", "path.field_step"],
-        "shown": true,
         "input": {"prs": [{"id": "p", "p": 3, "s": null, "zz": null}]},
         "results": [
           {
@@ -42918,7 +42915,6 @@
         {
           "description": "a value before the key that isn't an object comes before a missing key",
           "rules": ["problems.item_order", "path.ref_step"],
-          "shown": true,
           "input": {
             "things": [
               {

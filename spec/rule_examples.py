@@ -1,12 +1,17 @@
 import glob
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rule_text
 
 FILES = ["semantics.md", "syntax.md"]
+WIDTH = 100
+MOST = 3
+LINE_RULES = ("subjects", "for", "walk", "any_of", "list_items")
+NOTE = "Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check, and shows its `for`, `from` or `any_of` lines only under a rule about them."
 
 
 def shown_cases(root):
@@ -22,40 +27,97 @@ def shown_cases(root):
                 if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names):
                     problems.append(f"{where}: shown must be a list of the rules the case is an example of")
                     continue
+                rows = case.get("results", [])
+                if len(rows) != 1 or rows[0]["check"].startswith("$"):
+                    problems.append(f"{where}: a shown case is one row of one checked requirement, and this one has {len(rows)} rows, {[r['check'] for r in rows]}")
+                    continue
                 for name in names:
                     if name not in case.get("rules", []):
                         problems.append(f"{where}: shown names {name}, which the case doesn't cite in rules")
-                    else:
-                        shown.setdefault(name, []).append((group, case))
+                        continue
+                    for why in too_wide(group, case, name):
+                        problems.append(f"{where}: {why}")
+                    shown.setdefault(name, []).append((group, case))
+    for name, found in sorted(shown.items()):
+        if len(found) > MOST:
+            problems.append(f"{name} has {len(found)} shown cases, at most {MOST} are allowed")
     return shown, problems
 
 
 def code(value):
-    text = json.dumps(value, ensure_ascii=False).replace("|", "\\|")
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    text = text.replace("|", "\\|")
     return f"`` {text} ``" if "`" in text else f"`{text}`"
 
 
+def sentences(value):
+    return value if isinstance(value, list) else [value]
+
+
+def default_subject(subject):
+    return set(subject) <= {"from", "identified_by"} and re.fullmatch(r"[a-z_][a-z_0-9]*", str(subject.get("from", ""))) is not None and subject.get("identified_by") == "id"
+
+
+def about_lines(rule):
+    return rule.split(".")[0] in LINE_RULES
+
+
+def check_lines(group, case, rule):
+    row = case["results"][0]
+    policy = group["policy"]
+    lines = []
+    for requirement in policy.get("requirements", {}).values():
+        if row["check"] in requirement.get("checks", {}):
+            entry = requirement["checks"][row["check"]]
+            subject = policy.get("subjects", {}).get(requirement.get("subject"), {})
+            break
+    else:
+        return [row["check"]]
+    show = about_lines(rule)
+    if show and not default_subject(subject):
+        lines += [f"{key}: {subject[key]}" for key in ("from", "identified_by") if key in subject]
+    if isinstance(entry, str):
+        return lines + [entry]
+    if "for" in entry and show:
+        lines.append(f"for: {entry['for']}")
+    if "assert" in entry:
+        lines += sentences(entry["assert"])
+    if "any_of" in entry:
+        lines += [f"{name}: {text}" if show else text for name, text in entry["any_of"].items()]
+    return lines
+
+
 def outcome(case):
-    rows = case.get("results", [])
-    if not rows:
-        return "no rows"
-    parts = []
-    for row in rows:
-        part = f"{row['check']}: {row['cause']}"
-        if row.get("message"):
-            part += ", " + row["message"].replace("|", "\\|")
-        parts.append(part)
-    return "<br>".join(parts)
+    row = case["results"][0]
+    text = row["cause"]
+    if row.get("message"):
+        text += ", " + row["message"]
+    return text
 
 
-def table(cases):
-    rows = [["Policy", "Input", "Result"]]
-    for group, case in cases:
-        policy = {k: v for k, v in group["policy"].items() if k != "ergo_spec"}
-        given = code(case["input"])
-        if "params" in group:
-            given += "<br>params: " + code(group["params"])
-        rows.append([code(policy), given, outcome(case)])
+def cells(group, case, rule):
+    lines = check_lines(group, case, rule)
+    check = "<br>".join(code(line) for line in lines)
+    given_text = code(case["input"])
+    width = len(json.dumps(case["input"], ensure_ascii=False))
+    if "params" in group:
+        given_text += "<br>params: " + code(group["params"])
+        width += len(json.dumps(group["params"], ensure_ascii=False))
+    return [check, given_text, outcome(case).replace("|", "\\|")], len(" ".join(lines)), width
+
+
+def too_wide(group, case, rule):
+    check, given = cells(group, case, rule)[1:]
+    found = []
+    if check > WIDTH:
+        found.append(f"its Check cell is {check} characters, over {WIDTH}")
+    if given > WIDTH:
+        found.append(f"its Input cell is {given} characters, over {WIDTH}")
+    return found
+
+
+def table(rule, cases):
+    rows = [["Check", "Input", "Result"]] + [cells(group, case, rule)[0] for group, case in cases]
     widths = [max(len(r[i]) for r in rows) for i in range(3)]
     line = lambda r: "| " + " | ".join(c.ljust(w) for c, w in zip(r, widths)) + " |"
     return [line(rows[0]), "|" + "|".join("-" * (w + 2) for w in widths) + "|"] + [line(r) for r in rows[1:]]
@@ -80,9 +142,11 @@ def strip_examples(lines):
 def written(text, shown):
     lines = strip_examples(text.split("\n"))
     blocks = rule_text.rule_blocks(lines)
+    first = min((n for n in shown if n in blocks), key=lambda n: blocks[n][1], default=None)
     for name in sorted(blocks, key=lambda n: -blocks[n][1]):
         if name in shown:
-            block = ["", rule_text.BEGIN.format(name=name), "", "**Examples**", ""] + table(shown[name]) + ["", rule_text.END]
+            note = [NOTE, ""] if name == first else []
+            block = ["", rule_text.BEGIN.format(name=name), "", "**Examples**", ""] + note + table(name, shown[name]) + ["", rule_text.END]
             lines[blocks[name][1]:blocks[name][1]] = block
     return "\n".join(lines)
 

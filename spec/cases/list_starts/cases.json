@@ -5361,7 +5361,6 @@
       {
         "description": "a key on the input fails as not_an_object and names the input, and the walking words walk it",
         "rules": ["path.not_an_object", "walk.start"],
-        "shown": true,
         "input": [{"id": "a"}],
         "results": [
           {
@@ -5569,7 +5568,7 @@
       {
         "description": "a key on an item that isn't an object fails as unusable and names the item",
         "rules": ["path.not_an_object", "path.unusable"],
-        "shown": true,
+        "shown": ["path.not_an_object", "path.unusable"],
         "input": [1],
         "results": [
           {
