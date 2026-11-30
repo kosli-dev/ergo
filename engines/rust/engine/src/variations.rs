@@ -78,6 +78,8 @@ pub const MOST: u32 = 100;
 
 const NOTHING: &str = "the change changes nothing: every variation is the input as written";
 
+const UNCOMPARED: &str = "the change can't be shown to change the input: a variation holds a number Ergo can't compare exactly";
+
 #[derive(Debug, Clone)]
 struct Spot<'a> {
     value: &'a Value,
@@ -829,11 +831,18 @@ pub fn make(
         .map(|choice| variation(input, choice))
         .collect::<Result<_, _>>()
         .map_err(fit)?;
-    if made
+    let compared: Vec<Option<bool>> = made
         .iter()
-        .all(|variation| equal(&variation.input, input) != Some(false))
-    {
+        .map(|variation| match &variation.input == input {
+            true => Some(true),
+            false => equal(&variation.input, input),
+        })
+        .collect();
+    if compared.iter().all(|same| *same == Some(true)) {
         return Err(NOTHING.to_string());
+    }
+    if compared.iter().all(|same| *same != Some(false)) {
+        return Err(UNCOMPARED.to_string());
     }
     Ok(made)
 }
