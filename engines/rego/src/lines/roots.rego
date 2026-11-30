@@ -574,7 +574,19 @@ _tally_root_fault(subj, c, p) := [x | some x in _tally_steps(subj, _as_subject_p
 	k := _tally_kind(v, true, _tally_ends_in_list(c, p))
 }
 
-_tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(shown, 0, j), list_end, j == count(shown)) | some j in numbers.range(2, count(shown))]
+_tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(keyed, 0, j), list_end, j == count(keyed)) | some j in numbers.range(2, count(keyed))] if {
+	keyed := [_tally_key(subj, s) | some s in shown]
+}
+
+_tally_key(_, s) := k if {
+	_is_ref(s)
+	k := _ref_shown(s.ref)
+	is_string(k)
+} else := k if {
+	_field_step(s)
+	_from_root(s)
+	k := _field_step_key(null, s)
+} else := s
 
 _tally_step(subj, pre, list_end, last) := {"state": "", "go": false} if {
 	not type_name(pre[count(pre) - 1]) in {"string", "number"}
