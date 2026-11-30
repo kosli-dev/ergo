@@ -3096,8 +3096,7 @@
         "description": "gives no id to an object or a list, which fail $unique_ids as unusable, or to null, which fails as null",
         "rules": [
           "ids.forms",
-          "unique_ids",
-          "causes"
+          "unique_ids"
         ],
         "input": {
           "licenses": [
