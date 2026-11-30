@@ -269,7 +269,7 @@ test_named_by_a_bare_word_in_a_from_line_or_an_id_is_an_unknown_name_since_there
 	from := ergo.report({"things": [{"id": 1, "k": "a"}]}, {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "every things named by k", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "id exists"}}}}, {})
 	[i.value | some r in from.results; r.check == "$well_formed"; some i in r.inputs; i.name == "subjects.thing.from"] == [["unknown alias k"]]
 	id := ergo.report({"things": [{"id": {"a": 1}, "k": "a"}]}, {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "things", "identified_by": "id named by k"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "k exists"}}}}, {})
-	[i.value | some r in id.results; r.check == "$well_formed"; some i in r.inputs; i.name == "subjects.thing.identified_by"] == [[`identified_by is a path, like "id" or "build.number"`]]
+	[i.value | some r in id.results; r.check == "$well_formed"; some i in r.inputs; i.name == "subjects.thing.identified_by"] == [[`identified_by is a path, like "id" or "build.number", or its location, its position or its value`]]
 }
 
 test_a_from_line_named_by_a_bare_word_is_an_unknown_name if {
