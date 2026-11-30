@@ -568,7 +568,7 @@ fn listed(tried: &[Tried], style: Option<&Style>, most: Option<usize>) -> Vec<St
             None => format!("  {}", one.changed),
             Some(style) => format!("  {}", style.line(mark, &one.changed)),
         });
-        lines.extend(one.problems.iter().map(|problem| match style {
+        lines.extend(one.problems.first().map(|problem| match style {
             None => format!("    {problem}"),
             Some(_) => format!("    {}", escape(problem)),
         }));
@@ -585,38 +585,37 @@ fn varied(
     variations: &[Variation],
     reports: &mut std::slice::Iter<Value>,
     policy: &Value,
-) -> Checked {
+) -> (Checked, Vec<Tried>) {
     let mut checked = Checked::default();
-    let mut broke = Vec::new();
+    let mut tried = Vec::new();
     for variation in variations {
         let one = check(
             &example.outcome,
             reports.next().unwrap_or(&Value::Null),
             policy,
         );
-        match one.problems.first() {
-            Some(problem) => broke.push(format!("{}: {problem}", variation.changed())),
-            None => checked.shown.extend(one.shown),
+        if checked.expected.is_empty() {
+            checked.expected = one.expected;
         }
+        tried.push(Tried {
+            changed: variation.changed(),
+            problems: one.problems,
+            shown: one.shown,
+        });
     }
-    if broke.is_empty() {
-        return checked;
+    let broke = tried.iter().filter(|one| !one.problems.is_empty()).count();
+    if broke == 0 {
+        for one in &tried {
+            checked.shown.extend(one.shown.iter().cloned());
+        }
+        return (checked, tried);
     }
-    checked.shown.clear();
     checked.problems.push(format!(
-        "the outcome doesn't agree on {} of {} variation{}",
-        broke.len(),
+        "the outcome doesn't agree on {broke} of {} variation{}",
         variations.len(),
         if variations.len() == 1 { "" } else { "s" }
     ));
-    let more = broke.len().saturating_sub(VARIATIONS_SHOWN);
-    checked
-        .problems
-        .extend(broke.into_iter().take(VARIATIONS_SHOWN));
-    if more > 0 {
-        checked.problems.push(format!("and {more} more"));
-    }
-    checked
+    (checked, tried)
 }
 
 /// Runs every example of a policy with the Rust engine and gives what [results] gives. Gives why the examples are written wrong when they are.
@@ -636,40 +635,55 @@ pub fn results(
     reports: &[Value],
     strict: bool,
 ) -> (String, u8) {
-    results_styled(policy, examples, reports, strict, None)
+    results_styled(policy, examples, reports, strict, None, Some(VARIATIONS_SHOWN))
 }
 
-/// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `warning:`, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line.
+/// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `warning:`, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
 pub fn results_styled(
     policy: &Value,
     examples: &[Example],
     reports: &[Value],
     strict: bool,
     style: Option<&Style>,
+    most: Option<usize>,
 ) -> (String, u8) {
     let mut text = String::new();
     let mut failed = 0;
     let mut shown = BTreeSet::new();
     let mut reports = reports.iter();
     for example in examples {
-        let checked = match &example.variations {
-            None => check(
-                &example.outcome,
-                reports.next().unwrap_or(&Value::Null),
-                policy,
+        let (checked, tried) = match &example.variations {
+            None => (
+                check(
+                    &example.outcome,
+                    reports.next().unwrap_or(&Value::Null),
+                    policy,
+                ),
+                None,
             ),
-            Some(Err(problem)) => Checked {
-                problems: vec![problem.clone()],
-                ..Checked::default()
-            },
-            Some(Ok(variations)) => varied(example, variations, &mut reports, policy),
+            Some(Err(problem)) => (
+                Checked {
+                    problems: vec![problem.clone()],
+                    ..Checked::default()
+                },
+                None,
+            ),
+            Some(Ok(variations)) => {
+                let (checked, tried) = varied(example, variations, &mut reports, policy);
+                (checked, Some(tried))
+            }
         };
+        let lines: Vec<String> = tried
+            .as_deref()
+            .map(|tried| listed(tried, style, most))
+            .unwrap_or_default();
         if checked.problems.is_empty() {
             shown.extend(checked.shown);
             match style {
                 None => text.push_str(&format!("passed: {}\n", example.name)),
                 Some(style) if style.show == Show::All => {
                     text.push_str(&format!("{}\n", style.line(Mark::Pass, &example.name)));
+                    lines.iter().for_each(|line| text.push_str(&format!("{line}\n")));
                 }
                 Some(_) => {}
             }
@@ -686,11 +700,14 @@ pub fn results_styled(
                 Some(_) => text.push_str(&format!("  {}\n", escape(problem))),
             }
         }
+        lines.iter().for_each(|line| text.push_str(&format!("{line}\n")));
         if !checked.expected.is_empty() {
             text.push_str("  expected:\n");
             text.push_str(&shown_block(&checked.expected, style));
-            text.push_str("  actual:\n");
-            text.push_str(&shown_block(&checked.actual, style));
+            if tried.is_none() {
+                text.push_str("  actual:\n");
+                text.push_str(&shown_block(&checked.actual, style));
+            }
         }
     }
     let mut warnings = 0;

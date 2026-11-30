@@ -295,6 +295,7 @@ fn test(
         &reports,
         options.strict,
         styled.as_ref(),
+        options.max_count,
     );
     let text = format!("{engine}{text}");
     Ok(match code {
