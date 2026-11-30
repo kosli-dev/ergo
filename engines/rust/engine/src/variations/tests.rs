@@ -538,6 +538,16 @@ fn a_change_that_changes_nothing_fails() {
 }
 
 #[test]
+fn a_change_that_may_change_nothing_fails_as_one_that_changes_nothing() {
+    let huge = "1e9999999999999999999999999999999999999999999999";
+    let input: Value = serde_json::from_str(&format!("{{\"p\": {huge}, \"n\": {huge}}}")).unwrap();
+    assert_eq!(
+        refusal(None, "p becomes n", input),
+        "the change changes nothing: every variation is the input as written"
+    );
+}
+
+#[test]
 fn some_variations_equal_to_the_input_are_fine() {
     assert_eq!(
         inputs(
