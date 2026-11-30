@@ -111,11 +111,23 @@ fn a_line_that_does_not_parse_is_listed_under_from() {
 }
 
 #[test]
+fn a_near_miss_of_a_form_names_the_forms() {
+    for written in ["its order", "its  value is", "its\tvalue", "it's value"] {
+        let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
+        assert_eq!(
+            texts(&r, "d", "subjects.d.identified_by"),
+            ["identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"],
+            "{written}"
+        );
+    }
+}
+
+#[test]
 fn a_path_in_identified_by_that_does_not_parse_is_listed_under_identified_by() {
     let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": "environment is"}}));
     assert_eq!(
         texts(&r, "d", "subjects.d.identified_by"),
-        ["identified_by is a path, like \"id\" or \"build.number\""]
+        ["identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"]
     );
 }
 
@@ -135,6 +147,23 @@ fn its_location_its_position_and_its_value_are_forms_of_identified_by_with_no_pr
             "{written}"
         );
         assert_eq!(r.infos["d"].entry["identified_by"], json!(shown), "{written}");
+    }
+}
+
+#[test]
+fn a_quoted_its_position_and_a_bare_its_are_paths() {
+    for (written, shown) in [
+        ("\"its position\"", "\"its position\""),
+        ("\"its value\"", "\"its value\""),
+        ("its", "its"),
+        ("its.value", "its.value"),
+    ] {
+        let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
+        assert_eq!(r.infos["d"].entry["identified_by"], json!(shown), "{written}");
+        assert!(
+            matches!(&r.lowered("d").unwrap().id, Some(Id::Path(_))),
+            "{written}"
+        );
     }
 }
 
@@ -548,7 +577,7 @@ fn the_keyed_id_problem_sorts_with_a_problem_of_the_path() {
     assert_eq!(
         texts(&r, "s", "subjects.s.identified_by"),
         [
-            "identified_by is a path, like \"id\" or \"build.number\"".to_string(),
+            "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value".to_string(),
             KEYED_ID_PROBLEM.to_string()
         ]
     );
