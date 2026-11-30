@@ -740,6 +740,7 @@ _id_present(value, path) := _message({"op": "present", "path": path}, value, _ro
 
 _id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]), {"c": c, "at": at, "cause": cause, "value": null, "text": text, "note": false, "plain": false, "name": _id_read_name(req, ec, c)}) if {
 	is_object(entry.subject)
+	not _by_value(req)
 	id := _id_of(req)
 	ec := _entry_c(entry, req)
 	c := array.concat(ec, _plain_keys(id))
@@ -764,6 +765,23 @@ _id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]),
 	not _id_listed(ec)
 	place := _id_place(entry, req, doc)
 }
+
+_id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]), {"c": ec, "at": entry.at, "cause": "unusable", "value": null, "text": _m_isnt(_id_subject_name(req, ec), entry.subject, "text, a number or true or false"), "note": false, "plain": false}) if {
+	_by_value(req)
+	_whole_value(entry.subject)
+	ec := _entry_c(entry, req)
+	place := _id_place(entry, req, doc)
+}
+
+_by_value(req) if _id_form(_id_of(req)) == "value"
+
+_whole_value(v) if is_object(v)
+
+_whole_value(v) if is_array(v)
+
+_id_subject_name(req, ec) := _m_from_item_name(req, ec) if _id_listed(ec)
+
+else := _ms_read_name(req, ec)
 
 _id_said_on(req, ec, subject, item, id, doc) := _id_present(item, array.concat(_id_tail(ec), id)) if _id_listed(ec)
 

@@ -41,11 +41,11 @@ test_a_subject_in_a_field_of_each_item_without_an_id_is_named_by_its_item if {
 by_value(req) := {"form": "value"} if is_object(req)
 
 test_an_object_or_a_list_under_its_value_has_no_id_and_is_unusable_and_not_absent if {
-	every v in [{"a": 1}, ["GPL"]] {
-		p := ergo._id_fault_place({"subject": v, "at": "/licenses/1", "c": ["licenses", 1]}, {"subject": "d"}, {"licenses": ["MIT", v]}) with ergo._id_of as by_value
+	every pair in [[{"a": 1}, `{"a": 1}`], [["GPL"], `["GPL"]`]] {
+		p := ergo._id_fault_place({"subject": pair[0], "at": "/licenses/1", "c": ["licenses", 1]}, {"subject": "d"}, {"licenses": ["MIT", pair[0]]}) with ergo._id_of as by_value
 		p.cause == "unusable"
 		p.listed == true
-		p.text == concat("", ["item 2 of licenses is ", json.marshal(v), ", which isn't text, a number or true or false"])
+		p.text == concat("", ["item 2 of licenses is ", pair[1], ", which isn't text, a number or true or false"])
 		p.at == "/licenses/1"
 	}
 }
