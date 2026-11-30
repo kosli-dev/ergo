@@ -203,9 +203,13 @@ fn an_alias_that_is_a_word_of_the_grammar_is_written_wrong() {
 #[test]
 fn every_one_of_and_a_position_take_ten_steps_at_most() {
     let message = "every and one of over more than ten steps aren't supported yet";
-    assert!(example_for_problems(&example_for("every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 as x")).is_empty());
+    assert!(
+        example_for_problems(&example_for("every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 as x")).is_empty()
+    );
     assert_eq!(
-        example_for_problems(&example_for("one of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 as x")),
+        example_for_problems(&example_for(
+            "one of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 as x"
+        )),
         [message]
     );
     assert!(
@@ -213,28 +217,47 @@ fn every_one_of_and_a_position_take_ten_steps_at_most() {
             .is_empty()
     );
     assert_eq!(
-        example_for_problems(&example_for("last of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 as x")),
+        example_for_problems(&example_for(
+            "last of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 as x"
+        )),
         [message]
     );
     assert!(
-        example_for_problems(&example_for("every xs as x, every x.k2.k3.k4.k5.k6.k7.k8.k9.k10 as y"))
-            .is_empty()
+        example_for_problems(&example_for(
+            "every xs as x, every x.k2.k3.k4.k5.k6.k7.k8.k9.k10 as y"
+        ))
+        .is_empty()
     );
 }
 
 #[test]
 fn an_alias_the_when_line_reads_is_read() {
-    assert!(unread("every deployments as d", "every d.approvers becomes d.author").is_empty());
+    assert!(
+        unread(
+            "every deployments as d",
+            "every d.approvers becomes d.author"
+        )
+        .is_empty()
+    );
     assert!(unread("every deployments as d", "x becomes d.author").is_empty());
     assert!(unread("every deployments as d", "x named by d becomes 1").is_empty());
     assert!(unread("every deployments as d", "x[d] goes missing").is_empty());
-    assert!(unread("every deployments as d", "item 2 of d.approvers goes missing").is_empty());
+    assert!(
+        unread(
+            "every deployments as d",
+            "item 2 of d.approvers goes missing"
+        )
+        .is_empty()
+    );
 }
 
 #[test]
 fn an_alias_nothing_reads_is_named() {
     assert_eq!(
-        unread("every deployments as d", "every deployments.approvers becomes \"x\""),
+        unread(
+            "every deployments as d",
+            "every deployments.approvers becomes \"x\""
+        ),
         ["nothing reads the alias d"]
     );
     assert_eq!(

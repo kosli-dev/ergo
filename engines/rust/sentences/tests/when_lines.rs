@@ -69,10 +69,7 @@ fn the_value_is_read_like_the_right_side_of_a_check() {
     assert_eq!(value("x becomes 1.5"), WhenValue::Value(number("1.5")));
     assert_eq!(value("x becomes true"), WhenValue::Value(Value::True));
     assert_eq!(value("x becomes 'a'"), WhenValue::Value(text("a")));
-    assert_eq!(
-        value("x gets .\"Ann\""),
-        WhenValue::Path(dotted("Ann"))
-    );
+    assert_eq!(value("x gets .\"Ann\""), WhenValue::Path(dotted("Ann")));
     assert_eq!(value("x becomes .empty"), WhenValue::Path(dotted("empty")));
     assert_eq!(
         value("x becomes $params.y"),
@@ -169,7 +166,10 @@ fn spaces_between_words_and_whitespace_at_the_ends_read_as_one() {
 fn a_when_line_takes_one_change_and_nothing_a_check_adds() {
     assert_eq!(when_failure("x becomes 1 plus 2"), ["doesn't parse"]);
     assert_eq!(when_failure("x becomes count of y"), ["doesn't parse"]);
-    assert_eq!(when_failure("x becomes 1 and y becomes 2"), ["doesn't parse"]);
+    assert_eq!(
+        when_failure("x becomes 1 and y becomes 2"),
+        ["doesn't parse"]
+    );
     assert_eq!(when_failure("x is 1"), ["doesn't parse"]);
     assert_eq!(when_failure("x becomes"), ["doesn't parse"]);
 }
@@ -193,7 +193,10 @@ fn whose_is_refused_with_a_message_that_names_it() {
         when_failure("every d.approvers whose state is \"x\" becomes null"),
         [whose]
     );
-    assert_eq!(when_failure("d.approvers whose state is 1 goes missing"), [whose]);
+    assert_eq!(
+        when_failure("d.approvers whose state is 1 goes missing"),
+        [whose]
+    );
     assert_eq!(
         when_failure("one of d.approvers that is \"bob\" becomes \"ann\""),
         ["a when line takes no that: to change only some items, write another input"]
@@ -214,7 +217,8 @@ fn distinct_and_if_any_are_refused_with_a_message_that_names_them() {
 
 #[test]
 fn gets_takes_no_every_or_one_of() {
-    let message = "gets takes no every or one of: to add to lists inside lists, put them on the for line";
+    let message =
+        "gets takes no every or one of: to add to lists inside lists, put them on the for line";
     assert_eq!(when_failure("every d.approvers gets \"ann\""), [message]);
     assert_eq!(when_failure("one of d.approvers gets \"ann\""), [message]);
 }
@@ -246,11 +250,15 @@ fn an_unclosed_quote_names_its_column_as_in_a_check() {
 fn a_lone_path_says_a_change_is_expected() {
     assert_eq!(
         when_failure("d.approvers"),
-        [r#"nothing after the path at column 12: expected a change, like "becomes", "gets" or "goes missing""#]
+        [
+            r#"nothing after the path at column 12: expected a change, like "becomes", "gets" or "goes missing""#
+        ]
     );
     assert_eq!(
         when_failure("every d.approvers"),
-        [r#"nothing after the path at column 18: expected a change, like "becomes", "gets" or "goes missing""#]
+        [
+            r#"nothing after the path at column 18: expected a change, like "becomes", "gets" or "goes missing""#
+        ]
     );
 }
 
@@ -290,7 +298,10 @@ fn the_new_words_need_no_dot() {
 
 #[test]
 fn a_line_that_reads_lists_what_a_check_would_say_about_its_names_and_numbers() {
-    assert_eq!(when_problems(&when("$foo becomes 1")), ["unknown name $foo"]);
+    assert_eq!(
+        when_problems(&when("$foo becomes 1")),
+        ["unknown name $foo"]
+    );
     assert_eq!(
         when_problems(&when("x becomes $bar.y")),
         ["unknown name $bar"]
@@ -323,14 +334,16 @@ fn every_and_one_of_walk_ten_steps_at_most() {
         [message]
     );
     assert_eq!(
-        when_problems(&when("every first of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing")),
+        when_problems(&when(
+            "every first of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing"
+        )),
         [message]
     );
     assert!(
-        when_problems(&when("every $input.k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing"))
-            .is_empty()
+        when_problems(&when(
+            "every $input.k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing"
+        ))
+        .is_empty()
     );
-    assert!(
-        when_problems(&when("k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11.k12 gets 1")).is_empty()
-    );
+    assert!(when_problems(&when("k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11.k12 gets 1")).is_empty());
 }

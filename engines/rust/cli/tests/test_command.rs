@@ -922,11 +922,8 @@ fn test_reads_an_example_s_for_and_when_lines_and_refuses_to_run_when_for_now() 
         ),
     ];
     for (n, (lines, problem)) in cases.into_iter().enumerate() {
-        let examples = EXAMPLES.replacen(
-            "      outcome:\n",
-            &format!("{lines}      outcome:\n"),
-            1,
-        );
+        let examples =
+            EXAMPLES.replacen("      outcome:\n", &format!("{lines}      outcome:\n"), 1);
         let policy = file(
             &format!("test-when-{n}"),
             "policy.yaml",

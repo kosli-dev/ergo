@@ -3,8 +3,7 @@
 use crate::outcome::{self, Item, Region, heading, requirement_line};
 use crate::pretty::{Mark, Show, Style, escape};
 use ergo_policy_sentences::{
-    SyntaxError, example_for_problems, parse_example_for, parse_when, unread_aliases,
-    when_problems,
+    SyntaxError, example_for_problems, parse_example_for, parse_when, unread_aliases, when_problems,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeSet;

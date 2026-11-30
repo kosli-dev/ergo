@@ -559,7 +559,11 @@ fn a_for_or_when_line_written_wrong_is_refused_with_every_problem_it_has() {
         ),
     ];
     for (lines, problem) in cases {
-        assert_eq!(read_with(lines.clone()), Err(problem.to_string()), "{lines}");
+        assert_eq!(
+            read_with(lines.clone()),
+            Err(problem.to_string()),
+            "{lines}"
+        );
     }
 }
 

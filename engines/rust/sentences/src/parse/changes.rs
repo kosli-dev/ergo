@@ -53,7 +53,13 @@ impl Parser {
         out
     }
 
-    fn change(&self, i: usize, choices: Option<Choices>, member: bool, path: &Path) -> Reads<WhenLine> {
+    fn change(
+        &self,
+        i: usize,
+        choices: Option<Choices>,
+        member: bool,
+        path: &Path,
+    ) -> Reads<WhenLine> {
         let mut out = Vec::new();
         let Some(k) = self.ws(i) else {
             return out;
@@ -276,6 +282,8 @@ impl Parser {
                 starts.push(j);
             }
         }
-        starts.into_iter().find_map(|i| self.whole(self.path(i, Side::Left)))
+        starts
+            .into_iter()
+            .find_map(|i| self.whole(self.path(i, Side::Left)))
     }
 }

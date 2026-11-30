@@ -86,9 +86,15 @@ fn a_when_line_and_an_example_for_line_have_kinds_of_their_own() {
         {"kinds": ["when-line"], "text": "$foo goes missing"}
     ]});
     let read = read::read_rows(&rows);
-    assert_eq!(read[0][0], json!({"kind": "when-line", "syntax": [], "problems": []}));
+    assert_eq!(
+        read[0][0],
+        json!({"kind": "when-line", "syntax": [], "problems": []})
+    );
     assert_eq!(read[0][1]["syntax"].as_array().unwrap().len(), 1);
-    assert_eq!(read[1][1], json!({"kind": "example-for-line", "syntax": [], "problems": []}));
+    assert_eq!(
+        read[1][1],
+        json!({"kind": "example-for-line", "syntax": [], "problems": []})
+    );
     assert_eq!(
         read[2][0],
         json!({"kind": "when-line", "syntax": ["in a when line, write one of instead of some"], "problems": ["in a when line, write one of instead of some"]})
