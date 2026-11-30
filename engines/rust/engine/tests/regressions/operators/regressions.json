@@ -2449,80 +2449,7 @@
           "failures": [
             {
               "cause": "unusable",
-              "failures": [
-                {
-                  "cause": "unusable",
-                  "failures": [],
-                  "inputs": [
-                    {
-                      "locations": [
-                        "/things/0/items/0/v",
-                        "/things/0/fa"
-                      ],
-                      "name": "x.v plus fa",
-                      "value": null
-                    },
-                    {
-                      "locations": [
-                        "/things/0/items/0/v"
-                      ],
-                      "name": "x.v",
-                      "outcome": "usable",
-                      "value": 3
-                    }
-                  ],
-                  "kind": "item",
-                  "locations": [
-                    "/things/0/items/0"
-                  ],
-                  "message": "fa is \"2026-10-01T00:00:00Z\", which isn't a number",
-                  "name": "item 1 of items",
-                  "value": {
-                    "k": "a",
-                    "subs": [
-                      {
-                        "w": 1
-                      }
-                    ],
-                    "v": 3,
-                    "x": 1
-                  }
-                },
-                {
-                  "cause": "unusable",
-                  "failures": [],
-                  "inputs": [
-                    {
-                      "locations": [
-                        "/things/0/items/1/v",
-                        "/things/0/fa"
-                      ],
-                      "name": "x.v plus fa",
-                      "value": null
-                    },
-                    {
-                      "locations": [
-                        "/things/0/items/1/v"
-                      ],
-                      "name": "x.v",
-                      "outcome": "usable",
-                      "value": 4
-                    }
-                  ],
-                  "kind": "item",
-                  "locations": [
-                    "/things/0/items/1"
-                  ],
-                  "message": "fa is \"2026-10-01T00:00:00Z\", which isn't a number",
-                  "name": "item 2 of items",
-                  "value": {
-                    "k": "b",
-                    "subs": [],
-                    "v": 4,
-                    "x": 2
-                  }
-                }
-              ],
+              "failures": [],
               "inputs": [
                 {
                   "locations": [
@@ -2545,7 +2472,7 @@
               "locations": [
                 "$policy:/requirements/r1/checks/c/assert/0"
               ],
-              "message": "",
+              "message": "fa is \"2026-10-01T00:00:00Z\", which isn't a number",
               "name": "x.v plus fa equals $params.q"
             }
           ],
@@ -2585,7 +2512,7 @@
               ]
             }
           ],
-          "message": "item 1 of items: fa is \"2026-10-01T00:00:00Z\", which isn't a number; item 2 of items: fa is \"2026-10-01T00:00:00Z\", which isn't a number",
+          "message": "fa is \"2026-10-01T00:00:00Z\", which isn't a number",
           "passed": false,
           "requirement": "r1",
           "subject": {
