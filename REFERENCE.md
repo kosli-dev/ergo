@@ -57,7 +57,7 @@ A policy with no requirements is never compliant: it doesn't check anything, so 
 }
 ```
 
-`requirements` says `missing`, `not an object` or `empty`, and a wrong `ergo_spec`, `description` or `meta` is listed next to it, as `policy ergo_spec`. A requirement can't be called `$policy`, or anything else that starts with `$`: it is written wrong, with `requirement name` holding `a name can't start with $` in its `$well_formed` row. A policy takes no top-level field but `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and [`tests`](#examples), so a typo like `test` in place of `tests` isn't skipped without a word. Any other field is written wrong: every requirement's `$well_formed` row fails and lists it under `policy`, like `{"name": "policy", "value": ["unknown field test"], "locations": []}`, before the policy's other problems. Keep anything extra under [`meta`](#describing-a-policy).
+`requirements` says `missing`, `not an object` or `empty`, and a wrong `ergo_spec`, `description` or `meta` is listed next to it, as `policy ergo_spec`. A requirement can't be called `$policy`, or anything else that starts with `$`: it is written wrong, with `requirement name` holding `a name can't start with $` in its `$well_formed` row. A policy takes no top-level field but `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and [`tests`](#examples), so a typo like `test` in place of `tests` isn't skipped without a word. Any other field is written wrong: every requirement's `$well_formed` row fails and lists it as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}`, sorted by name with the policy's other problems. A name that isn't a plain key is quoted, like `policy "a; b"`, as it is for a requirement's own field. Keep anything extra under [`meta`](#describing-a-policy).
 
 ### Describing a policy
 
@@ -107,7 +107,7 @@ the report starts with:
 }
 ```
 
-`null` counts as not written, so the defaults above give `""` and `{}`. A `description` that isn't a string, or a `meta` that isn't an object or holds something JSON can't, belongs to every requirement, so every requirement's `$well_formed` row fails and lists it last, like `{"name": "policy meta", "value": ["not an object"], "locations": []}`. The report then shows `""` or `{}` in its place.
+`null` counts as not written, so the defaults above give `""` and `{}`. A `description` that isn't a string, or a `meta` that isn't an object or holds something JSON can't, belongs to every requirement, so every requirement's `$well_formed` row fails and lists it after the requirement's own problems, like `{"name": "policy meta", "value": ["not an object"], "locations": []}`. The report then shows `""` or `{}` in its place.
 
 ### Params
 

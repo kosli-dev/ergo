@@ -217,7 +217,7 @@ Treat a compiled policy like a compiler's object file. Make it in the build that
 {"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.8.0-dev"], "locations": []}
 ```
 
-or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Ergo doesn't check that nobody edited it either, so don't edit it. One with a field missing or of the wrong type fails like a policy Ergo can't read, and compiling a compiled policy gives it back unchanged, even one from another engine.
+or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Ergo doesn't check that nobody edited it either, so don't edit it. One with a field missing or of the wrong type fails like a policy Ergo can't read: `ergo/compiled` is then a top-level field a policy doesn't take, so the row lists `policy "ergo/compiled"` with `["unknown field"]`, next to `policy ergo_spec` and `requirements`, both `["missing"]`. Compiling a compiled policy gives it back unchanged, even one from another engine.
 
 A `make` rule keeps it fresh, since it runs again when either file changes. With this `policy.yaml`:
 

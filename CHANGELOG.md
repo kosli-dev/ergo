@@ -6,7 +6,7 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 ### Changed
 
-- A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field under `policy`, like `{"name": "policy", "value": ["unknown field test"], "locations": []}` for `test` written in place of `tests`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
+- A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
 
 ## 0.7.0
 
