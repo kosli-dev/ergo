@@ -236,34 +236,91 @@ fn hint(policy: &Value, problem: &Value) -> Option<String> {
     })
 }
 
-/// The hints for the sentences that `row`'s requirement and its subject read in `policy` and that don't parse, one line each, like `hint: /requirements/r/checks/c stops reading at column 18 ("non"), where it expected boolean, list or string`. Only a `$well_formed` row that failed and says `doesn't parse` gets any. The sentences are read with `ergo-policy-sentences`, whatever engine built the report.
+fn line_of(policy: &Value, place: &str, at: &str) -> Option<String> {
+    let (lines, _) = place.rsplit_once('/')?;
+    let count = policy.pointer(lines)?.as_array()?.len();
+    let line = at.parse::<usize>().ok()?.checked_add(1)?;
+    Some(if count >= 2 {
+        format!("line {line}: ")
+    } else {
+        String::new()
+    })
+}
+
+fn said_as(policy: &Value, requirement: &str, place: &str) -> Option<(String, String)> {
+    let keys: Vec<String> = place
+        .strip_prefix('/')?
+        .split('/')
+        .map(|key| key.replace("~1", "/").replace("~0", "~"))
+        .collect();
+    let key: Vec<&str> = keys.iter().map(String::as_str).collect();
+    let field_name = crate::policy::field_name;
+    match key.as_slice() {
+        ["requirements", r, "checks", c, rest @ ..] if *r == requirement => {
+            let name = field_name(&["checks", c]);
+            let prefix = match rest {
+                [] | ["assert"] => String::new(),
+                ["assert", at] => line_of(policy, place, at)?,
+                ["for"] => "for: ".to_string(),
+                ["any_of", option] => format!("option {option}: "),
+                ["any_of", option, at] => {
+                    format!("option {option}: {}", line_of(policy, place, at)?)
+                }
+                _ => return None,
+            };
+            Some((name, prefix))
+        }
+        ["subjects", s, field @ ("from" | "identified_by")] => {
+            Some((field_name(&["subjects", s, field]), String::new()))
+        }
+        ["subjects", s, "has", part, rest @ ..] => {
+            let prefix = match rest {
+                [] | ["from"] => "from: ",
+                ["identified_by"] => "identified_by: ",
+                _ => return None,
+            };
+            Some((
+                field_name(&["subjects", s, "has", part]),
+                prefix.to_string(),
+            ))
+        }
+        _ => None,
+    }
+}
+
+fn names(row: &Value, name: &str, text: &str) -> bool {
+    row["inputs"].as_array().into_iter().flatten().any(|input| {
+        input["name"] == name
+            && input["value"]
+                .as_array()
+                .is_some_and(|texts| texts.iter().any(|said| said == text))
+    })
+}
+
+/// The hints for the sentences of `policy` that `row` names as `doesn't parse`, one line each, like `hint: /requirements/r/checks/c stops reading at column 18 ("non"), where it expected boolean, list or string`.
+///
+/// Only a `$well_formed` row that failed gets any, and only for a sentence whose name and words, like `checks.c` with `option o2: line 2: doesn't parse`, are an entry of the row's `inputs`. A sentence that `ergo-policy-sentences` can't read but the row doesn't name gets no hint. The sentences are read with `ergo-policy-sentences`, whatever engine built the report, so the column and the expected words are its own.
 pub fn hints(policy: &Value, row: &Value) -> Vec<String> {
-    let message = row["message"].as_str().unwrap_or_default();
-    if row["check"] != "$well_formed" || row["passed"] == true || !message.contains("doesn't parse")
-    {
+    if row["check"] != "$well_formed" || row["passed"] == true {
         return Vec::new();
     }
     let Some(requirement) = row["requirement"].as_str() else {
         return Vec::new();
     };
-    let key = |name: &str| crate::parts::escaped(name);
-    let mut owners = vec![format!("/requirements/{}/", key(requirement))];
-    if let Some(subject) = policy["requirements"][requirement]["subject"].as_str() {
-        owners.push(format!("/subjects/{}/", key(subject)));
-        for parent in crate::ancestors(policy, subject) {
-            owners.push(format!("/subjects/{}/", key(&parent)));
-        }
-    }
     let problems = crate::sentence_problems(policy);
     problems
         .as_array()
         .into_iter()
         .flatten()
-        .filter(|problem| problem["message"] == "doesn't parse")
         .filter(|problem| {
-            problem["place"]
-                .as_str()
-                .is_some_and(|place| owners.iter().any(|owner| place.starts_with(owner)))
+            let (Some(place), Some(message)) =
+                (problem["place"].as_str(), problem["message"].as_str())
+            else {
+                return false;
+            };
+            message == "doesn't parse"
+                && said_as(policy, requirement, place)
+                    .is_some_and(|(name, prefix)| names(row, &name, &format!("{prefix}{message}")))
         })
         .filter_map(|problem| hint(policy, problem))
         .collect()
