@@ -41,15 +41,25 @@ The goal is that both give the same report for the same policy, input and params
 
 What each engine gives you today:
 
-| What                                           | `ergo.rego`                                                                            | Rust engine / `ergo` command                                                                                                                                                                                                |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The report and the violations                  | `ergo.report` and `ergo.violations`, called from Rego                                  | `ergo report` and `ergo violations`; `--engine rego` runs them through OPA                                                                                                                                                  |
-| YAML policy, input and params                  | Yes, when the host loads them (OPA 1.21 or later)                                      | Yes, read the way OPA 1.21 and later read them                                                                                                                                                                              |
-| Examples in a policy (`ergo test`)             | No; only through `ergo test --engine rego` (issue #815 is open)                        | Yes, `ergo test`, with `--engine rego` to run them on `ergo.rego`                                                                                                                                                           |
-| `--format pretty` and `--format outcome`       | No; they are `ergo` options, and work with `--engine rego` too                         | Yes, as options of `ergo report` only; `ergo violations` refuses both. `ergo test` prints in the pretty style                                                                                                               |
-| `ergo.compile`                                 | Yes, experimental                                                                      | No                                                                                                                                                                                                                          |
-| In a browser                                   | OPA Wasm, with `@open-policy-agent/opa-wasm`                                           | `ergo-policy-wasm`, not published; the playground uses it                                                                                                                                                                   |
-| Reading one sentence and what is wrong with it | A `$well_formed` row with the message `checks.<name>: doesn't parse`, and nothing more | `ergo-policy-sentences`, and `ergo-policy-sentences-wasm` in a browser, which the playground uses. It gives the column and the message of a syntax error, and the problems of a sentence it reads but that is written wrong |
+| What                                     | `ergo.rego`                              | Rust engine / `ergo` command             |
+| ---------------------------------------- | ---------------------------------------- | ---------------------------------------- |
+| The report and the violations            | Yes, `ergo.report` and `ergo.violations` | Yes, `ergo report` and `ergo violations` |
+| YAML policy, input and params            | Yes, if the host loads them              | Yes                                      |
+| Examples in a policy                     | No                                       | Yes, `ergo test`                         |
+| `--format pretty` and `--format outcome` | No                                       | Partly, `ergo report` only               |
+| `ergo.compile`                           | Yes, experimental                        | No                                       |
+| In a browser                             | Yes, OPA Wasm                            | Yes, `ergo-policy-wasm`                  |
+| Reading one sentence on its own          | No                                       | Yes, `ergo-policy-sentences`             |
+
+Notes:
+
+- The report and the violations: `ergo report --engine rego` and `ergo violations --engine rego` run `ergo.rego` through OPA.
+- YAML: OPA reads YAML from version 1.21. The `ergo` command reads it the same way.
+- Examples in a policy: `ergo.rego` has no examples of its own, but `ergo test --engine rego` runs them on `ergo.rego` (issue #815 is open).
+- `--format pretty` and `--format outcome`: these are `ergo` options, so they also work with `--engine rego`. `ergo violations` refuses both, and `ergo test` prints in the pretty style.
+- `ergo.compile`: it is experimental, and `ergo test --engine rego` uses it.
+- In a browser: `ergo.rego` runs with `@open-policy-agent/opa-wasm`. `ergo-policy-wasm` is not published, and the playground uses it.
+- Reading one sentence: both engines say what is wrong with a sentence in the `$well_formed` row, in the same words, like `checks.<name>: doesn't parse` or `unclosed quote at column 16`. Only the Rust engine also offers the sentence reader on its own, as the crate `ergo-policy-sentences` and as Wasm in `ergo-policy-sentences-wasm`, which the playground uses and which is not published. In both, a column comes only with a few kinds of error, like an unclosed quote, and not with `doesn't parse`.
 
 ## A first policy
 
