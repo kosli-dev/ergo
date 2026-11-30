@@ -6586,7 +6586,7 @@
                       "/things/4/p/z"
                     ],
                     "name": "x.z",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "part": {
                       "id": null,
                       "name": "x"
@@ -6610,7 +6610,7 @@
                   "/things/4/p/z"
                 ],
                 "name": "x.z",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "part": {
                   "id": null,
                   "name": "x"

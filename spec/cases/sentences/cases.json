@@ -18264,7 +18264,7 @@
                           "/things/1/groups/0"
                         ],
                         "name": "g",
-                        "outcome": "usable",
+                        "outcome": "unusable",
                         "value": "abc"
                       }
                     ],
@@ -18366,7 +18366,7 @@
                           "/things/1/groups/0"
                         ],
                         "name": "g",
-                        "outcome": "usable",
+                        "outcome": "unusable",
                         "value": "abc"
                       }
                     ],
@@ -18468,7 +18468,7 @@
                           "/things/1/groups/0"
                         ],
                         "name": "g",
-                        "outcome": "usable",
+                        "outcome": "unusable",
                         "value": "abc"
                       }
                     ],
@@ -18579,7 +18579,7 @@
                           "/things/2/groups/0"
                         ],
                         "name": "g",
-                        "outcome": "usable",
+                        "outcome": "unusable",
                         "value": {
                           "k": 1
                         }
@@ -18687,7 +18687,7 @@
                           "/things/2/groups/0"
                         ],
                         "name": "g",
-                        "outcome": "usable",
+                        "outcome": "unusable",
                         "value": {
                           "k": 1
                         }
@@ -18795,7 +18795,7 @@
                           "/things/2/groups/0"
                         ],
                         "name": "g",
-                        "outcome": "usable",
+                        "outcome": "unusable",
                         "value": {
                           "k": 1
                         }
@@ -19020,7 +19020,7 @@
                           "/things/3/groups/0"
                         ],
                         "name": "g",
-                        "outcome": "usable",
+                        "outcome": "unusable",
                         "value": [
                           "a"
                         ]
