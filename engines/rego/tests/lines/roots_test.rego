@@ -289,3 +289,29 @@ test_a_tally_of_member_of_a_root_on_a_for_line_that_isnt_an_object_says_it_needs
 		ergo._walk_root_flaw(check, read) == "unusable" with input as names with data.ergo_params as {"ms": "s", "ls": [1, 2]}
 	}
 }
+
+test_a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_says_its_problem_once if {
+	read := {"xs": [{"n": 1}, {"n": 2}], "k": "a", "mm": {"a": "s"}, "ml": {"a": [{"v": 1}]}, "mo": {"a": {"v": 1}}}
+	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
+	every assert, said in {
+		"count of member of mm named by $params.k is at most x.n": [`mm.a is "s", which isn't an object`, "unusable"],
+		"sum of member of ml named by $params.k is at most x.n": [`ml.a is [{"v": 1}], which isn't an object`, "unusable"],
+		"count of member of mm named by k is at most x.n": [`mm.a is "s", which isn't an object`, "unusable"],
+		"count of mm named by $params.k is at most x.n": [`mm.a is "s", which isn't a list or an object`, "unusable"],
+		"count of mo named by $params.k is at most x.n": [`mo.a is {"v": 1}, which isn't a list`, "unusable"],
+		"count of member of mm named by $params.j is at most x.n": ["mm.b is missing", "absent"],
+	} {
+		check := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+		ergo._walk_root_msgs(check, read) == [said[0]] with input as names with data.ergo_params as {"k": "a", "j": "b"}
+		ergo._walk_root_flaw(check, read) == said[1] with input as names with data.ergo_params as {"k": "a", "j": "b"}
+	}
+}
+
+test_a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_reads_the_members_it_names if {
+	read := {"xs": [{"n": 1}], "mo": {"a": {"v": 1}}, "ml": {"a": [1]}}
+	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
+	every assert in ["count of member of mo named by $params.k is at most x.n", "count of ml named by $params.k is at most x.n"] {
+		check := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+		ergo._walk_root_flaw(check, read) == "" with input as names with data.ergo_params as {"k": "a"}
+	}
+}
