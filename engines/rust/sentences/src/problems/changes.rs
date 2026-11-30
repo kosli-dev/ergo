@@ -1,4 +1,5 @@
 use super::*;
+use std::collections::BTreeSet;
 
 fn quotes(c: &[char]) -> Option<Vec<String>> {
     let closed = closed_length(c);
@@ -21,6 +22,16 @@ pub(crate) fn example_for_errors(text: &str) -> Vec<SyntaxError> {
         .into_iter()
         .map(SyntaxError::new)
         .collect()
+}
+
+fn written_first(refused: Vec<&str>, found: BTreeSet<String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for message in refused.into_iter().map(str::to_string).chain(found) {
+        if !out.contains(&message) {
+            out.push(message);
+        }
+    }
+    out
 }
 
 fn starts_with_example_item_word(text: &str) -> bool {
@@ -50,10 +61,9 @@ fn example_for_messages(text: &str) -> Vec<String> {
         return found;
     }
     if let Some((line, refused)) = read {
-        let mut found = rules::example_for_base(&line);
-        found.extend(refused.into_iter().map(str::to_string));
+        let found = written_first(refused, rules::example_for_base(&line));
         if !found.is_empty() {
-            return found.into_iter().collect();
+            return found;
         }
     }
     vec!["doesn't parse".to_string()]
@@ -66,10 +76,9 @@ fn when_messages(text: &str) -> Vec<String> {
     }
     let parser = Parser::new(text, true);
     if let Some((line, refused)) = parser.read_when_loosely() {
-        let mut found = rules::when_base(&line);
-        found.extend(refused.into_iter().map(str::to_string));
+        let found = written_first(refused, rules::when_base(&line));
         if !found.is_empty() {
-            return found.into_iter().collect();
+            return found;
         }
     }
     if let Some(path) = parser.lone_when_path() {

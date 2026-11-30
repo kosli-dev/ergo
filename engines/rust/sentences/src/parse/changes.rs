@@ -6,6 +6,7 @@ pub(crate) const WHOSE_IN_WHEN: &str =
 pub(crate) const THAT_IN_WHEN: &str =
     "a when line takes no that: to change only some items, write another input";
 pub(crate) const DISTINCT_IN_WHEN: &str = "a when line takes no distinct";
+pub(crate) const SORTED_IN_WHEN: &str = "a when line takes no sorted by";
 pub(crate) const IF_ANY_IN_WHEN: &str = "a when line takes no if any";
 pub(crate) const GETS_CHOICES: &str =
     "gets takes no every or one of: to add to lists inside lists, put them on the for line";
@@ -132,20 +133,25 @@ impl Parser {
         for (choices, words, k) in heads {
             for (((distinct, member), path), m) in self.member_path(k) {
                 for (whose, w) in self.whose_opt(m) {
-                    for (if_any, n) in self.if_any_opt(w) {
-                        for (line, end) in self.change(n, choices, member, &path) {
-                            let mut refused = words.clone();
-                            if distinct {
-                                refused.push(DISTINCT_IN_WHEN);
+                    for (sorted_by, s) in self.sorted_opt(w) {
+                        for (if_any, n) in self.if_any_opt(s) {
+                            for (line, end) in self.change(n, choices, member, &path) {
+                                let mut refused = words.clone();
+                                if distinct {
+                                    refused.push(DISTINCT_IN_WHEN);
+                                }
+                                refused.extend(refused_whose(&whose, THAT_IN_WHEN, WHOSE_IN_WHEN));
+                                if sorted_by.is_some() {
+                                    refused.push(SORTED_IN_WHEN);
+                                }
+                                if if_any {
+                                    refused.push(IF_ANY_IN_WHEN);
+                                }
+                                if choices.is_some() && matches!(line, WhenLine::Gets { .. }) {
+                                    refused.push(GETS_CHOICES);
+                                }
+                                reads.push(((line, refused), end));
                             }
-                            refused.extend(refused_whose(&whose, THAT_IN_WHEN, WHOSE_IN_WHEN));
-                            if if_any {
-                                refused.push(IF_ANY_IN_WHEN);
-                            }
-                            if choices.is_some() && matches!(line, WhenLine::Gets { .. }) {
-                                refused.push(GETS_CHOICES);
-                            }
-                            reads.push(((line, refused), end));
                         }
                     }
                 }
