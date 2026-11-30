@@ -41997,5 +41997,399 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sum whose that has a condition that leaves an item out and one that can't decide it, with a null or missing value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "commits",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "undecided_first": "sum of check_runs.minutes that is at least 0 and that is a number is 3",
+            "value_first": "sum of check_runs.minutes that is a number and that is at least 0 is 3"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as null when a value is null, whatever order the conditions are in",
+        "rules": [
+          "tally.whose",
+          "tally.sum",
+          "walk.items"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "minutes": 3,
+                  "name": "unit"
+                },
+                {
+                  "minutes": null,
+                  "name": "lint"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "undecided_first",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1/minutes"
+                        ],
+                        "name": "check_runs[1].minutes",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": ".minutes is null",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "minutes": null,
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0/minutes",
+                      "/commits/0/check_runs/1/minutes"
+                    ],
+                    "name": "sum of check_runs.minutes that is at least 0 and that is a number",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/undecided_first"
+                ],
+                "message": "",
+                "name": "sum of check_runs.minutes that is at least 0 and that is a number is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1/minutes"
+                ],
+                "name": "sum of check_runs.minutes that is at least 0 and that is a number",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1/minutes"
+                ],
+                "name": "check_runs[].minutes",
+                "outcome": "usable",
+                "value": [
+                  3,
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: .minutes is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "value_first",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1/minutes"
+                        ],
+                        "name": "check_runs[1].minutes",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": ".minutes is null",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "minutes": null,
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0/minutes",
+                      "/commits/0/check_runs/1/minutes"
+                    ],
+                    "name": "sum of check_runs.minutes that is a number and that is at least 0",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/value_first"
+                ],
+                "message": "",
+                "name": "sum of check_runs.minutes that is a number and that is at least 0 is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1/minutes"
+                ],
+                "name": "sum of check_runs.minutes that is a number and that is at least 0",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1/minutes"
+                ],
+                "name": "check_runs[].minutes",
+                "outcome": "usable",
+                "value": [
+                  3,
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: .minutes is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when a value is missing, whatever order the conditions are in",
+        "rules": [
+          "tally.whose",
+          "tally.sum",
+          "walk.items"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "minutes": 3,
+                  "name": "unit"
+                },
+                {
+                  "name": "lint"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "undecided_first",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1"
+                        ],
+                        "name": "check_runs[1].minutes",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": ".minutes is missing",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0/minutes",
+                      "/commits/0/check_runs/1"
+                    ],
+                    "name": "sum of check_runs.minutes that is at least 0 and that is a number",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/undecided_first"
+                ],
+                "message": "",
+                "name": "sum of check_runs.minutes that is at least 0 and that is a number is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "sum of check_runs.minutes that is at least 0 and that is a number",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[].minutes",
+                "outcome": "usable",
+                "value": [
+                  3,
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: .minutes is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "value_first",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1"
+                        ],
+                        "name": "check_runs[1].minutes",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": ".minutes is missing",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/commits/0/check_runs/0/minutes",
+                      "/commits/0/check_runs/1"
+                    ],
+                    "name": "sum of check_runs.minutes that is a number and that is at least 0",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/value_first"
+                ],
+                "message": "",
+                "name": "sum of check_runs.minutes that is a number and that is at least 0 is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "sum of check_runs.minutes that is a number and that is at least 0",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/commits/0/check_runs/0/minutes",
+                  "/commits/0/check_runs/1"
+                ],
+                "name": "check_runs[].minutes",
+                "outcome": "usable",
+                "value": [
+                  3,
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of check_runs: .minutes is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
