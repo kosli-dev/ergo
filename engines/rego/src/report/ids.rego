@@ -2,10 +2,16 @@ package ergo
 
 import rego.v1
 
-_entry_subject_ref(entry, req) := {"type": _subject_type_of(req), "id": _form_id(entry, req, f)} if {
+_id_form_of(req) := f if f := _id_form(_id_of(req))
+
+else := ""
+
+_entry_subject_ref(entry, req, "") := _entry_ref_of(entry, req)
+
+_entry_subject_ref(entry, req, f) := {"type": _subject_type_of(req), "id": _form_id(entry, req, f)} if {
+	f != ""
 	not "key" in object.keys(entry)
-	f := _id_form(_id_of(req))
-} else := _entry_ref_of(entry, req)
+} else := _entry_ref_of(entry, req) if f != ""
 
 _form_id(entry, _, "location") := _first_located(entry.at)
 
