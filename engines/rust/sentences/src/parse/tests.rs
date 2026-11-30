@@ -73,3 +73,28 @@ fn a_check_that_ends_too_early_stops_after_its_last_word_and_names_what_reads_th
         }
     );
 }
+
+#[test]
+fn a_word_glued_to_more_letters_is_not_taken_so_the_reading_stops_before_it() {
+    assert_eq!(
+        check_stop("x isnt 1"),
+        Stop {
+            column: 3,
+            expected: words(&[
+                "contains", "does", "ends", "equals", "exists", "is", "matches", "named", "plus",
+                "starts",
+            ]),
+        }
+    );
+}
+
+#[test]
+fn a_reading_that_ends_before_a_sign_stops_at_the_sign() {
+    assert_eq!(
+        check_stop("x$z"),
+        Stop {
+            column: 2,
+            expected: Vec::new(),
+        }
+    );
+}
