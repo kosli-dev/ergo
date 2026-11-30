@@ -7,6 +7,7 @@ use std::rc::Rc;
 mod changes;
 mod checks;
 
+pub(crate) use changes::EXAMPLE_ITEM_START;
 pub(crate) use checks::{DISTINCT_PLACE, ITEM_START, Note, Notes};
 
 pub(crate) type Reads<T> = Vec<(T, usize)>;
@@ -131,6 +132,7 @@ pub(crate) struct Parser {
     condition_memo: Heads<Condition>,
     assertion_memo: Heads<Noted<Assertion>>,
     item_memo: Heads<Noted<ForItem>>,
+    example_item_memo: Heads<(ExampleForItem, changes::Words)>,
 }
 
 fn is_key_start(ch: char) -> bool {
@@ -150,6 +152,7 @@ impl Parser {
             condition_memo: RefCell::new(HashMap::new()),
             assertion_memo: RefCell::new(HashMap::new()),
             item_memo: RefCell::new(HashMap::new()),
+            example_item_memo: RefCell::new(HashMap::new()),
         }
     }
 

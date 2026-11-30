@@ -144,8 +144,72 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
 ///
 /// The messages are the ones a check's `for` line gives for the same rule, sorted, like `x is given twice`. The list is empty when nothing is wrong.
 pub fn example_for_problems(line: &ExampleForLine) -> Vec<String> {
-    let _ = line;
-    Vec::new()
+    example_for_base(line).into_iter().collect()
+}
+
+fn example_alias(item: &ExampleForItem) -> &str {
+    match item {
+        ExampleForItem::Walk { alias, .. } | ExampleForItem::Pick { alias, .. } => alias,
+    }
+}
+
+fn example_path(item: &ExampleForItem) -> &Path {
+    match item {
+        ExampleForItem::Walk { path, .. } | ExampleForItem::Pick { path, .. } => path,
+    }
+}
+
+pub(crate) fn example_for_base(line: &ExampleForLine) -> BTreeSet<String> {
+    let mut walk = Walk::default();
+    let aliases: Vec<&str> = line.items.iter().map(example_alias).collect();
+    for (n, item) in line.items.iter().enumerate() {
+        let alias = aliases[n];
+        if aliases[..n].contains(&alias) {
+            walk.out.insert(format!("{alias} is given twice"));
+        }
+        if bad_name(alias) {
+            walk.out.insert(format!("{alias} can't be an alias"));
+        }
+        if let ExampleForItem::Pick {
+            position: Position::Item { number, .. },
+            ..
+        } = item
+        {
+            walk.index(number);
+        }
+        let path = example_path(item);
+        walk.path(path);
+        if written_steps(path) > MOST_WALK_STEPS {
+            walk.out.insert(WALK_TOO_LONG.to_string());
+        }
+    }
+    walk.finish()
+}
+
+fn reads_alias(path: &Path, alias: &str) -> bool {
+    let start = matches!(&path.start, Start::Field { key, dot: false } if key == alias);
+    start
+        || path.steps.iter().any(|step| {
+            matches!(
+                step,
+                Step::NamedBy(Reference::Name(name)) | Step::Brackets(Reference::Name(name))
+                    if name == alias
+            )
+        })
+}
+
+fn when_paths(line: &WhenLine) -> Vec<&Path> {
+    let (path, value) = match line {
+        WhenLine::Becomes { path, value, .. } | WhenLine::Gets { path, value } => {
+            (path, Some(value))
+        }
+        WhenLine::GoesMissing { path, .. } => (path, None),
+    };
+    let mut paths = vec![path];
+    if let Some(WhenValue::Path(value)) = value {
+        paths.push(value);
+    }
+    paths
 }
 
 /// Names each alias of an example's `for` line that neither a later item nor the `when` line reads, like `nothing reads the alias d`.
@@ -160,8 +224,19 @@ pub fn example_for_problems(line: &ExampleForLine) -> Vec<String> {
 /// assert_eq!(unread_aliases(&line, &when), ["nothing reads the alias d"]);
 /// ```
 pub fn unread_aliases(line: &ExampleForLine, when: &WhenLine) -> Vec<String> {
-    let _ = (line, when);
-    Vec::new()
+    let in_when = when_paths(when);
+    line.items
+        .iter()
+        .enumerate()
+        .map(|(n, item)| (n, example_alias(item)))
+        .filter(|(n, alias)| {
+            let later = line.items[n + 1..]
+                .iter()
+                .any(|item| reads_alias(example_path(item), alias));
+            !later && !in_when.iter().any(|path| reads_alias(path, alias))
+        })
+        .map(|(_, alias)| format!("nothing reads the alias {alias}"))
+        .collect()
 }
 
 pub(crate) fn check_base(check: &Check, hidden: &[Condition]) -> BTreeSet<String> {

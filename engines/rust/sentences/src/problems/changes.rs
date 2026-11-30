@@ -16,6 +16,49 @@ pub(crate) fn when_errors(text: &str) -> Vec<SyntaxError> {
         .collect()
 }
 
+pub(crate) fn example_for_errors(text: &str) -> Vec<SyntaxError> {
+    example_for_messages(text)
+        .into_iter()
+        .map(SyntaxError::new)
+        .collect()
+}
+
+fn starts_with_example_item_word(text: &str) -> bool {
+    ["every ", "one ", "some ", "first ", "last ", "item "]
+        .iter()
+        .any(|word| text.starts_with(word))
+}
+
+fn example_for_messages(text: &str) -> Vec<String> {
+    let parser = Parser::new(text, true);
+    let read = parser.read_example_for(usize::MAX);
+    if let Some((line, _)) = &read
+        && line.items.len() > 2
+    {
+        return vec!["a for line holds two items at most".to_string()];
+    }
+    if !starts_with_example_item_word(text) {
+        return vec![parse::EXAMPLE_ITEM_START.to_string()];
+    }
+    if !ends_with_as_name(text) {
+        return vec![
+            r#"an item ends with "as" and a name, like "every deployments as d""#.to_string(),
+        ];
+    }
+    let c: Vec<char> = text.chars().collect();
+    if let Some(found) = quotes(&c) {
+        return found;
+    }
+    if let Some((line, refused)) = read {
+        let mut found = rules::example_for_base(&line);
+        found.extend(refused.into_iter().map(str::to_string));
+        if !found.is_empty() {
+            return found.into_iter().collect();
+        }
+    }
+    vec!["doesn't parse".to_string()]
+}
+
 fn when_messages(text: &str) -> Vec<String> {
     let c: Vec<char> = text.chars().collect();
     if let Some(found) = quotes(&c) {

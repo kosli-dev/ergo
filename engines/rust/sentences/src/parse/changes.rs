@@ -10,6 +10,17 @@ pub(crate) const IF_ANY_IN_WHEN: &str = "a when line takes no if any";
 pub(crate) const GETS_CHOICES: &str =
     "gets takes no every or one of: to add to lists inside lists, put them on the for line";
 
+pub(crate) const SOME_IN_FOR: &str = "in an example's for line, write one of instead of some";
+pub(crate) const WHOSE_IN_FOR: &str =
+    "an example's for line takes no whose: to change only some items, write another input";
+pub(crate) const THAT_IN_FOR: &str =
+    "an example's for line takes no that: to change only some items, write another input";
+pub(crate) const DISTINCT_IN_FOR: &str = "an example's for line takes no distinct";
+pub(crate) const SORTED_IN_FOR: &str = "an example's for line takes no sorted by";
+pub(crate) const IF_ANY_IN_FOR: &str = "an example's for line takes no if any";
+pub(crate) const EXAMPLE_ITEM_START: &str =
+    r#"an item starts with "every", "one of" or a position, like "last of""#;
+
 pub(crate) type Words = Vec<&'static str>;
 
 fn refused_whose(whose: &Chain<Condition>, that: &'static str, word: &'static str) -> Words {
@@ -135,6 +146,127 @@ impl Parser {
             }
         }
         self.whole(reads)
+    }
+
+    fn strict_example_item(&self, i: usize) -> Reads<(ExampleForItem, Words)> {
+        let mut out = Vec::new();
+        if let Some((choices, k)) = self.choices(i) {
+            let mut starts = Vec::new();
+            if let Some(m) = self.lead(k, "member of") {
+                starts.push((true, m));
+            }
+            starts.push((false, k));
+            for (member, at) in starts {
+                for (path, m) in self.path(at, Side::Left) {
+                    if let Some((alias, end)) = self.alias_after(m) {
+                        let item = ExampleForItem::Walk {
+                            choices,
+                            member,
+                            path,
+                            alias,
+                        };
+                        out.push(((item, Vec::new()), end));
+                    }
+                }
+            }
+        }
+        for (position, k) in self.after_position(i) {
+            for (path, m) in self.plain_path(k, Side::Left) {
+                if let Some((alias, end)) = self.alias_after(m) {
+                    let item = ExampleForItem::Pick {
+                        position: position.clone(),
+                        path,
+                        alias,
+                    };
+                    out.push(((item, Vec::new()), end));
+                }
+            }
+        }
+        out
+    }
+
+    fn loose_example_item(&self, i: usize) -> Reads<(ExampleForItem, Words)> {
+        let mut heads: Vec<(Option<Choices>, Words, usize)> = Vec::new();
+        if let Some((choices, k)) = self.choices(i) {
+            heads.push((Some(choices), Vec::new(), k));
+        }
+        if let Some(k) = self.lead(i, "some") {
+            heads.push((Some(Choices::OneOf), vec![SOME_IN_FOR], k));
+        }
+        heads.push((None, Vec::new(), i));
+        let mut out = Vec::new();
+        for (choices, words, k) in heads {
+            for (((distinct, member), path), m) in self.member_path(k) {
+                for (whose, w) in self.whose_opt(m) {
+                    for (sorted_by, s) in self.sorted_opt(w) {
+                        for (if_any, n) in self.if_any_opt(s) {
+                            let Some((alias, end)) = self.alias_after(n) else {
+                                continue;
+                            };
+                            let mut refused = words.clone();
+                            if distinct {
+                                refused.push(DISTINCT_IN_FOR);
+                            }
+                            refused.extend(refused_whose(&whose, THAT_IN_FOR, WHOSE_IN_FOR));
+                            if sorted_by.is_some() {
+                                refused.push(SORTED_IN_FOR);
+                            }
+                            if if_any {
+                                refused.push(IF_ANY_IN_FOR);
+                            }
+                            let item = match choices {
+                                Some(choices) => ExampleForItem::Walk {
+                                    choices,
+                                    member,
+                                    path: path.clone(),
+                                    alias,
+                                },
+                                None => {
+                                    let mut bare = path.clone();
+                                    let position = bare.position.take().unwrap_or_else(|| {
+                                        refused.push(EXAMPLE_ITEM_START);
+                                        Position::First
+                                    });
+                                    ExampleForItem::Pick {
+                                        position,
+                                        path: bare,
+                                        alias,
+                                    }
+                                }
+                            };
+                            out.push(((item, refused), end));
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    pub(crate) fn read_example_for(&self, most: usize) -> Option<(ExampleForLine, Words)> {
+        let reads = chain_reads(
+            0,
+            most,
+            |at| {
+                heads_at(&self.example_item_memo, at, || {
+                    if self.lenient {
+                        self.loose_example_item(at)
+                    } else {
+                        self.strict_example_item(at)
+                    }
+                })
+            },
+            |end| self.lit(end, ",").and_then(|m| self.ws(m)),
+        );
+        self.whole(reads).map(|chain| {
+            let mut items = Vec::new();
+            let mut refused = Vec::new();
+            for (item, words) in chain_items(&chain) {
+                items.push(item);
+                refused.extend(words);
+            }
+            (ExampleForLine { items }, refused)
+        })
     }
 
     pub(crate) fn lone_when_path(&self) -> Option<Path> {

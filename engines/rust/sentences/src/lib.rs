@@ -122,8 +122,11 @@ pub fn parse_when(line: &str) -> Result<WhenLine, Vec<SyntaxError>> {
 /// assert!(parse_example_for("some deployments as d").is_err());
 /// ```
 pub fn parse_example_for(line: &str) -> Result<ExampleForLine, Vec<SyntaxError>> {
-    let _ = line;
-    Err(vec![SyntaxError::new("doesn't parse".to_string())])
+    let text = trim(line);
+    Parser::new(text, false)
+        .read_example_for(2)
+        .map(|(line, _)| line)
+        .ok_or_else(|| problems::example_for_errors(text))
 }
 
 /// Reads a `for` line, like `every xs as x, last of ys as y`.
