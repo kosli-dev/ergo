@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { initSync, report } from "./pkg/ergo_policy_wasm.js";
+import { initSync, report, sentenceProblems } from "./pkg/ergo_policy_wasm.js";
 
 initSync({ module: readFileSync(new URL("./pkg/ergo_policy_wasm_bg.wasm", import.meta.url)) });
 
@@ -26,5 +26,11 @@ try {
 }
 if (!(thrown instanceof TypeError) || thrown.message !== "input must be a string, not number") {
   throw new Error(`wanted a TypeError for a number input, got ${thrown}`);
+}
+const problems = JSON.parse(
+  sentenceProblems(JSON.stringify({ requirements: { r: { checks: { c: "approved_by is a non empty string" } } } })),
+);
+if (problems.length !== 1 || problems[0].place !== "/requirements/r/checks/c" || problems[0].column !== 18) {
+  throw new Error(`unexpected sentence problems: ${JSON.stringify(problems)}`);
 }
 console.log(`ergo-policy-wasm built a report with ${built.engine.name}`);
