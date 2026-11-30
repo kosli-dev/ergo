@@ -111,7 +111,7 @@ Usage: ergo <command> --policy <file> --input <file> [--params <file>] [--compac
        ergo report|violations ... --policy|--input|--params - --stdin-format json|yaml
        ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]
        ergo report --format pretty ... [--show failed|all] [--color auto|always|never]
-       ergo test <policy file> [--strict] [--show failed|all] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
+       ergo test <policy file> [--strict] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
        ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]
 
 Commands:
@@ -130,6 +130,10 @@ The output is pretty-printed with sorted keys; --compact prints one line.
 Experimental: --format outcome prints the report as outcome lines in YAML,
 ready to paste into an example. test --strict also fails when no example
 shows a check failing, or none shows it passing.
+
+Under a failed example with a when line, test lists the variations that
+broke it, 3 at most and then and N more, and with --show all on a terminal
+every variation. --max-count <N|all> says how many, and only test takes it.
 
 Experimental: --format pretty prints the failed requirements first, with their
 failed rows and the report's own messages, then the requirements that are met,
