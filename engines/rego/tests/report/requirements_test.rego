@@ -38,6 +38,31 @@ test_a_subject_in_a_field_of_each_item_without_an_id_is_named_by_its_item if {
 	p.ats == ["/xs/0", "/xs/2"]
 }
 
+by_value(req) := {"form": "value"} if is_object(req)
+
+test_an_object_or_a_list_under_its_value_has_no_id_and_is_unusable_and_not_absent if {
+	every v in [{"a": 1}, ["GPL"]] {
+		p := ergo._id_fault_place({"subject": v, "at": "/licenses/1", "c": ["licenses", 1]}, {"subject": "d"}, {"licenses": ["MIT", v]}) with ergo._id_of as by_value
+		p.cause == "unusable"
+		p.listed == true
+		p.text == concat("", ["item 2 of licenses is ", json.marshal(v), ", which isn't text, a number or true or false"])
+		p.at == "/licenses/1"
+	}
+}
+
+test_a_null_under_its_value_stays_null if {
+	p := ergo._id_fault_place({"subject": null, "at": "/licenses/2", "c": ["licenses", 2]}, {"subject": "d"}, {"licenses": ["MIT", 1, null]}) with ergo._id_of as by_value
+	p.cause == "null"
+	p.text == "item 3 of licenses is null"
+}
+
+test_a_whole_input_under_its_value_is_named_from_the_input if {
+	p := ergo._id_fault_place({"subject": {"ok": true}, "at": "", "c": []}, {"subject": "d"}, {"ok": true}) with ergo._id_of as by_value
+	p.cause == "unusable"
+	p.listed == false
+	p.text == `$input is {"ok": true}, which isn't text, a number or true or false`
+}
+
 test_a_subject_that_is_the_whole_input_without_an_id_is_named_from_the_input if {
 	p := ergo._id_fault_place({"subject": {"x": 1}, "at": "", "c": []}, {"subject": "d"}, {"x": 1}) with ergo._id_of as id_path
 	p.listed == false
