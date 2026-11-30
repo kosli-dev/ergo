@@ -4,13 +4,11 @@ pub mod args;
 pub mod examples;
 pub mod files;
 pub mod get;
-pub mod number;
 pub mod opa;
 pub mod outcome;
 pub mod output;
 pub mod pretty;
 pub mod version;
-pub mod yaml;
 
 use args::{Command, Engine, Format, Parsed, StdinFormat};
 use std::ffi::{OsStr, OsString};

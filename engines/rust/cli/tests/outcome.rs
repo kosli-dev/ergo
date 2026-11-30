@@ -349,7 +349,7 @@ fn yaml_quotes_only_the_lines_yaml_would_read_otherwise() {
         text,
         "- not compliant\n- released is met\n- approved is not met:\n    - 'deployment d1 fails a because item 2 of xs: status is \"failed\"'\n    - 'deployment d2 fails a because x is ''q'' #1'\n    - \"deployment d3 fails a because x is \\\"a\\tb\\\"\"\n    - deployment d4 passes a\n"
     );
-    let read = ergo_policy_cli::yaml::parse(&text).unwrap();
+    let read = ergo_policy_engine::yaml::parse(&text).unwrap();
     assert_eq!(read, outcome::to_json(&items));
 }
 
@@ -362,7 +362,7 @@ fn yaml_quotes_a_heading_that_yaml_would_read_otherwise() {
     let text = outcome::yaml(&items);
     assert_eq!(text, "- 'a: b is met':\n    - t 1 passes c\n");
     assert_eq!(
-        ergo_policy_cli::yaml::parse(&text).unwrap(),
+        ergo_policy_engine::yaml::parse(&text).unwrap(),
         json!([{"a: b is met": ["t 1 passes c"]}])
     );
 }
@@ -553,7 +553,7 @@ fn yaml_escapes_the_characters_yaml_cannot_hold_as_they_are() {
         let text = outcome::yaml(&items);
         assert!(!text.contains(c), "U+{:04X}: {text:?}", c as u32);
         assert_eq!(
-            ergo_policy_cli::yaml::parse(&text),
+            ergo_policy_engine::yaml::parse(&text),
             Ok(json!([{"r is not met": [line]}])),
             "U+{:04X}: {text:?}",
             c as u32

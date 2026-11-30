@@ -1153,7 +1153,7 @@ fn round_trip(policy: &Value, input: &Value) {
     let report = ergo_policy_engine::report(input, policy, &json!({}));
     let printed =
         ergo_policy_cli::outcome::yaml(&ergo_policy_cli::outcome::of(&report, policy).unwrap());
-    let outcome = ergo_policy_cli::yaml::parse(&printed).unwrap();
+    let outcome = ergo_policy_engine::yaml::parse(&printed).unwrap();
     assert_eq!(
         examples::check(&outcome, &report, policy).problems,
         Vec::<String>::new(),

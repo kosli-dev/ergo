@@ -32,6 +32,7 @@ mod for_parts;
 mod lower;
 mod name;
 mod names;
+pub mod number;
 mod ops;
 mod parts;
 mod path;
@@ -40,6 +41,7 @@ mod reading;
 mod report;
 mod subjects;
 mod value;
+pub mod yaml;
 
 use policy::{Policy, Problems};
 pub use policy::{SPEC, unknown_fields};

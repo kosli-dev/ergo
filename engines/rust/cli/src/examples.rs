@@ -34,7 +34,7 @@ pub struct Checked {
     pub shown: BTreeSet<(String, String, bool)>,
 }
 
-/// Says which key is written twice inside `tests`, given the paths that [crate::yaml::repeated_keys] gives, like `the key outcome is written twice in tests.examples[1]`.
+/// Says which key is written twice inside `tests`, given the paths that [ergo_policy_engine::yaml::repeated_keys] gives, like `the key outcome is written twice in tests.examples[1]`.
 pub fn repeated(paths: &[Vec<String>]) -> Result<(), String> {
     let Some((key, outer)) = paths
         .iter()
