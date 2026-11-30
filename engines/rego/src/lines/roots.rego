@@ -30,10 +30,24 @@ else := _named_root_states(subj, c)
 _walk_roots_on := false
 
 _named_root_states(subj, c) := _plain_root_states(subj, c) | {st |
-	some y in _walked_tallies(c)
+	some y in _walked_tallies(c) | _whose_sums(subj, c)
 	some st in _walked_tally_states(subj, y)
 	st in _failed_read_states
 }
+
+_whose_sums(subj, c) := {y |
+	some y in _whose_tallies(c)
+	_basic_form(y) == "sum_of"
+	p := y.sum_of
+	_m_off_path(p)
+	not _m_key_ref_failed(p)
+	not _unbound_alias(p)
+	not _unbound_name_step(p)
+	not _root_walk_node(y, p)
+	not _tally_root_broken(subj, c, p)
+}
+
+_tally_root_broken(subj, c, p) if _tally_root_fault(subj, c, p).state != ""
 
 _walked_root_states(c) := {st |
 	walk(c, [_, x])
@@ -101,7 +115,7 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 _m_cond_root_texts(subj, c) := _once([x[1] | some x in _m_cond_root_said(subj, c)])
 
 _m_cond_root_said(subj, c) := _once([[st, m] |
-	ys := _walked_tallies(c)
+	ys := _walked_tallies(c) | _whose_sums(subj, c)
 	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c))]
 	some st in _cause_precedence
 	some m in array.concat(
