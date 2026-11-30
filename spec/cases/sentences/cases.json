@@ -18272,7 +18272,7 @@
                     "locations": [
                       "/things/1/groups/0"
                     ],
-                    "message": "g is \"abc\", which isn't a list",
+                    "message": "g is \"abc\", which isn't a list or an object",
                     "name": "item 1 of groups",
                     "value": "abc"
                   }
@@ -18342,7 +18342,7 @@
                 ]
               }
             ],
-            "message": "item 1 of groups: g is \"abc\", which isn't a list",
+            "message": "item 1 of groups: g is \"abc\", which isn't a list or an object",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -18374,7 +18374,7 @@
                     "locations": [
                       "/things/1/groups/0"
                     ],
-                    "message": "g is \"abc\", which isn't a list",
+                    "message": "g is \"abc\", which isn't a list or an object",
                     "name": "item 1 of groups",
                     "value": "abc"
                   }
@@ -18444,7 +18444,7 @@
                 ]
               }
             ],
-            "message": "item 1 of groups: g is \"abc\", which isn't a list",
+            "message": "item 1 of groups: g is \"abc\", which isn't a list or an object",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -18476,7 +18476,7 @@
                     "locations": [
                       "/things/1/groups/0"
                     ],
-                    "message": "g is \"abc\", which isn't a list",
+                    "message": "g is \"abc\", which isn't a list or an object",
                     "name": "item 1 of groups",
                     "value": "abc"
                   }
@@ -18546,7 +18546,7 @@
                 ]
               }
             ],
-            "message": "item 1 of groups: g is \"abc\", which isn't a list",
+            "message": "item 1 of groups: g is \"abc\", which isn't a list or an object",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -18563,101 +18563,7 @@
                 "failures": [
                   {
                     "cause": "unusable",
-                    "failures": [
-                      {
-                        "cause": "unusable",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/things/2/rows/0/n"
-                            ],
-                            "name": "rows[0].n",
-                            "outcome": "unusable",
-                            "value": 2
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "/things/2/rows/0"
-                        ],
-                        "message": "g is {\"k\": 1}, which isn't a list",
-                        "name": "item 1 of rows",
-                        "value": {
-                          "g": [
-                            5,
-                            5,
-                            5,
-                            5,
-                            5
-                          ],
-                          "n": 2,
-                          "v": 1
-                        }
-                      },
-                      {
-                        "cause": "unusable",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/things/2/rows/1/n"
-                            ],
-                            "name": "rows[1].n",
-                            "outcome": "unusable",
-                            "value": 2
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "/things/2/rows/1"
-                        ],
-                        "message": "g is {\"k\": 1}, which isn't a list",
-                        "name": "item 2 of rows",
-                        "value": {
-                          "g": [
-                            5,
-                            5,
-                            5,
-                            5,
-                            5
-                          ],
-                          "n": 2,
-                          "v": 1
-                        }
-                      },
-                      {
-                        "cause": "unusable",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/things/2/rows/2/n"
-                            ],
-                            "name": "rows[2].n",
-                            "outcome": "unusable",
-                            "value": 5
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "/things/2/rows/2"
-                        ],
-                        "message": "g is {\"k\": 1}, which isn't a list",
-                        "name": "item 3 of rows",
-                        "value": {
-                          "g": [
-                            5,
-                            5,
-                            5,
-                            5,
-                            5
-                          ],
-                          "n": 5,
-                          "v": 9
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
@@ -18683,7 +18589,7 @@
                     "locations": [
                       "/things/2/groups/0"
                     ],
-                    "message": "",
+                    "message": "g is {\"k\": 1}, which isn't a list",
                     "name": "item 1 of groups",
                     "value": {
                       "k": 1
@@ -19124,7 +19030,7 @@
                     "locations": [
                       "/things/3/groups/0"
                     ],
-                    "message": "item 1 of rows: item 1 of g is \"a\", which isn't a number; item 2 of rows: item 1 of g is \"a\", which isn't a number; item 3 of rows: item 1 of g is \"a\", which isn't a number",
+                    "message": "item 1 of g is \"a\", which isn't a number",
                     "name": "item 1 of groups",
                     "value": [
                       "a"
@@ -19198,7 +19104,7 @@
                 ]
               }
             ],
-            "message": "item 1 of groups: item 1 of rows: item 1 of g is \"a\", which isn't a number; item 1 of groups: item 2 of rows: item 1 of g is \"a\", which isn't a number; item 1 of groups: item 3 of rows: item 1 of g is \"a\", which isn't a number",
+            "message": "item 1 of groups: item 1 of g is \"a\", which isn't a number",
             "passed": false,
             "requirement": "r",
             "subject": {
