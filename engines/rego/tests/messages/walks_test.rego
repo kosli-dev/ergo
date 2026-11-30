@@ -642,3 +642,10 @@ test_a_list_after_is_in_ignoring_case_read_from_each_item_of_a_subject_that_is_a
 	text := [{"states": ["A"]}, {"states": ["b"]}]
 	not "thing[].states[]" in ergo._m_unusable_names_of(c, text, "unusable") with input as {"ergo/names": {"ergo/subject": text}} with data.ergo_params as {"v": 3}
 }
+
+test_a_count_says_nothing_about_an_item_an_exists_condition_leaves_out if {
+	every s in ["count of xs whose v exists and whose v is $params.want is 0", "count of xs whose v is $params.want and whose v exists is 0"] {
+		side := ergo._m_tally_parts(ergo._s_written_check(s))[0]
+		ergo._m_tally_items({"xs": [{"v": null}, {}]}, side) == [] with data.ergo_params as {}
+	}
+}
