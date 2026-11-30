@@ -246,6 +246,28 @@ fn every_refused_word_is_named_in_the_order_written() {
 }
 
 #[test]
+fn gets_after_a_position_names_the_position_and_gets_in_the_order_written() {
+    assert_eq!(
+        when_failure("every first of d.approvers gets \"x\""),
+        [
+            "in a when line, a position takes the place of every and one of",
+            "gets takes no every or one of: to add to lists inside lists, put them on the for line",
+        ]
+    );
+}
+
+#[test]
+fn gets_is_named_where_every_is_written_before_distinct() {
+    assert_eq!(
+        when_failure("every distinct d.approvers gets 1"),
+        [
+            "gets takes no every or one of: to add to lists inside lists, put them on the for line",
+            "a when line takes no distinct",
+        ]
+    );
+}
+
+#[test]
 fn sorted_by_is_refused_with_a_message_that_names_it() {
     let message = "a when line takes no sorted by";
     assert_eq!(
