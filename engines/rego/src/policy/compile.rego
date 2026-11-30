@@ -107,6 +107,9 @@ _compiled(x) := c if {
 	every f in ["policy", "subjects", "requirements"] {
 		f in object.keys(c)
 	}
+	is_object(c.requirements)
+	object.keys(c.requirements) == object.keys(_object_or_empty(_section(c.policy, "requirements")))
+	is_object(c.subjects) == is_object(_section(c.policy, "subjects"))
 	every f in ["resolved", "subject_sentences", "ahead"] {
 		is_object(object.get(c, f, null))
 	}
