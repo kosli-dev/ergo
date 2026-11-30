@@ -482,7 +482,18 @@ fn unread_policy() -> Value {
 #[test]
 fn each_sentence_of_a_requirement_that_does_not_parse_gives_a_hint_with_where_it_stopped() {
     assert_eq!(
-        hints(&unread_policy(), "prod_deploy"),
+        hints(
+            &unread_policy(),
+            &well_formed_row(
+                "prod_deploy",
+                &[
+                    "checks.approved",
+                    "checks.early",
+                    "checks.fresh",
+                    "checks.glued"
+                ]
+            )
+        ),
         [
             "hint: /requirements/prod_deploy/checks/approved stops reading at column 18 (\"non\"), where it expected boolean, list, non-empty, number, object or string",
             "hint: /requirements/prod_deploy/checks/early stops reading at its end, where it expected a number, a path, a string, count, days, false, first, hours, item, last, minutes, null, seconds, sum, true or weeks",
@@ -495,7 +506,10 @@ fn each_sentence_of_a_requirement_that_does_not_parse_gives_a_hint_with_where_it
 #[test]
 fn a_requirement_gets_the_hints_of_its_subject_too() {
     assert_eq!(
-        hints(&unread_policy(), "built"),
+        hints(
+            &unread_policy(),
+            &well_formed_row("built", &["checks.c", "subjects.build.from"])
+        ),
         [
             "hint: /requirements/built/checks/c stops reading at column 3 (\"isnt\"), where it expected contains, does, ends, equals, exists, is, matches, named, plus or starts",
             "hint: /subjects/build/from stops reading at column 21 (\"j\"), where it expected and, followed, ignoring, plus or within",
@@ -503,17 +517,30 @@ fn a_requirement_gets_the_hints_of_its_subject_too() {
     );
 }
 
-fn written_wrong(message: &str) -> Value {
+fn well_formed_row(requirement: &str, unread: &[&str]) -> Value {
+    let message: Vec<String> = unread
+        .iter()
+        .map(|name| format!("{name}: doesn't parse"))
+        .collect();
+    let inputs: Vec<Value> = unread
+        .iter()
+        .map(|name| json!({"name": name, "value": ["doesn't parse"], "locations": []}))
+        .collect();
+    json!({
+        "requirement": requirement,
+        "check": "$well_formed",
+        "passed": false,
+        "subject": {"type": "build"},
+        "message": message.join("; "),
+        "inputs": inputs
+    })
+}
+
+fn written_wrong(row: Value) -> Value {
     json!({
         "compliant": false,
         "requirements": {"built": {"status": "not_met"}},
-        "results": [{
-            "requirement": "built",
-            "check": "$well_formed",
-            "passed": false,
-            "subject": {"type": "build"},
-            "message": message
-        }]
+        "results": [row]
     })
 }
 
@@ -521,18 +548,23 @@ fn written_wrong(message: &str) -> Value {
 fn the_hints_go_under_a_well_formed_row_that_says_doesn_t_parse() {
     assert_eq!(
         render(
-            &written_wrong("checks.c: doesn't parse"),
+            &written_wrong(well_formed_row(
+                "built",
+                &["checks.c", "subjects.build.from"]
+            )),
             &unread_policy(),
             &PLAIN
         )
         .unwrap(),
-        "FAIL built is not met\n    FAIL build fails $well_formed\n      because checks.c: doesn't parse\n      hint: /requirements/built/checks/c stops reading at column 3 (\"isnt\"), where it expected contains, does, ends, equals, exists, is, matches, named, plus or starts\n      hint: /subjects/build/from stops reading at column 21 (\"j\"), where it expected and, followed, ignoring, plus or within\n\n  1 row: 0 passed, 1 failed, 0 out of scope\n\n-> not compliant\n"
+        "FAIL built is not met\n    FAIL build fails $well_formed\n      because checks.c: doesn't parse; subjects.build.from: doesn't parse\n      hint: /requirements/built/checks/c stops reading at column 3 (\"isnt\"), where it expected contains, does, ends, equals, exists, is, matches, named, plus or starts\n      hint: /subjects/build/from stops reading at column 21 (\"j\"), where it expected and, followed, ignoring, plus or within\n\n  1 row: 0 passed, 1 failed, 0 out of scope\n\n-> not compliant\n"
     );
 }
 
 #[test]
 fn a_well_formed_row_that_does_not_say_doesn_t_parse_gets_no_hint() {
-    let text = render(&written_wrong("unknown name $z"), &unread_policy(), &PLAIN).unwrap();
+    let mut row = well_formed_row("built", &["checks.c"]);
+    row["message"] = json!("unknown name $z");
+    let text = render(&written_wrong(row), &unread_policy(), &PLAIN).unwrap();
     assert!(!text.contains("hint:"), "{text}");
 }
 

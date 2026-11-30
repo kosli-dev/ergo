@@ -118,6 +118,7 @@ struct Row {
     cause: Option<String>,
     subject: String,
     message: Option<String>,
+    hints: Vec<String>,
 }
 
 fn read_row(
@@ -161,6 +162,7 @@ fn read_row(
         cause: row["cause"].as_str().map(str::to_string),
         subject,
         message,
+        hints: hints(policy, row),
     })
 }
 
@@ -234,8 +236,16 @@ fn hint(policy: &Value, problem: &Value) -> Option<String> {
     })
 }
 
-/// The hints for the sentences that `requirement` and its subject read in `policy` and that don't parse, one line each, like `hint: /requirements/r/checks/c stops reading at column 18 ("non"), where it expected boolean, list or string`. The sentences are read with `ergo-policy-sentences`, whatever engine built the report.
-pub fn hints(policy: &Value, requirement: &str) -> Vec<String> {
+/// The hints for the sentences that `row`'s requirement and its subject read in `policy` and that don't parse, one line each, like `hint: /requirements/r/checks/c stops reading at column 18 ("non"), where it expected boolean, list or string`. Only a `$well_formed` row that failed and says `doesn't parse` gets any. The sentences are read with `ergo-policy-sentences`, whatever engine built the report.
+pub fn hints(policy: &Value, row: &Value) -> Vec<String> {
+    let message = row["message"].as_str().unwrap_or_default();
+    if row["check"] != "$well_formed" || row["passed"] == true || !message.contains("doesn't parse")
+    {
+        return Vec::new();
+    }
+    let Some(requirement) = row["requirement"].as_str() else {
+        return Vec::new();
+    };
     let key = |name: &str| crate::parts::escaped(name);
     let mut owners = vec![format!("/requirements/{}/", key(requirement))];
     if let Some(subject) = policy["requirements"][requirement]["subject"].as_str() {
@@ -302,10 +312,8 @@ pub fn render(report: &Value, policy: &Value, style: &Style) -> Result<String, S
                 && let Some(message) = &row.message
             {
                 out.push_str(&format!("      because {}\n", escape(message)));
-                if row.check == "$well_formed" && message.contains("doesn't parse") {
-                    for hint in hints(policy, &row.requirement) {
-                        out.push_str(&format!("      {}\n", escape(&hint)));
-                    }
+                for hint in &row.hints {
+                    out.push_str(&format!("      {}\n", escape(hint)));
                 }
             }
         }

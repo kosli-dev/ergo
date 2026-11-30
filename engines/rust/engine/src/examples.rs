@@ -384,10 +384,8 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
             checked.problems.push(format!(
                 "the policy is written wrong: {requirement}: {message}"
             ));
-            if message.contains("doesn't parse") {
-                for hint in crate::pretty::hints(policy, requirement) {
-                    checked.problems.push(format!("  {hint}"));
-                }
+            for hint in crate::pretty::hints(policy, row) {
+                checked.problems.push(format!("  {hint}"));
             }
         }
     }
