@@ -18,7 +18,9 @@ A sentence that doesn't parse gives only `doesn't parse` in the report, from bot
 
 - `ergo-policy-sentences` puts them on the `SyntaxError`, as `column` and `expected`.
 - `sentence_problems` in `ergo-policy-engine`, and `sentenceProblems` in its Wasm build, list them for a whole policy, with each sentence's place.
-- The `ergo` command prints them as a `hint:` line under the row in `--format pretty` and in `ergo test`, also with `--engine rego`, because it reads the policy's sentences with the Rust parser whatever engine builds the report. It shows hints only under a `$well_formed` row that says `doesn't parse`, and the JSON of `report` and `violations` doesn't change.
+- The `ergo` command prints them as a `hint:` line under the row in `--format pretty` and in `ergo test`, also with `--engine rego`, because it reads the policy's sentences with its own Rust parser whatever engine builds the report. It shows a hint only for a sentence that a failed `$well_formed` row names as `doesn't parse`, by the exact name and words in the row's `inputs`, like `checks.options` with `option o2: line 2: doesn't parse`. So a sentence that a newer `ergo.rego` reads but the command's parser doesn't gets no hint. The JSON of `report` and `violations` doesn't change.
+
+`expected` lists the next words the parser could have taken at that point, which is not always what the author meant: `deployed_at is at most 7 days after built_at` stops at `days` and expects `and`, `followed`, `ignoring` or `plus`, but the author wants `days elapsed from built_at to deployed_at is at most 7`.
 
 A host that runs only OPA sees `doesn't parse` and no column. A browser page that runs `ergo.rego` can load `ergo-policy-sentences-wasm` for the hint, and should show none when the parser and `ergo.rego` don't follow the same spec version, because then they may not read a sentence the same way.
 
