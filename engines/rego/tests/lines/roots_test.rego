@@ -329,6 +329,24 @@ test_a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_reads_
 	}
 }
 
+test_a_tally_of_member_of_a_root_on_a_for_line_over_an_empty_list_fails_on_the_root_with_or_without_if_any if {
+	read := {"xs": [], "ms": [{"v": 1}, {"v": 5}], "mm": {"a": {"v": 1}, "zz": "s", "n": null}}
+	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
+	every line in ["every xs as x", "every xs, if any, as x"] {
+		every assert, said in {
+			"count of member of ms is at most x.n": [`ms is [{"v": 1}, {"v": 5}], which isn't an object`, "unusable"],
+			"sum of member of ms is at most x.n": [`ms is [{"v": 1}, {"v": 5}], which isn't an object`, "unusable"],
+			"count of member of mm named by $params.k is at most x.n": [`mm.zz is "s", which isn't an object`, "unusable"],
+			"count of member of mm named by $params.j is at most x.n": ["mm.b is missing", "absent"],
+			"count of member of mm named by $params.i is at most x.n": ["mm.n is null", "null"],
+		} {
+			check := ergo._s_written_check({"for": line, "assert": assert})
+			ergo._walk_root_msgs(check, read) == [said[0]] with input as names with data.ergo_params as {"k": "zz", "j": "b", "i": "n"}
+			ergo._walk_root_flaw(check, read) == said[1] with input as names with data.ergo_params as {"k": "zz", "j": "b", "i": "n"}
+		}
+	}
+}
+
 test_a_tally_of_member_of_a_root_named_by_a_key_on_a_for_line_walks_a_list_before_the_key if {
 	read := {"xs": [{"n": 10}], "k": "a", "mm": [{"a": {"v": 1}}, {"a": {"v": 5}}], "o": {"mm": [{"a": {"v": 1}}]}}
 	names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}

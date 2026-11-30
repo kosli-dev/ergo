@@ -1132,6 +1132,58 @@ fn a_tally_of_a_root_named_by_a_key_from_outside_the_item_on_a_for_line_says_its
 }
 
 #[test]
+fn a_tally_of_member_of_a_root_on_a_for_line_over_an_empty_list_fails_on_the_root_with_or_without_if_any()
+ {
+    use crate::cause::Cause;
+    let subject = json!({
+        "xs": [],
+        "ms": [{"v": 1}, {"v": 5}],
+        "mm": {"a": {"v": 1}, "zz": "s", "n": null}
+    });
+    let params = json!({"k": "zz", "j": "b", "i": "n"});
+    for line in ["every xs as x", "every xs, if any, as x"] {
+        for (assertion, cause, said) in [
+            (
+                "count of member of ms is at most x.n",
+                Cause::Unusable,
+                "ms is [{\"v\": 1}, {\"v\": 5}], which isn't an object",
+            ),
+            (
+                "sum of member of ms is at most x.n",
+                Cause::Unusable,
+                "ms is [{\"v\": 1}, {\"v\": 5}], which isn't an object",
+            ),
+            (
+                "count of member of mm named by $params.k is at most x.n",
+                Cause::Unusable,
+                "mm.zz is \"s\", which isn't an object",
+            ),
+            (
+                "count of member of mm named by $params.j is at most x.n",
+                Cause::Absent,
+                "mm.b is missing",
+            ),
+            (
+                "count of member of mm named by $params.i is at most x.n",
+                Cause::Null,
+                "mm.n is null",
+            ),
+        ] {
+            let found: Vec<(Cause, String)> =
+                for_root_clauses(line, &[assertion], subject.clone(), params.clone())
+                    .into_iter()
+                    .map(|clause| (clause.cause, clause.text))
+                    .collect();
+            assert_eq!(
+                found,
+                vec![(cause, said.to_string())],
+                "{line}: {assertion}"
+            );
+        }
+    }
+}
+
+#[test]
 fn a_failed_sentence_lists_each_value_it_read_in_the_order_it_reads_them() {
     let found = row(
         "every xs as x",
