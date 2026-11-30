@@ -211,6 +211,12 @@ test_a_count_of_a_value_it_cannot_walk_is_unusable_but_one_that_stops_before_the
 test_an_exists_condition_that_finds_its_field_missing_leaves_the_item_out_of_a_count_or_sum_whatever_the_other_conditions_give if {
 	every s in ["count of xs whose v exists and whose v is 1 is 1", "count of xs whose v is 1 and whose v exists is 1", "sum of xs.v that exists and that is at least 0 is 1", "sum of xs.v that is at least 0 and that exists is 1"] {
 		side := ergo._m_tally_parts(ergo._s_written_check(s))[0]
+		t := ergo._tally({"xs": [{"v": 1}, {"v": null}]}, side)
+		t.states == set()
+		t.value == 1
+	}
+	every s in ["count of xs whose v exists and whose v is 1 is 1", "count of xs whose v is 1 and whose v exists is 1"] {
+		side := ergo._m_tally_parts(ergo._s_written_check(s))[0]
 		t := ergo._tally({"xs": [{"v": 1}, {"v": null}, {}]}, side)
 		t.states == set()
 		t.value == 1

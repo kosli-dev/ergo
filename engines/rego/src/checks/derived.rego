@@ -318,6 +318,12 @@ _alias_or_parent_keys_unread(c) := [[name, v] |
 	not is_string(v)
 ]
 
+_guarded_out(whose, causes) if {
+	some i, c in whose
+	c.op == "present"
+	causes[i] in {"value", "missing"}
+}
+
 _tally_alone_states(subj, side, w) := {s |
 	alone := _whose_alone(subj, side)
 	some c in alone.whose
@@ -406,7 +412,7 @@ _tally_judge(side, e, flaws, _, false) := _tally_judgement(side, e, flaws)
 
 _tally_judgement(side, e, flaws) := {"kept": kept, "read": read, "states": (undecided | _tally_mark(read, e))} if {
 	causes := [_tally_focus_cause(c, e, flaws[i]) | some i, c in side.whose]
-	undecided := {c | some c in causes; not c in _tally_decided_causes}
+	undecided := {c | some c in causes; not c in _tally_decided_causes; not _guarded_out(side.whose, causes)}
 	kept := count([c | some c in causes; c in {"value", "missing"}]) == 0
 	read := count([c | some c in causes; c != "satisfied"]) == 0
 }
