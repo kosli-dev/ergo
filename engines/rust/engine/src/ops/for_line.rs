@@ -4047,6 +4047,7 @@ fn rooted_tally_side(side: &Side) -> Side {
                         path: rooted_path(&counted.path),
                         ..counted.clone()
                     }),
+                    Term::Path(path) => Term::Path(rooted_path(path)),
                     other => other.clone(),
                 })
                 .collect(),

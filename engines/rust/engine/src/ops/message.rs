@@ -1829,6 +1829,16 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
         return lists::ref_faults(check, ctx).into_iter().next();
     }
     if let Check::Tally(tally) = check
+        && tally::tally_sides(tally).into_iter().any(|side| {
+            matches!(side, TallySide::Derived(derived)
+                if derived.terms.iter().any(|term| matches!(term, tally::Term::Path(path) if path == root)))
+        })
+    {
+        let read = path::read(root, ctx);
+        let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
+        return (!value.is_number()).then(|| isnt(&name::name(root), value, "a number"));
+    }
+    if let Check::Tally(tally) = check
         && let Some(super::tally::Side::Plain(super::compare::Side::Path(right))) = &tally.right
         && right == root
         && let super::tally::Test::Compare { cmp, within } = &tally.test
