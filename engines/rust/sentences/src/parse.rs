@@ -212,16 +212,24 @@ impl Parser {
         self.c.get(i).copied()
     }
 
+    fn between_words(&self, i: usize) -> bool {
+        i == 0 || !(self.at(i - 1).is_some_and(is_key_char) && self.at(i).is_some_and(is_key_char))
+    }
+
     fn lit(&self, i: usize, text: &str) -> Option<usize> {
+        let word = text.chars().all(|ch| ch.is_ascii_alphabetic() || ch == '-');
         let mut j = i;
         for ch in text.chars() {
             if self.at(j) != Some(ch) {
-                if text.chars().all(|ch| ch.is_ascii_alphabetic() || ch == '-') {
+                if word {
                     self.expect(i, text);
                 }
                 return None;
             }
             j += 1;
+        }
+        if word && !self.between_words(j) {
+            self.expect(i, text);
         }
         Some(j)
     }
@@ -234,6 +242,9 @@ impl Parser {
         if j > i || (self.furthest.is_some() && i == self.len()) {
             Some(j)
         } else {
+            if self.between_words(i) {
+                self.reach(i, None);
+            }
             None
         }
     }
@@ -1318,7 +1329,7 @@ impl Parser {
 
     pub(crate) fn whole<T>(&self, reads: Reads<T>) -> Option<T> {
         for (_, end) in &reads {
-            if *end < self.len() {
+            if *end < self.len() && self.between_words(*end) {
                 let next = self.ws(*end).unwrap_or(*end);
                 self.reach(next, None);
             }
