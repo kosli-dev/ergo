@@ -120,6 +120,25 @@ fn a_path_in_identified_by_that_does_not_parse_is_listed_under_identified_by() {
 }
 
 #[test]
+fn its_location_its_position_and_its_value_are_forms_of_identified_by_with_no_problem() {
+    for (written, shown) in [
+        ("its location", "its location"),
+        ("its position", "its position"),
+        ("its value", "its value"),
+        (" its   location\n", "its location"),
+    ] {
+        let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
+        assert!(
+            !r.infos["d"]
+                .problems
+                .contains_key("subjects.d.identified_by"),
+            "{written}"
+        );
+        assert_eq!(r.infos["d"].entry["identified_by"], json!(shown), "{written}");
+    }
+}
+
+#[test]
 fn a_path_alone_names_the_subject_it_starts_at_as_a_child() {
     let (_, r) = reading(json!({"art": {"from": "arts"}, "p": {"from": "art.pulls"}}));
     assert_eq!(r.infos["p"].relation, Relation::Child("art".into()));
