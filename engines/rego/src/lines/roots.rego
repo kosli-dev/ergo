@@ -29,10 +29,58 @@ else := _named_root_states(subj, c)
 
 _walk_roots_on := false
 
-_named_root_states(subj, c) := _plain_root_states(subj, c) | {st |
+_named_root_states(subj, c) := (_plain_root_states(subj, c) | {st |
 	some y in (_walked_tallies(c) | _whose_sums(subj, c))
 	some st in _walked_tally_states(subj, y)
 	st in _failed_read_states
+}) | {st |
+	some y in _undecided_tallies(subj, c)
+	some st in _undecided_states(subj, y)
+}
+
+_undecided_tallies(subj, c) := {y |
+	_reads_unbound_alias(c)
+	some y in _line_tallies(c)
+	_basic_form(y) == "count_of"
+	object.get(y, "whose", []) != []
+	p := y.count_of
+	is_array(p)
+	p[0] == _root_marker
+	not _tally_root_failed(subj, c, p)
+	not _whose_reads_unbound(y)
+	_undecided_states(subj, y) != set()
+}
+
+_undecided_states(subj, y) := {cause |
+	w := _tally_walk(subj, y)
+	alone := _undecided_alone(y)
+	flaws := [_cond_flaw(c) | some c in alone.whose]
+	some e in w.items
+	not _tally_left_out(alone, e, flaws)
+	some i, c in alone.whose
+	cause := _tally_focus_cause(c, e, flaws[i])
+	cause in _failed_read_states
+}
+
+_undecided_alone(y) := object.union(y, {"whose": [_root_stand_in(c) | some c in y.whose]})
+
+_undecided_root(subj, c, p) := _undecided_alone(y) if {
+	some y in _undecided_tallies(subj, c)
+	y.count_of == p
+}
+
+_tally_root_failed(subj, c, p) if _tally_root_fault(subj, c, p).state != ""
+
+_reads_unbound_alias(c) if {
+	walk(c, [_, p])
+	is_array(p)
+	count(p) > 0
+	_unbound_alias(p)
+}
+
+_whose_reads_unbound(y) if {
+	some c in y.whose
+	_reads_unbound_alias(c)
 }
 
 _whose_sums(subj, c) := {y |
@@ -120,7 +168,7 @@ _m_cond_root_texts(subj, c) := _once([x[1] | some x in _m_cond_root_said(subj, c
 
 _m_cond_root_said(subj, c) := _once([[st, m] |
 	ys := _walked_tallies(c) | _whose_sums(subj, c)
-	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c))]
+	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c) | {y.count_of | some y in _undecided_tallies(subj, c)})]
 	some st in _cause_precedence
 	some m in array.concat(
 		[m | some [p, s] in reads; s == st; m := _m_for_root_text(subj, c, p, st)],
@@ -140,6 +188,8 @@ _m_root_said_all(subj, c) := [[st, m] |
 
 _m_for_root_text(subj, c, p, st) := f.msg if {
 	f := _tally_root_fault(subj, c, p)
+} else := _message({"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}, subj, st) if {
+	_undecided_root(subj, c, p)
 } else := _m_isnt(_root_written_label(p), _root_keyed_value(subj, p), k) if k := _root_kind(subj, c, p)
 
 else := _m_isnt(_root_label(p), v, _text_items_kind) if {
@@ -233,6 +283,8 @@ _presence_path(c, x) if {
 _root_state(subj, c, p, lists) := "not_an_object" if {
 	_input_one_root(c, p)
 	is_array(data.ergo_document)
+} else := _worst_of(_undecided_states(subj, _undecided_root(subj, c, p))) if {
+	_undecided_root(subj, c, p)
 } else := f.state if {
 	f := _tally_root_fault(subj, c, p)
 } else := "unusable" if {
