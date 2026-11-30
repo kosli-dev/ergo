@@ -9,9 +9,22 @@ test_a_from_that_cannot_be_printed_is_invalid_even_when_nothing_flagged_it if {
 	}
 }
 
-test_a_top_level_field_the_policy_does_not_take_is_listed_under_policy if {
+test_a_top_level_field_the_policy_does_not_take_is_named_policy_and_its_name if {
 	policy := {"ergo_spec": ergo._spec, "subjects": {}, "requirements": {}, "test": {}, "examples": [], "description": "d", "meta": {"k": 1}, "tests": 5}
-	ergo._policy_problem_inputs(policy) == [{"name": "policy", "value": ["unknown field examples", "unknown field test"], "locations": []}]
+	ergo._policy_problem_inputs(policy) == [
+		{"name": "policy examples", "value": ["unknown field"], "locations": []},
+		{"name": "policy test", "value": ["unknown field"], "locations": []},
+	]
+}
+
+test_an_unknown_top_level_field_is_listed_when_it_holds_null if {
+	policy := {"ergo_spec": ergo._spec, "subjects": {}, "requirements": {}, "notes": null}
+	ergo._policy_problem_inputs(policy) == [{"name": "policy notes", "value": ["unknown field"], "locations": []}]
+}
+
+test_an_unknown_top_level_field_is_quoted_like_a_requirements_field if {
+	policy := {"ergo_spec": ergo._spec, "subjects": {}, "requirements": {}, "a; b": 1, "": 2}
+	[i.name | some i in ergo._policy_problem_inputs(policy)] == [`policy ""`, `policy "a; b"`]
 }
 
 test_every_top_level_field_the_policy_takes_is_no_problem if {
@@ -19,7 +32,7 @@ test_every_top_level_field_the_policy_takes_is_no_problem if {
 	ergo._policy_problem_inputs(policy) == []
 }
 
-test_the_unknown_fields_of_a_policy_come_before_its_other_problems if {
-	policy := {"meta": "m", "test": {}}
-	[i.name | some i in ergo._policy_problem_inputs(policy)] == ["policy", "policy ergo_spec", "policy meta"]
+test_the_unknown_fields_of_a_policy_sort_by_name_with_its_other_problems if {
+	policy := {"meta": "m", "test": {}, "description": 5}
+	[i.name | some i in ergo._policy_problem_inputs(policy)] == ["policy description", "policy ergo_spec", "policy meta", "policy test"]
 }

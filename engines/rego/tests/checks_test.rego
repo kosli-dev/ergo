@@ -587,7 +587,7 @@ test_a_top_level_field_ergo_does_not_know_fails_the_policy if {
 	policy := object.union(lifted(params_req("id exists")), {"notes": "reviewed by the platform team"})
 	rep := ergo.report({"items": [{"id": 1}]}, policy, {})
 	rep.compliant == false
-	[r.inputs[2] | some r in rep.results] == [{"name": "policy", "value": ["unknown field notes"], "locations": []}]
+	[r.inputs[2] | some r in rep.results] == [{"name": "policy notes", "value": ["unknown field"], "locations": []}]
 }
 
 test_tests_leave_the_report_unchanged if {
