@@ -300,6 +300,22 @@ test_a_named_by_key_that_is_the_first_lines_alias_in_the_second_lines_whose_is_r
 	}
 }
 
+test_a_tally_of_the_first_lines_alias_in_the_second_lines_whose_is_read_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+	every c in [
+		["count of", "s", [["unusable", [`item 1 of ws: w.z is "s", which isn't a list or an object`]]]],
+		["count of", {"a": 1}, [["unusable", [`item 1 of ws: w.z is {"a": 1}, which isn't a list`]]]],
+		["count of member of", [1], [["unusable", ["item 1 of ws: w.z is [1], which isn't an object"]]]],
+		["sum of", [1, "x"], [["unusable", [`item 1 of ws: item 2 of w.z is "x", which isn't a number`]]]],
+		["sum of member of", {"a": 1}, []],
+		["count of", [1], []],
+	] {
+		check := ergo._s_written_check({"for": concat("", ["every ws as w, every w.ys whose n is at least ", c[0], " w.z, if any, as y"]), "assert": "y.n exists"})
+		subj := {"ws": [{"z": c[1], "ys": []}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[2] with input as {"ergo/names": names}
+	}
+}
+
 test_a_sentence_that_reads_the_first_alias_still_says_the_missing_second_list_for_each_item_beside_the_key_of_the_second_lines_whose if {
 	line := "every xs as x, every es whose zz is m named by x as e"
 	every c in [
