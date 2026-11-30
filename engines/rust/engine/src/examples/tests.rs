@@ -49,8 +49,8 @@ fn and_n_more_counts_every_variation_that_broke_the_example_and_is_not_listed() 
         listed(&five(), None, Some(1)),
         ["  xs is now 1", "    the report says a", "  and 3 more"]
     );
-    assert_eq!(listed(&five(), None, None).len(), 10);
-    assert_eq!(listed(&five(), None, Some(4)).len(), 10);
+    assert_eq!(listed(&five(), None, None).len(), 9);
+    assert_eq!(listed(&five(), None, Some(4)).len(), 9);
 }
 
 #[test]

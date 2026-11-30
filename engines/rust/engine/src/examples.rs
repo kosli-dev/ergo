@@ -555,8 +555,29 @@ struct Tried {
 }
 
 fn listed(tried: &[Tried], style: Option<&Style>, most: Option<usize>) -> Vec<String> {
-    let _ = (tried, style, most);
-    Vec::new()
+    let every = style.is_some_and(|style| style.show == Show::All);
+    let picked: Vec<&Tried> = tried
+        .iter()
+        .filter(|one| every || !one.problems.is_empty())
+        .collect();
+    let most = most.unwrap_or(picked.len());
+    let mut lines = Vec::new();
+    for one in picked.iter().take(most) {
+        let mark = if one.problems.is_empty() { Mark::Pass } else { Mark::Fail };
+        lines.push(match style {
+            None => format!("  {}", one.changed),
+            Some(style) => format!("  {}", style.line(mark, &one.changed)),
+        });
+        lines.extend(one.problems.iter().map(|problem| match style {
+            None => format!("    {problem}"),
+            Some(_) => format!("    {}", escape(problem)),
+        }));
+    }
+    let more = picked.len().saturating_sub(most);
+    if more > 0 {
+        lines.push(format!("  and {more} more"));
+    }
+    lines
 }
 
 fn varied(
