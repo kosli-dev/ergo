@@ -207,7 +207,7 @@ pub(crate) fn example_for_base(line: &ExampleForLine) -> BTreeSet<String> {
         if path.start == Start::Params {
             walk.out.insert(EXAMPLE_FOR_PARAMS.to_string());
         }
-        if whole_input(path) {
+        if matches!(item, ExampleForItem::Walk { .. }) && whole_input(path) {
             walk.out.insert(EXAMPLE_FOR_WHOLE_INPUT.to_string());
         }
         if written_steps(path) > MOST_WALK_STEPS {
