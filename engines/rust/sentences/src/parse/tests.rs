@@ -98,3 +98,23 @@ fn a_reading_that_ends_before_a_sign_stops_at_the_sign() {
         }
     );
 }
+
+#[test]
+fn the_stop_after_a_chain_of_whose_conditions_is_the_same_when_the_memo_answers() {
+    let text = "every xs whose b is 1 and whose c is 2 has 3";
+    let parser = Parser::probe(text);
+    parser.read_check();
+    let first = parser.stop();
+    parser.read_check();
+    assert_eq!(parser.stop(), first);
+    assert_eq!(
+        first,
+        Stop {
+            column: 40,
+            expected: words(&[
+                "and", "contains", "does", "ends", "equals", "exists", "followed", "ignoring",
+                "is", "matches", "plus", "starts", "within",
+            ]),
+        }
+    );
+}
