@@ -149,6 +149,13 @@ test_a_subject_outside_any_list_puts_its_id_read_on_the_row_and_has_no_entry if 
 	r.inputs[1] == {"name": "thing.id", "value": null, "locations": ["/thing"], "outcome": "absent"}
 }
 
+test_a_subject_outside_any_list_by_its_value_keeps_the_value_it_read_in_its_id_read_on_the_row if {
+	row := {"check": "$unique_ids", "inputs": [{"name": "repeated d ids", "value": [], "locations": []}], "passed": true, "cause": "satisfied"}
+	place := object.union(id_fault_place(["thing"], "/thing", "unusable", "thing is {\"ok\": true}, which isn't text, a number or true or false"), {"listed": false, "value": {"ok": true}})
+	r := ergo._with_id_faults(row, [place], {"thing": {"ok": true}}, {"subject": "d"})
+	r.inputs[1] == {"name": "thing", "value": {"ok": true}, "locations": ["/thing"], "outcome": "unusable"}
+}
+
 test_the_message_names_three_subjects_without_an_id_and_counts_the_rest if {
 	row := {"check": "$unique_ids", "inputs": [{"name": "repeated d ids", "value": [], "locations": []}], "passed": true, "cause": "satisfied"}
 	places := [id_fault_place(["ds", i, "id"], concat("", ["/ds/", format_int(i, 10)]), "absent", concat("", ["item ", format_int(i + 1, 10), " of ds: id is missing"])) | some i in numbers.range(0, 4)]
