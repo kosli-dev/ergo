@@ -1,9 +1,9 @@
 /** The words a check sentence is built from, like `every`, `is` and `more`. They are shown as keywords. */
 export const GRAMMAR_WORDS = new Set([
-  "a", "after", "all", "alphabetically", "an", "and", "as", "at", "before", "between", "boolean", "by", "case",
+  "a", "after", "all", "alphabetically", "an", "and", "as", "at", "before", "becomes", "between", "boolean", "by", "case",
   "contain", "contains", "count", "days", "distinct", "does", "each", "elapsed", "empty", "end", "ends", "equal", "equals",
-  "every", "exist", "exists", "false", "first", "followed", "from", "hours", "if", "ignoring", "in", "is", "item", "last",
-  "least", "less", "list", "match", "matches", "member", "minutes", "more", "most", "named", "non-empty", "none",
+  "every", "exist", "exists", "false", "first", "followed", "from", "gets", "goes", "hours", "if", "ignoring", "in", "is", "item", "last",
+  "least", "less", "list", "match", "matches", "member", "minutes", "missing", "more", "most", "named", "non-empty", "none",
   "not", "null", "number", "object", "of", "on", "one", "or", "plus", "seconds", "some", "sorted", "spaces",
   "start", "starts", "string", "sum", "surrounding", "than", "that", "to", "true", "weeks", "whose", "with", "within",
 ]);

@@ -3,6 +3,7 @@ from abnf.parser import ParseError, Rule
 
 SEED = 231
 GENERATED = {"check": 2500, "for-line": 300, "from-line": 300}
+RUST_ONLY = {"when-line": 300, "example-for-line": 300}
 MUTATIONS_PER_SAMPLE = 1
 RULES = {"check": "_sentence", "for-line": "_for_line", "from-line": "_from_line"}
 
@@ -85,6 +86,22 @@ EXTRA = [
     ("check", 'x is "﻿"'),
 ]
 
+RUST_EXTRA = [
+    ("when-line", "every d.approvers becomes d.author"),
+    ("when-line", "one of member of d.labels goes missing"),
+    ("when-line", "d.approvers gets ."),
+    ("when-line", "some d.approvers becomes d.author"),
+    ("when-line", "every d.approvers gets d.author"),
+    ("when-line", "x becomes true"),
+    ("when-line", "x becomes missing"),
+    ("when-line", "\tx goes missing\n"),
+    ("when-line", "x goes  missing"),
+    ("example-for-line", "every deployments as d, one of d.reviews as r"),
+    ("example-for-line", "some deployments as d"),
+    ("example-for-line", "last of deployments sorted by t as d"),
+    ("example-for-line", "one of member of xs as x"),
+]
+
 
 def load_grammar():
     text = re.sub(r";[^\n]*", "", open("spec/sentences.abnf").read())
@@ -107,7 +124,7 @@ class Generator:
         self.rng = random.Random(seed)
         self.costs = {}
         self.limit = 12
-        for name in RULES:
+        for name in list(RULES) + list(RUST_ONLY):
             self.cost(grammar(name))
 
     def cost(self, node):
@@ -244,7 +261,7 @@ def case_sentences():
             policy = group.get("policy", {})
             if not isinstance(policy, dict):
                 continue
-            walk(policy)
+            walk({k: v for k, v in policy.items() if k != "tests"})
             requirements = policy.get("requirements")
             for requirement in requirements.values() if isinstance(requirements, dict) else []:
                 checks = requirement.get("checks") if isinstance(requirement, dict) else None
@@ -340,6 +357,46 @@ def rust_command(argv):
     return argv[1]
 
 
+def grow(grammar, generator, rng, counts, add, seen):
+    bad_generated = 0
+    generated = []
+    for kind, count in counts.items():
+        made = 0
+        tries = 0
+        while made < count and tries < count * 20:
+            tries += 1
+            text = generator.gen(grammar(kind))
+            if has_surrogate_escape(text) or any(0xD800 <= ord(c) <= 0xDFFF for c in text):
+                continue
+            if not abnf_accepts(grammar, [kind], text):
+                bad_generated += 1
+                continue
+            if (kind, text) in seen:
+                continue
+            add("generated", kind, text, [kind])
+            generated.append((kind, text))
+            made += 1
+
+    for kind, text in generated:
+        for _ in range(MUTATIONS_PER_SAMPLE):
+            changed = mutate(rng, text)
+            if changed is None or padded(changed) or changed == text or (kind, changed) in seen:
+                continue
+            add("mutated", kind, changed, [kind])
+
+    for n, (kind, text) in enumerate(generated):
+        if n % EDGED_EVERY:
+            continue
+        pool = list(WHITE_SPACE) + NOT_WHITE_SPACE
+        left = "".join(rng.choice(pool) for _ in range(rng.randint(0, 2)))
+        right = "".join(rng.choice(pool) for _ in range(rng.randint(0, 2)))
+        changed = left + text + right
+        if changed == text or (kind, changed) in seen:
+            continue
+        add("edges", kind, changed, [kind])
+    return bad_generated
+
+
 def main():
     command = rust_command(sys.argv[1:])
     subprocess.run([".github/build-ergo.sh"], check=True)
@@ -366,46 +423,20 @@ def main():
     for kind, text in EXTRA:
         add("extra", kind, text, [kind])
 
-    bad_generated = 0
-    generated = []
-    for kind, count in GENERATED.items():
-        made = 0
-        tries = 0
-        while made < count and tries < count * 20:
-            tries += 1
-            text = generator.gen(grammar(kind))
-            if has_surrogate_escape(text) or any(0xD800 <= ord(c) <= 0xDFFF for c in text):
-                continue
-            if not abnf_accepts(grammar, [kind], text):
-                bad_generated += 1
-                continue
-            if (kind, text) in seen:
-                continue
-            add("generated", kind, text, [kind])
-            generated.append((kind, text))
-            made += 1
+    bad_generated = grow(grammar, generator, rng, GENERATED, add, seen)
 
-    mutated = 0
-    for kind, text in generated:
-        for _ in range(MUTATIONS_PER_SAMPLE):
-            changed = mutate(rng, text)
-            if changed is None or padded(changed) or changed == text or (kind, changed) in seen:
-                continue
-            add("mutated", kind, changed, [kind])
-            mutated += 1
+    rust_samples = []
 
-    edged = 0
-    for n, (kind, text) in enumerate(generated):
-        if n % EDGED_EVERY:
-            continue
-        pool = list(WHITE_SPACE) + NOT_WHITE_SPACE
-        left = "".join(rng.choice(pool) for _ in range(rng.randint(0, 2)))
-        right = "".join(rng.choice(pool) for _ in range(rng.randint(0, 2)))
-        changed = left + text + right
-        if changed == text or (kind, changed) in seen:
-            continue
-        add("edges", kind, changed, [kind])
-        edged += 1
+    def add_rust(origin, kind, text, kinds):
+        if (kind, text) in seen:
+            return
+        seen.add((kind, text))
+        rust_samples.append((origin, text, kinds, kind))
+
+    if command is not None:
+        for kind, text in RUST_EXTRA:
+            add_rust("extra", kind, text, [kind])
+        bad_generated += grow(grammar, generator, rng, RUST_ONLY, add_rust, seen)
 
     flat = [(o, t, k) for o, t, k, _ in samples]
     results = ergo_reads(flat)
@@ -427,7 +458,9 @@ def main():
 
     rust_disagreements = []
     if command is not None:
-        for (origin, text, kinds, kind), per_kind, ergo in zip(samples, rust_reads(command, flat), results):
+        rust_flat = [(o, t, k) for o, t, k, _ in rust_samples]
+        answers = rust_reads(command, flat + rust_flat)
+        for (origin, text, kinds, kind), per_kind, ergo in zip(samples + rust_samples, answers, results + [None] * len(rust_samples)):
             theirs = abnf_accepts(grammar, kinds, text)
             accepted = any(not r["syntax"] for r in per_kind)
             problems = sorted({p for r in per_kind for p in r["syntax"]})
@@ -435,7 +468,7 @@ def main():
                 rust_disagreements.append((kind, text, origin, "the ABNF accepts and Rust rejects", problems))
             elif not theirs and accepted:
                 rust_disagreements.append((kind, text, origin, "Rust accepts and the ABNF rejects", problems))
-            for rust_kind, ergo_kind in zip(per_kind, ergo):
+            for rust_kind, ergo_kind in zip(per_kind, ergo or []):
                 mine = sorted(p for p in rust_kind["problems"] if not LATER.search(p))
                 if mine != sorted(ergo_kind["problems"]):
                     said = mine, sorted(ergo_kind["problems"])
@@ -459,7 +492,7 @@ def main():
         said = f": {'; '.join(why)}" if why else ""
         problems.append(f"{kind} {json.dumps(text)} ({origin}): {side}{said}")
 
-    rust_summary = f", {len(rust_disagreements)} Rust disagreements" if command is not None else ""
+    rust_summary = f", {len(rust_disagreements)} Rust disagreements, with {len(rust_samples)} sentences given to Rust only" if command is not None else ""
     origins = {o: sum(1 for s in samples if s[0] == o) for o in ["corpus", "case", "extra", "generated", "mutated", "edges"]}
     print(f"read {len(samples)} sentences ({origins}) in {time.time() - started:.1f}s; {len(disagreements)} disagreements, {len(listed)} listed{rust_summary}; ergo.rego rejected {semantic} for reasons that aren't syntax; {bad_generated} generated sentences the ABNF parser itself refused")
     for line in problems:

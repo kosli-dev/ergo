@@ -4,6 +4,12 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ## 0.6.0 (not released yet)
 
+### New
+
+- Experimental: `ergo test` reads an example's `when` and `for` lines, as spec 0.8 says ([when.line](../../spec/syntax.md#examples), [when.for](../../spec/syntax.md#examples)), and exits 2 for one that isn't text, doesn't read or is written wrong, with its message after `when: ` or `for: `, like `example a: when: in a when line, write one of instead of some`. It also refuses a `for` line with no `when` line, with `example a has for but no when`, and an alias nothing reads, with `example a: for: nothing reads the alias d`. It doesn't run an example with a `when` line yet: one whose lines read is refused with `example <name>: when isn't run yet`, and never run without them. `ergo-policy-sentences` gives `parse_when`, `parse_example_for`, `when_problems`, `example_for_problems` and `unread_aliases`, with the tree types `WhenLine`, `WhenValue`, `Choices`, `ExampleForLine` and `ExampleForItem`.
+
+- Experimental: `ergo test` reads `tests.inputs`, named inputs, as spec 0.8 says ([examples.shape](../../spec/syntax.md#examples)). An example's `input` written as text is always the name of one of them, and the example runs on it whole, with nothing merged. A name that isn't there exits 2, with `no input named <name> in tests.inputs`, and is never read as text. An example can carry `meta`, an object Ergo never reads, and any other `meta` exits 2. `tests.rules` exits 2 as any other field under `tests` it doesn't know, with `tests has an unknown key rules`.
+
 ### Changed
 
 - A policy with a top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` is written wrong, as spec 0.8 says ([policy.unknown_fields](../../spec/syntax.md#policies)). The `$well_formed` row of every requirement lists the field as `policy` and its name, like `{"name": "policy test", "value": ["unknown field"], "locations": []}` for `test` written in place of `tests`, so `ergo test` fails every example of such a policy, and when the policy has no examples it names the field in its refusal, like `the policy has no examples; policy test: unknown field`, with the Rust engine only: `--engine rego` just says `the policy has no examples`. Changes the report of a policy with such a field: its requirements were read as if the field wasn't there, and now each one is `not_met`.
@@ -11,10 +17,6 @@ Each release names the version of the spec it follows. The spec's own changes ar
 - A `$min_subjects` row whose `from` line reads the keys of an object with `named by each of` and gives too few subjects says the count, as spec 0.8 says ([message.from](../../spec/semantics.md#messages)). With `$params.names` `[]`, `attestations named by each of $params.names` on `{"attestations": {"unit": {"is_compliant": true}}}` says `in-scope suite count is 0`, where it said `attestations is {"unit": {"is_compliant": true}}, which isn't a list`. A line without `named by each of` that ends at an object keeps that message. Changes the report only in the `message` of such a row.
 
 - In `ergo test`, an example's `input` written as text used to be the input itself, as in 0.5.0, and now has to be the name of an input in `tests.inputs`. A name that isn't there exits 2, with `no input named <name> in tests.inputs`. To keep a text input, give it a name in `tests.inputs` and write that name.
-
-### New
-
-- Experimental: `ergo test` reads `tests.inputs`, named inputs, as spec 0.8 says ([examples.shape](../../spec/syntax.md#examples)). An example's `input` written as text is always the name of one of them, and the example runs on it whole, with nothing merged. A name that isn't there exits 2, with `no input named <name> in tests.inputs`, and is never read as text. An example can carry `meta`, an object Ergo never reads, and any other `meta` exits 2. An example with `for` or `when` exits 2, because they aren't supported yet. `tests.rules` exits 2 as any other field under `tests` it doesn't know, with `tests has an unknown key rules`.
 
 ### Fixed
 

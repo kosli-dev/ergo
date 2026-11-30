@@ -906,6 +906,38 @@ fn test_runs_an_example_on_the_input_its_text_names_in_tests_inputs() {
 }
 
 #[test]
+fn test_reads_an_example_s_for_and_when_lines_and_refuses_to_run_when_for_now() {
+    let cases = [
+        (
+            "      for: every deployments as d\n      when: every d.approvers becomes d.author\n",
+            "example a deployment needs an approver: when isn't run yet",
+        ),
+        (
+            "      when: some deployments.approvers goes missing\n",
+            "example a deployment needs an approver: when: in a when line, write one of instead of some",
+        ),
+        (
+            "      for: every deployments as d\n",
+            "example a deployment needs an approver has for but no when",
+        ),
+    ];
+    for (n, (lines, problem)) in cases.into_iter().enumerate() {
+        let examples =
+            EXAMPLES.replacen("      outcome:\n", &format!("{lines}      outcome:\n"), 1);
+        let policy = file(
+            &format!("test-when-{n}"),
+            "policy.yaml",
+            &format!("{POLICY}{examples}"),
+        );
+        assert_eq!(
+            run(&args(&["test", &policy])),
+            examples_failure(&policy, problem),
+            "{lines}"
+        );
+    }
+}
+
+#[test]
 fn test_refuses_tests_written_twice() {
     let policy = file(
         "test-tests-twice",

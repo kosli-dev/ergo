@@ -176,6 +176,20 @@ The [checks Ergo adds](#checks-ergo-adds) `$min_subjects`, `$unique_ids`, `$uniq
 
 For now, lines can't name an `$applies` row that failed because Ergo couldn't read a condition, or an id that is an object or a list, and an example whose lines cover such a failed row fails. Nor can they name some rows of the checks Ergo adds. A `$min_subjects` row with only some of its parents in `in`, like a test run read inside an artifact inside a deployment that has no `artifacts` field, has no line yet, so `--format outcome` refuses the report. A row that a longer subject name of the policy starts the same way as, like subjects `sign` and `sign in`, or a requirement on `artifact in deployment` next to a child `artifact`, has no line either, because these lines have no id to quote. And two out-of-scope rows for one id with different `because` messages make `--format outcome` refuse the report, while `deployment d3 is out of scope` with no `because` agrees with both in `ergo test`. The rules are in [syntax.md](spec/syntax.md#examples) and [semantics.md](spec/semantics.md#examples).
 
+An example can also have a `when` line, which changes the example's input, and a `for` line, which names the items it changes. `when` isn't a condition on running the example. Running these examples, on every change the `when` line makes, comes in a later version: for now `ergo test` reads both lines, refuses one written wrong with its message, and then refuses the example with `example <name>: when isn't run yet`.
+
+```yaml
+    - name: approval by the author alone isn't enough
+      input: {deployments: [{id: d1, author: ann, approvers: [bob, cat]}]}
+      for: every deployments as d
+      when: every d.approvers becomes d.author
+      outcome:
+        - four_eyes:
+            - deployment d1 fails not_by_author
+```
+
+A `when` line is one of `<path> becomes <value>`, `<path> goes missing` and `<path> gets <value>`. `becomes` and `goes missing` take `every` or `one of` in front: `every d.approvers becomes d.author` changes every approver, and `one of d.approvers becomes d.author` one at a time. `gets` adds the value to a list and takes neither. The value is read as the right side of a check is: `"ann"` is text, `null`, `true`, `false` and numbers are values, and `d.author`, `."ann"` and `$params.x` are paths. Paths start at the input, as in a `from` line. The path a line changes, and the path of a `for` item, go into the input, so `$params.x becomes 1` and `$input goes missing` are refused. `$input.deployments goes missing` reads, because it goes into the input. A value can read `$params` or `$input`, like `d.author becomes $params.name`. A position, like `first of d.approvers becomes "x"`, changes that one item and takes the place of `every` and `one of`, so `every first of d.approvers` is refused. A `for` line holds one or two items, each `every` or `one of` a list, or a position like `last of`, then `as` and an alias that the `when` line, or the second item, reads. `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` are refused there with a message that names them, like `in a when line, write one of instead of some`, and so are a `for` line with no `when` line and an alias nothing reads.
+
 ## Subjects
 
 A subject is the kind of thing a requirement checks, like a deployment or a pull request, and says where to find them in the input:

@@ -35,6 +35,17 @@ from-line         = ["every" WS] [distinct] [member-of] path [WS "named" WS "by"
 ; member of reads each member of the object at the end of the path.
 member-of         = "member" WS "of" WS
 
+; An example's when: line says how its input changes, and an example's for:
+; line names the items it changes. Their paths start at the input, and the
+; words a check takes that they refuse are in syntax.md.
+when-line         = [change-word WS [member-of]] path WS ("becomes" WS when-value / "goes" WS "missing")
+                  / path WS "gets" WS when-value
+change-word       = "every" / "one" WS "of"
+when-value        = value / right-path
+example-for-line  = example-for-item ["," WS example-for-item]
+example-for-item  = change-word WS [member-of] path WS "as" WS alias
+                  / position WS "of" WS plain-path WS "as" WS alias
+
 ; whose keeps the items that pass every condition. Each condition starts with
 ; its own word: whose, then a path and a phrase, or that, then a phrase about
 ; the item itself.

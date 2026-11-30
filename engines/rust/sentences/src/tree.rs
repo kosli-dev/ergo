@@ -768,6 +768,122 @@ fn is_false(value: &bool) -> bool {
     !*value
 }
 
+/// The `change-word` rule: `every` or `one of`, in an example's `when` line or `for` line.
+///
+/// ```text
+/// every
+/// one of
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum Choices {
+    /// `every`: every item it reaches, all at once.
+    Every,
+    /// `one of`: one item at a time.
+    OneOf,
+}
+
+/// The `when-line` rule: how an example's input changes.
+///
+/// ```text
+/// every d.approvers becomes d.author
+/// d.approvers gets "ann"
+/// d.approved_at goes missing
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum WhenLine {
+    /// `<path> becomes <value>`, with `every` or `one of` in front or on its own.
+    Becomes {
+        /// `every` or `one of`, if written.
+        choices: Option<Choices>,
+        /// True when `member of` is written before the path.
+        #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "is_false"))]
+        member: bool,
+        /// Where the value is set.
+        path: Path,
+        /// The new value.
+        value: WhenValue,
+    },
+    /// `<path> goes missing`, with `every` or `one of` in front or on its own.
+    GoesMissing {
+        /// `every` or `one of`, if written.
+        choices: Option<Choices>,
+        /// True when `member of` is written before the path.
+        #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "is_false"))]
+        member: bool,
+        /// What is removed.
+        path: Path,
+    },
+    /// `<list> gets <value>`.
+    Gets {
+        /// The list the value is added to.
+        path: Path,
+        /// The value added.
+        value: WhenValue,
+    },
+}
+
+/// The `when-value` rule: a value as the right side of a check reads it.
+///
+/// ```text
+/// "ann"
+/// null
+/// d.author
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum WhenValue {
+    /// A written value.
+    Value(Value),
+    /// A path, read on the input as written.
+    Path(Path),
+}
+
+/// The `example-for-line` rule: the items an example's `when` line changes, each with an alias.
+///
+/// ```text
+/// every deployments as d, one of d.reviews as r
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct ExampleForLine {
+    /// The items, in the order written.
+    pub items: Vec<ExampleForItem>,
+}
+
+/// The `example-for-item` rule: one item of an example's `for` line.
+///
+/// ```text
+/// one of deployments as d
+/// last of deployments as d
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum ExampleForItem {
+    /// `every` or `one of` a list.
+    Walk {
+        /// `every` or `one of`.
+        choices: Choices,
+        /// True when `member of` is written before the path.
+        #[cfg_attr(feature = "serde", serde(default, skip_serializing_if = "is_false"))]
+        member: bool,
+        /// The list walked.
+        path: Path,
+        /// The name given with `as`.
+        alias: String,
+    },
+    /// One item at a position, like `last of deployments`.
+    Pick {
+        /// Which item.
+        position: Position,
+        /// The list.
+        path: Path,
+        /// The name given with `as`.
+        alias: String,
+    },
+}
+
 /// Where a path is printed. It has no ABNF rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
