@@ -132,8 +132,9 @@ ready to paste into an example. test --strict also fails when no example
 shows a check failing, or none shows it passing.
 
 Under a failed example with a when line, test lists the variations that
-broke it, 3 at most and then and N more, and with --show all on a terminal
-every variation. --max-count <N|all> says how many, and only test takes it.
+broke it, the first 3, then \"and N more\". With --show all on a terminal it
+lists every variation. --max-count <N|all> says how many, and only test
+takes it.
 
 Experimental: --format pretty prints the failed requirements first, with their
 failed rows and the report's own messages, then the requirements that are met,

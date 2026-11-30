@@ -78,7 +78,7 @@ pub const MOST: u32 = 100;
 
 const NOTHING: &str = "the change changes nothing: every variation is the input as written";
 
-const UNCOMPARED: &str = "the change can't be shown to change the input: a variation holds a number Ergo can't compare exactly";
+const UNCOMPARED: &str = "the change may change nothing: a variation holds a number Ergo can't compare exactly";
 
 #[derive(Debug, Clone)]
 struct Spot<'a> {
