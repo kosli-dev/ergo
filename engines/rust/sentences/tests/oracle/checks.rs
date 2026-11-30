@@ -1,5 +1,23 @@
 pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
+        "e is a non-empty string",
+        "e is a non-empty string",
+        &[],
+        &[],
+    ),
+    (
+        "lic is a non-empty string",
+        "lic is a non-empty string",
+        &[],
+        &[],
+    ),
+    (
+        "t is a non-empty string",
+        "t is a non-empty string",
+        &[],
+        &[],
+    ),
+    (
         "count of xs whose n is at least count of member of pm is 1",
         "count of xs whose n is at least count of member of pm is 1",
         &[],
@@ -662,6 +680,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("lic exists", "lic exists", &[], &[]),
     ("ok exists", "ok exists", &[], &[]),
     ("some x.ys.n is 1", "some x.ys.n is 1", &[], &[]),
     ("some xs is more than r", "some xs is more than r", &[], &[]),

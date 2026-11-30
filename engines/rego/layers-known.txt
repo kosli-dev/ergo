@@ -26,7 +26,6 @@ _cond_tally -> _walk_start
 _condition_paths -> _leaf_paths
 _derived_sides -> _derived
 _dot_kept -> _parent_names
-_entry_ref -> _row_in
 _entry_ref_of -> _scope_of
 _entry_ref_of -> _scoped
 _entry_ref_of -> _subject_type_of

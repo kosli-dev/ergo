@@ -16406,7 +16406,7 @@
               "locations": [],
               "name": "subjects.d.identified_by",
               "value": [
-                "identified_by is a path, like \"id\" or \"build.number\""
+                "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
               ]
             }
           ],
@@ -51775,7 +51775,7 @@
               "locations": [],
               "name": "subjects.e.identified_by",
               "value": [
-                "identified_by is a path, like \"id\" or \"build.number\"",
+                "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
                 "not allowed on a subject that narrows another"
               ]
             }

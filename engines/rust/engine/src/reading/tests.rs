@@ -111,12 +111,72 @@ fn a_line_that_does_not_parse_is_listed_under_from() {
 }
 
 #[test]
+fn a_near_miss_of_a_form_names_the_forms() {
+    for written in ["its order", "its  value is", "its\tvalue", "it's value"] {
+        let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
+        assert_eq!(
+            texts(&r, "d", "subjects.d.identified_by"),
+            [
+                "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+            ],
+            "{written}"
+        );
+    }
+}
+
+#[test]
 fn a_path_in_identified_by_that_does_not_parse_is_listed_under_identified_by() {
     let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": "environment is"}}));
     assert_eq!(
         texts(&r, "d", "subjects.d.identified_by"),
-        ["identified_by is a path, like \"id\" or \"build.number\""]
+        [
+            "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+        ]
     );
+}
+
+#[test]
+fn its_location_its_position_and_its_value_are_forms_of_identified_by_with_no_problem() {
+    for (written, shown) in [
+        ("its location", "its location"),
+        ("its position", "its position"),
+        ("its value", "its value"),
+        (" its   location\n", "its location"),
+    ] {
+        let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
+        assert!(
+            !r.infos["d"]
+                .problems
+                .contains_key("subjects.d.identified_by"),
+            "{written}"
+        );
+        assert_eq!(
+            r.infos["d"].entry["identified_by"],
+            json!(shown),
+            "{written}"
+        );
+    }
+}
+
+#[test]
+fn a_quoted_its_position_and_a_bare_its_are_paths() {
+    for (written, shown) in [
+        ("\"its position\"", "\"its position\""),
+        ("\"its value\"", "\"its value\""),
+        ("its", "its"),
+        ("its.value", "its.value"),
+    ] {
+        let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
+        assert_eq!(
+            r.infos["d"].entry["identified_by"],
+            json!(shown),
+            "{written}"
+        );
+        assert!(
+            matches!(&r.lowered("d").unwrap().id, Some(Id::Path(_))),
+            "{written}"
+        );
+    }
 }
 
 #[test]
@@ -522,6 +582,85 @@ fn identified_by_on_a_child_listed_by_named_by_each_of_is_written_wrong() {
 }
 
 #[test]
+fn its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong() {
+    for from in [
+        "builds.tests",
+        "$input.ds",
+        "art.pulls",
+        "builds[0].tests",
+        "art named by $params.k",
+    ] {
+        let (_, r) = reading(json!({
+            "art": {"from": "arts", "identified_by": "id"},
+            "d": {"from": from, "identified_by": "its position"}
+        }));
+        assert_eq!(
+            texts(&r, "d", "subjects.d.identified_by"),
+            ["its position needs a from line that reads a list: write its location"],
+            "{from}"
+        );
+    }
+}
+
+#[test]
+fn its_position_on_a_from_line_that_can_read_a_list_has_no_problem() {
+    for from in [
+        "ds",
+        "$input",
+        "builds[0]",
+        "every builds.tests",
+        "every art.pulls",
+        "every member of records.evidence",
+        "every distinct sbom.components whose x exists",
+    ] {
+        let (_, r) = reading(json!({
+            "art": {"from": "arts", "identified_by": "id"},
+            "d": {"from": from, "identified_by": "its position"}
+        }));
+        assert!(
+            !r.infos["d"]
+                .problems
+                .contains_key("subjects.d.identified_by"),
+            "{from}"
+        );
+    }
+}
+
+#[test]
+fn its_location_and_its_value_need_no_list() {
+    for id in ["its location", "its value"] {
+        let (_, r) = reading(json!({"d": {"from": "builds.tests", "identified_by": id}}));
+        assert!(
+            !r.infos["d"]
+                .problems
+                .contains_key("subjects.d.identified_by"),
+            "{id}"
+        );
+    }
+}
+
+#[test]
+fn a_form_on_a_keyed_or_narrowing_subject_has_only_that_subjects_problem() {
+    for id in ["its location", "its position", "its value"] {
+        let (_, r) = reading(json!({
+            "art": {"from": "arts", "identified_by": "id"},
+            "k": {"from": "art.suites named by each of $params.names", "identified_by": id},
+            "n": {"from": "art whose x exists", "identified_by": id}
+        }));
+        assert_eq!(
+            texts(&r, "k", "subjects.k.identified_by"),
+            [KEYED_ID_PROBLEM],
+            "{id}"
+        );
+        assert_eq!(
+            texts(&r, "n", "subjects.n.identified_by"),
+            ["not allowed on a subject that narrows another"],
+            "{id}"
+        );
+    }
+}
+
+#[test]
 fn the_keyed_id_problem_sorts_with_a_problem_of_the_path() {
     let (_, r) = reading(
         json!({"s": {"from": "suites named by each of $params.names", "identified_by": "id is"}}),
@@ -529,7 +668,7 @@ fn the_keyed_id_problem_sorts_with_a_problem_of_the_path() {
     assert_eq!(
         texts(&r, "s", "subjects.s.identified_by"),
         [
-            "identified_by is a path, like \"id\" or \"build.number\"".to_string(),
+            "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value".to_string(),
             KEYED_ID_PROBLEM.to_string()
         ]
     );

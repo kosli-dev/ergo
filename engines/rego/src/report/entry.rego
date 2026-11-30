@@ -221,7 +221,12 @@ _id_text(p) := _path_name(p) if {
 	count(p) > 0
 }
 
-_id_text(p) := "<invalid identified_by>" if not is_array(p)
+_id_text(p) := concat(" ", ["its", _id_form(p)]) if _id_form(p)
+
+_id_text(p) := "<invalid identified_by>" if {
+	not is_array(p)
+	not _id_form(p)
+}
 
 _section(policy, name) := object.get(policy, name, {}) if is_object(policy)
 

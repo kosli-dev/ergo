@@ -35,6 +35,10 @@ from-line         = ["every" WS] [distinct] [member-of] path [WS "named" WS "by"
 ; member of reads each member of the object at the end of the path.
 member-of         = "member" WS "of" WS
 
+; A subject's identified_by: a path read inside the subject, or one of three
+; forms. "its value" in quotes is a path, the field of that name.
+identified-by     = "its" WS ("location" / "position" / "value") / plain-path
+
 ; An example's when: line says how its input changes, and an example's for:
 ; line names the items it changes. Their paths start at the input, and the
 ; words a check takes that they refuse are in syntax.md.

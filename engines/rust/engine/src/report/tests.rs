@@ -751,6 +751,23 @@ fn entry(from: &str, id: Option<&str>) -> Value {
 }
 
 #[test]
+fn its_position_on_a_from_line_that_reads_no_list_keeps_its_text_in_the_entry() {
+    for line in ["builds.tests", "$input.builds", "builds[0].tests"] {
+        let found = subjects_of(
+            json!({"t": {"from": line, "identified_by": "its position"}, "k": {"from": "t whose n is 1"}}),
+            "k",
+        );
+        assert_eq!(found["t"], entry(line, Some("its position")), "{line}");
+        assert_eq!(found["k"]["identified_by"], json!("its position"), "{line}");
+    }
+    let child = subjects_of(
+        json!({"art": {"from": "arts", "identified_by": "id"}, "pr": {"from": "art.pr", "identified_by": "its position"}}),
+        "pr",
+    );
+    assert_eq!(child["pr"], entry("art.pr", Some("its position")));
+}
+
+#[test]
 fn a_subject_with_applies_to_or_of_has_an_invalid_from() {
     let applies = subjects_of(
         json!({"d": {"from": "ds", "identified_by": "id", "applies_to": {"f": {"op": "present", "path": ["x"]}}}}),

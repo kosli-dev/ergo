@@ -7,7 +7,7 @@ use crate::ops::{self, Check, Input, Verdict};
 use crate::parts::{self, Failure, Part};
 use crate::path::{self, Ctx, Located, Location, Outcome, Path, Start, Step};
 use crate::policy::{Policy, Requirement, SubjectName};
-use crate::reading::{Filter, Lowered, Reading, Source};
+use crate::reading::{Filter, Id, Lowered, Reading, Source};
 use crate::report::{
     Evaluation, IdFault, Row, min_subjects_row, no_subjects, row_of, unique_ancestor_ids_row,
     unique_ids_row, unreadable_params, with_id_faults,
@@ -2045,16 +2045,41 @@ fn apply(filters: &[Filter], ctx: &Ctx, unreadable: bool) -> Applied {
     }
 }
 
-fn id_of(lowered: &Lowered, entry: &Entry, ctx: &Ctx) -> (Value, Option<String>) {
+fn id_of(
+    lowered: &Lowered,
+    entry: &Entry,
+    ctx: &Ctx,
+    position: Option<Vec<Value>>,
+) -> (Value, Option<String>) {
+    let at = Some(entry.at.location.render());
     if let Some(key) = &entry.key {
-        return (json!(key), Some(entry.at.location.render()));
-    }
-    if !entry.at.value.is_object() {
-        return (entry.at.value.clone(), Some(entry.at.location.render()));
+        return (json!(key), at);
     }
     match &lowered.id {
-        None => (entry.at.value.clone(), Some(entry.at.location.render())),
-        Some(steps) => {
+        Some(Id::Location) => return (json!(entry.at.location.render()), at),
+        Some(Id::Position) => {
+            let id = match position {
+                Some(mut parts) if parts.len() == 1 => parts.remove(0),
+                Some(parts) => Value::Array(parts),
+                None => Value::Null,
+            };
+            return (id, at);
+        }
+        Some(Id::Value) => {
+            let id = match entry.at.value {
+                Value::String(_) | Value::Number(_) | Value::Bool(_) => entry.at.value.clone(),
+                _ => Value::Null,
+            };
+            return (id, at);
+        }
+        _ => {}
+    }
+    if !entry.at.value.is_object() {
+        return (entry.at.value.clone(), at);
+    }
+    match &lowered.id {
+        None | Some(Id::Location | Id::Position | Id::Value) => (entry.at.value.clone(), at),
+        Some(Id::Path(steps)) => {
             let read = read_from(
                 &Path {
                     start: Start::Subject,
@@ -2094,7 +2119,10 @@ fn judge<'a>(
         .into_iter()
         .map(|entry| {
             let mut ctx = context(env, entry.at.clone(), anc);
-            let (id, id_location) = id_of(lowered, &entry, &ctx);
+            let position = (lowered.id == Some(Id::Position))
+                .then(|| entry_position(env, lowered, &entry, anc))
+                .flatten();
+            let (id, id_location) = id_of(lowered, &entry, &ctx, position);
             ctx.label = Some(env.subject.to_string());
             let applied = (!lowered.filters.is_empty())
                 .then(|| apply(&lowered.filters, &ctx, !env.unreadable.is_empty()));
@@ -2156,6 +2184,38 @@ fn repeated_ids(judged: &[Judged]) -> (Vec<Value>, Vec<String>) {
         }
     }
     (ids, locations)
+}
+
+fn position_of(base: &Located, at: &Location, line: &[walk::Seg]) -> Vec<Value> {
+    let mut next = 0;
+    let mut parts = Vec::new();
+    for seg in segs_below(base, at) {
+        let written = match (&seg, line.get(next)) {
+            (walk::Seg::Index(_), Some(walk::Seg::Index(_))) => true,
+            (walk::Seg::Index(_), _) => false,
+            (_, written) => written.is_some(),
+        };
+        if written {
+            next += 1;
+            continue;
+        }
+        parts.push(match seg {
+            walk::Seg::Index(i) => json!(i + 1),
+            walk::Seg::Key(key) | walk::Seg::Member(key) => json!(key),
+        });
+    }
+    parts
+}
+
+fn entry_position(env: &Env, lowered: &Lowered, entry: &Entry, anc: &[Anc]) -> Option<Vec<Value>> {
+    let (Source::Root { path, .. } | Source::Child { path, .. }) = &lowered.source;
+    let base = match (&lowered.source, anc.last()) {
+        (Source::Child { .. }, Some(parent)) => parent.at.clone(),
+        (Source::Child { .. }, None) => return None,
+        _ => input_root(env),
+    };
+    let line = resolved_segs(&flat_path(path).steps, &context(env, input_root(env), anc))?;
+    Some(position_of(&base, &entry.at.location, &line))
 }
 
 fn segs_below(base: &Located, at: &Location) -> Vec<walk::Seg> {
@@ -2246,6 +2306,18 @@ fn without_tokens(pointer: &str, n: usize) -> String {
     out.to_string()
 }
 
+const PLAIN_VALUE: &str = "text, a number or true or false";
+
+fn subject_fault(id: Option<&Id>, own: &str, value: &Value) -> (Cause, String) {
+    match (id, value) {
+        (Some(Id::Value), Value::Object(_) | Value::Array(_)) => (
+            Cause::Unusable,
+            ops::message::stated(own, Cause::Unusable, value, PLAIN_VALUE),
+        ),
+        _ => (Cause::Null, format!("{own} is null")),
+    }
+}
+
 fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Option<IdFault> {
     if !judged.id.is_null() || judged.entry.key.is_some() {
         return None;
@@ -2272,8 +2344,12 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
     } else {
         Start::Subject
     };
-    let (cause, path, stop, clause) = if at.value.is_object() {
-        let steps = lowered.id.clone().unwrap_or_default();
+    let by_value = lowered.id == Some(Id::Value);
+    let (cause, path, stop, clause) = if at.value.is_object() && !by_value {
+        let steps = match &lowered.id {
+            Some(Id::Path(steps)) => steps.clone(),
+            _ => Vec::new(),
+        };
         let ctx = context(env, at.clone(), anc);
         let read = read_from(
             &Path {
@@ -2321,13 +2397,20 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
     } else {
         let name = rooted_name(&segs, &[], &root, child);
         let mut said: Vec<String> = chain.clone();
+        let mut cause = Cause::Null;
         if key_steps.is_empty() {
             let own = said.pop().unwrap_or_else(|| name.clone());
-            said.push(format!("{own} is null"));
+            let (found, text) = subject_fault(lowered.id.as_ref(), &own, at.value);
+            cause = found;
+            said.push(text);
+        } else if by_value && !at.value.is_null() {
+            let (found, text) = subject_fault(lowered.id.as_ref(), &steps_name(keys), at.value);
+            cause = found;
+            said.push(text);
         } else {
             said.push(present_text(Start::Subject, key_steps.clone(), &item_ctx));
         }
-        (Cause::Null, name, at.location.render(), said.join(": "))
+        (cause, name, at.location.render(), said.join(": "))
     };
     let item_name = if listed {
         rooted_name(item_segs, &[], &root, child)
@@ -2345,7 +2428,7 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
             "item": item_name,
             "path": path,
             "cause": cause.name(),
-            "value": null,
+            "value": if by_value { at.value.clone() } else { Value::Null },
             "locations": [stop],
             "ergo/text": clause,
             "ergo/item": {"value": item.value, "locations": copies},

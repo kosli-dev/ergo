@@ -200,7 +200,8 @@ _evaluation_with(doc, written, name, fixed) := {
 	req := _with_fixed(written)
 	raw := _raw_entries(doc, req)
 	longs := _long_subjects(raw)
-	refs := {i: _entry_ref_alone(entry, req, i in longs) | some i, entry in raw}
+	form := _id_form_of(req)
+	refs := {i: _entry_ref_alone(entry, req, form, i in longs) | some i, entry in raw}
 	evals := {i: _applies_evals_alone(req, entry, fixed.filter_flaws, i in longs) | some i, entry in raw}
 	matches := {i: _subject_matches(evals[i], req) | some i, _ in raw}
 	applies := _applies_rows(raw, refs, evals, req, name, fixed.conditions)
@@ -218,9 +219,9 @@ else := set() if [s | some s in {entry.subject | some entry in raw}; _has_number
 
 else := {i | some i, entry in raw; _has_number(entry.subject); _long_text(json.marshal(entry.subject))}
 
-_entry_ref_alone(entry, req, false) := _entry_ref(entry, req)
+_entry_ref_alone(entry, req, form, false) := object.union(_entry_subject_ref(entry, req, form), _row_in)
 
-_entry_ref_alone(entry, req, true) := r if r := _entry_ref(entry, req) with data.ergo_item as entry
+_entry_ref_alone(entry, req, form, true) := r if r := object.union(_entry_subject_ref(entry, req, form), _row_in) with data.ergo_item as entry
 
 _applies_evals_alone(req, entry, flaws, false) := _applies_evals(req, entry.subject, flaws)
 

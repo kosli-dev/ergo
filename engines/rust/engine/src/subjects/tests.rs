@@ -165,6 +165,234 @@ fn a_from_that_reaches_a_list_of_subjects_through_a_param_key() {
     assert_eq!(rows(&r, "$min_subjects")[0]["cause"], json!("absent"));
 }
 
+fn lowered_by(id: crate::reading::Id) -> crate::reading::Lowered {
+    crate::reading::Lowered {
+        source: crate::reading::Source::Root {
+            path: crate::path::Path {
+                start: crate::path::Start::Input,
+                steps: vec![crate::path::Step::Key("ds".into())],
+            },
+            every: false,
+            distinct: false,
+            member: false,
+            each_of: None,
+            names: 1,
+            every_text: String::new(),
+        },
+        filters: Vec::new(),
+        id: Some(id),
+        from_text: "ds".into(),
+    }
+}
+
+fn id_of_entry(
+    id: crate::reading::Id,
+    value: &Value,
+    pointer: &str,
+    position: Option<Vec<Value>>,
+) -> (Value, Option<String>) {
+    let input = json!({});
+    let location = crate::path::Location {
+        root: crate::path::Root::Input,
+        pointer: pointer.to_string(),
+    };
+    let at = crate::path::Located { value, location };
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: true,
+        subject: at.clone(),
+        input: &input,
+        params: None,
+        aliases: std::collections::BTreeMap::new(),
+    };
+    let entry = super::Entry {
+        at,
+        key: None,
+        copies: Vec::new(),
+    };
+    super::id_of(&lowered_by(id), &entry, &ctx, position)
+}
+
+#[test]
+fn its_location_is_the_subjects_pointer_whatever_the_subject_is() {
+    use crate::reading::Id;
+    for value in [json!({"id": 1}), json!(null), json!([1]), json!("a")] {
+        assert_eq!(
+            id_of_entry(Id::Location, &value, "/builds/0/results/1", None),
+            (
+                json!("/builds/0/results/1"),
+                Some("/builds/0/results/1".to_string())
+            ),
+            "{value}"
+        );
+    }
+    assert_eq!(
+        id_of_entry(Id::Location, &json!({}), "", None),
+        (json!(""), Some(String::new()))
+    );
+}
+
+#[test]
+fn its_position_is_its_one_part_or_the_list_of_its_parts_and_null_items_have_one() {
+    use crate::reading::Id;
+    let at = Some("/ds/1".to_string());
+    assert_eq!(
+        id_of_entry(Id::Position, &json!({}), "/ds/1", Some(vec![json!(2)])),
+        (json!(2), at.clone())
+    );
+    assert_eq!(
+        id_of_entry(Id::Position, &json!(null), "/ds/1", Some(vec![json!(2)])),
+        (json!(2), at.clone())
+    );
+    assert_eq!(
+        id_of_entry(
+            Id::Position,
+            &json!(1),
+            "/ds/1",
+            Some(vec![json!(1), json!("sign-off")])
+        ),
+        (json!([1, "sign-off"]), at.clone())
+    );
+    assert_eq!(
+        id_of_entry(Id::Position, &json!({}), "/ds/1", Some(Vec::new())),
+        (json!([]), at.clone())
+    );
+    assert_eq!(
+        id_of_entry(Id::Position, &json!({}), "/ds/1", None),
+        (json!(null), at)
+    );
+}
+
+#[test]
+fn its_value_is_the_subject_only_when_it_is_text_a_number_or_a_boolean() {
+    use crate::reading::Id;
+    let at = Some("/ds/0".to_string());
+    for value in [
+        json!("MIT"),
+        json!(3),
+        json!(0),
+        json!(true),
+        json!(false),
+        json!(""),
+    ] {
+        assert_eq!(
+            id_of_entry(Id::Value, &value, "/ds/0", None),
+            (value.clone(), at.clone()),
+            "{value}"
+        );
+    }
+    for value in [
+        json!({"a": 1}),
+        json!({}),
+        json!([1]),
+        json!([]),
+        json!(null),
+    ] {
+        assert_eq!(
+            id_of_entry(Id::Value, &value, "/ds/0", None),
+            (json!(null), at.clone()),
+            "{value}"
+        );
+    }
+}
+
+fn position(input: &Value, base: &str, line: &[&str], pointer: &str) -> Vec<Value> {
+    let base_value = input.pointer(base).unwrap();
+    let base = crate::path::Located {
+        value: base_value,
+        location: crate::path::Location {
+            root: crate::path::Root::Input,
+            pointer: base.to_string(),
+        },
+    };
+    let line: Vec<crate::ops::walk::Seg> = line
+        .iter()
+        .map(|seg| match seg.strip_prefix('#') {
+            Some(at) => crate::ops::walk::Seg::Index(at.parse().unwrap()),
+            None => crate::ops::walk::Seg::Key(seg.to_string()),
+        })
+        .collect();
+    let at = crate::path::Location {
+        root: crate::path::Root::Input,
+        pointer: pointer.to_string(),
+    };
+    super::position_of(&base, &at, &line)
+}
+
+#[test]
+fn a_position_has_a_part_for_each_list_and_members_read_and_none_for_a_written_position() {
+    let builds =
+        json!({"builds": [{"tests": [1, 2], "tags": ["a", "b"]}, {"tests": [3], "tags": "c"}]});
+    assert_eq!(position(&builds, "", &["builds"], "/builds/1"), [json!(2)]);
+    assert_eq!(
+        position(&builds, "", &["builds", "tests"], "/builds/0/tests/1"),
+        [json!(1), json!(2)]
+    );
+    assert_eq!(
+        position(&builds, "", &["builds", "#0", "tests"], "/builds/0/tests/1"),
+        [json!(2)]
+    );
+    assert_eq!(
+        position(&builds, "", &["builds", "tags"], "/builds/0/tags/1"),
+        [json!(1), json!(2)]
+    );
+    assert_eq!(
+        position(&builds, "", &["builds", "tags"], "/builds/1/tags"),
+        [json!(2)]
+    );
+    assert_eq!(
+        position(&builds, "/builds/0", &["tests"], "/builds/0/tests/1"),
+        [json!(2)]
+    );
+    assert!(position(&builds, "", &[], "").is_empty());
+    let records = json!({"records": [{"evidence": {"sign-off": {}, "a/b": {}}}]});
+    assert_eq!(
+        position(
+            &records,
+            "",
+            &["records", "evidence"],
+            "/records/0/evidence/sign-off"
+        ),
+        [json!(1), json!("sign-off")]
+    );
+    assert_eq!(
+        position(
+            &records,
+            "",
+            &["records", "evidence"],
+            "/records/0/evidence/a~1b"
+        ),
+        [json!(1), json!("a/b")]
+    );
+    let list = json!([[1], {"x": 1}]);
+    assert_eq!(position(&list, "", &[], "/1"), [json!(2)]);
+}
+
+#[test]
+fn an_object_or_a_list_under_its_value_is_unusable_and_not_absent_and_null_stays_null() {
+    use crate::cause::Cause;
+    use crate::reading::Id;
+    assert_eq!(
+        super::subject_fault(Some(&Id::Value), "item 2 of ds", &json!({"a": 1})),
+        (
+            Cause::Unusable,
+            "item 2 of ds is {\"a\": 1}, which isn't text, a number or true or false".to_string()
+        )
+    );
+    assert_eq!(
+        super::subject_fault(Some(&Id::Value), "thing", &json!([1])).0,
+        Cause::Unusable
+    );
+    assert_eq!(
+        super::subject_fault(Some(&Id::Value), "item 3 of ds", &json!(null)),
+        (Cause::Null, "item 3 of ds is null".to_string())
+    );
+    assert_eq!(
+        super::subject_fault(None, "item 3 of ds", &json!(null)),
+        (Cause::Null, "item 3 of ds is null".to_string())
+    );
+}
+
 #[test]
 fn a_subject_without_a_readable_id_has_a_null_id_that_never_repeats() {
     let r = run(
@@ -2169,6 +2397,28 @@ fn a_subject_whose_id_is_missing_or_null_fails_unique_ids_named_by_its_place() {
              "inputs": [{"name": "ds[2].id", "value": null, "locations": ["/ds/2/id"], "outcome": "null"}],
              "value": {"id": null}, "locations": ["/ds/2"]}
         ])
+    );
+}
+
+#[test]
+fn the_read_of_an_id_by_its_value_holds_the_value_it_read_when_it_cannot_be_used() {
+    let row = unique_row(
+        json!({"thing": {"from": "ds", "identified_by": "its value"}}),
+        json!({"ds": ["a", {"a": 1}, null, ["b"]]}),
+    );
+    let inputs: Vec<Value> = row["failures"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| entry["inputs"].clone())
+        .collect();
+    assert_eq!(
+        inputs,
+        [
+            json!([{"name": "ds[1]", "value": {"a": 1}, "locations": ["/ds/1"], "outcome": "unusable"}]),
+            json!([{"name": "ds[2]", "value": null, "locations": ["/ds/2"], "outcome": "null"}]),
+            json!([{"name": "ds[3]", "value": ["b"], "locations": ["/ds/3"], "outcome": "unusable"}]),
+        ]
     );
 }
 

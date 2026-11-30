@@ -1635,7 +1635,7 @@ test_identified_by_stays_allowed_with_named_by_and_without_each_of if {
 
 test_identified_by_that_cannot_be_read_on_a_subject_listed_by_named_by_each_of_gives_both_problems if {
 	rep := _from_report({"suites": {}}, {"suite": {"from": "suites named by each of $params.names", "identified_by": "a b c"}}, {"c": "id exists"}, {"names": ["a"]})
-	_from_problems(rep) == [{"name": "subjects.suite.identified_by", "value": ["identified_by is a path, like \"id\" or \"build.number\"", "not allowed with named by each of: the key is the id"], "locations": []}]
+	_from_problems(rep) == [{"name": "subjects.suite.identified_by", "value": ["identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value", "not allowed with named by each of: the key is the id"], "locations": []}]
 }
 
 _pick_reads_first_cause(item, xs, ys) := [r.cause |
