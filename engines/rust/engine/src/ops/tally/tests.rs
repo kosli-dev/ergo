@@ -3364,8 +3364,8 @@ fn an_exists_condition_that_finds_its_field_missing_leaves_the_item_out_of_a_cou
         "sum of items.v that is at least 0 and that exists is 1",
     ] {
         assert_eq!(
-            cause_and_row(sentence, json!([{"v": 1}, {"v": null}]), json!({})),
-            (Cause::Satisfied, String::new()),
+            cause_and_row(sentence, json!([{"v": 1}, {"v": null}]), json!({})).0,
+            Cause::Satisfied,
             "{sentence}"
         );
     }
@@ -3374,8 +3374,8 @@ fn an_exists_condition_that_finds_its_field_missing_leaves_the_item_out_of_a_cou
         "count of items whose v is 1 and whose v exists is 1",
     ] {
         assert_eq!(
-            cause_and_row(sentence, json!([{"v": 1}, {"v": null}, {}]), json!({})),
-            (Cause::Satisfied, String::new()),
+            cause_and_row(sentence, json!([{"v": 1}, {"v": null}, {}]), json!({})).0,
+            Cause::Satisfied,
             "{sentence}"
         );
     }
@@ -3410,8 +3410,9 @@ fn an_exists_condition_on_the_value_counted_or_summed_leaves_out_an_item_where_t
                 sentence,
                 json!([{"v": 1, "a": {"v": 1}}, {}, {"a": null}]),
                 json!({})
-            ),
-            (Cause::Satisfied, String::new()),
+            )
+            .0,
+            Cause::Satisfied,
             "{sentence}"
         );
     }

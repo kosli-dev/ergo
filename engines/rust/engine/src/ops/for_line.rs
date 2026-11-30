@@ -665,11 +665,16 @@ impl For {
                 .collect();
             let causes: Vec<Cause> = verdicts.iter().map(|v| v.cause).collect();
             let name = walked.name_of(&w.item_segs, w.unaliased);
+            let guarded = item
+                .whose
+                .iter()
+                .zip(&causes)
+                .any(|(check, cause)| walk::leaves_out(check, *cause));
             let undecided = Cause::worst(
                 causes
                     .iter()
                     .zip(&emptied)
-                    .filter(|(cause, empty)| cause.is_failure() || **empty)
+                    .filter(|(cause, empty)| !guarded && (cause.is_failure() || **empty))
                     .map(|(cause, _)| *cause),
             );
             let undecided_whose = || {
@@ -677,7 +682,9 @@ impl For {
                     .iter()
                     .zip(&verdicts)
                     .zip(&emptied)
-                    .filter(|((_, verdict), empty)| verdict.cause.is_failure() || **empty)
+                    .filter(move |((_, verdict), empty)| {
+                        !guarded && (verdict.cause.is_failure() || **empty)
+                    })
                     .map(|(pair, _)| pair)
             };
             let told =

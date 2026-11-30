@@ -1014,10 +1014,28 @@ pub(super) fn focus_verdict(
     focus: &Ctx,
 ) -> (Verdict, bool) {
     if focus_lost(item, check) {
-        (lost_verdict(item, at), true)
+        let lost = lost_verdict(item, at);
+        if asks_for_focus(check) && matches!(lost.cause, Cause::Absent | Cause::Null) {
+            return (
+                Verdict {
+                    cause: Cause::Value,
+                    inputs: Vec::new(),
+                },
+                true,
+            );
+        }
+        (lost, true)
     } else {
         (run_check(check, focus), false)
     }
+}
+
+fn asks_for_focus(check: &Check) -> bool {
+    matches!(check, Check::Present(present) if !present.missing && present.path.steps.is_empty())
+}
+
+pub(super) fn leaves_out(check: &Check, cause: Cause) -> bool {
+    cause == Cause::Value && matches!(check, Check::Present(present) if !present.missing)
 }
 
 pub(super) fn lost_verdict(item: &WalkItem, at: &Ctx) -> Verdict {
@@ -1470,9 +1488,14 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                     (check, verdict, lost)
                 })
                 .collect();
+            let guarded = verdicts
+                .iter()
+                .any(|(check, v, _)| leaves_out(check, v.cause));
             let failing = || {
                 verdicts.iter().filter(|(check, v, _)| {
-                    v.cause.is_failure() || emptied.iter().any(|empty| std::ptr::eq(*empty, *check))
+                    !guarded
+                        && (v.cause.is_failure()
+                            || emptied.iter().any(|empty| std::ptr::eq(*empty, *check)))
                 })
             };
             let undecided = failing().next().is_some();
