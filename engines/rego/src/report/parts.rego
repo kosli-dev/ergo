@@ -142,8 +142,10 @@ _for_assertion_entry(row, at, where, t, i, a) := _for_free_entry(_for_assertion_
 
 _for_free_entry(e, row, at, where, i) := _tallied_entry(e, _for_text_said(e.message), where.check.checks[i], {"cause": e.cause}, at, where, row) if {
 	_ = row["ergo/subj"]
-	not _reads_alias_of(where.check.checks[i], {item.as | some item in where.check.items})
+	_for_entry_alone(e, where, i)
 } else := e
+
+_for_entry_alone(_, where, i) if not _reads_alias_of(where.check.checks[i], {item.as | some item in where.check.items})
 
 _reads_alias_of(c, aliases) if {
 	some a in aliases
