@@ -87,11 +87,14 @@ def check_lines(group, case, rule):
     return lines
 
 
-def outcome(case):
+def outcome(case, rule):
     row = case["results"][0]
     text = row["cause"]
     if row.get("message"):
         text += ", " + row["message"]
+    text = text.replace("|", "\\|")
+    if rule.split(".")[-1] == "inputs":
+        text += "<br>inputs: " + ", ".join(code(entry["name"]) for entry in row.get("inputs", []))
     return text
 
 
@@ -103,7 +106,7 @@ def cells(group, case, rule):
     if "params" in group:
         given_text += "<br>params: " + code(group["params"])
         width += len(json.dumps(group["params"], ensure_ascii=False))
-    return [check, given_text, outcome(case).replace("|", "\\|")], len(" ".join(lines)), width
+    return [check, given_text, outcome(case, rule)], len(" ".join(lines)), width
 
 
 def too_wide(group, case, rule):

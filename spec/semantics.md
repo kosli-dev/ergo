@@ -237,9 +237,9 @@ The spec only covers numbers in the input and the params that are `0` or have a 
 
 **Examples**
 
-| Check        | Input                        | Result                |
-|--------------|------------------------------|-----------------------|
-| `x.y exists` | `{"things": [{"id": "t1"}]}` | value, x.y is missing |
+| Check        | Input                        | Result                                 |
+|--------------|------------------------------|----------------------------------------|
+| `x.y exists` | `{"things": [{"id": "t1"}]}` | value, x.y is missing<br>inputs: `x.y` |
 
 <!-- end examples -->
 

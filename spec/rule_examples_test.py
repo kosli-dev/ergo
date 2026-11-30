@@ -120,6 +120,18 @@ class RuleExamplesTest(unittest.TestCase):
         self.assertNotIn("every xs as x", before)
         self.assertNotIn("from: $input", before)
 
+    def test_under_a_rule_about_inputs_the_result_shows_the_row_inputs_in_order(self):
+        row = {**CASES[0]["cases"][0]["results"][0], "inputs": [{"name": "x"}, {"name": "x named by p"}, {"name": "p"}]}
+        semantics = SEMANTICS + "\n**[a.inputs]** Fourth rule.\n"
+        shown = {**CASES[0]["cases"][0], "rules": ["a.one", "a.inputs"], "shown": ["a.one", "a.inputs"], "results": [row]}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, semantics=semantics, cases=[{**CASES[0], "cases": [shown]}])
+            self.assertEqual(run(directory), (0, ""))
+            text = read(directory)
+        before, rest = text.split("**[a.inputs]**")
+        self.assertIn("value, x is 2 \\| not 1<br>inputs: `x`, `x named by p`, `p`", rest)
+        self.assertNotIn("inputs: ", before)
+
     def test_the_table_rows_are_padded_to_the_same_width(self):
         with tempfile.TemporaryDirectory() as directory:
             tree(directory)
