@@ -78,6 +78,28 @@ fn an_unknown_kind_is_a_problem_not_a_crash() {
 }
 
 #[test]
+fn a_when_line_and_an_example_for_line_have_kinds_of_their_own() {
+    let rows = json!({"rows": [
+        {"kinds": ["when-line", "example-for-line"], "text": "every d.approvers becomes d.author"},
+        {"kinds": ["when-line", "example-for-line"], "text": "one of deployments as d"},
+        {"kinds": ["when-line"], "text": "some d.approvers goes missing"},
+        {"kinds": ["when-line"], "text": "$foo goes missing"}
+    ]});
+    let read = read::read_rows(&rows);
+    assert_eq!(read[0][0], json!({"kind": "when-line", "syntax": [], "problems": []}));
+    assert_eq!(read[0][1]["syntax"].as_array().unwrap().len(), 1);
+    assert_eq!(read[1][1], json!({"kind": "example-for-line", "syntax": [], "problems": []}));
+    assert_eq!(
+        read[2][0],
+        json!({"kind": "when-line", "syntax": ["in a when line, write one of instead of some"], "problems": ["in a when line, write one of instead of some"]})
+    );
+    assert_eq!(
+        read[3][0],
+        json!({"kind": "when-line", "syntax": [], "problems": ["unknown name $foo"]})
+    );
+}
+
+#[test]
 fn no_rows_is_an_empty_answer() {
     assert_eq!(read::read_rows(&json!({"rows": []})), json!([]));
     assert_eq!(read::read_rows(&json!({})), json!([]));
