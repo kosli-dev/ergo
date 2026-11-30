@@ -2507,7 +2507,7 @@ pub(crate) fn counted_root_names(check: &Check, ctx: &Ctx) -> Vec<String> {
     out
 }
 
-fn unsummed(shown: &str, value: &Value, members: bool) -> Vec<(Cause, String)> {
+pub(crate) fn unsummed(shown: &str, value: &Value, members: bool) -> Vec<(Cause, String)> {
     let named: Vec<(String, &Value)> = match value {
         Value::Object(map) if members => map
             .iter()
