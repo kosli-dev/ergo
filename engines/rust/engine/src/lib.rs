@@ -28,6 +28,7 @@
 
 mod cause;
 mod checks;
+pub mod examples;
 mod for_parts;
 mod lower;
 mod name;

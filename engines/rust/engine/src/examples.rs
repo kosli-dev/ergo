@@ -3,8 +3,8 @@
 use ergo_policy_sentences::{
     SyntaxError, example_for_problems, parse_example_for, parse_when, unread_aliases, when_problems,
 };
-use ergo_policy_engine::outcome::{self, Item, Region, heading, requirement_line};
-use ergo_policy_engine::pretty::{Mark, Show, Style, escape};
+use crate::outcome::{self, Item, Region, heading, requirement_line};
+use crate::pretty::{Mark, Show, Style, escape};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
@@ -34,7 +34,7 @@ pub struct Checked {
     pub shown: BTreeSet<(String, String, bool)>,
 }
 
-/// Says which key is written twice inside `tests`, given the paths that [ergo_policy_engine::yaml::repeated_keys] gives, like `the key outcome is written twice in tests.examples[1]`.
+/// Says which key is written twice inside `tests`, given the paths that [crate::yaml::repeated_keys] gives, like `the key outcome is written twice in tests.examples[1]`.
 pub fn repeated(paths: &[Vec<String>]) -> Result<(), String> {
     let Some((key, outer)) = paths
         .iter()
@@ -93,7 +93,7 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
     if list.is_empty() {
         let mut problems = vec!["the policy has no examples".to_string()];
         if name_unknown_fields {
-            problems.extend(ergo_policy_engine::unknown_fields(policy));
+            problems.extend(crate::unknown_fields(policy));
         }
         return Err(problems.join("; "));
     }
@@ -237,7 +237,7 @@ fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, Stri
         &outcome::names(&policy["subjects"]),
         &outcome::names(&policy["requirements"][requirement]["checks"]),
     )?;
-    let ancestors = ergo_policy_engine::ancestors(policy, &line.subject);
+    let ancestors = crate::ancestors(policy, &line.subject);
     let named: Vec<&String> = line.parents.iter().map(|(name, _)| name).collect();
     let no_parent_at_all = line.id.is_none() && named.is_empty();
     if named != ancestors.iter().collect::<Vec<_>>() && !no_parent_at_all {
@@ -521,7 +521,7 @@ pub fn run(policy: &Value, strict: bool) -> Result<(String, u8), String> {
     let examples = read(policy, true)?;
     let reports: Vec<Value> = examples
         .iter()
-        .map(|e| ergo_policy_engine::report(&e.input, policy, &e.params))
+        .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
     Ok(results(policy, &examples, &reports, strict))
 }

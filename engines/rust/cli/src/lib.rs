@@ -1,7 +1,6 @@
 //! The command-line tool behind the `ergo` binary: reads a policy, an input and params from JSON or YAML files and prints the report or the violations.
 
 pub mod args;
-pub mod examples;
 pub mod files;
 pub mod get;
 pub mod opa;
@@ -10,6 +9,7 @@ pub mod pretty;
 pub mod version;
 
 use args::{Command, Engine, Format, Parsed, StdinFormat};
+use ergo_policy_engine::examples;
 use ergo_policy_engine::outcome;
 use std::ffi::{OsStr, OsString};
 use std::io::IsTerminal;

@@ -1,7 +1,7 @@
 use ergo_policy_cli::args::{Engine, Parsed, TestOptions, parse};
-use ergo_policy_cli::examples::Example;
 use ergo_policy_cli::opa;
 use ergo_policy_cli::{Environment, Failure, Outcome, run, run_in};
+use ergo_policy_engine::examples::Example;
 use serde_json::{Value, json};
 
 fn example(name: &str, input: Value, params: Value) -> Example {

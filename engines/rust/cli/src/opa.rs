@@ -1,6 +1,6 @@
 //! Experimental: builds the reports of a policy's examples with `ergo.rego`, run with `opa`.
 
-use crate::examples::Example;
+use ergo_policy_engine::examples::Example;
 use serde_json::{Value, json};
 use std::ffi::OsStr;
 use std::fs;

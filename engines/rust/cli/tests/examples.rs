@@ -1,4 +1,4 @@
-use ergo_policy_cli::examples::{self, Example};
+use ergo_policy_engine::examples::{self, Example};
 use ergo_policy_engine::outcome::Item;
 use serde_json::{Value, json};
 
