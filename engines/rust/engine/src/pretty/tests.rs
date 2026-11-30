@@ -498,7 +498,7 @@ fn a_requirement_gets_the_hints_of_its_subject_too() {
         hints(&unread_policy(), "built"),
         [
             "hint: /requirements/built/checks/c stops reading at column 3 (\"isnt\"), where it expected contains, does, ends, equals, exists, is, matches, named, plus or starts",
-            "hint: /subjects/build/from stops reading at column 19 (\"j\"), where it expected and, followed, ignoring, plus or within",
+            "hint: /subjects/build/from stops reading at column 21 (\"j\"), where it expected and, followed, ignoring, plus or within",
         ]
     );
 }

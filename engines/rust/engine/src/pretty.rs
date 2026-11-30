@@ -196,8 +196,67 @@ fn out_of_scope(row: &Row) -> bool {
     row.check == "$applies" && !row.passed && row.cause.as_deref() == Some("value")
 }
 
-pub(crate) fn hints(_policy: &Value, _requirement: &str) -> Vec<String> {
-    Vec::new()
+fn either(words: &[&str]) -> String {
+    match words {
+        [] => String::new(),
+        [one] => one.to_string(),
+        [rest @ .., last] => format!("{} or {last}", rest.join(", ")),
+    }
+}
+
+fn hint(policy: &Value, problem: &Value) -> Option<String> {
+    let place = problem["place"].as_str()?;
+    let column = usize::try_from(problem["column"].as_u64()?).ok()?;
+    let sentence = policy.pointer(place)?.as_str()?.trim();
+    let word: String = sentence
+        .chars()
+        .skip(column.checked_sub(1)?)
+        .take_while(|c| *c != ' ')
+        .collect();
+    let at = if word.is_empty() {
+        "at its end".to_string()
+    } else {
+        format!("at column {column} (\"{word}\")")
+    };
+    let expected: Vec<&str> = problem["expected"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    Some(if expected.is_empty() {
+        format!("hint: {place} stops reading {at}")
+    } else {
+        format!(
+            "hint: {place} stops reading {at}, where it expected {}",
+            either(&expected)
+        )
+    })
+}
+
+/// The hints for the sentences that `requirement` and its subject read in `policy` and that don't parse, one line each, like `hint: /requirements/r/checks/c stops reading at column 18 ("non"), where it expected boolean, list or string`. The sentences are read with `ergo-policy-sentences`, whatever engine built the report.
+pub fn hints(policy: &Value, requirement: &str) -> Vec<String> {
+    let key = |name: &str| crate::parts::escaped(name);
+    let mut owners = vec![format!("/requirements/{}/", key(requirement))];
+    if let Some(subject) = policy["requirements"][requirement]["subject"].as_str() {
+        owners.push(format!("/subjects/{}/", key(subject)));
+        for parent in crate::ancestors(policy, subject) {
+            owners.push(format!("/subjects/{}/", key(&parent)));
+        }
+    }
+    let problems = crate::sentence_problems(policy);
+    problems
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|problem| problem["message"] == "doesn't parse")
+        .filter(|problem| {
+            problem["place"]
+                .as_str()
+                .is_some_and(|place| owners.iter().any(|owner| place.starts_with(owner)))
+        })
+        .filter_map(|problem| hint(policy, problem))
+        .collect()
 }
 
 /// Shows `report`, made for `policy`, as text, or says what it can't read.
