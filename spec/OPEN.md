@@ -314,6 +314,12 @@ Every rule needs a case, apart from the ones listed here. The `sentence` rules h
 - `when.value`
 - `when.for`
 - `when.refused_words`
+- `when.places`
+- `when.variations`
+- `when.change`
+- `when.fit`
+- `when.limit`
+- `when.outcome`
 
 ## Sentences the ABNF and ergo.rego read differently
 
