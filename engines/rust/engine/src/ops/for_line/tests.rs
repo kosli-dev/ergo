@@ -5296,3 +5296,22 @@ fn a_tie_on_a_sort_key_named_by_the_first_alias_is_said_under_the_item_of_the_fi
         )
     );
 }
+
+#[test]
+fn an_exists_condition_on_a_for_line_that_finds_its_field_missing_leaves_the_item_out_whatever_the_other_conditions_give()
+ {
+    for line in [
+        "every xs whose v exists and whose v is 1 as x",
+        "every xs whose v is 1 and whose v exists as x",
+    ] {
+        assert_eq!(
+            cause(
+                line,
+                json!(["x.v is 1"]),
+                json!({"xs": [{"v": 1}, {"v": null}, {"w": 2}]})
+            ),
+            "satisfied",
+            "{line}"
+        );
+    }
+}
