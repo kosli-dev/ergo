@@ -224,13 +224,40 @@ fn gets_takes_no_every_or_one_of() {
 }
 
 #[test]
-fn every_refused_word_is_named() {
+fn every_refused_word_is_named_in_the_order_written() {
     assert_eq!(
-        when_failure("some distinct d.approvers whose x is 1 becomes 2"),
+        when_failure("some distinct d.approvers whose x is 1 sorted by y, if any, becomes 2"),
         [
+            "in a when line, write one of instead of some",
             "a when line takes no distinct",
             "a when line takes no whose: to change only some items, write another input",
+            "a when line takes no sorted by",
+            "a when line takes no if any",
+        ]
+    );
+    assert_eq!(
+        when_failure("some d.approvers gets $foo"),
+        [
             "in a when line, write one of instead of some",
+            "gets takes no every or one of: to add to lists inside lists, put them on the for line",
+            "unknown name $foo",
+        ]
+    );
+}
+
+#[test]
+fn sorted_by_is_refused_with_a_message_that_names_it() {
+    let message = "a when line takes no sorted by";
+    assert_eq!(
+        when_failure("every d.approvers sorted by x becomes 1"),
+        [message]
+    );
+    assert_eq!(when_failure("d.approvers sorted by x goes missing"), [message]);
+    assert_eq!(
+        when_failure("every d.approvers whose x is 1 sorted by y becomes 1"),
+        [
+            "a when line takes no whose: to change only some items, write another input",
+            message,
         ]
     );
 }

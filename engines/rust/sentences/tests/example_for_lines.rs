@@ -136,13 +136,15 @@ fn whose_that_distinct_sorted_by_and_if_any_are_refused_with_a_message_that_name
 }
 
 #[test]
-fn every_refused_word_is_named() {
+fn every_refused_word_is_named_in_the_order_written() {
     assert_eq!(
-        example_for_failure("some distinct deployments whose x is 1 as d"),
+        example_for_failure("some distinct deployments whose x is 1 sorted by y, if any, as d"),
         [
+            "in an example's for line, write one of instead of some",
             "an example's for line takes no distinct",
             "an example's for line takes no whose: to change only some items, write another input",
-            "in an example's for line, write one of instead of some",
+            "an example's for line takes no sorted by",
+            "an example's for line takes no if any",
         ]
     );
 }
