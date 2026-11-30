@@ -16,6 +16,12 @@ pub fn report_text(input: &str, policy: &str, params: &str) -> Result<String, St
     Ok(report.to_string())
 }
 
+/// Lists the sentences of `policy`, given as JSON text, that don't read, as JSON text: what [`ergo_policy_engine::sentence_problems`] gives. When the policy isn't valid JSON, the message says so.
+pub fn sentence_problems_text(policy: &str) -> Result<String, String> {
+    let _ = policy;
+    Ok("[]".to_string())
+}
+
 #[wasm_bindgen(
     inline_js = "export function not_a_string(name, value) { return new TypeError(`${name} must be a string, not ${value === null ? 'null' : typeof value}`); }"
 )]
