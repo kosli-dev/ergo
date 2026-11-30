@@ -140,7 +140,7 @@ _m_root_said_all(subj, c) := [[st, m] |
 
 _m_for_root_text(subj, c, p, st) := f.msg if {
 	f := _tally_root_fault(subj, c, p)
-} else := _m_isnt(_root_label(p), _root_value(subj, p), k) if k := _root_kind(subj, c, p)
+} else := _m_isnt(_root_written_label(p), _root_keyed_value(subj, p), k) if k := _root_kind(subj, c, p)
 
 else := _m_isnt(_root_label(p), v, _text_items_kind) if {
 	_text_list_root(c, p)
@@ -276,11 +276,11 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	c.op in _two_sided_ops
 	not _list_cmp(c)
 	_side_root(c, p)
-	k := _m_right_needs(c, _root_value(subj, p))
+	k := _m_right_needs(c, _root_keyed_value(subj, p))
 } else := "a number" if {
 	object.get(c, "ergo/for", false) == true
 	_added_root(c, p)
-	v := _root_value(subj, p)
+	v := _root_keyed_value(subj, p)
 	not is_number(v)
 } else := "text" if {
 	object.get(c, "ergo/for", false) == true
@@ -443,6 +443,8 @@ _root_value(subj, p) := _ref_read(p) if {
 	shown := _as_subject_part(p)
 	_read_state(subj, shown) == "value"
 }
+
+_root_keyed_value(subj, p) := _root_value(subj, [_tally_key(s) | some s in p])
 
 _root_label(p) := _ref_name(p) if _builtin(p)
 
@@ -622,11 +624,14 @@ _tally_root_fault(subj, c, p) := [x | some x in _tally_steps(subj, _as_subject_p
 	k := _tally_kind(v, true, _tally_ends_in_list(c, p))
 }
 
-_tally_root_label(c, p, keyed) := concat("", array.concat([_root_label(array.slice(p, 0, i))], [_step_name(j, p[j]) | some j in numbers.range(i, count(p) - 1)])) if {
+_tally_root_label(c, p, keyed) := _root_written_label(p) if {
 	object.get(c, "ergo/whose", false) == true
+} else := _root_label(keyed)
+
+_root_written_label(p) := concat("", array.concat([_root_label(array.slice(p, 0, i))], [_step_name(j, p[j]) | some j in numbers.range(i, count(p) - 1)])) if {
 	i := min({j | some j, s in p; _tally_key(s) != s})
 	i > 0
-} else := _root_label(keyed)
+} else := _root_label(p)
 
 _tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(keyed, 0, j), list_end, j == count(keyed)) | some j in numbers.range(2, count(keyed))] if {
 	keyed := [_tally_key(s) | some s in shown]
