@@ -48014,5 +48014,1483 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an exists condition in an every's or some's whose leaves out an item whose field is missing",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "commits",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "every_before": "every check_runs whose conclusion exists and whose conclusion is \"success\" exists",
+            "every_after": "every check_runs whose conclusion is \"success\" and whose conclusion exists exists",
+            "every_no_guard": "every check_runs whose conclusion is \"success\" exists",
+            "every_guard_on_name": "every check_runs whose name exists and whose conclusion is \"success\" exists",
+            "some_before": "some check_runs whose conclusion exists and whose conclusion is \"success\" is in $params.allowed",
+            "some_after": "some check_runs whose conclusion is \"success\" and whose conclusion exists is in $params.allowed",
+            "some_no_guard": "some check_runs whose conclusion is \"failure\" exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "allowed": [
+        {
+          "name": "other"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "description": "an exists condition leaves out an item whose field is null under every and some, written before or after the condition it guards, and one it doesn't guard still fails",
+        "rules": [
+          "walk.items",
+          "walk.some",
+          "present.missing",
+          "sentence.whose.undecided"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "name": "unit",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "unit",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "lint",
+                  "conclusion": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "every_after",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "every_before",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "every_guard_on_name",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/2/conclusion"
+                        ],
+                        "name": "check_runs[2].conclusion",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/2"
+                    ],
+                    "message": "conclusion is null",
+                    "name": "item 3 of check_runs",
+                    "value": {
+                      "name": "lint",
+                      "conclusion": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_guard_on_name"
+                ],
+                "message": "",
+                "name": "every check_runs whose name exists and whose conclusion is \"success\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of check_runs: conclusion is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "every_no_guard",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/2/conclusion"
+                        ],
+                        "name": "check_runs[2].conclusion",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/2"
+                    ],
+                    "message": "conclusion is null",
+                    "name": "item 3 of check_runs",
+                    "value": {
+                      "name": "lint",
+                      "conclusion": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_no_guard"
+                ],
+                "message": "",
+                "name": "every check_runs whose conclusion is \"success\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of check_runs: conclusion is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "some_after",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0]",
+                        "outcome": "usable",
+                        "value": {
+                          "conclusion": "success",
+                          "name": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/0"
+                    ],
+                    "message": "item 1 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "name": "unit"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1"
+                        ],
+                        "name": "check_runs[1]",
+                        "outcome": "usable",
+                        "value": {
+                          "conclusion": "success",
+                          "name": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": "item 2 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "name": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/allowed"
+                    ],
+                    "name": "$params.allowed",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "name": "other"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_after"
+                ],
+                "message": "",
+                "name": "some check_runs whose conclusion is \"success\" and whose conclusion exists is in $params.allowed"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": null,
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]; item 2 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "some_before",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0]",
+                        "outcome": "usable",
+                        "value": {
+                          "conclusion": "success",
+                          "name": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/0"
+                    ],
+                    "message": "item 1 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "name": "unit"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1"
+                        ],
+                        "name": "check_runs[1]",
+                        "outcome": "usable",
+                        "value": {
+                          "conclusion": "success",
+                          "name": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": "item 2 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "name": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/allowed"
+                    ],
+                    "name": "$params.allowed",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "name": "other"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_before"
+                ],
+                "message": "",
+                "name": "some check_runs whose conclusion exists and whose conclusion is \"success\" is in $params.allowed"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": null,
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]; item 2 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "some_no_guard",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/2/conclusion"
+                        ],
+                        "name": "check_runs[2].conclusion",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/2"
+                    ],
+                    "message": "conclusion is null",
+                    "name": "item 3 of check_runs",
+                    "value": {
+                      "name": "lint",
+                      "conclusion": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_no_guard"
+                ],
+                "message": "",
+                "name": "some check_runs whose conclusion is \"failure\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of check_runs: conclusion is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "an exists condition leaves out an item whose field is missing under every and some, written before or after the condition it guards, and one it doesn't guard still fails",
+        "rules": [
+          "walk.items",
+          "walk.some",
+          "present.missing",
+          "sentence.whose.undecided",
+          "path.absent"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "name": "unit",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "unit",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "lint"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "every_after",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "every_before",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "every_guard_on_name",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/2"
+                        ],
+                        "name": "check_runs[2].conclusion",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/2"
+                    ],
+                    "message": "conclusion is missing",
+                    "name": "item 3 of check_runs",
+                    "value": {
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_guard_on_name"
+                ],
+                "message": "",
+                "name": "every check_runs whose name exists and whose conclusion is \"success\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of check_runs: conclusion is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "every_no_guard",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/2"
+                        ],
+                        "name": "check_runs[2].conclusion",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/2"
+                    ],
+                    "message": "conclusion is missing",
+                    "name": "item 3 of check_runs",
+                    "value": {
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_no_guard"
+                ],
+                "message": "",
+                "name": "every check_runs whose conclusion is \"success\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of check_runs: conclusion is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "some_after",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0]",
+                        "outcome": "usable",
+                        "value": {
+                          "conclusion": "success",
+                          "name": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/0"
+                    ],
+                    "message": "item 1 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "name": "unit"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1"
+                        ],
+                        "name": "check_runs[1]",
+                        "outcome": "usable",
+                        "value": {
+                          "conclusion": "success",
+                          "name": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": "item 2 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "name": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/allowed"
+                    ],
+                    "name": "$params.allowed",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "name": "other"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_after"
+                ],
+                "message": "",
+                "name": "some check_runs whose conclusion is \"success\" and whose conclusion exists is in $params.allowed"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]; item 2 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "some_before",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0]",
+                        "outcome": "usable",
+                        "value": {
+                          "conclusion": "success",
+                          "name": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/0"
+                    ],
+                    "message": "item 1 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "name": "unit"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/1"
+                        ],
+                        "name": "check_runs[1]",
+                        "outcome": "usable",
+                        "value": {
+                          "conclusion": "success",
+                          "name": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/1"
+                    ],
+                    "message": "item 2 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "name": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/allowed"
+                    ],
+                    "name": "$params.allowed",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "name": "other"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_before"
+                ],
+                "message": "",
+                "name": "some check_runs whose conclusion exists and whose conclusion is \"success\" is in $params.allowed"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]; item 2 of check_runs is {\"conclusion\": \"success\", \"name\": \"unit\"}, and $params.allowed is [{\"name\": \"other\"}]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "some_no_guard",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/2"
+                        ],
+                        "name": "check_runs[2].conclusion",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/2"
+                    ],
+                    "message": "conclusion is missing",
+                    "name": "item 3 of check_runs",
+                    "value": {
+                      "name": "lint"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_no_guard"
+                ],
+                "message": "",
+                "name": "some check_runs whose conclusion is \"failure\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of check_runs: conclusion is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an exists condition in an every's whose with if any can leave out every item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "commits",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "guard_before": "every check_runs whose conclusion exists and whose conclusion is \"success\", if any, exists",
+            "guard_after": "every check_runs whose conclusion is \"success\" and whose conclusion exists, if any, exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "every with if any passes when an exists condition leaves out every item, because its field is null",
+        "rules": [
+          "walk.items",
+          "present.missing",
+          "sentence.whose.every",
+          "sentence.every.if_any"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "name": "lint",
+                  "conclusion": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "guard_after",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "guard_before",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "every with if any passes when an exists condition leaves out every item, because its field is missing",
+        "rules": [
+          "walk.items",
+          "present.missing",
+          "sentence.whose.every",
+          "sentence.every.if_any",
+          "path.absent"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "name": "lint"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "guard_after",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "guard_before",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an item an exists condition can't read is not left out, and a does not exist condition doesn't leave out an item for the others",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "commits",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "missing_not_rescued": "every check_runs whose conclusion does not exist and whose conclusion is \"success\" exists",
+            "unreadable_step": "every check_runs whose tags.name exists exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "does not exist finds the field missing and another condition on it can't be decided, and an exists whose path steps through a list can't be read, so both fail",
+        "rules": [
+          "walk.items",
+          "walk.every",
+          "present.missing",
+          "path.unusable",
+          "sentence.whose.undecided"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "name": "lint",
+                  "tags": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "missing_not_rescued",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0].conclusion",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/0"
+                    ],
+                    "message": "conclusion is missing",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "name": "lint",
+                      "tags": []
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/missing_not_rescued"
+                ],
+                "message": "",
+                "name": "every check_runs whose conclusion does not exist and whose conclusion is \"success\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "lint",
+                    "tags": []
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: conclusion is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "unreadable_step",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/commits/0/check_runs/0/tags"
+                        ],
+                        "name": "check_runs[0].tags.name",
+                        "outcome": "unusable",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/commits/0/check_runs/0"
+                    ],
+                    "message": "tags is [], which isn't an object",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "name": "lint",
+                      "tags": []
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/unreadable_step"
+                ],
+                "message": "",
+                "name": "every check_runs whose tags.name exists exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "lint",
+                    "tags": []
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: tags is [], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

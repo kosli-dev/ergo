@@ -872,13 +872,20 @@ _under_location(l, at) if startswith(l, concat("", [at, "/"]))
 
 _for_whose(item, e, names) := {"undecided": _for_undecided(undecided, kept, e), "kept": kept} if {
 	causes := [_for_focus_cause(c, e) | some c in item.whose] with input as {"ergo/names": names}
-	undecided := [x | some i, x in causes; _for_cause_undecided(x, item.whose[i])] with input as {"ergo/names": names}
+	undecided := [x | some i, x in causes; _for_cause_undecided(x, item.whose[i]); not _for_guarded_out(item.whose, causes)] with input as {"ergo/names": names}
 	kept := count([c | some c in causes; c == "value"]) == 0
 }
 
 _for_cause_undecided(x, _) if not x in _not_failing_causes
 
 _for_cause_undecided("value", c) if "value" in _walked_root_states(c)
+
+_for_guarded_out(whose, causes) if {
+	some i, c in whose
+	c.op == "present"
+	causes[i] == "value"
+	not _for_cause_undecided("value", c)
+}
 
 _for_focus_cause(c, e) := "unusable" if {
 	_node_param_broken(c)

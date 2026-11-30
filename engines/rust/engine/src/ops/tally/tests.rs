@@ -3353,3 +3353,81 @@ fn a_count_over_an_empty_list_says_only_a_list_after_is_in_ignoring_case_that_wa
         );
     }
 }
+
+#[test]
+fn an_exists_condition_that_finds_its_field_missing_leaves_the_item_out_of_a_count_or_sum_whatever_the_other_conditions_give()
+ {
+    for sentence in [
+        "count of items whose v exists and whose v is 1 is 1",
+        "count of items whose v is 1 and whose v exists is 1",
+        "sum of items.v that exists and that is at least 0 is 1",
+        "sum of items.v that is at least 0 and that exists is 1",
+    ] {
+        assert_eq!(
+            cause_and_row(sentence, json!([{"v": 1}, {"v": null}]), json!({})).0,
+            Cause::Satisfied,
+            "{sentence}"
+        );
+    }
+    for sentence in [
+        "count of items whose v exists and whose v is 1 is 1",
+        "count of items whose v is 1 and whose v exists is 1",
+    ] {
+        assert_eq!(
+            cause_and_row(sentence, json!([{"v": 1}, {"v": null}, {}]), json!({})).0,
+            Cause::Satisfied,
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn a_count_says_only_a_param_it_cannot_read_when_an_exists_condition_leaves_out_every_item() {
+    for sentence in [
+        "count of items whose v exists and whose v is $params.want is 0",
+        "count of items whose v is $params.want and whose v exists is 0",
+    ] {
+        assert_eq!(
+            cause_and_row(sentence, json!([{"v": null}, {}]), json!({})),
+            (Cause::Absent, "$params.want is missing".to_string()),
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn an_exists_condition_on_the_value_counted_or_summed_leaves_out_an_item_where_the_value_is_missing()
+ {
+    for sentence in [
+        "count of items.v that exists is 1",
+        "sum of items.v that exists is 1",
+        "sum of items.v that exists and that is at least 0 is 1",
+        "sum of items.v that is at least 0 and that exists is 1",
+        "count of items.a.v that exists is 1",
+    ] {
+        assert_eq!(
+            cause_and_row(
+                sentence,
+                json!([{"v": 1, "a": {"v": 1}}, {}, {"a": null}]),
+                json!({})
+            )
+            .0,
+            Cause::Satisfied,
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn an_exists_condition_on_the_value_counted_does_not_leave_out_an_item_the_path_cannot_go_through()
+{
+    assert_eq!(
+        cause_and_row(
+            "count of items.a.v that exists is 1",
+            json!([{"a": {"v": 1}}, {"a": "s"}]),
+            json!({})
+        )
+        .0,
+        Cause::Unusable
+    );
+}

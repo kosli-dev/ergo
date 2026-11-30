@@ -166,3 +166,31 @@ test_an_item_whose_walked_field_is_missing_reads_as_absent_even_when_the_check_f
 	r := ergo._walk_row(ergo._s_written_check("every xs.v exists"), {"xs": [{"v": 1}, {}, {"v": null}]})
 	[[f.cause, object.get(f, "read_outcome", "")] | some f in r.fails] == [["value", "absent"], ["value", ""]]
 }
+
+test_an_exists_condition_that_finds_its_field_missing_leaves_the_item_out_whatever_the_other_conditions_give if {
+	every s in ["every xs whose v exists and whose v is 1 exists", "every xs whose v is 1 and whose v exists exists"] {
+		r := ergo._walk_row(ergo._s_written_check(s), {"xs": [{"v": 1}, {"v": null}, {"w": 2}]})
+		r.cause == "satisfied"
+		r.fails == []
+	}
+}
+
+test_an_exists_condition_does_not_leave_out_an_item_it_cannot_read if {
+	every s in ["every xs whose v exists and whose v is 1 exists", "every xs whose v is 1 and whose v exists exists"] {
+		r := ergo._walk_row(ergo._s_written_check(s), {"xs": [{"v": 1}, "s", null]})
+		[f.cause | some f in r.fails] == ["not_an_object", "not_an_object"]
+	}
+}
+
+test_an_exists_condition_on_the_value_walked_leaves_out_an_item_where_the_value_is_missing if {
+	every s in ["every xs.v that exists is 1", "every xs.v that is 1 and that exists is 1"] {
+		r := ergo._walk_row(ergo._s_written_check(s), {"xs": [{"v": 1}, {}, {"v": null}]})
+		r.cause == "satisfied"
+		r.fails == []
+	}
+}
+
+test_an_exists_condition_on_one_field_does_not_leave_out_an_item_another_condition_cannot_read if {
+	r := ergo._walk_row(ergo._s_written_check("every xs whose w exists and whose v is 1 exists"), {"xs": [{"v": 1, "w": 1}, {"v": null, "w": 1}]})
+	[f.cause | some f in r.fails] == ["null"]
+}

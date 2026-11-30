@@ -419,7 +419,8 @@ _walk_judge(check, w, e, true) := j if {
 _walk_judge(check, w, e, false) := _walk_judgement(check, w, e)
 
 _walk_judgement(check, w, e) := {"kept": kept, "passed": passed, "failure": failure} if {
-	undecided := [[c, cause] | some c in check.whose; cause := _focus_cause(c, e); not cause in _not_failing_causes]
+	causes := [_focus_cause(c, e) | some c in check.whose]
+	undecided := [[c, causes[i]] | some i, c in check.whose; not causes[i] in _not_failing_causes; not _guarded_out(check.whose, causes)]
 	kept := count([c | some c in check.whose; _focus_cause(c, e) == "value"]) == 0
 	leaf := _walk_target(check.check, e.r)
 	passed := _walk_passed(undecided, kept, leaf, e.iv)
@@ -432,6 +433,12 @@ _focus_entry(e) := object.union(object.remove(e, ["i", "iv", "r"]), {"i": e.c, "
 } else := e
 
 _focus_cause(c, e) := _row_cause(c, e.iv, "") if e.r == []
+
+else := "value" if {
+	_present_on_focus(c)
+	_focus_lost(e, c)
+	_focus_lost_state(e) in _no_value_states
+}
 
 else := _focus_lost_state(e) if _focus_lost(e, c)
 

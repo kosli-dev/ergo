@@ -114523,5 +114523,230 @@
         "compliant": false
       }
     ]
+  },
+  {
+    "description": "an exists condition in a for line's whose leaves out an item whose field is missing",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "commits",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "guard_before": {
+              "for": "every check_runs whose conclusion exists and whose conclusion is \"success\" as run",
+              "assert": "run.name is \"unit\""
+            },
+            "guard_after": {
+              "for": "every check_runs whose conclusion is \"success\" and whose conclusion exists as run",
+              "assert": "run.name is \"unit\""
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "an exists condition on a for line leaves out an item whose field is null, written before or after the condition it guards",
+        "rules": [
+          "for.walk",
+          "walk.items",
+          "present.missing"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "name": "unit",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "unit",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "lint",
+                  "conclusion": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "guard_after",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "guard_before",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint",
+                    "conclusion": null
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "an exists condition on a for line leaves out an item whose field is missing, written before or after the condition it guards",
+        "rules": [
+          "for.walk",
+          "walk.items",
+          "present.missing",
+          "path.absent"
+        ],
+        "input": {
+          "commits": [
+            {
+              "sha": "abc",
+              "check_runs": [
+                {
+                  "name": "unit",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "unit",
+                  "conclusion": "success"
+                },
+                {
+                  "name": "lint"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "guard_after",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "guard_before",
+            "inputs": [
+              {
+                "locations": [
+                  "/commits/0/check_runs/0",
+                  "/commits/0/check_runs/1",
+                  "/commits/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "unit",
+                    "conclusion": "success"
+                  },
+                  {
+                    "name": "lint"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "abc",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

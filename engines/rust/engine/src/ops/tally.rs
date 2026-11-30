@@ -677,8 +677,14 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             .iter()
             .map(|check| (check, walk::focus_verdict(check, item, &at, &focus).0.cause))
             .collect();
+        let guarded = verdicts
+            .iter()
+            .any(|(check, cause)| walk::leaves_out(check, *cause));
         let mut undecided = false;
         for (check, cause) in &verdicts {
+            if guarded {
+                break;
+            }
             if cause.is_failure() || emptied.iter().any(|empty| std::ptr::eq(*empty, *check)) {
                 undecided = true;
                 match walk::item_own(check, item, &walked, &outer) {
@@ -1754,7 +1760,10 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             let focus = walk::focus_ctx(item, &outer);
             let name = walked.item_name(&item.item_segs);
             let mut undecided = false;
-            for check in &counted.whose {
+            let guarded = counted.whose.iter().any(|check| {
+                walk::leaves_out(check, walk::focus_verdict(check, item, &at, &focus).0.cause)
+            });
+            for check in counted.whose.iter().filter(|_| !guarded) {
                 let (verdict, lost) = walk::focus_verdict(check, item, &at, &focus);
                 if !verdict.cause.is_failure()
                     && !emptied.iter().any(|empty| std::ptr::eq(*empty, check))

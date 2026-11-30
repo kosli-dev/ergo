@@ -207,3 +207,32 @@ test_a_count_of_a_value_it_cannot_walk_is_unusable_but_one_that_stops_before_the
 	_list_outcome({"p": 3}, "count of p.b is 1") == "usable"
 	_list_outcome({"items": "x"}, "sum of items.usd is 30") == "usable"
 }
+
+test_an_exists_condition_that_finds_its_field_missing_leaves_the_item_out_of_a_count_or_sum_whatever_the_other_conditions_give if {
+	every s in ["count of xs whose v exists and whose v is 1 is 1", "count of xs whose v is 1 and whose v exists is 1", "sum of xs.v that exists and that is at least 0 is 1", "sum of xs.v that is at least 0 and that exists is 1"] {
+		side := ergo._m_tally_parts(ergo._s_written_check(s))[0]
+		t := ergo._tally({"xs": [{"v": 1}, {"v": null}]}, side)
+		t.states == set()
+		t.value == 1
+	}
+	every s in ["count of xs whose v exists and whose v is 1 is 1", "count of xs whose v is 1 and whose v exists is 1"] {
+		side := ergo._m_tally_parts(ergo._s_written_check(s))[0]
+		t := ergo._tally({"xs": [{"v": 1}, {"v": null}, {}]}, side)
+		t.states == set()
+		t.value == 1
+	}
+}
+
+test_an_exists_condition_on_the_value_counted_or_summed_leaves_out_an_item_where_the_value_is_missing if {
+	every s in ["count of xs.v that exists is 1", "sum of xs.v that exists is 1", "sum of xs.v that exists and that is at least 0 is 1", "sum of xs.v that is at least 0 and that exists is 1", "count of xs.a.v that exists is 1"] {
+		side := ergo._m_tally_parts(ergo._s_written_check(s))[0]
+		t := ergo._tally({"xs": [{"v": 1, "a": {"v": 1}}, {}, {"a": null}]}, side)
+		t.states == set()
+		t.value == 1
+	}
+}
+
+test_an_exists_condition_on_the_value_counted_does_not_leave_out_an_item_the_path_cannot_go_through if {
+	side := ergo._m_tally_parts(ergo._s_written_check("count of xs.a.v that exists is 1"))[0]
+	ergo._tally({"xs": [{"a": {"v": 1}}, {"a": "s"}]}, side).states == {"unusable"}
+}

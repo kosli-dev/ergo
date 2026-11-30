@@ -2482,3 +2482,74 @@ fn a_null_item_of_a_list_after_is_in_ignoring_case_is_said_beside_an_item_that_f
         );
     }
 }
+
+#[test]
+fn an_exists_condition_that_finds_its_field_missing_leaves_the_item_out_whatever_the_other_conditions_give()
+ {
+    for sentence in [
+        "every xs whose v exists and whose v is 1 exists",
+        "every xs whose v is 1 and whose v exists exists",
+    ] {
+        let out = row_of(
+            sentence,
+            json!({"xs": [{"v": 1}, {"v": null}, {"w": 2}]}),
+            json!({}),
+        );
+        assert_eq!(
+            (out.verdict.cause, out.message),
+            (Cause::Satisfied, None),
+            "{sentence}"
+        );
+    }
+    for sentence in [
+        "some xs whose v exists and whose v is 2 exists",
+        "some xs whose v is 2 and whose v exists exists",
+    ] {
+        let out = row_of(
+            sentence,
+            json!({"xs": [{"v": 1}, {"v": null}, {"w": 2}]}),
+            json!({}),
+        );
+        assert_eq!(out.verdict.cause, Cause::Value, "{sentence}");
+    }
+}
+
+#[test]
+fn an_exists_condition_does_not_leave_out_an_item_it_cannot_read() {
+    for sentence in [
+        "every xs whose v exists and whose v is 1 exists",
+        "every xs whose v is 1 and whose v exists exists",
+    ] {
+        let out = row_of(sentence, json!({"xs": [{"v": 1}, "s", null]}), json!({}));
+        assert_eq!(out.verdict.cause, Cause::NotAnObject, "{sentence}");
+    }
+}
+
+#[test]
+fn an_exists_condition_on_one_field_does_not_leave_out_an_item_another_condition_cannot_read() {
+    let out = row_of(
+        "every xs whose w exists and whose v is 1 exists",
+        json!({"xs": [{"v": 1, "w": 1}, {"v": null, "w": 1}]}),
+        json!({}),
+    );
+    assert_eq!(out.verdict.cause, Cause::Null);
+}
+
+#[test]
+fn an_exists_condition_on_the_value_walked_leaves_out_an_item_where_the_value_is_missing() {
+    for sentence in [
+        "every xs.v that exists is 1",
+        "every xs.v that is 1 and that exists is 1",
+    ] {
+        let out = row_of(
+            sentence,
+            json!({"xs": [{"v": 1}, {}, {"v": null}]}),
+            json!({}),
+        );
+        assert_eq!(
+            (out.verdict.cause, out.message),
+            (Cause::Satisfied, None),
+            "{sentence}"
+        );
+    }
+}
