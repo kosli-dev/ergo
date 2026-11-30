@@ -5623,3 +5623,32 @@ fn an_exists_condition_on_a_for_line_that_finds_its_field_missing_leaves_the_ite
         );
     }
 }
+
+#[test]
+fn a_count_beside_a_plus_in_a_sentence_reads_its_root_once_before_any_item_on_an_empty_list() {
+    for assertion in [
+        "x.n is at least count of zs plus 1",
+        "x.n is at least 1 plus count of zs",
+        "count of zs plus 1 is at most x.n",
+    ] {
+        for line in ["every xs, if any, as x", "every xs as x"] {
+            let (cause, message) =
+                for_row(line, &[assertion], json!({"xs": [], "zs": "s"}), json!({}));
+            assert_eq!(cause, "unusable", "{line} / {assertion}");
+            assert!(
+                message.starts_with("zs is \"s\", which isn't a list or an object"),
+                "{line} / {assertion}: {message}"
+            );
+        }
+        assert_eq!(
+            for_row(
+                "every xs as x",
+                &[assertion],
+                json!({"xs": [{"n": 5}, {"n": 6}], "zs": null}),
+                json!({})
+            ),
+            ("null".to_string(), "zs is null".to_string()),
+            "{assertion}"
+        );
+    }
+}
