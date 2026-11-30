@@ -3135,7 +3135,9 @@
                     ],
                     "name": "licenses[1]",
                     "outcome": "unusable",
-                    "value": null
+                    "value": {
+                      "a": 1
+                    }
                   }
                 ],
                 "kind": "item",
@@ -3179,7 +3181,9 @@
                     ],
                     "name": "licenses[3]",
                     "outcome": "unusable",
-                    "value": null
+                    "value": [
+                      "GPL"
+                    ]
                   }
                 ],
                 "kind": "item",
@@ -3556,6 +3560,137 @@
     ]
   },
   {
+    "description": "subjects in a field of each item identified by their value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "lic": {
+          "from": "every xs.lic",
+          "identified_by": "its value"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "lic",
+          "min_subjects": 0,
+          "checks": {
+            "c": "lic exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "keep in the read of the id the object that can't be an id",
+        "rules": [
+          "ids.forms",
+          "unique_ids"
+        ],
+        "input": {
+          "xs": [
+            {
+              "lic": "MIT"
+            },
+            {
+              "lic": {
+                "a": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/xs/1/lic"
+                    ],
+                    "name": "xs[1].lic",
+                    "outcome": "unusable",
+                    "value": {
+                      "a": 1
+                    }
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/xs/1"
+                ],
+                "message": "lic is {\"a\": 1}, which isn't text, a number or true or false",
+                "name": "item 2 of xs",
+                "value": {
+                  "lic": {
+                    "a": 1
+                  }
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated lic ids",
+                "value": []
+              }
+            ],
+            "message": "item 2 of xs: lic is {\"a\": 1}, which isn't text, a number or true or false",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/xs/0/lic"
+                ],
+                "name": "lic",
+                "value": "MIT"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "MIT",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/xs/1/lic"
+                ],
+                "name": "lic",
+                "value": {
+                  "a": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "the whole input identified by its value",
     "policy": {
       "ergo_spec": "{{spec}}",
@@ -3602,7 +3737,9 @@
                 ],
                 "name": "$input",
                 "outcome": "unusable",
-                "value": null
+                "value": {
+                  "ok": true
+                }
               }
             ],
             "message": "$input is {\"ok\": true}, which isn't text, a number or true or false",

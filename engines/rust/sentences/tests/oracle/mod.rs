@@ -108,6 +108,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("c whose type is \"library\"", "c whose type is \"library\""),
     ("c.licenses", "c.licenses"),
     ("every xs.bs", "every xs.bs"),
+    ("every xs.lic", "every xs.lic"),
     ("every xs.meta", "every xs.meta"),
     ("lic.terms", "lic.terms"),
     ("los", "los"),
