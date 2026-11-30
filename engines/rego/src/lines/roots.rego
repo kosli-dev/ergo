@@ -277,6 +277,11 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	not _list_cmp(c)
 	_side_root(c, p)
 	k := _m_right_needs(c, _root_value(subj, p))
+} else := "a number" if {
+	object.get(c, "ergo/for", false) == true
+	_added_root(c, p)
+	v := _root_value(subj, p)
+	not is_number(v)
 } else := "text" if {
 	object.get(c, "ergo/for", false) == true
 	_builtin(p)
@@ -309,6 +314,13 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	w := c.right.literal
 	w != null
 	type_name(_root_value(subj, p)) != type_name(w)
+}
+
+_added_root(c, p) if {
+	some f in _compare_sides
+	side := object.get(c, f, null)
+	is_object(side)
+	p in object.get(side, "add", [])
 }
 
 _keys_by(c, p) if {
