@@ -65,20 +65,11 @@ for / a count of a part of a subject that is a list, in a for line's own whose, 
 for / a count of a part of a subject that is a list, in a for line's own whose, is said once / an item whose part holds text fails as unusable and is said once
 for / a count of a part of a subject that is a list, in a for line's own whose, is said once / an item without the part fails as absent and is said once
 for / a count of on a for line walks a list in the middle of a part, a parent or $input / a null part fails as null, and a missing $input list as absent
-for / a count of on a for line walks a list in the middle of a part, a parent or $input / an empty list counts nothing
 for / a count of on a for line walks a list in the middle of a part, a parent or $input / an item without the name fails as absent
-for / a count of or a sum of in a whose on a for line reads its list before any item, so a list it can't read fails the check on an empty list too / a null item fails as not_an_object
-for / a count of or a sum of in a whose on a for line reads its list before any item, so a list it can't read fails the check on an empty list too / an item without the name fails as absent, said once
-for / a count of or a sum of in a whose on a for line reads its list before any item, so a list it can't read fails the check on an empty list too / items that aren't objects fail as not_an_object
-for / a count of or a sum of in a whose on a for line reads its list before any item, so a list it can't read fails the check on an empty list too / with items, an item without the name is said once, with no item in front
 for / a count of the params whose field is a value, with a number in the params / fails as unusable and names the params and what they are
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 5 items without the name
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 5 items without the name, and items of the line without their own
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 7 items without the name
-for / a failed sentence on a for line lists its inputs in the order of its kind / a walk lists what starts at an alias first, both in name order, and a comparison or a count lists its left side and then its right side
-for / a failed sentence that counts items whose a parent's field matches lists the parent's value / lists the parent's value and its location beside the count
-for / a failed sentence that counts items whose a part matches lists the part's value / lists the part's value and its location, with the part, beside the count
-for / a failed sentence that counts items whose field matches the for line's alias doesn't list the counted list on its assertion / lists the count and the alias on the item, and nothing on the assertion, because the counted list reads fine
 for / a for alias read by a position, then a key, then a key from a field: w[0].a named by zz exists / fails as unusable when the item at the position is a number and the field is a number
 for / a for item that is a list, read by position and then by a key from a field: w[0] named by zz does not exist / with the key field a number
 for / a for item that is a list, read by position and then by a key from a field: w[0] named by zz is 1 / with the key field a number
@@ -134,8 +125,6 @@ for / a for line with if any whose sentence reads a subject field on the left of
 for / a for line with if any whose sentence reads a subject field on the left of a compare / names a field that is text once, with one item
 for / a for line with one item runs the sentences that don't read its alias on an empty list it tolerates / fails as null when a field a sentence reads is null and there are no commits
 for / a for line with one item runs the sentences that don't read its alias on an empty list it tolerates / fails each sentence that doesn't read commit when there are no commits, names what it read once with no item, and skips the sentences that read commit
-for / a for line's count whose whose reads a list named by a key of the subject / names the list once when it isn't a list, with no item in front
-for / a for line's count whose whose reads a parent's field named by the line's alias / names the item when the field it names is missing
 for / a for line's sentence reads a field it can't use / an empty list still lists the root on the sentence
 for / a for line's sentence reads a field it can't use / the field is unusable on the row, as a $params ref is
 for / a for line's sentence that reads a root of the wrong type, which doesn't depend on the item / names the root first, then the empty list, and fails with the worse cause
@@ -145,8 +134,6 @@ for / a list beside the first with a broken list inside it / the broken list is 
 for / a name read from outside the item and walked on the right of is in on a for line is said once, with no item / a list of names of more than one kind fails as unusable and is said once
 for / a name whose path goes on past its list / a missing title fails its pull request as absent, without checking the sentence
 for / a named by key read from $params on a for line over a null item, with the second list missing / names $params.k once and then the missing list
-for / a named by key that is an alias of the for line is read before any item of the counted list, so it fails on an empty list too / fails as unusable when the key x isn't text, even with es empty, because the key is read before any item and before .k is looked at
-for / a named by key that is an alias of the for line is read before any item of the list an every with if any walks, so it fails on an empty list too / fails as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text
 for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too / fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text
 for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is empty with no if any, saying es once and then the key for the item of xs that holds 3
 for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is missing, saying es once and then the key for the item of xs that holds 3
@@ -155,15 +142,9 @@ for / a parent's part that a for line's sentence walks fails it on an empty list
 for / a parent's part that a for line's sentence walks fails it on an empty list when an item of it can't be read / fails, with an empty rows, when an item of it is null
 for / a parent's part that a for line's sentence walks fails it on an empty list when an item of it can't be read / fails, with an empty rows, when it holds names of more than one kind
 for / a part that a for line walks as a list fails it on an empty list when an item of it can't be read / fails, with an empty rows, when it holds names of more than one kind
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds a list of objects and the list has an item
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds an empty list and the list has an item
 for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds an empty list and the list has no item
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds an object with a list and the list has an item
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds null and the list has an item
 for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds null and the list has no item
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds text and the list has an item
 for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part holds text and the list has no item
-for / a part that holds a list is walked by a whose in `count of xs whose v is in pl.z is 0` / the part is missing
 for / a part that holds a list is walked in the whose of a for line and in a whose under it / a missing part fails as absent
 for / a part that holds a list is walked in the whose of a for line and in a whose under it / a null part fails as null
 for / a part that holds a list is walked in the whose of a for line and in a whose under it / a part that is text fails as unusable
@@ -175,9 +156,7 @@ for / a second for list whose whose reads a root through the first alias that ca
 for / a sentence under two for lines that reads a list from the params after is in, with no list / lists the missing list in the assertion entry beside the items that fail on their own
 for / a some walk on a for line whose whose reads $input / lists the alias first, then what the whose reads
 for / a sum of a key of the params, with params as a list / fails as unusable and names the params and what they are
-for / a walk on a for line of a child subject whose whose reads the parent / lists the alias first, then the parent's field
 for / a walk on a for line whose assertion reads $input and whose whose reads the alias / lists the alias first, then $input
-for / a walk on a for line whose path is named with a character that sorts before $ / lists the alias first, then the walked path, with no whose
 for / a walk on a for line whose whose reads $input after the item's alias / lists the alias first, then what the whose reads
 for / a walk on a for line whose whose reads $input on its left / lists the alias first, then what the whose reads
 for / a walk over the second item of a for line whose whose reads $input / lists the alias first in the inputs of each second item
@@ -281,10 +260,6 @@ list_items / a part read inside a whose on a subject that is a list, missing, nu
 list_items / a part read inside a whose on a subject that is a list, missing, null or not an object / a part that isn't an object fails as unusable
 list_items / a part that holds a list, walked after matches in a whose, is said once / values that aren't patterns fail as unusable and are said once
 list_items / a second for item that starts at an alias holding a list reads each item of it / an empty alias fails as value, and an item that isn't an object as not_an_object
-list_items / an alias that is a list is read item by item on the right of a list phrase, after every, in a whose and in a that / an empty alias fails as value
-list_items / an alias that is a list is read item by item on the right of a list phrase, after every, in a whose and in a that / an item that isn't an object fails as unusable
-list_items / an alias that is a list is read item by item on the right of a list phrase, after every, in a whose and in a that / an item whose field is null fails as null
-list_items / an alias that is a list is read item by item on the right of a list phrase, after every, in a whose and in a that / an item with no field fails as absent
 list_items / an any_of option that reads a field of a subject that is a list outside what it reads item by item fails on its own / the option that reads each item decides
 list_items / two names read from outside the item in a whose, each with items that can't be used, are each named once, worst cause first and then by name / an item of the part has no name
 list_items / two names read from outside the item in a whose, each with items that can't be used, are each named once, worst cause first and then by name / both hold more than one kind of value
@@ -308,13 +283,9 @@ messages / a count of a list in a list, read by a position and a key from a fiel
 messages / a count of a path with a key from a field names the value once whatever the field holds / the key field is missing
 messages / a count of a path with a key from a field names the value once whatever the field holds / the key field is null
 messages / a count of a path with a key from a field names the value once whatever the field holds / the key field isn't text
-messages / a count of in a for line, and the order of its roots / names the $params root first and each root once
 messages / a counted list that is null beside a missing $params root in the whose of another count / fs is null, no x in the params, and one item of es without v
 messages / a counted list that is null beside a missing $params root in the whose of another count / fs is text, no x in the params, and one item of es without v, so the list entry for fs says only fs and fails as unusable
 messages / a field after is in ignoring case that isn't a list is a root, sorted with the others by cause / x is null and ls is text
-messages / a for alias after is in that isn't a list, missing or null, on an empty list / names the alias's field, with the item of the for line in front
-messages / a for alias after is in that isn't a list, missing or null, on an empty list / says the alias's field is missing, then the list, in the item
-messages / a for alias after is in that isn't a list, missing or null, on an empty list / says the alias's field is null, then the list, in the item
 messages / a for item with a whose that reads a part over items that aren't all objects / names the part first, once, then each item in turn
 messages / a for item with a whose that reads a part over items that aren't all objects / names the part first, once, then the inner items
 messages / a for line over two lists, with a sentence that walks a list of the subject / names each item of the subject's list once, with no item of the for line in front, because the sentence doesn't read the for line's items
@@ -335,7 +306,6 @@ messages / a position and a key after a null / names the null step, then a key t
 messages / a root and the list it is read beside that both can't be read are both said, roots first, with the worst cause / a root of the wrong type and a list that is missing fail as unusable
 messages / a root and the list it is read beside that both can't be read are both said, roots first, with the worst cause / a root that is missing and a list that is null fail as absent
 messages / a root and the list it is read beside that both can't be read are both said, roots first, with the worst cause / a root that is null and a list that is text fail as unusable
-messages / a root and the list it is read beside that both can't be read are both said, roots first, with the worst cause / an empty list is said only where it fails on its own
 messages / a root in a count of beside a list that is missing, when the params aren't an object / says the params, or the root, once, and then the list, and a check that doesn't read the params fails with the worst cause of what it says
 messages / a root name after is in inside a relative clause that isn't a list, on a list with items / names the root once, with no item, on a for line too
 messages / a root name after is in inside a relative clause that isn't a list, on an empty list / fails as unusable and names the root, because the list it looks in is read before any item, then the empty list
@@ -414,12 +384,8 @@ sentences / a list of the params on the right of every, with an item that isn't 
 sentences / a list walked before a named by field / is walked, so a field that's missing, null or not a string decides the cause, but a plain check can't read the list and ends unusable
 sentences / a list walked before a named by field / that is null fails as null, as the walk does without the field, and a plain check stops at the null, while a for line names a field it can't read first, with the worse cause
 sentences / a name from a root on the right of every that no item can use / says the name's problem once, with no item, and a problem of the pair stays with its item
-sentences / a name in a for line that can't be read, after a list that is empty / names the name that can't be read, not the empty list
 sentences / a named by key from the subject after a parent or an alias, inside a relative clause / fails as absent once when the subject has no k
-sentences / a named by key from the subject after a parent or an alias, inside a relative clause / fails as value when only the item's field called pr would make it pass
 sentences / a named by key from the subject after any path, inside a relative clause / fails as value when only the item's field called pr would make it pass
-sentences / a named by key on the right of every, after a part, a parent, an alias, $params or $input / fails as absent once, naming the key, when the subject has no such key, whatever the items hold
-sentences / a named by key on the right of every, after a part, a parent, an alias, $params or $input / fails as null once when the subject's key is null
 sentences / a named by key on the right of every, after a part, a parent, an alias, $params or $input / fails as unusable once when the subject's key isn't text
 sentences / a named by on the right of every that can't be read / names the key that is null, as the plain check does, when m is null too
 sentences / a root name on the right of some in a from line's condition, read up front / fails the candidate once, with no item named, even when its list is empty
@@ -532,9 +498,6 @@ walks / a that clause whose key from $params isn't text reads the value before t
 walks / a that clause whose key from $params isn't text reads the value before the key on the focus, not on the item / the focus has no m, and the item has one
 walks / a that key that can't be read, on a list item that isn't an object, names the item and never a field under it / the key is null and the items are an object whose focus isn't an object and text
 walks / a that key that isn't text, on a list item that isn't an object, names the item and never a field under it / the item is text
-walks / a walk through a for name, read from a parent on its right side / fails as absent for a name the parent doesn't have
-walks / a walk through a for name, read from a parent on its right side / fails as null for a name that is null
-walks / a walk through a for name, read from a parent on its right side / fails as unusable for a value that can't be compared
 walks / a walk whose parent path is named by a bare name, read from the subject / fails as absent when the subject has no such field, even when each item has one
 walks / a walk whose parent path is named by a bare name, read from the subject / fails as absent when the subject has no such field, whatever the parent and the items hold
 walks / a walked path whose named by key from $params is missing, with a value partway that isn't an object / names the step that isn't an object

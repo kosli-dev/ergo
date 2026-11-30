@@ -636,7 +636,7 @@ fn one_piece_of_what_a_sentence_says_of_an_item_is_said_by_the_items_entry_and_n
             json!({}),
         ),
         [
-            "assertion count of ys whose n equals w.n is 1 [null] \"\" (\"ys[]\" \"usable\")",
+            "assertion count of ys whose n equals w.n is 1 [null] \"\" ()",
             "  item item 1 of ws [null] \"w.n is null; item 1 of ys: n is null\" (\"count of ys whose n equals w.n\" null, \"w.n\" \"null\")",
         ]
     );
