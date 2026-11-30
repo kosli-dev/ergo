@@ -1,0 +1,653 @@
+use super::*;
+use ergo_policy_sentences::{parse_example_for, parse_when};
+use serde_json::json;
+
+fn run(
+    for_line: Option<&str>,
+    when: &str,
+    input: &Value,
+    params: &Value,
+) -> Result<Vec<Variation>, String> {
+    let for_line = for_line.map(|line| parse_example_for(line).unwrap());
+    let when = parse_when(when).unwrap();
+    make(for_line.as_ref(), &when, input, params)
+}
+
+fn inputs(for_line: Option<&str>, when: &str, input: Value) -> Vec<Value> {
+    run(for_line, when, &input, &json!({}))
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.input)
+        .collect()
+}
+
+fn refusal(for_line: Option<&str>, when: &str, input: Value) -> String {
+    run(for_line, when, &input, &json!({})).unwrap_err()
+}
+
+fn said(for_line: Option<&str>, when: &str, input: Value) -> Vec<String> {
+    run(for_line, when, &input, &json!({}))
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.changed)
+        .collect()
+}
+
+fn one_deployment() -> Value {
+    json!({"deployments": [{"id": "d1", "author": "ann", "approvers": ["bob", "cat"]}]})
+}
+
+fn two_deployments() -> Value {
+    json!({"deployments": [
+        {"id": "d1", "author": "ann", "approvers": ["bob", "cat"]},
+        {"id": "d2", "author": "dan", "approvers": ["eve"]}
+    ]})
+}
+
+fn approvers(lists: &[Value]) -> Value {
+    let authors = ["ann", "dan"];
+    let deployments: Vec<Value> = lists
+        .iter()
+        .enumerate()
+        .map(|(n, list)| json!({"id": format!("d{}", n + 1), "author": authors[n], "approvers": list}))
+        .collect();
+    json!({"deployments": deployments})
+}
+
+#[test]
+fn gets_adds_the_value_at_every_place_from_start_to_end() {
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "d.approvers gets \"Ann\"",
+            one_deployment()
+        ),
+        [
+            approvers(&[json!(["Ann", "bob", "cat"])]),
+            approvers(&[json!(["bob", "Ann", "cat"])]),
+            approvers(&[json!(["bob", "cat", "Ann"])]),
+        ]
+    );
+}
+
+#[test]
+fn gets_on_an_empty_list_makes_one_variation() {
+    assert_eq!(
+        inputs(None, "approvers gets \"Ann\"", json!({"approvers": []})),
+        [json!({"approvers": ["Ann"]})]
+    );
+}
+
+#[test]
+fn a_path_value_is_read_on_the_input_as_written() {
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "d.approvers gets d.author",
+            one_deployment()
+        )[1],
+        approvers(&[json!(["bob", "ann", "cat"])])
+    );
+}
+
+#[test]
+fn a_value_can_be_read_from_the_params() {
+    let made = run(
+        None,
+        "owner becomes $params.name",
+        &json!({"owner": "ann"}),
+        &json!({"name": "bob"}),
+    )
+    .unwrap();
+    assert_eq!(made[0].input, json!({"owner": "bob"}));
+}
+
+#[test]
+fn becomes_on_its_own_sets_the_value_null_included() {
+    assert_eq!(
+        inputs(
+            None,
+            "deployments[0].author becomes \"zed\"",
+            json!({"deployments": [{"author": "ann"}]})
+        ),
+        [json!({"deployments": [{"author": "zed"}]})]
+    );
+    assert_eq!(
+        inputs(None, "a.b becomes null", json!({"a": {"b": [1]}})),
+        [json!({"a": {"b": null}})]
+    );
+    assert_eq!(
+        inputs(None, "a becomes b", json!({"a": 1, "b": {"c": [2]}})),
+        [json!({"a": {"c": [2]}, "b": {"c": [2]}})]
+    );
+}
+
+#[test]
+fn goes_missing_on_its_own_removes_the_field() {
+    assert_eq!(
+        inputs(None, "a.b goes missing", json!({"a": {"b": 1, "c": 2}})),
+        [json!({"a": {"c": 2}})]
+    );
+}
+
+#[test]
+fn every_becomes_replaces_each_item_in_one_variation() {
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "every d.approvers becomes d.author",
+            one_deployment()
+        ),
+        [approvers(&[json!(["ann", "ann"])])]
+    );
+}
+
+#[test]
+fn one_of_becomes_replaces_one_item_at_a_time_in_list_order() {
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "one of d.approvers becomes d.author",
+            one_deployment()
+        ),
+        [
+            approvers(&[json!(["ann", "cat"])]),
+            approvers(&[json!(["bob", "ann"])]),
+        ]
+    );
+}
+
+#[test]
+fn an_item_that_goes_missing_leaves_the_list() {
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "every d.approvers goes missing",
+            one_deployment()
+        ),
+        [approvers(&[json!([])])]
+    );
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "one of d.approvers goes missing",
+            one_deployment()
+        ),
+        [approvers(&[json!(["cat"])]), approvers(&[json!(["bob"])])]
+    );
+}
+
+#[test]
+fn every_and_one_of_change_the_value_the_path_ends_at_in_each_item() {
+    let input = json!({"reviews": [{"state": "ok", "by": "a"}, {"state": "no", "by": "b"}]});
+    assert_eq!(
+        inputs(None, "one of reviews.state goes missing", input.clone()),
+        [
+            json!({"reviews": [{"by": "a"}, {"state": "no", "by": "b"}]}),
+            json!({"reviews": [{"state": "ok", "by": "a"}, {"by": "b"}]}),
+        ]
+    );
+    assert_eq!(
+        inputs(None, "every reviews.state becomes 1", input),
+        [json!({"reviews": [{"state": 1, "by": "a"}, {"state": 1, "by": "b"}]})]
+    );
+}
+
+#[test]
+fn every_on_the_for_line_and_one_of_in_the_when_line_make_every_combination() {
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "one of d.approvers becomes d.author",
+            two_deployments()
+        ),
+        [
+            approvers(&[json!(["ann", "cat"]), json!(["dan"])]),
+            approvers(&[json!(["bob", "ann"]), json!(["dan"])]),
+        ]
+    );
+}
+
+#[test]
+fn one_of_on_the_for_line_changes_one_item_and_leaves_the_others_as_written() {
+    assert_eq!(
+        inputs(
+            Some("one of deployments as d"),
+            "one of d.approvers becomes d.author",
+            two_deployments()
+        ),
+        [
+            approvers(&[json!(["ann", "cat"]), json!(["eve"])]),
+            approvers(&[json!(["bob", "ann"]), json!(["eve"])]),
+            approvers(&[json!(["bob", "cat"]), json!(["dan"])]),
+        ]
+    );
+}
+
+#[test]
+fn the_first_place_changes_slowest() {
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "d.approvers gets \"x\"",
+            approvers(&[json!(["a"]), json!(["b"])])
+        ),
+        [
+            approvers(&[json!(["x", "a"]), json!(["x", "b"])]),
+            approvers(&[json!(["x", "a"]), json!(["b", "x"])]),
+            approvers(&[json!(["a", "x"]), json!(["x", "b"])]),
+            approvers(&[json!(["a", "x"]), json!(["b", "x"])]),
+        ]
+    );
+}
+
+#[test]
+fn a_position_changes_only_that_item() {
+    assert_eq!(
+        inputs(
+            Some("last of deployments as d"),
+            "first of d.approvers becomes \"x\"",
+            two_deployments()
+        ),
+        [approvers(&[json!(["bob", "cat"]), json!(["x"])])]
+    );
+    assert_eq!(
+        inputs(
+            Some("item 1 of deployments as d"),
+            "item 1 from last of d.approvers goes missing",
+            two_deployments()
+        ),
+        [approvers(&[json!(["bob"]), json!(["eve"])])]
+    );
+}
+
+#[test]
+fn a_position_on_the_for_line_counts_the_items_its_walk_reads() {
+    let input = json!({"ds": [{"rs": []}, {"rs": [{"n": 1}, {"n": 2}]}, {"rs": [{"n": 3}]}]});
+    assert_eq!(
+        inputs(Some("item 3 of ds.rs as r"), "r.n becomes 0", input),
+        [json!({"ds": [{"rs": []}, {"rs": [{"n": 1}, {"n": 2}]}, {"rs": [{"n": 0}]}]})]
+    );
+}
+
+#[test]
+fn a_second_item_is_walked_again_for_each_item_of_the_first() {
+    let input = json!({"deployments": [
+        {"reviews": [{"approvers": []}, {"approvers": ["b"]}]},
+        {"reviews": [{"approvers": ["c"]}]}
+    ]});
+    assert_eq!(
+        inputs(
+            Some("every deployments as d, one of d.reviews as r"),
+            "r.approvers becomes 0",
+            input
+        ),
+        [
+            json!({"deployments": [
+                {"reviews": [{"approvers": 0}, {"approvers": ["b"]}]},
+                {"reviews": [{"approvers": 0}]}
+            ]}),
+            json!({"deployments": [
+                {"reviews": [{"approvers": []}, {"approvers": 0}]},
+                {"reviews": [{"approvers": 0}]}
+            ]}),
+        ]
+    );
+}
+
+#[test]
+fn member_of_changes_the_members_of_an_object_in_key_order() {
+    let input = json!({"statuses": {"sign-off": "FAILED", "build": "DONE"}});
+    assert_eq!(
+        inputs(
+            None,
+            "every member of statuses becomes \"X\"",
+            input.clone()
+        ),
+        [json!({"statuses": {"build": "X", "sign-off": "X"}})]
+    );
+    assert_eq!(
+        inputs(None, "one of member of statuses goes missing", input.clone()),
+        [
+            json!({"statuses": {"sign-off": "FAILED"}}),
+            json!({"statuses": {"build": "DONE"}}),
+        ]
+    );
+    assert_eq!(
+        inputs(
+            Some("one of member of statuses as s"),
+            "s becomes null",
+            input
+        ),
+        [
+            json!({"statuses": {"build": null, "sign-off": "FAILED"}}),
+            json!({"statuses": {"build": "DONE", "sign-off": null}}),
+        ]
+    );
+}
+
+#[test]
+fn an_input_that_is_a_list_is_walked_from_its_start() {
+    assert_eq!(
+        inputs(
+            None,
+            "one of $input.n becomes 0",
+            json!([{"n": 1}, {"n": 2}])
+        ),
+        [json!([{"n": 0}, {"n": 2}]), json!([{"n": 1}, {"n": 0}])]
+    );
+    assert_eq!(
+        inputs(
+            Some("first of $input as x"),
+            "x goes missing",
+            json!([{"n": 1}, {"n": 2}])
+        ),
+        [json!([{"n": 2}])]
+    );
+}
+
+#[test]
+fn a_key_read_from_elsewhere_is_read_on_the_input_as_written() {
+    let made = run(
+        None,
+        "m named by $params.k becomes m named by other",
+        &json!({"m": {"a": 1, "b": 2}, "other": "b"}),
+        &json!({"k": "a"}),
+    )
+    .unwrap();
+    assert_eq!(
+        made[0].input,
+        json!({"m": {"a": 2, "b": 2}, "other": "b"})
+    );
+}
+
+#[test]
+fn a_number_in_brackets_is_one_more_step_of_the_path() {
+    assert_eq!(
+        inputs(
+            None,
+            "every ds[1].xs becomes 0",
+            json!({"ds": [{"xs": [1]}, {"xs": [2, 3]}]})
+        ),
+        [json!({"ds": [{"xs": [1]}, {"xs": [0, 0]}]})]
+    );
+}
+
+#[test]
+fn a_path_that_is_missing_never_fits() {
+    assert_eq!(
+        refusal(
+            None,
+            "every deployments.approved_at becomes \"2026-01-01\"",
+            one_deployment()
+        ),
+        "the change doesn't fit the input: deployments[0].approved_at is missing"
+    );
+    assert_eq!(
+        refusal(None, "aproved_at becomes 1", json!({"approved_at": null})),
+        "the change doesn't fit the input: aproved_at is missing"
+    );
+    assert_eq!(
+        refusal(None, "a.b goes missing", json!({"a": {}})),
+        "the change doesn't fit the input: a.b is missing"
+    );
+    assert_eq!(
+        refusal(None, "a gets 1", json!({})),
+        "the change doesn't fit the input: a is missing"
+    );
+    assert_eq!(
+        refusal(Some("every ds as d"), "d.a becomes 1", json!({})),
+        "the change doesn't fit the input: ds is missing"
+    );
+    assert_eq!(
+        refusal(None, "a becomes b.c", json!({"a": 1, "b": {}})),
+        "the change doesn't fit the input: b.c is missing"
+    );
+    assert_eq!(
+        refusal(None, "a becomes $params.c", json!({"a": 1})),
+        "the change doesn't fit the input: $params.c is missing"
+    );
+    assert_eq!(
+        refusal(None, "xs[2] becomes 1", json!({"xs": [0, 0]})),
+        "the change doesn't fit the input: xs[2] is missing"
+    );
+}
+
+#[test]
+fn a_value_of_the_wrong_type_never_fits() {
+    assert_eq!(
+        refusal(
+            Some("every deployments as d"),
+            "d.author gets \"x\"",
+            one_deployment()
+        ),
+        "the change doesn't fit the input: deployments[0].author is \"ann\", which isn't a list"
+    );
+    assert_eq!(
+        refusal(None, "a gets 1", json!({"a": null})),
+        "the change doesn't fit the input: a is null"
+    );
+    assert_eq!(
+        refusal(None, "every a becomes 1", json!({"a": {"b": 1}})),
+        "the change doesn't fit the input: a is {\"b\": 1}, which isn't a list"
+    );
+    assert_eq!(
+        refusal(None, "one of a goes missing", json!({"a": null})),
+        "the change doesn't fit the input: a is null"
+    );
+    assert_eq!(
+        refusal(None, "a.b becomes 1", json!({"a": [{"b": 0}]})),
+        "the change doesn't fit the input: a is [{\"b\": 0}], which isn't an object"
+    );
+    assert_eq!(
+        refusal(None, "a.b.c becomes 1", json!({"a": {"b": null}})),
+        "the change doesn't fit the input: a.b is null"
+    );
+    assert_eq!(
+        refusal(None, "every xs.a.b becomes 1", json!({"xs": [{"a": 3}]})),
+        "the change doesn't fit the input: xs[0].a is 3, which isn't an object"
+    );
+    assert_eq!(
+        refusal(
+            None,
+            "every xs.ys becomes 1",
+            json!({"xs": [{"ys": [1]}, {"ys": 2}]})
+        ),
+        "the change doesn't fit the input: xs[1].ys is 2, which isn't a list"
+    );
+    assert_eq!(
+        refusal(None, "every member of a becomes 1", json!({"a": [1]})),
+        "the change doesn't fit the input: a is [1], which isn't an object"
+    );
+    assert_eq!(
+        refusal(None, "m named by k becomes 1", json!({"m": {}, "k": 3})),
+        "the change doesn't fit the input: k is 3, which isn't text"
+    );
+}
+
+#[test]
+fn an_empty_list_has_no_item_to_change() {
+    assert_eq!(
+        refusal(None, "every a becomes 1", json!({"a": []})),
+        "the change doesn't fit the input: a is []"
+    );
+    assert_eq!(
+        refusal(
+            Some("every deployments as d"),
+            "one of d.approvers goes missing",
+            approvers(&[json!(["bob"]), json!([])])
+        ),
+        "the change doesn't fit the input: deployments[1].approvers is []"
+    );
+    assert_eq!(
+        refusal(
+            Some("one of deployments as d"),
+            "d.id becomes 1",
+            json!({"deployments": []})
+        ),
+        "the change doesn't fit the input: deployments is []"
+    );
+    assert_eq!(
+        refusal(None, "one of member of a goes missing", json!({"a": {}})),
+        "the change doesn't fit the input: a is {}"
+    );
+}
+
+#[test]
+fn a_position_past_the_end_never_fits() {
+    assert_eq!(
+        refusal(None, "item 3 of xs becomes 1", json!({"xs": [0, 0]})),
+        "the change doesn't fit the input: item 3 of xs is missing"
+    );
+    assert_eq!(
+        refusal(None, "last of xs goes missing", json!({"xs": []})),
+        "the change doesn't fit the input: last of xs is missing"
+    );
+    assert_eq!(
+        refusal(
+            Some("item 2 from last of xs as x"),
+            "x becomes 1",
+            json!({"xs": [0]})
+        ),
+        "the change doesn't fit the input: item 2 from last of xs is missing"
+    );
+    assert_eq!(
+        refusal(Some("first of xs as x"), "x becomes 1", json!({"xs": 3})),
+        "the change doesn't fit the input: xs is 3, which isn't a list"
+    );
+}
+
+#[test]
+fn a_change_that_changes_nothing_fails() {
+    let nothing = "the change changes nothing: every variation is the input as written";
+    assert_eq!(
+        refusal(None, "a becomes null", json!({"a": null})),
+        nothing
+    );
+    assert_eq!(
+        refusal(
+            Some("every deployments as d"),
+            "every d.approvers becomes d.author",
+            approvers(&[json!(["ann", "ann"])])
+        ),
+        nothing
+    );
+    assert_eq!(refusal(None, "a becomes 1.0", json!({"a": 1})), nothing);
+    assert_eq!(
+        refusal(None, "one of xs becomes 1", json!({"xs": [1, 1e0]})),
+        nothing
+    );
+}
+
+#[test]
+fn some_variations_equal_to_the_input_are_fine() {
+    assert_eq!(
+        inputs(
+            Some("every deployments as d"),
+            "one of d.approvers becomes d.author",
+            approvers(&[json!(["ann", "bob"])])
+        ),
+        [
+            approvers(&[json!(["ann", "bob"])]),
+            approvers(&[json!(["ann", "ann"])]),
+        ]
+    );
+}
+
+fn list_of(count: usize) -> Value {
+    json!({"xs": vec![0; count]})
+}
+
+#[test]
+fn a_hundred_variations_are_made() {
+    assert_eq!(inputs(None, "xs gets 1", list_of(99)).len(), 100);
+    assert_eq!(inputs(None, "one of xs becomes 1", list_of(100)).len(), 100);
+}
+
+#[test]
+fn more_than_a_hundred_variations_fail_with_the_count() {
+    assert_eq!(
+        refusal(None, "xs gets 1", list_of(100)),
+        "this when makes 101 variations; at most 100"
+    );
+    assert_eq!(
+        refusal(None, "one of xs goes missing", list_of(101)),
+        "this when makes 101 variations; at most 100"
+    );
+    let rows = |count: usize| json!({"ds": vec![json!({"xs": [0, 0]}); count]});
+    assert_eq!(
+        refusal(Some("every ds as d"), "d.xs gets 1", rows(20)),
+        "this when makes 3486784401 variations; at most 100"
+    );
+    assert_eq!(
+        refusal(Some("one of ds as d"), "d.xs gets 1", rows(34)),
+        "this when makes 102 variations; at most 100"
+    );
+    assert_eq!(
+        refusal(Some("every ds as d"), "d.xs gets 1", rows(200)),
+        "this when makes 265613988875874769338781322035779626829233452653394495974574961739092490901302182994384699044001 variations; at most 100"
+    );
+}
+
+#[test]
+fn the_count_is_said_before_a_change_that_changes_nothing() {
+    assert_eq!(
+        refusal(None, "one of xs becomes 0", list_of(101)),
+        "this when makes 101 variations; at most 100"
+    );
+}
+
+#[test]
+fn one_place_changed_twice_in_a_variation_never_fits() {
+    assert_eq!(
+        refusal(
+            Some("every deployments as d"),
+            "owners gets d.author",
+            json!({"owners": [], "deployments": [{"author": "ann"}, {"author": "dan"}]})
+        ),
+        "the change doesn't fit the input: owners is changed more than once in one variation"
+    );
+    assert_eq!(
+        inputs(
+            Some("one of deployments as d"),
+            "owner becomes d.author",
+            json!({"owner": null, "deployments": [{"author": "ann"}, {"author": "dan"}]})
+        )
+        .len(),
+        2
+    );
+}
+
+#[test]
+fn a_variation_is_said_by_the_place_that_changed_and_its_new_value() {
+    assert_eq!(
+        said(
+            Some("every deployments as d"),
+            "d.approvers gets d.author",
+            one_deployment()
+        ),
+        [
+            "deployments[0].approvers is now [\"ann\", \"bob\", \"cat\"]",
+            "deployments[0].approvers is now [\"bob\", \"ann\", \"cat\"]",
+            "deployments[0].approvers is now [\"bob\", \"cat\", \"ann\"]",
+        ]
+    );
+    assert_eq!(
+        said(
+            Some("every deployments as d"),
+            "every d.approvers becomes d.author",
+            one_deployment()
+        ),
+        [
+            "deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\""
+        ]
+    );
+    assert_eq!(
+        said(None, "a.\"b c\" goes missing", json!({"a": {"b c": 1}})),
+        ["a.\"b c\" is now missing"]
+    );
+    assert_eq!(
+        said(None, "first of $input becomes 1", json!([0])),
+        ["$input[0] is now 1"]
+    );
+}
