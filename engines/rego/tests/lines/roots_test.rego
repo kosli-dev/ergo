@@ -375,8 +375,8 @@ test_a_tally_of_a_root_in_the_whose_of_a_for_line_is_read_before_any_item_so_it_
 		["count of member of", " plus 1", {"a": 1}, "", []],
 		["count of", "", [1], "", []],
 	] {
-		[tally, plus, ms, flaw, said] := row
-		check := ergo._s_written_check({"for": concat("", ["every xs whose n is at least ", tally, " $params.ms", plus, ", if any, as x"]), "assert": "x.n exists"})
+		[tally, added, ms, flaw, said] := row
+		check := ergo._s_written_check({"for": concat("", ["every xs whose n is at least ", tally, " $params.ms", added, ", if any, as x"]), "assert": "x.n exists"})
 		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"ms": ms}
 		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"ms": ms}
 	}
