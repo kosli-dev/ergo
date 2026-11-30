@@ -1,7 +1,7 @@
 use ergo_policy_cli::args::{Engine, Parsed, TestOptions, parse};
-use ergo_policy_cli::examples::Example;
 use ergo_policy_cli::opa;
 use ergo_policy_cli::{Environment, Failure, Outcome, run, run_in};
+use ergo_policy_engine::examples::Example;
 use serde_json::{Value, json};
 
 fn example(name: &str, input: Value, params: Value) -> Example {
@@ -573,7 +573,7 @@ fn test_takes_an_engine_and_the_path_of_ergo_rego() {
                 stdin_format: None,
                 engine,
                 ergo_rego,
-                show: ergo_policy_cli::pretty::Show::Failed,
+                show: ergo_policy_engine::pretty::Show::Failed,
                 color: ergo_policy_cli::pretty::Color::Auto,
             })),
             "{all:?}"

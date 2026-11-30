@@ -34,8 +34,6 @@ name = "ergo-policy-cli"
 version = "0.6.0-dev"
 dependencies = [
  "ergo-policy-engine",
- "ergo-policy-sentences",
- "saphyr-parser",
  "serde_json",
 ]
 
@@ -45,6 +43,7 @@ version = "0.6.0-dev"
 dependencies = [
  "ergo-policy-sentences",
  "regex",
+ "saphyr-parser",
  "serde_json",
 ]
 

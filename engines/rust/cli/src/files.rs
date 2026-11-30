@@ -1,7 +1,8 @@
 //! Reads a policy, an input or params from a JSON or YAML file.
 
+use crate::Failure;
 use crate::args::StdinFormat;
-use crate::{Failure, yaml};
+use ergo_policy_engine::yaml;
 use serde_json::Value;
 use std::fs;
 use std::io::Read;

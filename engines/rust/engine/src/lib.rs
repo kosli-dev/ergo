@@ -28,18 +28,23 @@
 
 mod cause;
 mod checks;
+pub mod examples;
 mod for_parts;
 mod lower;
 mod name;
 mod names;
+mod number;
 mod ops;
+pub mod outcome;
 mod parts;
 mod path;
 mod policy;
+pub mod pretty;
 mod reading;
 mod report;
 mod subjects;
 mod value;
+pub mod yaml;
 
 use policy::{Policy, Problems};
 pub use policy::{SPEC, unknown_fields};

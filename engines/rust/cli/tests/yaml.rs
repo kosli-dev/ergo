@@ -1,4 +1,4 @@
-use ergo_policy_cli::yaml::{Error, parse};
+use ergo_policy_engine::yaml::{Error, parse};
 use serde_json::{Value, json};
 
 fn value(text: &str) -> Value {
@@ -29,14 +29,14 @@ fn the_keys_written_twice_in_one_mapping_are_listed_with_where_they_are() {
         Ok(json!({"a": 2, "b": [{"c": 1, "d": 2}, {"c": 2}]}))
     );
     assert_eq!(
-        ergo_policy_cli::yaml::repeated_keys(text),
+        ergo_policy_engine::yaml::repeated_keys(text),
         Ok(vec![
             vec!["a".to_string()],
             vec!["b".to_string(), "[1]".to_string(), "c".to_string()],
         ])
     );
     let merged = "x: &m {a: 1}\ny:\n  <<: *m\n  a: 2\n";
-    assert_eq!(ergo_policy_cli::yaml::repeated_keys(merged), Ok(vec![]));
+    assert_eq!(ergo_policy_engine::yaml::repeated_keys(merged), Ok(vec![]));
 }
 
 #[test]

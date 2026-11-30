@@ -1,18 +1,17 @@
 //! The command-line tool behind the `ergo` binary: reads a policy, an input and params from JSON or YAML files and prints the report or the violations.
 
 pub mod args;
-pub mod examples;
 pub mod files;
 pub mod get;
-pub mod number;
 pub mod opa;
-pub mod outcome;
 pub mod output;
 pub mod pretty;
 pub mod version;
-pub mod yaml;
 
 use args::{Command, Engine, Format, Parsed, StdinFormat};
+use ergo_policy_engine::examples;
+use ergo_policy_engine::outcome;
+use ergo_policy_engine::pretty::{Show, Style, escape_but, render};
 use std::ffi::{OsStr, OsString};
 use std::io::IsTerminal;
 
@@ -74,8 +73,8 @@ impl Terminal {
         }
     }
 
-    fn style(&self, color: pretty::Color, show: pretty::Show) -> pretty::Style {
-        pretty::Style {
+    fn style(&self, color: pretty::Color, show: Show) -> Style {
+        Style {
             color: pretty::color_on(color, self.stdout, self.no_color),
             glyphs: pretty::utf8(self.locale.as_deref()),
             show,
@@ -171,7 +170,7 @@ pub fn usage(terminal: &Terminal) -> String {
 
 /// The line `ergo` writes to stderr for a failure with `message`.
 pub fn error_line(message: &str) -> String {
-    format!("ergo: {}\n", pretty::escape_but(message, |c| c == '\n'))
+    format!("ergo: {}\n", escape_but(message, |c| c == '\n'))
 }
 
 /// What a run gives back.
@@ -380,7 +379,7 @@ pub fn run_with(
         )?),
         (_, Format::Pretty) => {
             let style = terminal.style(options.color, options.show);
-            pretty::render(&report, &policy, &style).map_err(|problem| {
+            render(&report, &policy, &style).map_err(|problem| {
                 let from = if options.policy == "-" {
                     "standard input"
                 } else {

@@ -93,7 +93,7 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
     if list.is_empty() {
         let mut problems = vec!["the policy has no examples".to_string()];
         if name_unknown_fields {
-            problems.extend(ergo_policy_engine::unknown_fields(policy));
+            problems.extend(crate::unknown_fields(policy));
         }
         return Err(problems.join("; "));
     }
@@ -237,7 +237,7 @@ fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, Stri
         &outcome::names(&policy["subjects"]),
         &outcome::names(&policy["requirements"][requirement]["checks"]),
     )?;
-    let ancestors = ergo_policy_engine::ancestors(policy, &line.subject);
+    let ancestors = crate::ancestors(policy, &line.subject);
     let named: Vec<&String> = line.parents.iter().map(|(name, _)| name).collect();
     let no_parent_at_all = line.id.is_none() && named.is_empty();
     if named != ancestors.iter().collect::<Vec<_>>() && !no_parent_at_all {
@@ -521,7 +521,7 @@ pub fn run(policy: &Value, strict: bool) -> Result<(String, u8), String> {
     let examples = read(policy, true)?;
     let reports: Vec<Value> = examples
         .iter()
-        .map(|e| ergo_policy_engine::report(&e.input, policy, &e.params))
+        .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
     Ok(results(policy, &examples, &reports, strict))
 }
