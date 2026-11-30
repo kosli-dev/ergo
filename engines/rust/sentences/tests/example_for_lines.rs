@@ -301,3 +301,17 @@ fn an_example_for_line_reads_the_input_never_params() {
     }
     assert!(example_for_problems(&example_for("every xs named by $params.key as x")).is_empty());
 }
+
+#[test]
+fn an_example_for_line_takes_a_list_inside_the_input_not_the_whole_of_it() {
+    let message = "an example's for line takes a list inside the input, not the whole of it";
+    for line in [
+        "every $input as x",
+        "one of member of $input as x",
+        "last of $input as x",
+        "every xs as x, one of $input as y",
+    ] {
+        assert_eq!(example_for_problems(&example_for(line)), [message], "{line}");
+    }
+    assert!(example_for_problems(&example_for("every $input.deployments as d")).is_empty());
+}

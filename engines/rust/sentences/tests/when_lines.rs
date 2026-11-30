@@ -370,3 +370,24 @@ fn a_params_value_can_replace_part_of_the_input() {
     assert!(when_problems(&when("every d.approvers becomes $params")).is_empty());
     assert!(when_problems(&when("x named by $params.key becomes 1")).is_empty());
 }
+
+#[test]
+fn a_when_line_changes_a_part_of_the_input_not_the_whole_of_it() {
+    let message = "a when line changes a part of the input, not the whole of it";
+    for line in [
+        "$input goes missing",
+        "$input becomes null",
+        "$input gets 1",
+        "every $input becomes 1",
+        "one of member of $input goes missing",
+    ] {
+        assert_eq!(when_problems(&when(line)), [message], "{line}");
+    }
+}
+
+#[test]
+fn a_path_into_the_input_is_a_part_of_it() {
+    assert!(when_problems(&when("$input.deployments becomes 1")).is_empty());
+    assert!(when_problems(&when("deployments goes missing")).is_empty());
+    assert!(when_problems(&when("x becomes $input")).is_empty());
+}
