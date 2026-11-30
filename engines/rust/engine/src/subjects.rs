@@ -1749,11 +1749,14 @@ fn object_target_message(env: &Env, lowered: &Lowered, anc: &[Anc]) -> Option<St
 }
 
 fn object_target_said(
-    _source: &Source,
+    source: &Source,
     outcome: Outcome,
     value: Option<&Value>,
     name: impl FnOnce() -> String,
 ) -> Option<String> {
+    if source.is_keyed() {
+        return None;
+    }
     match (outcome, value) {
         (Outcome::Found, Some(value @ Value::Object(_))) => {
             Some(ops::message::isnt(&name(), value, "a list"))
