@@ -11,8 +11,8 @@ git config user.name test
 git config user.email test@example.com
 mkdir -p .github bin engines/rego/src/shared spec/policy spec/report engines/rust/engine engines/rust/cli engines/rust/sentences-wasm
 cp "$script" .github/release.sh
-printf '%s\n' '#!/bin/sh' 'if [ -n "$STUB_GH_FAIL" ] && { [ "$1 $2" = "release view" ] || [ "$1" = api ]; }; then' '  echo "gh: Bad gateway (HTTP 502)" >&2' '  exit 1' 'fi' 'if [ "$1 $2" = "release view" ]; then' '  grep -qxF "$3" "$STUB_RELEASES" 2> /dev/null' '  exit' 'fi' 'echo 1' > bin/gh
-printf '%s\n' '#!/bin/sh' 'if [ -n "$STUB_CRATES_DOWN" ]; then' '  exit 7' 'fi' 'for last; do :; done' 'if grep -qxF "${last#https://crates.io/api/v1/crates/}" "$STUB_CRATES" 2> /dev/null; then' '  printf 200' 'else' '  printf "${STUB_CRATES_CODE:-404}"' 'fi' > bin/curl
+printf '%s\n' '#!/bin/sh' 'if [ "$1" = api ]; then' '  if [ -n "$STUB_GH_FAIL" ]; then' '    echo "gh: Bad gateway (HTTP 502)" >&2' '    exit 1' '  fi' '  if grep -qxF "${2#repos/kosli-dev/ergo/releases/tags/}" "$STUB_RELEASES" 2> /dev/null; then' '    echo "{}"' '    exit 0' '  fi' '  echo "gh: Not Found (HTTP 404)" >&2' '  exit 1' 'fi' 'echo 1' > bin/gh
+printf '%s\n' '#!/bin/sh' 'if [ -n "$STUB_CRATES_DOWN" ]; then' '  exit "$STUB_CRATES_DOWN"' 'fi' 'for last; do :; done' 'if grep -qxF "${last#https://crates.io/api/v1/crates/}" "$STUB_CRATES" 2> /dev/null; then' '  printf 200' 'else' '  printf "${STUB_CRATES_CODE:-404}"' 'fi' > bin/curl
 chmod +x bin/gh bin/curl
 export STUB_RELEASES="$dir/releases" STUB_CRATES="$dir/crates"
 export PATH="$dir/work/bin:$PATH"
@@ -166,8 +166,9 @@ echo ergo-policy-engine/0.1.0 > "$dir/crates"
 refuses "ergo-policy-engine 0.1.0 is already on crates.io. Release the next patch version instead." rust-v0.1.0
 refuses "Nothing pushed." rego-v0.1.0
 : > "$dir/crates"
-STUB_CRATES_DOWN=1 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0, so nothing was tagged." rust-v0.1.0
-STUB_CRATES_DOWN=1 refuses "Nothing pushed." rego-v0.1.0
+STUB_CRATES_DOWN=7 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0 (curl error 7), so nothing was tagged." rust-v0.1.0
+STUB_CRATES_DOWN=28 refuses "(curl error 28)" rust-v0.1.0
+STUB_CRATES_DOWN=7 refuses "Nothing pushed." rego-v0.1.0
 STUB_GH_FAIL=1 refuses "Could not check GitHub for rego-v0.1.0" rego-v0.1.0
 STUB_GH_FAIL=1 refuses "Could not check GitHub for rust-v0.1.0" rust-v0.1.0
 echo spec-v0.1 > "$dir/releases"
@@ -178,7 +179,7 @@ refuses "ergo-policy-sentences 0.1.0 is already on crates.io" rust-v0.1.0
 echo ergo-policy-cli/0.1.0 > "$dir/crates"
 refuses "ergo-policy-cli 0.1.0 is already on crates.io" rust-v0.1.0
 : > "$dir/crates"
-STUB_CRATES_CODE=503 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0" rust-v0.1.0
+STUB_CRATES_CODE=503 refuses "Could not check crates.io for ergo-policy-sentences 0.1.0 (HTTP 503)" rust-v0.1.0
 refuses "Nothing pushed." rust-v0.1.0
 
 echo "release.sh refuses a rust tag with -dev, with a version that isn't the workspace's, without notes, and until CLI.md shows the engine and the download, OPA.md the spec, and README.md the spec of the example, and until no page says the spec is -dev, and a version already released on GitHub or crates.io"

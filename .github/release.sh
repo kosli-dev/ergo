@@ -83,18 +83,26 @@ check_rust() {
 }
 
 not_out() {
-  local tag=$1 crate version code
-  if gh release view "$tag" > /dev/null 2>&1; then
-    fail "$tag is already released. Release the next patch version instead."
+  local tag=$1 crate version code why next out
+  next="the next patch version"
+  [[ $tag == spec-v* ]] && next="the next version of the spec"
+  if out=$(gh api "repos/kosli-dev/ergo/releases/tags/$tag" 2>&1 > /dev/null); then
+    fail "$tag is already released. Release $next instead."
   fi
+  case $out in
+    *"HTTP 404"*) ;;
+    *) fail "Could not check GitHub for $tag (${out:-gh failed}), so nothing was tagged. Try again later." ;;
+  esac
   [[ $tag == rust-v* ]] || return 0
   version=${tag#rust-v}
   for crate in ergo-policy-sentences ergo-policy-engine ergo-policy-cli; do
-    code=$(curl -sS -A ergo-release-check -o /dev/null -w '%{http_code}' "https://crates.io/api/v1/crates/$crate/$version" 2> /dev/null) || code=none
-    case $code in
+    why=
+    code=$(curl -sS --max-time 20 -A ergo-release-check -o /dev/null -w '%{http_code}' "https://crates.io/api/v1/crates/$crate/$version" 2> /dev/null) || why="curl error $?"
+    case ${why:-$code} in
       200) fail "$crate $version is already on crates.io. Release the next patch version instead." ;;
       404) ;;
-      *) fail "Could not check crates.io for $crate $version, so nothing was tagged. Try again later." ;;
+      "curl error"*) fail "Could not check crates.io for $crate $version ($why), so nothing was tagged. Try again later." ;;
+      *) fail "Could not check crates.io for $crate $version (HTTP $code), so nothing was tagged. Try again later." ;;
     esac
   done
 }
