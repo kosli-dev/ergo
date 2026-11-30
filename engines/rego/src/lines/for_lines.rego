@@ -1285,6 +1285,7 @@ _for_read_paths(c) := array.concat(
 		is_array(piece)
 	]),
 	[piece |
+		not _params_not_an_object
 		some f in _compare_side_list
 		_side_form(object.get(c, f, null)) == "add"
 		some piece in c[f].add

@@ -198,6 +198,7 @@ _for_assertion_base(row, at, where, t, i, a) := _policy_entry(
 }
 
 _for_tally_texts(c) := [y.text |
+	not _params_not_an_object
 	walk(c, [_, y])
 	is_object(y)
 	some k in {"count_of", "sum_of", "add"}
