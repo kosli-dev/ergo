@@ -6,6 +6,8 @@ use std::rc::Rc;
 
 mod changes;
 mod checks;
+#[cfg(test)]
+mod tests;
 
 pub(crate) use changes::EXAMPLE_ITEM_START;
 pub(crate) use checks::{DISTINCT_PLACE, ITEM_START, Note, Notes};
@@ -125,6 +127,12 @@ impl FromRead {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Stop {
+    pub(crate) column: usize,
+    pub(crate) expected: Vec<String>,
+}
+
 pub(crate) struct Parser {
     c: Vec<char>,
     lenient: bool,
@@ -153,6 +161,17 @@ impl Parser {
             assertion_memo: RefCell::new(HashMap::new()),
             item_memo: RefCell::new(HashMap::new()),
             example_item_memo: RefCell::new(HashMap::new()),
+        }
+    }
+
+    pub(crate) fn probe(text: &str) -> Self {
+        Parser::new(text, false)
+    }
+
+    pub(crate) fn stop(&self) -> Stop {
+        Stop {
+            column: 0,
+            expected: Vec::new(),
         }
     }
 
