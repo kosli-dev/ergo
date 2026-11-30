@@ -4,6 +4,39 @@ Draft 0.3. This file says what a check means, whatever syntax it's written in. [
 
 Each rule has a name in brackets, like `[present.missing]`. The cases in [`cases/`](cases) list the rules they test, so you can find the cases for a rule and the rule behind a case. An implementation follows every rule here, and where it does something else, it's wrong, whatever `ergo.rego` does.
 
+## How to read this spec
+
+### Keywords
+
+MUST, MUST NOT, SHOULD, SHOULD NOT and MAY mean what [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) says, and only when they are in capitals. They appear only in the statements of rules and in [Conformance](#conformance). An engine does what a MUST says in every case. It does what a SHOULD says unless it has a reason not to, and each known reason is an entry in [OPEN.md](OPEN.md). Rules not yet written in this style have no keywords, and what they say belongs to the class that [Conformance](#conformance) gives its kind.
+
+### Rules and examples
+
+The text of a rule is normative: it says what an engine does. A rule is a few sentences, with numbered steps where the order matters, and a "Follows from" list of the other rules it relies on, so that nothing is said twice.
+
+Examples are informative: they show a rule at work and carry no weight beyond it. They are the tables under a rule, which `spec/rule_examples.py` writes from the cases marked `"shown": true` ([README.md](README.md#checking-the-rules)). When an example and its rule disagree, the rule decides, and the case is the one to fix.
+
+### Conformance
+
+The spec has two classes. Each compares the report an engine gives for a policy, an input and params with the report the spec gives for them.
+
+| Class       | The same in both reports                                                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| verdicts    | Every row, with its `passed`, `cause` and `inputs`, the `status` of each requirement, and `compliant`.                                                                             |
+| full report | Everything apart from `engine`, byte for byte: every message, every entry under `failures` with its place, cause, inputs and message, every location, and the order of everything. |
+
+An engine MUST meet the verdicts class, and SHOULD meet the full report class.
+
+What a rule decides gives its class, so no rule repeats it:
+
+- A verdict, a cause or a row's `inputs` is in the verdicts class, and its rule says MUST.
+- A message, an entry under `failures`, a location outside a row's `inputs` and the order of anything is in the full report class, and its rule says SHOULD. Everything under `failures` is in it, as a whole: a failed part can't go missing from the verdict, because the row's `passed` and `cause` are in the verdicts class.
+- Anything else, like the subjects a `from` line makes, `$refs` or the violations, is in the verdicts class when a tool needs it to know what passed, why and on what value, and in the full report class otherwise.
+
+[AGENTS.md](../AGENTS.md#differences-between-the-engines) sorts the differences between two engines into three types, and its type 2 says what counts in a row's `inputs`. A type 1 or type 2 difference is a failure of the verdicts class, and a type 3 difference is a failure of the full report class only.
+
+Where each engine stands is on the [nightly status page](https://github.com/kosli-dev/ergo/issues/573), and every known difference is in [OPEN.md](OPEN.md). The Rust engine meets neither class in full today.
+
 ## Terms
 
 - The **input** is the JSON document being checked.
