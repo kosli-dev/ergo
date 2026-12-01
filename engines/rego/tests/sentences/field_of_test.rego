@@ -15,6 +15,12 @@ test_a_field_in_front_of_a_list_with_whose_is_read_on_each_item_the_whose_keeps 
 	ergo._sentence(`every distinct status of tests whose kind is "unit", if any, exists`).assertions[0].field_of == {"steps": ["status"]}
 }
 
+test_a_count_of_or_a_sum_of_with_several_spaces_reads_a_field_in_front_of_its_list_as_with_one_space if {
+	ergo._sentence(`count   of  distinct status of tests whose kind is "unit" is 2`) == ergo._sentence(`count of distinct status of tests whose kind is "unit" is 2`)
+	ergo._sentence(`sum  of cost of tests whose kind is "unit" is at most 15`) == ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`)
+	ergo._sentence(`count    of status of tests is 3`) == ergo._sentence(`count of tests.status is 3`)
+}
+
 test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
 	ergo._sentence(`every status of tests is "passed"`) == ergo._sentence(`every tests.status is "passed"`)
 	ergo._sentence(`some commits.sha of pull_requests.x exists`) == ergo._sentence(`some pull_requests.x.commits.sha exists`)
