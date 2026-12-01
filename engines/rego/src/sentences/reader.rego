@@ -329,6 +329,7 @@ _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "
 	fronts := {"field_of_where": w | some w in _s_where_of(trim_left(m[3], " "), pat)}
 	_s_kept_whose(conds, object.get(fronts, "field_of_where", []))
 } else := object.union(object.union({word: _s_path_of(concat(".", [m[4], trim_prefix(m[2], ".")]), pat)}, {"distinct": true | m[1] != ""}), _s_where_of(trim_left(m[3], " "), pat)) if {
+	conds == ""
 	m := regex.find_all_string_submatch_n(pat.field_of, text, 1)[0]
 	_s_field_name(m[2])
 	not regex.match(`^(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`, m[4])
