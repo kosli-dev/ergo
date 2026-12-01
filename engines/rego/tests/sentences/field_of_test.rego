@@ -88,6 +88,11 @@ test_a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_pri
 	}
 }
 
+test_a_sum_of_terms_that_starts_with_a_number_prints_with_no_field_in_front_of_a_list if {
+	ergo._s_check_text(ergo._sentence(`1 plus count of xs whose n is 1 is at least 2`)) == `1 plus count of xs whose n is 1 is at least 2`
+	ergo._s_check_text(ergo._sentence(`2 plus x is 3`)) == `2 plus x is 3`
+}
+
 _that_of := "a that in front of the list can't have of on its right side: put the list on a for line"
 
 _field_of_unsupported := "a field of the items a whose keeps isn't supported yet: put the list on a for line"
