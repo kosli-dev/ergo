@@ -1,7 +1,7 @@
 [
   {
     "description": "every, some, count of and sum of walk a subject that is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every name is \"a\"", "some": "some name is \"b\"", "count": "count of name is 2", "sum": "sum of n is 3", "plain": "name is \"a\""}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every name is \"a\"", "some": "some name is \"b\"", "count": "count of name is 2", "sum": "sum of n is 3", "plain": "name is \"a\""}}}},
     "cases": [
       {
         "description": "each item is read, and the names start at the subject's name",
@@ -35,16 +35,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                {
-                  "n": 2,
-                  "name": "b"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -107,16 +98,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                {
-                  "n": 2,
-                  "name": "b"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -159,16 +141,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                {
-                  "n": 2,
-                  "name": "b"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -191,16 +164,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                {
-                  "n": 2,
-                  "name": "b"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -231,16 +195,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                {
-                  "n": 2,
-                  "name": "b"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -296,7 +251,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -346,7 +301,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -389,7 +344,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -439,7 +394,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -488,7 +443,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           }
@@ -544,7 +499,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -569,7 +524,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -612,7 +567,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -637,7 +592,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -686,7 +641,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           }
@@ -788,16 +743,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                3,
-                {
-                  "name": "a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -859,16 +805,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                3,
-                {
-                  "name": "a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -911,16 +848,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                3,
-                {
-                  "name": "a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -1029,16 +957,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                3,
-                {
-                  "name": "a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -1156,16 +1075,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "n": 1,
-                  "name": "a"
-                },
-                3,
-                {
-                  "name": "a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -1260,14 +1170,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                [
-                  {
-                    "n": 1,
-                    "name": "a"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -1330,14 +1233,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                [
-                  {
-                    "n": 1,
-                    "name": "a"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -1380,14 +1276,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                [
-                  {
-                    "n": 1,
-                    "name": "a"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -1450,14 +1339,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                [
-                  {
-                    "n": 1,
-                    "name": "a"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -1545,14 +1427,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                [
-                  {
-                    "n": 1,
-                    "name": "a"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -1620,10 +1495,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "n": 1,
-                "name": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -1673,10 +1545,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "n": 1,
-                "name": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -1695,10 +1564,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "n": 1,
-                "name": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -1748,10 +1614,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "n": 1,
-                "name": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -1812,10 +1675,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "n": 1,
-                "name": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -1900,7 +1760,7 @@
   },
   {
     "description": "the right side of a phrase that takes a list walks a subject that is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs"}}, "requirements": {"r": {"subject": "t", "checks": {"in": "$params.w is in name", "one_of": "$params.w is one of name", "not_one_of": "$params.z is not one of name", "all": "$params.ws contains all of name", "none": "$params.zs contains none of name", "some": "$params.ws contains some of name", "not_all": "$params.zs does not contain all of name", "matches": "$params.w matches pattern", "not_matches": "$params.z does not match pattern", "contains": "$params.ws contains name"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"in": "$params.w is in name", "one_of": "$params.w is one of name", "not_one_of": "$params.z is not one of name", "all": "$params.ws contains all of name", "none": "$params.zs contains none of name", "some": "$params.ws contains some of name", "not_all": "$params.zs does not contain all of name", "matches": "$params.w matches pattern", "not_matches": "$params.z does not match pattern", "contains": "$params.ws contains name"}}}},
     "params": {"w": "a", "z": "z", "ws": ["a", "b"], "zs": ["z"]},
     "cases": [
       {
@@ -1937,16 +1797,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2011,16 +1862,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2050,16 +1892,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2089,16 +1922,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2130,16 +1954,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2171,16 +1986,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2210,16 +2016,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2249,16 +2046,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2288,16 +2076,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2330,16 +2109,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {
-                  "name": "b",
-                  "pattern": "^a"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -2419,13 +2189,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2490,13 +2254,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2563,13 +2321,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2636,13 +2388,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2713,13 +2459,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2790,13 +2530,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2863,13 +2597,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -2936,13 +2664,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3009,13 +2731,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3088,13 +2804,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                {}
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -3174,13 +2884,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3245,13 +2949,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3318,13 +3016,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3391,13 +3083,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3468,13 +3154,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3545,13 +3225,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3618,13 +3292,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3691,13 +3359,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3764,13 +3426,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3843,13 +3499,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "name": "a",
-                  "pattern": "^a"
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -3917,7 +3567,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -3982,7 +3632,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -4037,7 +3687,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -4092,7 +3742,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -4151,7 +3801,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -4210,7 +3860,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -4265,7 +3915,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -4320,7 +3970,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -4375,7 +4025,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           },
@@ -4436,7 +4086,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 1,
               "type": "t"
             }
           }
@@ -4508,7 +4158,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -4573,7 +4223,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -4632,7 +4282,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -4691,7 +4341,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -4754,7 +4404,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -4817,7 +4467,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -4876,7 +4526,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -4935,7 +4585,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -4994,7 +4644,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           },
@@ -5059,7 +4709,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 1,
               "type": "t"
             }
           }
@@ -5069,7 +4719,7 @@
   },
   {
     "description": "a check that reads a key from a subject that is a list with named by fails as a whole",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "every age_days is less than $params.max_days named by severity"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "every age_days is less than $params.max_days named by severity"}}}},
     "params": {"max_days": {"high": 3}},
     "cases": [
       {
@@ -5107,12 +4757,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "age_days": 1,
-                  "severity": "high"
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -5122,7 +4767,7 @@
   },
   {
     "description": "a part at the start of a path walks a subject that is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs", "has": {"pl": "c"}}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every pl.name is \"a\"", "count": "count of pl.name is 2", "right": "$params.w is in pl.name", "plain": "pl.name is \"a\""}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs", "has": {"pl": "c"}, "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every pl.name is \"a\"", "count": "count of pl.name is 2", "right": "$params.w is in pl.name", "plain": "pl.name is \"a\""}}}},
     "params": {"w": "a"},
     "cases": [
       {
@@ -5157,18 +4802,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "name": "a"
-                  }
-                },
-                {
-                  "c": {
-                    "name": "b"
-                  }
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -5232,18 +4866,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "name": "a"
-                  }
-                },
-                {
-                  "c": {
-                    "name": "b"
-                  }
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -5294,18 +4917,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "name": "a"
-                  }
-                },
-                {
-                  "c": {
-                    "name": "b"
-                  }
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -5335,18 +4947,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "name": "a"
-                  }
-                },
-                {
-                  "c": {
-                    "name": "b"
-                  }
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -5619,7 +5220,7 @@
   },
   {
     "description": "a name read from the subject that is a list walks it on the right of a list phrase after every and inside a whose",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs", "has": {"pl": "c"}}}, "requirements": {"r": {"subject": "t", "checks": {"right": "every rows.v is in name", "whose_part": "count of rows whose v is in pl.z is 2", "whose_param": "count of rows whose v is in $params.q is 2", "whose_count": "count of rows whose n is count of pl.z is 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs", "has": {"pl": "c"}, "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"right": "every rows.v is in name", "whose_part": "count of rows whose v is in pl.z is 2", "whose_param": "count of rows whose v is in $params.q is 2", "whose_count": "count of rows whose n is count of pl.z is 2"}}}},
     "params": {"q": ["a"]},
     "cases": [
       {
@@ -5657,32 +5258,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "a"
-                  },
-                  "name": "a",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "a"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "b"
-                  },
-                  "name": "b",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "a"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -5730,32 +5306,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "a"
-                  },
-                  "name": "a",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "a"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "b"
-                  },
-                  "name": "b",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "a"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -5792,32 +5343,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "a"
-                  },
-                  "name": "a",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "a"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "b"
-                  },
-                  "name": "b",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "a"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -5865,32 +5391,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "a"
-                  },
-                  "name": "a",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "a"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "b"
-                  },
-                  "name": "b",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "a"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -5900,7 +5401,7 @@
   },
   {
     "description": "a name that walks a subject that is a list, read on the right of a list phrase, is listed as a plain check lists it",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every teams", "has": {"pl": "c"}}}, "requirements": {"r": {"subject": "t", "checks": {"plain": "$params.who is in name", "every": "every rows.v is in name", "some": "some rows.v is in name", "whose_part": "count of rows whose v is in pl.z is 2", "for": {"for": "every rows as r", "assert": "r.v is in name"}, "for_part": {"for": "every rows as r", "assert": "r.v is in pl.z"}, "for_one": {"for": "every rows as r", "assert": "r.v is name"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every teams", "has": {"pl": "c"}, "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"plain": "$params.who is in name", "every": "every rows.v is in name", "some": "some rows.v is in name", "whose_part": "count of rows whose v is in pl.z is 2", "for": {"for": "every rows as r", "assert": "r.v is in name"}, "for_part": {"for": "every rows as r", "assert": "r.v is in pl.z"}, "for_one": {"for": "every rows as r", "assert": "r.v is name"}}}}},
     "params": {"who": "bob"},
     "cases": [
       {
@@ -5938,32 +5439,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "bob"
-                  },
-                  "name": "bob",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6003,32 +5479,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "bob"
-                  },
-                  "name": "bob",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6050,32 +5501,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "bob"
-                  },
-                  "name": "bob",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6115,32 +5541,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "bob"
-                  },
-                  "name": "bob",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6170,32 +5571,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "bob"
-                  },
-                  "name": "bob",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6229,32 +5605,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "bob"
-                  },
-                  "name": "bob",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6302,32 +5653,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": "bob"
-                  },
-                  "name": "bob",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -6478,29 +5804,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {},
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6569,29 +5873,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {},
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6613,29 +5895,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {},
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6704,29 +5964,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {},
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6793,29 +6031,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {},
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -6959,29 +6175,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {},
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -7084,29 +6278,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {},
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -7260,32 +6432,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": null
-                  },
-                  "name": null,
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -7354,32 +6501,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": null
-                  },
-                  "name": null,
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -7401,32 +6523,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": null
-                  },
-                  "name": null,
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -7495,32 +6592,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": null
-                  },
-                  "name": null,
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -7587,32 +6659,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": null
-                  },
-                  "name": null,
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -7759,32 +6806,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": null
-                  },
-                  "name": null,
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -7887,32 +6909,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                {
-                  "c": {
-                    "z": null
-                  },
-                  "name": null,
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "bob"
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -8046,21 +7043,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                null
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -8154,21 +7137,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                null
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -8190,21 +7159,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                null
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -8298,21 +7253,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                null
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -8379,21 +7320,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                null
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -8520,21 +7447,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                null
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -8656,21 +7569,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                null
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -8804,21 +7703,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -8912,21 +7797,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -8948,21 +7819,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -9056,21 +7913,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -9137,21 +7980,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -9278,21 +8107,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -9414,21 +8229,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                3
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -9566,25 +8367,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                [
-                  {
-                    "name": "bob"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -9682,25 +8465,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                [
-                  {
-                    "name": "bob"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -9722,25 +8487,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                [
-                  {
-                    "name": "bob"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -9838,25 +8585,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                [
-                  {
-                    "name": "bob"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -9923,25 +8652,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                [
-                  {
-                    "name": "bob"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -10072,25 +8783,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                [
-                  {
-                    "name": "bob"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           },
@@ -10216,25 +8909,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "c": {
-                    "z": "ann"
-                  },
-                  "name": "ann",
-                  "rows": [
-                    {
-                      "n": 2,
-                      "v": "ann"
-                    }
-                  ]
-                },
-                [
-                  {
-                    "name": "bob"
-                  }
-                ]
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -10244,7 +8919,7 @@
   },
   {
     "description": "a subject that is a list, read on the right of the phrase after every, isn't said to be anything but a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "every rows.n is in names"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "every rows.n is in names"}}}},
     "cases": [
       {
         "description": "values of two types fail each item as unusable",
@@ -10339,18 +9014,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "names": [
-                    "a"
-                  ],
-                  "rows": [
-                    {
-                      "n": 1
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }
@@ -10446,15 +9110,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "rows": [
-                    {
-                      "n": 2
-                    }
-                  ]
-                }
-              ],
+              "id": 1,
               "type": "t"
             }
           }

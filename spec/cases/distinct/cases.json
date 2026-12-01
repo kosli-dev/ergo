@@ -1177,7 +1177,7 @@
   },
   {
     "description": "count of distinct",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"c": "count of distinct commits.author is at least 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "count of distinct commits.author is at least 2"}}}},
     "cases": [
       {
         "description": "copies count once, and the list in inputs holds every value",
@@ -1214,19 +1214,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann"
-                  },
-                  {
-                    "author": "ann"
-                  },
-                  {
-                    "author": "bob"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1288,16 +1276,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann"
-                  },
-                  {
-                    "author": "ann"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1387,19 +1366,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann"
-                  },
-                  {
-                    "x": 1
-                  },
-                  {
-                    "author": "bob"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1440,19 +1407,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": null
-                  },
-                  {
-                    "author": null
-                  },
-                  {
-                    "author": "bob"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1520,9 +1475,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": "ann"
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1590,7 +1543,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1658,9 +1611,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": null
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1710,9 +1661,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": []
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1762,28 +1711,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": 1
-                  },
-                  {
-                    "author": 1
-                  },
-                  {
-                    "author": {
-                      "a": 1,
-                      "b": 2
-                    }
-                  },
-                  {
-                    "author": {
-                      "a": 1,
-                      "b": 2
-                    }
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1867,14 +1795,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  "ann",
-                  {
-                    "author": "bob"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -1884,7 +1805,7 @@
   },
   {
     "description": "count of distinct with a whose",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"c": "count of distinct commits whose verified is true is 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "count of distinct commits whose verified is true is 2"}}}},
     "cases": [
       {
         "description": "only the items the whose keeps are counted, each value once",
@@ -1936,26 +1857,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann",
-                    "verified": true
-                  },
-                  {
-                    "author": "bob",
-                    "verified": false
-                  },
-                  {
-                    "author": "ann",
-                    "verified": true
-                  },
-                  {
-                    "author": "cid",
-                    "verified": true
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2046,17 +1948,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann",
-                    "verified": true
-                  },
-                  {
-                    "author": "ann"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2066,7 +1958,7 @@
   },
   {
     "description": "sum of distinct",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"c": "sum of distinct stages.usd is 3.5"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "sum of distinct stages.usd is 3.5"}}}},
     "cases": [
       {
         "description": "each amount is added once",
@@ -2103,19 +1995,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "stages": [
-                  {
-                    "usd": 1.5
-                  },
-                  {
-                    "usd": 2
-                  },
-                  {
-                    "usd": 1.5
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2201,16 +2081,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "stages": [
-                  {
-                    "usd": 1.5
-                  },
-                  {
-                    "usd": null
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2272,16 +2143,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "stages": [
-                  {
-                    "usd": 600000000000000
-                  },
-                  {
-                    "usd": 600000000000000
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2291,7 +2153,7 @@
   },
   {
     "description": "every and some distinct",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"e": "every distinct commits.author is \"ann\"", "s": "some distinct commits.author is \"cid\""}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"e": "every distinct commits.author is \"ann\"", "s": "some distinct commits.author is \"cid\""}}}},
     "cases": [
       {
         "description": "copies that fail are one entry of failed_items with the location of every copy",
@@ -2360,19 +2222,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann"
-                  },
-                  {
-                    "author": "bob"
-                  },
-                  {
-                    "author": "bob"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -2461,19 +2311,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann"
-                  },
-                  {
-                    "author": "bob"
-                  },
-                  {
-                    "author": "bob"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2503,16 +2341,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann"
-                  },
-                  {
-                    "author": "ann"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -2576,16 +2405,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann"
-                  },
-                  {
-                    "author": "ann"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2677,16 +2497,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 1
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -2771,16 +2582,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 1
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2837,9 +2639,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": []
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -2889,9 +2689,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": []
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -2901,7 +2699,7 @@
   },
   {
     "description": "every distinct with a whose",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"e": "every distinct commits whose verified is true exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"e": "every distinct commits whose verified is true exists"}}}},
     "cases": [
       {
         "description": "an item the whose can't decide isn't dropped as a copy and fails the check",
@@ -2976,21 +2774,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "bob",
-                    "verified": true
-                  },
-                  {
-                    "author": "bob"
-                  },
-                  {
-                    "author": "bob",
-                    "verified": true
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -3000,7 +2784,7 @@
   },
   {
     "description": "for every distinct",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"f": {"for": "every distinct commits.author as who", "assert": "who is \"ann\""}, "g": {"for": "every distinct commits as commit, some commit.reviews as review", "assert": "review is \"ok\""}, "h": {"for": "every distinct commits as commit, first of reviewers whose by is commit.author as r", "assert": "r.ok is true"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"f": {"for": "every distinct commits.author as who", "assert": "who is \"ann\""}, "g": {"for": "every distinct commits as commit, some commit.reviews as review", "assert": "review is \"ok\""}, "h": {"for": "every distinct commits as commit, first of reviewers whose by is commit.author as r", "assert": "r.ok is true"}}}}},
     "cases": [
       {
         "description": "the alias stands for each value once, and a failed entry lists every copy",
@@ -3066,38 +2850,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann",
-                    "reviews": [
-                      "ok"
-                    ]
-                  },
-                  {
-                    "author": "bob",
-                    "reviews": [
-                      "no"
-                    ]
-                  },
-                  {
-                    "author": "bob",
-                    "reviews": [
-                      "no"
-                    ]
-                  }
-                ],
-                "reviewers": [
-                  {
-                    "by": "ann",
-                    "ok": true
-                  },
-                  {
-                    "by": "bob",
-                    "ok": false
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -3205,38 +2958,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann",
-                    "reviews": [
-                      "ok"
-                    ]
-                  },
-                  {
-                    "author": "bob",
-                    "reviews": [
-                      "no"
-                    ]
-                  },
-                  {
-                    "author": "bob",
-                    "reviews": [
-                      "no"
-                    ]
-                  }
-                ],
-                "reviewers": [
-                  {
-                    "by": "ann",
-                    "ok": true
-                  },
-                  {
-                    "by": "bob",
-                    "ok": false
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -3357,38 +3079,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "commits": [
-                  {
-                    "author": "ann",
-                    "reviews": [
-                      "ok"
-                    ]
-                  },
-                  {
-                    "author": "bob",
-                    "reviews": [
-                      "no"
-                    ]
-                  },
-                  {
-                    "author": "bob",
-                    "reviews": [
-                      "no"
-                    ]
-                  }
-                ],
-                "reviewers": [
-                  {
-                    "by": "ann",
-                    "ok": true
-                  },
-                  {
-                    "by": "bob",
-                    "ok": false
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -3398,7 +3089,7 @@
   },
   {
     "description": "distinct written wrong, part 1 of 3",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}, "d": {"from": "distinct sbom.components"}}, "requirements": {"r": {"subject": "s", "checks": {"a": "every xs whose distinct y is 1", "b": {"for": "every xs as x, distinct first of ys as y", "assert": "y is 1"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}, "d": {"from": "distinct sbom.components"}}, "requirements": {"r": {"subject": "s", "checks": {"a": "every xs whose distinct y is 1", "b": {"for": "every xs as x, distinct first of ys as y", "assert": "y is 1"}}}}},
     "cases": [
       {
         "description": "distinct out of place is written wrong",
@@ -3448,7 +3139,7 @@
   },
   {
     "description": "distinct written wrong, part 2 of 3",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}, "d": {"from": "distinct sbom.components"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "distinct xs is 1", "d": "distinct is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}, "d": {"from": "distinct sbom.components"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "distinct xs is 1", "d": "distinct is 1"}}}},
     "cases": [
       {
         "description": "distinct out of place is written wrong",
@@ -3498,7 +3189,7 @@
   },
   {
     "description": "distinct written wrong, part 3 of 3",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}, "d": {"from": "distinct sbom.components"}}, "requirements": {"r": {"subject": "s", "checks": {"e": "every distinct xs is", "f": "count of distinct xs is"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}, "d": {"from": "distinct sbom.components"}}, "requirements": {"r": {"subject": "s", "checks": {"e": "every distinct xs is", "f": "count of distinct xs is"}}}},
     "cases": [
       {
         "description": "distinct out of place is written wrong",
@@ -3548,7 +3239,7 @@
   },
   {
     "description": "distinct on a from line without every",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"d": {"from": "distinct sbom.components"}}, "requirements": {"r": {"subject": "d", "checks": {"v": "version exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"d": {"from": "distinct sbom.components", "identified_by": "its location"}}, "requirements": {"r": {"subject": "d", "checks": {"v": "version exists"}}}},
     "cases": [
       {
         "description": "it is written wrong",
@@ -3591,7 +3282,7 @@
   },
   {
     "description": "a field called distinct",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"c": ".distinct is 1", "e": "every xs.distinct is 2", "n": "count of distinct xs.distinct is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": ".distinct is 1", "e": "every xs.distinct is 2", "n": "count of distinct xs.distinct is 1"}}}},
     "cases": [
       {
         "description": "it is written with a dot first and needs none later",
@@ -3613,17 +3304,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "distinct": 1,
-                "xs": [
-                  {
-                    "distinct": 2
-                  },
-                  {
-                    "distinct": 2
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -3646,17 +3327,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "distinct": 1,
-                "xs": [
-                  {
-                    "distinct": 2
-                  },
-                  {
-                    "distinct": 2
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -3687,17 +3358,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "distinct": 1,
-                "xs": [
-                  {
-                    "distinct": 2
-                  },
-                  {
-                    "distinct": 2
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -3707,7 +3368,7 @@
   },
   {
     "description": "a subject called distinct",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"distinct": {"from": "every distinct items"}}, "requirements": {"r": {"subject": "distinct", "checks": {"c": "\"distinct\" is an object", "k": "k is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"distinct": {"from": "every distinct items", "identified_by": "k"}}, "requirements": {"r": {"subject": "distinct", "checks": {"c": "\"distinct\" is an object", "k": "k is 1"}}}},
     "cases": [
       {
         "description": "it is written in quotes",
@@ -3732,9 +3393,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "k": 1
-              },
+              "id": 1,
               "type": "distinct"
             }
           },
@@ -3754,9 +3413,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "k": 1
-              },
+              "id": 1,
               "type": "distinct"
             }
           }
@@ -3766,7 +3423,7 @@
   },
   {
     "description": "distinct with a phrase that also reads a bare name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}, "f": {"from": "every rels whose some distinct files.kind is at least lo"}}, "requirements": {"r": {"subject": "s", "checks": {"bare": "every distinct xs.k is at least lo", "dot": "every distinct xs.k is at least .lo", "in": "some distinct xs.k is in allowed", "two": "every distinct xs.ys.k is lo", "lines": {"assert": ["xs exists", "every distinct xs.k is lo"]}}}, "rf": {"subject": "f", "checks": {"c": "name exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}, "f": {"from": "every rels whose some distinct files.kind is at least lo", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"bare": "every distinct xs.k is at least lo", "dot": "every distinct xs.k is at least .lo", "in": "some distinct xs.k is in allowed", "two": "every distinct xs.ys.k is lo", "lines": {"assert": ["xs exists", "every distinct xs.k is lo"]}}}, "rf": {"subject": "f", "checks": {"c": "name exists"}}}},
     "cases": [
       {
         "description": "it reads the subject's lo, so it reads whatever the dropped copy's lo is: higher",
@@ -3868,18 +3525,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -3934,18 +3580,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4000,18 +3635,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4083,18 +3707,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4149,18 +3762,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -4266,17 +3868,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4331,17 +3923,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4396,17 +3978,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4477,17 +4049,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4542,17 +4104,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -4658,18 +4210,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": null
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4724,18 +4265,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": null
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4790,18 +4320,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": null
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4873,18 +4392,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": null
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -4939,18 +4447,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": null
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -5056,18 +4553,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": "x"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -5122,18 +4608,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": "x"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -5188,18 +4663,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": "x"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -5271,18 +4735,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": "x"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -5337,18 +4790,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": "x"
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -5358,7 +4800,7 @@
   },
   {
     "description": "distinct with a phrase that reads only outside the item",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"lim": "limits.lo"}}}, "requirements": {"r": {"subject": "s", "checks": {"input": "every distinct xs.k is at least $input.lo", "part": "every distinct xs.k is at least lim", "whose": "every distinct xs.k that is at least 1 is 5", "for": {"for": "every distinct xs as x", "assert": "x.k is at least x.lo"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"lim": "limits.lo"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"input": "every distinct xs.k is at least $input.lo", "part": "every distinct xs.k is at least lim", "whose": "every distinct xs.k that is at least 1 is 5", "for": {"for": "every distinct xs as x", "assert": "x.k is at least x.lo"}}}}},
     "cases": [
       {
         "description": "it reads and the copies count once",
@@ -5443,25 +4885,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "limits": {
-                  "lo": 1
-                },
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -5493,25 +4917,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "limits": {
-                  "lo": 1
-                },
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -5547,25 +4953,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "limits": {
-                  "lo": 1
-                },
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -5590,25 +4978,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "limits": {
-                  "lo": 1
-                },
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 1
-                  },
-                  {
-                    "k": 5,
-                    "lo": 9
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -6115,7 +5485,7 @@
   },
   {
     "description": "distinct with a phrase that reads a bare name, in every place a sentence can stand, part 1 of 5",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"anyof": {"any_of": {"x": "every distinct ts.fs.k is at least lo", "y": "lo exists"}}, "for": {"for": "every ts as t", "assert": "every distinct t.fs.k is at least lo"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"anyof": {"any_of": {"x": "every distinct ts.fs.k is at least lo", "y": "lo exists"}}, "for": {"for": "every ts as t", "assert": "every distinct t.fs.k is at least lo"}}}}},
     "cases": [
       {
         "description": "it reads the subject's lo, so it reads whatever the dropped copy's lo is: higher",
@@ -6170,29 +5540,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -6237,29 +5585,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -6318,28 +5644,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -6383,28 +5688,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -6463,29 +5747,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": null,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -6530,29 +5792,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": null,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -6611,29 +5851,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": "x",
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -6678,29 +5896,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": "x",
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -6710,7 +5906,7 @@
   },
   {
     "description": "distinct with a phrase that reads a bare name, in every place a sentence can stand, part 2 of 5",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"fordot": {"for": "every ts as t", "assert": "every distinct t.fs.k is at least .lo"}, "forin": {"for": "every ts as t", "assert": "some distinct t.fs.k is in ok"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"fordot": {"for": "every ts as t", "assert": "every distinct t.fs.k is at least .lo"}, "forin": {"for": "every ts as t", "assert": "some distinct t.fs.k is in ok"}}}}},
     "cases": [
       {
         "description": "it reads the subject's lo, so it reads whatever the dropped copy's lo is: higher",
@@ -6780,29 +5976,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -6872,29 +6046,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -6967,28 +6119,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -7057,28 +6188,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -7152,29 +6262,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": null,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -7244,29 +6332,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": null,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -7340,29 +6406,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": "x",
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -7432,29 +6476,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": "x",
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -7464,7 +6486,7 @@
   },
   {
     "description": "distinct with a phrase that reads a bare name, in every place a sentence can stand, part 3 of 5",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"forinput": {"for": "every ts as t", "assert": "every distinct $input.s.ts[0].fs.k is at least lo"}, "forlines": {"for": "every ts as t", "assert": ["t exists", "every distinct t.fs.k is at least lo"]}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"forinput": {"for": "every ts as t", "assert": "every distinct $input.s.ts[0].fs.k is at least lo"}, "forlines": {"for": "every ts as t", "assert": ["t exists", "every distinct t.fs.k is at least lo"]}}}}},
     "cases": [
       {
         "description": "it reads the subject's lo, so it reads whatever the dropped copy's lo is: higher",
@@ -7545,29 +6567,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -7612,29 +6612,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -7718,28 +6696,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -7783,28 +6740,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -7889,29 +6825,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": null,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -7956,29 +6870,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": null,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -8063,29 +6955,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": "x",
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -8130,29 +7000,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": "x",
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -8162,7 +7010,7 @@
   },
   {
     "description": "distinct with a phrase that reads a bare name, in every place a sentence can stand, part 4 of 5",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"fortwo": {"for": "every ts as t, every t.fs as f", "assert": "every distinct f.ok is at least lo"}, "forwhose": {"for": "every ts as t", "assert": "every distinct t.fs.k whose lo is 1 is at least lo"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"fortwo": {"for": "every ts as t, every t.fs as f", "assert": "every distinct f.ok is at least lo"}, "forwhose": {"for": "every ts as t", "assert": "every distinct t.fs.k whose lo is 1 is at least lo"}}}}},
     "cases": [
       {
         "description": "it reads the subject's lo, so it reads whatever the dropped copy's lo is: higher",
@@ -8255,29 +7103,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -8432,29 +7258,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -8549,28 +7353,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -8722,28 +7505,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -8840,29 +7602,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": null,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -9017,29 +7757,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": null,
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -9136,29 +7854,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": "x",
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -9313,29 +8009,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "lo": 1,
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          1
-                        ]
-                      },
-                      {
-                        "k": 5,
-                        "lo": "x",
-                        "ok": [
-                          1
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -9345,7 +8019,7 @@
   },
   {
     "description": "distinct with a phrase that reads a bare name, in every place a sentence can stand, part 5 of 5",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"plus": "every distinct ts.fs.k is lo plus 4", "pluszero": "every distinct ts.fs.k is at least lo plus 0"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"plus": "every distinct ts.fs.k is lo plus 4", "pluszero": "every distinct ts.fs.k is at least lo plus 0"}}}},
     "cases": [
       {
         "description": "it reads the subject's lo, so it reads whatever the dropped copy's lo is: higher",
@@ -9527,7 +8201,7 @@
   },
   {
     "description": "distinct under a for line with a phrase that reads the alias",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"alias": {"for": "every ts as t", "assert": "every distinct t.fs.k is at least t.lo"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"alias": {"for": "every ts as t", "assert": "every distinct t.fs.k is at least t.lo"}}}}},
     "cases": [
       {
         "description": "it reads, because the alias is outside the item",
@@ -9561,21 +8235,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5
-                      },
-                      {
-                        "k": 5
-                      }
-                    ],
-                    "lo": 1
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -9585,7 +8245,7 @@
   },
   {
     "description": "distinct with a list read through an alias or a part",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"lim": "ok"}}}, "requirements": {"r": {"subject": "s", "checks": {"aliasin": {"for": "every ts as t", "assert": "some distinct t.fs.k is in t.ok"}, "aliasone": {"for": "every ts as t", "assert": "some distinct t.fs.k is one of t.ok"}, "aliasnot": {"for": "every ts as t", "assert": "every distinct t.fs.k is not in t.ok"}, "aliasmatch": {"for": "every ts as t", "assert": "every distinct t.fs.k matches t.pats"}, "partin": "some distinct ts.fs.k is in lim", "partmatch": "every distinct ts.fs.k matches lim"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"lim": "ok"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"aliasin": {"for": "every ts as t", "assert": "some distinct t.fs.k is in t.ok"}, "aliasone": {"for": "every ts as t", "assert": "some distinct t.fs.k is one of t.ok"}, "aliasnot": {"for": "every ts as t", "assert": "every distinct t.fs.k is not in t.ok"}, "aliasmatch": {"for": "every ts as t", "assert": "every distinct t.fs.k matches t.pats"}, "partin": "some distinct ts.fs.k is in lim", "partmatch": "every distinct ts.fs.k matches lim"}}}},
     "cases": [
       {
         "description": "the list is outside the item, so it reads even when copies differ in their own ok",
@@ -9630,35 +8290,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ok": [
-                  5
-                ],
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": []
-                      },
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          5
-                        ]
-                      }
-                    ],
-                    "ok": [
-                      5
-                    ],
-                    "pats": [
-                      "5"
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -9788,35 +8420,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ok": [
-                  5
-                ],
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": []
-                      },
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          5
-                        ]
-                      }
-                    ],
-                    "ok": [
-                      5
-                    ],
-                    "pats": [
-                      "5"
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -9946,35 +8550,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ok": [
-                  5
-                ],
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": []
-                      },
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          5
-                        ]
-                      }
-                    ],
-                    "ok": [
-                      5
-                    ],
-                    "pats": [
-                      "5"
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -10016,35 +8592,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ok": [
-                  5
-                ],
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": []
-                      },
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          5
-                        ]
-                      }
-                    ],
-                    "ok": [
-                      5
-                    ],
-                    "pats": [
-                      "5"
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -10080,35 +8628,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ok": [
-                  5
-                ],
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": []
-                      },
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          5
-                        ]
-                      }
-                    ],
-                    "ok": [
-                      5
-                    ],
-                    "pats": [
-                      "5"
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           },
@@ -10175,35 +8695,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ok": [
-                  5
-                ],
-                "ts": [
-                  {
-                    "fs": [
-                      {
-                        "k": 5,
-                        "lo": 9,
-                        "ok": []
-                      },
-                      {
-                        "k": 5,
-                        "lo": 1,
-                        "ok": [
-                          5
-                        ]
-                      }
-                    ],
-                    "ok": [
-                      5
-                    ],
-                    "pats": [
-                      "5"
-                    ]
-                  }
-                ]
-              },
+              "id": "/s",
               "type": "s"
             }
           }
@@ -10213,7 +8705,7 @@
   },
   {
     "description": "distinct with a bare list name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"lim": "ok"}}}, "requirements": {"r": {"subject": "s", "checks": {"itemin": "some distinct ts.fs.k is in ok", "itemdot": "some distinct ts.fs.k is in .lim", "first": "every distinct ts.fs.k is at least first of lol", "last": "every distinct ts.fs.k is at least last of lol", "badfor": {"for": "every ys as y whose y is 1", "assert": ["y exists", "every distinct ts.fs.k is at least lo"]}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"lim": "ok"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"itemin": "some distinct ts.fs.k is in ok", "itemdot": "some distinct ts.fs.k is in .lim", "first": "every distinct ts.fs.k is at least first of lol", "last": "every distinct ts.fs.k is at least last of lol", "badfor": {"for": "every ys as y whose y is 1", "assert": ["y exists", "every distinct ts.fs.k is at least lo"]}}}}},
     "cases": [
       {
         "description": "it reads, and a for line that doesn't read gives only its own problem",
@@ -10263,7 +8755,7 @@
   },
   {
     "description": "distinct with a list read on a parent subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"p": {"from": "rs", "identified_by": "name", "has": {"pl": "ok"}}, "w": {"from": "every p.gs whose some distinct hs.k is in p.ok"}}, "requirements": {"r": {"subject": "w", "checks": {"in": "some distinct hs.k is in p.ok", "one": "some distinct hs.k is one of p.ok", "not": "every distinct hs.k is not in p.ok", "part": "some distinct hs.k is in p.pl"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"p": {"from": "rs", "identified_by": "name", "has": {"pl": "ok"}}, "w": {"from": "every p.gs whose some distinct hs.k is in p.ok", "identified_by": "its position"}}, "requirements": {"r": {"subject": "w", "checks": {"in": "some distinct hs.k is in p.ok", "one": "some distinct hs.k is one of p.ok", "not": "every distinct hs.k is not in p.ok", "part": "some distinct hs.k is in p.pl"}}}},
     "cases": [
       {
         "description": "it reads, in a check and in the from line",
@@ -10298,16 +8790,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "hs": [
-                  {
-                    "k": 5
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "p": "a"
               },
@@ -10342,16 +8825,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "hs": [
-                  {
-                    "k": 5
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "p": "a"
               },
@@ -10439,16 +8913,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "hs": [
-                  {
-                    "k": 5
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "p": "a"
               },
@@ -10483,16 +8948,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "hs": [
-                  {
-                    "k": 5
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "p": "a"
               },
@@ -10531,16 +8987,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "hs": [
-                  {
-                    "k": 5
-                  },
-                  {
-                    "k": 5
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "p": "a"
               },
@@ -10553,7 +9000,7 @@
   },
   {
     "description": "distinct under a for line that is written wrong for another reason, part 1 of 4",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"pp": "ok"}}}, "requirements": {"r": {"subject": "s", "checks": {"badalias": {"for": "every ts as every", "assert": "every distinct xs.k is in ok"}, "lastwhose": {"for": "every ts whose k is last of zs as t", "assert": "every distinct xs.k is in ok"}, "parse": {"for": "every ts", "assert": "every distinct xs.k is in ok"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"pp": "ok"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"badalias": {"for": "every ts as every", "assert": "every distinct xs.k is in ok"}, "lastwhose": {"for": "every ts whose k is last of zs as t", "assert": "every distinct xs.k is in ok"}, "parse": {"for": "every ts", "assert": "every distinct xs.k is in ok"}}}}},
     "cases": [
       {
         "description": "each check lists only its own problems, and none is about distinct",
@@ -10610,7 +9057,7 @@
   },
   {
     "description": "distinct under a for line that is written wrong for another reason, part 2 of 4",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"pp": "ok"}}}, "requirements": {"r": {"subject": "s", "checks": {"part": {"for": "every ts as pp", "assert": "every distinct xs.k is in ok"}, "selfwhose": {"for": "every ts whose k equals k as t", "assert": "every distinct xs.k is in ok"}, "sorted": {"for": "every ts sorted by k as t", "assert": "every distinct xs.k is in ok"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"pp": "ok"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"part": {"for": "every ts as pp", "assert": "every distinct xs.k is in ok"}, "selfwhose": {"for": "every ts whose k equals k as t", "assert": "every distinct xs.k is in ok"}, "sorted": {"for": "every ts sorted by k as t", "assert": "every distinct xs.k is in ok"}}}}},
     "cases": [
       {
         "description": "each check lists only its own problems, and none is about distinct",
@@ -10667,7 +9114,7 @@
   },
   {
     "description": "distinct under a for line that is written wrong for another reason, part 3 of 4",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"pp": "ok"}}}, "requirements": {"r": {"subject": "s", "checks": {"subject": {"for": "every ts as s", "assert": "every distinct xs.k is in ok"}, "ten": {"for": "every a1.a2.a3.a4.a5.a6.a7.a8.a9.a10.a11 as t", "assert": "every distinct xs.k is in ok"}, "three": {"for": "every ts as a1, every ts as a2, every ts as a3", "assert": "every distinct xs.k is in ok"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"pp": "ok"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"subject": {"for": "every ts as s", "assert": "every distinct xs.k is in ok"}, "ten": {"for": "every a1.a2.a3.a4.a5.a6.a7.a8.a9.a10.a11 as t", "assert": "every distinct xs.k is in ok"}, "three": {"for": "every ts as a1, every ts as a2, every ts as a3", "assert": "every distinct xs.k is in ok"}}}}},
     "cases": [
       {
         "description": "each check lists only its own problems, and none is about distinct",
@@ -10724,7 +9171,7 @@
   },
   {
     "description": "distinct under a for line that is written wrong for another reason, part 4 of 4",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"pp": "ok"}}}, "requirements": {"r": {"subject": "s", "checks": {"twice": {"for": "every ts as t, every ts as t", "assert": "every distinct xs.k is in ok"}, "twicelines": {"for": "every ts as t, every t.fs as t", "assert": ["t exists", "every distinct xs.k is in ok"]}, "unknown": {"for": "every ts named by zz as t", "assert": "every distinct xs.k is in ok"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"has": {"pp": "ok"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"twice": {"for": "every ts as t, every ts as t", "assert": "every distinct xs.k is in ok"}, "twicelines": {"for": "every ts as t, every t.fs as t", "assert": ["t exists", "every distinct xs.k is in ok"]}, "unknown": {"for": "every ts named by zz as t", "assert": "every distinct xs.k is in ok"}}}}},
     "cases": [
       {
         "description": "each check lists only its own problems, and none is about distinct",
@@ -10774,7 +9221,7 @@
   },
   {
     "description": "distinct with a list that is the subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"lo": {"from": "los"}}, "requirements": {"r": {"subject": "lo", "checks": {"c": "some distinct xs.k is in lo"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"lo": {"from": "los", "identified_by": "its position"}}, "requirements": {"r": {"subject": "lo", "checks": {"c": "some distinct xs.k is in lo"}}}},
     "cases": [
       {
         "description": "the subject's name reads the subject, outside the item, so it reads",
@@ -10862,22 +9309,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "xs": [
-                  {
-                    "k": 5,
-                    "lo": [
-                      1
-                    ]
-                  },
-                  {
-                    "k": 5,
-                    "lo": [
-                      5
-                    ]
-                  }
-                ]
-              },
+              "id": 1,
               "type": "lo"
             }
           }
@@ -10887,7 +9319,7 @@
   },
   {
     "description": "distinct under a for line with a misplaced distinct or a word of the grammar in it",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"misplaced": {"for": "every ts as t, distinct first of ts as u", "assert": "every distinct xs.k is in ok"}, "word": {"for": "every ts whose distinct is 1 as t", "assert": "every distinct xs.k is in ok"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"misplaced": {"for": "every ts as t, distinct first of ts as u", "assert": "every distinct xs.k is in ok"}, "word": {"for": "every ts whose distinct is 1 as t", "assert": "every distinct xs.k is in ok"}}}}},
     "cases": [
       {
         "description": "the for line doesn't read, so the lines under it get only its problem",

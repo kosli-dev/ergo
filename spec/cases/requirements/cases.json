@@ -360,7 +360,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "a",
+              "id": null,
               "type": "subject"
             }
           }
@@ -413,7 +413,7 @@
         ]
       },
       {
-        "description": "takes items that aren't objects as subjects, each its own id when it has no id field",
+        "description": "takes items that aren't objects as subjects, with no id, because a field path reads no id on them",
         "rules": ["subjects.not_an_object", "subjects.id"],
         "input": {"t": ["a", null]},
         "results": [
@@ -456,7 +456,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "a",
+              "id": null,
               "type": "subject"
             }
           },
@@ -630,10 +630,10 @@
   },
   {
     "description": "the whole input as the subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input", "identified_by": "its location"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
-        "description": "checks the input itself, with itself as its id",
+        "description": "checks the input itself, with its location as its id",
         "rules": ["subjects.from", "subjects.id"],
         "input": {"x": 1},
         "requirements": {"s": {"status": "met"}},
@@ -672,9 +672,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": "",
               "type": "subject"
             }
           }
@@ -715,7 +713,7 @@
         ]
       },
       {
-        "description": "makes each item a subject, in list order, with itself as its id",
+        "description": "makes each item a subject, in list order, with its location as its id",
         "rules": ["subjects.from", "subjects.id", "order"],
         "input": [{"x": 1}, {"x": 2}],
         "results": [
@@ -771,9 +769,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": "/0",
               "type": "subject"
             }
           },
@@ -792,9 +788,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": "/1",
               "type": "subject"
             }
           }
@@ -880,7 +874,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": 1,
+              "id": "/0",
               "type": "subject"
             }
           }
@@ -916,7 +910,7 @@
   },
   {
     "description": "the whole input as a list, from every",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "every $input"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "every $input", "identified_by": "its position"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "makes each item a subject, in list order, with itself as its id",
@@ -976,9 +970,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "subject"
             }
           },
@@ -997,9 +989,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "type": "subject"
             }
           }
@@ -1332,7 +1322,7 @@
   },
   {
     "description": "a from line that is only named by a param, with every",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.k"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.k", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
     "params": {"k": "a"},
     "cases": [
       {
@@ -1416,9 +1406,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": 1
-              },
+              "id": 1,
               "type": "s"
             }
           }
@@ -1428,7 +1416,7 @@
   },
   {
     "description": "a from line that is only named by a param",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.k"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.k", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
     "params": {"k": "a"},
     "cases": [
       {
@@ -1512,9 +1500,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": 1
-              },
+              "id": 1,
               "type": "s"
             }
           }
@@ -1524,7 +1510,7 @@
   },
   {
     "description": "a from line that is named by a param twice",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.k named by $params.j"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.k named by $params.j", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
     "params": {"k": "a", "j": "b"},
     "cases": [
       {
@@ -1608,9 +1594,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": 1
-              },
+              "id": 1,
               "type": "s"
             }
           }
@@ -1620,7 +1604,7 @@
   },
   {
     "description": "a from line that is named by a key of a param",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.k.x"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.k.x", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
     "params": {"k": {"x": "a"}},
     "cases": [
       {
@@ -1703,7 +1687,7 @@
   },
   {
     "description": "a from line that is named by a param and then picks a position",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "$input named by $params.k[0]"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "$input named by $params.k[0]", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
     "params": {"k": ["a"]},
     "cases": [
       {
@@ -1786,7 +1770,7 @@
   },
   {
     "description": "a walk that starts at an input that is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "every $input.commits"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "every $input.commits", "identified_by": "its position"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "makes each item of a list in each item a subject",
@@ -1844,9 +1828,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": [1, 1],
               "type": "subject"
             }
           }
@@ -1995,9 +1977,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": [1, 1],
               "type": "subject"
             }
           },
@@ -2040,7 +2020,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": 5,
+              "id": 2,
               "type": "subject"
             }
           }
@@ -2050,7 +2030,7 @@
   },
   {
     "description": "a walk that starts at an input that is a list, without $input",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "every commits"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "every commits", "identified_by": "its position"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "makes each item of a list in each item a subject",
@@ -2108,9 +2088,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": [1, 1],
               "type": "subject"
             }
           }
@@ -2259,9 +2237,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": [1, 1],
               "type": "subject"
             }
           },
@@ -2304,7 +2280,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": 5,
+              "id": 2,
               "type": "subject"
             }
           }
@@ -2314,7 +2290,7 @@
   },
   {
     "description": "a position on the whole input when it is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input[0]"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input[0]", "identified_by": "x"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "reads the item at the position, as a position on a list in a field does",
@@ -2372,9 +2348,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "subject"
             }
           }
@@ -2516,7 +2490,7 @@
   },
   {
     "description": "an index past the end of the whole input when it is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input[5]"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input[5]", "identified_by": "its location"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "ends absent",
@@ -3209,7 +3183,7 @@
   },
   {
     "description": "a requirement called $policy",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "xs"}}, "requirements": {"$policy": {"subject": "s", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": {"$policy": {"subject": "s", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "is written wrong, so its $well_formed row fails with a name that starts with a dollar sign",
@@ -3253,7 +3227,7 @@
   },
   {
     "description": "first of the whole input when it is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "first of $input"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "first of $input", "identified_by": "x"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "reads the first item",
@@ -3311,9 +3285,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "subject"
             }
           }
@@ -3374,7 +3346,7 @@
   },
   {
     "description": "a field of the whole input when it is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input.commits"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input.commits", "identified_by": "its location"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "ends unusable and names the list to read with every, because a key needs an object",
@@ -3431,7 +3403,7 @@
   },
   {
     "description": "the whole input as a list, with a condition",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input whose x is 1"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input whose x is 1", "identified_by": "x"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "keeps the items that pass the condition",
@@ -3489,9 +3461,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "subject"
             }
           },
@@ -3534,9 +3504,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "type": "subject"
             }
           },
@@ -3555,9 +3523,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "subject"
             }
           }
@@ -3567,7 +3533,7 @@
   },
   {
     "description": "a subject that narrows the whole input when it is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"p": {"from": "$input"}, "q": {"from": "p whose x is 1"}}, "requirements": {"s": {"subject": "q", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"p": {"from": "$input", "identified_by": "x"}, "q": {"from": "p whose x is 1"}}, "requirements": {"s": {"subject": "q", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "keeps the items that pass its condition",
@@ -3625,9 +3591,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "q"
             }
           },
@@ -3670,9 +3634,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "type": "q"
             }
           },
@@ -3691,9 +3653,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "q"
             }
           }
@@ -3703,7 +3663,7 @@
   },
   {
     "description": "a child subject of the whole input when it is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"p": {"from": "$input"}, "q": {"from": "p.commits"}}, "requirements": {"s": {"subject": "q", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"p": {"from": "$input", "identified_by": "its position"}, "q": {"from": "p.commits", "identified_by": "its location"}}, "requirements": {"s": {"subject": "q", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "reads the child under each item, though the items aren't all of one type",
@@ -3739,13 +3699,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": {
-                  "commits": [
-                    {
-                      "x": 1
-                    }
-                  ]
-                }
+                "p": 1
               },
               "type": "q"
             }
@@ -3775,7 +3729,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": 5
+                "p": 2
               },
               "type": "q"
             }
@@ -3795,13 +3749,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": {
-                  "commits": [
-                    {
-                      "x": 1
-                    }
-                  ]
-                }
+                "p": 1
               },
               "type": "q"
             }
@@ -3821,7 +3769,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": 5
+                "p": 2
               },
               "type": "q"
             }
@@ -4408,7 +4356,7 @@
       }
     ]
   },
-  {"description": "a subject name with a space is quoted through a part and with a null definition", "policy": {"ergo_spec": "{{spec}}", "subjects": {"x y": {"from": "things", "identified_by": "id", "has": {"pa": "meta"}}, "kid": {"from": "every \"x y\".pa.items", "identified_by": "n"}, "z z": null}, "requirements": {"r": {"subject": "kid", "checks": {"c": "n exists"}}, "s": {"subject": "z z", "checks": {"c": "n exists"}}}}, "cases": [{"description": "a child read through a part of a spaced subject, and a spaced subject defined as null, quote the name", "rules": ["name.keys", "added.text", "report.subjects"], "input": {"things": [{"id": "a", "meta": {"items": [{"n": 1}]}}], "z z": [{"n": 1}]}, "expressions": {"r": {"$min_subjects": "count(matching(every \"x y\".pa.items)) >= 1", "$unique_ids": "count(missing(ids(every \"x y\".pa.items))) + count(repeated(ids(every \"x y\".pa.items))) == 0"}, "s": {"$min_subjects": "count(matching(\"z z\")) >= 1", "$unique_ids": "count(missing(ids(\"z z\"))) + count(repeated(ids(\"z z\"))) == 0"}}, "report": {"subjects": {"x y": {"description": "", "from": "things", "identified_by": "id", "parts": {"pa": {"from": "meta", "identified_by": null}}}, "z z": {"description": "", "from": "\"z z\"", "identified_by": null, "parts": {}}, "kid": {"description": "", "from": "every \"x y\".pa.items", "identified_by": "n", "parts": {}}}}, "results": [
+  {"description": "a subject name with a space is quoted through a part and with a null definition", "policy": {"ergo_spec": "{{spec}}", "subjects": {"x y": {"from": "things", "identified_by": "id", "has": {"pa": "meta"}}, "kid": {"from": "every \"x y\".pa.items", "identified_by": "n"}, "z z": {"identified_by": "n"}}, "requirements": {"r": {"subject": "kid", "checks": {"c": "n exists"}}, "s": {"subject": "z z", "checks": {"c": "n exists"}}}}, "cases": [{"description": "a child read through a part of a spaced subject, and a spaced subject defined as null, quote the name", "rules": ["name.keys", "added.text", "report.subjects"], "input": {"things": [{"id": "a", "meta": {"items": [{"n": 1}]}}], "z z": [{"n": 1}]}, "expressions": {"r": {"$min_subjects": "count(matching(every \"x y\".pa.items)) >= 1", "$unique_ids": "count(missing(ids(every \"x y\".pa.items))) + count(repeated(ids(every \"x y\".pa.items))) == 0"}, "s": {"$min_subjects": "count(matching(\"z z\")) >= 1", "$unique_ids": "count(missing(ids(\"z z\"))) + count(repeated(ids(\"z z\"))) == 0"}}, "report": {"subjects": {"x y": {"description": "", "from": "things", "identified_by": "id", "parts": {"pa": {"from": "meta", "identified_by": null}}}, "z z": {"description": "", "from": "\"z z\"", "identified_by": "n", "parts": {}}, "kid": {"description": "", "from": "every \"x y\".pa.items", "identified_by": "n", "parts": {}}}}, "results": [
     {
       "cause": "satisfied",
       "check": "c",
@@ -4446,9 +4394,7 @@
       "passed": true,
       "requirement": "s",
       "subject": {
-        "id": {
-          "n": 1
-        },
+        "id": 1,
         "type": "z z"
       }
     }
@@ -5319,7 +5265,7 @@
   },
   {
     "description": "a requirement with no checks",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "t"}}, "requirements": {"s": {"subject": "subject", "checks": {}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "t", "identified_by": "its location"}}, "requirements": {"s": {"subject": "subject", "checks": {}}}},
     "cases": [
       {
         "description": "is never met",
@@ -5363,7 +5309,7 @@
   },
   {
     "description": "a requirement with an unknown require",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "t"}}, "requirements": {"s": {"subject": "subject", "require": "most", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "t", "identified_by": "its location"}}, "requirements": {"s": {"subject": "subject", "require": "most", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "is never met, and gets no row but $well_formed",
@@ -5402,7 +5348,7 @@
   },
   {
     "description": "a requirement with a field Ergo doesn't know",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "t"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}, "requires": "x"}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "t", "identified_by": "its location"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}, "requires": "x"}}},
     "cases": [
       {
         "description": "is never met",
@@ -6442,7 +6388,7 @@
   },
   {
     "description": "a requirement that still has the fields of a subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "t"}}, "requirements": {"s": {"subject": "subject", "from": "t", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "t", "identified_by": "its location"}}, "requirements": {"s": {"subject": "subject", "from": "t", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "is never met, and says from is an unknown field",
@@ -6486,7 +6432,7 @@
   },
   {
     "description": "a subject that says id instead of identified_by",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "id": ["id"]}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "id": ["id"], "identified_by": "its location"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "is never met, and says id is an unknown field",
@@ -8464,7 +8410,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "b": {
-          "from": "things"
+          "from": "things",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -8567,7 +8514,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "b": {
-          "from": "things"
+          "from": "things",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -8727,14 +8675,14 @@
   },
   {
     "description": "a subject whose name starts with a dollar sign and that is null",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"$x": null}, "requirements": {"r": {"subject": "$x", "checks": {"c": "id exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"$x": {"identified_by": "its location"}}, "requirements": {"r": {"subject": "$x", "checks": {"c": "id exists"}}}},
     "cases": [
       {
         "description": "lists the subject's from quoted, as name.keys says, next to the problem",
         "rules": ["names.dollar", "name.keys", "report.subjects"],
         "input": {"$x": [{"id": "a"}]},
         "status": {"r": "not_met"},
-        "report": {"subjects": {"$x": {"description": "", "from": "\"$x\"", "identified_by": null, "parts": {}}}},
+        "report": {"subjects": {"$x": {"description": "", "from": "\"$x\"", "identified_by": "its location", "parts": {}}}},
         "results": [
           {
             "cause": "value",
@@ -16981,10 +16929,10 @@
         ]
       },
       {
-        "description": "counts commits that are text as one commit, whose id can't repeat",
+        "description": "fails the ancestor ids when the commits are text, because a field path reads no id on a value that isn't an object",
         "rules": ["unique_ids.ancestors", "subjects.chain.count"],
         "input": {"commits": "a"},
-        "requirements": {"reviewed": {"causes": [{"cause": "not_an_object", "rows": 1}], "status": "not_met"}},
+        "requirements": {"reviewed": {"causes": [{"cause": "not_an_object", "rows": 2}], "status": "not_met"}},
         "results": [
           {
             "cause": "not_an_object",
@@ -17003,22 +16951,32 @@
             "subject": {
               "id": null,
               "in": {
-                "commit": "a"
+                "commit": null
               },
               "type": "pull request"
             }
           },
           {
-            "cause": "satisfied",
+            "cause": "not_an_object",
             "check": "$unique_ancestor_ids",
+            "failures": [],
             "inputs": [
               {
                 "locations": [],
                 "name": "repeated commit ids",
                 "value": []
+              },
+              {
+                "locations": [
+                  "/commits"
+                ],
+                "name": "commits.sha",
+                "outcome": "not_an_object",
+                "value": null
               }
             ],
-            "passed": true,
+            "message": "commits is \"a\", which isn't an object",
+            "passed": false,
             "requirement": "reviewed",
             "subject": {
               "id": null,
@@ -17571,104 +17529,42 @@
     ]
   },
   {
-    "description": "a parent without identified_by is its own id",
+    "description": "a parent without identified_by",
     "policy": {"ergo_spec": "{{spec}}", "requirements": {"reviewed": {"checks": {"approved": "approved_by is a non-empty string"}, "require": "every", "subject": "pull request"}}, "subjects": {"commit": {"from": "commits"}, "pull request": {"from": "every commit.pull_requests", "identified_by": "number"}}},
     "cases": [
       {
-        "description": "isn't met when two commits are the same",
+        "description": "is written wrong, so a requirement on its child isn't met",
         "rules": ["unique_ids.ancestors", "subjects.id"],
         "input": {"commits": [{"pull_requests": [{"approved_by": "bob", "number": 7}], "sha": "a"}, {"pull_requests": [{"approved_by": "bob", "number": 7}], "sha": "a"}]},
         "requirements": {"reviewed": {"causes": [{"cause": "value", "rows": 1}], "status": "not_met"}},
         "results": [
           {
             "cause": "value",
-            "check": "$unique_ancestor_ids",
-            "failures": [],
+            "check": "$well_formed",
             "inputs": [
               {
-                "locations": [
-                  "/commits/0",
-                  "/commits/1"
-                ],
-                "name": "repeated commit ids",
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.commit.identified_by",
                 "value": [
-                  {
-                    "pull_requests": [
-                      {
-                        "approved_by": "bob",
-                        "number": 7
-                      }
-                    ],
-                    "sha": "a"
-                  }
+                  "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"
                 ]
               }
             ],
-            "message": "repeated commit ids is [{\"pull_requests\": [{\"approved_by\": \"bob\", \"number\": 7}], \"sha\": \"a\"}]",
+            "message": "subjects.commit.identified_by: missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value",
             "passed": false,
             "requirement": "reviewed",
             "subject": {
               "id": null,
-              "type": "commit"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "approved",
-            "inputs": [
-              {
-                "locations": [
-                  "/commits/0/pull_requests/0/approved_by"
-                ],
-                "name": "approved_by",
-                "value": "bob"
-              }
-            ],
-            "passed": true,
-            "requirement": "reviewed",
-            "subject": {
-              "id": 7,
-              "in": {
-                "commit": {
-                  "pull_requests": [
-                    {
-                      "approved_by": "bob",
-                      "number": 7
-                    }
-                  ],
-                  "sha": "a"
-                }
-              },
-              "type": "pull request"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "approved",
-            "inputs": [
-              {
-                "locations": [
-                  "/commits/1/pull_requests/0/approved_by"
-                ],
-                "name": "approved_by",
-                "value": "bob"
-              }
-            ],
-            "passed": true,
-            "requirement": "reviewed",
-            "subject": {
-              "id": 7,
-              "in": {
-                "commit": {
-                  "pull_requests": [
-                    {
-                      "approved_by": "bob",
-                      "number": 7
-                    }
-                  ],
-                  "sha": "a"
-                }
-              },
               "type": "pull request"
             }
           }
@@ -19298,10 +19194,10 @@
   },
   {
     "description": "a subject that is null",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"d": {"from": "ds"}}, "requirements": {"r": {"subject": "d", "min_subjects": 0, "checks": {"c": "ok exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"d": {"from": "ds", "identified_by": "its value"}}, "requirements": {"r": {"subject": "d", "min_subjects": 0, "checks": {"c": "ok exists"}}}},
     "cases": [
       {
-        "description": "is its own id, so it fails $unique_ids",
+        "description": "has no id under its value, so it fails $unique_ids",
         "rules": ["unique_ids", "subjects.id"],
         "input": {"ds": ["a", null]},
         "requirements": {"r": {"status": "not_met"}},

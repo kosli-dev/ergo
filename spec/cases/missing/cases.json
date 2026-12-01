@@ -200,7 +200,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "t1",
+              "id": null,
               "type": "thing"
             }
           }
@@ -691,9 +691,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -751,7 +749,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "s",
+              "id": null,
               "type": "thing"
             }
           }
@@ -1006,9 +1004,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -1066,7 +1062,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "s",
+              "id": null,
               "type": "thing"
             }
           }
@@ -1327,9 +1323,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -1389,7 +1383,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "s",
+              "id": null,
               "type": "thing"
             }
           }
