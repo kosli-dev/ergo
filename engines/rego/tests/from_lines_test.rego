@@ -118,7 +118,7 @@ test_a_from_line_with_every_on_a_null_input_fails_min_subjects_as_null_like_the_
 test_a_from_leading_to_an_object_like_ergos_absent_marker_finds_it if {
 	rep := report({"items": absent_lookalike}, {"s": {"from": "items", "checks": {"p": "\"ergo/absent\" exists"}, "identified_by": "its location"}})
 	[[r.passed, r.cause] | some r in rows_for(rep, "s", "$min_subjects")] == [[true, "satisfied"]]
-	[[r.subject.id, r.passed, r.cause] | some r in rows_for(rep, "s", "p")] == [[absent_lookalike, true, "satisfied"]]
+	[[r.subject.id, r.passed, r.cause] | some r in rows_for(rep, "s", "p")] == [["/items", true, "satisfied"]]
 }
 
 test_a_part_in_the_whose_of_a_from_line_counts_the_parts_path if {
@@ -200,14 +200,14 @@ test_a_from_condition_with_some_works_on_every_from_lines_and_narrowing_chains i
 
 test_a_from_condition_with_some_walks_every_list_along_its_path if {
 	deep := {"x": {"id": 1, "p": [{"q": [{"r": [{"u": 2}, {"u": 1}]}]}]}}
-	hit := _from_report(deep, {"x": {"from": "x whose some p.q.r.u is 1"}}, {"c": "id exists"}, {})
-	miss := _from_report(deep, {"x": {"from": "x whose some p.q.r.u is 3"}}, {"c": "id exists"}, {})
+	hit := _from_report(deep, {"x": {"from": "x whose some p.q.r.u is 1", "identified_by": "id"}}, {"c": "id exists"}, {})
+	miss := _from_report(deep, {"x": {"from": "x whose some p.q.r.u is 3", "identified_by": "id"}}, {"c": "id exists"}, {})
 	[r.cause | some r in hit.results; r.check == "$applies"] == ["satisfied"]
 	[r.cause | some r in miss.results; r.check == "$applies"] == ["value"]
 }
 
 test_that_on_a_from_line_keeps_items_by_their_value_and_names_each_by_the_subject if {
-	rep := _from_report({"ws": ["bay", "apple"]}, {"w": {"from": `every ws that starts with "b"`}}, {"c": "w is not empty"}, {})
+	rep := _from_report({"ws": ["bay", "apple"]}, {"w": {"from": `every ws that starts with "b"`, "identified_by": "its value"}}, {"c": "w is not empty"}, {})
 	apply_rows := [r | some r in rep.results; r.check == "$applies"]
 	sort([r.subject.id | some r in apply_rows]) == ["apple", "bay"]
 	apple := [r | some r in apply_rows; r.subject.id == "apple"][0]
@@ -226,12 +226,12 @@ test_a_subject_named_with_a_dollar_sign_gets_only_the_name_problem_with_a_that_f
 test_every_condition_of_a_from_line_needs_its_own_word_after_an_and if {
 	doc := {"ws": ["bay", "bee"]}
 	every line in [`every ws that starts with "b" and ends with "y"`, `every ws whose it starts with "b" and ends with "y"`] {
-		_from_problems(_from_report(doc, {"w": {"from": line}}, {"c": "w is not empty"}, {})) == [{"name": "subjects.w.from", "value": ["a condition after and starts with whose or that"], "locations": []}]
+		_from_problems(_from_report(doc, {"w": {"from": line, "identified_by": "its value"}}, {"c": "w is not empty"}, {})) == [{"name": "subjects.w.from", "value": ["a condition after and starts with whose or that"], "locations": []}]
 	}
 	every line in [`every ws that starts with "b" that ends with "y"`, `every ws that`] {
-		_from_problems(_from_report(doc, {"w": {"from": line}}, {"c": "w is not empty"}, {})) == [{"name": "subjects.w.from", "value": ["doesn't parse"], "locations": []}]
+		_from_problems(_from_report(doc, {"w": {"from": line, "identified_by": "its value"}}, {"c": "w is not empty"}, {})) == [{"name": "subjects.w.from", "value": ["doesn't parse"], "locations": []}]
 	}
-	rep := _from_report(doc, {"w": {"from": `every ws that starts with "b" and that ends with "y"`}}, {"c": "w is not empty"}, {})
+	rep := _from_report(doc, {"w": {"from": `every ws that starts with "b" and that ends with "y"`, "identified_by": "its value"}}, {"c": "w is not empty"}, {})
 	[r.subject.id | some r in rep.results; r.check == "c"] == ["bay"]
 }
 
@@ -240,7 +240,7 @@ test_a_dot_before_a_part_on_the_left_of_a_whose_in_a_from_line_reads_the_field_n
 	subjects := {"kid": {"from": "kids whose .att.id is 1", "identified_by": "id", "has": {"att": {"from": "atts.pr", "identified_by": "id"}}}}
 	rep := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": "kid", "checks": {"c": "id exists"}}}}, {})
 	[[r.subject.id, r.cause] | some r in rep.results; r.check == "$applies"] == [["k1", "satisfied"], ["k2", "absent"]]
-	plain := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": object.union(subjects, {"kid": object.union(subjects.kid, {"from": "kids whose att.id is 1", "identified_by": "its location"})}), "requirements": {"r": {"subject": "kid", "checks": {"c": "id exists"}}}}, {})
+	plain := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": object.union(subjects, {"kid": object.union(subjects.kid, {"from": "kids whose att.id is 1", "identified_by": "id"})}), "requirements": {"r": {"subject": "kid", "checks": {"c": "id exists"}}}}, {})
 	[[r.subject.id, r.cause] | some r in plain.results; r.check == "$applies"] == [["k1", "value"], ["k2", "satisfied"]]
 }
 
@@ -350,7 +350,7 @@ test_a_from_line_with_every_lists_no_failed_items_when_every_branch_is_read if {
 
 test_a_from_line_with_every_walks_lists_inside_lists_and_the_last_one if {
 	doc := {"flows": [{"trails": [{"tags": ["a", "b"]}, {"tags": ["c"]}]}, {"trails": [{"tags": ["d"]}]}]}
-	rep := _from_report(doc, {"tag": {"from": "every flows.trails.tags", "identified_by": "its location"}}, {"c": "x exists"}, {})
+	rep := _from_report(doc, {"tag": {"from": "every flows.trails.tags", "identified_by": "its value"}}, {"c": "x exists"}, {})
 	[r.subject.id | some r in rep.results; r.check == "c"] == ["a", "b", "c", "d"]
 }
 
@@ -410,8 +410,8 @@ test_every_in_a_from_line_with_a_leading_dot_reads_the_top_level_field_even_when
 	[r.cause | some r in rep.results; r.requirement == "r"; r.check == "c"] == ["satisfied"]
 	[r.cause | some r in rep.results; r.requirement == "s"; r.check == "c"] == ["satisfied"]
 	plain := ergo.report({"artifacts": [{"id": "a"}], "artifact": [{"x": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"artifact": {"from": "artifacts", "identified_by": "id"}, "q": {"from": ".artifact", "identified_by": "its location"}}, "requirements": {"r": {"subject": "q", "checks": {"c": "x exists"}}}}, {})
-	plain.subjects.q.identified_by == null
-	[r.subject.id | some r in plain.results; r.check == "c"] == [{"x": 1}]
+	plain.subjects.q.identified_by == "its location"
+	[r.subject.id | some r in plain.results; r.check == "c"] == ["/artifact/0"]
 }
 
 test_a_from_line_with_every_does_not_count_input_as_a_step if {
@@ -426,27 +426,27 @@ test_subject_name_after_whose_in_its_own_from_line_reads_each_items_own_field if
 	rep := _subject_report({"ws": [{"s": "a"}, {"s": "bb"}, "bb", {}]}, "every ws whose s is a string and whose s starts with 'b'", {"c": "s is an object"}, {})
 	applies := [[r.subject.id, r.passed, r.cause, object.get(r, "message", "")] | some r in rep.results; r.check == "$applies"]
 	applies == [
-		[{"s": "a"}, false, "value", ".s is \"a\""],
-		[{"s": "bb"}, true, "satisfied", ""],
-		["bb", false, "not_an_object", "s is \"bb\", which isn't an object"],
-		[{}, false, "absent", ".s is missing"],
+		["/ws/0", false, "value", ".s is \"a\""],
+		["/ws/1", true, "satisfied", ""],
+		["/ws/2", false, "not_an_object", "s is \"bb\", which isn't an object"],
+		["/ws/3", false, "absent", ".s is missing"],
 	]
-	[r.subject.id | some r in rep.results; r.check == "c"] == [{"s": "bb"}]
+	[r.subject.id | some r in rep.results; r.check == "c"] == ["/ws/1"]
 	counted := _subject_report({"xs": [{"s": [1]}, {"s": [1, 2]}]}, "every xs whose count of s is at least 2", {"c": "s is an object"}, {})
-	[r.subject.id | some r in counted.results; r.check == "c"] == [{"s": [1, 2]}]
+	[r.subject.id | some r in counted.results; r.check == "c"] == ["/xs/1"]
 }
 
 test_the_subjects_name_after_some_or_every_in_a_from_line_whose_reads_the_items_own_field if {
 	doc := {"xs": [{"s": [1, 2]}, {"s": [1]}, {"s": []}, {"s": "s"}, "s"]}
 	rows := [[r.subject.id, r.cause, object.get(r, "message", "")] | some r in _subject_report(doc, "every xs whose some s is 1", {"c": ".s is not empty"}, {}).results; r.check == "$applies"]
 	rows == [
-		[{"s": [1, 2]}, "satisfied", ""],
-		[{"s": [1]}, "satisfied", ""],
-		[{"s": []}, "value", ".s is []"],
-		[{"s": "s"}, "unusable", ".s is \"s\", which isn't a list or an object"],
-		["s", "not_an_object", "s is \"s\", which isn't an object"],
+		["/xs/0", "satisfied", ""],
+		["/xs/1", "satisfied", ""],
+		["/xs/2", "value", ".s is []"],
+		["/xs/3", "unusable", ".s is \"s\", which isn't a list or an object"],
+		["/xs/4", "not_an_object", "s is \"s\", which isn't an object"],
 	]
-	[[r.subject.id, r.cause] | some r in _subject_report({"xs": [{"s": [1, 2]}, {"s": [1]}]}, "every xs whose every s is 1", {"c": ".s is not empty"}, {}).results; r.check == "$applies"] == [[{"s": [1, 2]}, "value"], [{"s": [1]}, "satisfied"]]
+	[[r.subject.id, r.cause] | some r in _subject_report({"xs": [{"s": [1, 2]}, {"s": [1]}]}, "every xs whose every s is 1", {"c": ".s is not empty"}, {}).results; r.check == "$applies"] == [["/xs/0", "value"], ["/xs/1", "satisfied"]]
 }
 
 test_a_from_that_reads_names_with_an_unknown_name_lists_the_subject_it_starts_at if {

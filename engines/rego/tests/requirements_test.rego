@@ -197,8 +197,9 @@ test_unique_ids_fails_a_some_requirement_too if {
 	rep.requirements.s.status == "not_met"
 }
 
-test_unique_ids_reads_a_subject_that_is_not_an_object_as_its_own_id if {
-	unique_ids_row({"repos": ["api", "api", "web"]}, owner_req) == [[{"name": "repeated repo ids", "value": ["api"], "locations": ["/repos/0", "/repos/1"]}], false, "value"]
+test_unique_ids_with_its_value_reads_a_subject_that_is_text_as_its_own_id if {
+	unique_ids_row({"repos": ["api", "api", "web"]}, {"s": object.union(owner_req.s, {"identified_by": "its value"})}) == [[{"name": "repeated repo ids", "value": ["api"], "locations": ["/repos/0", "/repos/1"]}], false, "value"]
+	unique_ids_row({"repos": ["api", "web"]}, owner_req)[2] == "not_an_object"
 }
 
 test_unique_ids_lists_the_locations_of_the_repeated_ids_in_the_order_the_ids_are_listed_then_the_subjects if {
@@ -338,7 +339,7 @@ test_a_requirement_that_is_not_an_object_finds_no_subjects_so_it_cannot_claim_th
 
 test_min_subjects_names_the_whole_input_like_the_checks_do_when_from_reads_it if {
 	rows := [[d.expression, r.inputs[0].name] |
-		some m in [{}, {"from": "$input", "identified_by": "its location"}]
+		some m in [{"identified_by": "its location"}, {"from": "$input", "identified_by": "its location"}]
 		rep := report({"id": 1}, {"s": object.union({"checks": {"c": "id exists"}}, m)})
 		d := rep.requirements.s.checks["$min_subjects"]
 		some r in rows_for(rep, "s", "$min_subjects")
@@ -737,7 +738,7 @@ test_an_applies_row_lists_an_input_read_by_two_conditions_once_with_its_location
 }
 
 test_two_equal_plain_values_fail_unique_ids_and_are_still_checked_with_it if {
-	rep := _subject_report({"xs": ["a", "a", "b"]}, "every xs", {"c": "s is a string"}, {})
+	rep := ergo.report({"xs": ["a", "a", "b"]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s is a string"}}}}, {})
 	uniq := [r | some r in rep.results; r.check == "$unique_ids"]
 	uniq[0].passed == false
 	uniq[0].inputs == [{"name": "repeated s ids", "value": ["a"], "locations": ["/xs/0", "/xs/1"]}]

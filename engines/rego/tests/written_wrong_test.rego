@@ -484,13 +484,13 @@ test_a_badly_written_check_stops_its_requirement_at_well_formed if {
 }
 
 test_a_badly_written_filter_fails_well_formed_too if {
-	rep := ergo.report({"things": [{"x": 1}]}, filter_policy({"b": {"from": `things whose x is one of 1, "a"`}}), {})
+	rep := ergo.report({"things": [{"x": 1}]}, filter_policy({"b": {"from": `things whose x is one of 1, "a"`, "identified_by": "its location"}}), {})
 	problem_inputs(rep) == [{"name": "subjects.b.from", "value": ["values of mixed types"], "locations": []}]
 	stopped(rep)
 }
 
 test_a_badly_written_filter_is_named_after_the_subject_whose_from_line_holds_it if {
-	subjects := {"thing": {"from": `things whose x is one of 1, "a"`}, "b": {"from": "thing whose y exists"}}
+	subjects := {"thing": {"from": `things whose x is one of 1, "a"`, "identified_by": "its location"}, "b": {"from": "thing whose y exists"}}
 	rep := ergo.report({"things": [{"x": 1, "y": 1}]}, filter_policy(subjects), {})
 	problem_inputs(rep) == [{"name": "subjects.thing.from", "value": ["values of mixed types"], "locations": []}]
 }
@@ -555,7 +555,7 @@ test_the_largest_position_a_float_holds_exactly_is_well_written if {
 }
 
 test_a_from_lines_whose_takes_the_largest_list_position_a_sentence_takes if {
-	got := [problem_inputs(ergo.report({"things": [{"items": [1]}]}, filter_policy({"b": {"from": concat("", ["things whose items[", n, "] does not exist"])}}), {})) |
+	got := [problem_inputs(ergo.report({"things": [{"items": [1]}]}, filter_policy({"b": {"from": concat("", ["things whose items[", n, "] does not exist"]), "identified_by": "its location"}}), {})) |
 		some n in ["9007199254740991", "9007199254740992"]
 	]
 	got == [[], [{"name": "subjects.b.from", "value": ["9007199254740992 can't be a list position"], "locations": []}]]
@@ -898,7 +898,7 @@ test_the_report_lists_every_part_with_its_path_as_written_canonically_and_its_id
 	has := {
 		"a": "  dd.b  ",
 		"b": {"from": "dd.\"x y\".z", "identified_by": "attestation_id"},
-		"c": {"from": "dd.m named by $params.k", "identified_by": "its location"},
+		"c": {"from": "dd.m named by $params.k"},
 		"d": "dd.items[1].y",
 		"e": "item 3 of dd.items",
 		"f": "dd.m[$params.k]",
@@ -942,7 +942,7 @@ test_every_way_a_part_can_be_written_wrong_is_named_with_its_alias if {
 	has := {
 		"num": 5,
 		"nofrom": {"identified_by": "id"},
-		"extra": {"from": "x", "other": 1, "identified_by": "its location"},
+		"extra": {"from": "x", "other": 1},
 		"fromnum": {"from": 1},
 		"idnum": {"from": "x", "identified_by": 1},
 		"who": "x whose y is 1",
@@ -1071,8 +1071,8 @@ test_a_chained_subject_that_starts_at_its_parents_part_shows_its_from_as_written
 }
 
 test_a_count_of_over_more_than_ten_steps_on_the_right_of_a_from_lines_whose_is_written_wrong if {
-	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _eleven])}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["every and some over more than ten steps aren't supported yet"], "locations": []}]
-	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _ten])}}, {"c": "x exists"}, {})) == []
+	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _eleven]), "identified_by": "its location"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["every and some over more than ten steps aren't supported yet"], "locations": []}]
+	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _ten]), "identified_by": "its location"}}, {"c": "x exists"}, {})) == []
 }
 
 test_a_part_named_like_a_grandparent_is_written_wrong_as_a_subjects_name if {
@@ -1129,7 +1129,7 @@ test_a_check_named_with_a_dollar_sign_that_ergo_never_adds_is_written_wrong_and_
 test_a_from_line_that_starts_at_a_blank_subject_name_is_written_wrong_under_from if {
 	every case in [[" ", `" " whose id is "a"`], [" ", `" ".kids`], ["", `"" whose id is "a"`], ["", `"".kids`]] {
 		[name, from] := case
-		subjects := {name: {"from": "things", "identified_by": "id"}, "b": {"from": from}}
+		subjects := {name: {"from": "things", "identified_by": "id"}, "b": {"from": from, "identified_by": "its location"}}
 		subject_problems(subjects, "b", {"things": [{"id": "a", "kids": [{"v": 1}]}]}) == [{"name": "subjects.b.from", "value": [concat("", [`"`, name, `" isn't a subject name`])], "locations": []}]
 	}
 }
@@ -1164,9 +1164,9 @@ _subject_has_no_problem(from, checks) if count([i | some i in _subject_report({"
 
 test_a_field_called_like_the_subject_is_written_with_a_dot_and_printed_with_one if {
 	doc := {"xs": [{"id": "a", "s": 1}, {"id": "b", "s": 2}]}
-	_subject_rows(doc, "every xs", ".s is 1", {}) == [[{"id": "a", "s": 1}, true, "satisfied", [_in(".s", 1, ["/xs/0/s"])]], [{"id": "b", "s": 2}, false, "value", [_seen(".s", 2, ["/xs/1/s"], "usable")]]]
+	_subject_rows(doc, "every xs", ".s is 1", {}) == [["/xs/0", true, "satisfied", [_in(".s", 1, ["/xs/0/s"])]], ["/xs/1", false, "value", [_seen(".s", 2, ["/xs/1/s"], "usable")]]]
 	[r[1] | some r in _subject_rows(doc, "every xs", "s is an object", {})] == [true, true]
-	_subject_rows({"xs": [{"id": "a", "x": {"s": 1}}]}, "every xs", "x.s is 1", {}) == [[{"id": "a", "x": {"s": 1}}, true, "satisfied", [{"name": "x.s", "value": 1, "locations": ["/xs/0/x/s"]}]]]
+	_subject_rows({"xs": [{"id": "a", "x": {"s": 1}}]}, "every xs", "x.s is 1", {}) == [["/xs/0", true, "satisfied", [{"name": "x.s", "value": 1, "locations": ["/xs/0/x/s"]}]]]
 	rep := _subject_report(doc, "every xs", {"c": ".s is 1 and s is an object"}, {})
 	rep.requirements.r.checks.c.expression == ".s is 1 and s is an object"
 }
