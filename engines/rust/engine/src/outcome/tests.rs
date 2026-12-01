@@ -88,6 +88,20 @@ fn a_word_with_an_empty_or_badly_quoted_part_does_not_read_as_a_position() {
     }
 }
 
+#[test]
+fn a_number_id_with_a_dot_under_its_position_is_written_as_the_number_not_left_empty() {
+    let positions = crate::ids_by_position(&by_position());
+    assert_eq!(
+        subject_words(
+            "test",
+            Some(&json!(2)),
+            &[("build".to_string(), json!(1.2))],
+            &positions
+        ),
+        "test 2 in build 1.2"
+    );
+}
+
 fn by_position() -> Value {
     json!({
         "subjects": {
