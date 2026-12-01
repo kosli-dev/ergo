@@ -40,7 +40,13 @@ fn kept(
     whose: Vec<Condition>,
 ) -> (Option<FieldOf>, Path, Vec<Condition>) {
     match field {
-        Some(field) if whose.is_empty() => {
+        Some(field)
+            if whose.is_empty()
+                && !field
+                    .that
+                    .iter()
+                    .any(|condition| crate::rules::holds_of(&condition.phrase)) =>
+        {
             let key = match field.path.start {
                 Start::Field { key, .. } | Start::Quoted(key) | Start::Unknown(key) => key,
                 Start::That | Start::Params | Start::Input => String::new(),

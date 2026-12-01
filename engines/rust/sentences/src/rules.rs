@@ -823,6 +823,17 @@ impl Walk {
         self.phrase(&condition.phrase, false);
     }
 
+    fn field_of(&mut self, field: &Option<FieldOf>) {
+        let Some(field) = field else { return };
+        self.path(&field.path);
+        for condition in &field.that {
+            self.condition(condition);
+        }
+        if field.that.iter().any(|condition| holds_of(&condition.phrase)) {
+            self.out.insert(THAT_OF.to_string());
+        }
+    }
+
     fn assertion(&mut self, assertion: &Assertion) {
         match assertion {
             Assertion::Plain { path, phrase } => {
@@ -835,17 +846,23 @@ impl Walk {
                 options,
                 whose,
                 phrase,
-                ..
+                field,
             } => {
                 self.if_any_with_some(*quantifier, options.if_any);
                 self.member_with_distinct(options.distinct, options.member);
+                self.field_of(field);
                 self.path(path);
                 for condition in whose {
                     self.condition(condition);
                 }
                 self.phrase(phrase, true);
             }
-            Assertion::Derived { terms, phrase, .. } => {
+            Assertion::Derived {
+                terms,
+                phrase,
+                field,
+            } => {
+                self.field_of(field);
                 for term in terms {
                     match term {
                         Term::Derived(derived) => self.derived(derived),
@@ -1051,6 +1068,42 @@ fn phrase_list_path(phrase: &Phrase) -> Option<&Path> {
         },
         _ => None,
     }
+}
+
+pub(crate) const THAT_OF: &str =
+    "a that in front of the list can't have of on its right side: put the list on a for line";
+
+fn term_holds_of(term: &Term) -> bool {
+    match term {
+        Term::Path(path) => path.position.is_some(),
+        Term::Derived(_) => true,
+        Term::Elapsed(elapsed) => elapsed.from.position.is_some() || elapsed.to.position.is_some(),
+        Term::Number(_) => false,
+    }
+}
+
+fn operand_holds_of(operand: &Operand) -> bool {
+    match operand {
+        Operand::Value(_) => false,
+        Operand::Field(terms) => terms.iter().any(term_holds_of),
+        Operand::Joined(pieces) => pieces.iter().any(operand_holds_of),
+    }
+}
+
+pub(crate) fn holds_of(phrase: &Phrase) -> bool {
+    let operand = match phrase.bare() {
+        Phrase::Is { operand, .. }
+        | Phrase::Order { operand, .. }
+        | Phrase::Time { operand, .. }
+        | Phrase::Contains { operand, .. }
+        | Phrase::StartsWith(operand)
+        | Phrase::EndsWith(operand)
+        | Phrase::NotStartsWith(operand)
+        | Phrase::NotEndsWith(operand)
+        | Phrase::Alphabetically { operand, .. } => operand_holds_of(operand),
+        _ => false,
+    };
+    operand || phrase_list_path(phrase).is_some_and(|path| path.position.is_some())
 }
 
 fn term_paths(term: &Term) -> Vec<&Path> {
