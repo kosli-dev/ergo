@@ -407,7 +407,7 @@ test_a_policy_with_no_requirements_has_a_violation_for_the_row_that_says_so if {
 }
 
 test_a_set_of_requirements_reads_as_none if {
-	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs"}}, "requirements": {{"subject": "s", "checks": {"c": "x exists"}}}}
+	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": {{"subject": "s", "checks": {"c": "x exists"}}}}
 	rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
 	rep.compliant == false
 	object.keys(rep.requirements) == {"$policy"}

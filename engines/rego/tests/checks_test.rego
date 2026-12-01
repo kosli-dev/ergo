@@ -437,7 +437,7 @@ test_synthesised_rows_carry_a_cause if {
 }
 
 test_a_field_on_a_list_input_is_unusable if {
-	req := {"s": object.union(min_subjects_req(1).s, {"from": "$input.commits"})}
+	req := {"s": object.union(min_subjects_req(1).s, {"from": "$input.commits", "identified_by": "its location"})}
 	every doc in [[{"commits": [{"id": "a"}]}], []] {
 		[[r.passed, r.cause] | some r in rows_for(report(doc, req), "s", "$min_subjects")] == [[false, "unusable"]]
 	}
@@ -642,7 +642,7 @@ test_eq_and_ne_still_compare_objects_lists_and_booleans if {
 }
 
 test_checks_that_are_not_an_object_are_not_compliant if {
-	report(one_item, {"s": {"from": "items", "checks": 5}}).compliant == false
+	report(one_item, {"s": {"from": "items", "checks": 5, "identified_by": "its location"}}).compliant == false
 }
 
 test_an_input_that_is_a_string_without_from_is_not_compliant if {
@@ -1044,7 +1044,7 @@ test_a_leading_dot_on_a_right_side_that_reads_the_left_field_lists_it_once if {
 
 test_an_object_with_values_of_different_kinds_on_the_right_fails_as_not_a_list_and_does_not_crash if {
 	every c in ["x is in thing", "x is not in thing", "x is one of thing", "x is in $input.o"] {
-		policy := {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "things"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": c}}}}
+		policy := {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "things", "identified_by": "its location"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": c}}}}
 		rep := ergo.report({"things": [{"x": 0, "thing": [0]}], "o": {"a": 0, "b": [0]}}, policy, {})
 		[[r.passed, r.cause] | some r in rep.results; r.check == "c"] == [[false, "unusable"]]
 	}

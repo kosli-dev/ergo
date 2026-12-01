@@ -102,7 +102,7 @@ test_a_chain_names_its_parent_in_the_expressions_of_the_checks_ergo_adds_as_its_
 		"count(matching(every artifact.pull_requests)) >= 1",
 		"count(missing(ids(every artifact.pull_requests))) + count(repeated(ids(every artifact.pull_requests))) == 0",
 	]
-	quoted := {"locked thing": {"from": "trail.artifacts named by $params.name"}, "pull request": {"from": `every "locked thing".pull_requests`, "identified_by": "url"}}
+	quoted := {"locked thing": {"from": "trail.artifacts named by $params.name", "identified_by": "its location"}, "pull request": {"from": `every "locked thing".pull_requests`, "identified_by": "url"}}
 	_chain_report(_chain_doc, quoted, {"c": "approved is true"}, {"name": "web"}).requirements.r.checks["$min_subjects"].expression == `count(matching(every "locked thing".pull_requests)) >= 1`
 }
 
@@ -640,7 +640,7 @@ test_a_failed_line_lists_a_parents_field_and_the_childs_own_field_of_the_same_na
 }
 
 test_child_subjects_that_read_each_other_lead_to_a_loop_not_a_chain_too_deep if {
-	subjects := {"b": {"from": "every kid.x"}, "kid": {"from": "every b.kids"}}
+	subjects := {"b": {"from": "every kid.x", "identified_by": "its location"}, "kid": {"from": "every b.kids", "identified_by": "its location"}}
 	every name in ["b", "kid"] {
 		subject_problems(subjects, name, {}) == [{"name": concat("", ["subjects.", name, ".from"]), "value": ["leads to a loop"], "locations": []}]
 	}
@@ -648,9 +648,9 @@ test_child_subjects_that_read_each_other_lead_to_a_loop_not_a_chain_too_deep if 
 
 test_every_subject_in_a_loop_through_child_subjects_is_named_after_its_own_from if {
 	every subjects in [
-		{"p": {"from": "every q.x"}, "q": {"from": "every r.x"}, "r": {"from": "every p.x"}},
-		{"p": {"from": "q"}, "q": {"from": "every r.x"}, "r": {"from": "p"}},
-		{"p": {"from": "every q.x"}, "q": {"from": "r"}, "r": {"from": "p"}},
+		{"p": {"from": "every q.x", "identified_by": "its location"}, "q": {"from": "every r.x", "identified_by": "its location"}, "r": {"from": "every p.x", "identified_by": "its location"}},
+		{"p": {"from": "q"}, "q": {"from": "every r.x", "identified_by": "its location"}, "r": {"from": "p"}},
+		{"p": {"from": "every q.x", "identified_by": "its location"}, "q": {"from": "r"}, "r": {"from": "p"}},
 	] {
 		every name in ["p", "q", "r"] {
 			subject_problems(subjects, name, {}) == [{"name": concat("", ["subjects.", name, ".from"]), "value": ["leads to a loop"], "locations": []}]
@@ -659,21 +659,21 @@ test_every_subject_in_a_loop_through_child_subjects_is_named_after_its_own_from 
 }
 
 test_a_chain_through_a_subject_that_narrows_without_a_loop_is_not_a_loop if {
-	subject_problems({"p": {"from": "every q.x"}, "q": {"from": "r"}, "r": {"from": "bs"}}, "p", {"bs": []}) == []
+	subject_problems({"p": {"from": "every q.x", "identified_by": "its location"}, "q": {"from": "r"}, "r": {"from": "bs", "identified_by": "its location"}}, "p", {"bs": []}) == []
 }
 
 test_a_chain_four_subjects_deep_without_a_loop_is_still_too_deep if {
-	subjects := {"a": {"from": "every b.x"}, "b": {"from": "every c.x"}, "c": {"from": "every d.x"}, "d": {"from": "every e.x"}, "e": {"from": "es"}}
+	subjects := {"a": {"from": "every b.x", "identified_by": "its location"}, "b": {"from": "every c.x", "identified_by": "its location"}, "c": {"from": "every d.x", "identified_by": "its location"}, "d": {"from": "every e.x", "identified_by": "its location"}, "e": {"from": "es", "identified_by": "its location"}}
 	subject_problems(subjects, "a", {}) == [{"name": "subjects.a.from", "value": ["a chain of more than three subjects isn't supported yet"], "locations": []}]
 }
 
 test_a_chain_that_reaches_a_loop_further_up_leads_to_a_loop if {
-	subjects := {"a": {"from": "every b.x"}, "b": {"from": "every c.x"}, "c": {"from": "every d.x"}, "d": {"from": "every e.x"}, "e": {"from": "every d.y"}}
+	subjects := {"a": {"from": "every b.x", "identified_by": "its location"}, "b": {"from": "every c.x", "identified_by": "its location"}, "c": {"from": "every d.x", "identified_by": "its location"}, "d": {"from": "every e.x", "identified_by": "its location"}, "e": {"from": "every d.y", "identified_by": "its location"}}
 	subject_problems(subjects, "a", {}) == [{"name": "subjects.a.from", "value": ["leads to a loop"], "locations": []}]
 }
 
 test_a_parent_read_with_named_by_on_the_right_side_shows_the_parents_value if {
-	subjects := {"t": {"from": "ts", "identified_by": "id"}, "kid": {"from": "every t.kids"}}
+	subjects := {"t": {"from": "ts", "identified_by": "id"}, "kid": {"from": "every t.kids", "identified_by": "its location"}}
 	named_by_rows(subjects, "kid", "t.x is one of $params.allowed named by n", {"ts": [{"id": "a", "x": 1, "kids": [{"n": "a"}]}]}) == [[true, [{"name": "t.x", "value": 1, "locations": ["/ts/0/x"]}, {"name": "$params.allowed named by n", "value": [1], "locations": ["$params:/allowed/a"]}, {"name": "n", "value": "a", "locations": ["/ts/0/kids/0/n"]}]]]
 }
 
