@@ -835,6 +835,7 @@ impl Walk {
                 options,
                 whose,
                 phrase,
+                ..
             } => {
                 self.if_any_with_some(*quantifier, options.if_any);
                 self.member_with_distinct(options.distinct, options.member);
@@ -844,7 +845,7 @@ impl Walk {
                 }
                 self.phrase(phrase, true);
             }
-            Assertion::Derived { terms, phrase } => {
+            Assertion::Derived { terms, phrase, .. } => {
                 for term in terms {
                     match term {
                         Term::Derived(derived) => self.derived(derived),

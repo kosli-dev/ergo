@@ -1228,7 +1228,7 @@ pub fn lower_assertion(
     let aliases = scope.aliases();
     let names: Vec<&str> = aliases.iter().map(String::as_str).collect();
     let (left, phrase): (Vec<s::Term>, &s::Phrase) = match assertion {
-        s::Assertion::Derived { terms, phrase } => (terms.clone(), phrase),
+        s::Assertion::Derived { terms, phrase, .. } => (terms.clone(), phrase),
         s::Assertion::Plain {
             path,
             phrase:

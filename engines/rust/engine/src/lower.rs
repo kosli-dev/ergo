@@ -966,6 +966,7 @@ fn lower_assertion_phrase(assertion: &s::Assertion, scope: &Scope) -> Result<Che
             options,
             whose,
             phrase,
+            ..
         } => lower_quantified(*quantifier, path, *options, whose, phrase, &scope),
         s::Assertion::Derived { .. } => tally::lower_assertion(assertion, &scope)
             .unwrap_or_else(|| Err(unsupported_assertion(assertion, &scope))),

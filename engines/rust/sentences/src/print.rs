@@ -622,6 +622,7 @@ pub fn print_assertion(assertion: &Assertion, aliases: &[&str]) -> String {
             path,
             options,
             whose,
+            field: _,
             phrase,
         } => format!(
             "{} {}{}{}{} {}",
@@ -632,7 +633,7 @@ pub fn print_assertion(assertion: &Assertion, aliases: &[&str]) -> String {
             if_any_text(options.if_any),
             phrase_text(phrase, aliases)
         ),
-        Assertion::Derived { terms, phrase } => format!(
+        Assertion::Derived { terms, phrase, .. } => format!(
             "{} {}",
             terms_text(terms, aliases),
             phrase_text(phrase, aliases)

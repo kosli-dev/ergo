@@ -120,6 +120,7 @@ impl Parser {
                                     if_any,
                                 },
                                 whose: chain_items(&whose),
+                                field: None,
                                 phrase,
                             };
                             out.push(((assertion, Vec::new()), end));
@@ -153,6 +154,7 @@ impl Parser {
             for (phrase, end) in self.phrase(k, !self.lenient) {
                 let assertion = Assertion::Derived {
                     terms: terms.clone(),
+                    field: None,
                     phrase,
                 };
                 out.push(((assertion, notes.clone()), end));
