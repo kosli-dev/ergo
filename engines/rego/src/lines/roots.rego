@@ -97,6 +97,12 @@ _reads_unbound_alias(c) if {
 	_unbound_alias(p)
 }
 
+_reads_unbound_alias(c) if {
+	walk(c, [_, p])
+	is_array(p)
+	_unbound_name_step(p)
+}
+
 _whose_reads_unbound(y) if {
 	some c in y.whose
 	_reads_unbound_alias(c)
