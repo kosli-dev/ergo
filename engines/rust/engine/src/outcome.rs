@@ -808,8 +808,32 @@ fn items(
 }
 
 /// A position of two or more parts as the parts joined by `.`, like `1.sign-off`, or `None` when it can't be written.
-pub fn position_text(_parts: &Value) -> Option<String> {
-    None
+pub fn position_text(parts: &Value) -> Option<String> {
+    position_text_quoted(parts, false, &json_quoted)
+}
+
+fn json_quoted(text: &str) -> String {
+    Value::String(text.to_string()).to_string()
+}
+
+fn position_text_quoted(
+    parts: &Value,
+    quoted: bool,
+    quote: &dyn Fn(&str) -> String,
+) -> Option<String> {
+    let parts = parts.as_array().filter(|parts| parts.len() > 1)?;
+    let written = parts
+        .iter()
+        .map(|part| match part {
+            Value::Number(number) => number.as_u64().map(|number| number.to_string()),
+            Value::String(key) if !quoted && crate::name::key_text(key) == *key => {
+                Some(key.clone())
+            }
+            Value::String(key) => Some(quote(key)),
+            _ => None,
+        })
+        .collect::<Option<Vec<_>>>()?;
+    Some(written.join("."))
 }
 
 #[cfg(test)]
