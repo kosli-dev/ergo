@@ -110,6 +110,20 @@ test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wron
 	ergo._sentence(`sum of seconds of tests whose kind is "unit" is at most 15`) == {"problems": ["seconds is a word of the grammar: write .seconds"]}
 }
 
+test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong_without_whose_too if {
+	every pair in [
+		[`every count of tests is 1`, "count"],
+		[`count of count of tests is 2`, "count"],
+		[`some seconds of tests is 1`, "seconds"],
+		[`sum of not of tests is 1`, "not"],
+		[`every that.x of tests is 1`, "that"],
+		[`every distinct null of tests, if any, is 1`, "null"],
+	] {
+		ergo._sentence(pair[0]) == {"problems": [concat("", [pair[1], " is a word of the grammar: write .", pair[1]])]}
+	}
+	ergo._sentence(`every "count" of tests is 1`) == ergo._sentence(`every tests.count is 1`)
+}
+
 test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_runs if {
 	every text in [
 		`every status of tests whose kind is "unit" is "passed"`,
