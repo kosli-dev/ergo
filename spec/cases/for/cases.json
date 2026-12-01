@@ -122050,5 +122050,179 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a count of whose whose or that reads the line's alias only as a named by key, in a sentence under a for line, is judged for each item of the line, not read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "keyed": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most x.n"
+            },
+            "second": {
+              "for": "every vs as v, every v.ys, if any, as y",
+              "assert": "count of zw whose k is in $params.m named by y is at most y.n"
+            },
+            "that": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that is in $params.m named by x is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list with if any, because the whose reads the line's alias and no item of the line runs it",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "vs": [
+                {
+                  "ys": []
+                }
+              ],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "keyed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "second",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "v.ys[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/vs/0"
+                ],
+                "name": "vs[]",
+                "value": [
+                  {
+                    "ys": []
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "that",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1/k"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

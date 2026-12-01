@@ -163,6 +163,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of zw whose k is in $params.m named by x is at most x.n",
+        "count of zw whose k is in $params.m named by x is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw whose k is in $params.m named by y is at most y.n",
+        "count of zw whose k is in $params.m named by y is at most y.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw.k that is in $params.m named by x is at most x.n",
+        "count of zw.k that is in $params.m named by x is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         &[],
@@ -14222,6 +14240,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
     ("every xs, if any, as x", "every xs, if any, as x", &[], &[]),
+    (
+        "every vs as v, every v.ys, if any, as y",
+        "every vs as v, every v.ys, if any, as y",
+        &[],
+        &[],
+    ),
     (
         "every ys as y, every xs, if any, as x",
         "every ys as y, every xs, if any, as x",

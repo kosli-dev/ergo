@@ -72,6 +72,7 @@ for / a count of beside a plus, or a sum of a root that holds a value it can't a
 for / a count of on a for line walks a list in the middle of a part, a parent or $input / a null part fails as null, and a missing $input list as absent
 for / a count of on a for line walks a list in the middle of a part, a parent or $input / an item without the name fails as absent
 for / a count of the params whose field is a value, with a number in the params / fails as unusable and names the params and what they are
+for / a count of whose whose or that reads the line's alias only as a named by key, in a sentence under a for line, is judged for each item of the line, not read before any item / passes on an empty list with if any, because the whose reads the line's alias and no item of the line runs it
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 5 items without the name
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 5 items without the name, and items of the line without their own
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 7 items without the name
