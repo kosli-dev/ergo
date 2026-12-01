@@ -213,6 +213,11 @@ class KindTest(unittest.TestCase):
     def test_only_a_row_cause_differing_is_type_2(self):
         self.assertEqual(sweep.kind(whole(one_row(False, "value")), whole(one_row(False, "missing"))), 2)
 
+    def test_only_a_row_inputs_differing_is_type_2(self):
+        left = whole(dict(one_row(False, "value"), inputs=[{"name": "a", "locations": ["x"]}]))
+        right = whole(dict(one_row(False, "value"), inputs=[{"name": "a", "locations": ["y"]}]))
+        self.assertEqual(sweep.kind(left, right), 2)
+
     def test_only_a_message_differing_is_type_3(self):
         self.assertEqual(sweep.kind(whole(one_row(False, "value", "a")), whole(one_row(False, "value", "b"))), 3)
 
@@ -238,7 +243,7 @@ class SummaryTest(unittest.TestCase):
         found = {1: ["a | cell 1"], 2: ["b | cell 2", "c | cell 3"], 3: ["d"] * 4}
         lines = sweep.type_lines(found)
         self.assertIn("type 1 (verdict differs): 1", lines)
-        self.assertIn("type 2 (a row's cause differs): 2", lines)
+        self.assertIn("type 2 (a row's cause or inputs differ): 2", lines)
         self.assertIn("type 3 (anything else): 4", lines)
         self.assertIn("- a | cell 1", lines)
         self.assertIn("- c | cell 3", lines)
