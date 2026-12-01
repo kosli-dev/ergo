@@ -1,7 +1,7 @@
 [
   {
     "description": "a list of strings read as subjects, checked against the params",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every deployment.regions"}}, "requirements": {"allowed": {"subject": "region", "checks": {"allowed": "region is one of $params.allowed_regions"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every deployment.regions", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"allowed": "region is one of $params.allowed_regions"}}}},
     "params": {"allowed_regions": ["eu-west-1"]},
     "cases": [
       {
@@ -434,7 +434,7 @@
   },
   {
     "description": "region is not empty",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is not empty"}}}},
     "cases": [
       {
         "description": "a string and a non-empty list pass, an empty string, an empty list and null fail",
@@ -456,7 +456,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": "a",
+              "id": 1,
               "type": "region"
             }
           },
@@ -477,9 +477,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                "x"
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -522,7 +520,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "",
+              "id": 3,
               "type": "region"
             }
           },
@@ -565,7 +563,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [],
+              "id": 4,
               "type": "region"
             }
           },
@@ -608,7 +606,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": null,
+              "id": 5,
               "type": "region"
             }
           }
@@ -940,7 +938,7 @@
   },
   {
     "description": "region is an object",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is an object"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is an object"}}}},
     "cases": [
       {
         "description": "the name works for an object subject, and a string, a number, a list and null fail",
@@ -964,9 +962,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": {
-                "a": 1
-              },
+              "id": 1,
               "type": "region"
             }
           },
@@ -1009,7 +1005,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 2,
               "type": "region"
             }
           },
@@ -1099,9 +1095,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": 4,
               "type": "region"
             }
           },
@@ -1144,7 +1138,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": null,
+              "id": 5,
               "type": "region"
             }
           }
@@ -1154,7 +1148,7 @@
   },
   {
     "description": "region is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is a list"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is a list"}}}},
     "cases": [
       {
         "description": "a subject that is a list passes",
@@ -1178,9 +1172,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                "a"
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -1199,7 +1191,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [],
+              "id": 2,
               "type": "region"
             }
           },
@@ -1242,7 +1234,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 3,
               "type": "region"
             }
           }
@@ -1252,7 +1244,7 @@
   },
   {
     "description": "every and some on a subject that is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"e": "every region is a string", "s": "some region is a string"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"allowed": {"subject": "region", "checks": {"e": "every region is a string", "s": "some region is a string"}}}},
     "cases": [
       {
         "description": "each item of the list is read, and the rows name the subject with [] and its items by position",
@@ -1278,10 +1270,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                "a",
-                "b"
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -1304,10 +1293,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                "a",
-                "b"
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -1367,10 +1353,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                "a"
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -1393,10 +1376,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                "a"
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -1477,10 +1457,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 3,
               "type": "region"
             }
           },
@@ -1561,10 +1538,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 3,
               "type": "region"
             }
           },
@@ -1614,7 +1588,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [],
+              "id": 4,
               "type": "region"
             }
           },
@@ -1664,7 +1638,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [],
+              "id": 4,
               "type": "region"
             }
           },
@@ -1714,7 +1688,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": null,
+              "id": 5,
               "type": "region"
             }
           },
@@ -1764,7 +1738,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": null,
+              "id": 5,
               "type": "region"
             }
           },
@@ -1814,7 +1788,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 6,
               "type": "region"
             }
           },
@@ -1864,7 +1838,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 6,
               "type": "region"
             }
           }
@@ -1874,7 +1848,7 @@
   },
   {
     "description": "count of and sum of on a subject that is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"n": "count of region is 2", "t": "sum of region is 3"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"allowed": {"subject": "region", "checks": {"n": "count of region is 2", "t": "sum of region is 3"}}}},
     "cases": [
       {
         "description": "the list is counted and summed",
@@ -1908,10 +1882,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -1942,10 +1913,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -1976,10 +1944,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                "a",
-                "b"
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -2077,10 +2042,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                "a",
-                "b"
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -2131,9 +2093,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": 3,
               "type": "region"
             }
           },
@@ -2184,9 +2144,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": 3,
               "type": "region"
             }
           },
@@ -2247,7 +2205,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": null,
+              "id": 4,
               "type": "region"
             }
           },
@@ -2308,7 +2266,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": null,
+              "id": 4,
               "type": "region"
             }
           },
@@ -2369,7 +2327,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 5,
               "type": "region"
             }
           },
@@ -2430,7 +2388,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 5,
               "type": "region"
             }
           }
@@ -3111,7 +3069,7 @@
   },
   {
     "description": "two equal strings read as subjects",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is a string"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is a string"}}}},
     "cases": [
       {
         "description": "fail $unique_ids, and each is still checked",
@@ -3207,7 +3165,7 @@
   },
   {
     "description": "region followed by a field",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region.name is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region.name is 1"}}}},
     "cases": [
       {
         "description": "fails $well_formed, which says why, and the requirement gets no other row",
@@ -3250,7 +3208,7 @@
   },
   {
     "description": "region followed by a quoted field",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region.\"x y\" is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region.\"x y\" is 1"}}}},
     "cases": [
       {
         "description": "fails $well_formed, which says why, and the requirement gets no other row",
@@ -3293,7 +3251,7 @@
   },
   {
     "description": "region followed by named by",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region named by $params.k is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region named by $params.k is 1"}}}},
     "cases": [
       {
         "description": "fails $well_formed, which says why, and the requirement gets no other row",
@@ -3336,7 +3294,7 @@
   },
   {
     "description": "a position of region written in words",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "first of region is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "first of region is 1"}}}},
     "cases": [
       {
         "description": "reads one item of a subject that is a list, as for a field's list, and names it item 1 of the subject name",
@@ -3358,10 +3316,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                "x"
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -3404,7 +3359,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [],
+              "id": 2,
               "type": "region"
             }
           },
@@ -3447,7 +3402,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 3,
               "type": "region"
             }
           },
@@ -3490,7 +3445,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": null,
+              "id": 4,
               "type": "region"
             }
           }
@@ -3501,7 +3456,7 @@
   },
   {
     "description": "item 2 of region",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "item 2 of region is 'x'"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "item 2 of region is 'x'"}}}},
     "cases": [
       {
         "description": "reads the second item",
@@ -3523,10 +3478,7 @@
             "passed": true,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                "x"
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -3569,9 +3521,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -3614,7 +3564,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 3,
               "type": "region"
             }
           },
@@ -3657,7 +3607,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": null,
+              "id": 4,
               "type": "region"
             }
           }
@@ -3668,7 +3618,7 @@
   },
   {
     "description": "every on a position of region",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "every first of region is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "every first of region is 1"}}}},
     "cases": [
       {
         "description": "names the item and the list it came from",
@@ -3732,10 +3682,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                1,
-                "x"
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -3796,9 +3743,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [
-                2
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -3859,7 +3804,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": [],
+              "id": 3,
               "type": "region"
             }
           },
@@ -3916,7 +3861,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": "s",
+              "id": 4,
               "type": "region"
             }
           }
@@ -3926,7 +3871,7 @@
   },
   {
     "description": "a position of the subject on the right side reads an item of the subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "x is first of region"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "id"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "x is first of region"}}}},
     "cases": [
       {
         "description": "the position picks the item, and a subject that is not a list is unusable",
@@ -4010,10 +3955,7 @@
             "passed": false,
             "requirement": "allowed",
             "subject": {
-              "id": {
-                "id": "a",
-                "name": "n"
-              },
+              "id": "a",
               "type": "region"
             }
           }
@@ -4023,7 +3965,7 @@
   },
   {
     "description": "a position of region followed by a field",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "first of region.name is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "first of region.name is 1"}}}},
     "cases": [
       {
         "description": "fails $well_formed, which says why, and the requirement gets no other row",
@@ -4066,7 +4008,7 @@
   },
   {
     "description": "region in brackets followed by a field",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region[0].name is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region[0].name is 1"}}}},
     "cases": [
       {
         "description": "fails $well_formed, which says why, and the requirement gets no other row",
@@ -4109,7 +4051,7 @@
   },
   {
     "description": "region as the key of a named by",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "$params.m named by region is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "$params.m named by region is 1"}}}},
     "cases": [
       {
         "description": "fails $well_formed, which says why, and the requirement gets no other row",
@@ -4152,7 +4094,7 @@
   },
   {
     "description": "region as a for alias",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": {"for": "every l as region", "assert": "region is 1"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": {"for": "every l as region", "assert": "region is 1"}}}}},
     "cases": [
       {
         "description": "fails $well_formed, which says why, and the requirement gets no other row",
@@ -4195,7 +4137,7 @@
   },
   {
     "description": "a subject called b that another requirement doesn't use",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"it": {"from": "xs"}, "b": {"from": "xs"}}, "requirements": {"r": {"subject": "b", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"it": {"from": "xs"}, "b": {"from": "xs", "identified_by": "x"}}, "requirements": {"r": {"subject": "b", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "a requirement that doesn't use the subject called it is read as usual",
@@ -4217,9 +4159,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "b"
             }
           }
@@ -4229,7 +4169,7 @@
   },
   {
     "description": "subjects called It, items and items x",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"It": {"from": "xs"}, "items": {"from": "xs"}, "it x": {"from": "xs"}}, "requirements": {"r": {"subject": "items", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"It": {"from": "xs"}, "items": {"from": "xs", "identified_by": "x"}, "it x": {"from": "xs"}}, "requirements": {"r": {"subject": "items", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "a requirement that doesn't use the subject called it is read as usual",
@@ -4251,9 +4191,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "items"
             }
           }
@@ -4263,7 +4201,7 @@
   },
   {
     "description": "a check that reads plain, on a plain value, a list and a from line that keeps lists",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"plain": {"from": "every values", "identified_by": "its value"}, "list": {"from": "every lists"}, "kept": {"from": "every sets that contains 1"}}, "requirements": {"p": {"subject": "plain", "checks": {"c": "plain is 1"}}, "l": {"subject": "list", "checks": {"all": "every plain is 1", "size": "count of plain is 2"}}, "k": {"subject": "kept", "checks": {"c": "plain is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"plain": {"from": "every values", "identified_by": "its value"}, "list": {"from": "every lists", "identified_by": "its position"}, "kept": {"from": "every sets that contains 1", "identified_by": "its position"}}, "requirements": {"p": {"subject": "plain", "checks": {"c": "plain is 1"}}, "l": {"subject": "list", "checks": {"all": "every plain is 1", "size": "count of plain is 2"}}, "k": {"subject": "kept", "checks": {"c": "plain is not empty"}}}},
     "cases": [
       {
         "description": "has the location of the subject itself for its name, one for each item for every and count of the subject name, and where each failed item was read",
@@ -4289,10 +4227,7 @@
             "passed": true,
             "requirement": "k",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "kept"
             }
           },
@@ -4339,9 +4274,7 @@
             "passed": false,
             "requirement": "k",
             "subject": {
-              "id": [
-                3
-              ],
+              "id": 2,
               "type": "kept"
             }
           },
@@ -4384,10 +4317,7 @@
             "passed": false,
             "requirement": "k",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "kept"
             }
           },
@@ -4468,10 +4398,7 @@
             "passed": false,
             "requirement": "l",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "list"
             }
           },
@@ -4581,10 +4508,7 @@
             "passed": false,
             "requirement": "l",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "list"
             }
           },
@@ -5264,7 +5188,7 @@
   },
   {
     "description": "a subject name as the value after a count of and as a term of plus",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"c": "count of region is $params.n", "d": "sum of region is 1 plus count of region"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "region", "checks": {"c": "count of region is $params.n", "d": "sum of region is 1 plus count of region"}}}},
     "params": {"n": 2},
     "cases": [
       {
@@ -5306,10 +5230,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -5356,10 +5277,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -5426,9 +5344,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -5507,9 +5423,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -5586,7 +5500,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 3,
               "type": "region"
             }
           },
@@ -5667,7 +5581,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 3,
               "type": "region"
             }
           }
@@ -6176,7 +6090,7 @@
   },
   {
     "description": "a quoted subject name reads the subject, whatever the name is",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag list": {"from": "every xs"}}, "requirements": {"r": {"subject": "tag list", "checks": {"a": "\"tag list\" is not empty", "b": "every \"tag list\" is a string"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag list": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "tag list", "checks": {"a": "\"tag list\" is not empty", "b": "every \"tag list\" is a string"}}}},
     "cases": [
       {
         "description": "a name with a space is written in double quotes",
@@ -6200,9 +6114,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                "v1"
-              ],
+              "id": 1,
               "type": "tag list"
             }
           },
@@ -6223,9 +6135,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                "v1"
-              ],
+              "id": 1,
               "type": "tag list"
             }
           },
@@ -6247,10 +6157,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                "v2",
-                3
-              ],
+              "id": 2,
               "type": "tag list"
             }
           },
@@ -6310,10 +6217,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                "v2",
-                3
-              ],
+              "id": 2,
               "type": "tag list"
             }
           },
@@ -6356,7 +6260,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 3,
               "type": "tag list"
             }
           },
@@ -6406,7 +6310,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 3,
               "type": "tag list"
             }
           }
@@ -6922,7 +6826,7 @@
   },
   {
     "description": "nothing can follow the subject name in a check, on an object subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "region.name is 1", "b": "region.\"x y\" is 1", "c": "region named by $params.k is 1", "d": "every region.items is 1", "e": "count of region.items is 1", "f": "some region.name is 1", "g": "sum of region.n is 1", "h": "region.name exists", "i": "first of region.name is 1", "j": "region[0].name is 1", "k": "every region.items whose a is 1 is 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "region.name is 1", "b": "region.\"x y\" is 1", "c": "region named by $params.k is 1", "d": "every region.items is 1", "e": "count of region.items is 1", "f": "some region.name is 1", "g": "sum of region.n is 1", "h": "region.name exists", "i": "first of region.name is 1", "j": "region[0].name is 1", "k": "every region.items whose a is 1 is 2"}}}},
     "cases": [
       {
         "description": "every check is written wrong, and each problem says to write a dot for a field",
@@ -7035,7 +6939,7 @@
   },
   {
     "description": "nothing can follow the subject name in a check, on a list subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "region.name is 1", "b": "region[0].name is 1", "c": "every region.name is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "region.name is 1", "b": "region[0].name is 1", "c": "every region.name is 1"}}}},
     "cases": [
       {
         "description": "a list subject is written wrong in the same way",
@@ -7092,7 +6996,7 @@
   },
   {
     "description": "a position in words directly after the subject name reads an item of a list subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"b": "first of region is 1", "c": "item 2 of region is 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "region", "checks": {"b": "first of region is 1", "c": "item 2 of region is 2"}}}},
     "cases": [
       {
         "description": "first of and item N of read the item, and a subject that is not a list is unusable",
@@ -7114,10 +7018,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -7136,10 +7037,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -7182,7 +7080,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 2,
               "type": "region"
             }
           },
@@ -7225,7 +7123,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [],
+              "id": 2,
               "type": "region"
             }
           },
@@ -7268,7 +7166,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 3,
               "type": "region"
             }
           },
@@ -7311,7 +7209,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 3,
               "type": "region"
             }
           },
@@ -7354,7 +7252,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 4,
               "type": "region"
             }
           },
@@ -7397,7 +7295,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": 4,
               "type": "region"
             }
           }
@@ -7407,7 +7305,7 @@
   },
   {
     "description": "nothing can follow the subject name in the options of an any_of",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"c": {"any_of": {"a": "region.name is 1", "b": ["region is an object", "region.x is 1"]}}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "region", "checks": {"c": {"any_of": {"a": "region.name is 1", "b": ["region is an object", "region.x is 1"]}}}}}},
     "cases": [
       {
         "description": "an option that reads a field after the subject is written wrong",
@@ -7451,7 +7349,7 @@
   },
   {
     "description": "nothing can follow the subject name in a for line or after a for line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"a": {"for": "every region.items as e", "assert": "e is 1"}, "b": {"for": "every l as e", "assert": "region.name is 1"}, "c": {"for": "every l as e", "assert": "e is region.name"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "region", "checks": {"a": {"for": "every region.items as e", "assert": "e is 1"}, "b": {"for": "every l as e", "assert": "region.name is 1"}, "c": {"for": "every l as e", "assert": "e is region.name"}}}}},
     "cases": [
       {
         "description": "the path of a for line and an assertion with a field after the subject are written wrong",
@@ -7508,7 +7406,7 @@
   },
   {
     "description": "nothing can follow the subject name on the right side",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "x is region.name", "b": "x is one of region.names", "c": "x is 1 plus region.n", "d": "x equals region[0].y"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "x is region.name", "b": "x is one of region.names", "c": "x is 1 plus region.n", "d": "x equals region[0].y"}}}},
     "cases": [
       {
         "description": "a field after the subject on the right side is written wrong",
@@ -7572,7 +7470,7 @@
   },
   {
     "description": "a field after the subject name inside a whose of a check reads the subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "count of ws whose x is region.name is 1", "b": "count of ws whose x is region[0].y is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "count of ws whose x is region.name is 1", "b": "count of ws whose x is region[0].y is 1"}}}},
     "cases": [
       {
         "description": "a field or a position after the subject on the right of a whose reads the subject's field",
@@ -7639,17 +7537,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "name": 1,
-                "ws": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
-              },
+              "id": 1,
               "type": "region"
             }
           },
@@ -7724,17 +7612,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "name": 1,
-                "ws": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
-              },
+              "id": 1,
               "type": "region"
             }
           },
@@ -7799,11 +7677,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "y": 2
-                }
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -7904,11 +7778,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                {
-                  "y": 2
-                }
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -7977,14 +7847,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "name": 1,
-                "ws": [
-                  {
-                    "x": 2
-                  }
-                ]
-              },
+              "id": 3,
               "type": "region"
             }
           },
@@ -8053,14 +7916,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "name": 1,
-                "ws": [
-                  {
-                    "x": 2
-                  }
-                ]
-              },
+              "id": 3,
               "type": "region"
             }
           }
@@ -8070,7 +7926,7 @@
   },
   {
     "description": "named by the subject is written wrong",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "$params.m named by region is 1", "b": "$input.m named by region is 1", "c": "m named by region is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "$params.m named by region is 1", "b": "$input.m named by region is 1", "c": "m named by region is 1"}}}},
     "cases": [
       {
         "description": "the whole subject can not name a key",
@@ -8127,7 +7983,7 @@
   },
   {
     "description": "a for alias named like the subject is written wrong",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"c": {"for": "every l as region", "assert": "region is 1"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "region", "checks": {"c": {"for": "every l as region", "assert": "region is 1"}}}}},
     "cases": [
       {
         "description": "a name always means one thing",
@@ -8919,7 +8775,7 @@
   },
   {
     "description": "the subject name is read in every position of a one-line check on a list subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "every region is 1", "b": "some region is 1", "c": "count of region is 2", "d": "sum of region is 3", "e": "every first of region is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "region", "checks": {"a": "every region is 1", "b": "some region is 1", "c": "count of region is 2", "d": "sum of region is 3", "e": "every first of region is 1"}}}},
     "cases": [
       {
         "description": "a list subject is walked, counted and summed as a field that holds the list would be",
@@ -8982,10 +8838,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -9008,10 +8861,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -9042,10 +8892,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -9076,10 +8923,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -9140,10 +8984,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "region"
             }
           },
@@ -9166,10 +9007,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                1
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -9192,10 +9030,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                1
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -9226,10 +9061,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                1
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -9284,10 +9116,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                1
-              ],
+              "id": 2,
               "type": "region"
             }
           },
@@ -9348,10 +9177,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                1
-              ],
+              "id": 2,
               "type": "region"
             }
           }
@@ -9361,7 +9187,7 @@
   },
   {
     "description": "an object holding values of different kinds on the right side of a list check",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "x is in thing", "b": "x is not in thing", "c": "x is one of thing", "d": "x is in $input.o"}, "subject": "thing"}}, "subjects": {"thing": {"from": "every xs"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "x is in thing", "b": "x is not in thing", "c": "x is one of thing", "d": "x is in $input.o"}, "subject": "thing"}}, "subjects": {"thing": {"from": "every xs", "identified_by": "x"}}},
     "cases": [
       {
         "description": "the subject and a path that are objects are not lists, whatever their values are",
@@ -9433,12 +9259,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "thing": [
-                  0
-                ],
-                "x": 0
-              },
+              "id": 0,
               "type": "thing"
             }
           },
@@ -9507,12 +9328,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "thing": [
-                  0
-                ],
-                "x": 0
-              },
+              "id": 0,
               "type": "thing"
             }
           },
@@ -9581,12 +9397,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "thing": [
-                  0
-                ],
-                "x": 0
-              },
+              "id": 0,
               "type": "thing"
             }
           },
@@ -9655,12 +9466,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "thing": [
-                  0
-                ],
-                "x": 0
-              },
+              "id": 0,
               "type": "thing"
             }
           }
@@ -9670,7 +9476,7 @@
   },
   {
     "description": "a from line whose reads a field named like the subject with a dot",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".x is 1"}, "subject": "kid"}}, "subjects": {"kid": {"from": "every kids whose .kid is 1"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".x is 1"}, "subject": "kid"}}, "subjects": {"kid": {"from": "every kids whose .kid is 1", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "the dot reads the item's own field kid, not the subject",
@@ -9692,10 +9498,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "kid": 1,
-                "x": 1
-              },
+              "id": 1,
               "type": "kid"
             }
           },
@@ -9738,10 +9541,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "kid": 2,
-                "x": 1
-              },
+              "id": 2,
               "type": "kid"
             }
           },
@@ -9760,10 +9560,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "kid": 1,
-                "x": 1
-              },
+              "id": 1,
               "type": "kid"
             }
           }
@@ -9813,9 +9610,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "kid"
             }
           }
@@ -9825,7 +9620,7 @@
   },
   {
     "description": "a count of a field named like the subject, written with a dot",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of .kid is 1"}, "subject": "kid"}}, "subjects": {"kid": {"from": "every kids"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of .kid is 1"}, "subject": "kid"}}, "subjects": {"kid": {"from": "every kids", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "a field that isn't a list or an object is said once, as the walk says it",
@@ -9877,9 +9672,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "kid": 1
-              },
+              "id": 1,
               "type": "kid"
             }
           }
@@ -9935,9 +9728,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "kid"
             }
           }
@@ -9947,7 +9738,7 @@
   },
   {
     "description": "a count whose reads a field named like the subject and a part",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of ys whose thing is p is 1"}, "subject": "thing"}}, "subjects": {"thing": {"from": "every xs", "has": {"p": "thing"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of ys whose thing is p is 1"}, "subject": "thing"}}, "subjects": {"thing": {"from": "every xs", "has": {"p": "thing"}, "identified_by": "its position"}}},
     "cases": [
       {
         "description": "an item that isn't an object is named with the dot of the field the whose reads",
@@ -10031,17 +9822,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "thing": {
-                  "x": 1
-                },
-                "x": 2,
-                "ys": [
-                  {
-                    "thing": 1
-                  }
-                ]
-              },
+              "id": 1,
               "type": "thing"
             }
           }
@@ -10121,10 +9902,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "thing"
             }
           }
@@ -10380,7 +10158,7 @@
   },
   {
     "description": "a from line whose that reads a field named like the item's alias reads the item's own field",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".x is 1"}, "subject": "kid"}}, "subjects": {"kid": {"from": "every rel.kids whose kid.x is 1"}, "rel": {"from": "every rels"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".x is 1"}, "subject": "kid"}}, "subjects": {"kid": {"from": "every rel.kids whose kid.x is 1", "identified_by": "its position"}, "rel": {"from": "every rels", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "a kid whose own kid field has x 1 is the subject, whatever its own x",
@@ -10402,28 +10180,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "k1",
-                "kid": {
-                  "x": 1
-                },
-                "x": 1
-              },
+              "id": 1,
               "in": {
-                "rel": {
-                  "id": "r1",
-                  "kids": [
-                    {
-                      "id": "k1",
-                      "kid": {
-                        "x": 1
-                      },
-                      "x": 1
-                    }
-                  ],
-                  "rel": 1,
-                  "w": 1
-                }
+                "rel": 1
               },
               "type": "kid"
             }
@@ -10443,28 +10202,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "k1",
-                "kid": {
-                  "x": 1
-                },
-                "x": 1
-              },
+              "id": 1,
               "in": {
-                "rel": {
-                  "id": "r1",
-                  "kids": [
-                    {
-                      "id": "k1",
-                      "kid": {
-                        "x": 1
-                      },
-                      "x": 1
-                    }
-                  ],
-                  "rel": 1,
-                  "w": 1
-                }
+                "rel": 1
               },
               "type": "kid"
             }
@@ -10515,28 +10255,9 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "k1",
-                "kid": {
-                  "x": 2
-                },
-                "x": 1
-              },
+              "id": 1,
               "in": {
-                "rel": {
-                  "id": "r1",
-                  "kids": [
-                    {
-                      "id": "k1",
-                      "kid": {
-                        "x": 2
-                      },
-                      "x": 1
-                    }
-                  ],
-                  "rel": 1,
-                  "w": 1
-                }
+                "rel": 1
               },
               "type": "kid"
             }
@@ -10587,24 +10308,9 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "k1",
-                "kid": 1,
-                "x": 1
-              },
+              "id": 1,
               "in": {
-                "rel": {
-                  "id": "r1",
-                  "kids": [
-                    {
-                      "id": "k1",
-                      "kid": 1,
-                      "x": 1
-                    }
-                  ],
-                  "rel": 1,
-                  "w": 1
-                }
+                "rel": 1
               },
               "type": "kid"
             }
@@ -10615,7 +10321,7 @@
   },
   {
     "description": "a from line whose that reads a field named like the subject being defined reads the item's own field",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".w is 1"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels whose rel.w is 1"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".w is 1"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels whose rel.w is 1", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "a rel whose own rel field has w 1 is the subject, whatever its own w",
@@ -10637,13 +10343,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "r1",
-                "rel": {
-                  "w": 1
-                },
-                "w": 1
-              },
+              "id": 1,
               "type": "rel"
             }
           },
@@ -10662,13 +10362,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "r1",
-                "rel": {
-                  "w": 1
-                },
-                "w": 1
-              },
+              "id": 1,
               "type": "rel"
             }
           }
@@ -10718,13 +10412,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "r1",
-                "rel": {
-                  "w": 2
-                },
-                "w": 1
-              },
+              "id": 1,
               "type": "rel"
             }
           }
@@ -10774,11 +10462,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "r1",
-                "rel": 1,
-                "w": 1
-              },
+              "id": 1,
               "type": "rel"
             }
           }
@@ -10788,7 +10472,7 @@
   },
   {
     "description": "a from line of a child whose whose reads a field named like the parent reads the kid's field",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".x is 1"}, "subject": "kid"}}, "subjects": {"kid": {"from": "every rel.kids whose rel.w is 1"}, "rel": {"from": "every rels"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".x is 1"}, "subject": "kid"}}, "subjects": {"kid": {"from": "every rel.kids whose rel.w is 1", "identified_by": "its position"}, "rel": {"from": "every rels", "identified_by": "w"}}},
     "cases": [
       {
         "description": "a kid with a rel field whose w is 1 is a subject",
@@ -10810,28 +10494,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "k1",
-                "rel": {
-                  "w": 1
-                },
-                "x": 1
-              },
+              "id": 1,
               "in": {
-                "rel": {
-                  "id": "r1",
-                  "kids": [
-                    {
-                      "id": "k1",
-                      "rel": {
-                        "w": 1
-                      },
-                      "x": 1
-                    }
-                  ],
-                  "rel": 1,
-                  "w": 2
-                }
+                "rel": 2
               },
               "type": "kid"
             }
@@ -10851,28 +10516,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "k1",
-                "rel": {
-                  "w": 1
-                },
-                "x": 1
-              },
+              "id": 1,
               "in": {
-                "rel": {
-                  "id": "r1",
-                  "kids": [
-                    {
-                      "id": "k1",
-                      "rel": {
-                        "w": 1
-                      },
-                      "x": 1
-                    }
-                  ],
-                  "rel": 1,
-                  "w": 2
-                }
+                "rel": 2
               },
               "type": "kid"
             }
@@ -10923,24 +10569,9 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "k1",
-                "kid": 1,
-                "x": 1
-              },
+              "id": 1,
               "in": {
-                "rel": {
-                  "id": "r1",
-                  "kids": [
-                    {
-                      "id": "k1",
-                      "kid": 1,
-                      "x": 1
-                    }
-                  ],
-                  "rel": 1,
-                  "w": 1
-                }
+                "rel": 1
               },
               "type": "kid"
             }
@@ -10951,7 +10582,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax can be compared with its own field",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"item\" is .\"item\""}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"item\" is .\"item\""}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "id"}}},
     "cases": [
       {
         "description": "the subject isn't equal to its field",
@@ -11033,17 +10664,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "item": 1,
-                "name": "b",
-                "xs": [
-                  {
-                    "item": 1,
-                    "v": 1
-                  }
-                ]
-              },
+              "id": "a",
               "type": "item"
             }
           }
@@ -11053,7 +10674,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax is printed as written when something can't follow it: \"item\".name is \"a\"",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"item\".name is \"a\""}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"item\".name is \"a\""}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the path is printed as written, with the quotes",
@@ -11096,7 +10717,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax is printed as written when something can't follow it: first of \"item\".name is \"a\"",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "first of \"item\".name is \"a\""}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "first of \"item\".name is \"a\""}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the path is printed as written, with the quotes",
@@ -11139,7 +10760,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax is printed as written when something can't follow it: \"item\".\"x\" is 1",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"item\".\"x\" is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"item\".\"x\" is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the path is printed as written, with the quotes",
@@ -11182,7 +10803,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax is printed as written when something can't follow it: \"item\"[0].x is 1",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"item\"[0].x is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"item\"[0].x is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the path is printed as written, with the quotes",
@@ -11225,7 +10846,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax is printed as written when something can't follow it: count of \"item\".xs is 1",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of \"item\".xs is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of \"item\".xs is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the path is printed as written, with the quotes",
@@ -11268,7 +10889,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax is printed as written in an any_of option",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"any_of": {"a": "\"item\".name is \"b\"", "b": "\"item\".name is \"c\""}}}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"any_of": {"a": "\"item\".name is \"b\"", "b": "\"item\".name is \"c\""}}}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the option is printed as written, with the quotes",
@@ -11312,7 +10933,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax is printed as written in a count whose and a sum whose",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of xs whose \"item\" is 1 is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of xs whose \"item\" is 1 is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "id"}}},
     "cases": [
       {
         "description": "the field the whose reads is printed with its quotes and no dot",
@@ -11369,17 +10990,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "item": 2,
-                "name": "a",
-                "xs": [
-                  {
-                    "item": 3,
-                    "v": 1
-                  }
-                ]
-              },
+              "id": "a",
               "type": "item"
             }
           }
@@ -11389,7 +11000,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the syntax is printed as written in a count whose",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of xs whose \"item\" is 1 is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of xs whose \"item\" is 1 is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every releases", "identified_by": "id"}}},
     "cases": [
       {
         "description": "the field the whose reads is printed with its quotes and no dot",
@@ -11446,17 +11057,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "item": 2,
-                "name": "a",
-                "xs": [
-                  {
-                    "item": 3,
-                    "v": 1
-                  }
-                ]
-              },
+              "id": "a",
               "type": "item"
             }
           }
@@ -11466,7 +11067,7 @@
   },
   {
     "description": "a sort key named like the subject sorts by the item's field, not by the subject",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "x.id is \"b\"", "for": "first of xs sorted by rel as x"}}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "x.id is \"b\"", "for": "first of xs sorted by rel as x"}}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels", "identified_by": "id"}}},
     "cases": [
       {
         "description": "the item with the lowest rel comes first, whatever the subject's rel",
@@ -11491,20 +11092,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "s1",
-                "rel": 7,
-                "xs": [
-                  {
-                    "id": "a",
-                    "rel": 3
-                  },
-                  {
-                    "id": "b",
-                    "rel": 1
-                  }
-                ]
-              },
+              "id": "s1",
               "type": "rel"
             }
           }
@@ -11514,7 +11102,7 @@
   },
   {
     "description": "a sort key named like a parent subject sorts by the item's field, not by the parent",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "y.v is 2", "for": "first of ys sorted by s as y"}}, "subject": "t"}}, "subjects": {"s": {"from": "every ps"}, "t": {"from": "every s.items"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "y.v is 2", "for": "first of ys sorted by s as y"}}, "subject": "t"}}, "subjects": {"s": {"from": "every ps", "identified_by": "its position"}, "t": {"from": "every s.items", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "the item with the lowest s comes first",
@@ -11539,36 +11127,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "s": 2,
-                    "v": 3
-                  },
-                  {
-                    "s": 1,
-                    "v": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "ys": [
-                        {
-                          "s": 2,
-                          "v": 3
-                        },
-                        {
-                          "s": 1,
-                          "v": 2
-                        }
-                      ]
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "t"
             }
@@ -11631,34 +11192,9 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "v": 3
-                  },
-                  {
-                    "s": 1,
-                    "v": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "ys": [
-                        {
-                          "v": 3
-                        },
-                        {
-                          "s": 1,
-                          "v": 2
-                        }
-                      ]
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "t"
             }
@@ -11669,7 +11205,7 @@
   },
   {
     "description": "a sort key named like a grandparent subject sorts by the item's field, not by the grandparent",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "y.v is 2", "for": "first of ys sorted by s as y"}}, "subject": "t"}}, "subjects": {"s": {"from": "every ps"}, "t": {"from": "every u.items"}, "u": {"from": "every s.mids"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "y.v is 2", "for": "first of ys sorted by s as y"}}, "subject": "t"}}, "subjects": {"s": {"from": "every ps", "identified_by": "its position"}, "t": {"from": "every u.items", "identified_by": "its position"}, "u": {"from": "every s.mids", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "the item with the lowest s comes first",
@@ -11694,58 +11230,10 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "s": 2,
-                    "v": 3
-                  },
-                  {
-                    "s": 1,
-                    "v": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "mids": [
-                    {
-                      "id": 2,
-                      "items": [
-                        {
-                          "ys": [
-                            {
-                              "s": 2,
-                              "v": 3
-                            },
-                            {
-                              "s": 1,
-                              "v": 2
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "u": {
-                  "id": 2,
-                  "items": [
-                    {
-                      "ys": [
-                        {
-                          "s": 2,
-                          "v": 3
-                        },
-                        {
-                          "s": 1,
-                          "v": 2
-                        }
-                      ]
-                    }
-                  ]
-                }
+                "s": 1,
+                "u": 1
               },
               "type": "t"
             }
@@ -11816,64 +11304,10 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "s": [
-                      1
-                    ],
-                    "v": 3
-                  },
-                  {
-                    "s": 1,
-                    "v": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "mids": [
-                    {
-                      "id": 2,
-                      "items": [
-                        {
-                          "ys": [
-                            {
-                              "s": [
-                                1
-                              ],
-                              "v": 3
-                            },
-                            {
-                              "s": 1,
-                              "v": 2
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "u": {
-                  "id": 2,
-                  "items": [
-                    {
-                      "ys": [
-                        {
-                          "s": [
-                            1
-                          ],
-                          "v": 3
-                        },
-                        {
-                          "s": 1,
-                          "v": 2
-                        }
-                      ]
-                    }
-                  ]
-                }
+                "s": 1,
+                "u": 1
               },
               "type": "t"
             }
@@ -11884,7 +11318,7 @@
   },
   {
     "description": "a from line whose that reads a quoted word of the syntax named like the subject reads the item's own field: \"item\"",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".k is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every xs whose \"item\" is 1"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".k is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every xs whose \"item\" is 1", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "the item's own item field decides, and an item that isn't an object is named by the subject's name",
@@ -12000,11 +11434,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "first": 1,
-                "item": 1,
-                "k": 1
-              },
+              "id": 1,
               "type": "item"
             }
           },
@@ -12047,14 +11477,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "first": [
-                  1,
-                  2
-                ],
-                "item": 2,
-                "k": 2
-              },
+              "id": 2,
               "type": "item"
             }
           },
@@ -12097,9 +11520,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "k": 3
-              },
+              "id": 3,
               "type": "item"
             }
           },
@@ -12142,7 +11563,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 4,
               "type": "item"
             }
           },
@@ -12161,11 +11582,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "first": 1,
-                "item": 1,
-                "k": 1
-              },
+              "id": 1,
               "type": "item"
             }
           }
@@ -12175,7 +11592,7 @@
   },
   {
     "description": "a from line whose that reads a quoted word of the syntax named like the subject reads the item's own field: \"first\"",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".k is 1"}, "subject": "first"}}, "subjects": {"first": {"from": "every xs whose \"first\" is 1"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".k is 1"}, "subject": "first"}}, "subjects": {"first": {"from": "every xs whose \"first\" is 1", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "the item's own first field decides, and an item that isn't an object is named by the subject's name",
@@ -12291,11 +11708,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "first": 1,
-                "item": 1,
-                "k": 1
-              },
+              "id": 1,
               "type": "first"
             }
           },
@@ -12344,14 +11757,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "first": [
-                  1,
-                  2
-                ],
-                "item": 2,
-                "k": 2
-              },
+              "id": 2,
               "type": "first"
             }
           },
@@ -12394,9 +11800,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "k": 3
-              },
+              "id": 3,
               "type": "first"
             }
           },
@@ -12439,7 +11843,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 4,
               "type": "first"
             }
           },
@@ -12458,11 +11862,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "first": 1,
-                "item": 1,
-                "k": 1
-              },
+              "id": 1,
               "type": "first"
             }
           }
@@ -12472,7 +11872,7 @@
   },
   {
     "description": "the expression of a from line whose that reads a field named like the subject is the condition as written",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"q": {"checks": {"c": ".k is 1"}, "subject": "my t"}, "r": {"checks": {"c": ".k is 1"}, "subject": "t"}, "w": {"checks": {"c": ".k is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every s.items whose \"item\" is 1"}, "my t": {"from": "every s.items whose \"my t\" is 1"}, "s": {"from": "every ps"}, "t": {"from": "every s.items whose t is 1 and whose .t is 1"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"q": {"checks": {"c": ".k is 1"}, "subject": "my t"}, "r": {"checks": {"c": ".k is 1"}, "subject": "t"}, "w": {"checks": {"c": ".k is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every s.items whose \"item\" is 1", "identified_by": "k"}, "my t": {"from": "every s.items whose \"my t\" is 1", "identified_by": "k"}, "s": {"from": "every ps", "identified_by": "id"}, "t": {"from": "every s.items whose t is 1 and whose .t is 1", "identified_by": "k"}}},
     "cases": [
       {
         "description": "the subject's name stays as written, bare or with its dot, a quoted name stays quoted, and a quoted word of the syntax has a dot, while the inputs and messages name the field with its dot",
@@ -12495,30 +11895,9 @@
             "passed": true,
             "requirement": "q",
             "subject": {
-              "id": {
-                "item": 1,
-                "k": 1,
-                "my t": 1,
-                "t": 1
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "my t"
             }
@@ -12562,30 +11941,9 @@
             "passed": false,
             "requirement": "q",
             "subject": {
-              "id": {
-                "item": 2,
-                "k": 2,
-                "my t": 2,
-                "t": 2
-              },
+              "id": 2,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "my t"
             }
@@ -12605,30 +11963,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "item": 1,
-                "k": 1,
-                "my t": 1,
-                "t": 1
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "t"
             }
@@ -12692,30 +12029,9 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "item": 2,
-                "k": 2,
-                "my t": 2,
-                "t": 2
-              },
+              "id": 2,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "t"
             }
@@ -12735,30 +12051,9 @@
             "passed": true,
             "requirement": "w",
             "subject": {
-              "id": {
-                "item": 1,
-                "k": 1,
-                "my t": 1,
-                "t": 1
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "item"
             }
@@ -12802,30 +12097,9 @@
             "passed": false,
             "requirement": "w",
             "subject": {
-              "id": {
-                "item": 2,
-                "k": 2,
-                "my t": 2,
-                "t": 2
-              },
+              "id": 2,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "item"
             }
@@ -12845,30 +12119,9 @@
             "passed": true,
             "requirement": "q",
             "subject": {
-              "id": {
-                "item": 1,
-                "k": 1,
-                "my t": 1,
-                "t": 1
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "my t"
             }
@@ -12888,30 +12141,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "item": 1,
-                "k": 1,
-                "my t": 1,
-                "t": 1
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "t"
             }
@@ -12931,30 +12163,9 @@
             "passed": true,
             "requirement": "w",
             "subject": {
-              "id": {
-                "item": 1,
-                "k": 1,
-                "my t": 1,
-                "t": 1
-              },
+              "id": 1,
               "in": {
-                "s": {
-                  "id": 1,
-                  "items": [
-                    {
-                      "item": 1,
-                      "k": 1,
-                      "my t": 1,
-                      "t": 1
-                    },
-                    {
-                      "item": 2,
-                      "k": 2,
-                      "my t": 2,
-                      "t": 2
-                    }
-                  ]
-                }
+                "s": 1
               },
               "type": "item"
             }
@@ -12965,7 +12176,7 @@
   },
   {
     "description": "a from line whose that counts a quoted word of the syntax named like the subject counts the item's own field",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".k is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every xs whose count of \"item\" is 1"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": ".k is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every xs whose count of \"item\" is 1", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "the count of the item's own item field decides",
@@ -13092,12 +12303,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "item": [
-                  1
-                ],
-                "k": 1
-              },
+              "id": 1,
               "type": "item"
             }
           },
@@ -13152,13 +12358,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "item": [
-                  1,
-                  2
-                ],
-                "k": 2
-              },
+              "id": 2,
               "type": "item"
             }
           },
@@ -13207,9 +12407,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "k": 3
-              },
+              "id": 3,
               "type": "item"
             }
           },
@@ -13258,7 +12456,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 4,
               "type": "item"
             }
           },
@@ -13277,12 +12475,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "item": [
-                  1
-                ],
-                "k": 1
-              },
+              "id": 1,
               "type": "item"
             }
           }
@@ -13292,7 +12485,7 @@
   },
   {
     "description": "every on a quoted subject name that is a word of the syntax names the subject in its message",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "every \"item\" is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every xs"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "every \"item\" is 1"}, "subject": "item"}}, "subjects": {"item": {"from": "every xs", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "a subject that isn't a list is named item, and so are the items of one that is",
@@ -13437,7 +12630,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 1,
               "type": "item"
             }
           },
@@ -13458,9 +12651,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": 2,
               "type": "item"
             }
           },
@@ -13518,9 +12709,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                2
-              ],
+              "id": 3,
               "type": "item"
             }
           }
@@ -13530,7 +12719,7 @@
   },
   {
     "description": "a from line whose that walks a field named like the subject walks the item's own field",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "rel is not empty"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every xs whose every rel is 1"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "rel is not empty"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every xs whose every rel is 1", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "items that aren't objects have no rel field, so none is a subject",
@@ -13599,7 +12788,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": 1,
               "type": "rel"
             }
           },
@@ -13624,7 +12813,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "bb",
+              "id": 2,
               "type": "rel"
             }
           },
@@ -13649,7 +12838,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "",
+              "id": 3,
               "type": "rel"
             }
           }
@@ -13718,11 +12907,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "rel": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "rel"
             }
           },
@@ -13780,11 +12965,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "rel": [
-                  2
-                ]
-              },
+              "id": 2,
               "type": "rel"
             }
           },
@@ -13834,9 +13015,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 3,
               "type": "rel"
             }
           },
@@ -13887,11 +13066,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "rel": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "rel"
             }
           }
@@ -13901,7 +13076,7 @@
   },
   {
     "description": "a sort key that is a quoted word of the syntax and the subject's name sorts by the item's field",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "x.id is \"b\"", "for": "first of xs sorted by \"item\" as x"}}, "subject": "item"}}, "subjects": {"item": {"from": "every items"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "x.id is \"b\"", "for": "first of xs sorted by \"item\" as x"}}, "subject": "item"}}, "subjects": {"item": {"from": "every items", "identified_by": "id"}}},
     "cases": [
       {
         "description": "the item with the lowest item comes first, whatever the subject's item",
@@ -13926,20 +13101,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "s1",
-                "item": 7,
-                "xs": [
-                  {
-                    "id": "a",
-                    "item": 3
-                  },
-                  {
-                    "id": "b",
-                    "item": 1
-                  }
-                ]
-              },
+              "id": "s1",
               "type": "item"
             }
           }
@@ -13949,7 +13111,7 @@
   },
   {
     "description": "a subject name with \"a<b\" can't be followed by a step, as the name of any subject",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"a<b\".x is 1"}, "subject": "a<b"}}, "subjects": {"a<b": {"from": "every things"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"a<b\".x is 1"}, "subject": "a<b"}}, "subjects": {"a<b": {"from": "every things", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the sentence is written wrong and says how to read the field",
@@ -13992,7 +13154,7 @@
   },
   {
     "description": "a count whose reads a field named like a subject with \"a<b\" with its dot",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of ys whose \"a<b\" is 1 is 1"}, "subject": "a<b"}}, "subjects": {"a<b": {"from": "every things"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of ys whose \"a<b\" is 1 is 1"}, "subject": "a<b"}}, "subjects": {"a<b": {"from": "every things", "identified_by": "id"}}},
     "cases": [
       {
         "description": "the field the whose reads is named with its dot",
@@ -14101,18 +13263,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "t1",
-                "x": 1,
-                "ys": [
-                  {
-                    "v": 1
-                  },
-                  {
-                    "v": 2
-                  }
-                ]
-              },
+              "id": "t1",
               "type": "a<b"
             }
           }
@@ -14122,7 +13273,7 @@
   },
   {
     "description": "a subject name with \"a\\\"b\" can't be followed by a step, as the name of any subject",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"a\\\"b\".x is 1"}, "subject": "a\"b"}}, "subjects": {"a\"b": {"from": "every things"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"a\\\"b\".x is 1"}, "subject": "a\"b"}}, "subjects": {"a\"b": {"from": "every things", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the sentence is written wrong and says how to read the field",
@@ -14165,7 +13316,7 @@
   },
   {
     "description": "a count whose reads a field named like a subject with \"a\\\"b\" with its dot",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of ys whose \"a\\\"b\" is 1 is 1"}, "subject": "a\"b"}}, "subjects": {"a\"b": {"from": "every things"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of ys whose \"a\\\"b\" is 1 is 1"}, "subject": "a\"b"}}, "subjects": {"a\"b": {"from": "every things", "identified_by": "id"}}},
     "cases": [
       {
         "description": "the field the whose reads is named with its dot",
@@ -14274,18 +13425,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "t1",
-                "x": 1,
-                "ys": [
-                  {
-                    "v": 1
-                  },
-                  {
-                    "v": 2
-                  }
-                ]
-              },
+              "id": "t1",
               "type": "a\"b"
             }
           }
@@ -14295,7 +13435,7 @@
   },
   {
     "description": "a subject name with \"a\\\\b\" can't be followed by a step, as the name of any subject",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"a\\\\b\".x is 1"}, "subject": "a\\b"}}, "subjects": {"a\\b": {"from": "every things"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "\"a\\\\b\".x is 1"}, "subject": "a\\b"}}, "subjects": {"a\\b": {"from": "every things", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the sentence is written wrong and says how to read the field",
@@ -14338,7 +13478,7 @@
   },
   {
     "description": "a count whose reads a field named like a subject with \"a\\\\b\" with its dot",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of ys whose \"a\\\\b\" is 1 is 1"}, "subject": "a\\b"}}, "subjects": {"a\\b": {"from": "every things"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": "count of ys whose \"a\\\\b\" is 1 is 1"}, "subject": "a\\b"}}, "subjects": {"a\\b": {"from": "every things", "identified_by": "id"}}},
     "cases": [
       {
         "description": "the field the whose reads is named with its dot",
@@ -14447,18 +13587,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "t1",
-                "x": 1,
-                "ys": [
-                  {
-                    "v": 1
-                  },
-                  {
-                    "v": 2
-                  }
-                ]
-              },
+              "id": "t1",
               "type": "a\\b"
             }
           }
@@ -14468,7 +13597,7 @@
   },
   {
     "description": "the subject name followed by [0] is written wrong, whatever the check says",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "rel[0] is 1", "b": "rel[1] is 2", "c": "rel[0].k is 1", "d": "every rel[0] is 1", "e": "count of rel[0] is 1", "f": "x is rel[0]", "g": "rel[0] exists", "h": "rel[0][1] is 1", "i": "some rel[0] is 1", "j": "every items whose k is rel[0] is 1"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "rel[0] is 1", "b": "rel[1] is 2", "c": "rel[0].k is 1", "d": "every rel[0] is 1", "e": "count of rel[0] is 1", "f": "x is rel[0]", "g": "rel[0] exists", "h": "rel[0][1] is 1", "i": "some rel[0] is 1", "j": "every items whose k is rel[0] is 1"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "a list subject: each check says to write a dot for a field",
@@ -14660,7 +13789,7 @@
   },
   {
     "description": "first of and item N of the subject name are read as positions",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "first of rel is 1", "b": "item 2 of rel is 2"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "first of rel is 1", "b": "item 2 of rel is 2"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "on a list subject they pass",
@@ -14682,10 +13811,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "rel"
             }
           },
@@ -14704,10 +13830,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                1,
-                2
-              ],
+              "id": 1,
               "type": "rel"
             }
           }
@@ -14757,9 +13880,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "a": 1
-              },
+              "id": 1,
               "type": "rel"
             }
           },
@@ -14802,9 +13923,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "a": 1
-              },
+              "id": 1,
               "type": "rel"
             }
           }
@@ -14814,7 +13933,7 @@
   },
   {
     "description": "a quoted subject name followed by [0] after count of says to write a dot, and on the right side it is text",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "count of \"my rel\"[0] is 1", "b": "x is \"my rel\"[0]"}, "subject": "my rel"}}, "subjects": {"my rel": {"from": "every rels"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "count of \"my rel\"[0] is 1", "b": "x is \"my rel\"[0]"}, "subject": "my rel"}}, "subjects": {"my rel": {"from": "every rels", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the count says what count of rel[0] says, and text followed by [0] doesn't parse",
@@ -14864,7 +13983,7 @@
   },
   {
     "description": "a quoted subject name followed by [0] is written wrong, and first of it is read",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "\"a b\"[0] is 1", "b": "first of \"a b\" is 1", "c": "\"a b\"[0].k is 1"}, "subject": "a b"}}, "subjects": {"a b": {"from": "every rels"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": "\"a b\"[0] is 1", "b": "first of \"a b\" is 1", "c": "\"a b\"[0].k is 1"}, "subject": "a b"}}, "subjects": {"a b": {"from": "every rels", "identified_by": "its location"}}},
     "cases": [
       {
         "description": "the problem prints the name as written and the field with its dot",
@@ -14914,7 +14033,7 @@
   },
   {
     "description": "a field or a part named like the subject can take [0]",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": ".rel[0] is 1", "b": "p[0] is 1"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels", "has": {"p": "ps"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"a": ".rel[0] is 1", "b": "p[0] is 1"}, "subject": "rel"}}, "subjects": {"rel": {"from": "every rels", "has": {"p": "ps"}, "identified_by": "its position"}}},
     "cases": [
       {
         "description": "none of them is written wrong",
@@ -14936,14 +14055,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ps": [
-                  1
-                ],
-                "rel": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "rel"
             }
           },
@@ -14966,14 +14078,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ps": [
-                  1
-                ],
-                "rel": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "rel"
             }
           }

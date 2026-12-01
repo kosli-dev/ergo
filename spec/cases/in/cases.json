@@ -3538,7 +3538,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": 1,
+              "id": null,
               "type": "thing"
             }
           }
@@ -6699,7 +6699,7 @@
   },
   {
     "description": "a named by step whose key is read from an input that is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "$input[0].m named by $input.k"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "v is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "$input[0].m named by $input.k", "identified_by": "its location"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "v is 1"}}}},
     "cases": [
       {
         "description": "reads one key and doesn't walk the items, so it can't read one from a list, and fails min_subjects as not_an_object",

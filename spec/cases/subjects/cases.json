@@ -5086,7 +5086,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "release": {
-          "from": "releases whose some files.path, if any, matches \"x\""
+          "from": "releases whose some files.path, if any, matches \"x\"",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -5165,7 +5166,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "release": {
-          "from": "releases whose some files whose kind is \"src\" matches \"x\""
+          "from": "releases whose some files whose kind is \"src\" matches \"x\"",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -5244,7 +5246,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "release": {
-          "from": "releases whose count of files whose path is \"x\" is at least 1"
+          "from": "releases whose count of files whose path is \"x\" is at least 1",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -5751,7 +5754,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "thing": {
-          "from": "every commits"
+          "from": "every commits",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -5828,7 +5832,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "thing": {
-          "from": "every $input[0].y"
+          "from": "every $input[0].y",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -8453,7 +8458,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "scan": {
-          "from": "scans"
+          "from": "scans",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -8545,11 +8551,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": {
-                "sast": {
-                  "x": 1
-                }
-              },
+              "id": "/scans",
               "type": "scan"
             }
           }
@@ -10430,7 +10432,7 @@
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
-        "artifact": null
+        "artifact": {"identified_by": "x"}
       },
       "requirements": {
         "s": {
@@ -10539,9 +10541,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "artifact"
             }
           },
@@ -10560,9 +10560,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "type": "artifact"
             }
           }
@@ -13546,7 +13544,8 @@
           "identified_by": "sha"
         },
         "review": {
-          "from": "commit.reviews"
+          "from": "commit.reviews",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -14234,8 +14233,33 @@
             }
           },
           {
-            "cause": "satisfied",
+            "cause": "not_an_object",
             "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifacts/3/pull_requests"
+                    ],
+                    "name": "artifacts[3].pull_requests.url",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/artifacts/3"
+                ],
+                "message": "pull_requests is \"none\", which isn't an object",
+                "name": "item 4 of artifacts",
+                "value": {
+                  "pull_requests": "none"
+                }
+              }
+            ],
             "inputs": [
               {
                 "locations": [],
@@ -14243,7 +14267,8 @@
                 "value": []
               }
             ],
-            "passed": true,
+            "message": "item 4 of artifacts: pull_requests is \"none\", which isn't an object",
+            "passed": false,
             "requirement": "r",
             "subject": {
               "id": null,
@@ -14308,7 +14333,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "none",
+              "id": null,
               "type": "pull request"
             }
           }
@@ -18398,7 +18423,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "s": {
-          "from": "every xs whose count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 is 1"
+          "from": "every xs whose count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 is 1",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -19134,7 +19160,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "b": {
-          "from": "things whose x is one of 1, \"a\" and whose y exists"
+          "from": "things whose x is one of 1, \"a\" and whose y exists",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -19601,7 +19628,7 @@
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
-        "deployments": {}
+        "deployments": {"identified_by": "its location"}
       },
       "requirements": {
         "s": {
@@ -19622,7 +19649,7 @@
             "deployments": {
               "description": "",
               "from": "deployments",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             }
           }
@@ -19638,7 +19665,8 @@
       "subjects": {
         "broken": {
           "from": "deployments whose",
-          "description": 3
+          "description": 3,
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -19660,7 +19688,7 @@
             "broken": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             }
           }
@@ -19867,7 +19895,8 @@
           "identified_by": "id"
         },
         "b": {
-          "from": "\" \".kids"
+          "from": "\" \".kids",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -19916,7 +19945,7 @@
             "b": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             }
           }
@@ -19962,10 +19991,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "b": {
-          "from": "kid.x"
+          "from": "kid.x",
+          "identified_by": "its location"
         },
         "kid": {
-          "from": "b.kids"
+          "from": "b.kids",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -19999,13 +20030,13 @@
             "b": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             },
             "kid": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             }
           }
@@ -20051,13 +20082,16 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "q.x"
+          "from": "q.x",
+          "identified_by": "its location"
         },
         "q": {
-          "from": "r.x"
+          "from": "r.x",
+          "identified_by": "its location"
         },
         "r": {
-          "from": "p.x"
+          "from": "p.x",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -20091,19 +20125,19 @@
             "p": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             },
             "q": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             },
             "r": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             }
           }
@@ -20152,7 +20186,8 @@
           "from": "kid"
         },
         "kid": {
-          "from": "b.kids"
+          "from": "b.kids",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -20186,13 +20221,13 @@
             "b": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             },
             "kid": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             }
           }
@@ -20242,7 +20277,8 @@
           "identified_by": "id"
         },
         "kid": {
-          "from": "every t.kids"
+          "from": "every t.kids",
+          "identified_by": "n"
         }
       },
       "requirements": {
@@ -20384,9 +20420,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "n": "a"
-              },
+              "id": "a",
               "in": {
                 "t": "a"
               },
@@ -20505,13 +20539,16 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "pa": {
-          "from": "pb.x"
+          "from": "pb.x",
+          "identified_by": "its location"
         },
         "pb": {
-          "from": "pa.x"
+          "from": "pa.x",
+          "identified_by": "its location"
         },
         "pc": {
-          "from": "pa.kids"
+          "from": "pa.kids",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -20543,19 +20580,19 @@
             "pa": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             },
             "pb": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             },
             "pc": {
               "description": "",
               "from": "<invalid from>",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             }
           }
@@ -21818,7 +21855,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "none",
+              "id": null,
               "type": "pull request"
             }
           }
@@ -22431,9 +22468,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -22497,7 +22532,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "s",
+              "id": null,
               "type": "thing"
             }
           }
@@ -22760,9 +22795,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -22826,7 +22859,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "s",
+              "id": null,
               "type": "thing"
             }
           }
@@ -23093,9 +23126,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                1
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -23161,7 +23192,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "s",
+              "id": null,
               "type": "thing"
             }
           }
@@ -23466,7 +23497,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "x"
+                "artifact": null
               },
               "type": "pull_request"
             }
@@ -23514,7 +23545,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": 5
+                "artifact": null
               },
               "type": "pull_request"
             }
@@ -23564,9 +23595,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": [
-                  1
-                ]
+                "artifact": null
               },
               "type": "pull_request"
             }
@@ -23614,7 +23643,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": true
+                "artifact": null
               },
               "type": "pull_request"
             }
@@ -23847,7 +23876,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "x",
+              "id": null,
               "in": {
                 "artifact": "a1"
               },
@@ -23924,7 +23953,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "x"
+                "artifact": null
               },
               "type": "pull_request"
             }
@@ -23987,10 +24016,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "ps"
+          "from": "ps",
+          "identified_by": "its position"
         },
         "k": {
-          "from": "p[0]"
+          "from": "p[0]",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -24043,9 +24074,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": {
-                  "x": 1
-                }
+                "p": 1
               },
               "type": "k"
             }
@@ -24089,14 +24118,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24116,18 +24138,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24172,7 +24185,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": []
+                "p": 1
               },
               "type": "k"
             }
@@ -24187,10 +24200,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "ps"
+          "from": "ps",
+          "identified_by": "its position"
         },
         "k": {
-          "from": "p[1]"
+          "from": "p[1]",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -24243,9 +24258,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": {
-                  "x": 1
-                }
+                "p": 1
               },
               "type": "k"
             }
@@ -24289,14 +24302,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24316,18 +24322,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24376,11 +24373,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24395,10 +24388,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "ps"
+          "from": "ps",
+          "identified_by": "its position"
         },
         "k": {
-          "from": "first of p"
+          "from": "first of p",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -24451,9 +24446,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": {
-                  "x": 1
-                }
+                "p": 1
               },
               "type": "k"
             }
@@ -24497,14 +24490,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24524,18 +24510,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": "/ps/0/0",
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24580,7 +24557,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": []
+                "p": 1
               },
               "type": "k"
             }
@@ -24595,10 +24572,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "ps"
+          "from": "ps",
+          "identified_by": "its position"
         },
         "k": {
-          "from": "item 2 of p"
+          "from": "item 2 of p",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -24651,9 +24630,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": {
-                  "x": 1
-                }
+                "p": 1
               },
               "type": "k"
             }
@@ -24697,14 +24674,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24724,18 +24694,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": "/ps/0/1",
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  },
-                  {
-                    "x": 2
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24784,11 +24745,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": [
-                  {
-                    "x": 1
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -24806,7 +24763,8 @@
           "from": "m named by each of $params.ks"
         },
         "k": {
-          "from": "p[0]"
+          "from": "p[0]",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -24909,9 +24867,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "in": {
                 "p": "a"
               },
@@ -24931,7 +24887,8 @@
           "from": "m named by each of $params.ks"
         },
         "k": {
-          "from": "first of p"
+          "from": "first of p",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -25034,9 +24991,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": "/m/a/0",
               "in": {
                 "p": "a"
               },
@@ -25053,10 +25008,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "ps"
+          "from": "ps",
+          "identified_by": "its location"
         },
         "k": {
-          "from": "last of p"
+          "from": "last of p",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -25126,7 +25083,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "k": {
-          "from": "$input[0]"
+          "from": "$input[0]",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -25194,14 +25152,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1,
-                "y": [
-                  {
-                    "x": 5
-                  }
-                ]
-              },
+              "id": 1,
               "type": "k"
             }
           }
@@ -25253,7 +25204,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "k": {
-          "from": "first of $input"
+          "from": "first of $input",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -25316,9 +25268,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "k"
             }
           }
@@ -25370,7 +25320,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "k": {
-          "from": "item 2 of $input"
+          "from": "item 2 of $input",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -25433,9 +25384,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "type": "k"
             }
           }
@@ -25487,7 +25436,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "k": {
-          "from": "every $input[0].y"
+          "from": "every $input[0].y",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -25555,9 +25505,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 5
-              },
+              "id": 5,
               "type": "k"
             }
           }
@@ -25627,7 +25575,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "k": {
-          "from": "every $input[0]"
+          "from": "every $input[0]",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -25694,9 +25643,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "k"
             }
           }
@@ -25710,7 +25657,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "artifact": {
-          "from": "artifacts"
+          "from": "artifacts",
+          "identified_by": "its position"
         },
         "k": {
           "from": "every artifact[0].c",
@@ -25768,15 +25716,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": [
-                  {
-                    "c": [
-                      {
-                        "id": 1
-                      }
-                    ]
-                  }
-                ]
+                "artifact": 1
               },
               "type": "k"
             }
@@ -25798,15 +25738,7 @@
             "subject": {
               "id": 1,
               "in": {
-                "artifact": [
-                  {
-                    "c": [
-                      {
-                        "id": 1
-                      }
-                    ]
-                  }
-                ]
+                "artifact": 1
               },
               "type": "k"
             }
@@ -25872,7 +25804,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": []
+                "artifact": 1
               },
               "type": "k"
             }
@@ -26004,7 +25936,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "s"
+                "artifact": 1
               },
               "type": "k"
             }
@@ -26334,7 +26266,7 @@
               "id": null,
               "in": {
                 "artifact": "a",
-                "pr": "x"
+                "pr": null
               },
               "type": "k"
             }
@@ -26440,7 +26372,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "x"
+                "artifact": null
               },
               "type": "k"
             }
@@ -26566,7 +26498,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "x"
+                "artifact": null
               },
               "type": "k"
             }
@@ -26693,7 +26625,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "x"
+                "artifact": null
               },
               "type": "k"
             }
@@ -26822,7 +26754,7 @@
             "subject": {
               "id": null,
               "in": {
-                "open": "x"
+                "open": null
               },
               "type": "kid"
             }
@@ -27827,7 +27759,8 @@
           "identified_by": "t"
         },
         "step": {
-          "from": "task.steps"
+          "from": "task.steps",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -28453,7 +28386,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "x"
+                "artifact": null
               },
               "type": "k"
             }
@@ -28523,7 +28456,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "x"
+                "artifact": null
               },
               "type": "k"
             }
@@ -28593,7 +28526,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "x"
+                "artifact": null
               },
               "type": "k"
             }
@@ -28680,7 +28613,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "s"
+                "artifact": null
               },
               "type": "k"
             }
@@ -28740,7 +28673,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": 5
+                "artifact": null
               },
               "type": "k"
             }
@@ -28770,9 +28703,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": [
-                  1
-                ]
+                "artifact": null
               },
               "type": "k"
             }
@@ -28802,7 +28733,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": true
+                "artifact": null
               },
               "type": "k"
             }
@@ -29540,7 +29471,8 @@
           "from": "artifact named by each of $params.k"
         },
         "item": {
-          "from": "every k.items"
+          "from": "every k.items",
+          "identified_by": "its position"
         }
       },
       "requirements": {
@@ -29664,9 +29596,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ok": true
-              },
+              "id": 1,
               "in": {
                 "artifact": "a1",
                 "k": "x"
@@ -29688,7 +29618,8 @@
           "identified_by": "id"
         },
         "k": {
-          "from": "every .artifact.p"
+          "from": "every .artifact.p",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -29739,7 +29670,7 @@
             "k": {
               "description": "",
               "from": "every .artifact.p",
-              "identified_by": null,
+              "identified_by": "its location",
               "parts": {}
             }
           }
@@ -29817,7 +29748,8 @@
           "identified_by": "id"
         },
         "p": {
-          "from": "every .artifact.p"
+          "from": "every .artifact.p",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -29874,9 +29806,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "p"
             }
           },
@@ -29895,9 +29825,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "type": "p"
             }
           }
@@ -29913,7 +29841,7 @@
             "p": {
               "description": "",
               "from": "every .artifact.p",
-              "identified_by": null,
+              "identified_by": "x",
               "parts": {}
             }
           }
@@ -29931,7 +29859,8 @@
           "identified_by": "id"
         },
         "q": {
-          "from": "every .artifact"
+          "from": "every .artifact",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -29984,9 +29913,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "q"
             }
           },
@@ -30005,9 +29932,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "type": "q"
             }
           }
@@ -30023,7 +29948,7 @@
             "q": {
               "description": "",
               "from": "every .artifact",
-              "identified_by": null,
+              "identified_by": "x",
               "parts": {}
             }
           }
@@ -30041,7 +29966,8 @@
           "identified_by": "id"
         },
         "q": {
-          "from": ".artifact"
+          "from": ".artifact",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -30096,9 +30022,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "q"
             }
           },
@@ -30117,9 +30041,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 2
-              },
+              "id": 2,
               "type": "q"
             }
           }
@@ -30135,7 +30057,7 @@
             "q": {
               "description": "",
               "from": ".artifact",
-              "identified_by": null,
+              "identified_by": "x",
               "parts": {}
             }
           }
@@ -30153,7 +30075,8 @@
           "identified_by": "id"
         },
         "p": {
-          "from": "every artifact.p"
+          "from": "every artifact.p",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -30235,9 +30158,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "in": {
                 "artifact": "a"
               },
@@ -30950,7 +30871,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "ps"
+          "from": "ps",
+          "identified_by": "its position"
         },
         "k": {
           "from": "p[0] named by each of $params.k"
@@ -31009,11 +30931,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": [
-                  {
-                    "id": 1
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -31059,11 +30977,7 @@
             "subject": {
               "id": "a",
               "in": {
-                "p": [
-                  {
-                    "id": 1
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -31078,7 +30992,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "ps"
+          "from": "ps",
+          "identified_by": "its position"
         },
         "k": {
           "from": "p[0] named by each of $params.k"
@@ -31137,11 +31052,7 @@
             "subject": {
               "id": null,
               "in": {
-                "p": [
-                  {
-                    "id": 1
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -31187,11 +31098,7 @@
             "subject": {
               "id": "a",
               "in": {
-                "p": [
-                  {
-                    "id": 1
-                  }
-                ]
+                "p": 1
               },
               "type": "k"
             }
@@ -31206,7 +31113,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "p": {
-          "from": "ps"
+          "from": "ps",
+          "identified_by": "its value"
         },
         "k": {
           "from": "p[0] named by each of $params.k"
@@ -31992,7 +31900,8 @@
           "identified_by": "id"
         },
         "p": {
-          "from": ".artifact.p[0]"
+          "from": ".artifact.p[0]",
+          "identified_by": "x"
         }
       },
       "requirements": {
@@ -32046,7 +31955,7 @@
             "p": {
               "description": "",
               "from": "item 1 of .artifact.p",
-              "identified_by": null,
+              "identified_by": "x",
               "parts": {}
             }
           }
@@ -32086,9 +31995,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 1,
               "type": "p"
             }
           }
@@ -33838,7 +33745,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "t": {
-          "from": "things"
+          "from": "things",
+          "identified_by": "its location"
         },
         "k": {
           "from": "t named by each of t.keys"
@@ -34118,7 +34026,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "t": {
-          "from": "things"
+          "from": "things",
+          "identified_by": "its location"
         },
         "k": {
           "from": "t named by each of keys"
@@ -34200,7 +34109,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "t": {
-          "from": "things"
+          "from": "things",
+          "identified_by": "its location"
         },
         "k": {
           "from": "t named by each of .keys"
@@ -34282,7 +34192,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "t": {
-          "from": "things"
+          "from": "things",
+          "identified_by": "its location"
         },
         "k": {
           "from": "t named by each of t"
@@ -34364,7 +34275,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "t": {
-          "from": "things"
+          "from": "things",
+          "identified_by": "id"
         },
         "k": {
           "from": "t named by each of $input.keys"
@@ -34424,13 +34336,7 @@
             "subject": {
               "id": "p",
               "in": {
-                "t": {
-                  "id": "a",
-                  "p": {
-                    "x": 1
-                  },
-                  "q": {}
-                }
+                "t": "a"
               },
               "type": "k"
             }
@@ -34476,13 +34382,7 @@
             "subject": {
               "id": "q",
               "in": {
-                "t": {
-                  "id": "a",
-                  "p": {
-                    "x": 1
-                  },
-                  "q": {}
-                }
+                "t": "a"
               },
               "type": "k"
             }
@@ -36239,16 +36139,26 @@
             }
           },
           {
-            "cause": "satisfied",
+            "cause": "not_an_object",
             "check": "$unique_ids",
+            "failures": [],
             "inputs": [
               {
                 "locations": [],
                 "name": "repeated pr ids",
                 "value": []
+              },
+              {
+                "locations": [
+                  "/trails/r/prs"
+                ],
+                "name": "trails.r.prs.id",
+                "outcome": "not_an_object",
+                "value": null
               }
             ],
-            "passed": true,
+            "message": "trails.r.prs is \"x\", which isn't an object",
+            "passed": false,
             "requirement": "s",
             "subject": {
               "id": null,
@@ -36294,7 +36204,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "x",
+              "id": null,
               "type": "pr"
             }
           }
@@ -37304,7 +37214,7 @@
   },
   {
     "description": "a from line with one name, with and without every",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"plain": {"from": "deps"}, "every": {"from": "every deps"}}, "requirements": {"p": {"subject": "plain", "checks": {"c": "id exists"}}, "e": {"subject": "every", "checks": {"c": "id exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"plain": {"from": "deps", "identified_by": "its location"}, "every": {"from": "every deps", "identified_by": "its location"}}, "requirements": {"p": {"subject": "plain", "checks": {"c": "id exists"}}, "e": {"subject": "every", "checks": {"c": "id exists"}}}},
     "cases": [
       {
         "description": "gives each item of a list either way",
@@ -37445,9 +37355,7 @@
             "passed": true,
             "requirement": "e",
             "subject": {
-              "id": {
-                "id": 1
-              },
+              "id": "/deps/0",
               "type": "every"
             }
           },
@@ -37466,9 +37374,7 @@
             "passed": true,
             "requirement": "e",
             "subject": {
-              "id": {
-                "id": 2
-              },
+              "id": "/deps/1",
               "type": "every"
             }
           },
@@ -37487,9 +37393,7 @@
             "passed": true,
             "requirement": "p",
             "subject": {
-              "id": {
-                "id": 1
-              },
+              "id": "/deps/0",
               "type": "plain"
             }
           },
@@ -37508,9 +37412,7 @@
             "passed": true,
             "requirement": "p",
             "subject": {
-              "id": {
-                "id": 2
-              },
+              "id": "/deps/1",
               "type": "plain"
             }
           }
@@ -37683,9 +37585,7 @@
             "passed": true,
             "requirement": "p",
             "subject": {
-              "id": {
-                "id": 1
-              },
+              "id": "/deps",
               "type": "plain"
             }
           }
@@ -37878,7 +37778,7 @@
             "passed": false,
             "requirement": "p",
             "subject": {
-              "id": 3,
+              "id": "/deps",
               "type": "plain"
             }
           }
@@ -38355,7 +38255,7 @@
   },
   {
     "description": "a from line that reads a whole input that is text",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "$input"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "$input", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
     "cases": [
       {
         "description": "still fails min_subjects as unusable",
@@ -38678,7 +38578,7 @@
   },
   {
     "description": "subjects of more than one type",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag": {"from": "tags"}, "version": {"from": "every builds.version"}, "number": {"from": "nums", "identified_by": "its value"}}, "requirements": {"t": {"subject": "tag", "min_subjects": 0, "checks": {"c": "tag exists"}}, "v": {"subject": "version", "min_subjects": 0, "checks": {"c": "version exists"}}, "n": {"subject": "number", "checks": {"c": "number is at least 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag": {"from": "tags", "identified_by": "its position"}, "version": {"from": "every builds.version", "identified_by": "its position"}, "number": {"from": "nums", "identified_by": "its value"}}, "requirements": {"t": {"subject": "tag", "min_subjects": 0, "checks": {"c": "tag exists"}}, "v": {"subject": "version", "min_subjects": 0, "checks": {"c": "version exists"}}, "n": {"subject": "number", "checks": {"c": "number is at least 1"}}}},
     "cases": [
       {
         "description": "fail min_subjects as unusable even with min_subjects 0, name the first value of each type, and are still listed and checked",
@@ -39018,7 +38918,7 @@
             "passed": true,
             "requirement": "t",
             "subject": {
-              "id": "a",
+              "id": 1,
               "type": "tag"
             }
           },
@@ -39039,9 +38939,7 @@
             "passed": true,
             "requirement": "t",
             "subject": {
-              "id": {
-                "x": 1
-              },
+              "id": 2,
               "type": "tag"
             }
           },
@@ -39060,7 +38958,7 @@
             "passed": true,
             "requirement": "v",
             "subject": {
-              "id": "1.0",
+              "id": 1,
               "type": "version"
             }
           },
@@ -39081,9 +38979,7 @@
             "passed": true,
             "requirement": "v",
             "subject": {
-              "id": {
-                "v": 1
-              },
+              "id": 2,
               "type": "version"
             }
           }
@@ -39238,31 +39134,8 @@
             }
           },
           {
-            "cause": "null",
+            "cause": "satisfied",
             "check": "$unique_ids",
-            "failures": [
-              {
-                "cause": "null",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/tags/1"
-                    ],
-                    "name": "tags[1]",
-                    "outcome": "null",
-                    "value": null
-                  }
-                ],
-                "kind": "item",
-                "locations": [
-                  "/tags/1"
-                ],
-                "message": "item 2 of tags is null",
-                "name": "item 2 of tags",
-                "value": null
-              }
-            ],
             "inputs": [
               {
                 "locations": [],
@@ -39270,8 +39143,7 @@
                 "value": []
               }
             ],
-            "message": "item 2 of tags is null",
-            "passed": false,
+            "passed": true,
             "requirement": "t",
             "subject": {
               "id": null,
@@ -39329,7 +39201,7 @@
             "passed": true,
             "requirement": "t",
             "subject": {
-              "id": "a",
+              "id": 1,
               "type": "tag"
             }
           },
@@ -39372,7 +39244,7 @@
             "passed": false,
             "requirement": "t",
             "subject": {
-              "id": null,
+              "id": 2,
               "type": "tag"
             }
           },
@@ -39391,7 +39263,7 @@
             "passed": true,
             "requirement": "t",
             "subject": {
-              "id": "b",
+              "id": 3,
               "type": "tag"
             }
           },
@@ -39410,7 +39282,7 @@
             "passed": true,
             "requirement": "v",
             "subject": {
-              "id": "1.0",
+              "id": 1,
               "type": "version"
             }
           }
@@ -40207,16 +40079,26 @@
             }
           },
           {
-            "cause": "satisfied",
+            "cause": "not_an_object",
             "check": "$unique_ids",
+            "failures": [],
             "inputs": [
               {
                 "locations": [],
                 "name": "repeated plain monitor ids",
                 "value": []
+              },
+              {
+                "locations": [
+                  "/deployments/2/monitors"
+                ],
+                "name": "monitors.id",
+                "outcome": "not_an_object",
+                "value": null
               }
             ],
-            "passed": true,
+            "message": "monitors is \"x\", which isn't an object",
+            "passed": false,
             "requirement": "p",
             "subject": {
               "id": null,
@@ -40285,7 +40167,7 @@
             "passed": false,
             "requirement": "p",
             "subject": {
-              "id": "x",
+              "id": null,
               "in": {
                 "deployment": "d3"
               },
@@ -40383,7 +40265,7 @@
             "subject": {
               "id": null,
               "in": {
-                "deployment": "d1"
+                "deployment": null
               },
               "type": "monitor"
             }
@@ -40413,7 +40295,7 @@
             "subject": {
               "id": null,
               "in": {
-                "deployment": "d1"
+                "deployment": null
               },
               "type": "plain monitor"
             }
@@ -40433,7 +40315,7 @@
             "subject": {
               "id": null,
               "in": {
-                "deployment": "d1"
+                "deployment": null
               },
               "type": "monitor"
             }
@@ -40453,7 +40335,7 @@
             "subject": {
               "id": null,
               "in": {
-                "deployment": "d1"
+                "deployment": null
               },
               "type": "plain monitor"
             }
@@ -40677,7 +40559,7 @@
   },
   {
     "description": "a list directly inside a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"batch": {"from": "batches"}, "all batches": {"from": "every batches"}, "flat owner": {"from": "every batches.owner"}, "owner": {"from": "every batch.owner"}, "plain owner": {"from": "batch.owner"}, "every batch": {"from": "every batch"}}, "requirements": {"a": {"subject": "all batches", "checks": {"c": "\"all batches\" is a list"}}, "f": {"subject": "flat owner", "min_subjects": 0, "checks": {"c": "name exists"}}, "o": {"subject": "owner", "checks": {"c": "name exists"}}, "p": {"subject": "plain owner", "checks": {"c": "name exists"}}, "b": {"subject": "every batch", "checks": {"c": "name exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"batch": {"from": "batches", "identified_by": "its position"}, "all batches": {"from": "every batches", "identified_by": "its position"}, "flat owner": {"from": "every batches.owner", "identified_by": "its location"}, "owner": {"from": "every batch.owner", "identified_by": "name"}, "plain owner": {"from": "batch.owner", "identified_by": "its location"}, "every batch": {"from": "every batch"}}, "requirements": {"a": {"subject": "all batches", "checks": {"c": "\"all batches\" is a list"}}, "f": {"subject": "flat owner", "min_subjects": 0, "checks": {"c": "name exists"}}, "o": {"subject": "owner", "checks": {"c": "name exists"}}, "p": {"subject": "plain owner", "checks": {"c": "name exists"}}, "b": {"subject": "every batch", "checks": {"c": "name exists"}}}},
     "cases": [
       {
         "description": "is one subject, every doesn't read into it, and a parent that is a list is read with every",
@@ -40920,18 +40802,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "ann"
-                    }
-                  },
-                  {
-                    "owner": {
-                      "name": "bob"
-                    }
-                  }
-                ]
+                "batch": 1
               },
               "type": "owner"
             }
@@ -40953,13 +40824,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "cy"
-                    }
-                  }
-                ]
+                "batch": 2
               },
               "type": "owner"
             }
@@ -40989,18 +40854,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "ann"
-                    }
-                  },
-                  {
-                    "owner": {
-                      "name": "bob"
-                    }
-                  }
-                ]
+                "batch": 1
               },
               "type": "plain owner"
             }
@@ -41030,13 +40884,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "cy"
-                    }
-                  }
-                ]
+                "batch": 2
               },
               "type": "plain owner"
             }
@@ -41090,18 +40938,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "ann"
-                    }
-                  },
-                  {
-                    "owner": {
-                      "name": "bob"
-                    }
-                  }
-                ]
+                "batch": 1
               },
               "type": "owner"
             }
@@ -41121,13 +40958,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "cy"
-                    }
-                  }
-                ]
+                "batch": 2
               },
               "type": "owner"
             }
@@ -41147,18 +40978,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "ann"
-                    }
-                  },
-                  {
-                    "owner": {
-                      "name": "bob"
-                    }
-                  }
-                ]
+                "batch": 1
               },
               "type": "plain owner"
             }
@@ -41178,13 +40998,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "cy"
-                    }
-                  }
-                ]
+                "batch": 2
               },
               "type": "plain owner"
             }
@@ -41215,18 +41029,7 @@
             "passed": true,
             "requirement": "a",
             "subject": {
-              "id": [
-                {
-                  "owner": {
-                    "name": "ann"
-                  }
-                },
-                {
-                  "owner": {
-                    "name": "bob"
-                  }
-                }
-              ],
+              "id": 1,
               "type": "all batches"
             }
           },
@@ -41251,13 +41054,7 @@
             "passed": true,
             "requirement": "a",
             "subject": {
-              "id": [
-                {
-                  "owner": {
-                    "name": "cy"
-                  }
-                }
-              ],
+              "id": 2,
               "type": "all batches"
             }
           },
@@ -41276,22 +41073,9 @@
             "passed": true,
             "requirement": "o",
             "subject": {
-              "id": {
-                "name": "ann"
-              },
+              "id": "ann",
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "ann"
-                    }
-                  },
-                  {
-                    "owner": {
-                      "name": "bob"
-                    }
-                  }
-                ]
+                "batch": 1
               },
               "type": "owner"
             }
@@ -41311,22 +41095,9 @@
             "passed": true,
             "requirement": "o",
             "subject": {
-              "id": {
-                "name": "bob"
-              },
+              "id": "bob",
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "ann"
-                    }
-                  },
-                  {
-                    "owner": {
-                      "name": "bob"
-                    }
-                  }
-                ]
+                "batch": 1
               },
               "type": "owner"
             }
@@ -41346,17 +41117,9 @@
             "passed": true,
             "requirement": "o",
             "subject": {
-              "id": {
-                "name": "cy"
-              },
+              "id": "cy",
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "cy"
-                    }
-                  }
-                ]
+                "batch": 2
               },
               "type": "owner"
             }
@@ -41553,7 +41316,7 @@
   },
   {
     "description": "a policy that expects a name to be a list in some items and text in others",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"build": {"from": "builds", "identified_by": "id"}, "listed build": {"from": "build whose tags is a list"}, "single build": {"from": "build whose tags is a string"}, "tag": {"from": "every \"listed build\".tags"}}, "requirements": {"tags are lowercase": {"subject": "tag", "checks": {"lowercase": "tag matches \"^[a-z]+$\""}}, "single tag is lowercase": {"subject": "single build", "checks": {"lowercase": "tags matches \"^[a-z]+$\""}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"build": {"from": "builds", "identified_by": "id"}, "listed build": {"from": "build whose tags is a list"}, "single build": {"from": "build whose tags is a string"}, "tag": {"from": "every \"listed build\".tags", "identified_by": "its value"}}, "requirements": {"tags are lowercase": {"subject": "tag", "checks": {"lowercase": "tag matches \"^[a-z]+$\""}}, "single tag is lowercase": {"subject": "single build", "checks": {"lowercase": "tags matches \"^[a-z]+$\""}}}},
     "cases": [
       {
         "description": "reads each shape with its own subject",
@@ -42594,7 +42357,7 @@
   },
   {
     "description": "a child subject of a from line with named by each of, under parents that are text",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifacts"}, "k": {"from": "artifact named by each of $params.k"}, "kx": {"from": "artifact.x named by each of $params.k"}}, "requirements": {"r": {"subject": "k", "min_subjects": 0, "checks": {"c": "v exists"}}, "rx": {"subject": "kx", "min_subjects": 0, "checks": {"c": "v exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifacts", "identified_by": "its value"}, "k": {"from": "artifact named by each of $params.k"}, "kx": {"from": "artifact.x named by each of $params.k"}}, "requirements": {"r": {"subject": "k", "min_subjects": 0, "checks": {"c": "v exists"}}, "rx": {"subject": "kx", "min_subjects": 0, "checks": {"c": "v exists"}}}},
     "params": {"k": ["x"]},
     "cases": [
       {
@@ -42841,7 +42604,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "v": {
-          "from": "every builds.version.x"
+          "from": "every builds.version.x",
+          "identified_by": "its location"
         },
         "n": {
           "from": "every xs.n",
@@ -43219,10 +42983,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "d": {
-          "from": "ds"
+          "from": "ds",
+          "identified_by": "its position"
         },
         "m": {
-          "from": "d.m"
+          "from": "d.m",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -43278,11 +43044,7 @@
             "subject": {
               "id": null,
               "in": {
-                "d": {
-                  "m": {
-                    "up": false
-                  }
-                }
+                "d": 1
               },
               "type": "m"
             }
@@ -43312,7 +43074,7 @@
             "subject": {
               "id": null,
               "in": {
-                "d": "x"
+                "d": 2
               },
               "type": "m"
             }
@@ -43429,15 +43191,9 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "up": false
-              },
+              "id": "/ds/0/m",
               "in": {
-                "d": {
-                  "m": {
-                    "up": false
-                  }
-                }
+                "d": 1
               },
               "type": "m"
             }
@@ -43461,11 +43217,7 @@
             "passed": true,
             "requirement": "rd",
             "subject": {
-              "id": {
-                "m": {
-                  "up": false
-                }
-              },
+              "id": 1,
               "type": "d"
             }
           },
@@ -43484,7 +43236,7 @@
             "passed": true,
             "requirement": "rd",
             "subject": {
-              "id": "x",
+              "id": 2,
               "type": "d"
             }
           }
@@ -43498,10 +43250,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "d": {
-          "from": "every ds"
+          "from": "every ds",
+          "identified_by": "its position"
         },
         "m": {
-          "from": "every d.ms"
+          "from": "every d.ms",
+          "identified_by": "its position"
         }
       },
       "requirements": {
@@ -43560,13 +43314,7 @@
             "subject": {
               "id": null,
               "in": {
-                "d": {
-                  "ms": [
-                    {
-                      "up": false
-                    }
-                  ]
-                }
+                "d": 1
               },
               "type": "m"
             }
@@ -43588,7 +43336,7 @@
             "subject": {
               "id": null,
               "in": {
-                "d": "x"
+                "d": 2
               },
               "type": "m"
             }
@@ -43610,15 +43358,7 @@
             "subject": {
               "id": null,
               "in": {
-                "d": [
-                  {
-                    "ms": [
-                      {
-                        "up": true
-                      }
-                    ]
-                  }
-                ]
+                "d": 3
               },
               "type": "m"
             }
@@ -43662,17 +43402,9 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "up": false
-              },
+              "id": 1,
               "in": {
-                "d": {
-                  "ms": [
-                    {
-                      "up": false
-                    }
-                  ]
-                }
+                "d": 1
               },
               "type": "m"
             }
@@ -43692,19 +43424,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "up": true
-              },
+              "id": [1, 1],
               "in": {
-                "d": [
-                  {
-                    "ms": [
-                      {
-                        "up": true
-                      }
-                    ]
-                  }
-                ]
+                "d": 3
               },
               "type": "m"
             }
@@ -43719,10 +43441,12 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "batch": {
-          "from": "batches"
+          "from": "batches",
+          "identified_by": "its position"
         },
         "owner": {
-          "from": "every batch.owner"
+          "from": "every batch.owner",
+          "identified_by": "name"
         }
       },
       "requirements": {
@@ -43777,13 +43501,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "ann"
-                    }
-                  }
-                ]
+                "batch": 1
               },
               "type": "owner"
             }
@@ -43835,11 +43553,7 @@
             "subject": {
               "id": null,
               "in": {
-                "batch": {
-                  "owner": {
-                    "name": "bob"
-                  }
-                }
+                "batch": 2
               },
               "type": "owner"
             }
@@ -43859,17 +43573,9 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "name": "ann"
-              },
+              "id": "ann",
               "in": {
-                "batch": [
-                  {
-                    "owner": {
-                      "name": "ann"
-                    }
-                  }
-                ]
+                "batch": 1
               },
               "type": "owner"
             }
@@ -43884,7 +43590,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "t": {
-          "from": "every builds.tags"
+          "from": "every builds.tags",
+          "identified_by": "its position"
         }
       },
       "requirements": {
@@ -44048,7 +43755,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": 1,
+              "id": [1, 1],
               "type": "t"
             }
           },
@@ -44067,7 +43774,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": 2,
+              "id": [1, 2],
               "type": "t"
             }
           },
@@ -44091,12 +43798,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "k": [
-                  1,
-                  2
-                ]
-              },
+              "id": 2,
               "type": "t"
             }
           }
@@ -44106,7 +43808,7 @@
   },
   {
     "description": "an item that a walk breaks in and that every.same names too",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"e": {"from": "every p0.p1.p2"}}, "requirements": {"r": {"subject": "e", "checks": {"c": "status exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"e": {"from": "every p0.p1.p2", "identified_by": "status"}}, "requirements": {"r": {"subject": "e", "checks": {"c": "status exists"}}}},
     "cases": [
       {
         "description": "has one entry, whose message joins its two clauses with ; in the order the row says them",
@@ -44220,9 +43922,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "status": "ok"
-              },
+              "id": "ok",
               "type": "e"
             }
           }
@@ -44351,7 +44051,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "t": {
-          "from": "xs[0]"
+          "from": "xs[0]",
+          "identified_by": "its location"
         },
         "u": {
           "from": "ys[0]",
@@ -44548,7 +44249,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": "/xs/0/0",
               "type": "t"
             }
           },
@@ -44569,9 +44270,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "k": 1
-              },
+              "id": "/xs/0/1",
               "type": "t"
             }
           },
@@ -44623,7 +44322,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "t": {
-          "from": "$input[0]"
+          "from": "$input[0]",
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -44736,7 +44436,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": "/0/0",
               "type": "t"
             }
           },
@@ -44757,9 +44457,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "k": 1
-              },
+              "id": "/0/1",
               "type": "t"
             }
           }
@@ -44773,7 +44471,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "b": {
-          "from": "bs"
+          "from": "bs",
+          "identified_by": "its position"
         },
         "u": {
           "from": "b.runs named by each of $params.k"
@@ -44839,15 +44538,7 @@
             "subject": {
               "id": null,
               "in": {
-                "b": [
-                  {
-                    "runs": {
-                      "x": {
-                        "ok": true
-                      }
-                    }
-                  }
-                ]
+                "b": 1
               },
               "type": "u"
             }
@@ -45143,7 +44834,7 @@
       }
     ]
   },
-  {"description": "subjects that differ only past 15 significant digits", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "l is at most r"}}}}, "cases": [
+  {"description": "subjects that differ only past 15 significant digits", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "its position"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "l is at most r"}}}}, "cases": [
       {"description": "keeps each subject apart, in this order", "rules": ["value.number", "subjects.id", "unique_ids"], "input": {"things": [{"l": 1234567890.1209567890, "r": 1234567890.1209567890}, {"l": 1234567890.1209567990, "r": 1234567890.1209567890}]}, "results": [
         {
           "cause": "satisfied",
@@ -45184,10 +44875,7 @@
           "passed": true,
           "requirement": "s",
           "subject": {
-            "id": {
-              "l": 1234567890.120956789,
-              "r": 1234567890.120956789
-            },
+            "id": 1,
             "type": "thing"
           }
         },
@@ -45246,16 +44934,13 @@
           "passed": false,
           "requirement": "s",
           "subject": {
-            "id": {
-              "l": 1234567890.120956799,
-              "r": 1234567890.120956789
-            },
+            "id": 2,
             "type": "thing"
           }
         }
       ]}
   ]},
-  {"description": "subjects that differ only past 15 significant digits, in the other order", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "l is at most r"}}}}, "cases": [
+  {"description": "subjects that differ only past 15 significant digits, in the other order", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "its position"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "l is at most r"}}}}, "cases": [
       {"description": "keeps each subject apart, in the other order", "rules": ["value.number", "subjects.id", "unique_ids"], "input": {"things": [{"l": 2234567890.1209567990, "r": 2234567890.1209567890}, {"l": 2234567890.1209567890, "r": 2234567890.1209567890}]}, "results": [
         {
           "cause": "satisfied",
@@ -45329,10 +45014,7 @@
           "passed": false,
           "requirement": "s",
           "subject": {
-            "id": {
-              "l": 2234567890.120956799,
-              "r": 2234567890.120956789
-            },
+            "id": 1,
             "type": "thing"
           }
         },
@@ -45358,10 +45040,7 @@
           "passed": true,
           "requirement": "s",
           "subject": {
-            "id": {
-              "l": 2234567890.120956789,
-              "r": 2234567890.120956789
-            },
+            "id": 2,
             "type": "thing"
           }
         }
@@ -46669,7 +46348,7 @@
             "subject": {
               "id": null,
               "in": {
-                "record": "x"
+                "record": null
               },
               "type": "open job"
             }

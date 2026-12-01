@@ -1646,7 +1646,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "text",
+              "id": null,
               "type": "s"
             }
           },
@@ -1705,7 +1705,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "text",
+              "id": null,
               "type": "s"
             }
           },
@@ -1914,7 +1914,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": 5,
+              "id": null,
               "type": "s"
             }
           },
@@ -1973,7 +1973,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": 5,
+              "id": null,
               "type": "s"
             }
           }
@@ -14439,7 +14439,8 @@
           "from": "$input",
           "has": {
             "reviews": "pull_requests.reviews"
-          }
+          },
+          "identified_by": "its location"
         }
       },
       "requirements": {
@@ -14582,37 +14583,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "pull_requests": [
-                  {
-                    "reviews": [
-                      {
-                        "state": "ok"
-                      }
-                    ]
-                  },
-                  {
-                    "reviews": [
-                      {
-                        "state": "ok"
-                      },
-                      {
-                        "state": "ok"
-                      }
-                    ]
-                  },
-                  {
-                    "reviews": [
-                      {
-                        "state": "bad"
-                      },
-                      {
-                        "state": "ok"
-                      }
-                    ]
-                  }
-                ]
-              },
+              "id": "",
               "type": "s"
             }
           }
