@@ -581,7 +581,7 @@ impl Parser {
                 if is_word(&key) && !self.lenient {
                     Some((Start::Quoted(key), end))
                 } else {
-                    let dot = is_word(&key);
+                    let dot = is_word(&key) || key == "member";
                     Some((Start::Field { key, dot }, end))
                 }
             }
