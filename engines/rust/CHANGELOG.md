@@ -54,6 +54,18 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 - On a `for` line, the `assertion` entry of an `every`, a `some`, or a `count of` or `sum of` on either side no longer lists the list the sentence walks when that list reads fine, like `runs[]` for `count of runs whose name is suite is at least 1` under `for: every $params.suites as suite`, as `ergo.rego` does and [row.parts](../../spec/semantics.md#what-a-row-shows) says. The verdict, the cause and the messages don't change. A sentence that doesn't read the line's alias does the same, like `count of ys is 2` under `for: every xs as x` with `xs` holding `[]`.
 
+### Upgrading
+
+From 0.5.0 to 0.6.0, with spec 0.8:
+
+- Give every subject that reads its own items an `identified_by`. Before, `from: builds` with no `identified_by` was read. Now the requirement fails `$well_formed` with `subjects.build.identified_by: missing: write a path, like "id" or "build.number", or its location, its position or its value`. Write `identified_by: id` (or another path), or `its location`, `its position` or `its value` when the items have no field that tells them apart.
+- Expect no id from a path on a subject that isn't an object. Before, `identified_by: id` on `"a"` gave the subject itself as its id. Now it gives no id, and `$unique_ids` fails as `not_an_object` with `item 1 of ds is "a", which isn't an object`. Fix the input, or use `its value`.
+- Move any top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` under `meta`. Before, `test:` in place of `tests:` was ignored. Now every requirement is `not_met`, with only its `$well_formed` row.
+- Check anything that matches the message of an `identified_by` that is written wrong. It now ends with `, or its location, its position or its value`.
+- In `ergo test`, give the name of an input in `tests.inputs` where an example's `input` was text. Before, the text was the input. Now a name that isn't there exits 2 with `no input named <name> in tests.inputs`.
+- In code that calls `ergo-policy-engine`, pass the subjects as the last argument of `outcome::read_check_line`, and in code that builds or matches a `SyntaxError` of `ergo-policy-sentences`, handle its new `expected` field.
+- Expect `--format outcome`, `--format pretty` and `ergo test` to print the id of a subject identified by `its position` as `1.2`, where `--format outcome` refused it and `--format pretty` printed `[1,2]`.
+
 ## 0.5.0
 
 ### New

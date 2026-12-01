@@ -32,6 +32,16 @@ Each version says whether reports changed, so that anyone who only stores report
 
 - An example's `input` written as text is now always the name of an input in `tests.inputs`, and used whole ([examples.shape](syntax.md#examples)). In 0.7 it was the input itself. A runner refuses a name that isn't there, like `no input named two_other_aprovers in tests.inputs`, and never reads it as text, so an input that is text needs a name. Any other `input` is the input itself, as before. Reports don't change.
 
+### Upgrading
+
+From spec 0.7 to 0.8:
+
+- Give every subject that reads its own items an `identified_by`. Before, `from: builds` with no `identified_by` was read. Now the requirement fails `$well_formed` with `subjects.build.identified_by: missing: write a path, like "id" or "build.number", or its location, its position or its value`. Write `identified_by: id` (or another path), or `its location`, `its position` or `its value` when the items have no field that tells them apart.
+- Expect no id from a path on a subject that isn't an object. Before, `identified_by: id` on `"a"` gave the subject itself as its id. Now it gives no id, and `$unique_ids` fails as `not_an_object` with `item 1 of ds is "a", which isn't an object`. Fix the input, or use `its value`.
+- Move any top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` under `meta`. Before, `test:` in place of `tests:` was ignored. Now every requirement is `not_met`, with only its `$well_formed` row.
+- Check anything that matches the message of an `identified_by` that is written wrong. It now ends with `, or its location, its position or its value`.
+- In an example, give the name of an input in `tests.inputs` where an example's `input` was text. Before, the text was the input. Now it is the name of an input in `tests.inputs`, and a runner refuses a name that isn't there with `no input named <name> in tests.inputs`.
+
 ## 0.7
 
 ### New
