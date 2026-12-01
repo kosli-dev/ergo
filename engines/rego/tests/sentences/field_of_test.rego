@@ -81,3 +81,43 @@ test_a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_pri
 		ergo._s_check_text(ergo._sentence(pair[0])) == pair[1]
 	}
 }
+
+_that_of := "a that in front of the list can't have of on its right side: put the list on a for line"
+
+_field_of_unsupported := "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+
+test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
+	every text in [
+		`every status that is first of build.allowed of tests whose kind is "unit" is "passed"`,
+		`every status that is in last of $params.lists of tests whose kind is "unit" is "passed"`,
+		`some n that is at least count of xs of tests whose kind is "unit" exists`,
+		`count of n that is not sum of member of m of tests whose kind is "unit" is 1`,
+		`every status that is first of build.allowed of tests is "passed"`,
+		`every n that is item 2 of ys followed by "a" of tests is "a"`,
+	] {
+		ergo._sentence(text) == {"problems": [_that_of]}
+	}
+	every text in [
+		`every status that is not "skipped" of tests whose kind is "unit" is "passed"`,
+		`every status that is one of "a", "b" of tests whose kind is "unit" is "passed"`,
+		`every status of tests whose kind is first of build.kinds is "passed"`,
+	] {
+		"assertions" in object.keys(ergo._sentence(text))
+	}
+}
+
+test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong if {
+	ergo._sentence(`sum of seconds of tests whose kind is "unit" is at most 15`) == {"problems": ["seconds is a word of the grammar: write .seconds"]}
+}
+
+test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_runs if {
+	every text in [
+		`every status of tests whose kind is "unit" is "passed"`,
+		`some status that is not "x" of tests whose kind is "unit" is "passed"`,
+		`sum of cost of tests whose kind is "unit" is at most 15`,
+		`count of distinct status of tests whose kind is "unit" is 2`,
+	] {
+		ergo._s_unsupported(ergo._sentence(text)) == {_field_of_unsupported}
+	}
+	ergo._s_unsupported(ergo._sentence(`every status of tests is "passed"`)) == set()
+}
