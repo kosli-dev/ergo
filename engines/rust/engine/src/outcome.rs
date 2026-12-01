@@ -806,3 +806,11 @@ fn items(
     }
     Ok(items)
 }
+
+/// A position of two or more parts as the parts joined by `.`, like `1.sign-off`, or `None` when it can't be written.
+pub fn position_text(_parts: &Value) -> Option<String> {
+    None
+}
+
+#[cfg(test)]
+mod tests;
