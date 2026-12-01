@@ -98,6 +98,89 @@ out=$(run named-by)
 case $out in *"names.key"*) ;; *) echo "named-by should find names.key: $out" >&2; exit 1 ;; esac
 [ "$out" = "$(run named by)" ] || { echo "named-by and named by differ" >&2; exit 1; }
 
+echo "rules.sh reads a rule with steps and a follows from list in full, up to the next rule, heading or examples"
+mkdir -p "$dir/steps/cases"
+cat > "$dir/steps/semantics.md" <<'DOC'
+# Steps
+
+## Reading
+
+**[steps.read]** To read a thing:
+
+1. Read the first part.
+2. Read the second part.
+
+Follows from:
+
+- [other](#other): the keeper rule.
+
+<!-- examples: steps.read -->
+
+**Examples**
+
+| Policy | Input | Result |
+|--------|-------|--------|
+| `{}` | `{}` | widget |
+
+<!-- end examples -->
+
+**[steps.next]** A next rule.
+
+## Later
+
+A paragraph about a gadget.
+DOC
+out=$(RULES_SPEC_DIR=$dir/steps sh "$script" keeper)
+case $out in *"steps.read"*) ;; *) echo "a word in the follows from list should find steps.read: $out" >&2; exit 1 ;; esac
+out=$(RULES_SPEC_DIR=$dir/steps sh "$script" --name steps.read)
+case $out in *"Read the second part."*"the keeper rule."*) ;; *) echo "--name should print the whole rule: $out" >&2; exit 1 ;; esac
+case $out in *"widget"* | *"next rule"*) echo "--name should stop at the examples and the next rule: $out" >&2; exit 1 ;; esac
+if out=$(RULES_SPEC_DIR=$dir/steps sh "$script" gadget); then
+  echo "a paragraph after a heading is not a rule: $out" >&2
+  exit 1
+fi
+
+echo "rules.sh finds a rule by a word in the rows of its examples table, but not by the table's header or note"
+out=$(RULES_SPEC_DIR=$dir/steps sh "$script" widget)
+case $out in *"steps.read"*) ;; *) echo "a word in an example row should find steps.read: $out" >&2; exit 1 ;; esac
+case $out in *"widget"*) echo "the example rows should not be printed: $out" >&2; exit 1 ;; esac
+if out=$(RULES_SPEC_DIR=$dir/steps sh "$script" Policy); then
+  echo "the header of an examples table is not searched: $out" >&2
+  exit 1
+fi
+
+echo "rules.sh stops a rule at a code block or a table, so the words of a yaml block or of a section's table don't find it"
+mkdir -p "$dir/blocks/cases"
+cat > "$dir/blocks/semantics.md" <<'DOC'
+# Blocks
+
+## Reading
+
+**[blocks.code]** A rule with a code block.
+
+```yaml
+sprocket: 1
+```
+
+A paragraph about a gizmo.
+
+**[blocks.table]** A rule before a section table.
+
+The words of the section:
+
+| word    | meaning |
+| ------- | ------- |
+| doohick | a thing |
+DOC
+for word in yaml sprocket gizmo doohick; do
+  if out=$(RULES_SPEC_DIR=$dir/blocks sh "$script" "$word"); then
+    echo "$word should find no rule: $out" >&2
+    exit 1
+  fi
+done
+out=$(RULES_SPEC_DIR=$dir/blocks sh "$script" section)
+case $out in *"blocks.table"*) ;; *) echo "the paragraph before a table is still the rule's: $out" >&2; exit 1 ;; esac
+
 echo "rules.sh prints no traceback when its output is cut short by head"
 mkdir -p "$dir/big/cases"
 awk 'BEGIN {

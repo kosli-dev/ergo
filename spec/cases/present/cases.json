@@ -313,6 +313,7 @@
       {
         "description": "fails as not_an_object when the subject is null",
         "rules": ["present.other", "path.not_an_object"],
+        "shown": ["path.not_an_object"],
         "input": {"things": [null]},
         "results": [
           {
@@ -369,6 +370,7 @@
       {
         "description": "fails as value when the parent is missing",
         "rules": ["present.missing", "path.absent", "path.inputs"],
+        "shown": ["path.inputs"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {

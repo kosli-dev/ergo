@@ -32041,10 +32041,7 @@
     "cases": [
       {
         "description": "fails as not_an_object when the key field is text",
-        "rules": [
-          "path.field_step",
-          "for.named_by"
-        ],
+        "rules": ["path.field_step", "for.named_by"],
         "input": {
           "things": [
             {
@@ -32107,10 +32104,7 @@
       },
       {
         "description": "fails as absent when the key field is missing",
-        "rules": [
-          "path.field_step",
-          "for.named_by"
-        ],
+        "rules": ["path.field_step", "for.named_by"],
         "input": {
           "things": [
             {
@@ -35810,6 +35804,7 @@
       {
         "description": "fails as unusable and names the params and what they are",
         "rules": ["path.start", "path.unusable", "message.cause"],
+        "shown": ["path.start"],
         "input": {"things": [{"id": "t"}]},
         "results": [
           {
@@ -38900,6 +38895,7 @@
       {
         "description": "fails as absent and says the params are missing",
         "rules": ["path.start", "path.absent", "message.cause"],
+        "shown": ["path.start"],
         "input": {"things": [{"id": "t"}]},
         "results": [
           {
@@ -40813,6 +40809,150 @@
               }
             ],
             "message": "$params is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "params that aren't an object, read whole or at a position that is there",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"whole": "x is in $params", "position": "x is $params[0]"}}}},
+    "params": [[1]],
+    "cases": [
+      {
+        "description": "say what they say with any params, and nothing about the params themselves",
+        "rules": ["path.start"],
+        "input": {"things": [{"id": "t", "x": 1}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "position",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "unusable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "$params:/0"
+                    ],
+                    "name": "item 1 of $params",
+                    "outcome": "usable",
+                    "value": [
+                      1
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/position"
+                ],
+                "message": "x is 1, which isn't a list",
+                "name": "x equals item 1 of $params"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "unusable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "$params:/0"
+                ],
+                "name": "item 1 of $params",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "x is 1, which isn't a list",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "whole",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "unusable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params",
+                    "outcome": "usable",
+                    "value": [
+                      [
+                        1
+                      ]
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/whole"
+                ],
+                "message": "x is 1, which isn't a list",
+                "name": "x is in $params"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "unusable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params",
+                "outcome": "usable",
+                "value": [
+                  [
+                    1
+                  ]
+                ]
+              }
+            ],
+            "message": "x is 1, which isn't a list",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -118876,6 +119016,103 @@
             "subject": {
               "id": "a",
               "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "params that aren't an object, read whole",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "x is in $params"}}}},
+    "params": [
+      [
+        1
+      ]
+    ],
+    "cases": [
+      {
+        "description": "says what the check says with any other params",
+        "rules": [
+          "path.start"
+        ],
+        "shown": [
+          "path.start"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "x": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "unusable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params",
+                    "outcome": "usable",
+                    "value": [
+                      [
+                        1
+                      ]
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "x is 1, which isn't a list",
+                "name": "x is in $params"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "unusable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params",
+                "outcome": "usable",
+                "value": [
+                  [
+                    1
+                  ]
+                ]
+              }
+            ],
+            "message": "x is 1, which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
             }
           }
         ]

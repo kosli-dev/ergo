@@ -61533,7 +61533,7 @@
     "cases": [
       {
         "description": "on the left of a compare, on the right and in a followed by piece",
-        "rules": ["path.field_step", "compare.inputs", "compare.join"],
+        "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs"],
         "input": {"things": [{"id": "t", "ab": "x", "m": {"x": "x"}, "p": "x", "q": "x"}]},
         "results": [
           {
@@ -61788,7 +61788,7 @@
       },
       {
         "description": "when the field can't be read",
-        "rules": ["path.field_step", "compare.inputs", "compare.join"],
+        "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs"],
         "input": {"things": [{"id": "t", "ab": "x", "m": {"x": "x"}, "q": "x"}]},
         "results": [
           {
@@ -62551,7 +62551,7 @@
     "cases": [
       {
         "description": "lists the field right after the list or the path it names, before the other side, on either side, and fails as the field says",
-        "rules": ["path.field_step", "tally.inputs", "location.worked_out"],
+        "rules": ["path.field_step", "tally.inputs", "location.worked_out", "path.field_step.inputs"],
         "input": {"things": [{"id": "t1", "m": {"k": [1, 2]}, "n": {"k": 1}, "q": 2, "p": "k"}, {"id": "t2", "m": {"k": [1, 2]}, "n": {"k": 1}, "q": 2}, {"id": "t3", "m": {"k": [1, 2]}, "n": {"k": 1}, "q": 2, "p": null}, {"id": "t4", "m": {"k": [1, 2]}, "n": {"k": 1}, "q": 2, "p": 3}]},
         "results": [
           {
@@ -65111,7 +65111,7 @@
     "cases": [
       {
         "description": "lists the field right after the walked list",
-        "rules": ["path.field_step", "walk.inputs"],
+        "rules": ["path.field_step", "walk.inputs", "path.field_step.inputs"],
         "input": {"things": [{"id": "t1", "m": {"k": [1, 2]}, "p": "k"}, {"id": "t2", "m": {"k": [1, 2]}}, {"id": "t3", "m": {"k": [1, 2]}, "p": null}, {"id": "t4", "m": {"k": [1, 2]}, "p": 3}]},
         "results": [
           {
@@ -105680,5 +105680,746 @@
         "type": "near_that"
       }
     }
-  ]}]}
+  ]}]},
+  {
+    "description": "a ref step whose key from the params is a number",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "m named by $params.k is 1"}}}},
+    "params": {
+      "k": 1
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and doesn't read the number as a position",
+        "rules": [
+          "path.ref_step"
+        ],
+        "shown": [
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "m": [
+                5,
+                1
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m named by $params.k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "unusable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m",
+                    "outcome": "unusable",
+                    "value": [
+                      5,
+                      1
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.k is 1, which isn't text; m is [5, 1], which isn't an object",
+                "name": "m named by $params.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "$params.k is 1, which isn't text; m is [5, 1], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a ref step whose key from the params is missing",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "m named by $params.k is 1"}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "reads the value before the step too, and fails with the worse of the two when it isn't an object",
+        "rules": [
+          "path.ref_step",
+          "problems.item_order"
+        ],
+        "shown": [
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "m": "s"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m named by $params.k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m",
+                    "outcome": "unusable",
+                    "value": "s"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "m is \"s\", which isn't an object; $params.k is missing",
+                "name": "m named by $params.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "m is \"s\", which isn't an object; $params.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "reads the value before the step too, and fails with the worse of the two when it is null",
+        "rules": [
+          "path.ref_step",
+          "problems.item_order"
+        ],
+        "shown": [
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "m": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.k is missing; m is null",
+                "name": "m named by $params.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m named by $params.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing; m is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field step whose field can't be read",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "m named by k is 1"}}}},
+    "cases": [
+      {
+        "description": "a missing field fails as absent",
+        "rules": [
+          "path.field_step"
+        ],
+        "shown": [
+          "path.field_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "m": {
+                "a": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m named by k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "k is missing",
+                "name": "m named by k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m named by k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a field that isn't text fails as unusable",
+        "rules": [
+          "path.field_step"
+        ],
+        "shown": [
+          "path.field_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "k": 3,
+              "m": {
+                "a": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m named by k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "k is 3, which isn't text",
+                "name": "m named by k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m named by k",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field step lists the field right after the path that reads it",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "m named by k is n"}}}},
+    "cases": [
+      {
+        "description": "on the left of a compare, before the other side",
+        "rules": [
+          "path.field_step",
+          "path.field_step.inputs"
+        ],
+        "shown": [
+          "path.field_step.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "k": "a",
+              "m": {
+                "a": 1
+              },
+              "n": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/m/a"
+                    ],
+                    "name": "m named by k",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/n"
+                    ],
+                    "name": "n",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "m named by k is 1, and n is 2",
+                "name": "m named by k equals n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m/a"
+                ],
+                "name": "m named by k",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/things/0/n"
+                ],
+                "name": "n",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "m named by k is 1, and n is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field step on the right of a compare lists the field right after the path that reads it",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "n is m named by k"}}}},
+    "cases": [
+      {
+        "description": "after the other side",
+        "rules": [
+          "path.field_step",
+          "path.field_step.inputs"
+        ],
+        "shown": [
+          "path.field_step.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "k": "a",
+              "m": {
+                "a": 1
+              },
+              "n": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/n"
+                    ],
+                    "name": "n",
+                    "outcome": "usable",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/m/a"
+                    ],
+                    "name": "m named by k",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "n is 2, and m named by k is 1",
+                "name": "n equals m named by k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/n"
+                ],
+                "name": "n",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/m/a"
+                ],
+                "name": "m named by k",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "n is 2, and m named by k is 1",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field step in an every lists the field right after the walked list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "every m named by k is 1"}}}},
+    "cases": [
+      {
+        "description": "after the list",
+        "rules": [
+          "path.field_step",
+          "path.field_step.inputs"
+        ],
+        "shown": [
+          "path.field_step.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "k": "a",
+              "m": {
+                "a": [
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/m/a/0"
+                        ],
+                        "name": "m.a[0]",
+                        "outcome": "usable",
+                        "value": 2
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/m/a/0"
+                    ],
+                    "message": "item 1 of m.a is 2",
+                    "name": "item 1 of m.a",
+                    "value": 2
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every m named by k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m/a/0"
+                ],
+                "name": "m named by k[]",
+                "outcome": "usable",
+                "value": [
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "item 1 of m.a is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  }
 ]

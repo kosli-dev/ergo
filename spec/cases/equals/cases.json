@@ -1498,5 +1498,530 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a plain is check on a path that can't be read to its end",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "x.y is 1"}}}},
+    "cases": [
+      {
+        "description": "a key the object doesn't have fails as absent",
+        "rules": [
+          "equals.fail",
+          "path.absent"
+        ],
+        "shown": [
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "x": {}
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x.y",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "x.y is missing",
+                "name": "x.y is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x.y",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "x.y is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a value missing partway along fails as absent, however many steps are left",
+        "rules": [
+          "equals.fail",
+          "path.absent"
+        ],
+        "shown": [
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "x.y",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "x.y is missing",
+                "name": "x.y is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "x.y",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "x.y is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a null partway along fails as null and names the step that is null",
+        "rules": [
+          "equals.fail",
+          "path.null"
+        ],
+        "shown": [
+          "path.null"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "x": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x.y",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "x is null",
+                "name": "x.y is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x.y",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "x is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a null at the last step fails as null",
+        "rules": [
+          "equals.fail",
+          "path.null"
+        ],
+        "shown": [
+          "path.null"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "x": {
+                "y": null
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x/y"
+                    ],
+                    "name": "x.y",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "x.y is null",
+                "name": "x.y is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x/y"
+                ],
+                "name": "x.y",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "x.y is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a key on text fails as unusable",
+        "rules": [
+          "equals.fail",
+          "path.unusable"
+        ],
+        "shown": [
+          "path.unusable"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "x": "a"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x.y",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "x is \"a\", which isn't an object",
+                "name": "x.y is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x.y",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "x is \"a\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a key on a list fails as unusable",
+        "rules": [
+          "equals.fail",
+          "path.unusable"
+        ],
+        "shown": [
+          "path.unusable"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "x": [
+                {
+                  "y": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x.y",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "x is [{\"y\": 1}], which isn't an object",
+                "name": "x.y is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x.y",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "x is [{\"y\": 1}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a plain is check on a position that can't be read",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "item 2 of xs is 1"}}}},
+    "cases": [
+      {
+        "description": "a position past the end of the list fails as absent",
+        "rules": [
+          "equals.fail",
+          "path.absent"
+        ],
+        "shown": [
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "xs": [
+                1
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs"
+                    ],
+                    "name": "item 2 of xs",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "item 2 of xs is missing",
+                "name": "item 2 of xs is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs"
+                ],
+                "name": "item 2 of xs",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "item 2 of xs is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a position on an object fails as unusable",
+        "rules": [
+          "equals.fail",
+          "path.unusable"
+        ],
+        "shown": [
+          "path.unusable"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "xs": {
+                "1": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs"
+                    ],
+                    "name": "item 2 of xs",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "xs is {\"1\": 1}, which isn't a list",
+                "name": "item 2 of xs is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs"
+                ],
+                "name": "item 2 of xs",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "xs is {\"1\": 1}, which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -7723,6 +7723,7 @@
       {
         "description": "the field is a number and x is missing",
         "rules": ["path.field_step", "missing.pass"],
+        "shown": ["path.field_step"],
         "input": {"things": [{"id": "t", "zz": 3}]},
         "results": [
           {
@@ -42913,10 +42914,7 @@
         },
         {
           "description": "a value before the key that isn't an object comes before a missing key",
-          "rules": [
-            "problems.item_order",
-            "path.ref_step"
-          ],
+          "rules": ["problems.item_order", "path.ref_step"],
           "input": {
             "things": [
               {

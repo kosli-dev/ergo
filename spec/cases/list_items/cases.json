@@ -17393,7 +17393,7 @@
     "cases": [
       {
         "description": "fails as not_an_object and names the input, in every phrase, whether the key is $params.k, missing here, or $input.k",
-        "rules": ["path.not_an_object", "path.ref_step"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "tags": ["a"], "xs": [{"v": "a", "m": {"a": "a"}}]}],
         "results": [
           {
@@ -19907,7 +19907,7 @@
     "cases": [
       {
         "description": "fails as not_an_object and names the input, in every phrase, whatever the key holds",
-        "rules": ["path.not_an_object", "path.ref_step"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "tags": ["a"], "xs": [{"v": "a", "m": {"a": "a"}}]}],
         "results": [
           {
@@ -21171,7 +21171,7 @@
     "cases": [
       {
         "description": "fails as not_an_object and names the input, in every phrase, whatever the key holds",
-        "rules": ["path.not_an_object", "path.ref_step"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "tags": ["a"], "xs": [{"v": "a", "m": {"a": "a"}}]}],
         "results": [
           {
@@ -22435,7 +22435,7 @@
     "cases": [
       {
         "description": "count of walks the input, so the $params key decides, and count of a path keyed by $input.k and a one-line every or some with a key from $input fail as not_an_object and say once that the input isn't an object",
-        "rules": ["path.not_an_object", "path.ref_step", "walk.start"],
+        "rules": ["path.not_an_object", "path.ref_step", "walk.start", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "tags": ["a"], "xs": [{"v": "a", "m": {"a": "a"}}]}],
         "results": [
           {
@@ -22706,7 +22706,7 @@
     "cases": [
       {
         "description": "count of walks the input, so the $params key decides, and count of a path keyed by $input.k and a one-line every or some with a key from $input fail as not_an_object and say once that the input isn't an object",
-        "rules": ["path.not_an_object", "path.ref_step", "walk.start"],
+        "rules": ["path.not_an_object", "path.ref_step", "walk.start", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "tags": ["a"], "xs": [{"v": "a", "m": {"a": "a"}}]}],
         "results": [
           {
@@ -22977,7 +22977,7 @@
     "cases": [
       {
         "description": "count of walks the input, so the $params key decides, and count of a path keyed by $input.k and a one-line every or some with a key from $input fail as not_an_object and say once that the input isn't an object",
-        "rules": ["path.not_an_object", "path.ref_step", "walk.start"],
+        "rules": ["path.not_an_object", "path.ref_step", "walk.start", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "tags": ["a"], "xs": [{"v": "a", "m": {"a": "a"}}]}],
         "results": [
           {
@@ -23248,7 +23248,7 @@
     "cases": [
       {
         "description": "fail as not_an_object and say the input isn't an object, and a for line does the same with no item after it",
-        "rules": ["path.not_an_object", "path.ref_step", "message.cause"],
+        "rules": ["path.not_an_object", "path.ref_step", "message.cause", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": 1}, "tags": ["a"], "xs": [{"v": "a", "m": {"a": 1}}]}],
         "results": [
           {
@@ -23775,7 +23775,7 @@
       },
       {
         "description": "say the same with no m on the subject and empty lists",
-        "rules": ["path.not_an_object", "path.ref_step", "message.cause"],
+        "rules": ["path.not_an_object", "path.ref_step", "message.cause", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "tags": [], "xs": []}],
         "results": [
           {
@@ -24301,7 +24301,7 @@
     "cases": [
       {
         "description": "the key holds text: every check that reads the key fails as not_an_object and says once that the input isn't an object, and so do the $applies rows and the $min_subjects row of the from line that reads it",
-        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child"],
+        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"id": "r1", "v": "a", "tags": ["a"], "n": 1}], "xs": [{"m": {"a": 1}}]}],
         "results": [
           {
@@ -25753,7 +25753,7 @@
       },
       {
         "description": "the key is missing: every check that reads the key fails as not_an_object and says once that the input isn't an object, and so do the $applies rows and the $min_subjects row of the from line that reads it",
-        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child"],
+        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child", "path.not_an_object.key"],
         "input": [{"id": "t", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"id": "r1", "v": "a", "tags": ["a"], "n": 1}], "xs": [{"m": {"a": 1}}]}],
         "results": [
           {
@@ -27205,7 +27205,7 @@
       },
       {
         "description": "the key is null: every check that reads the key fails as not_an_object and says once that the input isn't an object, and so do the $applies rows and the $min_subjects row of the from line that reads it",
-        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child"],
+        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child", "path.not_an_object.key"],
         "input": [{"id": "t", "k": null, "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"id": "r1", "v": "a", "tags": ["a"], "n": 1}], "xs": [{"m": {"a": 1}}]}],
         "results": [
           {
@@ -28657,7 +28657,7 @@
       },
       {
         "description": "the key is a number: every check that reads the key fails as not_an_object and says once that the input isn't an object, and so do the $applies rows and the $min_subjects row of the from line that reads it",
-        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child"],
+        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child", "path.not_an_object.key"],
         "input": [{"id": "t", "k": 3, "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"id": "r1", "v": "a", "tags": ["a"], "n": 1}], "xs": [{"m": {"a": 1}}]}],
         "results": [
           {
@@ -30116,7 +30116,7 @@
     "cases": [
       {
         "description": "say the input isn't an object, and then name the item that isn't an object by its value",
-        "rules": ["path.not_an_object", "path.ref_step"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
         "input": [{"id": "t", "k": 3, "m": 5, "tags": "x", "xs": [1]}],
         "results": [
           {
@@ -30322,7 +30322,7 @@
     "cases": [
       {
         "description": "say once that the input isn't an object, with no item in front and nothing about the items, which are objects",
-        "rules": ["path.not_an_object", "path.ref_step"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "ls": {"a": [1]}, "m": {"a": "a"}, "rs": [{"v": "a", "m": {"a": "a"}}, {"v": "b"}], "xs": [{"v": "a", "m": {"a": "a"}}]}],
         "results": [
           {
@@ -30532,7 +30532,7 @@
     "cases": [
       {
         "description": "say once that the input isn't an object, then once that the params aren't, and nothing about the items",
-        "rules": ["path.not_an_object", "path.ref_step", "path.start"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.start", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "rs": [{"v": "a", "n": 1}, {"v": "b", "n": 2}]}],
         "results": [
           {
@@ -31135,7 +31135,7 @@
     "cases": [
       {
         "description": "say only that the params aren't an object",
-        "rules": ["path.not_an_object", "path.ref_step", "path.start"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.start", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "rs": [{"v": "a", "n": 1}, {"v": "b", "n": 2}], "xs": [{"v": "a"}]}],
         "results": [
           {
@@ -31536,7 +31536,7 @@
     "cases": [
       {
         "description": "fail as not_an_object and name the input, whatever the key holds",
-        "rules": ["path.not_an_object", "path.ref_step"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"v": "a"}], "ts": "2024-01-01T00:00:00Z"}],
         "results": [
           {
@@ -32282,7 +32282,7 @@
     "cases": [
       {
         "description": "fail as not_an_object and name the input, whatever the key holds",
-        "rules": ["path.not_an_object", "path.ref_step"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"v": "a"}], "ts": "2024-01-01T00:00:00Z"}],
         "results": [
           {
@@ -33028,7 +33028,7 @@
     "cases": [
       {
         "description": "fail as not_an_object and name the input, whatever the key holds",
-        "rules": ["path.not_an_object", "path.ref_step"],
+        "rules": ["path.not_an_object", "path.ref_step", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"v": "a"}], "ts": "2024-01-01T00:00:00Z"}],
         "results": [
           {
@@ -33774,7 +33774,7 @@
     "cases": [
       {
         "description": "the plain check and the every and for line that read a key from $input fail as not_an_object, and the for lines that read a key from $params fail as before",
-        "rules": ["path.not_an_object", "path.ref_step", "walk.start"],
+        "rules": ["path.not_an_object", "path.ref_step", "walk.start", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"v": "a"}], "ts": "2024-01-01T00:00:00Z"}],
         "results": [
           {
@@ -34040,7 +34040,7 @@
     "cases": [
       {
         "description": "the plain check and the every and for line that read a key from $input fail as not_an_object, and the for lines that read a key from $params fail as before",
-        "rules": ["path.not_an_object", "path.ref_step", "walk.start"],
+        "rules": ["path.not_an_object", "path.ref_step", "walk.start", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"v": "a"}], "ts": "2024-01-01T00:00:00Z"}],
         "results": [
           {
@@ -34306,7 +34306,7 @@
     "cases": [
       {
         "description": "the plain check and the every and for line that read a key from $input fail as not_an_object, and the for lines that read a key from $params fail as before",
-        "rules": ["path.not_an_object", "path.ref_step", "walk.start"],
+        "rules": ["path.not_an_object", "path.ref_step", "walk.start", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"v": "a"}], "ts": "2024-01-01T00:00:00Z"}],
         "results": [
           {
@@ -34572,7 +34572,7 @@
     "cases": [
       {
         "description": "the child subject's check and both $applies rows fail as the key says, as before, and don't name the input yet",
-        "rules": ["path.ref_step", "subjects.every.child"],
+        "rules": ["path.ref_step", "subjects.every.child", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "cs": [{"id": "c1", "k": "a", "tags": ["a"]}]}],
         "results": [
           {
@@ -34777,7 +34777,7 @@
     "cases": [
       {
         "description": "the child subject's check and both $applies rows fail as the key says, as before, and don't name the input yet",
-        "rules": ["path.ref_step", "subjects.every.child"],
+        "rules": ["path.ref_step", "subjects.every.child", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "cs": [{"id": "c1", "k": "a", "tags": ["a"]}]}],
         "results": [
           {
@@ -34982,7 +34982,7 @@
     "cases": [
       {
         "description": "the child subject's check and both $applies rows fail as the key says, as before, and don't name the input yet",
-        "rules": ["path.ref_step", "subjects.every.child"],
+        "rules": ["path.ref_step", "subjects.every.child", "path.not_an_object.key"],
         "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "cs": [{"id": "c1", "k": "a", "tags": ["a"]}]}],
         "results": [
           {
@@ -35174,6 +35174,309 @@
                 "t": "t"
               },
               "type": "c"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a from line that reads a named by key from an input that is a list, when the params aren't an object",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"f": {"from": "$input[0].m named by $input.k"}}, "requirements": {"r": {"subject": "f", "checks": {"c": "id exists"}}}},
+    "params": 3,
+    "cases": [
+      {
+        "description": "fails min_subjects as unusable, not as not_an_object",
+        "rules": ["path.not_an_object.key"],
+        "input": [{"id": "t", "k": "a", "m": {"a": {"id": "x"}}}],
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope f count",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "$params",
+                "value": [
+                  "not an object"
+                ]
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "in-scope f count is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "f"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an any_of option and a sentence beside a walk, with a path from an input that is a list whose named by key comes from the params",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"option": {"any_of": {"a": "k is $input.m named by $params.k", "b": "every rs.v is \"z\""}}, "sentences": {"assert": ["k is $input.m named by $params.k", "count of rs is 5"]}}}}},
+    "params": {"k": 3},
+    "cases": [
+      {
+        "description": "keep the key's outcome for now, and say the key",
+        "rules": ["path.not_an_object.key"],
+        "input": [{"id": "t", "k": "a", "m": {"a": "a"}, "rs": [{"v": "a"}]}],
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "option",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/0/k"
+                        ],
+                        "name": "k",
+                        "outcome": "usable",
+                        "value": "a"
+                      },
+                      {
+                        "locations": [
+                          ""
+                        ],
+                        "name": "$input.m named by $params.k",
+                        "outcome": "not_an_object",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "$params:/k"
+                        ],
+                        "name": "$params.k",
+                        "outcome": "unusable",
+                        "value": 3
+                      }
+                    ],
+                    "kind": "assertion",
+                    "locations": [
+                      "$policy:/requirements/r/checks/option/any_of/a"
+                    ],
+                    "message": "$params.k is 3, which isn't text",
+                    "name": "k equals $input.m named by $params.k"
+                  }
+                ],
+                "inputs": [],
+                "kind": "option",
+                "locations": [
+                  "$policy:/requirements/r/checks/option/any_of/a"
+                ],
+                "message": "",
+                "name": "a"
+              },
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/0/rs/0/v"
+                            ],
+                            "name": "rs[0].v",
+                            "outcome": "usable",
+                            "value": "a"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/0/rs/0"
+                        ],
+                        "message": "v is \"a\"",
+                        "name": "item 1 of rs",
+                        "value": {
+                          "v": "a"
+                        }
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "assertion",
+                    "locations": [
+                      "$policy:/requirements/r/checks/option/any_of/b"
+                    ],
+                    "message": "",
+                    "name": "every rs.v is \"z\""
+                  }
+                ],
+                "inputs": [],
+                "kind": "option",
+                "locations": [
+                  "$policy:/requirements/r/checks/option/any_of/b"
+                ],
+                "message": "",
+                "name": "b"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.m named by $params.k",
+                "outcome": "not_an_object",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/0/rs/0/v"
+                ],
+                "name": "rs[].v",
+                "outcome": "usable",
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "a: $params.k is 3, which isn't text; b: item 1 of rs: v is \"a\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sentences",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  },
+                  {
+                    "locations": [
+                      ""
+                    ],
+                    "name": "$input.m named by $params.k",
+                    "outcome": "not_an_object",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sentences/assert/0"
+                ],
+                "message": "$params.k is 3, which isn't text",
+                "name": "k equals $input.m named by $params.k"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/0/rs/0"
+                    ],
+                    "name": "count of rs",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sentences/assert/1"
+                ],
+                "message": "count of rs is 1",
+                "name": "count of rs is 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.m named by $params.k",
+                "outcome": "not_an_object",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/0/rs/0"
+                ],
+                "name": "count of rs",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/0/rs/0"
+                ],
+                "name": "rs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": "a"
+                  }
+                ]
+              }
+            ],
+            "message": "$params.k is 3, which isn't text; count of rs is 1",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "t"
             }
           }
         ]
@@ -36933,6 +37236,181 @@
                   "owner": "a"
                 }
               ],
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a named by key read from an input that is a list, in a plain check",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "k is m named by $input.k"}}}},
+    "cases": [
+      {
+        "description": "fails as not_an_object and says once that the input isn't an object",
+        "rules": [
+          "path.not_an_object.key",
+          "path.ref_step"
+        ],
+        "shown": [
+          "path.not_an_object.key"
+        ],
+        "input": [
+          {
+            "id": "t",
+            "k": "a",
+            "m": {
+              "a": "a"
+            }
+          }
+        ],
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  },
+                  {
+                    "locations": [
+                      "/0/m"
+                    ],
+                    "name": "m named by $input.k",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"m\": {\"a\": \"a\"}}], which isn't an object",
+                "name": "k equals m named by $input.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/0/m"
+                ],
+                "name": "m named by $input.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"m\": {\"a\": \"a\"}}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a path from an input that is a list whose named by key comes from the params, in a plain check",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "k is $input.m named by $params.k"}}}},
+    "params": {
+      "k": 3
+    },
+    "cases": [
+      {
+        "description": "fails as not_an_object whatever the key holds",
+        "rules": [
+          "path.not_an_object.key",
+          "path.ref_step"
+        ],
+        "shown": [
+          "path.not_an_object.key"
+        ],
+        "input": [
+          {
+            "id": "t",
+            "k": "a",
+            "m": {
+              "a": "a"
+            }
+          }
+        ],
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  },
+                  {
+                    "locations": [
+                      ""
+                    ],
+                    "name": "$input.m named by $params.k",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"m\": {\"a\": \"a\"}}], which isn't an object",
+                "name": "k equals $input.m named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.m named by $params.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"m\": {\"a\": \"a\"}}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
               "type": "t"
             }
           }

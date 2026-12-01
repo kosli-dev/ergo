@@ -4,6 +4,39 @@ Draft 0.3. This file says what a check means, whatever syntax it's written in. [
 
 Each rule has a name in brackets, like `[present.missing]`. The cases in [`cases/`](cases) list the rules they test, so you can find the cases for a rule and the rule behind a case. An implementation follows every rule here, and where it does something else, it's wrong, whatever `ergo.rego` does.
 
+## How to read this spec
+
+### Keywords
+
+MUST, MUST NOT, SHOULD, SHOULD NOT and MAY mean what [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) says, and only when they are in capitals. They appear only in the statements of rules and in [Conformance](#conformance). An engine does what a MUST says in every case. It does what a SHOULD says unless it has a reason not to, and each known reason is an entry in [OPEN.md](OPEN.md). Rules not yet written in this style have no keywords, and what they say belongs to the class that [Conformance](#conformance) gives its kind.
+
+### Rules and examples
+
+The text of a rule is normative: it says what an engine does. A rule is a few sentences, with numbered steps where the order matters, and a "Follows from" list of the other rules it relies on, so that nothing is said twice. A "Known gaps" line after it links to the entries of [OPEN.md](OPEN.md) where an engine doesn't do what the rule says, and isn't part of the rule.
+
+Examples are informative: they show a rule at work and carry no weight beyond it. They are the tables under a rule, which `spec/rule_examples.py` writes from the cases marked `"shown": [rules]` ([README.md](README.md#checking-the-rules)). When an example and its rule disagree, the rule decides, and the case is the one to fix.
+
+### Conformance
+
+The spec has two classes. Each compares the report an engine gives for a policy, an input and params with the report the spec gives for them.
+
+| Class       | The same in both reports                                                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| verdicts    | Every row, with its `passed`, `cause` and `inputs` in their order, the `status` of each requirement, and `compliant`.                                                              |
+| full report | Everything apart from `engine`, byte for byte: every message, every entry under `failures` with its place, cause, inputs and message, every location, and the order of everything. |
+
+An engine MUST meet the verdicts class, and SHOULD meet the full report class.
+
+What a rule decides gives its class, so no rule repeats it:
+
+- A verdict, a cause or a row's `inputs`, with the order of the `inputs`, is in the verdicts class, and its rule says MUST.
+- A message, an entry under `failures`, a location outside a row's `inputs` and the order of everything else is in the full report class, and its rule says SHOULD. Everything under `failures` is in it, as a whole. A part that failed still can't go unseen, because it makes its row fail and gives the row its cause, and those are in the verdicts class.
+- Anything else, like the subjects a `from` line makes, `$refs` or the violations, is in the verdicts class when a tool that reads the report needs it to tell what passed, why a check failed, or which value it read. Otherwise it is in the full report class.
+
+[AGENTS.md](../AGENTS.md#differences-between-the-engines) sorts the differences between two engines into three types, and its type 2 covers a row's `cause` and `inputs`. A type 1 or type 2 difference is a failure of the verdicts class, and a type 3 difference is a failure of the full report class only.
+
+Neither engine meets both classes in full today. The [nightly status page](https://github.com/kosli-dev/ergo/issues/573) says where each one stands against the cases, and [OPEN.md](OPEN.md) lists every known difference.
+
 ## Terms
 
 - The **input** is the JSON document being checked.
@@ -36,19 +69,199 @@ Reading a path ends in one of these outcomes. Each one except `found` is also a 
 | `unusable`      | A step comes after a value that can't hold it, or a number can't be read or compared exactly, see [Values](#values).     |
 | `not_an_object` | The path reads a field of a subject that isn't an object.                                                                |
 
-**[path.start]** A path starts at the subject, the input, the params or an alias. With no params, or with `null`, a path into the params ends `absent` and its message says it is missing, like `$params.a is missing`. Params that are there but aren't an object fail the whole report, as [REFERENCE.md](../REFERENCE.md#params) says. A path into them that stops on them names them in its message, like `$params is 3, which isn't an object` for `$params.a is 1`. A path that starts with a position, like `every $params[0].a is 1`, says `$params is 3, which isn't a list`, and one that reads a position that is there and then a key says what it found at the position, `item 1 of $params is 3, which isn't an object`. A check that reads them whole, like `x is in $params`, or reads a value that is there, like `x is $params[0]` with `[[1]]`, says what it says with any params, here `x is 1, which isn't a list`. The `from` line of a subject that isn't a child subject, when it reads them with `named by each of` or a `named by` step, like `things named by $params.env`, makes no subjects, and its `$min_subjects` row names them in the same way: `things named by each of $params.ks` says `$params is 3, which isn't an object`, and `things named by each of $params[0]` says `item 1 of $params is 3, which isn't a list of text` with `[3]`, and `$params is [["k"]], which isn't an object` with `[["k"]]`, where the list of keys is there. A child subject's `from` line that reads them that way, like `t.m named by $params.env`, and a `from` line that reads them in a `whose`, like `things whose id is $params.x`, don't name them yet: their `$min_subjects` row still fails as `unusable`, with a message about something else, like `in-scope k count is 0`.
+**[path.start]** A path starts at the subject, the input, the params or an alias. A path into the params is read this way:
 
-**[path.not_an_object]** A path with steps that starts at a subject that isn't an object ends `not_an_object`, `null` subjects included, unless its first step is a position, or it walks a subject that is a list as [walk.start](#every-and-some) says. A position reads the subject as a list, as [path.absent](#reading-a-path), [path.null](#reading-a-path) and [path.unusable](#reading-a-path) say, so `first of it` ends `absent` on `[]`, `null` on `null`, with the subject's name in the message, like `region is null`, and `unusable` on `"s"`. A path that starts at a `for` alias or at `$input` is read the same way. That holds with a `named by` after it too, like `$input named by key` or `$input.m named by key`, on the left or on the right of a phrase, and for `$input.k` read inside a relative clause, which is said once with no item. It holds whatever the key after `named by` holds, so `$input.m named by $params.k` and `$input named by $params.k` end `not_an_object` when `k` is missing, `null` or not text, and a path whose key is read from such an input, like `m named by $input.k`, ends `not_an_object` too ([path.ref_step](#reading-a-path)). So on the input `[{"id": "a"}]`, `$input.id exists` ends `not_an_object` and says `$input is [{"id": "a"}], which isn't an object`, and so do `k is m named by $input.k` and, with no `k` in the params, `k is $input.m named by $params.k`. The cause is `not_an_object` in both engines for every plain check, but the message is the one above only in the forms the cases pin: a few plain forms say something else in one engine or in both ([OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)). On `[1]`, `$input[0].id is "a"` ends `unusable` and says `item 1 of $input is 1, which isn't an object`. A key read from such an input, like `m named by $input.k`, ends the path `not_an_object` in every sentence, as [problems.same_path](#which-problems-a-message-says) says, and the `$applies` row of a `from` line whose condition reads it fails as `not_an_object`. A `from` line whose path or `named by each of` list reads such a key, like `$input[0].m named by $input.k` or `$input named by each of $input.ks`, fails its `$min_subjects` row as `not_an_object`, unless the params aren't an object, which fails it as `unusable`. The check says `$input is [...], which isn't an object` once, with the input written out and no item in front: on the input `[{"k": "a", "m": {"a": "a"}, "rs": [{"v": "a"}]}]`, `every rs.v is m named by $input.k`, `some rs whose v is m named by $input.k exists` and `count of rs whose v is m named by $input.k is 1` each say `$input is [{"k": "a", "m": {"a": "a"}, "rs": [{"v": "a"}]}], which isn't an object`, and the `failures` of the `every` and the `some` list each item as `not_an_object`. The same goes for a list of a `for` line that reads such a key and for a `whose` there, like `every rs as r, every ls named by $input.k as g` and `every rs whose v is m named by $input.k as r`, which say nothing about the items. When the params aren't an object either, a check that reads them says it once after the input, like `$input is [...], which isn't an object, and $params is 3, which isn't an object` for `count of rs.v that is $params.m named by $input.k is 1`, and says nothing about the items. On a `for` line, a sentence with a `sum of`, a `count of` or an `add` then names each item that isn't an object by its value, like `item 1 of xs is 1, which isn't an object` for `sum of x.m named by $input.k is 1` with `xs` holding `[1]`, and `item 1 of xs is null, which isn't an object` with `xs` holding `[null]`. What the key holds matters only for a path that starts at `$input` and takes its key from elsewhere, like `$input.m named by $params.k`, which ends `not_an_object` whatever `k` holds in a check that doesn't go through a list item by item, whatever the other checks of its requirement are. A one-line `every` or `some`, a `for` line, a `count of` or `sum of`, a child subject's checks and the `whose` of a `from` line don't follow that yet, and neither does an `any_of` or a multi-sentence check that holds one of them, whose plain options keep the key's cause, like `a: $params.k is 3, which isn't text`. There `$input.m named by $params.k` ends with the key's outcome, like `absent` when `k` is missing, in `k is $input.m named by $params.k` on a child subject, in the `whose` of a `from` line and on a `for` line, and so does `count of $input.m named by $params.k`, which walks the input as [path.field_step](#reading-a-path) says for a walked list. Other such forms aren't settled yet ([OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)).
+- With no params, or with `null`, it MUST end `absent`, and its message SHOULD say that the path is missing.
+- Params that are there but aren't an object fail the whole report, as [REFERENCE.md](../REFERENCE.md#params) says. A path into them that reads a key SHOULD say what they are, or what is at a position before the key when that isn't an object.
+- A check that reads them whole, or reads a value at a position in them with no key after it, SHOULD say what it says with params that are an object.
+- The `from` line of a subject that isn't a child subject makes no subjects when it reads them with `named by each of` or a `named by` step, and its `$min_subjects` row SHOULD say what they are, in the same way, even when the list of keys at a position in them is there.
+- A child subject's `from` line, and a `from` line that reads them in a `whose`, make no subjects either: their `$min_subjects` row MUST fail as `unusable`, and SHOULD say what they are, in the same way.
 
-**[path.absent]** A key the object doesn't have ends `absent`, and so does an index past the end of the list. Once a value is missing partway along, the path ends `absent`, however many steps are left.
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
-**[path.null]** A path whose last step reads `null` ends `null`, and so does a path that meets `null` partway along: the read stops there, however many steps are left, and the message names the step that is `null`. With the subject's `c` `null`, `c.z is 1` fails as `null` with `c is null`, and the same goes for a part, `$input`, `$params`, a parent and an alias: `pl.z is 1` with the part `pl` `null` says `pl is null`, and `$input.c.z` with `c` `null` says `$input.c is null`. The row's `inputs` still name the whole path, with the location of the `null`. A key read from a field is read when its step is reached, as [path.field_step](#reading-a-path) says, and a ref step is read first, as [path.ref_step](#reading-a-path) says, so a key that can't be read still decides when nothing before it stops the path. A key that can't be read after the `null` is named too, in the order [problems.item_order](#which-problems-a-message-says) gives: `s.x named by p` with `s` `null` and `p` `3` says `p is 3, which isn't text; s is null`.
+<!-- examples: path.start -->
 
-**[path.unusable]** A key on anything but an object, or an index on anything but a list, ends `unusable`. So does any step after a string, number or boolean. So the key `y` on `"x": "a"` and on `"x": [{"y": 1}]` ends `unusable`, and the index `1` on `"x": {"1": "a"}` does too.
+**Examples**
 
-**[path.ref_step]** A ref step reads its ref first and uses the value as the key for that step. A path can break in more than one place, and each problem is said: when the ref ends anything but `found`, the value before the step is read too, and when it can't take a key, because it is missing, `null` or not an object (not a list or an object where the path is walked), that is a problem as well. The key and the value before it are roots of the sentence, so they are said worst cause first and then by name, as [problems.item_order](#which-problems-a-message-says) says, and a list that a walk, a `count of`, a `sum of`, a `for` line or a `from` line walks is said after the roots, as [problems.all_said](#which-problems-a-message-says) says. The path's outcome is the worst of them, in the order of [causes](#causes). Each keeps its own input with its own outcome. So `k is m named by $params.k` with no `k` in the params and `m` holding `"s"` fails as `unusable` with `m is "s", which isn't an object; $params.k is missing`, with `m` `null` as `absent` with `$params.k is missing; m is null`, and `every o named by $params.k is 1`, `count of o named by $params.k is 1` and a `for` line or `from` line that reads `o named by $params.k` with `o` holding `"s"` fail as `unusable` with `$params.k is missing; o is "s", which isn't a list or an object`. An empty list fails a walk, so `every o named by $params.k is 1` with `o` `[]` says `$params.k is missing; o is []` and fails as `absent`, but not with `, if any,` and not in a `count of` or `sum of`, which add nothing for it. A key read from a field isn't a ref step: it follows [path.field_step](#reading-a-path). The path's outcome is the check's, so in a check that reads two paths the worse of the two outcomes wins, as [compare.fail](#compare) says, wherever the ref starts: `k is m named by $params.k` with no `k` on the subject, `m` an object and `$params.k` `null` fails as `absent`, with `k is missing, and m named by $params.k is null`, and with a `k` on the subject it fails as `null`, with `$params.k is null`. A side that works out a number, an `add`, a `count of` or a `sum of`, does the same when the key is missing or `null` ([tally.fail](#counts-and-sums-in-sentences)): with no `k` and no `zzs` on the subject, `m` an object and `$input.k` `null`, `k is 1 plus m named by $input.k` fails as `absent` with `k is missing, and m named by $input.k is null`, and `count of zzs is m named by $input.k` with `zzs is missing, and m named by $input.k is null`. So does a one-line `every` or `some`, where `every rs.zz is m named by $input.k` with no `zz` on the items fails as `absent` with `item 1 of rs: zz is missing; item 2 of rs: zz is missing`, and the sentence of a `for` line, where `r.zz is m named by $input.k` fails as `absent` and says `$input.k is null; item 1 of rs: r.zz is missing`. In the `whose` of a `count of` the key is said once, before any item, and each item takes the cause of its own paths ([tally.whose](#counts-and-sums-in-sentences)), and the condition of a `from` line does the same, so its `$applies` row says `k is missing`, naming only what is in the state of its cause ([message.cause](#messages)). A ref that starts at `$input` on an input that is a list, like `$input.k`, ends `not_an_object`, so the path does too, in every sentence and in a `from` line, and the check says `$input is [...], which isn't an object` once, as [path.not_an_object](#reading-a-path) says. Only a string is a key, so a value that isn't one ends `unusable`, a whole number included: `m named by $params.k` with `k` holding `1` and `m` holding `[5, 1]` ends `unusable` and doesn't read `1`.
+Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check, and shows its `for`, `from` or `any_of` lines only under a rule about them.
 
-**[path.field_step]** A field step reads one field of the value a bare name resolves against at that point ([sentence.resolve.root](syntax.md#where-a-name-resolves)), the subject or, inside a relative clause, the focus, and uses it as the key for that step. So on the right side of a one-line `every` or `some`, `m named by k` reads the subject's `k`, and so does a path there that starts at a part, a parent, an alias, `$params` or `$input`: `every xs.v equals $params.m named by k` reads the subject's `k` and never an item's, so a `k` that's missing, `null` or not text fails the row once, as the plain check does, with `k is missing`. The steps before the field are read first, so when one is missing or can't be read the path ends as it does, and the field doesn't decide the cause: `$params.m named by p` with no `m` in the params is `absent` whatever `p` is. A field that can't be read, missing, `null` or not a string, never lets a check pass, even `does not exist`, whatever the steps before it hold: `x[0] named by zz does not exist` with no `x` fails as `absent` when `zz` is missing, `null` or a number, and passes only when `zz` is text. A `null` before the field doesn't stop the path before the field is read, and the message names the step that is `null` and the field when it can't be read, in the order [problems.item_order](#which-problems-a-message-says) gives: `s.x named by p` with `s.x` `null` is `null` with `p is null; s.x is null` when `p` is `null`, and `null` with `s.x is null` when `p` is a string, as `s.x.k` is. A `null` further back is named first the same way, as [path.null](#reading-a-path) says: with `s` `null`, `s.x named by p` is `null` with `p is missing; s is null` when `p` is missing, and with `s is null` when `p` is a string, and `x[0] named by zz does not exist` with `x` `null` fails as `null` with `zz is missing; x is null` when `zz` is missing. In an `every`, `some`, `count of`, `sum of` or a `for` line, a list before the field is walked, not read, so it doesn't stop the path: `every rows.w named by k` is `null` when `k` is. A `null` there, before the value the field picks from, ends the path `null` whatever the field holds, as the walk does without the field: `every rows.w named by k` with `rows` `null` is `null` when `k` is missing or a number too, and its `failures` has `rows` as a `list` entry, as the walk without the field does. Where nothing walks it, a list before the field can't be read, so the path ends `unusable` whatever the field holds: `rows.w named by k is "xy"` with `rows` a list is `unusable`. Otherwise a field that's missing ends the path `absent`, a `null` one `null`, and one that isn't a string, a number included, `unusable`. On a subject or item that isn't an object, the path ends `not_an_object`. That includes a path that reads inside an alias that isn't an object, like `w.k named by zz` with `w` a list, which ends `not_an_object` whatever `zz` holds. When the steps before the field can be read, the field decides first, as above, even when the value read is not an object: `w named by zz` with `w` holding `3` is `absent`, `null` or `unusable` when `zz` is missing, `null` or not a string, and `not_an_object` when `zz` is text. An alias that is a list, read by a position and then by a key from a field, like `w[0] named by zz`, is read as a list: the steps before the field are read first, and the field decides as above. The step is part of its path, as a `named_by` step is, so in a check that reads two paths, the other path's cause can come first, as it can for a ref step ([path.ref_step](#reading-a-path)). The row's `inputs` show the field too, unless it's read on an item, as the entry right after the one of the path that reads it, wherever that entry goes: `m named by p is q` lists `m named by p`, `p` and `q`, `q is count of m named by p` lists `q`, `count of m named by p`, `m named by p[]` and `p`, and an `every` or `some` lists the field right after the list it walks. A `for` line's check lists the field too, among its entries sorted by name, as [for.inputs](#for) says. Sentences write such a step as `<path> named by <field>`.
+| Check             | Input                                                  | Result                                        |
+|-------------------|--------------------------------------------------------|-----------------------------------------------|
+| `$params.a is 1`  | `{"things": [{"id": "t"}]}`<br>params: `3`             | unusable, $params is 3, which isn't an object |
+| `$params.a is 1`  | `{"things": [{"id": "t"}]}`<br>params: `null`          | absent, $params.a is missing                  |
+| `x is in $params` | `{"things": [{"id": "t", "x": 1}]}`<br>params: `[[1]]` | unusable, x is 1, which isn't a list          |
+
+<!-- end examples -->
+
+**[path.not_an_object]** A path with steps MUST end `not_an_object` when the value it starts at isn't an object, `null` included: a subject, a `for` alias or `$input`. That holds with a `named by` after the start, on either side of a phrase, and for `$input` read inside a relative clause. There are three exceptions:
+
+- A path whose first step is a position reads that value as a list, as [path.absent](#reading-a-path), [path.null](#reading-a-path) and [path.unusable](#reading-a-path) say.
+- A walk over a value that is a list follows [walk.start](#every-and-some).
+- A path whose first step is a field step reads the field first, as [path.field_step](#reading-a-path) says, and ends `not_an_object` only when the field can be read.
+
+The message SHOULD name the value as [message.cause](#messages) says, by the subject's name for a subject.
+
+Follows from:
+
+- [problems.where_said](#which-problems-a-message-says): `$input` read inside a relative clause is said once, with no item in front.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+<!-- examples: path.not_an_object -->
+
+**Examples**
+
+| Check                    | Input                | Result                                                        |
+|--------------------------|----------------------|---------------------------------------------------------------|
+| `$input.id is "a"`       | `[{"id": "a"}]`      | not_an_object, $input is [{"id": "a"}], which isn't an object |
+| `every $input.id is "a"` | `[{"id": "a"}]`      | satisfied                                                     |
+| `x exists`               | `{"things": [null]}` | not_an_object, thing is null, which isn't an object           |
+
+<!-- end examples -->
+
+**[path.not_an_object.key]** A key read from an input that isn't an object MUST end its path `not_an_object` in every sentence, a `from` line's condition included. A `from` line whose path or `named by each of` list reads it MUST fail its `$min_subjects` row as `not_an_object`, or as `unusable` when the params aren't an object.
+
+A path from such an input whose key comes from elsewhere MUST end `not_an_object` whatever the key holds, whatever the other checks of its requirement are, in a check that isn't a filter or a child subject's check and where no option or sentence goes through a list item by item.
+
+The message SHOULD say once that the input isn't an object, with no item in front, then the params when they are read and aren't one, and nothing about the items. The one exception is an item that isn't an object, `null` included, that a `sum of`, a `count of` or an `add` on a `for` line can't read: the message SHOULD name it by its value.
+
+Follows from:
+
+- [problems.same_path](#which-problems-a-message-says): the key ends the same way in every sentence.
+- [problems.where_said](#which-problems-a-message-says): the input is read from outside the item, so it is said once.
+- [message.items](#messages): how an item that isn't an object is named on a `for` line.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+<!-- examples: path.not_an_object.key -->
+
+**Examples**
+
+| Check                              | Input                                                            | Result                                                                                   |
+|------------------------------------|------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| `k is m named by $input.k`         | `[{"id": "t", "k": "a", "m": {"a": "a"}}]`                       | not_an_object, $input is [{"id": "t", "k": "a", "m": {"a": "a"}}], which isn't an object |
+| `k is $input.m named by $params.k` | `[{"id": "t", "k": "a", "m": {"a": "a"}}]`<br>params: `{"k": 3}` | not_an_object, $input is [{"id": "t", "k": "a", "m": {"a": "a"}}], which isn't an object |
+
+<!-- end examples -->
+
+**[path.absent]** A key the object doesn't have MUST end the path `absent`, and so MUST an index past the end of the list. Once a value is missing partway along, the path ends `absent`, however many steps are left.
+
+<!-- examples: path.absent -->
+
+**Examples**
+
+| Check               | Input                                  | Result                          |
+|---------------------|----------------------------------------|---------------------------------|
+| `x.y is 1`          | `{"things": [{"id": "t", "x": {}}]}`   | absent, x.y is missing          |
+| `x.y is 1`          | `{"things": [{"id": "t"}]}`            | absent, x.y is missing          |
+| `item 2 of xs is 1` | `{"things": [{"id": "t", "xs": [1]}]}` | absent, item 2 of xs is missing |
+
+<!-- end examples -->
+
+**[path.null]** A path whose last step reads `null` MUST end `null`, whatever it starts at, the subject, a part, `$input`, `$params`, a parent or an alias, and so MUST a path that meets `null` partway along: the read stops there, however many steps are left. The message SHOULD name the step that is `null`, and a key that can't be read after it, in the order of [problems.item_order](#which-problems-a-message-says). The row's `inputs` MUST still name the whole path, with the location of the `null`.
+
+Follows from:
+
+- [path.ref_step](#reading-a-path): a ref step is read first, so a key that can't be read still decides when nothing before it stops the path.
+- [path.field_step](#reading-a-path): a key read from a field is read when its step is reached.
+
+<!-- examples: path.null -->
+
+**Examples**
+
+| Check      | Input                                         | Result            |
+|------------|-----------------------------------------------|-------------------|
+| `x.y is 1` | `{"things": [{"id": "t", "x": null}]}`        | null, x is null   |
+| `x.y is 1` | `{"things": [{"id": "t", "x": {"y": null}}]}` | null, x.y is null |
+
+<!-- end examples -->
+
+**[path.unusable]** A key on anything but an object, or an index on anything but a list, MUST end the path `unusable`, and so MUST any step after a string, a number or a boolean.
+
+<!-- examples: path.unusable -->
+
+**Examples**
+
+| Check               | Input                                        | Result                                           |
+|---------------------|----------------------------------------------|--------------------------------------------------|
+| `x.y is 1`          | `{"things": [{"id": "t", "x": "a"}]}`        | unusable, x is "a", which isn't an object        |
+| `x.y is 1`          | `{"things": [{"id": "t", "x": [{"y": 1}]}]}` | unusable, x is [{"y": 1}], which isn't an object |
+| `item 2 of xs is 1` | `{"things": [{"id": "t", "xs": {"1": 1}}]}`  | unusable, xs is {"1": 1}, which isn't a list     |
+
+<!-- end examples -->
+
+**[path.ref_step]** A ref step uses the value of a ref as its key. To read it:
+
+1. Read the ref. A value that is there but isn't a string, a whole number included, is `unusable`, and is never read as a position.
+2. Read the value before the step, whatever the ref ended. A value that is missing, `null` or not an object can't take the key (not a list or an object where the path is walked), and that is a problem too.
+3. The path MUST end with the worse of the two outcomes ([Causes](#causes)), and each keeps its own input and outcome.
+
+A key read from a field follows [path.field_step](#reading-a-path) instead.
+
+Follows from:
+
+- [problems.item_order](#which-problems-a-message-says): the key and the value before it are roots, said worst cause first and then by name.
+- [problems.all_said](#which-problems-a-message-says): a list that a walk, a `count of`, a `sum of`, a `for` line or a `from` line walks is said after the roots.
+- [walk.lists](#every-and-some), [tally.walk](#counts-and-sums-in-sentences): an empty list after the step fails a walk unless `if_any` is true, and adds nothing to a `count of` or a `sum of`.
+- [compare.fail](#compare), [tally.fail](#counts-and-sums-in-sentences): in a check that reads two paths the worse wins, in a one-line `every` or `some` and on a `for` line too.
+- [message.cause](#messages): a row names only what is in the state of its cause, so the `$applies` row of a `from` line whose condition reads the key names only that.
+- [tally.whose](#counts-and-sums-in-sentences): in the `whose` of a `count of`, the key is said once, before any item, and each item takes the cause of its own paths.
+- [path.not_an_object.key](#reading-a-path): a ref from an input that isn't an object.
+
+<!-- examples: path.ref_step -->
+
+**Examples**
+
+| Check                       | Input                                                          | Result                                                                         |
+|-----------------------------|----------------------------------------------------------------|--------------------------------------------------------------------------------|
+| `m named by $params.k is 1` | `{"things": [{"id": "t", "m": [5, 1]}]}`<br>params: `{"k": 1}` | unusable, $params.k is 1, which isn't text; m is [5, 1], which isn't an object |
+| `m named by $params.k is 1` | `{"things": [{"id": "t", "m": "s"}]}`<br>params: `{}`          | unusable, m is "s", which isn't an object; $params.k is missing                |
+| `m named by $params.k is 1` | `{"things": [{"id": "t", "m": null}]}`<br>params: `{}`         | absent, $params.k is missing; m is null                                        |
+
+<!-- end examples -->
+
+**[path.field_step]** A field step uses a field of the subject or the focus, where a bare name resolves, as its key. Read the path in these steps, and stop at the first that ends it:
+
+1. Read the steps before the field. One that ends `absent`, `unusable` or `not_an_object` MUST end the path that way. A list there is walked in an `every`, `some`, `count of`, `sum of` or `for` line, and is `unusable` elsewhere.
+2. A `null` before the last step before the field, or a `null` list a walk meets, MUST end the path `null`.
+3. Read the field. A missing one MUST end the path `absent`, a `null` one `null`, and one that isn't a string, a number included, `unusable`.
+4. The value before the field takes the key, as for any key.
+
+So once the steps before it are read, the field MUST decide first, even when the value it picks from, like an item or an alias, isn't an object. A field that can't be read MUST NOT let a check pass, `does not exist` included, whatever the steps before it hold. When a `null` before the field ends the path, outside an `every` or a `some`, the message SHOULD name it and a field that can't be read.
+
+Follows from:
+
+- [problems.item_order](#which-problems-a-message-says): the order the message names them in.
+- [sentence.path.dynamic](syntax.md#paths), [sentence.resolve.root](syntax.md#where-a-name-resolves): how it is written and what it reads.
+- [problems.where_said](#which-problems-a-message-says): a field of the subject, read on the right of a one-line `every` or `some`, is said once.
+- [walk.lists](#every-and-some): a `null` list a walk meets is the `list` entry in `failures`.
+- [compare.fail](#compare): another path's cause can come first.
+
+<!-- examples: path.field_step -->
+
+**Examples**
+
+| Check                             | Input                                              | Result                              |
+|-----------------------------------|----------------------------------------------------|-------------------------------------|
+| `x[0] named by zz does not exist` | `{"things": [{"id": "t", "zz": 3}]}`               | absent, x[0] named by zz is missing |
+| `m named by k is 1`               | `{"things": [{"id": "t", "m": {"a": 1}}]}`         | absent, k is missing                |
+| `m named by k is 1`               | `{"things": [{"id": "t", "k": 3, "m": {"a": 1}}]}` | unusable, k is 3, which isn't text  |
+
+<!-- end examples -->
+
+**[path.field_step.inputs]** The row's `inputs` MUST show the field too, unless it is read on an item, as the entry right after the one of the path that reads it, wherever that entry goes: after the list of a `count of`, a `sum of`, an `every` or a `some`, and on a `for` line among the entries sorted by name ([for.inputs](#for)).
+
+<!-- examples: path.field_step.inputs -->
+
+**Examples**
+
+| Check                     | Input                                                        | Result                                                                   |
+|---------------------------|--------------------------------------------------------------|--------------------------------------------------------------------------|
+| `m named by k is n`       | `{"things": [{"id": "t", "k": "a", "m": {"a": 1}, "n": 2}]}` | value, m named by k is 1, and n is 2<br>inputs: `m named by k`, `k`, `n` |
+| `n is m named by k`       | `{"things": [{"id": "t", "k": "a", "m": {"a": 1}, "n": 2}]}` | value, n is 2, and m named by k is 1<br>inputs: `n`, `m named by k`, `k` |
+| `every m named by k is 1` | `{"things": [{"id": "t", "k": "a", "m": {"a": [2]}}]}`       | value, item 1 of m.a is 2<br>inputs: `m named by k[]`, `k`               |
+
+<!-- end examples -->
 
 ## Causes
 
@@ -79,6 +292,16 @@ The spec only covers numbers in the input and the params that are `0` or have a 
 ## What a row shows
 
 **[path.inputs]** A check that reads one path, like `present`, `missing`, `equals` or `in`, has one entry in its row's `inputs`: the path's name and the value read, or `null` when nothing was.
+
+<!-- examples: path.inputs -->
+
+**Examples**
+
+| Check        | Input                        | Result                                 |
+|--------------|------------------------------|----------------------------------------|
+| `x.y exists` | `{"things": [{"id": "t1"}]}` | value, x.y is missing<br>inputs: `x.y` |
+
+<!-- end examples -->
 
 **[path.right_inputs]** A check that also reads a list of values or patterns from a path, like `x is in $params.l`, `x contains all of $input.required` or `x matches $params.patterns`, lists that path in its row's `inputs` right after the entry of the path it checks, as [compare.inputs](#compare) lists the right side of a comparison: the path's name, the value it read or `null` when nothing was, and where. It does so whatever the cause, so a list that is missing, `null` or isn't a list is listed too, and the entry is the one the same path has after `is at least`. A path that walks lists is named and holds what [walk.right.inputs](#compare) says. A list written in the sentence, like `x is one of "a", "b"`, isn't read, so it has no entry. The path stays in the check's `$refs` ([value.refs](#values)). The rows of `every`, `some` and `count of` list such a path where they list the right side of `is at least`: one from `$input` is listed, like `$input.l` in `every xs.n is in $input.l`, and one from `$params` isn't, as [walk.inputs](#every-and-some) says. A `for` line's own row lists one from either, like `$params.l` for `x.n is in $params.l`, as [for.inputs](#for) says.
 
