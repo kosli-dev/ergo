@@ -39,7 +39,19 @@ fn kept(
     list: &Path,
     whose: Vec<Condition>,
 ) -> (Option<FieldOf>, Path, Vec<Condition>) {
-    (field, list.clone(), whose)
+    match field {
+        Some(field) if whose.is_empty() => {
+            let key = match field.path.start {
+                Start::Field { key, .. } | Start::Quoted(key) | Start::Unknown(key) => key,
+                Start::That | Start::Params | Start::Input => String::new(),
+            };
+            let mut path = list.clone();
+            path.steps.push(Step::Key(key));
+            path.steps.extend(field.path.steps);
+            (None, path, field.that)
+        }
+        field => (field, list.clone(), whose),
+    }
 }
 
 impl Parser {
