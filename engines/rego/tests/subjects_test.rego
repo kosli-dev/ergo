@@ -19,15 +19,15 @@ test_a_subject_that_is_not_an_object_keeps_its_rows if {
 	rows := rows_for(report(mixed_subjects, mixed_req), "s", "c")
 	[[r.subject.id, r.passed, r.cause] | some r in rows] == [
 		["x", true, "satisfied"],
-		["b", false, "not_an_object"],
 		[null, false, "not_an_object"],
-		[3, false, "not_an_object"],
+		[null, false, "not_an_object"],
+		[null, false, "not_an_object"],
 	]
 }
 
 test_a_subject_that_is_not_an_object_is_not_mistaken_for_one_missing_its_fields if {
-	causes := {r.subject.id: r.cause | some r in rows_for(report({"items": [{"id": "x"}, "b"]}, mixed_req), "s", "c")}
-	causes == {"x": "value", "b": "not_an_object"}
+	causes := [[r.subject.id, r.cause] | some r in rows_for(report({"items": [{"id": "x"}, "b"]}, mixed_req), "s", "c")]
+	causes == [["x", "value"], [null, "not_an_object"]]
 }
 
 test_empty_from_treats_the_whole_document_as_one_subject if {
@@ -82,9 +82,9 @@ branch_rows(check) := [[r.subject.id, r.passed, r.cause] |
 
 test_a_field_path_on_a_subject_that_is_not_an_object_is_still_not_an_object if {
 	branch_rows("name exists") == [
-		["main", false, "not_an_object"],
-		["feature", false, "not_an_object"],
-		[null, false, "not_an_object"],
+		["/branches/0", false, "not_an_object"],
+		["/branches/1", false, "not_an_object"],
+		["/branches/2", false, "not_an_object"],
 	]
 }
 
@@ -250,14 +250,17 @@ test_a_name_hides_the_subject_field_with_the_same_name if {
 
 test_a_subject_with_no_from_reads_the_input_field_named_like_it if {
 	doc := {"artifact": {"fingerprint": "sha256:abc", "signed": true}}
-	every def in [null, {}, {"identified_by": "fingerprint"}] {
+	every def in [{"identified_by": "its location"}, {"identified_by": "fingerprint"}] {
 		[[r[1], r[2]] | some r in _from_rows(_from_report(doc, {"artifact": def}, {"c": "signed is true"}, {}))] == [["c", "satisfied"]]
+	}
+	every def in [null, {}] {
+		_from_problems(_from_report(doc, {"artifact": def}, {"c": "signed is true"}, {})) == [{"name": "subjects.artifact.identified_by", "value": ["missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"], "locations": []}]
 	}
 	[[r[0], r[2]] | some r in _from_rows(_from_report(doc, {"artifact": {"from": "$input", "identified_by": "artifact.fingerprint"}}, {"c": ".artifact.signed is true"}, {}))] == [["sha256:abc", "satisfied"]]
 }
 
 test_a_subjects_own_name_in_its_own_from_is_the_input_field if {
-	own := ergo.report({"lockfile": {"status": "COMPLETE"}}, {"ergo_spec": ergo._spec, "subjects": {"lockfile": {"from": `lockfile whose status is "COMPLETE"`}}, "requirements": {"r": {"subject": "lockfile", "checks": {"c": "status exists"}}}}, {})
+	own := ergo.report({"lockfile": {"status": "COMPLETE"}}, {"ergo_spec": ergo._spec, "subjects": {"lockfile": {"from": `lockfile whose status is "COMPLETE"`, "identified_by": "its location"}}, "requirements": {"r": {"subject": "lockfile", "checks": {"c": "status exists"}}}}, {})
 	_from_problems(own) == []
 	[r.cause | some r in own.results; r.check == "c"] == ["satisfied"]
 }
@@ -302,7 +305,7 @@ test_a_subject_that_narrows_a_child_fails_min_subjects_under_a_parent_it_cannot_
 
 _id_of(record) := record.id if is_object(record)
 
-_id_of(record) := record if not is_object(record)
+_id_of(record) := null if not is_object(record)
 
 test_a_subject_that_narrows_a_child_fails_the_one_that_lacks_its_field_and_keeps_the_others if {
 	doc := {"records": [{"id": "r1", "jobs": [{"key": "k1"}, {"key": "k2", "state": "open", "owner": "ana"}]}]}
@@ -347,7 +350,7 @@ test_named_by_a_field_reads_a_key_of_the_subject_too if {
 
 test_named_by_a_field_on_a_subject_that_isnt_an_object_fails_as_not_an_object if {
 	rows := [[r.subject.id, r.cause] | some r in ergo.report({"things": ["x"]}, {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "things", "identified_by": "its location"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "$params.limits named by severity is 1"}}}}, {"limits": {"x": 1}}).results; r.check == "c"]
-	rows == [["x", "not_an_object"]]
+	rows == [["/things/0", "not_an_object"]]
 }
 
 test_a_listed_subject_carries_exactly_the_documented_keys if {
@@ -374,7 +377,7 @@ test_a_subject_without_from_reads_the_input_field_named_like_it if {
 }
 
 test_a_subject_without_identified_by_has_none if {
-	every subjects in [{"d": {"from": "ds", "identified_by": "its location"}}, {"d": null}] {
+	every subjects in [{"d": {"from": "ds"}}, {"d": null}] {
 		_listed(subjects, "d").d.identified_by == null
 	}
 }
@@ -440,8 +443,8 @@ test_subject_is_the_subject_itself_when_the_subject_is_a_string if {
 		"s is one of $params.allowed_regions",
 		{"allowed_regions": ["eu-west-1"]},
 	) == [
-		["eu-west-1", true, "satisfied", [{"name": "s", "value": "eu-west-1", "locations": ["/deployment/regions/0"]}, {"name": "$params.allowed_regions", "value": ["eu-west-1"], "locations": ["$params:/allowed_regions"]}]],
-		["us-east-1", false, "value", [_seen("s", "us-east-1", ["/deployment/regions/1"], "usable"), _seen("$params.allowed_regions", ["eu-west-1"], ["$params:/allowed_regions"], "usable")]],
+		["/deployment/regions/0", true, "satisfied", [{"name": "s", "value": "eu-west-1", "locations": ["/deployment/regions/0"]}, {"name": "$params.allowed_regions", "value": ["eu-west-1"], "locations": ["$params:/allowed_regions"]}]],
+		["/deployment/regions/1", false, "value", [_seen("s", "us-east-1", ["/deployment/regions/1"], "usable"), _seen("$params.allowed_regions", ["eu-west-1"], ["$params:/allowed_regions"], "usable")]],
 	]
 	rep := _subject_report({"deployment": {"regions": ["eu-west-1"]}}, "every deployment.regions", {"c": "s is one of $params.allowed_regions"}, {"allowed_regions": ["eu-west-1"]})
 	rep.requirements.r.checks.c.expression == "s is in $params.allowed_regions"
@@ -485,15 +488,15 @@ test_subject_on_a_null_subject_fails_as_null_and_on_the_wrong_type_as_value_or_u
 }
 
 test_a_subjects_name_reads_the_subject_and_never_a_field_with_the_same_name if {
-	_subject_rows({"xs": [{"id": "a", "s": 1}]}, "every xs", "s is 1", {}) == [[{"id": "a", "s": 1}, false, "unusable", [_seen("s", {"id": "a", "s": 1}, ["/xs/0"], "unusable")]]]
+	_subject_rows({"xs": [{"id": "a", "s": 1}]}, "every xs", "s is 1", {}) == [["/xs/0", false, "unusable", [_seen("s", {"id": "a", "s": 1}, ["/xs/0"], "unusable")]]]
 }
 
 test_subject_works_after_and_and_in_an_any_of_option_and_names_the_subject if {
 	rows := _subject_rows({"xs": [1, 2]}, "every xs", "s is 1 and s is a number", {})
-	[[r[0], r[1], r[2]] | some r in rows] == [[1, true, "satisfied"], [2, false, "value"]]
+	[[r[0], r[1], r[2]] | some r in rows] == [["/xs/0", true, "satisfied"], ["/xs/1", false, "value"]]
 	_subject_report({"xs": [1, 2]}, "every xs", {"c": "s is 1 and s is a number"}, {}).results[4].failures == [_assertion("s is 1", "value", ["$policy:/requirements/r/checks/c#1"], [_seen("s", 2, ["/xs/1"], "usable")], "s is 2", [])]
 	options := _subject_rows({"xs": [1, "a", null]}, "every xs", {"any_of": {"num": "s is a number", "str": ["s is a string", "s is 'a'"]}}, {})
-	[[r[0], r[1], r[2]] | some r in options] == [[1, true, "satisfied"], ["a", true, "satisfied"], [null, false, "null"]]
+	[[r[0], r[1], r[2]] | some r in options] == [["/xs/0", true, "satisfied"], ["/xs/1", true, "satisfied"], ["/xs/2", false, "null"]]
 	_subject_report({"xs": [1]}, "every xs", {"c": {"any_of": {"num": "s is a number", "str": "s is a string"}}}, {}).requirements.r.checks.c.expression == "one of: num(s is a number) | str(s is a string)"
 }
 
@@ -502,7 +505,7 @@ _subject_named(subjects, subject) := [i | some r in ergo.report({"xs": [1]}, {"e
 test_a_subject_called_it_reads_the_subject_like_any_other_name if {
 	_subject_named({"it": {"from": "xs", "identified_by": "its location"}}, "it") == []
 	rep := ergo.report({"xs": [1, 2]}, {"ergo_spec": ergo._spec, "subjects": {"it": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "it", "checks": {"c": "it is 1"}}}}, {})
-	[[r.subject.id, r.passed] | some r in rep.results; r.check == "c"] == [[1, true], [2, false]]
+	[[r.subject.id, r.passed] | some r in rep.results; r.check == "c"] == [["/xs/0", true], ["/xs/1", false]]
 }
 
 _subject_position_sentences := [
