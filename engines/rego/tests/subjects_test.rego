@@ -64,7 +64,7 @@ test_a_present_filter_cannot_rule_a_subject_out_when_a_step_before_the_field_can
 }
 
 test_missing_fails_on_a_subject_that_is_not_an_object if {
-	rep := report({"items": ["abc"]}, {"s": {"from": "items", "checks": {"c": "v does not exist"}}})
+	rep := report({"items": ["abc"]}, {"s": {"from": "items", "checks": {"c": "v does not exist"}, "identified_by": "its location"}})
 	[[r.passed, r.cause] | some r in rows_for(rep, "s", "c")] == [[false, "not_an_object"]]
 }
 
@@ -74,7 +74,7 @@ test_a_missing_filter_rules_a_subject_with_the_field_out if {
 	rep.compliant == true
 }
 
-branch_req(check) := {"s": {"from": "branches", "checks": {"c": check}}}
+branch_req(check) := {"s": {"from": "branches", "checks": {"c": check}, "identified_by": "its location"}}
 
 branch_rows(check) := [[r.subject.id, r.passed, r.cause] |
 	some r in rows_for(report({"branches": ["main", "feature", null]}, branch_req(check)), "s", "c")
@@ -189,6 +189,7 @@ test_a_present_filter_with_a_ref_step_that_cannot_be_read_cannot_rule_subjects_o
 		"from": "trail.artifacts.app whose attestations named by $params.att exists",
 		"min_subjects": 0,
 		"checks": {"c": "fingerprint is \"nope\""},
+		"identified_by": "its location",
 	}})
 	rep.requirements.s.status == "not_met"
 	rows_for(rep, "s", "$applies")[0].cause == "absent"
@@ -199,6 +200,7 @@ test_a_present_filter_with_a_ref_step_still_rules_out_a_missing_field if {
 		"from": "trail.artifacts.app whose attestations named by $params.att exists",
 		"min_subjects": 0,
 		"checks": {"c": "fingerprint is \"nope\""},
+		"identified_by": "its location",
 	}}) with data.params as {"att": "sbom"}
 	rep.requirements.s.status == "not_applicable"
 	rows_for(rep, "s", "$applies")[0].cause == "value"
@@ -271,7 +273,7 @@ test_a_narrowing_subject_takes_its_id_from_the_one_it_narrows if {
 }
 
 test_a_subject_name_that_isnt_a_string_gives_the_same_report_with_strict_builtins if {
-	rep := ergo.report({"defects": [{"id": 1}]}, {"ergo_spec": ergo._spec, "subjects": {1: {"from": "defects whose id exists"}}, "requirements": {"r": {"subject": "c", "checks": {"c": "id exists"}}}}, {})
+	rep := ergo.report({"defects": [{"id": 1}]}, {"ergo_spec": ergo._spec, "subjects": {1: {"from": "defects whose id exists", "identified_by": "its location"}}, "requirements": {"r": {"subject": "c", "checks": {"c": "id exists"}}}}, {})
 	rep.requirements.r.status == "not_met"
 }
 
@@ -344,12 +346,12 @@ test_named_by_a_field_reads_a_key_of_the_subject_too if {
 }
 
 test_named_by_a_field_on_a_subject_that_isnt_an_object_fails_as_not_an_object if {
-	rows := [[r.subject.id, r.cause] | some r in ergo.report({"things": ["x"]}, {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "things"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "$params.limits named by severity is 1"}}}}, {"limits": {"x": 1}}).results; r.check == "c"]
+	rows := [[r.subject.id, r.cause] | some r in ergo.report({"things": ["x"]}, {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "things", "identified_by": "its location"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "$params.limits named by severity is 1"}}}}, {"limits": {"x": 1}}).results; r.check == "c"]
 	rows == [["x", "not_an_object"]]
 }
 
 test_a_listed_subject_carries_exactly_the_documented_keys if {
-	rep := ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds"}}, "requirements": _listed_reqs("d")}, {})
+	rep := ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds", "identified_by": "its location"}}, "requirements": _listed_reqs("d")}, {})
 	object.keys(rep.subjects.d) == {"description", "from", "identified_by", "parts"}
 }
 
@@ -357,7 +359,7 @@ test_a_subject_that_narrows_another_is_listed_with_the_one_it_narrows if {
 	subjects := {
 		"round": {"from": "rounds", "identified_by": "id", "description": "A round"},
 		"done": {"from": `round whose state is "done"`},
-		"other": {"from": "others"},
+		"other": {"from": "others", "identified_by": "its location"},
 	}
 	_listed(subjects, "done") == {
 		"done": {"description": "", "from": `round whose state is "done"`, "identified_by": "id", "parts": {}},
@@ -372,7 +374,7 @@ test_a_subject_without_from_reads_the_input_field_named_like_it if {
 }
 
 test_a_subject_without_identified_by_has_none if {
-	every subjects in [{"d": {"from": "ds"}}, {"d": null}] {
+	every subjects in [{"d": {"from": "ds", "identified_by": "its location"}}, {"d": null}] {
 		_listed(subjects, "d").d.identified_by == null
 	}
 }
@@ -384,7 +386,7 @@ test_a_subject_that_is_not_an_object_still_gets_an_entry if {
 }
 
 test_a_subject_nothing_builds_on_or_reads_from_is_not_listed_even_when_it_looks_related if {
-	subjects := {"round": {"from": "rounds"}, "done": {"from": "round whose state is \"done\""}}
+	subjects := {"round": {"from": "rounds", "identified_by": "its location"}, "done": {"from": "round whose state is \"done\""}}
 	object.keys(_listed(subjects, "round")) == {"round"}
 }
 
@@ -408,8 +410,8 @@ test_a_list_read_with_named_by_a_subject_field_fails_closed_when_the_key_is_unus
 test_a_subject_that_leads_into_a_loop_is_named_after_its_own_from if {
 	every subjects in [
 		{"pa": {"from": "pb"}, "pb": {"from": "pa"}, "pc": {"from": "pa"}},
-		{"pa": {"from": "every pb.x"}, "pb": {"from": "every pa.x"}, "pc": {"from": "every pa.kids"}},
-		{"pa": {"from": "every pb.x"}, "pb": {"from": "every pa.x"}, "pc": {"from": "pa"}},
+		{"pa": {"from": "every pb.x", "identified_by": "its location"}, "pb": {"from": "every pa.x", "identified_by": "its location"}, "pc": {"from": "every pa.kids", "identified_by": "its location"}},
+		{"pa": {"from": "every pb.x", "identified_by": "its location"}, "pb": {"from": "every pa.x", "identified_by": "its location"}, "pc": {"from": "pa"}},
 	] {
 		subject_problems(subjects, "pc", {}) == [{"name": "subjects.pc.from", "value": ["leads to a loop"], "locations": []}]
 	}
@@ -498,8 +500,8 @@ test_subject_works_after_and_and_in_an_any_of_option_and_names_the_subject if {
 _subject_named(subjects, subject) := [i | some r in ergo.report({"xs": [1]}, {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": subject, "checks": {"c": "x exists"}}}}, {}).results; r.check == "$well_formed"; some i in r.inputs; startswith(i.name, "subjects.")]
 
 test_a_subject_called_it_reads_the_subject_like_any_other_name if {
-	_subject_named({"it": {"from": "xs"}}, "it") == []
-	rep := ergo.report({"xs": [1, 2]}, {"ergo_spec": ergo._spec, "subjects": {"it": {"from": "every xs"}}, "requirements": {"r": {"subject": "it", "checks": {"c": "it is 1"}}}}, {})
+	_subject_named({"it": {"from": "xs", "identified_by": "its location"}}, "it") == []
+	rep := ergo.report({"xs": [1, 2]}, {"ergo_spec": ergo._spec, "subjects": {"it": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "it", "checks": {"c": "it is 1"}}}}, {})
 	[[r.subject.id, r.passed] | some r in rep.results; r.check == "c"] == [[1, true], [2, false]]
 }
 

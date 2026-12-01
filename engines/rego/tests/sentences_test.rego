@@ -4,7 +4,7 @@ import data.ergo
 import rego.v1
 
 test_from_every_input_on_a_list_makes_each_item_a_subject_and_prints_every if {
-	req := {"s": object.union(min_subjects_req(1).s, {"from": "every $input"})}
+	req := {"s": object.union(min_subjects_req(1).s, {"from": "every $input", "identified_by": "its location"})}
 	rep := report([{"id": "a"}, {"id": "b"}], req)
 	[[r.passed, r.cause, r.inputs[0].value, r.inputs[0].locations, object.get(r, "failures", null)] | some r in rows_for(rep, "s", "$min_subjects")] == [[true, "satisfied", 2, ["/0", "/1"], null]]
 	rep.requirements.s.checks["$min_subjects"].expression == "count(matching(every $input)) >= 1"
@@ -24,7 +24,7 @@ test_a_dollar_word_in_a_sentence_is_not_an_alias_so_it_stays_an_unknown_name if 
 
 test_a_problem_inside_a_sentence_is_named_by_its_check_and_the_check_prints_as_written if {
 	rep := ergo.report(
-		{"things": [{"items": [1]}]}, {"ergo_spec": ergo._spec, "subjects": {"b": {"from": "things"}}, "requirements": {"s": {"subject": "b", "checks": {
+		{"things": [{"items": [1]}]}, {"ergo_spec": ergo._spec, "subjects": {"b": {"from": "things", "identified_by": "its location"}}, "requirements": {"s": {"subject": "b", "checks": {
 			"k": `count of items whose x is one of 1, "a" and whose y is one of true, 2 is 0`,
 			"e": {"for": `every items whose x is one of 1, "a" as i`, "assert": "i.y exists"},
 		}}}},
@@ -477,9 +477,9 @@ test_as_sentences_writes_naming_and_whole_input_and_narrowing_as_from_lines if {
 		"filtered": {"from": ["xs"], "applies_to": {"f": {"op": "present", "path": ["a"], "description": "kept"}}},
 	}}
 	ergo.as_sentences(policy).subjects == {
-		"all": {"from": "$input"},
+		"all": {"from": "$input", "identified_by": "its location"},
 		"run": {"from": "build.runs named by each of $params.kinds"},
-		"one": {"from": "build.runs named by $params.kind"},
+		"one": {"from": "build.runs named by $params.kind", "identified_by": "its location"},
 		"named": policy.subjects.named,
 		"$x": {"from": `"$x"`},
 		"narrow": {"from": "run whose .a exists and whose b exists"},
@@ -527,7 +527,7 @@ test_as_sentences_narrows_only_with_an_of_that_names_another_subject if {
 test_as_sentences_leaves_the_checks_of_a_subject_read_from_another if {
 	policy := {
 		"ergo_spec": ergo._spec,
-		"subjects": {"d": {"from": "deployments"}, "c": {"from": "every d.commits"}},
+		"subjects": {"d": {"from": "deployments", "identified_by": "its location"}, "c": {"from": "every d.commits", "identified_by": "its location"}},
 		"requirements": {"r": {"subject": "c", "checks": {"k": "d.v exists"}}},
 	}
 	ergo.as_sentences(policy).requirements == policy.requirements
@@ -573,7 +573,7 @@ test_an_elapsed_time_on_the_right_of_is_prints_as_is_not_equals if {
 }
 
 test_an_old_subject_without_filters_prints_just_its_path if {
-	_listed({"d": {"from": "deployments"}}, "d").d.from == "deployments"
+	_listed({"d": {"from": "deployments", "identified_by": "its location"}}, "d").d.from == "deployments"
 	_listed({"d": {"from": "$input", "identified_by": "id"}}, "d").d.from == "$input"
 }
 
@@ -632,7 +632,7 @@ test_a_failed_line_names_an_alias_read_by_a_key_as_the_sentence_writes_it if {
 	[a.inputs | some r in ergo.report({"things": things}, _sentence_policy({"c": {"for": "every n as c", "assert": "first of c named by key is 9"}}), {}).results; r.check == "c"; some a in r.failures] == [[_seen("key", "k1", ["/things/0/key"], "usable")]]
 }
 
-as_sentences_checks(checks) := ergo.as_sentences({"subjects": {"s": {"from": "items"}}, "requirements": {"r": {"subject": "s", "checks": checks}}}).requirements.r.checks
+as_sentences_checks(checks) := ergo.as_sentences({"subjects": {"s": {"from": "items", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": checks}}}).requirements.r.checks
 
 test_as_sentences_writes_each_old_check_as_the_sentence_that_reads_back_the_same if {
 	as_sentences_checks({
@@ -740,7 +740,7 @@ test_as_sentences_leaves_an_old_any_of_and_an_object_value_as_written if {
 }
 
 test_as_sentences_leaves_an_empty_path_and_a_field_called_like_the_subject_as_they_are if {
-	pol := {"subjects": {"s": {"from": "xs"}}, "requirements": {"r": {"subject": "s", "checks": {"c": {"op": "equals", "path": [], "value": "x"}, "d": {"op": "equals", "path": ["s"], "value": 1}, "e": {"op": "present", "path": ["k"]}}}}}
+	pol := {"subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": {"op": "equals", "path": [], "value": "x"}, "d": {"op": "equals", "path": ["s"], "value": 1}, "e": {"op": "present", "path": ["k"]}}}}}
 	checks := ergo.as_sentences(pol).requirements.r.checks
 	checks.c == {"op": "equals", "path": [], "value": "x"}
 	checks.d == {"op": "equals", "path": ["s"], "value": 1}

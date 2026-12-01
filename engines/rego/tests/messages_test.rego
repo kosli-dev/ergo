@@ -68,7 +68,7 @@ test_a_min_subjects_that_is_not_a_number_says_so_even_holding_a_number_out_of_ra
 }
 
 test_a_requirement_without_checks_says_they_are_missing if {
-	row := rows_for(report({"items": [{"id": 1}]}, {"s": {"from": "items"}}), "s", "$well_formed")[0]
+	row := rows_for(report({"items": [{"id": 1}]}, {"s": {"from": "items", "identified_by": "its location"}}), "s", "$well_formed")[0]
 	row.inputs == [{"name": "count(checks)", "value": 0, "locations": []}, {"name": "require", "value": "every", "locations": []}, {"name": "checks", "value": ["missing"], "locations": []}]
 }
 
@@ -275,11 +275,11 @@ test_a_failed_item_of_an_applies_row_says_where_its_value_was_read_in_the_input_
 
 test_a_from_or_id_written_wrong_says_why_in_well_formed if {
 	every pair in [
-		[{"from": "xs whose"}, {"name": "subjects.x.from", "value": ["doesn't parse"], "locations": []}],
-		[{"from": "xs whose last of ys is 1"}, {"name": "subjects.x.from", "value": ["whose: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""], "locations": []}],
-		[{"from": "xs whose a is 1"}, {"name": "subjects.x.from", "value": ["a is a word of the grammar: write .a"], "locations": []}],
+		[{"from": "xs whose", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["doesn't parse"], "locations": []}],
+		[{"from": "xs whose last of ys is 1", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["whose: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""], "locations": []}],
+		[{"from": "xs whose a is 1", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["a is a word of the grammar: write .a"], "locations": []}],
 		[{"from": "xs", "identified_by": "id is 1"}, {"name": "subjects.x.identified_by", "value": [`identified_by is a path, like "id" or "build.number", or its location, its position or its value`], "locations": []}],
-		[{"from": "xs whose id exists", "applies_to": {"a": {"op": "present", "path": ["id"]}}}, {"name": "subjects.x.applies_to", "value": ["unknown field"], "locations": []}],
+		[{"from": "xs whose id exists", "applies_to": {"a": {"op": "present", "path": ["id"]}}, "identified_by": "its location"}, {"name": "subjects.x.applies_to", "value": ["unknown field"], "locations": []}],
 	] {
 		_from_problems(_from_report({"xs": [{"id": 1}]}, {"x": pair[0]}, {"c": "id exists"}, {})) == [pair[1]]
 	}
@@ -664,7 +664,7 @@ test_a_policy_that_is_not_an_object_says_so_in_place_of_requirements if {
 }
 
 test_a_requirement_whose_subject_is_empty_says_so_under_subject if {
-	policy := {"ergo_spec": ergo._spec, "subjects": {"": {"from": "xs"}}, "requirements": {"r": {"subject": "", "checks": {"c": "x exists"}}}}
+	policy := {"ergo_spec": ergo._spec, "subjects": {"": {"from": "xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "", "checks": {"c": "x exists"}}}}
 	rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
 	[i.value | some i in rows_for(rep, "r", "$well_formed")[0].inputs; i.name == "subject"] == [["empty or not a string"]]
 }
@@ -870,7 +870,7 @@ test_a_distinct_phrase_that_reads_a_bare_name_reads_it_from_the_subject_so_it_is
 	every place in numbers.range(0, 4) {
 		_distinct_scope_reads(place)
 	}
-	problems := _from_problems(_from_report({"rs": [{"lo": 1, "fs": [{"k": 5, "lo": 1}]}]}, {"w": {"from": "every rs whose some distinct fs.k is at least lo"}}, {"c": "w exists"}, {}))
+	problems := _from_problems(_from_report({"rs": [{"lo": 1, "fs": [{"k": 5, "lo": 1}]}]}, {"w": {"from": "every rs whose some distinct fs.k is at least lo", "identified_by": "its location"}}, {"c": "w exists"}, {}))
 	count(problems) == 0
 }
 
@@ -1033,7 +1033,7 @@ _clause_parent_part_policy := {
 	"subjects": {
 		"g": {"from": "gs", "identified_by": "id", "has": {"gc": "c"}},
 		"art": {"from": "every g.arts", "identified_by": "id", "has": {"cov": "c"}},
-		"ch": {"from": "every art.xs"},
+		"ch": {"from": "every art.xs", "identified_by": "its location"},
 	},
 	"requirements": {"r": {"subject": "ch", "checks": {
 		"that": {"for": "every ys that is at least art.cov.z as x", "assert": "x is 1"},
@@ -1085,7 +1085,7 @@ _empty_parent_part_policy := {
 	"ergo_spec": ergo._spec,
 	"subjects": {
 		"art": {"from": "arts", "identified_by": "id", "has": {"cov": "c"}},
-		"ch": {"from": "every art.xs"},
+		"ch": {"from": "every art.xs", "identified_by": "its location"},
 	},
 	"requirements": {"r": {"subject": "ch", "checks": {
 		"every": "every ys whose n is at least art.cov.z, if any, exists",

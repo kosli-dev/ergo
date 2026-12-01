@@ -25,7 +25,7 @@ test_unique_ids_counts_two_identical_subjects_as_a_clash_without_an_id_path if {
 }
 
 test_unique_ids_counts_subjects_that_are_out_of_scope if {
-	policy := {"s": object.union(owner_req.s, {"from": "repos whose live is true"})}
+	policy := {"s": object.union(owner_req.s, {"from": "repos whose live is true", "identified_by": "its location"})}
 	doc := {"repos": [{"name": "a", "owner": "bob", "live": true}, {"name": "a", "owner": "bob", "live": false}]}
 	rep := report(doc, policy)
 	rep.requirements.s.subjects == {"total": 2, "matching": 1}

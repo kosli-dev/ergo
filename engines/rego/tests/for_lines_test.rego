@@ -539,7 +539,7 @@ test_a_for_line_shows_three_items_after_a_sentence_that_doesnt_read_the_alias_an
 
 test_a_second_whose_that_reads_a_list_input_key_through_an_alias_never_says_an_object_item_isnt_an_object if {
 	doc := [{"id": "t", "k": "a", "rs": [{"m": {"a": "a"}}], "xs": [{"v": "a"}]}]
-	policy := object.union(_sentence_policy({"c": {"for": "every rs as r, every xs whose v is r.m named by $input.k as x", "assert": "x.v is \"a\""}}), {"subjects": {"thing": {"from": "$input"}}})
+	policy := object.union(_sentence_policy({"c": {"for": "every rs as r, every xs whose v is r.m named by $input.k as x", "assert": "x.v is \"a\""}}), {"subjects": {"thing": {"from": "$input", "identified_by": "its location"}}})
 	listed := `$input is [{"id": "t", "k": "a", "rs": [{"m": {"a": "a"}}], "xs": [{"v": "a"}]}], which isn't an object`
 	[[r.cause, r.message] | some r in ergo.report(doc, policy, {}).results; r.check == "c"] == [["not_an_object", concat("", [listed, "; item 1 of rs: ", listed])]]
 }

@@ -65,7 +65,7 @@ test_every_walks_that_start_at_a_list_input_read_the_lists_inside_its_items if {
 
 test_every_walk_that_starts_at_a_list_input_fails_an_item_that_is_not_an_object_or_has_no_list if {
 	every doc, cause in {`[1]`: "unusable", `[[1]]`: "not_an_object", `[{}]`: "absent", `[{"commits": null}]`: "null", `[{"commits": 1}, {"commits": [2]}]`: "unusable"} {
-		req := {"s": object.union(min_subjects_req(1).s, {"from": "every commits"})}
+		req := {"s": object.union(min_subjects_req(1).s, {"from": "every commits", "identified_by": "its location"})}
 		[[r.passed, r.cause] | some r in rows_for(report(json.unmarshal(doc), req), "s", "$min_subjects")] == [[false, cause]]
 	}
 }
@@ -75,7 +75,7 @@ test_every_walk_that_starts_at_a_list_input_names_where_it_broke_from_input if {
 		req := {"s": object.union(min_subjects_req(1).s, {"from": from})}
 		[[f.kind, f.name, [[i.name, i.locations] | some i in f.inputs]] | some r in rows_for(report([{"commits": [{"id": "a"}]}, {"commits": null}, 7], req), "s", "$min_subjects"); some f in r.failures] == [["item", "item 2 of $input", [["$input[1].commits", ["/1/commits"]]]], ["item", "item 3 of $input", [["$input[2].commits", ["/2"]]]]]
 	}
-	req := {"s": object.union(min_subjects_req(1).s, {"from": "every $input[1].commits"})}
+	req := {"s": object.union(min_subjects_req(1).s, {"from": "every $input[1].commits", "identified_by": "its location"})}
 	[[f.kind, f.name, [[i.name, i.locations] | some i in f.inputs]] | some r in rows_for(report([{"commits": []}, 5], req), "s", "$min_subjects"); some f in r.failures] == [["list", "item 2 of $input", [["$input[1].commits", ["/1"]]]]]
 }
 
@@ -85,12 +85,12 @@ test_a_position_on_a_list_input_reads_the_item_and_ends_absent_past_the_end if {
 		[[r.passed, r.cause, r.inputs[0].value, r.inputs[0].locations] | some r in rows_for(report([{"id": "a"}, 1], req), "s", "$min_subjects")] == [[true, "satisfied", 1, ["/0"]]]
 		[[r.passed, r.cause, r.inputs[0].value] | some r in rows_for(report([], req), "s", "$min_subjects")] == [[false, "absent", 0]]
 	}
-	req := {"s": object.union(min_subjects_req(1).s, {"from": "every $input[5]"})}
+	req := {"s": object.union(min_subjects_req(1).s, {"from": "every $input[5]", "identified_by": "its location"})}
 	[[r.passed, r.cause] | some r in rows_for(report([{"id": "a"}], req), "s", "$min_subjects")] == [[false, "absent"]]
 }
 
 test_a_position_on_a_list_input_that_leads_to_a_list_reads_its_items if {
-	req := {"s": object.union(min_subjects_req(1).s, {"from": "every $input[0].commits"})}
+	req := {"s": object.union(min_subjects_req(1).s, {"from": "every $input[0].commits", "identified_by": "its location"})}
 	[[r.passed, r.cause, r.inputs[0].locations] | some r in rows_for(report([{"commits": [{"id": "a"}]}], req), "s", "$min_subjects")] == [[true, "satisfied", ["/0/commits/0"]]]
 }
 
@@ -195,7 +195,7 @@ test_a_present_filter_rules_out_a_subject_whose_field_is_null if {
 }
 
 test_only_a_present_filter_rules_out_a_subject_whose_field_is_missing if {
-	req := {"s": object.union(locked_req("lock").s, {"from": "packages whose lock is a non-empty string"})}
+	req := {"s": object.union(locked_req("lock").s, {"from": "packages whose lock is a non-empty string", "identified_by": "its location"})}
 	rep := report({"packages": [{"id": "a"}]}, req)
 	rep.requirements.s.status == "not_met"
 	[r.cause | some r in rows_for(rep, "s", "$applies")] == ["absent"]
@@ -250,7 +250,7 @@ test_a_set_anywhere_in_the_input_fails_every_check_as_unusable_so_a_port_can_che
 }
 
 test_a_set_in_the_input_takes_every_subject_out_of_scope_as_unusable if {
-	req := {"s": object.union(json_only_req.s, {"from": "items whose id exists"})}
+	req := {"s": object.union(json_only_req.s, {"from": "items whose id exists", "identified_by": "its location"})}
 	rows_for(report({"items": [{"id": "a", "x": 1}], "tags": {"prod"}}, req), "s", "$applies")[0].cause == "unusable"
 }
 
@@ -438,7 +438,7 @@ test_a_walk_fails_as_unusable_when_the_input_holds_something_json_cant if {
 }
 
 test_a_walk_on_a_subject_that_isnt_an_object_fails_like_any_path_does if {
-	r := ergo.report({"things": ["text", null]}, {"ergo_spec": ergo._spec, "subjects": {"t": {"from": "things"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "every xs is 1"}}}}, {})
+	r := ergo.report({"things": ["text", null]}, {"ergo_spec": ergo._spec, "subjects": {"t": {"from": "things", "identified_by": "its location"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "every xs is 1"}}}}, {})
 	[row.cause | some row in r.results; row.check == "c"] == ["not_an_object", "not_an_object"]
 }
 
@@ -642,7 +642,7 @@ test_that_names_the_item_by_the_plain_subject_name_and_writes_the_expression_the
 }
 
 test_a_subject_named_like_a_field_its_whose_reads_lists_the_field_and_the_item_apart if {
-	rep := _from_report({"ws": [null]}, {"x": {"from": "every ws whose x is 1 and that is not empty"}}, {"c": "w is not empty"}, {})
+	rep := _from_report({"ws": [null]}, {"x": {"from": "every ws whose x is 1 and that is not empty", "identified_by": "its location"}}, {"c": "w is not empty"}, {})
 	[r.inputs | some r in rep.results; r.check == "$applies"] == [[_seen(".x", null, ["/ws/0"], "not_an_object"), _seen("x", null, ["/ws/0"], "null")]]
 }
 
@@ -809,7 +809,7 @@ test_a_wrong_typed_part_fails_as_unusable_like_its_full_path if {
 test_a_part_of_a_subject_that_is_not_an_object_fails_as_not_an_object_like_its_full_path if {
 	policy := {
 		"ergo_spec": ergo._spec,
-		"subjects": {"s": {"from": "items", "has": {"cov": "dd.b"}}},
+		"subjects": {"s": {"from": "items", "has": {"cov": "dd.b"}, "identified_by": "its location"}},
 		"requirements": {"r": {"subject": "s", "checks": {"c": "cov.x is 1", "f": "dd.b.x is 1"}}},
 	}
 	rep := ergo.report({"items": ["text", null, 5]}, policy, {})
@@ -947,8 +947,8 @@ test_a_part_is_the_items_field_on_the_left_of_a_whose_and_the_part_on_the_right 
 
 test_two_subjects_that_do_not_narrow_each_other_can_use_the_same_alias if {
 	subjects := {
-		"a": {"from": "xs", "has": {"cov": "p"}},
-		"b": {"from": "ys", "has": {"cov": "q"}},
+		"a": {"from": "xs", "has": {"cov": "p"}, "identified_by": "its location"},
+		"b": {"from": "ys", "has": {"cov": "q"}, "identified_by": "its location"},
 	}
 	policy := {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"ra": {"subject": "a", "checks": {"c": "cov is 1"}}, "rb": {"subject": "b", "checks": {"c": "cov is 2"}}}}
 	rep := ergo.report({"xs": [{"p": 1, "q": 2}], "ys": [{"p": 1, "q": 2}]}, policy, {})
@@ -990,7 +990,7 @@ test_a_part_alias_must_be_a_bare_word_that_is_not_a_word_of_the_grammar_or_param
 
 test_a_problem_in_has_names_the_subject_that_holds_it_for_every_requirement_that_builds_on_it if {
 	subjects := {
-		"round": {"from": "rounds", "has": {"cov": 5}},
+		"round": {"from": "rounds", "has": {"cov": 5}, "identified_by": "its location"},
 		"good": {"from": "round whose x is 1"},
 	}
 	rep := ergo.report({"rounds": [{"x": 1}]}, {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": "good", "checks": {"c": "x is 1"}}}}, {})
@@ -1060,9 +1060,9 @@ _swap_policy2(has, checks) := {
 	"requirements": {"r": {"subject": "round", "checks": checks}},
 }
 
-_swap_subject2(has) := {"from": "$input", "has": has} if count(has) > 0
+_swap_subject2(has) := {"from": "$input", "has": has, "identified_by": "its location"} if count(has) > 0
 
-_swap_subject2(has) := {"from": "$input"} if count(has) == 0
+_swap_subject2(has) := {"from": "$input", "identified_by": "its location"} if count(has) == 0
 
 test_an_input_read_through_a_part_is_tagged_with_the_alias_and_the_id_inside_the_part if {
 	checks := {
@@ -1508,7 +1508,7 @@ test_subject_in_an_every_names_an_empty_list_and_a_missing_one if {
 }
 
 test_a_part_path_or_an_identified_by_called_like_the_subject_reads_a_field_of_the_subject if {
-	rep := ergo.report({"xs": [{"id": "a", "s": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every xs", "has": {"p": "s"}}}, "requirements": {"r": {"subject": "s", "checks": {"c": "p is 1"}}}}, {})
+	rep := ergo.report({"xs": [{"id": "a", "s": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every xs", "has": {"p": "s"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "p is 1"}}}}, {})
 	[[r.passed, r.cause] | some r in rep.results; r.check == "c"] == [[true, "satisfied"]]
 	rep2 := ergo.report({"xs": [{"id": "a", "s": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every xs", "identified_by": "s"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}}, {})
 	[r.subject.id | some r in rep2.results; r.check == "c"] == [1]
@@ -1702,14 +1702,14 @@ test_subjects_that_narrow_each_other_with_unknown_names_list_each_other_and_have
 }
 
 test_a_requirements_list_with_items_is_read_as_no_requirements if {
-	rep := ergo.report({"xs": [{"x": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs"}}, "requirements": [{"subject": "s", "checks": {"c": "x exists"}}]}, {})
+	rep := ergo.report({"xs": [{"x": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": [{"subject": "s", "checks": {"c": "x exists"}}]}, {})
 	object.keys(rep.requirements) == {"$policy"}
 	[i.value | some i in rows_for(rep, "$policy", "$well_formed")[0].inputs; i.name == "requirements"] == [["not an object"]]
 	count(rep.results) == 1
 }
 
 test_the_problems_of_parts_with_quoted_names_are_listed_in_the_order_the_report_writes_them if {
-	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs", "has": {"x\ty": "ys", "x y": "ys", "x\"y": "ys", "x": "ys"}}}, "requirements": {"r": {"subject": "s", "checks": {"c": "x exists"}}}}
+	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs", "has": {"x\ty": "ys", "x y": "ys", "x\"y": "ys", "x": "ys"}, "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "x exists"}}}}
 	rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
 	[i.name | some i in rows_for(rep, "r", "$well_formed")[0].inputs; startswith(i.name, "subjects.")] == ["subjects.s.has.\"x y\"", "subjects.s.has.\"x\\\"y\"", "subjects.s.has.\"x\\ty\""]
 }
@@ -2053,7 +2053,7 @@ test_a_subject_name_on_the_right_of_a_for_whose_reads_the_subject_and_not_a_miss
 }
 
 test_a_dot_in_a_from_whose_reads_the_field_named_like_the_subject if {
-	policy := {"ergo_spec": ergo._spec, "subjects": {"kid": {"from": "every kids whose .kid is 1"}}, "requirements": {"r": {"subject": "kid", "checks": {"c": ".x is 1"}}}}
+	policy := {"ergo_spec": ergo._spec, "subjects": {"kid": {"from": "every kids whose .kid is 1", "identified_by": "its location"}}, "requirements": {"r": {"subject": "kid", "checks": {"c": ".x is 1"}}}}
 	rep := ergo.report({"kids": [{"kid": 1, "x": 1}, {"kid": 2, "x": 1}, {"x": 1}]}, policy, {})
 	[[r.cause, r.message] | some r in rep.results; r.check == "$applies"; r.cause != "satisfied"] == [["value", ".kid is 2"], ["absent", ".kid is missing"]]
 	[r.passed | some r in rep.results; r.check == "c"] == [true]
