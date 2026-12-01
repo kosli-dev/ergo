@@ -198,3 +198,84 @@ fn a_that_between_the_field_and_of_keeps_the_field_values() {
         read(r#"every tests.status that is not "skipped" and that is not "x" is "passed""#)
     );
 }
+
+#[test]
+fn a_count_of_or_a_sum_of_alone_on_the_left_reads_a_field_in_front_of_its_list() {
+    let Assertion::Derived {
+        terms,
+        field: Some(kept),
+        ..
+    } = one(r#"sum of seconds of tests whose kind is "unit" is at most 15"#)
+    else {
+        panic!("no field in front of the list");
+    };
+    let [Term::Derived(sum)] = terms.as_slice() else {
+        panic!("not one sum");
+    };
+    assert_eq!(sum.kind, DerivedKind::Sum);
+    assert_eq!(sum.path, field("tests"));
+    assert_eq!(sum.whose.len(), 1);
+    assert_eq!(kept.path, field("seconds"));
+    let Assertion::Derived { terms, .. } =
+        one(r#"count of distinct status of tests whose kind is "unit" is 2"#)
+    else {
+        panic!("not a count");
+    };
+    assert!(matches!(terms.as_slice(), [Term::Derived(Derived { distinct: true, .. })]));
+    assert_eq!(
+        read("count of status of tests is 2"),
+        read("count of tests.status is 2")
+    );
+}
+
+#[test]
+fn the_word_of_the_language_wins_over_a_field_in_front_of_a_list() {
+    assert!(matches!(
+        one(r#"count of tests whose kind is "unit" is at least 1"#),
+        Assertion::Derived { field: None, .. }
+    ));
+    assert!(matches!(
+        one(r#"every member of tests whose kind is "unit" exists"#),
+        Assertion::Quantified {
+            field: None,
+            options: ListOptions { member: true, .. },
+            ..
+        }
+    ));
+    assert!(matches!(
+        one(r#"every first of tests is 1"#),
+        Assertion::Quantified { field: None, .. }
+    ));
+    let Assertion::Quantified {
+        field: Some(kept), ..
+    } = one(r#"every .count of tests whose kind is "unit" is at least 1"#)
+    else {
+        panic!("no field in front of the list");
+    };
+    assert_eq!(
+        kept.path.start,
+        Start::Field {
+            key: "count".to_string(),
+            dot: true
+        }
+    );
+}
+
+#[test]
+fn a_field_in_front_of_a_list_does_not_read_with_a_piece_missing_or_out_of_place() {
+    for text in [
+        r#"every of tests whose kind is "unit" is "passed""#,
+        r#"every status of whose kind is "unit" is "passed""#,
+        r#"every status of is "passed""#,
+        r#"every status of tests of builds whose kind is "unit" is "passed""#,
+        r#"every $params.s of tests whose kind is "unit" is "passed""#,
+        r#"every status of first of tests whose kind is "unit" is "passed""#,
+        r#"every status whose a is 1 of tests whose kind is "unit" is "passed""#,
+        r#"x is count of status of tests"#,
+        r#"count of xs whose count of status of tests is 1 is 2"#,
+        r#"1 plus sum of seconds of tests whose kind is "unit" is 2"#,
+        r#"status of tests whose kind is "unit" is "passed""#,
+    ] {
+        assert!(Parser::new(text, false).read_check().is_none(), "{text:?} reads");
+    }
+}
