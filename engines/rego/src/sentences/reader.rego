@@ -313,10 +313,10 @@ _s_assertion_of(text, pat) := out if {
 
 _s_assertion_of(text, pat) := out if {
 	m := regex.find_all_string_submatch_n(pat.assertion, text, 1)[0]
-	word := regex.replace(m[4], ` +`, " ")
-	word in {"count of", "sum of"}
+	word := split(m[4], " ")[0]
+	word in {"count", "sum"}
 	m[7] == ""
-	kept := _s_kept_list(substring(word, 0, indexof(word, " ")), m[5], m[6], pat)
+	kept := _s_kept_list(word, m[5], m[6], pat)
 	out := object.union({"terms": [object.remove(kept, ["where"])], "phrase": _s_phrase_of(m[8], pat)}, object.filter(kept, {"where"}))
 }
 
