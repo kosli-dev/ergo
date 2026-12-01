@@ -155,6 +155,20 @@ refuses "REFERENCE.md on main still says v0.1-dev, the spec being released" rego
 refuses "REFERENCE.md on main still says v0.1-dev, the spec being released" spec-v0.1
 
 setup 0.1.0 0.1.0
+printf '%s\n' '## 0.1.0' '### Changed' 'A rule moved.' > CHANGELOG.md
+printf '%s\n' '## 0.1' '### Removed' 'A field went.' > spec/CHANGELOG.md
+printf '%s\n' '# Changes' '' '## 0.1.0' '### Changed' 'A flag moved.' > engines/rust/CHANGELOG.md
+git commit --quiet -am "changed without upgrading"
+git push --quiet origin HEAD:main 2> /dev/null
+refuses "CHANGELOG.md has a ### Changed or ### Removed part under \"## 0.1.0\" and no ### Upgrading part" rego-v0.1.0
+refuses "spec/CHANGELOG.md has a ### Changed or ### Removed part under \"## 0.1\" and no ### Upgrading part" spec-v0.1
+refuses "engines/rust/CHANGELOG.md has a ### Changed or ### Removed part under \"## 0.1.0\" and no ### Upgrading part" rust-v0.1.0
+printf '%s\n' '## 0.1.0' '### Changed' 'A rule moved.' '### Upgrading' > CHANGELOG.md
+git commit --quiet -am "empty upgrading"
+git push --quiet origin HEAD:main 2> /dev/null
+refuses "no ### Upgrading part" rego-v0.1.0
+
+setup 0.1.0 0.1.0
 echo rust-v0.1.0 > "$dir/releases"
 refuses "rust-v0.1.0 is already released. Release the next patch version instead." rust-v0.1.0
 echo rego-v0.1.0 > "$dir/releases"
