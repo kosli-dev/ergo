@@ -48,10 +48,6 @@ policy.old_fields
 policy.unknown_fields
 policy.version
 present.pass
-problems.all_said
-problems.item_order
-problems.same_path
-problems.where_said
 report.engine
 report.policy
 report.requirements

@@ -35220,6 +35220,7 @@
           "sentence.derived.count",
           "tally.fail"
         ],
+        "shown": ["problems.where_said"],
         "input": {
           "things": [
             {
@@ -35467,6 +35468,7 @@
           "sentence.derived.count",
           "tally.fail"
         ],
+        "shown": ["problems.where_said"],
         "input": {
           "things": [
             {

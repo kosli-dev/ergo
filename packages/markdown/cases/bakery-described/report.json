@@ -5,7 +5,7 @@
     "name": "ergo-rego",
     "version": "ergo.rego's version"
   },
-  "ergo": "v0.8",
+  "ergo": "v0.9-dev",
   "meta": {},
   "requirements": {
     "cake batch": {

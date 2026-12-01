@@ -40305,6 +40305,7 @@
           "message.items",
           "row.parts"
         ],
+        "shown": ["problems.all_said"],
         "input": {
           "ts": [
             {
@@ -45058,6 +45059,7 @@
             "problems.all_said",
             "problems.item_order"
           ],
+          "shown": ["problems.item_order"],
           "input": {
             "things": [
               {
@@ -45254,6 +45256,7 @@
             "problems.all_said",
             "problems.item_order"
           ],
+          "shown": ["problems.same_path"],
           "input": {
             "things": [
               {
@@ -45416,6 +45419,7 @@
             "problems.all_said",
             "problems.item_order"
           ],
+          "shown": ["problems.same_path"],
           "input": {
             "things": [
               {
@@ -45540,6 +45544,7 @@
             "problems.all_said",
             "problems.item_order"
           ],
+          "shown": ["problems.all_said"],
           "input": {
             "things": [
               {

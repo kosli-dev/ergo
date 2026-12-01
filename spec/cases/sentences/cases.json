@@ -105689,7 +105689,7 @@
         ],
         "shown": [
           "path.ref_step"
-        ],
+        , "problems.item_order"],
         "input": {
           "things": [
             {
@@ -105768,7 +105768,7 @@
         ],
         "shown": [
           "path.ref_step"
-        ],
+        , "problems.item_order"],
         "input": {
           "things": [
             {

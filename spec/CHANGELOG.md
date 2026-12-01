@@ -2,6 +2,12 @@
 
 Each version says whether reports changed, so that anyone who only stores reports knows when to look.
 
+## 0.9
+
+### New
+
+- "Which problems a message says" is written as short rules: `problems.same_path`, `problems.where_said`, `problems.all_said` and `problems.item_order` say what an engine MUST do (the cause) and what it SHOULD do (the message), with numbered steps and "Follows from" links, and their examples are written from cases. Params that aren't an object, and an empty list that fails only where it fails on its own, are now said in the rules. Reports don't change.
+
 ## 0.8
 
 ### New
