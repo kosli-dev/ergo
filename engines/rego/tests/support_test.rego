@@ -1199,5 +1199,3 @@ subject_with_id(line) := {"from": line} if _line_gives_id(line)
 else := {"from": line, "identified_by": "its location"}
 
 _line_gives_id(line) if contains(line, "named by each of")
-
-_line_gives_id(line) if contains(line, "member of")
