@@ -213,7 +213,9 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "sum of zv.k that is x.v is at most x.n",
         "sum of zv.k that equals x.v is at most x.n",
-        &["that x.v: sum of adds up numbers, which have no fields, so x.v can't be read from one: to read the subject's x.v, write \u{1}.x.v"],
+        &[
+            "that x.v: sum of adds up numbers, which have no fields, so x.v can't be read from one: to read the subject's x.v, write \u{1}.x.v",
+        ],
         &[],
     ),
     (
