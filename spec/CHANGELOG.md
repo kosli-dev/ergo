@@ -6,6 +6,8 @@ Each version says whether reports changed, so that anyone who only stores report
 
 ### New
 
+- A field can go in front of a list with `of`: `every status of tests whose kind is "unit" is "passed"`, after `every` or `some`, or after a `count of` or a `sum of` alone on the left, with `distinct` before the field ([sentence.of.form](syntax.md#a-field-in-front-of-a-list)). With no `whose` after the list it is the dot path, so `every status of tests is "passed"` is `every tests.status is "passed"` and gives the same report ([sentence.of.dot](syntax.md#a-field-in-front-of-a-list)). With a `whose`, it reads and prints, but no engine runs it yet, so the check is written wrong with `a field of the items a whose keeps isn't supported yet: put the list on a for line` ([sentence.of.unsupported](syntax.md#a-field-in-front-of-a-list)). A `that` between the field and `of` can't have `of` on its right side ([sentence.of.that](syntax.md#a-field-in-front-of-a-list)), and a field named `count`, `sum`, `first`, `last` or `member` takes a dot there ([sentence.of.words](syntax.md#a-field-in-front-of-a-list)). `sentences.abnf` has two new rules, `kept` and `field-of`. Reports change only for checks that didn't read before.
+
 - "Which problems a message says" is written as four short rules, `problems.same_path`, `problems.where_said`, `problems.all_said` and `problems.item_order`, with numbered steps, "Follows from" links and examples written from cases. Nothing in what an engine MUST or SHOULD do changes, and reports don't change.
 
 ## 0.8

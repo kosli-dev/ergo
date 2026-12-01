@@ -2,6 +2,12 @@
 
 This file is about `ergo.rego` only. The Rust engine's changes are in [engines/rust/CHANGELOG.md](engines/rust/CHANGELOG.md), and the spec's in [spec/CHANGELOG.md](spec/CHANGELOG.md). Each release names the version of the spec it follows.
 
+## 0.8.1 (not released yet)
+
+### New
+
+- A field in front of a list with `of` reads, as spec 0.9 says ([sentence.of.form](spec/syntax.md#a-field-in-front-of-a-list)). `every status of tests is "passed"` is `every tests.status is "passed"`, and with a `whose` after the list, like `every status of tests whose kind is "unit" is "passed"`, the check is written wrong with `a field of the items a whose keeps isn't supported yet: put the list on a for line` until `ergo.rego` runs it.
+
 ## 0.8.0
 
 ### New

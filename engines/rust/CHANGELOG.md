@@ -4,6 +4,10 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ## 0.6.1 (not released yet)
 
+### New
+
+- A field in front of a list with `of` reads, as spec 0.9 says ([sentence.of.form](../../spec/syntax.md#a-field-in-front-of-a-list)). In `ergo-policy-sentences`, `Assertion::Quantified` and `Assertion::Derived` have a `field`, a `FieldOf` with the field's path and its `that` conditions, set when a `whose` follows the list, and `every status of tests is "passed"` reads as `every tests.status is "passed"`. The engine writes a check with a `field` wrong, with `a field of the items a whose keeps isn't supported yet: put the list on a for line`, until it runs it.
+
 ## 0.6.0
 
 ### New
