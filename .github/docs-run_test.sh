@@ -344,3 +344,59 @@ grep -qF 'run= cannot contain a backtick' out.txt || {
   echo "docs-run.sh should say run= cannot contain a backtick, and said: $(cat out.txt)" >&2
   exit 1
 }
+
+printf '#!/bin/sh\necho "ergo says $*"\n' > bin/fake-ergo
+chmod +x bin/fake-ergo
+
+ergo_group() {
+  cat <<DOC
+<!-- ergo-run: e role=command -->
+
+${fence}sh
+ergo report --policy policy.yaml
+${fence}
+
+<!-- ergo-run: e role=output -->
+
+${fence}
+$1
+${fence}
+DOC
+}
+
+echo "docs-run.sh runs ergo from ERGO_BIN and passes when the output matches"
+ergo_group "ergo says report --policy policy.yaml" > ergo-good.md
+ERGO_BIN="$dir/bin/fake-ergo" sh "$script" ergo-good.md > out.txt
+grep -q "ok .*group e" out.txt || {
+  echo "docs-run.sh should say group e is ok, and said: $(cat out.txt)" >&2
+  exit 1
+}
+
+echo "docs-run.sh fails when the ergo output differs"
+ergo_group "ergo says something else" > ergo-bad.md
+if ERGO_BIN="$dir/bin/fake-ergo" sh "$script" ergo-bad.md > out.txt 2>&1; then
+  echo "docs-run.sh should fail when the ergo output differs, and passed" >&2
+  exit 1
+fi
+grep -qF -- "+ergo says report --policy policy.yaml" out.txt || {
+  echo "docs-run.sh should show the difference, and said: $(cat out.txt)" >&2
+  exit 1
+}
+
+echo "docs-run.sh fails and says how to get ergo when there is no binary"
+if env -u ERGO_BIN PATH="/usr/bin:/bin" sh "$script" ergo-good.md > out.txt 2>&1; then
+  echo "docs-run.sh should fail without an ergo binary, and passed" >&2
+  exit 1
+fi
+grep -qF "no ergo binary: set ERGO_BIN" out.txt || {
+  echo "docs-run.sh should say how to get ergo, and said: $(cat out.txt)" >&2
+  exit 1
+}
+if ERGO_BIN="$dir/bin/missing" sh "$script" ergo-good.md > out.txt 2>&1; then
+  echo "docs-run.sh should fail when ERGO_BIN does not exist, and passed" >&2
+  exit 1
+fi
+grep -qF "no ergo binary: set ERGO_BIN" out.txt || {
+  echo "docs-run.sh should say how to get ergo, and said: $(cat out.txt)" >&2
+  exit 1
+}
