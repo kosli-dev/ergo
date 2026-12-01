@@ -65,3 +65,19 @@ test_a_field_in_front_of_a_list_does_not_read_with_a_piece_missing_or_out_of_pla
 		"problems" in object.keys(ergo._sentence(text))
 	}
 }
+
+test_a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_prints_as_the_dot_path if {
+	every pair in [
+		[`every  status of tests whose kind is "unit" is "passed"`, `every status of tests whose kind is "unit" is "passed"`],
+		[`every distinct status that is not "skipped" of tests whose kind is "unit" and whose x is 1, if any, is "passed"`, `every distinct status that is not "skipped" of tests whose kind is "unit" and whose x is 1, if any, is "passed"`],
+		[`some .count of tests whose kind is "unit" equals 2`, `some .count of tests whose kind is "unit" is 2`],
+		[`sum of cost of tests whose kind is "unit" is at most 15`, `sum of cost of tests whose kind is "unit" is at most 15`],
+		[`count of distinct status of tests whose kind is "unit" is 2`, `count of distinct status of tests whose kind is "unit" is 2`],
+		[`every status of tests is "passed"`, `every tests.status is "passed"`],
+		[`every .member that is 1 of tests is 1`, `every tests.member that is 1 is 1`],
+		[`every ids[2] of tests whose kind is "unit" exists`, `every ids[2] of tests whose kind is "unit" exists`],
+		[`every ids[2] of tests exists`, `every item 3 of tests.ids exists`],
+	] {
+		ergo._s_check_text(ergo._sentence(pair[0])) == pair[1]
+	}
+}
