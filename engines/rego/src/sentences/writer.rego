@@ -298,12 +298,22 @@ _s_id_part(def) := {"identified_by": _s_id_read(def.identified_by)} if is_string
 
 _s_id_part(def) := {} if not is_string(object.get(def, "identified_by", null))
 
-_s_id_read(text) := {"path": _s_model_path(fl.path)} if {
+_s_id_read(text) := {"form": _s_id_form(text)} if {
+	_s_id_form(text)
+} else := {"path": _s_model_path(fl.path)} if {
 	fl := _from_line(text)
 	object.keys(fl) == {"path"}
 	not "start" in object.keys(fl.path)
 	count(_s_from_paths_unsupported({"path": fl.path})) == 0
-} else := {"problems": [`identified_by is a path, like "id" or "build.number"`]}
+} else := {"problems": [`identified_by is a path, like "id" or "build.number", or its location, its position or its value`]}
+
+_s_id_form(text) := words[0] if {
+	parts := split(trim_space(text), " ")
+	parts[0] == "its"
+	words := [w | some w in array.slice(parts, 1, count(parts)); w != ""]
+	count(words) == 1
+	words[0] in {"location", "position", "value"}
+}
 
 _s_from_reads(subjects, _) := {} if not is_object(subjects)
 
@@ -450,6 +460,8 @@ _c_id(def) := {"identified_by": text} if {
 	is_array(object.get(def, "identified_by", null))
 	text := _path_name(def.identified_by)
 	object.get(_s_id_read(text), "path", null) == def.identified_by
+} else := {"identified_by": concat(" ", ["its", _id_form(def.identified_by)])} if {
+	_id_form(object.get(def, "identified_by", null))
 } else := {}
 
 _c_from_line(name, def, subjects) := concat("", [source, _c_whose(conds)]) if {

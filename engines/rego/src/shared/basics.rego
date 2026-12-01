@@ -24,6 +24,14 @@ _has_type("identified_by", v) if is_array(v)
 
 _has_type("identified_by", v) if is_string(v)
 
+_has_type("identified_by", v) if _id_form(v)
+
+_id_form(v) := v.form if {
+	is_object(v)
+	object.keys(v) == {"form"}
+	v.form in {"location", "position", "value"}
+}
+
 _has_type("min_subjects", v) if {
 	is_number(v)
 	v >= 0

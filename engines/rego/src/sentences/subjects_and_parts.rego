@@ -513,6 +513,8 @@ _s_blank_start(fl, subjects) := {concat("", ["\"", fl.path.steps[0], "\" isn't a
 
 _s_id_field(read) := {"identified_by": read.identified_by.path} if "path" in object.keys(object.get(read, "identified_by", {}))
 
+else := {"identified_by": read.identified_by} if "form" in object.keys(object.get(read, "identified_by", {}))
+
 else := {}
 
 _s_dotted_line(name, line) := object.union(line, {"path": object.union(line.path, {"kept_dot": true})}) if object.get(data.ergo_subject_sentences, "dotted", {})[name] == true
@@ -617,7 +619,23 @@ _s_subject_problems(_, def, _, _) := {} if not is_object(def)
 
 _s_field_problems(name, def, "from", reads, _) := reads[name].problems if is_string(object.get(def, "from", null))
 
-_s_field_problems(name, def, "identified_by", reads, lines) := sort(array.concat(object.get(reads[name].identified_by, "problems", []), [p | some p in _s_keyed_id_problem(object.get(lines, name, {}))])) if is_string(object.get(def, "identified_by", null))
+_s_field_problems(name, def, "identified_by", reads, lines) := sort(array.concat(object.get(reads[name].identified_by, "problems", []), [p | some p in (_s_keyed_id_problem(object.get(lines, name, {})) | _s_position_id_problem(object.get(lines, name, {}), reads[name].identified_by))])) if is_string(object.get(def, "identified_by", null))
+
+_s_position_id_problem(line, read) := {"its position needs a from line that reads a list: write its location"} if {
+	read == {"form": "position"}
+	not object.get(line, "every", false)
+	not "named_by_each_of" in object.keys(line)
+	_s_from_names(object.get(line, "path", {})) > 1
+}
+
+else := set()
+
+_s_from_names(path) := count([s | some s in object.get(path, "steps", []); not _s_index_step(s)]) + count({1 | object.get(path, "start", null) == "input"})
+
+_s_index_step(s) if {
+	is_object(s)
+	"index" in object.keys(s)
+}
 
 _s_keyed_id_problem(line) := {"not allowed with named by each of: the key is the id"} if "named_by_each_of" in object.keys(line)
 

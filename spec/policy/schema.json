@@ -162,7 +162,7 @@
         },
         "identified_by": {
           "type": "string",
-          "description": "A path written as in a sentence, like build.number."
+          "description": "A path written as in a sentence, like build.number, or its location, its position or its value."
         },
         "has": {
           "type": "object",

@@ -247,12 +247,12 @@ deployment:
   identified_by: id
 ```
 
-| Field           | Meaning                                                                                                                 | Default                                |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `description`   | What the subject is, in words anyone can read. The report copies it into its [`subjects`](#subjects-in-the-report).     | `""`                                   |
-| `from`          | Where the subjects are in the input, and which of them are in scope, written as a [from line](#from-lines).             | the input field named like the subject |
-| `identified_by` | The path, inside one subject, to the value that identifies it.                                                          | the whole subject                      |
-| `has`           | Names for paths inside the subject, so a check can write a short alias where a long path would go. See [Parts](#parts). | none                                   |
+| Field           | Meaning                                                                                                                                                                                     | Default                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `description`   | What the subject is, in words anyone can read. The report copies it into its [`subjects`](#subjects-in-the-report).                                                                         | `""`                                   |
+| `from`          | Where the subjects are in the input, and which of them are in scope, written as a [from line](#from-lines).                                                                                 | the input field named like the subject |
+| `identified_by` | The path, inside one subject, to the value that identifies it, or `its position`, `its location` or `its value`. See [Subjects with no id of their own](#subjects-with-no-id-of-their-own). | the whole subject                      |
+| `has`           | Names for paths inside the subject, so a check can write a short alias where a long path would go. See [Parts](#parts).                                                                     | none                                   |
 
 A `from` or `identified_by` that isn't a string, and the fields `applies_to` and `of`, are [written wrong](#policies-written-before-01). So is an `identified_by` that starts at `$input` or `$params`, like `$input.x`, because the path is read inside each subject.
 
@@ -304,6 +304,17 @@ When two subjects have the same id, there is no field that allows repeated ids, 
 
   Reading the same list flat, with `every distinct trails.pull_requests whose state is "MERGED"`, fails `$unique_ids` on `[7]`, because a filter never hides a doubt about identity: the pull request in `t1` is out of scope, and the ones in `t2` and `t3` are in scope and differ.
 - Copies that differ, like `"reason": "audit"` and `"reason": "release"` on the same id: `$unique_ids` fails even with `every distinct`, because Ergo won't pick between two pieces of evidence that disagree. Fix the data or the id.
+- Items that differ but have nothing inside them that tells them apart: identify them by where they are, with `identified_by: its position` or `its location`, as the next part says.
+
+### Subjects with no id of their own
+
+When nothing inside a subject tells it apart from the others, `identified_by` can take one of three forms in place of a path:
+
+- `its position` gives the subject's place in the lists its `from` line reads, counted from 1. With `from: every builds.tests` and the input `{"builds": [{"tests": [{"ok": true}, {"ok": true}]}, {"tests": [{"ok": true}]}]}`, the ids are `[1, 1]`, `[1, 2]` and `[2, 1]`. One list, or a child subject under its parent, gives a number, like `2`. The key of a member read with `every member of` is a part too, like `[1, "sign-off"]`, and a position written in the line adds none: `every builds[1].tests` on `{"builds": [{"tests": [{"ok": true}]}, {"tests": [{"ok": true}, {"ok": true}]}]}` gives the ids `1` and `2`. A `whose` doesn't renumber the subjects: each keeps its place in the list. A `from` line that can never read a list, like `builds.tests` without `every`, is written wrong, with `its position needs a from line that reads a list: write its location`.
+- `its location` gives the subject's place in the input, written as `locations` write it, like `/builds/0/tests/1`, and `""` for the whole input, so it's the one to write for `from: $input`.
+- `its value` gives the subject itself, for a list of text, numbers or true or false. A `lic` subject with `from: licenses` on `{"licenses": ["MIT", "GPL", "MIT"]}` has the ids `"MIT"`, `"GPL"` and `"MIT"`, so `$unique_ids` fails with `repeated lic ids is ["MIT"]`. An object, a list or `null` has no id, so `$unique_ids` fails for it, as `unusable` with a message like `item 2 of licenses is {"a": 1}, which isn't text, a number or true or false`, or as `null`.
+
+A position or a location gives every subject an id, a `null` item too, so one bad item no longer fails `$unique_ids` for all of them, and only its own checks fail. They tell subjects apart inside one report, and a field is the way to follow a subject from one report to the next. With `every distinct`, the merged copies take the id of the first one. A field really named like a form is written in quotes, like `identified_by: '"its position"'`.
 
 ### From lines
 
@@ -2165,7 +2176,7 @@ Pick the item on a `for` line instead, as the message says.
 
 In a `from` line or an `identified_by`, `named by` a bare word is written wrong too, with `unknown name <word>`, because there's no subject to read it from yet.
 
-Any other `$<word>`, like `$foo`, is written wrong with `unknown name $foo`, in a sentence, a `for` line, a `from` line or the `identified_by` of a part. A subject's `identified_by` is only a path, so `$foo` there says `identified_by is a path, like "id" or "build.number"`. The line is still read by its grammar first, so a syntax error in it is the problem you get, with `doesn't parse` or its own message, and an unknown name never hides it.
+Any other `$<word>`, like `$foo`, is written wrong with `unknown name $foo`, in a sentence, a `for` line, a `from` line or the `identified_by` of a part. A subject's `identified_by` is only a path or one of its three forms, so `$foo` there says `identified_by is a path, like "id" or "build.number", or its location, its position or its value`. The line is still read by its grammar first, so a syntax error in it is the problem you get, with `doesn't parse` or its own message, and an unknown name never hides it.
 
 ### Where a name resolves
 
@@ -2851,7 +2862,7 @@ Each entry has:
 
 - `description` is the subject's, or `""` when it has none. A `description` that isn't a string is [written wrong](#subjects) and shows as `""`.
 - `from` says how the subject is found, as a [from line](#from-lines) is written. A `from` written as a line is printed the same way whatever spaces it had. A subject without `from` reads the input field named like it. A `from` that is written wrong, because it isn't a string or can't be read, shows as `<invalid from>`. So does one that reads but has a problem, like `values of mixed types`, and the `from` of a subject with `applies_to` or `of`, because those fields said how it was found.
-- `identified_by` is the path of the subject's id, or `null` when it has none, and the whole subject is its id. A subject that narrows another has the id of the one it narrows, also when its `from` is written wrong. An id that is written wrong shows as `<invalid identified_by>`.
+- `identified_by` is the path of the subject's id, `its location`, `its position` or `its value`, or `null` when it has none, and the whole subject is its id. A subject that narrows another has the id of the one it narrows, also when its `from` is written wrong. An id that is written wrong shows as `<invalid identified_by>`.
 - `parts` lists every [part](#parts) the subject has, including the ones it keeps from a subject it narrows, by alias. Each is `{"from": ..., "identified_by": ...}`, with `from` written the way a sentence writes a path, so `"  dd.b "` is `dd.b` and `x[$params.k]` is `x named by $params.k`, and `identified_by` the path of the part's id or `null` when it has none. For the policy under [Parts](#parts) it is
 
   ```json

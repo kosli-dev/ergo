@@ -38,6 +38,39 @@ test_a_subject_in_a_field_of_each_item_without_an_id_is_named_by_its_item if {
 	p.ats == ["/xs/0", "/xs/2"]
 }
 
+by_value(req) := {"form": "value"} if is_object(req)
+
+test_an_object_or_a_list_under_its_value_has_no_id_and_is_unusable_and_not_absent if {
+	every pair in [[{"a": 1}, `{"a": 1}`], [["GPL"], `["GPL"]`]] {
+		p := ergo._id_fault_place({"subject": pair[0], "at": "/licenses/1", "c": ["licenses", 1]}, {"subject": "d"}, {"licenses": ["MIT", pair[0]]}) with ergo._id_of as by_value
+		p.cause == "unusable"
+		p.listed == true
+		p.text == concat("", ["item 2 of licenses is ", pair[1], ", which isn't text, a number or true or false"])
+		p.at == "/licenses/1"
+		p.value == pair[0]
+	}
+}
+
+test_the_read_of_an_id_by_its_value_holds_the_value_it_read_when_it_cannot_be_used if {
+	every v in [{"a": 1}, ["GPL"]] {
+		p := ergo._id_fault_place({"subject": v, "at": "/licenses/1", "c": ["licenses", 1]}, {"subject": "d"}, {"licenses": ["MIT", v]}) with ergo._id_of as by_value
+		ergo._ms_item_read({"subject": "d"}, p, ["licenses"]) == {"name": "licenses[1]", "value": v, "locations": ["/licenses/1"], "outcome": "unusable"} with ergo._id_of as by_value
+	}
+}
+
+test_a_null_under_its_value_stays_null if {
+	p := ergo._id_fault_place({"subject": null, "at": "/licenses/2", "c": ["licenses", 2]}, {"subject": "d"}, {"licenses": ["MIT", 1, null]}) with ergo._id_of as by_value
+	p.cause == "null"
+	p.text == "item 3 of licenses is null"
+}
+
+test_a_whole_input_under_its_value_is_named_from_the_input if {
+	p := ergo._id_fault_place({"subject": {"ok": true}, "at": "", "c": []}, {"subject": "d"}, {"ok": true}) with ergo._id_of as by_value
+	p.cause == "unusable"
+	p.listed == false
+	p.text == `$input is {"ok": true}, which isn't text, a number or true or false`
+}
+
 test_a_subject_that_is_the_whole_input_without_an_id_is_named_from_the_input if {
 	p := ergo._id_fault_place({"subject": {"x": 1}, "at": "", "c": []}, {"subject": "d"}, {"x": 1}) with ergo._id_of as id_path
 	p.listed == false
@@ -114,6 +147,13 @@ test_a_subject_outside_any_list_puts_its_id_read_on_the_row_and_has_no_entry if 
 	r.message == "thing.id is missing"
 	r.failures == []
 	r.inputs[1] == {"name": "thing.id", "value": null, "locations": ["/thing"], "outcome": "absent"}
+}
+
+test_a_subject_outside_any_list_by_its_value_keeps_the_value_it_read_in_its_id_read_on_the_row if {
+	row := {"check": "$unique_ids", "inputs": [{"name": "repeated d ids", "value": [], "locations": []}], "passed": true, "cause": "satisfied"}
+	place := object.union(id_fault_place(["thing"], "/thing", "unusable", "thing is {\"ok\": true}, which isn't text, a number or true or false"), {"listed": false, "value": {"ok": true}})
+	r := ergo._with_id_faults(row, [place], {"thing": {"ok": true}}, {"subject": "d"})
+	r.inputs[1] == {"name": "thing", "value": {"ok": true}, "locations": ["/thing"], "outcome": "unusable"}
 }
 
 test_the_message_names_three_subjects_without_an_id_and_counts_the_rest if {

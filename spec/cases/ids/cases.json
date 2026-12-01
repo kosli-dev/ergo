@@ -1,0 +1,4389 @@
+[
+  {
+    "description": "subjects identified by their position in a list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "ds",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "gives each item its place in the list, counted from 1, so two items that are exactly the same pass $unique_ids",
+        "rules": [
+          "ids.forms",
+          "ids.unique"
+        ],
+        "input": {
+          "ds": [
+            {
+              "ok": true
+            },
+            {
+              "ok": true
+            }
+          ]
+        },
+        "requirements": {
+          "r": {
+            "status": "met"
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated d ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "d"
+            }
+          }
+        ]
+      },
+      {
+        "description": "gives a null item an id, so only its own check fails, as not_an_object",
+        "rules": [
+          "ids.forms",
+          "ids.unique",
+          "subjects.not_an_object"
+        ],
+        "input": {
+          "ds": [
+            {
+              "id": "a",
+              "ok": true
+            },
+            null
+          ]
+        },
+        "requirements": {
+          "r": {
+            "status": "not_met"
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated d ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ds/1"
+                    ],
+                    "name": "ok",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "d is null, which isn't an object",
+                "name": "ok exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/1"
+                ],
+                "name": "ok",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "d is null, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "d"
+            }
+          }
+        ]
+      },
+      {
+        "description": "gives items that are text their place too, whatever their value",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": {
+          "ds": [
+            "a",
+            "a"
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated d ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ds/0"
+                    ],
+                    "name": "ok",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "d is \"a\", which isn't an object",
+                "name": "ok exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/0"
+                ],
+                "name": "ok",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "d is \"a\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ds/1"
+                    ],
+                    "name": "ok",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "d is \"a\", which isn't an object",
+                "name": "ok exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/1"
+                ],
+                "name": "ok",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "d is \"a\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "d"
+            }
+          }
+        ]
+      },
+      {
+        "description": "lists its identified_by as its position in the report",
+        "rules": [
+          "report.subjects",
+          "sentence.id.forms"
+        ],
+        "input": {
+          "ds": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        "report": {
+          "subjects": {
+            "d": {
+              "description": "",
+              "from": "ds",
+              "identified_by": "its position",
+              "parts": {}
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a whose and the position of a subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "ds whose keep exists",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "keeps each item's place in the list, so the item a whose leaves out still holds position 1",
+        "rules": [
+          "ids.input",
+          "ids.forms"
+        ],
+        "input": {
+          "ds": [
+            {
+              "ok": true
+            },
+            {
+              "keep": true,
+              "ok": true
+            }
+          ]
+        },
+        "requirements": {
+          "r": {
+            "subjects": {
+              "matching": 1,
+              "total": 2
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ds/0"
+                    ],
+                    "name": "keep",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/d/from"
+                ],
+                "message": "keep is missing",
+                "name": "keep exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/0"
+                ],
+                "name": "keep",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "keep is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/1/keep"
+                ],
+                "name": "keep",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position through two lists",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "every builds.tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has a part for each list, outermost first, and the report holds it as a list",
+        "rules": [
+          "ids.forms",
+          "ids.printed"
+        ],
+        "input": {
+          "builds": [
+            {
+              "tests": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "tests": [
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated t ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                1
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                2
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                2,
+                1
+              ],
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "keeps the walk's order for the rows, not the order of the ids",
+        "rules": [
+          "ids.forms",
+          "order"
+        ],
+        "input": {
+          "builds": [
+            {
+              "tests": [
+                {
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "tests": []
+            },
+            {
+              "tests": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                1
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/2/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                3,
+                1
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/2/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                3,
+                2
+              ],
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position through a list picked by its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "every builds[1].tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has no part for the position written in the line",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": {
+          "builds": [
+            {
+              "tests": [
+                {
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "tests": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/1/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position through a list the input starts with",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "every $input.tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has a part for the item of the input before the part for the test",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": [
+          {
+            "tests": [
+              {
+                "ok": true
+              }
+            ]
+          },
+          {
+            "tests": [
+              {
+                "ok": true
+              },
+              {
+                "ok": true
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/0/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                1
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                2,
+                1
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                2,
+                2
+              ],
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position through an item of the input picked by its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "every $input[1].tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has no part for the position written at the start of the line",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": [
+          {
+            "tests": [
+              {
+                "ok": true
+              }
+            ]
+          },
+          {
+            "tests": [
+              {
+                "ok": true
+              },
+              {
+                "ok": true
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position through a name that holds a list in one item and not in another",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "every builds.tags",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "t is a non-empty string"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has a part only for the lists the walk read",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": {
+          "builds": [
+            {
+              "tags": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "tags": "c"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tags/0"
+                ],
+                "name": "t",
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                1
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tags/1"
+                ],
+                "name": "t",
+                "value": "b"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                2
+              ],
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/1/tags"
+                ],
+                "name": "t",
+                "value": "c"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position through the members of an object",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "e": {
+          "from": "every member of records.evidence",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "e",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has the key of each member as its last part",
+        "rules": [
+          "ids.forms",
+          "subjects.every.member.id"
+        ],
+        "input": {
+          "records": [
+            {
+              "evidence": {
+                "sign-off": {
+                  "ok": true
+                },
+                "review": {
+                  "ok": true
+                }
+              }
+            },
+            {
+              "evidence": {
+                "sign-off": {
+                  "ok": true
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated e ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "e"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/records/0/evidence/review/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                "review"
+              ],
+              "type": "e"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/records/0/evidence/sign-off/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                1,
+                "sign-off"
+              ],
+              "type": "e"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/records/1/evidence/sign-off/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [
+                2,
+                "sign-off"
+              ],
+              "type": "e"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a location through the members of an object",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "e": {
+          "from": "every member of records.evidence",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "e",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is the place of each member in the input",
+        "rules": [
+          "ids.forms",
+          "subjects.every.member.id",
+          "location.start"
+        ],
+        "input": {
+          "records": [
+            {
+              "evidence": {
+                "sign-off": {
+                  "ok": true
+                }
+              }
+            },
+            {
+              "evidence": {
+                "sign-off": {
+                  "ok": true
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated e ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "e"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/records/0/evidence/sign-off/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/records/0/evidence/sign-off",
+              "type": "e"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/records/1/evidence/sign-off/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/records/1/evidence/sign-off",
+              "type": "e"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "members of a parent identified by their position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "record": {
+          "from": "records",
+          "identified_by": "id"
+        },
+        "evidence": {
+          "from": "every member of record.evidence",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "evidence",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "have the key alone, because the parent is where the walk starts",
+        "rules": [
+          "ids.forms",
+          "subjects.every.member.id",
+          "subjects.chain"
+        ],
+        "input": {
+          "records": [
+            {
+              "id": "r1",
+              "evidence": {
+                "sign-off": {
+                  "ok": true
+                }
+              }
+            },
+            {
+              "id": "r2",
+              "evidence": {
+                "sign-off": {
+                  "ok": true
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/records/0/evidence/sign-off/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "sign-off",
+              "in": {
+                "record": "r1"
+              },
+              "type": "evidence"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/records/1/evidence/sign-off/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "sign-off",
+              "in": {
+                "record": "r2"
+              },
+              "type": "evidence"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a child subject and its parent identified by their position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pull request": {
+          "from": "prs",
+          "identified_by": "its position"
+        },
+        "commit": {
+          "from": "every \"pull request\".commits",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "counts the child's position from its parent, and names the parent by its position under in",
+        "rules": [
+          "ids.forms",
+          "subjects.chain",
+          "ids.unique",
+          "subjects.chain.count"
+        ],
+        "input": {
+          "prs": [
+            {
+              "commits": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "commits": [
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/commits/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "in": {
+                "pull request": 1
+              },
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/commits/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "in": {
+                "pull request": 1
+              },
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/1/commits/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "in": {
+                "pull request": 2
+              },
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "subjects identified by their location",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "ds",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "gives each item its place in the input as a JSON Pointer, a null item too",
+        "rules": [
+          "ids.forms",
+          "ids.unique",
+          "location.start"
+        ],
+        "input": {
+          "ds": [
+            {
+              "ok": true
+            },
+            null
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated d ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/ds/0",
+              "type": "d"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ds/1"
+                    ],
+                    "name": "ok",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "d is null, which isn't an object",
+                "name": "ok exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/1"
+                ],
+                "name": "ok",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "d is null, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "/ds/1",
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a location through two lists",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "every builds.results",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is the whole place in the input",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": {
+          "builds": [
+            {
+              "results": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/results/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/builds/0/results/0",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/results/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/builds/0/results/1",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the whole input identified by its location",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "$input",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has the empty pointer as its id, which is an id",
+        "rules": [
+          "ids.forms",
+          "unique_ids"
+        ],
+        "input": {
+          "ok": true
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated d ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "",
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the whole input identified by its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "$input",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "has no part when the input is an object, so its id is an empty list",
+        "rules": [
+          "ids.forms",
+          "sentence.id.forms"
+        ],
+        "input": {
+          "ok": true
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated d ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": [],
+              "type": "d"
+            }
+          }
+        ]
+      },
+      {
+        "description": "has one part for each item when the input is a list",
+        "rules": [
+          "ids.forms"
+        ],
+        "input": [
+          {
+            "ok": true
+          },
+          {
+            "ok": true
+          }
+        ],
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "its position on a from line that can never read a list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "builds.tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, with a problem that points to its location",
+        "rules": [
+          "sentence.id.forms",
+          "ids.forms",
+          "subjects.from.list"
+        ],
+        "input": {
+          "builds": {
+            "tests": [
+              {
+                "ok": true
+              }
+            ]
+          }
+        },
+        "requirements": {
+          "r": {
+            "status": "not_met"
+          }
+        },
+        "report": {
+          "subjects": {
+            "t": {
+              "description": "",
+              "from": "builds.tests",
+              "identified_by": "its position",
+              "parts": {}
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.t.identified_by",
+                "value": [
+                  "its position needs a from line that reads a list: write its location"
+                ]
+              }
+            ],
+            "message": "subjects.t.identified_by: its position needs a from line that reads a list: write its location",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "its position on a child subject read without every",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "art": {
+          "from": "arts",
+          "identified_by": "id"
+        },
+        "pr": {
+          "from": "art.pr",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because the line has two names and no every",
+        "rules": [
+          "sentence.id.forms",
+          "subjects.from.names"
+        ],
+        "input": {
+          "arts": [
+            {
+              "id": "a",
+              "pr": {
+                "ok": true
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.pr.identified_by",
+                "value": [
+                  "its position needs a from line that reads a list: write its location"
+                ]
+              }
+            ],
+            "message": "subjects.pr.identified_by: its position needs a from line that reads a list: write its location",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "its location on a from line that can never read a list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "builds.tests",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is fine, because a location needs no list",
+        "rules": [
+          "sentence.id.forms",
+          "ids.forms"
+        ],
+        "input": {
+          "builds": {
+            "tests": {
+              "ok": true
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/tests/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/builds/tests",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a form on a subject listed by named by each of",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "s": {
+          "from": "scans named by each of $params.k",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "s",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": [
+        "a"
+      ]
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because the key is the id",
+        "rules": [
+          "subjects.keyed.id",
+          "ids.source"
+        ],
+        "input": {
+          "scans": {
+            "a": {
+              "ok": true
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.identified_by",
+                "value": [
+                  "not allowed with named by each of: the key is the id"
+                ]
+              }
+            ],
+            "message": "subjects.s.identified_by: not allowed with named by each of: the key is the id",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a form on a subject that narrows another",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "job": {
+          "from": "jobs",
+          "identified_by": "its position"
+        },
+        "open job": {
+          "from": "job whose state is \"open\"",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "open job",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because it has the id of the subject it narrows",
+        "rules": [
+          "subjects.narrow.id",
+          "ids.source"
+        ],
+        "input": {
+          "jobs": [
+            {
+              "state": "open",
+              "ok": true
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"open job\".identified_by",
+                "value": [
+                  "not allowed on a subject that narrows another"
+                ]
+              }
+            ],
+            "message": "subjects.\"open job\".identified_by: not allowed on a subject that narrows another",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "open job"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a subject that narrows one identified by its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "job": {
+          "from": "jobs",
+          "identified_by": "its position"
+        },
+        "open job": {
+          "from": "job whose state is \"open\""
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "open job",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "keeps the position the job has in the list, whatever its own whose leaves out",
+        "rules": [
+          "subjects.narrow.id",
+          "ids.input"
+        ],
+        "input": {
+          "jobs": [
+            {
+              "state": "closed",
+              "ok": true
+            },
+            {
+              "state": "open",
+              "ok": true
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/jobs/0/state"
+                    ],
+                    "name": "state",
+                    "outcome": "usable",
+                    "value": "closed"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/open job/from"
+                ],
+                "message": "state is \"closed\"",
+                "name": "state is \"open\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/jobs/0/state"
+                ],
+                "name": "state",
+                "outcome": "usable",
+                "value": "closed"
+              }
+            ],
+            "message": "state is \"closed\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "open job"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/jobs/1/state"
+                ],
+                "name": "state",
+                "value": "open"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "open job"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/jobs/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "open job"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every distinct with its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "c": {
+          "from": "every distinct sbom.components",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "c",
+          "min_subjects": 0,
+          "checks": {
+            "c": "version exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "gives the merged copies the position of the first one, so the ids can skip one",
+        "rules": [
+          "ids.input",
+          "subjects.distinct",
+          "ids.forms"
+        ],
+        "input": {
+          "sbom": {
+            "components": [
+              {
+                "name": "a",
+                "version": "1"
+              },
+              {
+                "name": "b",
+                "version": "1"
+              },
+              {
+                "name": "a",
+                "version": "1"
+              },
+              {
+                "name": "c",
+                "version": "1"
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated c ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "c"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/sbom/components/0/version",
+                  "/sbom/components/2/version"
+                ],
+                "name": "version",
+                "value": "1"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "c"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/sbom/components/1/version"
+                ],
+                "name": "version",
+                "value": "1"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "type": "c"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/sbom/components/3/version"
+                ],
+                "name": "version",
+                "value": "1"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 4,
+              "type": "c"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every distinct with its location",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "c": {
+          "from": "every distinct sbom.components",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "c",
+          "min_subjects": 0,
+          "checks": {
+            "c": "version exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "gives the merged copies the location of the first one, and the rows list every copy",
+        "rules": [
+          "ids.input",
+          "subjects.distinct",
+          "ids.forms"
+        ],
+        "input": {
+          "sbom": {
+            "components": [
+              {
+                "name": "a",
+                "version": "1"
+              },
+              {
+                "name": "a",
+                "version": "1"
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/sbom/components/0/version",
+                  "/sbom/components/1/version"
+                ],
+                "name": "version",
+                "value": "1"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/sbom/components/0",
+              "type": "c"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a child of merged copies identified by its location",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "every distinct builds",
+          "identified_by": "id"
+        },
+        "test": {
+          "from": "every build.tests",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "test",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "takes its place under the first copy of its parent",
+        "rules": [
+          "ids.input",
+          "subjects.distinct",
+          "ids.forms"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "a",
+              "tests": [
+                {
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "tests": [
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/ok",
+                  "/builds/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/builds/0/tests/0",
+              "in": {
+                "build": "a"
+              },
+              "type": "test"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a grandchild of merged copies identified by its location",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "top": {
+          "from": "every distinct tops",
+          "identified_by": "id"
+        },
+        "mid": {
+          "from": "every top.mids",
+          "identified_by": "id"
+        },
+        "leaf": {
+          "from": "every mid.leaves",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "leaf",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "takes its place under the first copy of its grandparent",
+        "rules": [
+          "ids.input",
+          "subjects.distinct",
+          "ids.forms",
+          "subjects.chain.levels"
+        ],
+        "input": {
+          "tops": [
+            {
+              "id": "t",
+              "mids": [
+                {
+                  "id": "m",
+                  "leaves": [
+                    {
+                      "ok": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "t",
+              "mids": [
+                {
+                  "id": "m",
+                  "leaves": [
+                    {
+                      "ok": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/tops/0/mids/0/leaves/0/ok",
+                  "/tops/1/mids/0/leaves/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/tops/0/mids/0/leaves/0",
+              "in": {
+                "mid": "m",
+                "top": "t"
+              },
+              "type": "leaf"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a child of merged copies identified by its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "every distinct builds",
+          "identified_by": "id"
+        },
+        "test": {
+          "from": "every build.tests",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "test",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "counts its position from its parent",
+        "rules": [
+          "ids.forms",
+          "subjects.distinct"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "a",
+              "tests": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "id": "a",
+              "tests": [
+                {
+                  "ok": true
+                },
+                {
+                  "ok": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/ok",
+                  "/builds/1/tests/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "in": {
+                "build": "a"
+              },
+              "type": "test"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/1/ok",
+                  "/builds/1/tests/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": 2,
+              "in": {
+                "build": "a"
+              },
+              "type": "test"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "subjects identified by their value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "lic": {
+          "from": "licenses",
+          "identified_by": "its value"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "lic",
+          "min_subjects": 0,
+          "checks": {
+            "c": "lic is a non-empty string"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "gives each text its own value as its id, so a repeated value fails $unique_ids",
+        "rules": [
+          "ids.forms",
+          "unique_ids"
+        ],
+        "input": {
+          "licenses": [
+            "MIT",
+            "GPL",
+            "MIT"
+          ]
+        },
+        "requirements": {
+          "r": {
+            "status": "not_met"
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$unique_ids",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/0",
+                  "/licenses/2"
+                ],
+                "name": "repeated lic ids",
+                "value": [
+                  "MIT"
+                ]
+              }
+            ],
+            "message": "repeated lic ids is [\"MIT\"]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/0"
+                ],
+                "name": "lic",
+                "value": "MIT"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "MIT",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/1"
+                ],
+                "name": "lic",
+                "value": "GPL"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "GPL",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/2"
+                ],
+                "name": "lic",
+                "value": "MIT"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "MIT",
+              "type": "lic"
+            }
+          }
+        ]
+      },
+      {
+        "description": "gives numbers and true or false their own value, and tells 1 from \"1\"",
+        "rules": [
+          "ids.forms",
+          "unique_ids"
+        ],
+        "input": {
+          "licenses": [
+            1,
+            "1",
+            true,
+            0
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated lic ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/0"
+                    ],
+                    "name": "lic",
+                    "outcome": "usable",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "lic is 1",
+                "name": "lic is a non-empty string"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/0"
+                ],
+                "name": "lic",
+                "outcome": "usable",
+                "value": 1
+              }
+            ],
+            "message": "lic is 1",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": 1,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/1"
+                ],
+                "name": "lic",
+                "value": "1"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "1",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/2"
+                    ],
+                    "name": "lic",
+                    "outcome": "usable",
+                    "value": true
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "lic is true",
+                "name": "lic is a non-empty string"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/2"
+                ],
+                "name": "lic",
+                "outcome": "usable",
+                "value": true
+              }
+            ],
+            "message": "lic is true",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": true,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/3"
+                    ],
+                    "name": "lic",
+                    "outcome": "usable",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "lic is 0",
+                "name": "lic is a non-empty string"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/3"
+                ],
+                "name": "lic",
+                "outcome": "usable",
+                "value": 0
+              }
+            ],
+            "message": "lic is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": 0,
+              "type": "lic"
+            }
+          }
+        ]
+      },
+      {
+        "description": "gives no id to an object or a list, which fail $unique_ids as unusable, or to null, which fails as null",
+        "rules": [
+          "ids.forms",
+          "unique_ids"
+        ],
+        "input": {
+          "licenses": [
+            "MIT",
+            {
+              "a": 1
+            },
+            null,
+            [
+              "GPL"
+            ]
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/1"
+                    ],
+                    "name": "licenses[1]",
+                    "outcome": "unusable",
+                    "value": {
+                      "a": 1
+                    }
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/licenses/1"
+                ],
+                "message": "item 2 of licenses is {\"a\": 1}, which isn't text, a number or true or false",
+                "name": "item 2 of licenses",
+                "value": {
+                  "a": 1
+                }
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/2"
+                    ],
+                    "name": "licenses[2]",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/licenses/2"
+                ],
+                "message": "item 3 of licenses is null",
+                "name": "item 3 of licenses",
+                "value": null
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/3"
+                    ],
+                    "name": "licenses[3]",
+                    "outcome": "unusable",
+                    "value": [
+                      "GPL"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/licenses/3"
+                ],
+                "message": "item 4 of licenses is [\"GPL\"], which isn't text, a number or true or false",
+                "name": "item 4 of licenses",
+                "value": [
+                  "GPL"
+                ]
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated lic ids",
+                "value": []
+              }
+            ],
+            "message": "item 2 of licenses is {\"a\": 1}, which isn't text, a number or true or false; item 3 of licenses is null; item 4 of licenses is [\"GPL\"], which isn't text, a number or true or false",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/0"
+                ],
+                "name": "lic",
+                "value": "MIT"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "MIT",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/1"
+                    ],
+                    "name": "lic",
+                    "outcome": "usable",
+                    "value": {
+                      "a": 1
+                    }
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "lic is {\"a\": 1}",
+                "name": "lic is a non-empty string"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/1"
+                ],
+                "name": "lic",
+                "outcome": "usable",
+                "value": {
+                  "a": 1
+                }
+              }
+            ],
+            "message": "lic is {\"a\": 1}",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/2"
+                    ],
+                    "name": "lic",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "lic is null",
+                "name": "lic is a non-empty string"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/2"
+                ],
+                "name": "lic",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "lic is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/3"
+                    ],
+                    "name": "lic",
+                    "outcome": "usable",
+                    "value": [
+                      "GPL"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "lic is [\"GPL\"]",
+                "name": "lic is a non-empty string"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/3"
+                ],
+                "name": "lic",
+                "outcome": "usable",
+                "value": [
+                  "GPL"
+                ]
+              }
+            ],
+            "message": "lic is [\"GPL\"]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a whose and subjects identified by their value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "lic": {
+          "from": "licenses that is \"MIT\"",
+          "identified_by": "its value"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "lic",
+          "min_subjects": 0,
+          "checks": {
+            "c": "lic is a non-empty string"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "still counts the values the whose leaves out, so a repeated one fails $unique_ids",
+        "rules": [
+          "ids.filters",
+          "unique_ids"
+        ],
+        "input": {
+          "licenses": [
+            "MIT",
+            "GPL",
+            "GPL"
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$unique_ids",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/1",
+                  "/licenses/2"
+                ],
+                "name": "repeated lic ids",
+                "value": [
+                  "GPL"
+                ]
+              }
+            ],
+            "message": "repeated lic ids is [\"GPL\"]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/0"
+                ],
+                "name": "lic",
+                "value": "MIT"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "MIT",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/1"
+                    ],
+                    "name": "lic",
+                    "outcome": "usable",
+                    "value": "GPL"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/lic/from"
+                ],
+                "message": "lic is \"GPL\"",
+                "name": "lic is \"MIT\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/1"
+                ],
+                "name": "lic",
+                "outcome": "usable",
+                "value": "GPL"
+              }
+            ],
+            "message": "lic is \"GPL\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "GPL",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/licenses/2"
+                    ],
+                    "name": "lic",
+                    "outcome": "usable",
+                    "value": "GPL"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/lic/from"
+                ],
+                "message": "lic is \"GPL\"",
+                "name": "lic is \"MIT\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/2"
+                ],
+                "name": "lic",
+                "outcome": "usable",
+                "value": "GPL"
+              }
+            ],
+            "message": "lic is \"GPL\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "GPL",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/0"
+                ],
+                "name": "lic",
+                "value": "MIT"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "MIT",
+              "type": "lic"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "subjects in a field of each item identified by their value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "lic": {
+          "from": "every xs.lic",
+          "identified_by": "its value"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "lic",
+          "min_subjects": 0,
+          "checks": {
+            "c": "lic exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "keep in the read of the id the object that can't be an id",
+        "rules": [
+          "ids.forms",
+          "unique_ids"
+        ],
+        "input": {
+          "xs": [
+            {
+              "lic": "MIT"
+            },
+            {
+              "lic": {
+                "a": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/xs/1/lic"
+                    ],
+                    "name": "xs[1].lic",
+                    "outcome": "unusable",
+                    "value": {
+                      "a": 1
+                    }
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/xs/1"
+                ],
+                "message": "lic is {\"a\": 1}, which isn't text, a number or true or false",
+                "name": "item 2 of xs",
+                "value": {
+                  "lic": {
+                    "a": 1
+                  }
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated lic ids",
+                "value": []
+              }
+            ],
+            "message": "item 2 of xs: lic is {\"a\": 1}, which isn't text, a number or true or false",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/xs/0/lic"
+                ],
+                "name": "lic",
+                "value": "MIT"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "MIT",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/xs/1/lic"
+                ],
+                "name": "lic",
+                "value": {
+                  "a": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the whole input identified by its value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "$input",
+          "identified_by": "its value"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "gives no id to an input that is an object, and names it from where it was read",
+        "rules": [
+          "ids.forms",
+          "unique_ids"
+        ],
+        "input": {
+          "ok": true
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$unique_ids",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated d ids",
+                "value": []
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input",
+                "outcome": "unusable",
+                "value": {
+                  "ok": true
+                }
+              }
+            ],
+            "message": "$input is {\"ok\": true}, which isn't text, a number or true or false",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "members identified by their value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "e": {
+          "from": "every member of flags",
+          "identified_by": "its value"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "e",
+          "min_subjects": 0,
+          "checks": {
+            "c": "e is a non-empty string"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "take the value of each member, not its key",
+        "rules": [
+          "ids.forms",
+          "subjects.every.member.id"
+        ],
+        "input": {
+          "flags": {
+            "a": "on",
+            "b": "off"
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/flags/a"
+                ],
+                "name": "e",
+                "value": "on"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "on",
+              "type": "e"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/flags/b"
+                ],
+                "name": "e",
+                "value": "off"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "off",
+              "type": "e"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every distinct with its value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "lic": {
+          "from": "every distinct licenses",
+          "identified_by": "its value"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "lic",
+          "min_subjects": 0,
+          "checks": {
+            "c": "lic is a non-empty string"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "merges the copies first, so no value repeats",
+        "rules": [
+          "ids.input",
+          "subjects.distinct"
+        ],
+        "input": {
+          "licenses": [
+            "MIT",
+            "GPL",
+            "MIT"
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated lic ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/0",
+                  "/licenses/2"
+                ],
+                "name": "lic",
+                "value": "MIT"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "MIT",
+              "type": "lic"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/licenses/1"
+                ],
+                "name": "lic",
+                "value": "GPL"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "GPL",
+              "type": "lic"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field named like a form",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "ds",
+          "identified_by": "\"its position\""
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is read when written in quotes",
+        "rules": [
+          "sentence.id.forms",
+          "sentence.path.string"
+        ],
+        "input": {
+          "ds": [
+            {
+              "its position": "x",
+              "ok": true
+            },
+            {
+              "its position": "y",
+              "ok": true
+            }
+          ]
+        },
+        "report": {
+          "subjects": {
+            "d": {
+              "description": "",
+              "from": "ds",
+              "identified_by": "\"its position\"",
+              "parts": {}
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/0/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "x",
+              "type": "d"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/ds/1/ok"
+                ],
+                "name": "ok",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "y",
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a form on a part",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "ds",
+          "identified_by": "id",
+          "has": {
+            "m": {
+              "from": "meta",
+              "identified_by": "its position"
+            }
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because a part is identified by a path",
+        "rules": [
+          "parts.syntax",
+          "sentence.id.forms"
+        ],
+        "input": {
+          "ds": [
+            {
+              "id": "a",
+              "ok": true,
+              "meta": {}
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.d.has.m",
+                "value": [
+                  "identified_by: doesn't parse"
+                ]
+              }
+            ],
+            "message": "subjects.d.has.m: identified_by: doesn't parse",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a near miss of a form",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": {
+          "from": "ds",
+          "identified_by": "its order"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "min_subjects": 0,
+          "checks": {
+            "c": "ok exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, with a problem that names the three forms",
+        "rules": [
+          "sentence.id.forms",
+          "subjects.id"
+        ],
+        "input": {
+          "ds": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.d.identified_by",
+                "value": [
+                  "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                ]
+              }
+            ],
+            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

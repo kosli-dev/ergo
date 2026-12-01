@@ -2,8 +2,6 @@ package ergo
 
 import rego.v1
 
-_entry_ref(entry, req) := object.union(_entry_ref_of(entry, req), _row_in)
-
 _entry_ref_of(entry, req) := {"type": _subject_type_of(req), "id": entry.key} if "key" in object.keys(entry)
 
 _entry_ref_of(entry, req) := _subject_ref(entry.subject, req) if {

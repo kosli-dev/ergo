@@ -14,6 +14,11 @@ pub const INVALID_FROM: &str = "<invalid from>";
 
 pub const INVALID_IDENTIFIED_BY: &str = "<invalid identified_by>";
 pub const KEYED_ID_PROBLEM: &str = "not allowed with named by each of: the key is the id";
+pub const POSITION_ID_PROBLEM: &str =
+    "its position needs a from line that reads a list: write its location";
+pub fn keeps_id_text(problem: &str) -> bool {
+    problem == KEYED_ID_PROBLEM || problem == POSITION_ID_PROBLEM
+}
 pub const EACH_START_PROBLEM: &str = "named by each of takes a list from $params or $input, so it can't start at a field or a subject";
 const MAX_WALK_STEPS: usize = 10;
 
@@ -76,11 +81,25 @@ impl Source {
     }
 }
 
+/// Where a subject's id comes from: a path inside the subject, or one of the
+/// forms `its location`, `its position` and `its value`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Id {
+    /// A path read inside the subject, like `build.number`.
+    Path(Vec<Step>),
+    /// `its location`: the subject's place in the input, as a JSON Pointer.
+    Location,
+    /// `its position`: a part for each list or members the `from` line read.
+    Position,
+    /// `its value`: the subject itself, when it is text, a number or true or false.
+    Value,
+}
+
 #[derive(Debug, Clone)]
 pub struct Lowered {
     pub source: Source,
     pub filters: Vec<Filter>,
-    pub id: Option<Vec<Step>>,
+    pub id: Option<Id>,
     pub from_text: String,
 }
 
@@ -124,7 +143,7 @@ struct Raw<'a> {
 struct Own {
     source: Option<Source>,
     filters: Vec<Filter>,
-    id: Option<Vec<Step>>,
+    id: Option<Id>,
     id_text: Option<String>,
     from_text: String,
 }
@@ -667,7 +686,7 @@ impl Raws<'_, '_> {
                 let other_problem = problems
                     .get(&at)
                     .and_then(|p| p.get(&id_at))
-                    .is_some_and(|texts| texts.iter().any(|text| text != KEYED_ID_PROBLEM));
+                    .is_some_and(|texts| texts.iter().any(|text| !keeps_id_text(text)));
                 if other_problem {
                     Some(INVALID_IDENTIFIED_BY.to_string())
                 } else {
@@ -744,7 +763,37 @@ fn plain_text(steps: &[Step]) -> String {
     }
 }
 
-fn read_id(text: &str) -> Option<(Vec<Step>, String)> {
+fn id_form(text: &str) -> Option<(Id, String)> {
+    let rest = text.trim().strip_prefix("its")?;
+    let word = rest.trim_start_matches(' ');
+    if word.len() == rest.len() {
+        return None;
+    }
+    let form = match word {
+        "location" => Id::Location,
+        "position" => Id::Position,
+        "value" => Id::Value,
+        _ => return None,
+    };
+    Some((form, format!("its {word}")))
+}
+
+fn reads_no_list(line: &s::FromLine) -> bool {
+    if line.every || line.named_by_each_of.is_some() {
+        return false;
+    }
+    let named_start = matches!(
+        line.path.start,
+        s::Start::Field { .. } | s::Start::Quoted(_) | s::Start::Input
+    );
+    lower::keyed_steps(&line.path)
+        .is_ok_and(|steps| named_steps(&steps) + usize::from(named_start) > 1)
+}
+
+fn read_id(text: &str) -> Option<(Id, String)> {
+    if let Some(form) = id_form(text) {
+        return Some(form);
+    }
     let line = s::parse_from(text).ok()?;
     if line.every || line.distinct || line.named_by_each_of.is_some() || !line.whose.is_empty() {
         return None;
@@ -754,7 +803,7 @@ fn read_id(text: &str) -> Option<(Vec<Step>, String)> {
         start: Start::Subject,
         steps: steps.clone(),
     });
-    Some((steps, text))
+    Some((Id::Path(steps), text))
 }
 
 fn source_of(
@@ -1193,7 +1242,7 @@ impl Reading {
                     None => add_problem(
                         &mut problems,
                         id_at.clone(),
-                        "identified_by is a path, like \"id\" or \"build.number\"",
+                        "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
                     ),
                 },
                 Text::Missing | Text::Invalid => {}
@@ -1216,6 +1265,12 @@ impl Reading {
                     id_at.clone(),
                     "not allowed on a subject that narrows another",
                 );
+            }
+            if id_steps == Some(Id::Position)
+                && !matches!(found.relation, Relation::Narrows(_))
+                && matches!(&found.from, FromState::Parsed(line) if reads_no_list(line))
+            {
+                add_problem(&mut problems, id_at.clone(), POSITION_ID_PROBLEM);
             }
             if let Some(own) = own.as_mut() {
                 own.id = id_steps;

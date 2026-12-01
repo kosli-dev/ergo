@@ -39,10 +39,11 @@ _grand_branch(req, name, _, grand, g, fixed) := {"es": [_parent_evaluation(req, 
 
 _grand_branch(req, name, parent, grand, g, fixed) := {"es": _grand_children(req, name, parent, grand, g, pick, fixed), "rows": [_copied_ancestor_row(row, g)]} if {
 	"subject" in object.keys(g)
-	gat := _copy_base(g, "~g")
-	pick := _parent_pick_of(g.subject, {"subject": parent, "checks": {}}) with data.ergo_in as {grand: g.id} with data.ergo_parent as {grand: g.subject} with input as {"ergo/names": {"$at": {"doc": gat, "names": {grand: gat}}}}
-	row := _ancestor_ids_row(pick, parent, name) with data.ergo_in as {grand: g.id} with data.ergo_parent as {grand: g.subject} with input as {"ergo/names": {"$at": {"doc": gat, "names": {grand: gat}}}}
+	pick := _parent_pick_of(g.subject, {"subject": parent, "checks": {}}) with data.ergo_in as {grand: g.id} with data.ergo_parent as {grand: g.subject} with input as {"ergo/names": {"$at": _grand_at_ctx(grand, g)}}
+	row := _ancestor_ids_row(pick, parent, name) with data.ergo_in as {grand: g.id} with data.ergo_parent as {grand: g.subject} with input as {"ergo/names": {"$at": _grand_at_ctx(grand, g)}}
 }
+
+_grand_at_ctx(grand, g) := {"doc": gat, "names": {grand: gat}, "firsts": {"~g": g.at}} if gat := _copy_base(g, "~g")
 
 _copied_ancestor_row(row, g) := row if object.get(g, "ats", null) == null
 
@@ -58,10 +59,17 @@ _grand_children(req, name, parent, grand, g, pick, fixed) := [_grandchild_evalua
 
 _grandchild_evaluation(req, name, parent, grand, g, p, fixed) := _copied_evaluation(_copied_evaluation(e, p, "~p"), g, "~g") if {
 	"subject" in object.keys(p)
+	e := _evaluation_with(p.subject, req, name, fixed) with data.ergo_in as {grand: g.id, parent: p.id} with data.ergo_parent as {grand: g.subject, parent: p.subject} with input as {"ergo/names": {"$at": _grandchild_at_ctx(grand, parent, g, p)}}
+}
+
+_grandchild_at_ctx(grand, parent, g, p) := {"doc": pat, "names": {grand: gat, parent: pat}, "firsts": {"~g": g.at, "~p": _unplaced(p.at, "~g", g.at)}} if {
 	gat := _copy_base(g, "~g")
 	pat := _copy_base(p, "~p")
-	e := _evaluation_with(p.subject, req, name, fixed) with data.ergo_in as {grand: g.id, parent: p.id} with data.ergo_parent as {grand: g.subject, parent: p.subject} with input as {"ergo/names": {"$at": {"doc": pat, "names": {grand: gat, parent: pat}}}}
 }
+
+_unplaced(at, token, first) := concat("", [first, substring(at, count(token), -1)]) if startswith(at, token)
+
+else := at
 
 _grandchild_evaluation(req, name, parent, grand, g, p, _) := {
 	"min_subjects": [row],
@@ -102,9 +110,10 @@ _no_parent_evaluation(req, name, cause, parts) := object.union(_evaluation({}, r
 
 _parent_evaluation(req, name, parent, p, fixed) := _copied_evaluation(e, p, "~p") if {
 	"subject" in object.keys(p)
-	pat := _copy_base(p, "~p")
-	e := _evaluation_with(p.subject, req, name, fixed) with data.ergo_in as {parent: p.id} with data.ergo_parent as {parent: p.subject} with input as {"ergo/names": {"$at": {"doc": pat, "names": {parent: pat}}}}
+	e := _evaluation_with(p.subject, req, name, fixed) with data.ergo_in as {parent: p.id} with data.ergo_parent as {parent: p.subject} with input as {"ergo/names": {"$at": _parent_at_ctx(parent, p)}}
 }
+
+_parent_at_ctx(parent, p) := {"doc": pat, "names": {parent: pat}, "firsts": {"~p": p.at}} if pat := _copy_base(p, "~p")
 
 _copy_base(p, token) := p.at if object.get(p, "ats", null) == null
 
@@ -190,7 +199,8 @@ _parent_pick_of(doc, preq) := {"cause": c} if {
 		here := _s_written_here(preq, "applies_to", n)
 		flaw := _flaw(check, _from_names(preq, here))
 	}
-	refs := {i: _entry_ref_of(entry, preq) | some i, entry in raw}
+	form := _id_form_of(preq)
+	refs := {i: _entry_subject_ref(entry, preq, form) | some i, entry in raw}
 	evals := {i: _applies_evals(preq, entry.subject, flaws) | some i, entry in raw}
 	applies := {i: {"passed": matched, "cause": _applies_cause(evals[i], matched)} |
 		some i, _ in raw

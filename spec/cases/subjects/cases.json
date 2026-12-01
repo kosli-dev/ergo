@@ -10903,11 +10903,11 @@
                 "locations": [],
                 "name": "subjects.deployment.identified_by",
                 "value": [
-                  "identified_by is a path, like \"id\" or \"build.number\""
+                  "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
                 ]
               }
             ],
-            "message": "subjects.deployment.identified_by: identified_by is a path, like \"id\" or \"build.number\"",
+            "message": "subjects.deployment.identified_by: identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -47325,11 +47325,11 @@
                 "locations": [],
                 "name": "subjects.d.identified_by",
                 "value": [
-                  "identified_by is a path, like \"id\" or \"build.number\""
+                  "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
                 ]
               }
             ],
-            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\"",
+            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
             "passed": false,
             "requirement": "r",
             "subject": {
