@@ -4337,7 +4337,7 @@ fn sentence_roots_said(check: &Check, ctx: &Ctx) -> Vec<Clause> {
 fn sentence_roots_listed(check: &Check, ctx: &Ctx) -> Vec<Clause> {
     let nested = nested_whose(check, false);
     let mut said = sentence_root_clauses(&root_forms(check), ctx);
-    said.extend(super::message::listed_root_clauses(&nested, ctx, false));
+    said.extend(super::message::listed_root_clauses(&nested, ctx, true));
     said.extend(super::message::walked_root_clauses(&nested, ctx));
     said.extend(undecided_count_clauses(check, ctx));
     said.extend(super::message::walked_root_clauses_with(
