@@ -813,8 +813,41 @@ pub fn position_text(parts: &Value) -> Option<String> {
 }
 
 /// Reads the id at the start of `text` for a subject identified by its position: a word with a `.` outside quotes as a list of parts, and any other word as [read_id] does.
-pub fn read_position(_text: &str) -> Option<(Value, &str)> {
-    None
+pub fn read_position(text: &str) -> Option<(Value, &str)> {
+    let mut parts = Vec::new();
+    let mut rest = text;
+    loop {
+        let (part, after) = position_part(rest)?;
+        parts.push(part);
+        rest = after;
+        match after.strip_prefix('.') {
+            Some(next) => rest = next,
+            None => break,
+        }
+    }
+    if parts.len() == 1 {
+        return read_id(text);
+    }
+    (rest.is_empty() || rest.starts_with(char::is_whitespace)).then_some((Value::Array(parts), rest))
+}
+
+fn position_part(text: &str) -> Option<(Value, &str)> {
+    if text.starts_with('"') {
+        let mut stream = serde_json::Deserializer::from_str(text).into_iter::<Value>();
+        return match stream.next() {
+            Some(Ok(value @ Value::String(_))) => Some((value, &text[stream.byte_offset()..])),
+            _ => None,
+        };
+    }
+    let end = text
+        .find(|c: char| c == '.' || c == '"' || c.is_whitespace())
+        .unwrap_or(text.len());
+    let word = &text[..end];
+    let part = match serde_json::from_str::<Value>(word) {
+        Ok(number @ Value::Number(_)) => number,
+        _ => Value::String(word.to_string()),
+    };
+    (end > 0).then_some((part, &text[end..]))
 }
 
 fn json_quoted(text: &str) -> String {
