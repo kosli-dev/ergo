@@ -205,7 +205,7 @@ fn a_count_of_or_a_sum_of_alone_on_the_left_reads_a_field_in_front_of_its_list()
         terms,
         field: Some(kept),
         ..
-    } = one(r#"sum of seconds of tests whose kind is "unit" is at most 15"#)
+    } = one(r#"sum of cost of tests whose kind is "unit" is at most 15"#)
     else {
         panic!("no field in front of the list");
     };
@@ -215,7 +215,11 @@ fn a_count_of_or_a_sum_of_alone_on_the_left_reads_a_field_in_front_of_its_list()
     assert_eq!(sum.kind, DerivedKind::Sum);
     assert_eq!(sum.path, field("tests"));
     assert_eq!(sum.whose.len(), 1);
-    assert_eq!(kept.path, field("seconds"));
+    assert_eq!(kept.path, field("cost"));
+    assert!(matches!(
+        one(r#"sum of .seconds of tests whose kind is "unit" is at most 15"#),
+        Assertion::Derived { field: Some(_), .. }
+    ));
     let Assertion::Derived { terms, .. } =
         one(r#"count of distinct status of tests whose kind is "unit" is 2"#)
     else {

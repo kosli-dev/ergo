@@ -170,6 +170,38 @@ impl Parser {
                 }
             }
         }
+        for (spelling, kind) in [
+            ("count of", DerivedKind::Count),
+            ("sum of", DerivedKind::Sum),
+        ] {
+            let Some(j) = self.lead(i, spelling) else {
+                continue;
+            };
+            for (((distinct, _, field), path), m) in self.field_member_path(j) {
+                if field.is_none() {
+                    continue;
+                }
+                for (whose, w) in self.whose_opt(m) {
+                    let (field, path, whose) = kept(field.clone(), &path, chain_items(&whose));
+                    let Some(k) = self.ws(w) else { continue };
+                    for (phrase, end) in self.phrase(k, !self.lenient) {
+                        let derived = Derived {
+                            kind,
+                            path: path.clone(),
+                            distinct,
+                            member: false,
+                            whose: whose.clone(),
+                        };
+                        let assertion = Assertion::Derived {
+                            terms: vec![Term::Derived(derived)],
+                            field: field.clone(),
+                            phrase,
+                        };
+                        out.push(((assertion, Vec::new()), end));
+                    }
+                }
+            }
+        }
         for ((terms, notes), j) in self.left_terms(i) {
             let Some(k) = self.ws(j) else { continue };
             for (phrase, end) in self.phrase(k, !self.lenient) {
