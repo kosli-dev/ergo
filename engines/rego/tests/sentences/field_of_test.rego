@@ -157,8 +157,12 @@ test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps if {
 		`count of distinct status of tests whose kind is "unit" is 2`,
 	] {
 		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == {_field_of_unsupported}
+		ergo._s_check([text], {}, set(), set())["$sentence"] == [_field_of_unsupported]
+		ergo._s_check_for([text], "every builds as b", {}, set(), set())["$sentence"] == [_field_of_unsupported]
 	}
 	ergo._s_assertion_unsupported(ergo._sentence(`every status of tests is "passed"`).assertions[0]) == set()
+	not "$sentence" in object.keys(ergo._s_check([`every status of tests is "passed"`], {}, set(), set()))
+	not "$sentence" in object.keys(ergo._s_check_for([`every status of tests is "passed"`], "every builds as b", {}, set(), set()))
 }
 
 test_a_whose_after_the_list_that_does_not_read_is_never_dropped if {
