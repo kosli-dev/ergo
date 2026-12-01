@@ -4,7 +4,7 @@ import data.ergo
 import rego.v1
 
 test_a_child_subject_reads_the_items_of_a_list_input_as_its_parents if {
-	reqs := {"s": {"subject_type": "kid", "from": "every parent.kids", "checks": {"c": "id exists"}}, "p": {"subject_type": "parent", "from": "$input", "checks": {"c": "kids exists"}}}
+	reqs := {"s": {"subject_type": "kid", "from": "every parent.kids", "identified_by": "id", "checks": {"c": "id exists"}}, "p": {"subject_type": "parent", "from": "$input", "identified_by": "its position", "checks": {"c": "kids exists"}}}
 	rep := report([{"kids": [{"id": "a"}]}, {"kids": []}], reqs)
 	[[r.passed, r.cause, r.inputs[0].locations] | some r in rows_for(rep, "s", "$min_subjects")] == [[true, "satisfied", ["/0/kids/0"]], [false, "value", []]]
 }

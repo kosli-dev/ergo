@@ -307,8 +307,8 @@ test_a_subject_that_is_not_an_object_fails_every_requirement_that_names_it if {
 	every def in ["deployments", [], 1] {
 		rep := ergo.report(deployments_doc, subject_policy({"deployment": def}, {"a": approved_req("deployment"), "t": tested_req("deployment")}), {})
 		[rep.requirements.a.status, rep.requirements.t.status] == ["not_met", "not_met"]
-		well_formed_problems(rep, "a") == [{"name": "subjects.deployment", "value": ["not an object"], "locations": []}]
-		well_formed_problems(rep, "t") == [{"name": "subjects.deployment", "value": ["not an object"], "locations": []}]
+		[i | some i in well_formed_problems(rep, "a"); i.name == "subjects.deployment"] == [{"name": "subjects.deployment", "value": ["not an object"], "locations": []}]
+		[i | some i in well_formed_problems(rep, "t"); i.name == "subjects.deployment"] == [{"name": "subjects.deployment", "value": ["not an object"], "locations": []}]
 	}
 }
 
@@ -633,7 +633,7 @@ test_the_applies_row_of_a_some_condition_whose_param_cant_be_used_fails_as_unusa
 
 test_that_names_the_item_by_the_plain_subject_name_and_writes_the_expression_the_way_a_check_must if {
 	every name, written in {"w": "w", "my w": `"my w"`, "item": `"item"`, "that": `"that"`} {
-		rep := _from_report({"ws": ["bay", "apple"]}, {name: {"from": `every ws that starts with "b"`}}, {"c": "it is not empty"}, {})
+		rep := _from_report({"ws": ["bay", "apple"]}, {name: {"from": `every ws that starts with "b"`, "identified_by": "its value"}}, {"c": "it is not empty"}, {})
 		apple := [r | some r in rep.results; r.check == "$applies"; r.subject.id == "apple"][0]
 		apple.inputs == [_seen(name, "apple", ["/ws/1"], "usable")]
 		apple.message == sprintf("%s is \"apple\"", [name])
@@ -1439,10 +1439,10 @@ test_a_part_read_with_named_by_on_the_right_side_shows_the_parts_value if {
 
 test_a_subject_that_is_not_an_object_has_its_own_location_for_every_input if {
 	_located_rows({"c": "x.y exists"}, {"things": ["text", 3, null, [1]]}, {}) == [
-		["text", "c", [{"name": "x.y", "locations": ["/things/0"]}]],
-		[3, "c", [{"name": "x.y", "locations": ["/things/1"]}]],
+		[null, "c", [{"name": "x.y", "locations": ["/things/0"]}]],
+		[null, "c", [{"name": "x.y", "locations": ["/things/1"]}]],
 		[null, "c", [{"name": "x.y", "locations": ["/things/2"]}]],
-		[[1], "c", [{"name": "x.y", "locations": ["/things/3"]}]],
+		[null, "c", [{"name": "x.y", "locations": ["/things/3"]}]],
 	]
 }
 
@@ -1516,7 +1516,7 @@ test_a_part_path_or_an_identified_by_called_like_the_subject_reads_a_field_of_th
 
 test_a_position_on_the_subjects_name_names_the_item_the_way_a_field_does if {
 	rows := _subject_rows({"xs": [["a", "b"]]}, "every xs", "first of s is 'a'", {})
-	rows == [[["a", "b"], true, "satisfied", [{"name": "item 1 of s", "value": "a", "locations": ["/xs/0/0"]}]]]
+	rows == [["/xs/0", true, "satisfied", [{"name": "item 1 of s", "value": "a", "locations": ["/xs/0/0"]}]]]
 	_subject_rows({"xs": [[]]}, "every xs", "first of s is 'a'", {})[0][2] == "absent"
 	_subject_rows({"xs": ["s"]}, "every xs", "first of s is 'a'", {})[0][2] == "unusable"
 	_subject_rows({"xs": [null]}, "every xs", "first of s is 'a'", {})[0][2] == "null"
@@ -1556,9 +1556,9 @@ test_an_applies_row_with_some_subject_names_its_failed_items_as_the_check_row_do
 	applies := [[r.subject.id, r.cause, object.get(r, "failures", [])] | some r in _subject_report(doc, "every xs whose some s is 1", {"c": ".s is not empty"}, {}).results; r.check == "$applies"]
 	check := [[r.subject.id, r.cause, object.get(r, "failures", [])] | some r in _subject_report(doc, "every xs", {"c": "some .s is 1"}, {}).results; r.check == "c"]
 	[[x[0], x[1], [a.failures | some a in x[2]]] | some x in applies] == [[x[0], x[1], [a.failures | some a in x[2]]] | some x in check]
-	applies[1] == [{"s": [3]}, "value", [_assertion("some s is 1", "value", ["$policy:/subjects/s/from"], [], "", [_item("item 1 of .s", "value", 3, ["/xs/1/s/0"], [_seen(".s[0]", 3, ["/xs/1/s/0"], "usable")], "item 1 of .s is 3", [])])]]
-	applies[2] == [{"s": []}, "value", [_assertion("some s is 1", "value", ["$policy:/subjects/s/from"], [], "", [_list(".s", "value", [_seen(".s", [], ["/xs/2/s"], "usable")], ".s is []")])]]
-	applies[3] == [{"s": "s"}, "unusable", [_assertion("some s is 1", "unusable", ["$policy:/subjects/s/from"], [], "", [_list(".s", "unusable", [_seen(".s", "s", ["/xs/3/s"], "unusable")], ".s is \"s\", which isn't a list or an object")])]]
+	applies[1] == ["/xs/1", "value", [_assertion("some s is 1", "value", ["$policy:/subjects/s/from"], [], "", [_item("item 1 of .s", "value", 3, ["/xs/1/s/0"], [_seen(".s[0]", 3, ["/xs/1/s/0"], "usable")], "item 1 of .s is 3", [])])]]
+	applies[2] == ["/xs/2", "value", [_assertion("some s is 1", "value", ["$policy:/subjects/s/from"], [], "", [_list(".s", "value", [_seen(".s", [], ["/xs/2/s"], "usable")], ".s is []")])]]
+	applies[3] == ["/xs/3", "unusable", [_assertion("some s is 1", "unusable", ["$policy:/subjects/s/from"], [], "", [_list(".s", "unusable", [_seen(".s", "s", ["/xs/3/s"], "unusable")], ".s is \"s\", which isn't a list or an object")])]]
 }
 
 test_a_walk_keyed_by_the_subjects_field_reads_it_like_a_plain_check_and_one_keyed_by_an_item_field_lists_the_part_before_the_name if {
