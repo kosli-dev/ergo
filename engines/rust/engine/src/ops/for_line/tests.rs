@@ -2970,6 +2970,10 @@ fn for_row(for_line: &str, assertions: &[&str], subject: Value, params: Value) -
 }
 
 fn for_run(for_line: &str, assertions: &[&str], subject: Value, params: Value) -> super::Run {
+    for_run_in(for_line, assertions, json!({"things": [subject]}), params)
+}
+
+fn for_run_in(for_line: &str, assertions: &[&str], input: Value, params: Value) -> super::Run {
     let line = ergo_policy_sentences::parse_for(for_line).unwrap();
     let parsed: Vec<_> = assertions
         .iter()
@@ -2984,7 +2988,6 @@ fn for_run(for_line: &str, assertions: &[&str], subject: Value, params: Value) -
     let crate::ops::Check::For(line) = checked else {
         panic!("{for_line} is not a for line");
     };
-    let input = json!({"things": [subject]});
     let ctx = crate::path::Ctx {
         label: Some("thing".to_string()),
         item_by_item: false,
@@ -5852,5 +5855,89 @@ fn a_count_whose_cant_decide_an_item_in_a_sentence_fails_once_before_any_item() 
                 "{xs} / {assertion}"
             );
         }
+    }
+}
+
+const UNDECIDED_OUTSIDE_ROOTS: [(&str, &str, &str); 6] = [
+    (
+        "count of mm named by $params.key whose k is 1 is at most x.n",
+        "unusable",
+        "item 2 of mm.zw: k is \"z\", which isn't a number",
+    ),
+    (
+        "count of $params.zw whose k is 1 is at most x.n",
+        "unusable",
+        "item 2 of $params.zw: k is \"z\", which isn't a number",
+    ),
+    (
+        "count of $input.zw whose k is 1 is at most x.n",
+        "unusable",
+        "item 2 of $input.zw: k is \"z\", which isn't a number",
+    ),
+    (
+        "count of $params.zn.k that is 1 is at most x.n",
+        "absent",
+        "item 2 of $params.zn: k is missing",
+    ),
+    (
+        "sum of $input.zm.k that is at least 1 is at most x.n",
+        "null",
+        "item 2 of $input.zm: k is null",
+    ),
+    (
+        "sum of mm named by $params.key.k that is at least 1 is at most x.n",
+        "unusable",
+        "item 2 of mm.zw: k is \"z\", which isn't a number",
+    ),
+];
+
+#[test]
+fn a_count_whose_cant_decide_an_item_of_a_root_from_params_input_or_a_named_by_key_fails_once_before_any_item()
+ {
+    let bad = json!([{"k": 1}, {"k": "z"}]);
+    let params = json!({"key": "zw", "zw": bad, "zn": [{"k": 1}, {}]});
+    for (assertion, cause, said) in UNDECIDED_OUTSIDE_ROOTS {
+        let run = |line: &str, xs: Value| {
+            let input = json!({
+                "things": [{"xs": xs, "mm": {"zw": bad}}],
+                "zw": bad,
+                "zm": [{"k": 1}, {"k": null}],
+            });
+            let run = for_run_in(line, &[assertion], input, params.clone());
+            (
+                run.verdict.cause.name().to_string(),
+                run.message.unwrap_or_default(),
+            )
+        };
+        assert_eq!(
+            run("every xs, if any, as x", json!([])),
+            (cause.to_string(), said.to_string()),
+            "if any, empty / {assertion}"
+        );
+        assert_eq!(
+            run("every xs as x", json!([{"n": 5}, {"n": 6}])),
+            (cause.to_string(), said.to_string()),
+            "two items / {assertion}"
+        );
+    }
+}
+
+#[test]
+fn a_count_whose_cant_decide_an_item_of_an_earlier_lines_alias_fails_once_for_that_item() {
+    let said = "item 1 of ys: item 2 of y.zw: k is \"z\", which isn't a number";
+    for (line, xs) in [
+        ("every ys as y, every xs, if any, as x", json!([])),
+        ("every ys as y, every xs as x", json!([{"n": 5}, {"n": 6}])),
+    ] {
+        assert_eq!(
+            for_row(
+                line,
+                &["count of y.zw whose k is 1 is at most x.n"],
+                json!({"xs": xs, "ys": [{"zw": [{"k": 1}, {"k": "z"}]}]}),
+                json!({}),
+            ),
+            ("unusable".to_string(), said.to_string()),
+            "{line}"
+        );
     }
 }
