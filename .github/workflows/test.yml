@@ -48,7 +48,7 @@ jobs:
         run: |
           .github/docs-run_test.sh
           .github/docs-run-release_test.sh
-          .github/docs-run-release.sh
+          .github/docs-run-release.sh OPA.md REFERENCE.md README.md
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Check Ergo compiles where input is checked against a closed schema
@@ -268,6 +268,12 @@ jobs:
       - run: cargo test --locked --all-features -- --show-output
       - name: Check the API docs
         run: RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps --all-features
+      - name: Build the ergo command for the docs check
+        run: cargo build --locked -p ergo-policy-cli
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ergo-bin
+          path: engines/rust/target/debug/ergo
       - run: cargo test --locked -p ergo-policy-engine --features serde_json/preserve_order --test key_order
       - name: Check ergo-policy-sentences builds for Wasm
         run: cargo build --locked -p ergo-policy-sentences --target wasm32-unknown-unknown
@@ -301,6 +307,28 @@ jobs:
         with:
           name: ergo-policy-sentences-wasm-pkg
           path: engines/rust/sentences-wasm/pkg
+
+  docs-run-ergo:
+    if: github.event.action != 'edited'
+    needs: tests-rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.22.0
+      - uses: actions/download-artifact@v8
+        with:
+          name: ergo-bin
+          path: ${{ runner.temp }}/ergo-bin
+      - name: Check the ergo command output marked in the docs by running it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x "$RUNNER_TEMP/ergo-bin/ergo"
+          .github/build-ergo.sh
+          ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo" .github/docs-run-release.sh CLI.md
 
   rust-report-facts:
     if: github.event_name == 'pull_request' && github.event.action != 'edited'

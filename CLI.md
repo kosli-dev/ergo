@@ -177,6 +177,10 @@ Empty standard input is read as an empty file is: it is an error for `json`, and
 
 **Experimental, from 0.5.0.** `ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of the [next section](#test-a-policy-with-examples-experimental) in `policy.yaml`, and the `deployments.json` of that section, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy policy.yaml --input deployments.json` prints:
 
+<!-- ergo-run: cli-pretty role=command run=`ergo report --format pretty --policy policy.yaml --input deployments.json` -->
+
+<!-- ergo-run: cli-pretty role=output -->
+
 ```
 ✗ approved is not met
     ✗ deployment d2 fails not_self_approved
@@ -190,6 +194,10 @@ Empty standard input is read as an empty file is: it is an error for `json`, and
 It works on a report from either engine, so `--engine rego --ergo-rego ergo.rego` gives the same text. The requirements that are not met come first, each with its failed rows and the report's own `message` after `because`, then the requirements that are met or not applicable, one line each. The rows that passed and the subjects out of scope are only counted. The last line says `compliant` or `not compliant`, from the report's `compliant`, after the therefore sign (∴, U+2234), which Ergo uses for what follows from the evidence. A row names its subject by type and id, like `deployment d2`, and by type alone for a row with no id, like `deployment fails $min_subjects`. A requirement whose `status` this version doesn't know is listed among the ones that are not met, as `has status "x"`.
 
 `--show all` lists every row under its requirement, in the order of the report. For the same policy and input it prints:
+
+<!-- ergo-run: cli-pretty-all role=command run=`ergo report --format pretty --show all --policy policy.yaml --input deployments.json` -->
+
+<!-- ergo-run: cli-pretty-all role=output -->
 
 ```
 ✗ approved is not met
@@ -243,6 +251,10 @@ The glyphs don't depend on colour, and colour doesn't depend on them. Nothing he
 
 A sentence that doesn't parse gives only `doesn't parse` in the report, from both engines. `--format pretty` and `ergo test` add a `hint:` line for each such sentence the report names, with where the reading stopped and the words it expected there. They read the policy's sentences with the Rust sentence parser, so they do this with `--engine rego` too. A sentence the parser can read but the report calls `doesn't parse`, like one that only a newer `ergo.rego` reads, gets no hint, and neither do two sentences that would read the same in the report. The JSON of `report` and `violations` doesn't change, and a hint never changes an exit code. With `approved: approved_by is a non empty string` and `fresh: {assert: deployed_at is at most 7 days after built_at}` under a requirement `prod_deploy` of a `deployment` subject, `ergo report --format pretty --color never` prints:
 
+<!-- ergo-run: cli-hints role=command run=`printf 'ergo_spec: %s\nsubjects:\n  deployment:\n    from: deployments\n    identified_by: id\nrequirements:\n  prod_deploy:\n    subject: deployment\n    checks:\n      approved: approved_by is a non empty string\n      fresh: {assert: deployed_at is at most 7 days after built_at}\n' "$(sed -n 's/^_spec := "\(.*\)"$/\1/p' ergo.rego)" > policy.yaml && echo '{"deployments": []}' > input.json && ergo report --format pretty --color never --policy policy.yaml --input input.json` -->
+
+<!-- ergo-run: cli-hints role=output -->
+
 ```
 ✗ prod_deploy is not met
     ✗ deployment fails $well_formed
@@ -263,6 +275,8 @@ The first line of `ergo --help` and of the usage printed for a call with no argu
 
 `ergo report --format outcome` prints a report as outcome lines in YAML, so you write an example by running the policy on its input and pasting what it prints under `outcome:`. With the policy below in `policy.yaml`, and `deployments.json` holding:
 
+<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test role=file path=deployments.json -->
+
 ```json
 {
   "deployments": [
@@ -272,7 +286,11 @@ The first line of `ergo --help` and of the usage printed for a call with no argu
 }
 ```
 
+<!-- ergo-run: cli-outcome role=command run=`ergo report --policy policy.yaml --input deployments.json --format outcome` -->
+
 `ergo report --policy policy.yaml --input deployments.json --format outcome` prints:
+
+<!-- ergo-run: cli-outcome role=output -->
 
 ```yaml
 - not compliant
@@ -284,6 +302,8 @@ The first line of `ergo --help` and of the usage printed for a call with no argu
 ```
 
 Each example keeps only the lines it is about. Here is the policy with two examples:
+
+<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test role=file path=policy.yaml normalise=ergo_spec -->
 
 ```yaml
 ergo_spec: v0.7
@@ -321,7 +341,11 @@ tests:
             - deployment d2 fails not_self_approved
 ```
 
+<!-- ergo-run: cli-test role=command run=`ergo test policy.yaml` -->
+
 `ergo test policy.yaml` prints:
+
+<!-- ergo-run: cli-test role=output -->
 
 ```
 passed: a deployment needs an approver
@@ -373,6 +397,8 @@ The last lines warn about each check that no example shows failing, or none show
 
 A child subject's line names its parent after its id, with `in`, every time, and a grandchild's names its grandparent after that. With this policy in `artifacts.yaml`:
 
+<!-- ergo-run: cli-artifacts-outcome,cli-artifacts-test role=file path=artifacts.yaml normalise=ergo_spec -->
+
 ```yaml
 ergo_spec: v0.7
 subjects:
@@ -403,6 +429,8 @@ tests:
 
 and `artifacts.json` holding:
 
+<!-- ergo-run: cli-artifacts-outcome,cli-artifacts-test role=file path=artifacts.json -->
+
 ```json
 {
   "deployments": [
@@ -412,7 +440,11 @@ and `artifacts.json` holding:
 }
 ```
 
+<!-- ergo-run: cli-artifacts-outcome role=command run=`ergo report --policy artifacts.yaml --input artifacts.json --format outcome` -->
+
 `ergo report --policy artifacts.yaml --input artifacts.json --format outcome` prints:
+
+<!-- ergo-run: cli-artifacts-outcome role=output -->
 
 ```yaml
 - not compliant
@@ -422,7 +454,11 @@ and `artifacts.json` holding:
     - artifact web in deployment d2 passes tests_passed
 ```
 
+<!-- ergo-run: cli-artifacts-test role=command run=`ergo test artifacts.yaml` -->
+
 So the two artifacts called `web` are two lines, and `ergo test artifacts.yaml` prints:
+
+<!-- ergo-run: cli-artifacts-test role=output -->
 
 ```
 passed: every artifact's tests pass
@@ -432,6 +468,8 @@ passed: every artifact's tests pass
 A line for a child subject that leaves out its `in`, like `artifact web passes tests_passed`, fails its example with `can't read the line 'artifact web passes tests_passed': artifact is read inside deployment, so its id is followed by in deployment <id>`.
 
 The checks Ergo adds, `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids` and `$well_formed`, have lines too, under their own names. Their rows have no id, so their lines have none. A row for the requirement's own subject names no subject at all, like `fails $min_subjects because in-scope deployment count is 0`, and a row with an `in` names the subject and its parents, like `artifact in deployment d4 fails $min_subjects because in-scope artifact count is 0`. A subject out of scope isn't a failure, so its line says `is out of scope`, like `deployment d3 is out of scope because environment is "dev"`, and `is in scope` says the opposite. With this policy in `production.yaml`:
+
+<!-- ergo-run: cli-production-outcome,cli-production-test role=file path=production.yaml normalise=ergo_spec -->
 
 ```yaml
 ergo_spec: v0.7
@@ -474,6 +512,8 @@ tests:
 
 and `production.json` holding:
 
+<!-- ergo-run: cli-production-outcome,cli-production-test role=file path=production.json -->
+
 ```json
 {
   "deployments": [
@@ -484,7 +524,11 @@ and `production.json` holding:
 }
 ```
 
+<!-- ergo-run: cli-production-outcome role=command run=`ergo report --policy production.yaml --input production.json --format outcome` -->
+
 `ergo report --policy production.yaml --input production.json --format outcome` prints:
+
+<!-- ergo-run: cli-production-outcome role=output -->
 
 ```yaml
 - not compliant
@@ -498,6 +542,10 @@ and `production.json` holding:
 ```
 
 `--format outcome` prints a check Ergo adds only when it fails, and a subject's scope only when it is out of scope. `ergo test production.yaml` prints:
+
+<!-- ergo-run: cli-production-test role=command run=`ergo test production.yaml` -->
+
+<!-- ergo-run: cli-production-test role=output -->
 
 ```
 passed: only production deployments need an approver
