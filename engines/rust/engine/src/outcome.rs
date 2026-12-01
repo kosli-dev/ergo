@@ -431,7 +431,7 @@ fn id_written(
     }
 }
 
-/// The subject of a report row as `subject_words` writes it, with the parents in the order the policy reads them in. A row whose parents the policy can't place gets the ones the row gives, in the order of their names, and an id that isn't a scalar is written as JSON.
+/// The subject of a report row as `subject_words` writes it, with the parents in the order the policy reads them in. A row whose parents the policy can't place gets the ones the row gives, in the order of their names, an id that isn't a scalar is written as JSON, and the id of a subject identified by its position is written as its parts joined by dots.
 pub fn row_subject_words(row: &Value, policy: &Value) -> String {
     row_subject_words_quoted(row, policy, &json_quoted)
 }
@@ -485,7 +485,7 @@ fn written_subject(
     quote: &dyn Fn(&str) -> String,
 ) -> String {
     let written = |name: &str, id: &Value| {
-        id_written(id, positions.contains(name), quoted, quote).unwrap_or_default()
+        id_written(id, positions.contains(name), quoted, quote).unwrap_or_else(|| id.to_string())
     };
     let mut text = match id {
         Some(id) => format!("{subject} {}", written(subject, id)),
