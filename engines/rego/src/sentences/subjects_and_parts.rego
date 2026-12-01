@@ -646,7 +646,7 @@ _s_missing_id := `missing: write a path, like "id" or "build.number", or its loc
 _s_missing_id_problem(name, def, subjects, lines) := {_s_missing_id} if {
 	not _s_has_id(def)
 	_s_is_object_or_null(def)
-	fl :=_s_known_line(name, def, lines)
+	fl := _s_known_line(name, def, lines)
 	not "named_by_each_of" in object.keys(fl)
 	object.get(fl, "member", false) != true
 	not _s_narrows(name, fl, subjects)
