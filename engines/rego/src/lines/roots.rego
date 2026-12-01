@@ -41,9 +41,10 @@ _named_root_states(subj, c) := (_plain_root_states(subj, c) | {st |
 _undecided_tallies(subj, c) := {y |
 	some y in _line_tallies(c)
 	object.get(y, "whose", []) != []
-	p := object.get(y, "count_of", null)
+	p := y[_basic_form(y)]
 	is_array(p)
-	p[0] == _root_marker
+	not _unbound_alias(p)
+	not _unbound_name_step(p)
 	_reads_unbound_alias(c)
 	not _tally_root_failed(subj, c, p)
 	not _whose_reads_unbound(y)
@@ -52,7 +53,7 @@ _undecided_tallies(subj, c) := {y |
 
 _undecided_states(subj, y) := {cause |
 	w := _tally_walk(subj, y)
-	alone := _undecided_alone(y)
+	alone := _undecided_alone(subj, y)
 	flaws := [_cond_flaw(c) | some c in alone.whose]
 	some e in w.items
 	not _tally_left_out(alone, e, flaws)
@@ -61,11 +62,30 @@ _undecided_states(subj, y) := {cause |
 	cause in _failed_read_states
 }
 
-_undecided_alone(y) := object.union(y, {"whose": [_root_stand_in(c) | some c in y.whose]})
+_undecided_alone(subj, y) := object.union(y, {"whose": [_undecided_cond(subj, c) | some c in y.whose]})
 
-_undecided_root(subj, c, p) := _undecided_alone(y) if {
+_undecided_cond(subj, c) := c if {
+	every p in _root_reads(c) {
+		_root_found(subj, p)
+		not _root_kind(subj, c, p)
+	}
+} else := _root_stand_in(c)
+
+_root_found(_, p) if {
+	_builtin(p)
+	_ref_state(p) == "value"
+}
+
+_root_found(subj, p) if {
+	not _builtin(p)
+	_read_state(subj, _as_subject_part(p)) == "value"
+}
+
+_undecided_paths(subj, c) := {y[_basic_form(y)] | some y in _undecided_tallies(subj, c)}
+
+_undecided_root(subj, c, p) := _undecided_alone(subj, y) if {
 	some y in _undecided_tallies(subj, c)
-	y.count_of == p
+	y[_basic_form(y)] == p
 }
 
 _tally_root_failed(subj, c, p) if _tally_root_fault(subj, c, p).state != ""
@@ -167,7 +187,7 @@ _m_cond_root_texts(subj, c) := _once([x[1] | some x in _m_cond_root_said(subj, c
 
 _m_cond_root_said(subj, c) := _once([[st, m] |
 	ys := _walked_tallies(c) | _whose_sums(subj, c)
-	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c) | {y.count_of | some y in _undecided_tallies(subj, c)})]
+	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c) | _undecided_paths(subj, c))]
 	some st in _cause_precedence
 	some m in array.concat(
 		[m | some [p, s] in reads; s == st; m := _m_for_root_text(subj, c, p, st)],
