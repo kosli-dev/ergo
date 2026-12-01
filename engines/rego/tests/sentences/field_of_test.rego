@@ -135,3 +135,12 @@ test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps if {
 	}
 	ergo._s_assertion_unsupported(ergo._sentence(`every status of tests is "passed"`).assertions[0]) == set()
 }
+
+test_a_whose_after_the_list_that_does_not_read_is_never_dropped if {
+	every text in [
+		`sum of x of .status that is not 1 followed by ..env does not equal 2`,
+		`every x of tests whose kind is 1 followed by ..env exists`,
+	] {
+		"problems" in object.keys(ergo._sentence(text))
+	}
+}
