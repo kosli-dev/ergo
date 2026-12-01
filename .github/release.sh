@@ -31,6 +31,14 @@ no_dev_spec() {
   done
 }
 
+needs_upgrading() {
+  local file=$1 version=$2 section
+  section=$(awk -v h="## $version" '$0 == h { on = 1; next } /^## / { on = 0 } on' "$files/$file")
+  if grep -qE '^### (Changed|Removed)$' <<<"$section"; then
+    grep -q '^### Upgrading$' <<<"$section" && [ -n "$(awk '/^### Upgrading$/ { on = 1; next } /^##/ { on = 0 } on && NF' <<<"$section")" ] || fail "$file has a ### Changed or ### Removed part under \"## $version\" and no ### Upgrading part with text in it. Write what a user must change, with a line before and after, in a pull request first."
+  fi
+}
+
 check_rego() {
   local version=$1 tag=rego-v$1
   grep -qxF "version := \"$version-dev\"" "$files/engines/rego/src/shared/basics.rego" || fail "engines/rego/src/shared/basics.rego on main must say version := \"$version-dev\", and says $(grep -m 1 '^version := ' "$files/engines/rego/src/shared/basics.rego")"
@@ -44,6 +52,7 @@ check_rego() {
   grep -qF "\"ergo\": \"$spec\"" "$files/OPA.md" || fail "OPA.md on main must show the report's \"ergo\": \"$spec\", the spec ergo.rego reads. Change it in a pull request first."
   page_shows OPA.md "\"name\": \"ergo-rego\", \"version\": \"$version\"" || fail "OPA.md on main must show the report's engine as \"name\": \"ergo-rego\" with \"version\": \"$version\". Change it in a pull request, from a run of that commit's ergo.rego."
   grep -q '[^[:space:]]' <<<"$notes" || fail "CHANGELOG.md has nothing under \"## $version\", so there are no release notes"
+  needs_upgrading CHANGELOG.md "$version"
 }
 
 check_spec() {
@@ -56,6 +65,7 @@ check_spec() {
   done
   grep -qxF "_spec := \"v$version\"" "$files/engines/rego/src/shared/basics.rego" || fail "engines/rego/src/shared/basics.rego on main must say _spec := \"v$version\", and says $(grep -m 1 '^_spec := ' "$files/engines/rego/src/shared/basics.rego")"
   grep -qxF "## $version" "$files/spec/CHANGELOG.md" || fail "spec/CHANGELOG.md on main has no \"## $version\" heading"
+  needs_upgrading spec/CHANGELOG.md "$version"
   no_dev_spec "v$version"
   grep -qxF "ergo_spec: v$version" "$files/README.md" || fail "README.md on main must show the policy with the line ergo_spec: v$version. Change it in a pull request first."
   grep -qF "\"ergo\": \"v$version\"" "$files/README.md" || fail "README.md on main must show the report's \"ergo\": \"v$version\". Change it in a pull request first."
@@ -80,6 +90,7 @@ check_rust() {
   done
   notes=$(awk -v h="## $version" '$0 == h { on = 1; next } /^## / { on = 0 } on' "$files/engines/rust/CHANGELOG.md")
   grep -q '[^[:space:]]' <<<"$notes" || fail "engines/rust/CHANGELOG.md has nothing under \"## $version\", so there are no release notes"
+  needs_upgrading engines/rust/CHANGELOG.md "$version"
 }
 
 not_out() {
