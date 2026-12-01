@@ -21,6 +21,12 @@ test_a_count_of_or_a_sum_of_with_several_spaces_reads_a_field_in_front_of_its_li
 	ergo._sentence(`count    of status of tests is 3`) == ergo._sentence(`count of tests.status is 3`)
 }
 
+test_a_field_in_front_of_a_list_reads_with_ignoring_and_beside_another_assertion if {
+	ergo._sentence(`every name of tests whose kind is "unit" is "a" ignoring case`).assertions[0].field_of == {"steps": ["name"]}
+	[a.field_of | some a in ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15 and every status of tests whose kind is "unit" is "passed"`).assertions] == [{"steps": ["status"]}]
+	ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15 and every status of tests whose kind is "unit" is "passed"`).assertions[0].terms[0].field_of == {"steps": ["cost"]}
+}
+
 test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
 	ergo._sentence(`every status of tests is "passed"`) == ergo._sentence(`every tests.status is "passed"`)
 	ergo._sentence(`some commits.sha of pull_requests.x exists`) == ergo._sentence(`some pull_requests.x.commits.sha exists`)
