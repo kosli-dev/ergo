@@ -500,3 +500,27 @@ fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_ru
     }
     assert!(lower(r#"every status of tests is "passed""#).is_ok());
 }
+
+#[test]
+fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too() {
+    let scope = Scope::new();
+    for text in [
+        r#"every status of tests whose kind is "unit" is at least count of tests"#,
+        r#"some status of tests whose kind is "unit" is at least sum of $params.x plus 1"#,
+    ] {
+        let problems: BTreeSet<String> =
+            lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope)
+                .err()
+                .unwrap_or_default()
+                .into_iter()
+                .collect();
+        assert_eq!(
+            problems,
+            BTreeSet::from([
+                AFTER_QUANTIFIER.to_string(),
+                FIELD_OF_UNSUPPORTED.to_string()
+            ]),
+            "{text:?}"
+        );
+    }
+}
