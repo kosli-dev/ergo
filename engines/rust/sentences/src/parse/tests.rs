@@ -163,3 +163,38 @@ fn a_field_in_front_of_a_list_with_whose_is_read_on_each_item_the_whose_keeps() 
     assert_eq!(kept.path, field("status"));
     assert!(kept.that.is_empty());
 }
+
+#[test]
+fn a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path() {
+    assert_eq!(
+        read(r#"every status of tests is "passed""#),
+        read(r#"every tests.status is "passed""#)
+    );
+    assert_eq!(
+        read(r#"some commits.sha of pull_requests.x exists"#),
+        read(r#"some pull_requests.x.commits.sha exists"#)
+    );
+    assert_eq!(
+        read(r#"every distinct .count of tests, if any, is 1"#),
+        read(r#"every distinct tests.count, if any, is 1"#)
+    );
+}
+
+#[test]
+fn a_that_between_the_field_and_of_keeps_the_field_values() {
+    let Assertion::Quantified {
+        whose,
+        field: Some(kept),
+        ..
+    } = one(r#"every status that is not "skipped" of tests whose kind is "unit" is "passed""#)
+    else {
+        panic!("no field in front of the list");
+    };
+    assert_eq!(whose.len(), 1);
+    assert_eq!(kept.that.len(), 1);
+    assert!(kept.that[0].that);
+    assert_eq!(
+        read(r#"every status that is not "skipped" and that is not "x" of tests is "passed""#),
+        read(r#"every tests.status that is not "skipped" and that is not "x" is "passed""#)
+    );
+}
