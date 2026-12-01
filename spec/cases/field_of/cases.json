@@ -1293,6 +1293,170 @@
     ]
   },
   {
+    "description": "the word of the language wins over a field in front of a list: a field named like a word of the grammar needs its dot with no whose too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every count of tests is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "a field named like a word of the grammar needs its dot with no whose too",
+        "rules": [
+          "sentence.of.words"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "count": 1
+                },
+                {
+                  "kind": "e2e",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "count is a word of the grammar: write .count"
+                ]
+              }
+            ],
+            "message": "checks.c: count is a word of the grammar: write .count",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every count of tests is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "the word of the language wins over a field in front of a list: a field named like a word of the grammar needs its dot with no whose after a count of",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of seconds of tests is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "a field named like a word of the grammar needs its dot with no whose after a count of",
+        "rules": [
+          "sentence.of.words"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "seconds": 1
+                },
+                {
+                  "kind": "e2e",
+                  "seconds": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "seconds is a word of the grammar: write .seconds"
+                ]
+              }
+            ],
+            "message": "checks.c: seconds is a word of the grammar: write .seconds",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "count of seconds of tests is 2"
+          }
+        }
+      }
+    ]
+  },
+  {
     "description": "a field in front of a list with a piece missing or out of place doesn't read: no list between of and whose",
     "policy": {
       "ergo_spec": "{{spec}}",
