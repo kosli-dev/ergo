@@ -340,8 +340,10 @@ fn one_item_policy() -> Value {
 #[test]
 fn one_subject_whose_id_cannot_be_read_passes_unique_ids() {
     let big = format!("1e1{}", "0".repeat(36));
-    let input: Value =
-        serde_json::from_str(&format!(r#"{{"items": [{{"id": {{"size": {big}}}, "size": {big}}}]}}"#)).unwrap();
+    let input: Value = serde_json::from_str(&format!(
+        r#"{{"items": [{{"id": {{"size": {big}}}, "size": {big}}}]}}"#
+    ))
+    .unwrap();
     let report = ergo_policy_engine::report(&input, &one_item_policy(), &json!({}));
     let row = report["results"]
         .as_array()
@@ -363,8 +365,10 @@ fn two_subjects_with_the_same_id_that_cannot_be_read_still_fail_unique_ids() {
 #[test]
 fn a_number_that_cannot_be_read_keeps_its_digits_in_the_report_text() {
     let big = format!("1e1{}", "0".repeat(36));
-    let input: Value =
-        serde_json::from_str(&format!(r#"{{"items": [{{"id": {{"size": {big}}}, "size": {big}}}]}}"#)).unwrap();
+    let input: Value = serde_json::from_str(&format!(
+        r#"{{"items": [{{"id": {{"size": {big}}}, "size": {big}}}]}}"#
+    ))
+    .unwrap();
     let text = ergo_policy_engine::report(&input, &one_item_policy(), &json!({})).to_string();
     assert!(!text.contains(r#""size":null"#), "{text}");
     assert!(
