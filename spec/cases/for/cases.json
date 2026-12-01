@@ -6627,7 +6627,8 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "thing": {
-          "from": "things"
+          "from": "things",
+          "identified_by": "its value"
         }
       },
       "requirements": {
@@ -41610,7 +41611,7 @@
   },
   {
     "description": "a for line on a subject that isn't an object names the subject",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "y.k is 1", "for": "every ys whose k is 1 as y"}}, "subject": "thing"}}, "subjects": {"thing": {"from": "every xs"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "y.k is 1", "for": "every ys whose k is 1 as y"}}, "subject": "thing"}}, "subjects": {"thing": {"from": "every xs", "identified_by": "its value"}}},
     "cases": [
       {
         "description": "the message names thing, never the subject",
