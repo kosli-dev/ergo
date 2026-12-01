@@ -42,3 +42,9 @@ test_two_reads_of_the_same_value_merge_into_one_input_with_the_worst_outcome if 
 	worked := {"name": "count of m", "value": 0, "locations": [], "ergo/worked": true}
 	ergo._merged_inputs([worked, worked, unusable]) == [worked, unusable]
 }
+
+test_a_field_path_on_a_subject_that_is_not_an_object_gives_no_id if {
+	every v in ["a", 3, true, [1], null] {
+		ergo._subject_id(v, {"subject": "d"}) == null with ergo._id_of as id_path
+	}
+}
