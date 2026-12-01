@@ -223,7 +223,7 @@ The `ergo` command prints that as a `hint:` line, with either engine. The hint c
 Treat a compiled policy like a compiler's object file. Make it in the build that uses it, don't commit it, and make it again whenever the policy or your copy of `ergo.rego` changes. Its shape is Ergo's own and changes between versions. A compiled policy holds the `engine` that compiled it, the same name and version a report gives. When it's missing or isn't the one running, `ergo.report` reads the policy the compiled one came from and fails every requirement's `$well_formed` row with an input like:
 
 ```json
-{"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.8.0-dev"], "locations": []}
+{"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.8.1-dev"], "locations": []}
 ```
 
 or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Ergo reads a compiled policy as written and trusts it. One with a top-level field missing, except `engine`, fails like a policy Ergo can't read: `ergo/compiled` is then a top-level field a policy doesn't take, so the row lists `policy "ergo/compiled"` with `["unknown field"]`, next to `policy ergo_spec` and `requirements`, both `["missing"]`. One that was edited by hand or by a tool gives no guarantee, and the only protection is outside Ergo, like a hash of the file that the build checks. Compiling a compiled policy gives it back unchanged, even one from another engine.
