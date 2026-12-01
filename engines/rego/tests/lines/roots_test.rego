@@ -578,6 +578,14 @@ test_a_count_whose_that_reads_the_line_alias_only_as_a_named_by_key_is_not_read_
 	}
 }
 
+test_a_count_whose_that_reads_a_root_before_a_key_the_counted_item_holds_takes_the_worst_cause_of_the_root_and_the_items if {
+	subj := {"xs": [], "zw": [{"k": 1}]}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is at least $params.m named by key is at most x.n"})
+	ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": "s"}
+	ergo._walk_root_msgs(check, subj) == [`$params.m is "s", which isn't an object; item 1 of zw: key is missing`] with input as names with data.ergo_params as {"m": "s"}
+}
+
 test_an_item_a_count_that_cant_decide_is_said_once_when_the_walk_to_its_value_also_fails_on_it if {
 	subj := {"xs": []}
 	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
