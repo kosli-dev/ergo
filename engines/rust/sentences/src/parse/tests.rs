@@ -293,3 +293,40 @@ fn a_field_in_front_of_a_list_does_not_read_with_a_piece_missing_or_out_of_place
         );
     }
 }
+
+#[test]
+fn a_field_named_like_a_word_of_the_grammar_stays_in_front_of_the_list_with_no_whose() {
+    for (text, key) in [
+        ("every count of tests is 1", "count"),
+        ("count of seconds of tests is 2", "seconds"),
+        ("some that.x of tests is 1", "that"),
+    ] {
+        let (check, _) = Parser::new(text, true)
+            .read_check()
+            .unwrap_or_else(|| panic!("{text:?} doesn't read"));
+        let [assertion] = check.assertions.as_slice() else {
+            panic!("{text:?} isn't one assertion");
+        };
+        let (Assertion::Quantified {
+            field: Some(kept), ..
+        }
+        | Assertion::Derived {
+            field: Some(kept), ..
+        }) = assertion
+        else {
+            panic!("{text:?} has no field in front of the list");
+        };
+        assert_eq!(
+            kept.path.start,
+            Start::Field {
+                key: key.to_string(),
+                dot: false
+            },
+            "{text:?}"
+        );
+    }
+    assert_eq!(
+        read(r#"every "count" of tests is 1"#),
+        read(r#"every tests.count is 1"#)
+    );
+}
