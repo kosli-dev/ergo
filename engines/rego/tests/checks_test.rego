@@ -650,7 +650,7 @@ test_an_input_that_is_a_string_without_from_is_not_compliant if {
 }
 
 test_an_input_that_is_a_list_without_from_is_not_compliant if {
-	rep := ergo.report([{"id": 1}], {"ergo_spec": ergo._spec, "subjects": {"s": {}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}}, {})
+	rep := ergo.report([{"id": 1}], {"ergo_spec": ergo._spec, "subjects": {"s": {"identified_by": "its position"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}}, {})
 	rep.compliant == false
 	[r.cause | some r in rep.results; r.check == "$min_subjects"] == ["unusable"]
 }
@@ -794,7 +794,7 @@ test_a_between_does_not_make_an_and_a_bare_condition if {
 }
 
 test_a_field_called_that_is_read_with_a_dot if {
-	rep := _from_report({"xs": [{"that": "x"}, {"that": "y"}]}, {"s": {"from": `every xs whose .that is "x"`}}, {"c": "w is not empty"}, {})
+	rep := _from_report({"xs": [{"that": "x"}, {"that": "y"}]}, {"s": {"from": `every xs whose .that is "x"`, "identified_by": "its location"}}, {"c": "w is not empty"}, {})
 	count([r | some r in rep.results; r.check == "c"]) == 1
 }
 

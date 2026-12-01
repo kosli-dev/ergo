@@ -477,9 +477,9 @@ test_as_sentences_writes_naming_and_whole_input_and_narrowing_as_from_lines if {
 		"filtered": {"from": ["xs"], "applies_to": {"f": {"op": "present", "path": ["a"], "description": "kept"}}},
 	}}
 	ergo.as_sentences(policy).subjects == {
-		"all": {"from": "$input", "identified_by": "its location"},
+		"all": {"from": "$input"},
 		"run": {"from": "build.runs named by each of $params.kinds"},
-		"one": {"from": "build.runs named by $params.kind", "identified_by": "its location"},
+		"one": {"from": "build.runs named by $params.kind"},
 		"named": policy.subjects.named,
 		"$x": {"from": `"$x"`},
 		"narrow": {"from": "run whose .a exists and whose b exists"},
