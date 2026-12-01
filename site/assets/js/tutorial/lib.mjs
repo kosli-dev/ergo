@@ -8,7 +8,7 @@ export const straighten = (text) => text.replace(/[“”]/g, '"').replace(/[‘
 
 export const buildPolicy = (sentence) => ({
   ergo_spec: "v0.8-dev",
-  subjects: { batch: { from: "$input" } },
+  subjects: { batch: { from: "$input", identified_by: "its location" } },
   requirements: { tutorial: { subject: "batch", checks: { sentence } } },
 });
 
@@ -921,7 +921,7 @@ export const nameCoach = (name) => {
 
 export const tutorialPolicy = ({ name = defaultNames.name, heading = defaultNames.heading, from = null, id = null } = {}) => ({
   ergo_spec: "v0.8-dev",
-  subjects: { batch: from === null ? { from: "$input" } : { from, identified_by: id } },
+  subjects: { batch: from === null ? { from: "$input", identified_by: "its location" } : { from, identified_by: id } },
   requirements: {
     [slug(heading)]: {
       description: heading,
