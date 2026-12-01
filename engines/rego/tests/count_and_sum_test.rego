@@ -19,13 +19,13 @@ test_unique_ids_fails_for_each_subject_without_an_id_and_they_never_repeat if {
 	unique_ids_row({"repos": [{"owner": "bob"}, {"owner": "carol"}]}, owner_req) == [[{"name": "repeated repo ids", "value": [], "locations": []}], false, "absent"]
 }
 
-test_unique_ids_counts_two_identical_subjects_as_a_clash_without_an_id_path if {
-	policy := {"s": object.remove(owner_req.s, ["identified_by"])}
-	unique_ids_row({"repos": [{"owner": "bob"}, {"owner": "bob"}, {"owner": "carol"}]}, policy) == [[{"name": "repeated repo ids", "value": [{"owner": "bob"}], "locations": ["/repos/0", "/repos/1"]}], false, "value"]
+test_unique_ids_counts_two_identical_subjects_as_a_clash_by_the_field_that_gives_the_id if {
+	policy := {"s": object.union(owner_req.s, {"identified_by": "owner"})}
+	unique_ids_row({"repos": [{"owner": "bob"}, {"owner": "bob"}, {"owner": "carol"}]}, policy) == [[{"name": "repeated repo ids", "value": ["bob"], "locations": ["/repos/0/owner", "/repos/1/owner"]}], false, "value"]
 }
 
 test_unique_ids_counts_subjects_that_are_out_of_scope if {
-	policy := {"s": object.union(owner_req.s, {"from": "repos whose live is true", "identified_by": "its location"})}
+	policy := {"s": object.union(owner_req.s, {"from": "repos whose live is true"})}
 	doc := {"repos": [{"name": "a", "owner": "bob", "live": true}, {"name": "a", "owner": "bob", "live": false}]}
 	rep := report(doc, policy)
 	rep.requirements.s.subjects == {"total": 2, "matching": 1}
@@ -65,7 +65,7 @@ test_the_checks_ergo_adds_are_described_in_plain_words if {
 }
 
 test_min_subjects_names_its_input_after_what_it_counts if {
-	rep := report({"items": []}, {"s": {"subject_type": "deployment", "from": "items", "checks": {"c": "id exists"}}})
+	rep := report({"items": []}, {"s": {"subject_type": "deployment", "from": "items", "identified_by": "id", "checks": {"c": "id exists"}}})
 	[r.inputs | some r in rows_for(rep, "s", "$min_subjects")] == [[{"name": "in-scope deployment count", "value": 0, "locations": []}]]
 	rep.requirements.s.checks["$min_subjects"].expression == "count(matching(items)) >= 1"
 }
@@ -74,6 +74,7 @@ test_a_condition_on_the_input_can_make_a_requirement_not_applicable_while_unknow
 	req := {"s": {
 		"subject_type": "deployment",
 		"from": "$input whose $params.untested_change_types does not contain $input.deployment.change_type",
+		"identified_by": "its location",
 		"min_subjects": 0,
 		"checks": {
 			"tested": "some test_runs.status exists",
@@ -442,7 +443,7 @@ test_a_sum_that_needs_more_than_fifteen_digits_at_a_common_scale_fails_as_unusab
 }
 
 test_a_count_on_a_subject_or_item_that_isnt_an_object_fails_as_not_an_object if {
-	[[row[0], row[1]] | some row in _tally_rows("count of xs is 1", [5, null, [1, 2]], {})] == [[5, "not_an_object"], [null, "not_an_object"], [[1, 2], "not_an_object"]]
+	[[row[0], row[1]] | some row in _tally_rows("count of xs is 1", [5, null, [1, 2]], {})] == [[null, "not_an_object"], [null, "not_an_object"], [null, "not_an_object"]]
 	[row[1] | some row in _tally_rows("count of xs.n is 1", [{"id": 1, "xs": [5]}], {})] == ["not_an_object"]
 	[row[2][0].value | some row in _tally_rows("count of xs.n is 2", [{"id": 1, "xs": [{"n": 1}, {"n": null}]}], {})] == [2]
 }
