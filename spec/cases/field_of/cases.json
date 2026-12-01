@@ -713,6 +713,174 @@
     ]
   },
   {
+    "description": "a quoted field named member in front of a list is a field, so it reads as the dot path, like every other quoted word",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every \"member\" of tests is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "every, which passes",
+        "rules": [
+          "sentence.of.dot"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "member": 1
+                },
+                {
+                  "kind": "e2e",
+                  "member": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/member",
+                  "/builds/0/tests/1/member"
+                ],
+                "name": "tests[].member",
+                "value": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every tests.member is 1"
+          }
+        }
+      },
+      {
+        "description": "every, which fails on the e2e test",
+        "rules": [
+          "sentence.of.dot"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "member": 1
+                },
+                {
+                  "kind": "e2e",
+                  "member": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/member"
+                        ],
+                        "name": "tests[1].member",
+                        "outcome": "usable",
+                        "value": 2
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "member is 2",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "e2e",
+                      "member": 2
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every tests.member is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/member",
+                  "/builds/0/tests/1/member"
+                ],
+                "name": "tests[].member",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "message": "item 2 of tests: member is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every tests.member is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
     "description": "a field in front of a list with no whose is the dot path, and is reported as it: a count of",
     "policy": {
       "ergo_spec": "{{spec}}",

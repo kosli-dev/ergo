@@ -257,6 +257,18 @@ fn the_word_of_the_language_wins_over_a_field_in_front_of_a_list() {
         one(r#"every first of tests is 1"#),
         Assertion::Quantified { field: None, .. }
     ));
+    assert_eq!(
+        read(r#"every "member" of tests is 1"#),
+        read(r#"every tests.member is 1"#)
+    );
+    assert_eq!(
+        read(r#"count of "member" of tests is 2"#),
+        read(r#"count of tests.member is 2"#)
+    );
+    assert_eq!(
+        read(r#"every "member".x of tests is 1"#),
+        read(r#"every tests.member.x is 1"#)
+    );
     let Assertion::Quantified {
         field: Some(kept), ..
     } = one(r#"every .count of tests whose kind is "unit" is at least 1"#)
