@@ -77,6 +77,12 @@ test_a_subject_that_reads_its_own_items_without_identified_by_is_written_wrong i
 	}
 }
 
+test_a_definition_that_is_not_an_object_or_null_gets_no_missing_id_problem if {
+	every def in ["ds", ["ds"], 3, true] {
+		_missing_id_of({"d": def}, "d") == set()
+	}
+}
+
 test_a_child_subject_without_identified_by_is_written_wrong if {
 	_missing_id_of({"art": {"from": "arts", "identified_by": "id"}, "pr": {"from": "every art.pull_requests"}}, "pr") == {_missing_id}
 }
