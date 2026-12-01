@@ -122224,5 +122224,482 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an earlier line's alias of the wrong type, on the right of a count's whose in a sentence under a second for line over an empty list, fails the check",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "earlier": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "count of zw whose k is at most y.rv is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable with the item of ys in front when y.rv is an object, though xs is empty",
+        "rules": [
+          "for.roots",
+          "tally.walk"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "ys": [
+                {
+                  "rv": {
+                    "o": 1
+                  }
+                }
+              ],
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "earlier",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/earlier/assert"
+                ],
+                "message": "item 1 of ys: y.rv is {\"o\": 1}, which isn't a number",
+                "name": "count of zw whose k is at most y.rv is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "rv": {
+                      "o": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.rv is {\"o\": 1}, which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's or sum's that which decides each item, or reads the line's alias, in a sentence under a for line over an empty list with if any, passes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "exists": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that exists is at most x.n"
+            },
+            "exists_sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zw.k that exists is at most x.n"
+            },
+            "alias": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that is x.v is at most x.n"
+            },
+            "alias_sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zv.k that is x.v is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when an item has no k, which exists leaves out, and when the that reads the line's alias, since no item of the line runs it",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "message.items"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "v": 2
+                }
+              ],
+              "zv": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "alias",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "alias_sum",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0/k",
+                  "/ts/0/zv/1/k"
+                ],
+                "name": "zv[].k",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "exists",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "count of zw.k that exists",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "exists_sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "sum of zw.k that exists",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "keyed": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most 5"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": [
+          1,
+          2
+        ],
+        "b": [
+          1
+        ]
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when each item's count is at most 5",
+        "rules": [
+          "for.roots",
+          "tally.whose"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                "a",
+                "b"
+              ],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "keyed",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes on an empty list with if any, because the sentence reads the line's alias and no item runs it",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "keyed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

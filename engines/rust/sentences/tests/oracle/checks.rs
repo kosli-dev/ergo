@@ -181,6 +181,42 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of zw whose k is in $params.m named by x is at most 5",
+        "count of zw whose k is in $params.m named by x is at most 5",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw whose k is at most y.rv is at most x.n",
+        "count of zw whose k is at most y.rv is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw.k that exists is at most x.n",
+        "count of zw.k that exists is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zw.k that exists is at most x.n",
+        "sum of zw.k that exists is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw.k that is x.v is at most x.n",
+        "count of zw.k that equals x.v is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zv.k that is x.v is at most x.n",
+        "sum of zv.k that equals x.v is at most x.n",
+        &["that x.v: sum of adds up numbers, which have no fields, so x.v can't be read from one: to read the subject's x.v, write \u{1}.x.v"],
+        &[],
+    ),
+    (
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         &[],

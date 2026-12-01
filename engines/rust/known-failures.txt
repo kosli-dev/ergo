@@ -76,6 +76,8 @@ for / a count of whose whose or that reads the line's alias only as a named by k
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 5 items without the name
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 5 items without the name, and items of the line without their own
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 7 items without the name
+for / a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item / passes on an empty list with if any, because the sentence reads the line's alias and no item runs it
+for / a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item / passes when each item's count is at most 5
 for / a for alias read by a position, then a key, then a key from a field: w[0].a named by zz exists / fails as unusable when the item at the position is a number and the field is a number
 for / a for item that is a list, read by position and then by a key from a field: w[0] named by zz does not exist / with the key field a number
 for / a for item that is a list, read by position and then by a key from a field: w[0] named by zz is 1 / with the key field a number
