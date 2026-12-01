@@ -60,7 +60,7 @@ _undecided_states(subj, y) := {cause |
 	some i, c in alone.whose
 	cause := _tally_focus_cause(c, e, flaws[i])
 	cause in _failed_read_states
-} | {f.cause | some f in _m_tally_keyed_base(subj, _undecided_alone(subj, y)).faults}
+} | _tally_keyed_root_states(subj, _undecided_alone(subj, y), [])
 
 _undecided_alone(subj, y) := object.union(y, {"whose": [_undecided_cond(subj, c) | some c in y.whose]})
 
