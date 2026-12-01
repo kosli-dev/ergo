@@ -476,7 +476,7 @@ _s_bare_and_in(text, pat) if {
 }
 
 _s_parsed_anyway(text, pat) := {"assertions": assertions} if {
-	pieces := _s_pieces(_s_assertions_pattern(text, pat), text)
+	pieces := _s_assertion_pieces(text, pat)
 	assertions := [_s_assertion_of(a, pat) | some a in pieces]
 	count(assertions) == count(pieces)
 	count(pieces) > 0

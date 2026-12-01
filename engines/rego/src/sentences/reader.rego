@@ -167,9 +167,9 @@ _s_words := {
 	"sum", "that", "to", "true", "weeks", "whose", "within",
 }
 
-_s_assertions_pattern(text, pat) := _s_kept_patterns_for(pat).assertions if _s_may_keep(text)
-
-else := pat.assertions
+_s_assertion_pieces(text, pat) := pieces if {
+	pieces := _s_pieces(pat.assertions, text)
+} else := _s_pieces(_s_kept_patterns_for(pat).assertions, text) if _s_may_keep(text)
 
 _s_pieces(pattern, text) := [m[1] | some m in matches] if {
 	matches := regex.find_all_string_submatch_n(pattern, text, -1)
@@ -191,7 +191,7 @@ _sentence(raw) := {"assertions": [assertion]} if {
 } else := {"assertions": assertions} if {
 	pat := _s_patterns_for(raw)
 	text := trim_space(raw)
-	pieces := _s_pieces(_s_assertions_pattern(text, pat), text)
+	pieces := _s_assertion_pieces(text, pat)
 	assertions := [_s_assertion_of(a, pat) | some a in pieces]
 	count(assertions) == count(pieces)
 	count(pieces) > 0
