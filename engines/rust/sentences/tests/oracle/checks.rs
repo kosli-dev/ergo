@@ -30,6 +30,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every \"member\" of tests is 1",
+        "every tests.member is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every \"member\" of tests whose kind is \"unit\" is 1",
+        "every member of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
         "every status of tests whose kind is \"unit\" is \"passed\"",
         "every status of tests whose kind is \"unit\" is \"passed\"",
         &[],

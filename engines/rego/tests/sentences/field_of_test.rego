@@ -32,6 +32,9 @@ test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
 	ergo._sentence(`some commits.sha of pull_requests.x exists`) == ergo._sentence(`some pull_requests.x.commits.sha exists`)
 	ergo._sentence(`every distinct .count of tests, if any, is 1`) == ergo._sentence(`every distinct tests.count, if any, is 1`)
 	ergo._sentence(`count of status of tests is 2`) == ergo._sentence(`count of tests.status is 2`)
+	ergo._sentence(`every "member" of tests is 1`) == ergo._sentence(`every tests.member is 1`)
+	ergo._sentence(`count of "member" of tests is 2`) == ergo._sentence(`count of tests.member is 2`)
+	ergo._sentence(`every "member".x of tests is 1`) == ergo._sentence(`every tests.member.x is 1`)
 }
 
 test_a_that_between_the_field_and_of_keeps_the_field_values if {
