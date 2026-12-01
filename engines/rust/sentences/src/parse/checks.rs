@@ -42,6 +42,7 @@ fn kept(
     match field {
         Some(field)
             if whose.is_empty()
+                && !matches!(&field.path.start, Start::Field { key, dot: false } if is_word(key))
                 && !field
                     .that
                     .iter()
