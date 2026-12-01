@@ -2,9 +2,16 @@ package ergo
 
 import rego.v1
 
-_s_sentence_problems(parsed, pat) := (_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_ignoring_problems(parsed) if pat.ignoring
+_s_sentence_problems(parsed, pat) := ((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_ignoring_problems(parsed)) | _s_that_of_problems(parsed) if pat.ignoring
 
-else := _s_base_problems(parsed) | _s_join_problems(parsed)
+else := (_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)
+
+_s_that_of_problems(parsed) := {"a that in front of the list can't have of on its right side: put the list on a for line" |
+	walk(parsed, [_, node])
+	is_object(node)
+	some c in object.get(node, "field_where", [])
+	_s_holds_of(c)
+}
 
 _s_ignoring_problems(parsed) := (({concat("", [`"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`]) |
 	some node in _s_nodes(parsed)

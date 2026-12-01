@@ -402,7 +402,13 @@ _s_written_here(req, "applies_to", n) if {
 
 _s_unsupported(parsed) := set() if not "assertions" in object.keys(parsed)
 
-_s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_assertion_unsupported(a)} if "assertions" in object.keys(parsed)
+_s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_assertion_unsupported(a)} | _s_field_of_unsupported(parsed) if "assertions" in object.keys(parsed)
+
+_s_field_of_unsupported(parsed) := {"a field of the items a whose keeps isn't supported yet: put the list on a for line" |
+	walk(parsed.assertions, [_, node])
+	is_object(node)
+	"field" in object.keys(node)
+}
 
 _s_assertion_unsupported(a) := ((((_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | {u | some c in object.get(a, "where", []); some u in _s_cond_unsupported(c)}) | _s_walk_too_long(a)) | _s_derived_too_long(a)) | {"count of, sum of and plus after every or some aren't supported yet" |
 	terms := object.get(a.phrase, "terms", [])
