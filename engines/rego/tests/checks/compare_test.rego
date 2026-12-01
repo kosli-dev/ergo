@@ -256,7 +256,6 @@ test_subjects_that_differ_only_past_15_digits_keep_their_own_answers if {
 		["1", "c", "satisfied"],
 		["null", "$unique_ids", "satisfied"],
 	}
-
 }
 
 test_ids_that_differ_only_past_15_digits_are_not_repeated if {
