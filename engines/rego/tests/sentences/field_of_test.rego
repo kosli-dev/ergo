@@ -121,3 +121,7 @@ test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_
 	}
 	ergo._s_unsupported(ergo._sentence(`every status of tests is "passed"`)) == set()
 }
+
+test_a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_not_on_the_numbers if {
+	ergo._s_self_problems(ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`).assertions) == set()
+}

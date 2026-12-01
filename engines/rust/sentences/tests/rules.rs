@@ -1288,3 +1288,11 @@ fn a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong(
         one("seconds is a word of the grammar: write .seconds")
     );
 }
+
+#[test]
+fn a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_not_on_the_numbers() {
+    assert_eq!(
+        problems(r#"sum of cost of tests whose kind is "unit" is at most 15"#),
+        none()
+    );
+}
