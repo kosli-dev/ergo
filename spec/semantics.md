@@ -128,7 +128,7 @@ The message SHOULD say what [problems.where_said](#which-problems-a-message-says
 Follows from:
 
 - [problems.same_path](#which-problems-a-message-says): the key ends the same way in every sentence.
-- [problems.where_said](#which-problems-a-message-says): the input is read from outside the item, so it is said once, then the params when they aren't an object, and nothing about the items.
+- [problems.where_said](#which-problems-a-message-says): the input is read from outside the item, so the message says it once.
 - [message.items](#messages): how an item that isn't an object is named on a `for` line.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
@@ -231,7 +231,7 @@ So once the steps before it are read, the field MUST decide first, even when the
 
 Follows from:
 
-- [problems.item_order](#which-problems-a-message-says): the order the message names them in.
+- [problems.item_order](#which-problems-a-message-says): the order the message names the problems of the path in.
 - [sentence.path.dynamic](syntax.md#paths), [sentence.resolve.root](syntax.md#where-a-name-resolves): how it is written and what it reads.
 - [problems.where_said](#which-problems-a-message-says): a field of the subject, read on the right of a one-line `every` or `some`, is said once.
 - [walk.lists](#every-and-some): a `null` list a walk meets is the `list` entry in `failures`.
@@ -367,7 +367,7 @@ These four rules hold for every row, whatever sentence it comes from. The rules 
 
 Follows from:
 
-- [path.absent](#reading-a-path), [path.null](#reading-a-path), [path.unusable](#reading-a-path), [path.not_an_object](#reading-a-path): the outcomes a path can end in.
+- [path.absent](#reading-a-path), [path.unusable](#reading-a-path), [path.not_an_object](#reading-a-path): the outcomes a path can end in.
 
 <!-- examples: problems.same_path -->
 
@@ -384,7 +384,7 @@ Follows from:
 1. A problem in something read from outside the item, which is the subject, `$input`, `$params`, a part or a parent, SHOULD be said once, before any item, with no item in front.
 2. A problem in a path inside the item, or through an earlier `for` line's alias, SHOULD be said for each item it is about, with that item in front.
 
-When a key is read from an input that isn't an object, the message SHOULD say once that the input isn't an object, with no item in front, then the params when they are read and aren't an object, and nothing about the items.
+When a key is read from an input that isn't an object, the message SHOULD say once that the input isn't an object, with no item in front, then the params when they are read and aren't an object, and nothing about the items. See [path.not_an_object.key](#reading-a-path) for the one exception, an item that isn't an object in a `sum of`, a `count of` or an `add` on a `for` line, which the message names by its value.
 
 Follows from:
 
@@ -409,7 +409,7 @@ Follows from:
 2. The problem of the list a sentence or a line walks, when the list itself fails it: it is missing, `null`, not a list, or empty where an empty list fails, as [walk.lists](#every-and-some) and [tally.walk](#counts-and-sums-in-sentences) say.
 3. What each item says on its own, in the order of the list.
 
-The row's cause MUST be the worst cause of all of them, in the order [Causes](#causes) gives, and of them only: a value the check doesn't read MUST NOT change it, and a worse cause beats a nearer `null`.
+The row's cause MUST be the worst cause of all of them, in the order [Causes](#causes) gives, and of them only: a value the check doesn't read MUST NOT change it.
 
 Params that aren't an object follow the same rule: a check that doesn't read them MUST take the worst cause of what its row says, so a missing value it does read fails as `absent`, not `unusable`.
 
