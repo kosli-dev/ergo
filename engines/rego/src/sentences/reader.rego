@@ -320,14 +320,15 @@ _s_assertion_of(text, pat) := out if {
 	out := object.union({"terms": [object.remove(kept, ["where"])], "phrase": _s_phrase_of(m[8], pat)}, object.filter(kept, {"where"}))
 }
 
-_s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "field_of": _s_unlifted_path_of(m[2], pat)}, distinct), object.union(fronts, _s_where_of(conds, pat))) if {
+_s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "field_of": field}, distinct), object.union(fronts, _s_where_of(conds, pat))) if {
 	m := regex.find_all_string_submatch_n(pat.field_of, text, 1)[0]
 	_s_field_name(m[2])
 	not regex.match(`^(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`, m[4])
 	list := _s_path_of(m[4], pat)
+	field := _s_unlifted_path_of(m[2], pat)
 	distinct := {"distinct": true | m[1] != ""}
 	fronts := {"field_of_where": w | some w in _s_where_of(trim_left(m[3], " "), pat)}
-	_s_kept_whose(conds, object.get(fronts, "field_of_where", []))
+	_s_kept_whose(conds, object.get(fronts, "field_of_where", []), field)
 } else := object.union(object.union({word: _s_path_of(concat(".", [m[4], trim_prefix(m[2], ".")]), pat)}, {"distinct": true | m[1] != ""}), _s_where_of(trim_left(m[3], " "), pat)) if {
 	conds == ""
 	m := regex.find_all_string_submatch_n(pat.field_of, text, 1)[0]
@@ -337,12 +338,14 @@ _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "
 
 _s_field_name(text) if not regex.match(`^member(?:[.\[ ]|$)`, text)
 
-_s_kept_whose(conds, _) if conds != ""
+_s_kept_whose(conds, _, _) if conds != ""
 
-_s_kept_whose("", fronts) if {
+_s_kept_whose("", fronts, _) if {
 	some c in fronts
 	_s_holds_of(c)
 }
+
+_s_kept_whose("", _, field) if "bare_word" in object.keys(field)
 
 _s_holds_of(c) if {
 	walk(c.phrase, [_, node])
