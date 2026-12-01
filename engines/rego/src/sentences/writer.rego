@@ -26,9 +26,29 @@ else := ""
 
 _s_assertion_text(a) := concat(" ", [_s_quantified_text(a), _s_phrase_text(a.phrase)]) if _s_quantifier_of(a) != ""
 
-_s_assertion_text(a) := concat(" ", [concat("", [_s_left_text(a), _s_where_text(a)]), _s_phrase_text(a.phrase)]) if _s_quantifier_of(a) == ""
+_s_assertion_text(a) := concat(" ", [concat("", [_s_left_text(a), _s_where_text(a)]), _s_phrase_text(a.phrase)]) if {
+	_s_quantifier_of(a) == ""
+	not _s_kept_term(a)
+}
 
-_s_quantified_text(a) := concat("", [_s_quantifier_of(a), " ", _s_distinct_text(a), _s_member_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a), _s_if_any_text(a)])
+_s_assertion_text(a) := concat(" ", [concat("", [word, " of ", _s_distinct_text(t), _s_field_text(t), _s_path_text(t[word], "left"), _s_where_text(a)]), _s_phrase_text(a.phrase)]) if {
+	_s_kept_term(a)
+	t := a.terms[0]
+	some word in ({"count", "sum"} & object.keys(t))
+}
+
+_s_kept_term(a) if "field" in object.keys(object.get(a, "terms", [{}])[0])
+
+_s_quantified_text(a) := concat("", [_s_quantifier_of(a), " ", _s_distinct_text(a), _s_member_text(a), _s_field_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a), _s_if_any_text(a)])
+
+_s_field_text(a) := concat("", [_s_path_text(a.field, "left"), _s_where_text({"where": a.field_where}), " of "]) if "field_where" in object.keys(a)
+
+_s_field_text(a) := concat("", [_s_path_text(a.field, "left"), " of "]) if {
+	"field" in object.keys(a)
+	not "field_where" in object.keys(a)
+}
+
+_s_field_text(a) := "" if not "field" in object.keys(a)
 
 _s_quantifier_of(a) := "every" if "every" in object.keys(a)
 

@@ -589,6 +589,14 @@ fn a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_print
             r#"every .member that is 1 of tests is 1"#,
             r#"every tests.member that is 1 is 1"#,
         ),
+        (
+            r#"every ids[2] of tests whose kind is "unit" exists"#,
+            r#"every ids[2] of tests whose kind is "unit" exists"#,
+        ),
+        (
+            r#"every ids[2] of tests exists"#,
+            r#"every item 3 of tests.ids exists"#,
+        ),
     ] {
         assert_eq!(printed_check(written), want, "{written:?}");
     }
