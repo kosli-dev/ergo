@@ -10,6 +10,8 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 ### Changed
 
+- A subject that reads its own items and has no `identified_by` is written wrong, and a path gives no id to a subject that isn't an object, as spec 0.8 says ([ids.source](spec/semantics.md#ids), [subjects.id](spec/semantics.md#requirements)). Reports change for such policies.
+
 - An `identified_by` that is written wrong says `identified_by is a path, like "id" or "build.number", or its location, its position or its value`, as spec 0.8 says. Changes the report only in that problem of the `$well_formed` row.
 
 - An `exists` condition in a `whose` or a `that` that finds its field missing or `null` leaves the item out of a `count of`, `sum of`, `every`, `some` or `for` line, whatever the other conditions on that item give and in any order, as spec 0.8 says ([walk.items](spec/semantics.md#every-and-some), [tally.whose](spec/semantics.md#counts-and-sums-in-sentences)). On `{"sha": "abc", "check_runs": [{"name": "unit", "conclusion": "success"}, {"name": "unit", "conclusion": "success"}, {"name": "lint", "conclusion": null}]}`, `count of check_runs whose name is "unit" and whose conclusion exists and whose conclusion is "success" is at least 2` passes, where it failed as `null` with `item 3 of check_runs: conclusion is null`, and `sum of check_runs.minutes that exists is 5` leaves out a run with no `minutes`, where it failed as `absent`. Changes the report of a check with such a condition on an item where it found its field missing: the check passes, or fails with `value`, where it failed as `null` or `absent`.
