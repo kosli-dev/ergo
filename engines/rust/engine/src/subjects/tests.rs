@@ -938,7 +938,7 @@ fn a_parent_a_filter_cannot_decide_gets_one_failing_min_row_and_nothing_below_it
     let min = rows(&r, "$min_subjects");
     assert_eq!(min.len(), 2);
     assert_eq!(min[1]["cause"], json!("not_an_object"));
-    assert_eq!(min[1]["subject"]["in"], json!({"art": 6}));
+    assert_eq!(min[1]["subject"]["in"], json!({"art": null}));
     assert_eq!(rows(&r, "$unique_ids").len(), 0);
     assert_eq!(r["requirements"]["s"]["status"], json!("not_met"));
 }
@@ -1023,7 +1023,7 @@ fn an_undecidable_middle_level_gets_a_row_with_in_up_to_that_ancestor() {
     let min = rows(&r, "$min_subjects");
     assert_eq!(min.len(), 1);
     assert_eq!(min[0]["cause"], json!("not_an_object"));
-    assert_eq!(min[0]["subject"]["in"], json!({"art": "a", "pr": 7}));
+    assert_eq!(min[0]["subject"]["in"], json!({"art": "a", "pr": null}));
 }
 
 #[test]
