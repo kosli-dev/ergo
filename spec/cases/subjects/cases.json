@@ -15100,8 +15100,33 @@
             }
           },
           {
-            "cause": "satisfied",
+            "cause": "not_an_object",
             "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifacts/0/releases"
+                    ],
+                    "name": "artifacts[0].releases.id",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/artifacts/0"
+                ],
+                "message": "releases is 5, which isn't an object",
+                "name": "item 1 of artifacts",
+                "value": {
+                  "releases": 5
+                }
+              }
+            ],
             "inputs": [
               {
                 "locations": [],
@@ -15109,7 +15134,8 @@
                 "value": []
               }
             ],
-            "passed": true,
+            "message": "item 1 of artifacts: releases is 5, which isn't an object",
+            "passed": false,
             "requirement": "r",
             "subject": {
               "id": null,
@@ -15155,7 +15181,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": 5,
+              "id": null,
               "type": "k"
             }
           },
@@ -15346,8 +15372,33 @@
             }
           },
           {
-            "cause": "satisfied",
+            "cause": "not_an_object",
             "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifacts/0/releases"
+                    ],
+                    "name": "artifacts[0].releases.id",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/artifacts/0"
+                ],
+                "message": "releases is 5, which isn't an object",
+                "name": "item 1 of artifacts",
+                "value": {
+                  "releases": 5
+                }
+              }
+            ],
             "inputs": [
               {
                 "locations": [],
@@ -15355,7 +15406,8 @@
                 "value": []
               }
             ],
-            "passed": true,
+            "message": "item 1 of artifacts: releases is 5, which isn't an object",
+            "passed": false,
             "requirement": "r",
             "subject": {
               "id": null,
@@ -15401,7 +15453,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": 5,
+              "id": null,
               "type": "k"
             }
           },
@@ -25870,7 +25922,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": null
+                "artifact": 1
               },
               "type": "k"
             }
@@ -28229,7 +28281,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": "s"
+                "artifact": null
               },
               "type": "k"
             }
@@ -28273,7 +28325,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": 5
+                "artifact": null
               },
               "type": "k"
             }
@@ -28295,9 +28347,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": [
-                  1
-                ]
+                "artifact": null
               },
               "type": "k"
             }
@@ -28319,7 +28369,7 @@
             "subject": {
               "id": null,
               "in": {
-                "artifact": true
+                "artifact": null
               },
               "type": "k"
             }
