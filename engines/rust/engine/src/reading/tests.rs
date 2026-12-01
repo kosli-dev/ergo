@@ -989,3 +989,48 @@ fn only_a_source_with_each_of_is_keyed() {
     assert!(r.lowered("kid").unwrap().source.is_keyed());
     assert!(!r.lowered("plain").unwrap().source.is_keyed());
 }
+
+const MISSING_ID: &str = "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value";
+
+#[test]
+fn a_subject_that_reads_its_own_items_without_identified_by_is_written_wrong() {
+    for def in [
+        json!({"from": "deployments"}),
+        json!(null),
+        json!({}),
+        json!({"from": "$input"}),
+        json!({"from": "every records.jobs whose x exists"}),
+    ] {
+        let (_, r) = reading(json!({ "d": def }));
+        assert_eq!(texts(&r, "d", "subjects.d.identified_by"), [MISSING_ID], "{def}");
+    }
+}
+
+#[test]
+fn a_child_subject_without_identified_by_is_written_wrong() {
+    let (_, r) = reading(json!({
+        "art": {"from": "arts", "identified_by": "id"},
+        "pr": {"from": "every art.pull_requests"}
+    }));
+    assert_eq!(texts(&r, "pr", "subjects.pr.identified_by"), [MISSING_ID]);
+}
+
+#[test]
+fn a_subject_whose_from_line_gives_its_id_needs_no_identified_by() {
+    let (_, r) = reading(json!({
+        "art": {"from": "arts", "identified_by": "id"},
+        "keyed": {"from": "suites named by each of $params.names"},
+        "member": {"from": "every member of records.evidence"},
+        "narrow": {"from": "art whose x exists"},
+        "kid": {"from": "art named by each of $params.k"}
+    }));
+    for name in ["keyed", "member", "narrow", "kid"] {
+        assert!(problem_names(&r, name).is_empty(), "{name}: {:?}", problem_names(&r, name));
+    }
+}
+
+#[test]
+fn a_subject_whose_from_line_does_not_parse_gets_no_second_problem_for_its_id() {
+    let (_, r) = reading(json!({"d": {"from": "things whose"}}));
+    assert_eq!(problem_names(&r, "d"), ["subjects.d.from"]);
+}
