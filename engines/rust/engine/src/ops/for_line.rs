@@ -4288,6 +4288,9 @@ fn reads_unbound_alias(check: &Check, ctx: &Ctx) -> bool {
         all_paths(inner)
             .into_iter()
             .any(|path| path_reads_unbound_alias(path, ctx))
+            || super::lists::right_paths(inner)
+                .into_iter()
+                .any(|path| path_reads_unbound_alias(path, ctx))
     })
 }
 
