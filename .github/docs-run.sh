@@ -6,6 +6,8 @@ ergo=${DOCS_RUN_ERGO_REGO:-$here/dist/ergo.rego}
 release=${DOCS_RUN_RELEASE_ERGO_REGO:-}
 require_release=${DOCS_RUN_REQUIRE_RELEASE:-0}
 export DOCS_RUN_OPA="$opa"
+DOCS_RUN_ERGO_BIN=${ERGO_BIN:-$(command -v ergo || true)}
+export DOCS_RUN_ERGO_BIN
 release_note() {
   if [ "$command_use" = release ] && [ -n "${DOCS_RUN_RELEASE_NOTE:-}" ]; then
     echo "$DOCS_RUN_RELEASE_NOTE" >&2
@@ -250,7 +252,7 @@ ROWS
   [ "$command_ergo" != - ] || command_ergo=ergo.rego
   mkdir -p "$run/$(dirname "$command_ergo")"
   cp -f "$group_ergo" "$run/$command_ergo"
-  if (cd "$run" && sh -c 'opa() { command "$DOCS_RUN_OPA" "$@"; }; . "$1"' sh "$command_block" > "$work/actual.$gi" 2> "$work/stderr.$gi"); then
+  if (cd "$run" && sh -c 'opa() { command "$DOCS_RUN_OPA" "$@"; }; ergo() { [ -x "$DOCS_RUN_ERGO_BIN" ] || { echo "no ergo binary: set ERGO_BIN to the ergo command (build it with cargo build -p ergo-policy-cli in engines/rust)" >&2; return 127; }; "$DOCS_RUN_ERGO_BIN" "$@"; }; . "$1"' sh "$command_block" > "$work/actual.$gi" 2> "$work/stderr.$gi"); then
     :
   else
     echo "group $name: the command at $command_at failed" >&2
