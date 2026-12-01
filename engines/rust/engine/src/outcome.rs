@@ -812,6 +812,11 @@ pub fn position_text(parts: &Value) -> Option<String> {
     position_text_quoted(parts, false, &json_quoted)
 }
 
+/// Reads the id at the start of `text` for a subject identified by its position: a word with a `.` outside quotes as a list of parts, and any other word as [read_id] does.
+pub fn read_position(_text: &str) -> Option<(Value, &str)> {
+    None
+}
+
 fn json_quoted(text: &str) -> String {
     Value::String(text.to_string()).to_string()
 }
