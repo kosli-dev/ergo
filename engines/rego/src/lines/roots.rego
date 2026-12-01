@@ -192,8 +192,9 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 _m_cond_root_texts(subj, c) := _once([x[1] | some x in _m_cond_root_said(subj, c)])
 
 _m_cond_root_said(subj, c) := _once([[st, m] |
-	ys := _walked_tallies(c) | _whose_sums(subj, c)
-	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c) | _undecided_paths(subj, c))]
+	undecided := _undecided_paths(subj, c)
+	ys := {y | some y in (_walked_tallies(c) | _whose_sums(subj, c)); not y[_basic_form(y)] in undecided}
+	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c) | undecided)]
 	some st in _cause_precedence
 	some m in array.concat(
 		[m | some [p, s] in reads; s == st; m := _m_for_root_text(subj, c, p, st)],
