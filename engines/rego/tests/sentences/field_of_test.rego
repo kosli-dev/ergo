@@ -12,7 +12,7 @@ test_a_field_in_front_of_a_list_with_whose_is_read_on_each_item_the_whose_keeps 
 		"where": _unit,
 		"phrase": {"op": "is", "value": "passed"},
 	}]}
-	ergo._sentence(`some distinct status of tests whose kind is "unit", if any, exists`).assertions[0].field == {"steps": ["status"]}
+	ergo._sentence(`every distinct status of tests whose kind is "unit", if any, exists`).assertions[0].field == {"steps": ["status"]}
 }
 
 test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
