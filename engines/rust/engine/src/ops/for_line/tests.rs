@@ -5977,8 +5977,7 @@ fn a_count_whose_that_reads_the_lines_alias_only_as_a_named_by_key_is_not_read_b
 }
 
 #[test]
-fn a_count_whose_with_a_named_by_key_the_counted_item_holds_reads_the_part_before_the_key_once_before_any_item()
-{
+fn a_count_whose_reads_the_part_before_a_key_the_counted_item_holds_once_before_any_item() {
     let shapes = [
         (
             "count of zw whose k is in $params.m named by key is at most x.n",
