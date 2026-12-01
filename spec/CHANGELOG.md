@@ -20,6 +20,8 @@ Each version says whether reports changed, so that anyone who only stores report
 
 ### Changed
 
+- Every subject that reads its own items needs `identified_by` ([ids.source](semantics.md#ids)). One without it, a definition that is `null` included, is written wrong, with `missing: write a path, like "id" or "build.number", or its location, its position or its value` under `subjects.<name>.identified_by`. A subject read with `named by each of` or `every member of`, and one that narrows another, are unchanged. A path read on a subject that isn't an object gives no id now, so `$unique_ids` fails as `not_an_object`, like `item 1 of ds is "a", which isn't an object` ([subjects.id](semantics.md#requirements)). Reports change for a policy with a subject that has no `identified_by`, and for one whose id path meets a subject that isn't an object.
+
 - An `identified_by` that is written wrong says `identified_by is a path, like "id" or "build.number", or its location, its position or its value` ([sentence.id.forms](syntax.md#subjects)), where it said `identified_by is a path, like "id" or "build.number"`. Reports change only in that problem of the `$well_formed` row.
 
 - Under a `for` line, an item that the `whose` or `that` of a sentence's `count of` or `sum of` can't decide, over a root from outside the item, like `$params.zw`, `$input.zw`, a part, a parent, `m named by $params.k` or an alias of an earlier line, and whatever phrase the `whose` uses, with a `whose` that reads no alias of the line, is a problem of that root: it is read once, before any item, fails the check even when the list is empty, and is said once with no item in front, among the roots, worst cause first ([for.roots](semantics.md#for)). With `xs` holding `[]` and `zw` holding `[{"k": 1}, {"k": "z"}]`, `for: every xs, if any, as x` with `count of zw whose k is 1 is at most x.n` fails as `unusable` with `item 2 of zw: k is "z", which isn't a number`, where it passed, and with items it says it once, where it said it under each item of `xs`. Reports change for such a check.
@@ -31,6 +33,17 @@ Each version says whether reports changed, so that anyone who only stores report
 - A `$min_subjects` row whose `from` line reads the keys of an object with `named by each of` and gives too few subjects says the count, as [message.value](semantics.md#messages) says ([message.from](semantics.md#messages)). With `$params.names` `[]`, `attestations named by each of $params.names` on `{"attestations": {"unit": {"is_compliant": true}}}` says `in-scope suite count is 0`, where it said `attestations is {"unit": {"is_compliant": true}}, which isn't a list`. A line without `named by each of` that ends at an object keeps that message. Reports change only in the `message` of such a row.
 
 - An example's `input` written as text is now always the name of an input in `tests.inputs`, and used whole ([examples.shape](syntax.md#examples)). In 0.7 it was the input itself. A runner refuses a name that isn't there, like `no input named two_other_aprovers in tests.inputs`, and never reads it as text, so an input that is text needs a name. Any other `input` is the input itself, as before. Reports don't change.
+
+### Upgrading
+
+From spec 0.7 to 0.8:
+
+- Give every subject that reads its own items an `identified_by`. Before, `from: builds` with no `identified_by` was read. Now the requirement fails `$well_formed` with `subjects.build.identified_by: missing: write a path, like "id" or "build.number", or its location, its position or its value`. Write `identified_by: id` (or another path), or `its location`, `its position` or `its value` when the items have no field that tells them apart.
+- Expect no id from a path on a subject that isn't an object. Before, `identified_by: id` on `"a"` gave the subject itself as its id. Now it gives no id, and `$unique_ids` fails as `not_an_object` with `item 1 of ds is "a", which isn't an object`. Fix the input, or use `its value`.
+- Expect no id for a parent that isn't an object. Before, a child under the parent `"a"` had `"in": {"p": "a"}`. Now it has `"in": {"p": null}`, and `$unique_ancestor_ids` fails as `not_an_object` with `item 1 of ps is "a", which isn't an object`. Fix the input.
+- Move any top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` under `meta`. Before, `test:` in place of `tests:` was ignored. Now every requirement is `not_met`, with only its `$well_formed` row.
+- Check anything that matches the message of an `identified_by` that is written wrong. It now ends with `, or its location, its position or its value`.
+- In an example, give the name of an input in `tests.inputs` where an example's `input` was text. Before, the text was the input. Now it is the name of an input in `tests.inputs`, and a runner refuses a name that isn't there with `no input named <name> in tests.inputs`.
 
 ## 0.7
 

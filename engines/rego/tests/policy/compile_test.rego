@@ -44,8 +44,8 @@ narrowed_chain_subjects := {
 	"b": {"from": "every art.bs whose y exists", "identified_by": "k"},
 	"nb": {"from": "b whose x exists"},
 	"nnb": {"from": "nb whose art.ok is true"},
-	"c": {"from": "nnb.cs"},
-	"d": {"from": "c.ds"},
+	"c": {"from": "nnb.cs", "identified_by": "its location"},
+	"d": {"from": "c.ds", "identified_by": "its location"},
 }
 
 test_a_subject_that_narrows_a_child_is_read_inside_the_childs_parent if {

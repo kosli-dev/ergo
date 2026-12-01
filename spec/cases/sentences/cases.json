@@ -87591,7 +87591,7 @@
   },
   {
     "description": "a from line whose compares a field of the subject with itself",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things whose x is x"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things whose x is x", "identified_by": "its location"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "fails $well_formed, which says why, and the requirement gets no other row",
@@ -87634,7 +87634,7 @@
   },
   {
     "description": "a child from line whose compares a field of the parent with itself",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "t.ws whose t.lo is at most .t.lo"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "its location"}, "w": {"from": "t.ws whose t.lo is at most .t.lo", "identified_by": "its location"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "is written wrong, because the dot reads the field of the item, not the parent",
@@ -87677,7 +87677,7 @@
   },
   {
     "description": "a child from line whose compares a parent's field with the same field of the parent",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "every t.ws whose t.lo is at least t.lo"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}, "w": {"from": "every t.ws whose t.lo is at least t.lo", "identified_by": "id"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "is accepted, because both sides read the parent",
@@ -87761,47 +87761,9 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": {
-                "id": "b",
-                "kids": [
-                  {
-                    "id": "c",
-                    "lo": 1,
-                    "x": 1
-                  }
-                ],
-                "lo": 1,
-                "t": {
-                  "x": 1
-                },
-                "x": 1
-              },
+              "id": "b",
               "in": {
-                "t": {
-                  "id": "a",
-                  "lo": 1,
-                  "t": {
-                    "x": 1
-                  },
-                  "ws": [
-                    {
-                      "id": "b",
-                      "kids": [
-                        {
-                          "id": "c",
-                          "lo": 1,
-                          "x": 1
-                        }
-                      ],
-                      "lo": 1,
-                      "t": {
-                        "x": 1
-                      },
-                      "x": 1
-                    }
-                  ],
-                  "x": 1
-                }
+                "t": "a"
               },
               "type": "w"
             }
@@ -87812,7 +87774,7 @@
   },
   {
     "description": "a child from line whose compares the parent with itself",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "every t.ws whose t is t"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}, "w": {"from": "every t.ws whose t is t", "identified_by": "id"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "is accepted, because both sides read the parent",
@@ -87948,47 +87910,9 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": {
-                "id": "b",
-                "kids": [
-                  {
-                    "id": "c",
-                    "lo": 1,
-                    "x": 1
-                  }
-                ],
-                "lo": 1,
-                "t": {
-                  "x": 1
-                },
-                "x": 1
-              },
+              "id": "b",
               "in": {
-                "t": {
-                  "id": "a",
-                  "lo": 1,
-                  "t": {
-                    "x": 1
-                  },
-                  "ws": [
-                    {
-                      "id": "b",
-                      "kids": [
-                        {
-                          "id": "c",
-                          "lo": 1,
-                          "x": 1
-                        }
-                      ],
-                      "lo": 1,
-                      "t": {
-                        "x": 1
-                      },
-                      "x": 1
-                    }
-                  ],
-                  "x": 1
-                }
+                "t": "a"
               },
               "type": "w"
             }
@@ -87999,7 +87923,7 @@
   },
   {
     "description": "a grandchild from line whose compares a field of its parent with itself",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "t.ws"}, "g": {"from": "w.kids whose .w.lo is not .w.lo"}}, "requirements": {"s": {"subject": "g", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "its location"}, "w": {"from": "t.ws", "identified_by": "its location"}, "g": {"from": "w.kids whose .w.lo is not .w.lo", "identified_by": "its location"}}, "requirements": {"s": {"subject": "g", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "is written wrong",
@@ -89831,7 +89755,7 @@
       }
     }
   ]}]},
-  {"description": "a from line's conditions, about each candidate subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"d": {"from": "every ds whose x equals d"}, "dd": {"from": "every ds whose x equals .dd"}, "release": {"from": "releases whose some files.owner is steward", "identified_by": "id"}}, "requirements": {"whole": {"subject": "d", "min_subjects": 0, "checks": {"c": "x exists"}}, "field": {"subject": "dd", "min_subjects": 0, "checks": {"c": "x exists"}}, "nested": {"subject": "release", "min_subjects": 0, "checks": {"c": "id exists"}}}}, "cases": [{"description": "the subject's name on the right of a whose is the candidate, a dot reads its field, and a some condition reads the candidate's field on its right", "rules": ["sentence.subject.own", "sentence.resolve.clause", "sentence.resolve.nested", "sentence.resolve.dot", "sentence.subject.condition"], "input": {"ds": [{"x": 1, "d": 1, "dd": 1}, {"x": 2, "dd": 3}], "releases": [{"id": 1, "steward": "bob", "files": [{"owner": "ann", "steward": "ann"}]}, {"id": 2, "steward": "ann", "files": [{"owner": "ann", "steward": "bob"}]}]}, "results": [
+  {"description": "a from line's conditions, about each candidate subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"d": {"from": "every ds whose x equals d", "identified_by": "dd"}, "dd": {"from": "every ds whose x equals .dd", "identified_by": "dd"}, "release": {"from": "releases whose some files.owner is steward", "identified_by": "id"}}, "requirements": {"whole": {"subject": "d", "min_subjects": 0, "checks": {"c": "x exists"}}, "field": {"subject": "dd", "min_subjects": 0, "checks": {"c": "x exists"}}, "nested": {"subject": "release", "min_subjects": 0, "checks": {"c": "id exists"}}}}, "cases": [{"description": "the subject's name on the right of a whose is the candidate, a dot reads its field, and a some condition reads the candidate's field on its right", "rules": ["sentence.subject.own", "sentence.resolve.clause", "sentence.resolve.nested", "sentence.resolve.dot", "sentence.subject.condition"], "input": {"ds": [{"x": 1, "d": 1, "dd": 1}, {"x": 2, "dd": 3}], "releases": [{"id": 1, "steward": "bob", "files": [{"owner": "ann", "steward": "ann"}]}, {"id": 2, "steward": "ann", "files": [{"owner": "ann", "steward": "bob"}]}]}, "results": [
     {
       "cause": "satisfied",
       "check": "$applies",
@@ -89854,11 +89778,7 @@
       "passed": true,
       "requirement": "field",
       "subject": {
-        "id": {
-          "d": 1,
-          "dd": 1,
-          "x": 1
-        },
+        "id": 1,
         "type": "dd"
       }
     },
@@ -89917,10 +89837,7 @@
       "passed": false,
       "requirement": "field",
       "subject": {
-        "id": {
-          "dd": 3,
-          "x": 2
-        },
+        "id": 3,
         "type": "dd"
       }
     },
@@ -90093,11 +90010,7 @@
       "passed": false,
       "requirement": "whole",
       "subject": {
-        "id": {
-          "d": 1,
-          "dd": 1,
-          "x": 1
-        },
+        "id": 1,
         "type": "d"
       }
     },
@@ -90162,10 +90075,7 @@
       "passed": false,
       "requirement": "whole",
       "subject": {
-        "id": {
-          "dd": 3,
-          "x": 2
-        },
+        "id": 3,
         "type": "d"
       }
     },
@@ -90184,11 +90094,7 @@
       "passed": true,
       "requirement": "field",
       "subject": {
-        "id": {
-          "d": 1,
-          "dd": 1,
-          "x": 1
-        },
+        "id": 1,
         "type": "dd"
       }
     },
@@ -91762,7 +91668,7 @@
       }
     }
   ]}]},
-  {"description": "a field compared with itself in a whose says to write the subject's name", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}, "my pr": {"from": "prs", "identified_by": "id"}, "lines": {"from": "prs whose x equals x"}}, "requirements": {"check": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of xs whose x equals x is 2"}}, "dotted": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs whose m.b equals m.b exists"}}, "option": {"subject": "pr", "min_subjects": 0, "checks": {"c": {"any_of": {"o": "count of xs whose x equals x is 2", "p": "x exists"}}}}, "for_item": {"subject": "pr", "min_subjects": 0, "checks": {"c": {"for": "some conditions whose type equals type as c", "assert": "c exists"}}}, "spaced": {"subject": "my pr", "min_subjects": 0, "checks": {"c": "count of xs whose x equals x is 2"}}, "from_line": {"subject": "lines", "min_subjects": 0, "checks": {"c": "id exists"}}}}, "cases": [{"description": "names the subject as the policy writes it, and a from line says only that the field is compared with itself", "rules": ["sentence.written_wrong.self", "written_wrong.row"], "input": {"prs": [{"id": "p"}]}, "results": [
+  {"description": "a field compared with itself in a whose says to write the subject's name", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}, "my pr": {"from": "prs", "identified_by": "id"}, "lines": {"from": "prs whose x equals x", "identified_by": "its location"}}, "requirements": {"check": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of xs whose x equals x is 2"}}, "dotted": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs whose m.b equals m.b exists"}}, "option": {"subject": "pr", "min_subjects": 0, "checks": {"c": {"any_of": {"o": "count of xs whose x equals x is 2", "p": "x exists"}}}}, "for_item": {"subject": "pr", "min_subjects": 0, "checks": {"c": {"for": "some conditions whose type equals type as c", "assert": "c exists"}}}, "spaced": {"subject": "my pr", "min_subjects": 0, "checks": {"c": "count of xs whose x equals x is 2"}}, "from_line": {"subject": "lines", "min_subjects": 0, "checks": {"c": "id exists"}}}}, "cases": [{"description": "names the subject as the policy writes it, and a from line says only that the field is compared with itself", "rules": ["sentence.written_wrong.self", "written_wrong.row"], "input": {"prs": [{"id": "p"}]}, "results": [
     {
       "cause": "value",
       "check": "$well_formed",
@@ -96685,7 +96591,7 @@
       }
     }
   ]}]},
-  {"description": "a position after the subject's name inside a relative clause", "policy": {"ergo_spec": "{{spec}}", "subjects": {"l": {"from": "every ls"}}, "requirements": {"r": {"subject": "l", "min_subjects": 0, "checks": {"c": "count of $input.xs whose v equals l[0] is 1"}}}}, "cases": [{"description": "reads the subject's first item, and fails as absent, null or unusable when it can't", "rules": ["sentence.path.subject.step", "sentence.resolve.clause", "sentence.path.index"], "input": {"xs": [{"v": 5}], "ls": [[5], [], [null], "s"]}, "results": [
+  {"description": "a position after the subject's name inside a relative clause", "policy": {"ergo_spec": "{{spec}}", "subjects": {"l": {"from": "every ls", "identified_by": "its position"}}, "requirements": {"r": {"subject": "l", "min_subjects": 0, "checks": {"c": "count of $input.xs whose v equals l[0] is 1"}}}}, "cases": [{"description": "reads the subject's first item, and fails as absent, null or unusable when it can't", "rules": ["sentence.path.subject.step", "sentence.resolve.clause", "sentence.path.index"], "input": {"xs": [{"v": 5}], "ls": [[5], [], [null], "s"]}, "results": [
     {
       "cause": "satisfied",
       "check": "c",
@@ -96719,9 +96625,7 @@
       "passed": true,
       "requirement": "r",
       "subject": {
-        "id": [
-          5
-        ],
+        "id": 1,
         "type": "l"
       }
     },
@@ -96790,7 +96694,7 @@
       "passed": false,
       "requirement": "r",
       "subject": {
-        "id": [],
+        "id": 2,
         "type": "l"
       }
     },
@@ -96859,9 +96763,7 @@
       "passed": false,
       "requirement": "r",
       "subject": {
-        "id": [
-          null
-        ],
+        "id": 3,
         "type": "l"
       }
     },
@@ -96930,7 +96832,7 @@
       "passed": false,
       "requirement": "r",
       "subject": {
-        "id": "s",
+        "id": 4,
         "type": "l"
       }
     }

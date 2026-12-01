@@ -16,12 +16,13 @@ test_a_subject_whose_id_is_missing_or_null_fails_unique_ids_named_by_its_place i
 	[[f.name, f.message, f.locations] | some f in r.failures] == [["item 2 of ds", "id is missing", ["/ds/1"]], ["item 3 of ds", "id is null", ["/ds/2"]]]
 }
 
-test_a_null_item_is_its_own_id_so_it_fails_unique_ids_with_or_without_identified_by if {
-	every subject in [{"from": "ds"}, {"from": "ds", "identified_by": "id"}] {
-		r := unique_of({"thing": subject}, {"ds": ["a", null]})
-		r.cause == "null"
-		r.message == "item 2 of ds is null"
-		r.failures[0].inputs == [{"name": "ds[1]", "value": null, "locations": ["/ds/1"], "outcome": "null"}]
+test_a_null_item_fails_unique_ids_unless_its_id_is_its_position_or_its_location if {
+	r := unique_of({"thing": {"from": "ds", "identified_by": "id"}}, {"ds": [{"id": "a"}, null]})
+	r.cause == "null"
+	r.message == "item 2 of ds is null"
+	r.failures[0].inputs == [{"name": "ds[1]", "value": null, "locations": ["/ds/1"], "outcome": "null"}]
+	every form in ["its location", "its position"] {
+		unique_of({"thing": {"from": "ds", "identified_by": form}}, {"ds": ["a", null]}).cause == "satisfied"
 	}
 }
 
@@ -53,7 +54,7 @@ test_a_subject_out_of_scope_without_an_id_still_fails_unique_ids if {
 }
 
 test_copies_of_a_subject_without_an_id_list_every_copy if {
-	r := unique_of({"thing": {"from": "every distinct ds"}}, {"ds": [null, "a", null]})
+	r := unique_of({"thing": {"from": "every distinct ds", "identified_by": "id"}}, {"ds": [null, {"id": "a"}, null]})
 	r.message == "item 1 of ds is null"
 	r.failures[0].locations == ["/ds/0", "/ds/2"]
 }

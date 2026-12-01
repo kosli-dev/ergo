@@ -369,7 +369,7 @@ fn a_for_line_over_the_subject_by_its_name_fails_as_not_an_object_on_a_subject_t
     for subject in [json!("text"), json!(3), json!(null)] {
         let policy = json!({
             "ergo_spec": SPEC,
-            "subjects": {"thing": {"from": "every xs"}},
+            "subjects": {"thing": {"from": "every xs", "identified_by": "its position"}},
             "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "every thing as k", "assert": "k is 1"}}}}
         });
         let report = crate::report::keeping_stash(|| {
@@ -391,7 +391,7 @@ fn a_for_line_over_the_subject_by_its_name_fails_as_not_an_object_on_a_subject_t
 fn a_failed_assertion_keeps_the_dot_of_a_field_named_like_the_subject() {
     let policy = json!({
         "ergo_spec": SPEC,
-        "subjects": {"thing": {"from": "every xs"}},
+        "subjects": {"thing": {"from": "every xs", "identified_by": "its position"}},
         "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "every ys as k", "assert": ".thing is 1"}}}}
     });
     let input = json!({"xs": [{"thing": 2, "ys": [1]}]});

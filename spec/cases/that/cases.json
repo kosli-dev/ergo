@@ -264,7 +264,7 @@
   },
   {
     "description": "some \"tag list\" in a from line's whose",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag list": {"from": "every releases.tags that contains \"latest\""}}, "requirements": {"r": {"subject": "tag list", "min_subjects": 0, "checks": {"c": "every \"tag list\" is a string"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag list": {"from": "every releases.tags that contains \"latest\"", "identified_by": "its position"}}, "requirements": {"r": {"subject": "tag list", "min_subjects": 0, "checks": {"c": "every \"tag list\" is a string"}}}},
     "cases": [
       {
         "description": "keeps the tag lists that have latest, and fails the requirement for a value that isn't a list",
@@ -398,10 +398,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                "v1",
-                "latest"
-              ],
+              "id": 1,
               "type": "tag list"
             }
           },
@@ -448,9 +445,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": [
-                "v0"
-              ],
+              "id": 2,
               "type": "tag list"
             }
           },
@@ -493,7 +488,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "broken",
+              "id": 3,
               "type": "tag list"
             }
           },
@@ -516,10 +511,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": [
-                "v1",
-                "latest"
-              ],
+              "id": 1,
               "type": "tag list"
             }
           }
@@ -1435,7 +1427,7 @@
   },
   {
     "description": "a field called that",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every items whose .that is \"x\""}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every items whose .that is \"x\"", "identified_by": "its position"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "is written with a dot and reads the field",
@@ -1457,9 +1449,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "that": "x"
-              },
+              "id": 1,
               "type": "w"
             }
           },
@@ -1502,9 +1492,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "that": "y"
-              },
+              "id": 2,
               "type": "w"
             }
           },
@@ -1551,9 +1539,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "that": "x"
-              },
+              "id": 1,
               "type": "w"
             }
           }
@@ -1638,7 +1624,7 @@
   },
   {
     "description": "whose a is 1 and b is 2 on a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every things whose a is 1 and b is 2"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every things whose a is 1 and b is 2", "identified_by": "its location"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "is written wrong, and the requirement gets no row but $well_formed",
@@ -1681,7 +1667,7 @@
   },
   {
     "description": "and with a bare phrase after a that on a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" and ends with \"y\""}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" and ends with \"y\"", "identified_by": "its location"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "is written wrong, and the requirement gets no row but $well_formed",
@@ -1724,7 +1710,7 @@
   },
   {
     "description": "that with no phrase on a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that", "identified_by": "its location"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "is written wrong, and the requirement gets no row but $well_formed",
@@ -1767,7 +1753,7 @@
   },
   {
     "description": "that after that without and on a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" that ends with \"y\""}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" that ends with \"y\"", "identified_by": "its location"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "is written wrong, and the requirement gets no row but $well_formed",
@@ -1810,7 +1796,7 @@
   },
   {
     "description": "whose after that without and on a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" whose name ends with \"y\""}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" whose name ends with \"y\"", "identified_by": "its location"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "is written wrong, and the requirement gets no row but $well_formed",
@@ -2086,7 +2072,7 @@
   },
   {
     "description": "that on a from line over a list that is missing or null",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that is not empty"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that is not empty", "identified_by": "its location"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "a missing list leaves no subject",
@@ -2412,7 +2398,7 @@
   },
   {
     "description": "a for line with that and whose gives the same cause in either order",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "t"}}, "requirements": {"r": {"subject": "t", "checks": {"f": {"for": "every items that is not empty and whose kind is \"a\" as i", "assert": "i.qty is 1"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "t", "identified_by": "its location"}}, "requirements": {"r": {"subject": "t", "checks": {"f": {"for": "every items that is not empty and whose kind is \"a\" as i", "assert": "i.qty is 1"}}}}},
     "cases": [
       {
         "description": "an item that isn't an object is not_an_object, with that first",
@@ -2484,15 +2470,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "items": [
-                  {
-                    "kind": "a",
-                    "qty": 1
-                  },
-                  5
-                ]
-              },
+              "id": "/t",
               "type": "t"
             }
           }
@@ -2502,7 +2480,7 @@
   },
   {
     "description": "a for line with that and whose gives the same cause in either order, with whose first",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "t"}}, "requirements": {"r": {"subject": "t", "checks": {"f": {"for": "every items whose kind is \"a\" and that is not empty as i", "assert": "i.qty is 1"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "t", "identified_by": "its location"}}, "requirements": {"r": {"subject": "t", "checks": {"f": {"for": "every items whose kind is \"a\" and that is not empty as i", "assert": "i.qty is 1"}}}}},
     "cases": [
       {
         "description": "an item that isn't an object is not_an_object, with whose first",
@@ -2574,15 +2552,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "items": [
-                  {
-                    "kind": "a",
-                    "qty": 1
-                  },
-                  5
-                ]
-              },
+              "id": "/t",
               "type": "t"
             }
           }
@@ -2772,7 +2742,7 @@
   },
   {
     "description": "that after whose on a from line, with a subject called \"my w\": the inputs sort by name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"my w": {"from": "items whose kind is \"a\" and that is not empty"}}, "requirements": {"r": {"subject": "my w", "checks": {"c": "\"my w\" is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"my w": {"from": "items whose kind is \"a\" and that is not empty", "identified_by": "its position"}}, "requirements": {"r": {"subject": "my w", "checks": {"c": "\"my w\" is not empty"}}}},
     "cases": [
       {
         "description": "the item that isn't text, the one that isn't an object, and the subject named my w in the row",
@@ -2830,9 +2800,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "kind": "a"
-              },
+              "id": 1,
               "type": "my w"
             }
           },
@@ -2883,7 +2851,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "x",
+              "id": 2,
               "type": "my w"
             }
           }
@@ -2987,7 +2955,7 @@
   },
   {
     "description": "that after whose on a from line, with a subject called \"item\": the inputs sort by name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"item": {"from": "items whose kind is \"a\" and that is not empty"}}, "requirements": {"r": {"subject": "item", "checks": {"c": "\"item\" is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"item": {"from": "items whose kind is \"a\" and that is not empty", "identified_by": "its position"}}, "requirements": {"r": {"subject": "item", "checks": {"c": "\"item\" is not empty"}}}},
     "cases": [
       {
         "description": "the item that isn't text, the one that isn't an object, and the subject named item in the row",
@@ -3045,9 +3013,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "kind": "a"
-              },
+              "id": 1,
               "type": "item"
             }
           },
@@ -3098,7 +3064,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "x",
+              "id": 2,
               "type": "item"
             }
           }
@@ -3202,7 +3168,7 @@
   },
   {
     "description": "that after whose on a from line, with a subject called \"that\": the inputs sort by name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"that": {"from": "items whose kind is \"a\" and that is not empty"}}, "requirements": {"r": {"subject": "that", "checks": {"c": "\"that\" is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"that": {"from": "items whose kind is \"a\" and that is not empty", "identified_by": "its position"}}, "requirements": {"r": {"subject": "that", "checks": {"c": "\"that\" is not empty"}}}},
     "cases": [
       {
         "description": "the item that isn't text, the one that isn't an object, and the subject named that in the row",
@@ -3260,9 +3226,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "kind": "a"
-              },
+              "id": 1,
               "type": "that"
             }
           },
@@ -3313,7 +3277,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "x",
+              "id": 2,
               "type": "that"
             }
           }
@@ -3417,7 +3381,7 @@
   },
   {
     "description": "whose with a field called it on a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws whose it is 1"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "a exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws whose it is 1", "identified_by": "its location"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "a exists"}}}},
     "cases": [
       {
         "description": "it is an ordinary field name on the left of a whose",

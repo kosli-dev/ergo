@@ -641,7 +641,7 @@ test_the_walks_cases_pass_compiled_part_6_of_6 if _differences_compiled("walks",
 test_a_case_with_the_wrong_rows_is_listed_by_name if {
 	failures == {"topic / group / case"} with data.spec.cases as {"topic": [{
 		"description": "group",
-		"policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+		"policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input", "identified_by": "x"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
 		"cases": [{"description": "case", "input": {"x": 1}, "results": []}],
 	}]}
 }
@@ -786,9 +786,9 @@ _compared(check, c) if {
 test_a_known_difference_that_passes_fails_its_folder if {
 	cases := {"topic": [{
 		"description": "group",
-		"policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+		"policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input", "identified_by": "x"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
 		"cases": [{"description": "case", "input": {"x": 1}, "results": [{
-			"requirement": "s", "subject": {"type": "subject", "id": {"x": 1}}, "check": "c",
+			"requirement": "s", "subject": {"type": "subject", "id": 1}, "check": "c",
 			"passed": true, "cause": "satisfied", "inputs": [{"name": "x", "value": 1, "locations": ["/x"]}],
 		}]}],
 	}]}
@@ -830,7 +830,7 @@ test_a_case_that_writes_another_version_is_still_rejected if {
 		"description": "group",
 		"policy": {"ergo_spec": "v0.5", "subjects": {"subject": {"from": "$input"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
 		"cases": [{"description": "case", "input": {"x": 1}, "results": [{
-			"requirement": "s", "subject": {"type": "subject", "id": {"x": 1}}, "check": "c",
+			"requirement": "s", "subject": {"type": "subject", "id": 1}, "check": "c",
 			"passed": true, "cause": "satisfied", "inputs": [{"name": "x", "value": 1, "locations": ["/x"]}],
 		}]}],
 	}]}
@@ -839,9 +839,9 @@ test_a_case_that_writes_another_version_is_still_rejected if {
 test_a_case_with_the_shown_mark_is_read_as_one_without if {
 	failures == set() with data.spec.cases as {"topic": [{
 		"description": "group",
-		"policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
+		"policy": {"ergo_spec": "{{spec}}", "subjects": {"subject": {"from": "$input", "identified_by": "x"}}, "requirements": {"s": {"subject": "subject", "checks": {"c": "x exists"}}}},
 		"cases": [{"description": "case", "shown": ["path.start"], "input": {"x": 1}, "results": [{
-			"requirement": "s", "subject": {"type": "subject", "id": {"x": 1}}, "check": "c",
+			"requirement": "s", "subject": {"type": "subject", "id": 1}, "check": "c",
 			"passed": true, "cause": "satisfied", "inputs": [{"name": "x", "value": 1, "locations": ["/x"]}],
 		}]}],
 	}]}

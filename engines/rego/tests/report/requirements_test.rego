@@ -58,6 +58,24 @@ test_the_read_of_an_id_by_its_value_holds_the_value_it_read_when_it_cannot_be_us
 	}
 }
 
+test_a_field_path_on_an_item_that_is_not_an_object_fails_as_not_an_object if {
+	every pair in [["a", `"a"`], [[2], "[2]"], [3, "3"]] {
+		p := ergo._id_fault_place({"subject": pair[0], "at": "/ds/1", "c": ["ds", 1]}, {"subject": "d"}, {"ds": [{"id": 1}, pair[0]]}) with ergo._id_of as id_path
+		p.cause == "not_an_object"
+		p.listed == true
+		p.text == concat("", ["item 2 of ds is ", pair[1], ", which isn't an object"])
+		p.name == "ds[1].id"
+		p.at == "/ds/1"
+	}
+}
+
+test_a_field_path_on_a_subject_in_a_field_of_an_item_that_is_not_an_object_names_the_field if {
+	p := ergo._id_fault_place({"subject": "a", "at": "/xs/0/meta", "c": ["xs", 0, "meta"]}, {"subject": "d"}, {"xs": [{"meta": "a"}]}) with ergo._id_of as id_path
+	p.cause == "not_an_object"
+	p.text == `item 1 of xs: meta is "a", which isn't an object`
+	p.name == "xs[0].meta.id"
+}
+
 test_a_null_under_its_value_stays_null if {
 	p := ergo._id_fault_place({"subject": null, "at": "/licenses/2", "c": ["licenses", 2]}, {"subject": "d"}, {"licenses": ["MIT", 1, null]}) with ergo._id_of as by_value
 	p.cause == "null"

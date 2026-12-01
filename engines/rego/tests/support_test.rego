@@ -403,7 +403,7 @@ badly_written := [
 
 filter_policy(subjects) := {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"s": {"subject": "b", "min_subjects": 0, "checks": {"c": "x exists"}}}}
 
-position_child_policy(from) := {"ergo_spec": ergo._spec, "subjects": {"p": {"from": "ps"}, "k": {"from": from}}, "requirements": {"r": {"subject": "k", "checks": {"c": "x exists"}}}}
+position_child_policy(from) := {"ergo_spec": ergo._spec, "subjects": {"p": {"from": "ps", "identified_by": "its location"}, "k": subject_with_id(from)}, "requirements": {"r": {"subject": "k", "checks": {"c": "x exists"}}}}
 
 ordering_doc := {"id": 1, "a": {"name": "ann"}, "b": {"owner": "bob"}, "xs": [2], "ys": [1, 9], "f": false, "t": true, "n": 1, "m": 2, "s": "a", "z": "b"}
 
@@ -990,7 +990,7 @@ _located_rows(checks, doc, params) := [[r.subject.id, r.check, [{"name": i.name,
 
 _subject_policy(from, checks) := {
 	"ergo_spec": ergo._spec,
-	"subjects": {"s": {"from": from}},
+	"subjects": {"s": subject_with_id(from)},
 	"requirements": {"r": {"subject": "s", "checks": checks}},
 }
 
@@ -1067,10 +1067,10 @@ _dot_plain_rows(check, doc) := _dot_summary(ergo.report(
 	{},
 ).results)
 
-_each_start_report(doc, line) := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": {"t": {"from": "things"}, "k": {"from": line}}, "requirements": {"r": {"subject": "k", "checks": {"c": "x exists"}}}}, {"keys": ["p"]})
+_each_start_report(doc, line) := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": {"t": {"from": "things", "identified_by": "its location"}, "k": subject_with_id(line)}, "requirements": {"r": {"subject": "k", "checks": {"c": "x exists"}}}}, {"keys": ["p"]})
 
 _from_params_rows(line, params) := [[r.check, r.cause, r.message] |
-	some r in ergo.report({"things": {"k": {"id": "t"}}}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": line}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}}, params).results
+	some r in ergo.report({"things": {"k": {"id": "t"}}}, {"ergo_spec": ergo._spec, "subjects": {"s": subject_with_id(line)}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}}, params).results
 	not r.check in {"$well_formed", "$unique_ids"}
 ]
 
@@ -1193,3 +1193,9 @@ _item(name, cause, value, locations, inputs, message, failures) := {"kind": "ite
 _list(name, cause, inputs, message) := {"kind": "list", "name": name, "cause": cause, "inputs": inputs, "message": message, "failures": []}
 
 _applies_failures_by_subject(rep) := {r.subject.id: object.get(r, "failures", []) | some r in rep.results; r.check == "$applies"}
+
+subject_with_id(line) := {"from": line} if _line_gives_id(line)
+
+else := {"from": line, "identified_by": "its location"}
+
+_line_gives_id(line) if contains(line, "named by each of")

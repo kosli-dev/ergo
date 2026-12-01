@@ -246,14 +246,14 @@ _rows_by_digits(rows, ident) := {[json.marshal(r.subject.id), r.check, r.cause] 
 }
 
 test_subjects_that_differ_only_past_15_digits_keep_their_own_answers if {
-	_rows_by_digits([{"l": _high, "r": _low}, {"l": _low, "r": _low}], {"from": "things"}) == {
-		[`{"l":1234567890.120956799,"r":1234567890.120956789}`, "c", "value"],
-		[`{"l":1234567890.120956789,"r":1234567890.120956789}`, "c", "satisfied"],
+	_rows_by_digits([{"l": _high, "r": _low}, {"l": _low, "r": _low}], {"from": "things", "identified_by": "its position"}) == {
+		["1", "c", "value"],
+		["2", "c", "satisfied"],
 		["null", "$unique_ids", "satisfied"],
 	}
-	_rows_by_digits([{"l": 2234567890.1209567890, "r": 2234567890.1209567890}, {"l": 2234567890.1209567990, "r": 2234567890.1209567890}], {"from": "things"}) == {
-		[`{"l":2234567890.120956799,"r":2234567890.120956789}`, "c", "value"],
-		[`{"l":2234567890.120956789,"r":2234567890.120956789}`, "c", "satisfied"],
+	_rows_by_digits([{"l": 2234567890.1209567890, "r": 2234567890.1209567890}, {"l": 2234567890.1209567990, "r": 2234567890.1209567890}], {"from": "things", "identified_by": "its position"}) == {
+		["2", "c", "value"],
+		["1", "c", "satisfied"],
 		["null", "$unique_ids", "satisfied"],
 	}
 }

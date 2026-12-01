@@ -6,6 +6,7 @@ description: |-
 subjects:
   batch:
     from: batches
+    identified_by: id
 requirements:
   nut free:
     subject: batch

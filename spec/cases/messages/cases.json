@@ -273,7 +273,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "t1",
+              "id": null,
               "type": "thing"
             }
           }
@@ -14485,7 +14485,7 @@
   },
   {
     "description": "a subject read from the first item of a list of the input",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "first of things"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "first of things", "identified_by": "its location"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "says the first item is missing when the list is empty",
@@ -14559,7 +14559,7 @@
   },
   {
     "description": "a child subject read from a field of its parent",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "t.ws"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "its position"}, "w": {"from": "t.ws", "identified_by": "its value"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "names the field without the parent when it is missing",
@@ -14591,9 +14591,7 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a"
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14630,10 +14628,7 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": null
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14662,10 +14657,7 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": 5
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14711,10 +14703,7 @@
             "subject": {
               "id": 5,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": 5
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14725,7 +14714,7 @@
   },
   {
     "description": "a child subject read from the first item of a field of its parent",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "first of t.ws"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "its position"}, "w": {"from": "first of t.ws", "identified_by": "its location"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "says the first item of the field is missing when the list is empty",
@@ -14757,10 +14746,7 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": []
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14797,9 +14783,7 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a"
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14836,10 +14820,7 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": "s"
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14850,7 +14831,7 @@
   },
   {
     "description": "a child subject read from the item at a position of a field of its parent",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "item 2 of t.ws"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "its position"}, "w": {"from": "item 2 of t.ws", "identified_by": "its location"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "names the item when the list is too short",
@@ -14882,14 +14863,7 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "x": 1
-                    }
-                  ]
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14926,9 +14900,7 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a"
-                }
+                "t": 1
               },
               "type": "w"
             }
@@ -14939,7 +14911,7 @@
   },
   {
     "description": "a child of a child subject read from a field of its parent",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "every t.ws"}, "g": {"from": "w.kids"}}, "requirements": {"s": {"subject": "g", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "its position"}, "w": {"from": "every t.ws", "identified_by": "its position"}, "g": {"from": "w.kids", "identified_by": "its value"}}, "requirements": {"s": {"subject": "g", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "names the field of the nearest parent when it is missing",
@@ -14971,17 +14943,8 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "id": "b"
-                    }
-                  ]
-                },
-                "w": {
-                  "id": "b"
-                }
+                "t": 1,
+                "w": 1
               },
               "type": "g"
             }
@@ -15018,19 +14981,8 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "id": "b",
-                      "kids": null
-                    }
-                  ]
-                },
-                "w": {
-                  "id": "b",
-                  "kids": null
-                }
+                "t": 1,
+                "w": 1
               },
               "type": "g"
             }
@@ -15059,19 +15011,8 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "id": "b",
-                      "kids": 7
-                    }
-                  ]
-                },
-                "w": {
-                  "id": "b",
-                  "kids": 7
-                }
+                "t": 1,
+                "w": 1
               },
               "type": "g"
             }
@@ -15117,19 +15058,8 @@
             "subject": {
               "id": 7,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "id": "b",
-                      "kids": 7
-                    }
-                  ]
-                },
-                "w": {
-                  "id": "b",
-                  "kids": 7
-                }
+                "t": 1,
+                "w": 1
               },
               "type": "g"
             }
@@ -15140,7 +15070,7 @@
   },
   {
     "description": "a child subject read from a path of two keys under its parent",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "every t.ws"}, "g": {"from": "w.meta.owner"}}, "requirements": {"s": {"subject": "g", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "its position"}, "w": {"from": "every t.ws", "identified_by": "its position"}, "g": {"from": "w.meta.owner", "identified_by": "its location"}}, "requirements": {"s": {"subject": "g", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "names the first key that is missing",
@@ -15172,17 +15102,8 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "id": "b"
-                    }
-                  ]
-                },
-                "w": {
-                  "id": "b"
-                }
+                "t": 1,
+                "w": 1
               },
               "type": "g"
             }
@@ -15219,19 +15140,8 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "id": "b",
-                      "meta": {}
-                    }
-                  ]
-                },
-                "w": {
-                  "id": "b",
-                  "meta": {}
-                }
+                "t": 1,
+                "w": 1
               },
               "type": "g"
             }
@@ -15268,19 +15178,8 @@
             "subject": {
               "id": null,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "id": "b",
-                      "meta": 5
-                    }
-                  ]
-                },
-                "w": {
-                  "id": "b",
-                  "meta": 5
-                }
+                "t": 1,
+                "w": 1
               },
               "type": "g"
             }
@@ -15291,7 +15190,7 @@
   },
   {
     "description": "a subject read from a key named by a param that is missing",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things named by $params.k"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things named by $params.k", "identified_by": "its location"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "says the param is missing before it reads the list",
@@ -15331,7 +15230,7 @@
   },
   {
     "description": "a subject read from a key named by a param that isn't text",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things named by $params.k"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things named by $params.k", "identified_by": "its location"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
     "params": {"k": 5},
     "cases": [
       {
@@ -15372,7 +15271,7 @@
   },
   {
     "description": "a subject read from a key named by a param that the object lacks",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things named by $params.k"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things named by $params.k", "identified_by": "its location"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
     "params": {"k": "b"},
     "cases": [
       {
@@ -15413,7 +15312,7 @@
   },
   {
     "description": "a subject whose from line has a whose over items that aren't objects",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things whose k is 1"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things whose k is 1", "identified_by": "its position"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "says each item that isn't an object can't be read",
@@ -15435,9 +15334,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "k": 1
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -15480,7 +15377,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": 3,
+              "id": 2,
               "type": "t"
             }
           },
@@ -15523,7 +15420,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": null,
+              "id": 3,
               "type": "t"
             }
           },
@@ -15566,9 +15463,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": {
-                "k": 1
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -15578,7 +15473,7 @@
   },
   {
     "description": "a child subject whose from line has a whose over items that aren't objects",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things"}, "w": {"from": "every t.ws whose lo is at least 1"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}, "w": {"from": "every t.ws whose lo is at least 1", "identified_by": "its position"}}, "requirements": {"s": {"subject": "w", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "says each item that isn't an object can't be read",
@@ -15600,20 +15495,9 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": {
-                "lo": 2
-              },
+              "id": 1,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "lo": 2
-                    },
-                    4,
-                    null
-                  ]
-                }
+                "t": "a"
               },
               "type": "w"
             }
@@ -15657,18 +15541,9 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": 4,
+              "id": 2,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "lo": 2
-                    },
-                    4,
-                    null
-                  ]
-                }
+                "t": "a"
               },
               "type": "w"
             }
@@ -15712,18 +15587,9 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": null,
+              "id": 3,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "lo": 2
-                    },
-                    4,
-                    null
-                  ]
-                }
+                "t": "a"
               },
               "type": "w"
             }
@@ -15767,20 +15633,9 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": {
-                "lo": 2
-              },
+              "id": 1,
               "in": {
-                "t": {
-                  "id": "a",
-                  "ws": [
-                    {
-                      "lo": 2
-                    },
-                    4,
-                    null
-                  ]
-                }
+                "t": "a"
               },
               "type": "w"
             }
@@ -27786,7 +27641,7 @@
   },
   {
     "description": "a parent's part read in a whose, on a for line and in a count of",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"g": {"from": "gs", "identified_by": "id", "has": {"gc": "c"}}, "art": {"from": "every g.arts", "identified_by": "id", "has": {"cov": "c"}}, "ch": {"from": "every art.xs"}}, "requirements": {"r": {"subject": "ch", "checks": {"for": {"for": "every ys whose n is at least art.cov.z as x", "assert": "x.n is 1"}, "grandparent": {"for": "some ys whose n is at least g.gc.z as x", "assert": "x.n is 1"}, "count": "count of ys whose n is at least art.cov.z is 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"g": {"from": "gs", "identified_by": "id", "has": {"gc": "c"}}, "art": {"from": "every g.arts", "identified_by": "id", "has": {"cov": "c"}}, "ch": {"from": "every art.xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "ch", "checks": {"for": {"for": "every ys whose n is at least art.cov.z as x", "assert": "x.n is 1"}, "grandparent": {"for": "some ys whose n is at least g.gc.z as x", "assert": "x.n is 1"}, "count": "count of ys whose n is at least art.cov.z is 2"}}}},
     "cases": [
       {
         "description": "names the missing part once with no item, as it names a part of the subject",
@@ -27872,16 +27727,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -27941,16 +27787,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28010,16 +27847,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28113,16 +27941,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28182,16 +28001,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28251,16 +28061,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28354,16 +28155,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28423,16 +28215,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28492,16 +28275,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28558,16 +28332,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28637,16 +28402,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28677,16 +28433,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  {
-                    "n": 1
-                  },
-                  {
-                    "n": 2
-                  }
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "g": "g1"
@@ -28700,7 +28447,7 @@
   },
   {
     "description": "a parent's part read in a whose on a plain check, next to a list that can't be read",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"every": "every ys whose n is at least art.cov.z, if any, exists", "some": "some ys whose n is at least art.cov.z exists"}, "subject": "ch"}}, "subjects": {"art": {"from": "arts", "has": {"cov": "c"}, "identified_by": "id"}, "ch": {"from": "every art.xs"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"every": "every ys whose n is at least art.cov.z, if any, exists", "some": "some ys whose n is at least art.cov.z exists"}, "subject": "ch"}}, "subjects": {"art": {"from": "arts", "has": {"cov": "c"}, "identified_by": "id"}, "ch": {"from": "every art.xs", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "names a part that is null before a list that is missing",
@@ -28778,7 +28525,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -28856,7 +28603,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -28941,9 +28688,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": null
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29021,9 +28766,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": null
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29108,9 +28851,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": "s"
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29188,9 +28929,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": "s"
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29275,7 +29014,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29353,7 +29092,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29438,7 +29177,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29516,7 +29255,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29529,7 +29268,7 @@
   },
   {
     "description": "a parent's part read in a whose inside an any_of option, next to a list that can't be read",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"every": {"any_of": {"a": "every ys whose n is at least art.cov.z, if any, exists", "b": "x is 1"}}, "some": {"any_of": {"a": "some ys whose n is at least art.cov.z exists", "b": "x is 1"}}}, "subject": "ch"}}, "subjects": {"art": {"from": "arts", "has": {"cov": "c"}, "identified_by": "id"}, "ch": {"from": "every art.xs"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"every": {"any_of": {"a": "every ys whose n is at least art.cov.z, if any, exists", "b": "x is 1"}}, "some": {"any_of": {"a": "some ys whose n is at least art.cov.z exists", "b": "x is 1"}}}, "subject": "ch"}}, "subjects": {"art": {"from": "arts", "has": {"cov": "c"}, "identified_by": "id"}, "ch": {"from": "every art.xs", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "names the part that is null, then the list that is missing",
@@ -29659,7 +29398,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29789,7 +29528,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -29926,9 +29665,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": null
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30058,9 +29795,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": null
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30197,9 +29932,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": "s"
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30329,9 +30062,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": "s"
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30344,7 +30075,7 @@
   },
   {
     "description": "a parent's part read in a that on a plain check, next to a list that can't be read",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"every": "every ys that is at least art.cov.z, if any, exists", "some": "some ys that is at least art.cov.z exists"}, "subject": "ch"}}, "subjects": {"art": {"from": "arts", "has": {"cov": "c"}, "identified_by": "id"}, "ch": {"from": "every art.xs"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"every": "every ys that is at least art.cov.z, if any, exists", "some": "some ys that is at least art.cov.z exists"}, "subject": "ch"}}, "subjects": {"art": {"from": "arts", "has": {"cov": "c"}, "identified_by": "id"}, "ch": {"from": "every art.xs", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "names a part that is null before a list that is missing",
@@ -30422,7 +30153,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30500,7 +30231,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30585,9 +30316,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": null
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30665,9 +30394,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": null
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30752,9 +30479,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": "s"
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30832,9 +30557,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": "s"
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30901,9 +30624,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -30981,9 +30702,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -31068,7 +30787,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -31146,7 +30865,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -31159,7 +30878,7 @@
   },
   {
     "description": "a grandparent's part read in a whose on a plain check, next to a list that can't be read",
-    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"every": "every ys whose n is at least art.cov.z, if any, exists", "some": "some ys whose n is at least art.cov.z exists"}, "subject": "ch"}}, "subjects": {"art": {"from": "arts", "has": {"cov": "c"}, "identified_by": "id"}, "mid": {"from": "every art.ms", "identified_by": "mid"}, "ch": {"from": "every mid.xs"}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"every": "every ys whose n is at least art.cov.z, if any, exists", "some": "some ys whose n is at least art.cov.z exists"}, "subject": "ch"}}, "subjects": {"art": {"from": "arts", "has": {"cov": "c"}, "identified_by": "id"}, "mid": {"from": "every art.ms", "identified_by": "mid"}, "ch": {"from": "every mid.xs", "identified_by": "its position"}}},
     "cases": [
       {
         "description": "names a part that is null before a list that is missing",
@@ -31237,7 +30956,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31316,7 +31035,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31402,9 +31121,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": null
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31483,9 +31200,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": null
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31571,9 +31286,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": "s"
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31652,9 +31365,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": "s"
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31722,9 +31433,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31803,9 +31512,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31891,7 +31598,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31970,7 +31677,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {},
+              "id": 1,
               "in": {
                 "art": "a1",
                 "mid": "m1"
@@ -31984,7 +31691,7 @@
   },
   {
     "description": "a parent's part read in a that on a for line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id", "has": {"cov": "c"}}, "ch": {"from": "every art.xs"}}, "requirements": {"r": {"subject": "ch", "checks": {"that": {"for": "every ys that is at least art.cov.z as x", "assert": "x is 1"}, "count": "count of ys that is at least art.cov.z is 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id", "has": {"cov": "c"}}, "ch": {"from": "every art.xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "ch", "checks": {"that": {"for": "every ys that is at least art.cov.z as x", "assert": "x is 1"}, "count": "count of ys that is at least art.cov.z is 2"}}}},
     "cases": [
       {
         "description": "names the missing part once with no item",
@@ -32066,12 +31773,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  1,
-                  2
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32122,12 +31824,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  1,
-                  2
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32216,12 +31913,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  1,
-                  2
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32272,12 +31964,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  1,
-                  2
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32388,12 +32075,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  1,
-                  "b"
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32456,12 +32138,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  1,
-                  "b"
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32513,12 +32190,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  1,
-                  2
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32581,12 +32253,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": [
-                  1,
-                  2
-                ]
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32599,7 +32266,7 @@
   },
   {
     "description": "a parent's part read in a whose, on an empty list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id", "has": {"cov": "c"}}, "ch": {"from": "every art.xs"}}, "requirements": {"r": {"subject": "ch", "checks": {"every": "every ys whose n is at least art.cov.z, if any, exists", "count": "count of ys whose n is at least art.cov.z is 0", "for": {"for": "every ys whose n is at least art.cov.z, if any, as y", "assert": "y.n is 1"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id", "has": {"cov": "c"}}, "ch": {"from": "every art.xs", "identified_by": "its position"}}, "requirements": {"r": {"subject": "ch", "checks": {"every": "every ys whose n is at least art.cov.z, if any, exists", "count": "count of ys whose n is at least art.cov.z is 0", "for": {"for": "every ys whose n is at least art.cov.z, if any, as y", "assert": "y.n is 1"}}}}},
     "cases": [
       {
         "description": "fails when the part is missing, because no item could ever pass, and names it once",
@@ -32669,9 +32336,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32731,9 +32396,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32772,9 +32435,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32851,9 +32512,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32913,9 +32572,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -32954,9 +32611,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33033,9 +32688,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33095,9 +32748,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33136,9 +32787,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33215,9 +32864,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33277,9 +32924,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33318,9 +32963,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33363,9 +33006,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33396,9 +33037,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -33418,9 +33057,7 @@
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": {
-                "ys": []
-              },
+              "id": 1,
               "in": {
                 "art": "a1"
               },
@@ -35085,7 +34722,7 @@
   },
   {
     "description": "a root and the list it is read beside that both can't be read are both said, roots first, with the worst cause",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every es whose v is in pl.z, if any, exists", "every_no_if_any": "every es whose v is in t.z exists", "some": "some es whose v is in $input.z exists", "count": "count of es whose v is in t.z is 0", "sum": "sum of es.v that is in pl.z is 0", "alias": {"for": "every ws as w", "assert": "every es whose v is in w.z, if any, exists"}, "option": {"any_of": {"a": "some es whose v is in pl.z exists", "b": "ok is true"}}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}, "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every es whose v is in pl.z, if any, exists", "every_no_if_any": "every es whose v is in t.z exists", "some": "some es whose v is in $input.z exists", "count": "count of es whose v is in t.z is 0", "sum": "sum of es.v that is in pl.z is 0", "alias": {"for": "every ws as w", "assert": "every es whose v is in w.z, if any, exists"}, "option": {"any_of": {"a": "some es whose v is in pl.z exists", "b": "ok is true"}}}}}},
     "cases": [
       {
         "description": "a root that is missing and a list that is null fail as absent",
@@ -35152,14 +34789,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -35236,14 +34866,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -35318,14 +34941,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -35392,14 +35008,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -35526,14 +35135,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -35600,14 +35202,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -35692,14 +35287,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -35774,18 +35362,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {
-                  "z": "s"
-                },
-                "ws": [
-                  {
-                    "z": "s"
-                  }
-                ],
-                "z": "s"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -35862,18 +35439,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {
-                  "z": "s"
-                },
-                "ws": [
-                  {
-                    "z": "s"
-                  }
-                ],
-                "z": "s"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -35948,18 +35514,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {
-                  "z": "s"
-                },
-                "ws": [
-                  {
-                    "z": "s"
-                  }
-                ],
-                "z": "s"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36026,18 +35581,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {
-                  "z": "s"
-                },
-                "ws": [
-                  {
-                    "z": "s"
-                  }
-                ],
-                "z": "s"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36164,18 +35708,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {
-                  "z": "s"
-                },
-                "ws": [
-                  {
-                    "z": "s"
-                  }
-                ],
-                "z": "s"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36242,18 +35775,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {
-                  "z": "s"
-                },
-                "ws": [
-                  {
-                    "z": "s"
-                  }
-                ],
-                "z": "s"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36338,18 +35860,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {
-                  "z": "s"
-                },
-                "ws": [
-                  {
-                    "z": "s"
-                  }
-                ],
-                "z": "s"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -36424,19 +35935,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "ws": [
-                  {
-                    "z": null
-                  }
-                ],
-                "z": null
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36513,19 +36012,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "ws": [
-                  {
-                    "z": null
-                  }
-                ],
-                "z": null
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36600,19 +36087,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "ws": [
-                  {
-                    "z": null
-                  }
-                ],
-                "z": null
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36679,19 +36154,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "ws": [
-                  {
-                    "z": null
-                  }
-                ],
-                "z": null
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36818,19 +36281,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "ws": [
-                  {
-                    "z": null
-                  }
-                ],
-                "z": null
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36897,19 +36348,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "ws": [
-                  {
-                    "z": null
-                  }
-                ],
-                "z": null
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -36994,19 +36433,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "ws": [
-                  {
-                    "z": null
-                  }
-                ],
-                "z": null
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -37077,14 +36504,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37143,14 +36563,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37207,14 +36620,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37281,14 +36687,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37415,14 +36814,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37489,14 +36881,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37563,14 +36948,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {},
-                "ws": [
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -37580,7 +36958,7 @@
   },
   {
     "description": "a param that isn't a list and the list it is read beside that can't be read are both said, the param first",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every es whose v is in $params.z exists", "some": "some es whose v is in $params.z exists", "count": "count of es whose v is in $params.z is 0", "sum": "sum of es.v that is in $params.z is 0"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every es whose v is in $params.z exists", "some": "some es whose v is in $params.z exists", "count": "count of es whose v is in $params.z is 0", "sum": "sum of es.v that is in $params.z is 0"}}}},
     "params": {"z": "s"},
     "cases": [
       {
@@ -37645,9 +37023,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37706,9 +37082,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37767,9 +37141,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37830,9 +37202,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -37900,10 +37270,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -37962,10 +37329,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -38024,10 +37388,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -38088,10 +37449,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -38101,7 +37459,7 @@
   },
   {
     "description": "a param after the phrase, a root in a whose and the list beside them that can't be read are all said, roots first",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every es whose v is in $params.z, if any, is in $params.y", "every_no_if_any": "every es.v whose v is in $params.z is in $params.y", "some": "some es whose v is in $params.z is in $params.y"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every es whose v is in $params.z, if any, is in $params.y", "every_no_if_any": "every es.v whose v is in $params.z is in $params.y", "some": "some es whose v is in $params.z is in $params.y"}}}},
     "params": {"y": "s"},
     "cases": [
       {
@@ -38172,9 +37530,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -38241,9 +37597,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -38310,9 +37664,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -38386,10 +37738,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -38456,10 +37805,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -38526,10 +37872,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -38585,10 +37928,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -38655,10 +37995,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -38725,10 +38062,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -38738,7 +38072,7 @@
   },
   {
     "description": "two roots in a whose that fail in different ways, beside a list that can be read, take the worst cause",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}}}, "requirements": {"r": {"subject": "t", "checks": {"params": "some es whose v is in $params.z and whose v is in $input.y exists", "input": "every es whose v is in $input.z and whose v is in $input.y exists", "for": {"for": "every es whose v is in pl.z and whose v is in $input.y as e", "assert": "e.v exists"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}, "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"params": "some es whose v is in $params.z and whose v is in $input.y exists", "input": "every es whose v is in $input.z and whose v is in $input.y exists", "for": {"for": "every es whose v is in pl.z and whose v is in $input.y as e", "assert": "e.v exists"}}}}},
     "params": {"z": null},
     "cases": [
       {
@@ -38798,18 +38132,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "v": 1
-                  }
-                ],
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "z": null
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -38880,18 +38203,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "v": 1
-                  }
-                ],
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "z": null
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -38954,18 +38266,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "v": 1
-                  }
-                ],
-                "id": "a",
-                "p": {
-                  "z": null
-                },
-                "z": null
-              },
+              "id": "a",
               "type": "t"
             }
           }
@@ -38975,7 +38276,7 @@
   },
   {
     "description": "a root in a count of beside a list that is missing, when the params aren't an object",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}}}, "requirements": {"r": {"subject": "t", "checks": {"plus": "count of es whose v is in $params.z is 0 plus $params.q", "count": "count of es whose v is in $input.z is 0"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}, "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"plus": "count of es whose v is in $params.z is 0 plus $params.q", "count": "count of es whose v is in $input.z is 0"}}}},
     "params": 3,
     "cases": [
       {
@@ -39060,10 +38361,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {}
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -39154,10 +38452,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": {}
-              },
+              "id": "a",
               "type": "t"
             }
           }
@@ -39167,7 +38462,7 @@
   },
   {
     "description": "a root in a whose beside an empty list, when the params aren't an object",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every es whose v is in $input.z exists", "some": "some es whose v is in pl.z exists", "plus": "count of es whose v is in $params.z is 0 plus $params.q", "count": "count of es whose v is in $input.z is 0"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}, "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"every": "every es whose v is in $input.z exists", "some": "some es whose v is in pl.z exists", "plus": "count of es whose v is in $params.z is 0 plus $params.q", "count": "count of es whose v is in $input.z is 0"}}}},
     "params": 3,
     "cases": [
       {
@@ -39234,11 +38529,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {}
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -39287,11 +38578,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {}
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -39364,11 +38651,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {}
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -39425,11 +38708,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": {}
-              },
+              "id": "a",
               "type": "t"
             }
           }
@@ -39455,7 +38734,8 @@
           "from": "ts",
           "has": {
             "pl": "p"
-          }
+          },
+          "identified_by": "its position"
         }
       }
     },
@@ -39520,10 +38800,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -39582,10 +38859,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -39651,9 +38925,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -39712,9 +38984,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -39740,7 +39010,8 @@
           "from": "ts",
           "has": {
             "pl": "p"
-          }
+          },
+          "identified_by": "its position"
         }
       }
     },
@@ -39788,9 +39059,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -39831,9 +39100,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -39881,10 +39148,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -39925,10 +39189,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": "s",
-                "id": "a"
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -39954,7 +39215,8 @@
           "from": "ts",
           "has": {
             "pl": "p"
-          }
+          },
+          "identified_by": "its position"
         }
       }
     },
@@ -40039,12 +39301,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -40123,12 +39380,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "p": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -40214,13 +39466,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -40299,13 +39545,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a",
-                "p": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -40391,13 +39631,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -40476,13 +39710,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [],
-                "id": "a",
-                "p": [
-                  1
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -40508,7 +39736,8 @@
           "from": "ts",
           "has": {
             "pl": "p"
-          }
+          },
+          "identified_by": "id"
         }
       }
     },
@@ -40581,9 +39810,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -40650,9 +39877,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a"
-              },
+              "id": "a",
               "type": "t"
             }
           }
@@ -40678,7 +39903,8 @@
           "from": "ts",
           "has": {
             "pl": "p"
-          }
+          },
+          "identified_by": "id"
         }
       }
     },
@@ -40752,10 +39978,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -40822,10 +40045,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": null,
-                "id": "a"
-              },
+              "id": "a",
               "type": "t"
             }
           }
@@ -40851,7 +40071,8 @@
           "from": "ts",
           "has": {
             "pl": "p"
-          }
+          },
+          "identified_by": "id"
         }
       }
     },
@@ -40957,15 +40178,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "gs": [
-                  {
-                    "es": null
-                  },
-                  {}
-                ],
-                "id": "a"
-              },
+              "id": "a",
               "type": "t"
             }
           },
@@ -41057,15 +40270,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "gs": [
-                  {
-                    "es": null
-                  },
-                  {}
-                ],
-                "id": "a"
-              },
+              "id": "a",
               "type": "t"
             }
           }
@@ -41087,7 +40292,8 @@
       },
       "subjects": {
         "t": {
-          "from": "ts"
+          "from": "ts",
+          "identified_by": "its position"
         }
       }
     },
@@ -41211,15 +40417,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "items": [
-                  {
-                    "w": "s"
-                  },
-                  {}
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -41358,19 +40556,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "id": "a",
-                "items": [
-                  {
-                    "w": {
-                      "a": 1
-                    }
-                  },
-                  {
-                    "w": null
-                  }
-                ]
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -41380,7 +40566,7 @@
   },
   {
     "description": "a root of the wrong type in a whose, beside items that fail on a list that can be read, is said first and the check fails as unusable",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}}}, "requirements": {"r": {"subject": "t", "checks": {"ev_p": "every es whose n is at least $params.z exists", "so_p": "some es whose n is at least $params.z exists", "ia_p": "every es whose n is at least $params.z, if any, is at most 5", "ev_i": "every es whose n is at least $input.z exists", "so_i": "some es whose n is at least $input.z exists", "ia_i": "every es whose n is at least $input.z, if any, is at most 5"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "has": {"pl": "p"}, "identified_by": "its position"}}, "requirements": {"r": {"subject": "t", "checks": {"ev_p": "every es whose n is at least $params.z exists", "so_p": "some es whose n is at least $params.z exists", "ia_p": "every es whose n is at least $params.z, if any, is at most 5", "ev_i": "every es whose n is at least $input.z exists", "so_i": "some es whose n is at least $input.z exists", "ia_i": "every es whose n is at least $input.z, if any, is at most 5"}}}},
     "params": {"z": "s"},
     "cases": [
       {
@@ -41459,13 +40645,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {}
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -41523,13 +40703,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {}
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -41604,13 +40778,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {}
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -41668,13 +40836,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {}
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -41749,13 +40911,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {}
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -41813,13 +40969,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {}
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           }
@@ -41905,15 +41055,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "n": null
-                  }
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -41975,15 +41117,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "n": null
-                  }
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -42062,15 +41196,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "n": null
-                  }
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -42132,15 +41258,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "n": null
-                  }
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -42219,15 +41337,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "n": null
-                  }
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           },
@@ -42289,15 +41399,7 @@
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": {
-                "es": [
-                  {
-                    "n": null
-                  }
-                ],
-                "id": "a",
-                "p": {}
-              },
+              "id": 1,
               "type": "t"
             }
           }

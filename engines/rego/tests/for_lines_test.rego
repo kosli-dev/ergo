@@ -113,7 +113,7 @@ test_a_for_list_whose_named_by_cant_be_read_fails_with_its_cause_and_puts_the_ke
 
 test_a_for_line_whose_param_cant_be_used_fails_as_unusable_and_keeps_its_inputs if {
 	rows := _for_rows({"for": "every xs as x", "assert": "x is one of $params.l"}, [{"id": 1, "xs": [1]}, "s"], {"l": "text"})
-	rows == [[1, "unusable", [_assertion("x is in $params.l", "unusable", ["$policy:/requirements/s/checks/c/assert"], [_seen("$params.l", "text", ["$params:/l"], "unusable")], "$params.l is \"text\", which isn't a list", [])], [_seen("$params.l", "text", ["$params:/l"], "unusable"), _seen("xs[]", [1], ["/things/0/xs/0"], "usable")]], ["s", "unusable", [_assertion("x is in $params.l", "unusable", ["$policy:/requirements/s/checks/c/assert"], [_seen("$params.l", "text", ["$params:/l"], "unusable")], "$params.l is \"text\", which isn't a list", [])], [_seen("$params.l", "text", ["$params:/l"], "unusable"), _seen("xs", [], [], "unusable")]]]
+	rows == [[1, "unusable", [_assertion("x is in $params.l", "unusable", ["$policy:/requirements/s/checks/c/assert"], [_seen("$params.l", "text", ["$params:/l"], "unusable")], "$params.l is \"text\", which isn't a list", [])], [_seen("$params.l", "text", ["$params:/l"], "unusable"), _seen("xs[]", [1], ["/things/0/xs/0"], "usable")]], [null, "unusable", [_assertion("x is in $params.l", "unusable", ["$policy:/requirements/s/checks/c/assert"], [_seen("$params.l", "text", ["$params:/l"], "unusable")], "$params.l is \"text\", which isn't a list", [])], [_seen("$params.l", "text", ["$params:/l"], "unusable"), _seen("xs", [], [], "unusable")]]]
 	[row[1] | some row in _for_rows({"for": "every xs whose x is one of $params.l as x", "assert": "x is 1"}, [{"id": 1, "xs": [{"x": 1}]}], {"l": "text"})] == ["unusable"]
 	[row[1] | some row in _for_rows({"for": "every xs whose x is one of $params.l as x", "assert": "x is 1"}, [{"id": 1, "xs": [1]}], {"l": "text"})] == ["unusable"]
 }
@@ -539,7 +539,7 @@ test_a_for_line_shows_three_items_after_a_sentence_that_doesnt_read_the_alias_an
 
 test_a_second_whose_that_reads_a_list_input_key_through_an_alias_never_says_an_object_item_isnt_an_object if {
 	doc := [{"id": "t", "k": "a", "rs": [{"m": {"a": "a"}}], "xs": [{"v": "a"}]}]
-	policy := object.union(_sentence_policy({"c": {"for": "every rs as r, every xs whose v is r.m named by $input.k as x", "assert": "x.v is \"a\""}}), {"subjects": {"thing": {"from": "$input"}}})
+	policy := object.union(_sentence_policy({"c": {"for": "every rs as r, every xs whose v is r.m named by $input.k as x", "assert": "x.v is \"a\""}}), {"subjects": {"thing": {"from": "$input", "identified_by": "its location"}}})
 	listed := `$input is [{"id": "t", "k": "a", "rs": [{"m": {"a": "a"}}], "xs": [{"v": "a"}]}], which isn't an object`
 	[[r.cause, r.message] | some r in ergo.report(doc, policy, {}).results; r.check == "c"] == [["not_an_object", concat("", [listed, "; item 1 of rs: ", listed])]]
 }

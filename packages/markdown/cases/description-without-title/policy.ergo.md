@@ -11,6 +11,7 @@ We check every batch baked today.
 ### batch
 
 - From `batches`
+- Identified by `id`
 
 ## Requirements
 

@@ -1559,9 +1559,7 @@
               "id": null,
               "type": "kid",
               "in": {
-                "record": [
-                  1
-                ]
+                "record": null
               }
             },
             "failures": []
@@ -1583,7 +1581,7 @@
               "id": null,
               "type": "kid",
               "in": {
-                "record": "t"
+                "record": null
               }
             },
             "failures": []
@@ -1638,7 +1636,7 @@
   },
   {
     "description": "every member of written wrong",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {}, "a": {"from": "member of records.evidence"}, "b": {"from": "every distinct member of records.evidence"}, "c": {"from": "every member of records named by each of $params.l"}}, "requirements": {"a": {"subject": "a", "checks": {"c": "status exists"}}, "b": {"subject": "b", "checks": {"c": "status exists"}}, "c": {"subject": "c", "checks": {"c": "status exists"}}, "d": {"subject": "s", "checks": {"c": "every distinct member of xs is 1"}}, "e": {"subject": "s", "checks": {"c": "count of distinct member of xs is 1"}}, "f": {"subject": "s", "checks": {"c": {"for": "every distinct member of xs as m", "assert": "m is 1"}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"identified_by": "its location"}, "a": {"from": "member of records.evidence"}, "b": {"from": "every distinct member of records.evidence"}, "c": {"from": "every member of records named by each of $params.l"}}, "requirements": {"a": {"subject": "a", "checks": {"c": "status exists"}}, "b": {"subject": "b", "checks": {"c": "status exists"}}, "c": {"subject": "c", "checks": {"c": "status exists"}}, "d": {"subject": "s", "checks": {"c": "every distinct member of xs is 1"}}, "e": {"subject": "s", "checks": {"c": "count of distinct member of xs is 1"}}, "f": {"subject": "s", "checks": {"c": {"for": "every distinct member of xs as m", "assert": "m is 1"}}}}},
     "cases": [
       {
         "description": "goes right after every on a from line, without distinct or named by each of, and after every, some, count of or sum of elsewhere, never with distinct",

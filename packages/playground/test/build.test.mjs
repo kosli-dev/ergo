@@ -145,7 +145,7 @@ test("the build says when the sentences Wasm is not built and where to build it"
 });
 
 test("the Wasm inside the page takes input and params that aren't objects, as Ergo does", async () => {
-  const policy = { ergo_spec: /ergo_spec: (v[0-9.]+(?:-dev)?)/.exec(readFileSync(join(casesDir, "baking", "policy.ergo.md"), "utf8"))[1], subjects: { item: { from: "items" } }, requirements: { r: { subject: "item", checks: { c: "x exists" } } } };
+  const policy = { ergo_spec: /ergo_spec: (v[0-9.]+(?:-dev)?)/.exec(readFileSync(join(casesDir, "baking", "policy.ergo.md"), "utf8"))[1], subjects: { item: { from: "items", identified_by: "its position" } }, requirements: { r: { subject: "item", checks: { c: "x exists" } } } };
   for (const input of ["null", "[]", '"x"']) {
     const report = await runErgoText(input, policy, "{}");
     assert.equal(report.requirements.r.status, "not_met", input);

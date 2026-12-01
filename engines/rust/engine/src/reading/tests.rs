@@ -35,7 +35,7 @@ fn a_plain_from_is_a_root_read_from_the_input() {
 fn a_whose_dot_on_a_field_named_like_the_subject_stays_in_the_from_text() {
     let policy = json!({
         "ergo_spec": SPEC,
-        "subjects": {"kid": {"from": "every kids whose .kid is 1"}},
+        "subjects": {"kid": {"from": "every kids whose .kid is 1", "identified_by": "its position"}},
         "requirements": {"r": {"subject": "kid", "checks": {"c": ".x is 1"}}}
     });
     let input = json!({"kids": [{"kid": 1, "x": 1}, {"kid": 2, "x": 1}, {"x": 1}]});
@@ -319,7 +319,8 @@ fn a_subject_that_reaches_a_loop_leads_to_a_loop_too() {
 #[test]
 fn a_chain_of_four_subjects_is_written_wrong() {
     let (_, r) = reading(json!({
-        "art": {"from": "arts"}, "b": {"from": "art.bs"}, "c": {"from": "b.cs"}, "d": {"from": "c.ds"}
+        "art": {"from": "arts", "identified_by": "id"}, "b": {"from": "art.bs", "identified_by": "id"},
+        "c": {"from": "b.cs", "identified_by": "id"}, "d": {"from": "c.ds", "identified_by": "id"}
     }));
     assert_eq!(
         texts(&r, "d", "subjects.d.from"),
@@ -331,8 +332,9 @@ fn a_chain_of_four_subjects_is_written_wrong() {
 #[test]
 fn narrowing_a_child_does_not_count_as_a_level_of_a_chain() {
     let (_, r) = reading(json!({
-        "art": {"from": "arts"}, "b": {"from": "art.bs"}, "nb": {"from": "b whose x exists"},
-        "nnb": {"from": "nb whose y exists"}, "c": {"from": "nnb.cs"}, "d": {"from": "c.ds"}
+        "art": {"from": "arts", "identified_by": "id"}, "b": {"from": "art.bs", "identified_by": "id"},
+        "nb": {"from": "b whose x exists"}, "nnb": {"from": "nb whose y exists"},
+        "c": {"from": "nnb.cs", "identified_by": "id"}, "d": {"from": "c.ds", "identified_by": "id"}
     }));
     assert!(problem_names(&r, "c").is_empty());
     assert_eq!(
@@ -529,7 +531,9 @@ fn a_bare_name_after_named_by_is_an_unknown_alias() {
 
 #[test]
 fn a_condition_with_a_count_on_the_right_is_read_and_not_marked_unsupported() {
-    let (_, r) = reading(json!({"s": {"from": "art whose x is at least count of ys"}}));
+    let (_, r) = reading(
+        json!({"s": {"from": "art whose x is at least count of ys", "identified_by": "id"}}),
+    );
     assert!(!r.infos["s"].unsupported);
     assert!(r.infos["s"].problems.is_empty());
     assert!(r.lowered("s").is_some());
@@ -988,4 +992,57 @@ fn only_a_source_with_each_of_is_keyed() {
     assert!(!r.lowered("art").unwrap().source.is_keyed());
     assert!(r.lowered("kid").unwrap().source.is_keyed());
     assert!(!r.lowered("plain").unwrap().source.is_keyed());
+}
+
+const MISSING_ID: &str = "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value";
+
+#[test]
+fn a_subject_that_reads_its_own_items_without_identified_by_is_written_wrong() {
+    for def in [
+        json!({"from": "deployments"}),
+        json!(null),
+        json!({}),
+        json!({"from": "$input"}),
+        json!({"from": "every records.jobs whose x exists"}),
+    ] {
+        let (_, r) = reading(json!({ "d": def }));
+        assert_eq!(
+            texts(&r, "d", "subjects.d.identified_by"),
+            [MISSING_ID],
+            "{def}"
+        );
+    }
+}
+
+#[test]
+fn a_child_subject_without_identified_by_is_written_wrong() {
+    let (_, r) = reading(json!({
+        "art": {"from": "arts", "identified_by": "id"},
+        "pr": {"from": "every art.pull_requests"}
+    }));
+    assert_eq!(texts(&r, "pr", "subjects.pr.identified_by"), [MISSING_ID]);
+}
+
+#[test]
+fn a_subject_whose_from_line_gives_its_id_needs_no_identified_by() {
+    let (_, r) = reading(json!({
+        "art": {"from": "arts", "identified_by": "id"},
+        "keyed": {"from": "suites named by each of $params.names"},
+        "member": {"from": "every member of records.evidence"},
+        "narrow": {"from": "art whose x exists"},
+        "kid": {"from": "art named by each of $params.k"}
+    }));
+    for name in ["keyed", "member", "narrow", "kid"] {
+        assert!(
+            problem_names(&r, name).is_empty(),
+            "{name}: {:?}",
+            problem_names(&r, name)
+        );
+    }
+}
+
+#[test]
+fn a_subject_whose_from_line_does_not_parse_gets_no_second_problem_for_its_id() {
+    let (_, r) = reading(json!({"d": {"from": "things whose"}}));
+    assert_eq!(problem_names(&r, "d"), ["subjects.d.from"]);
 }

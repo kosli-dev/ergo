@@ -8843,19 +8843,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                {
-                  "states": [
-                    "A"
-                  ]
-                },
-                {
-                  "states": [
-                    "b",
-                    3
-                  ]
-                }
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -8892,18 +8880,7 @@
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": [
-                {
-                  "states": [
-                    "A"
-                  ]
-                },
-                {
-                  "states": [
-                    "b"
-                  ]
-                }
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -8977,18 +8954,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                {
-                  "states": [
-                    "B"
-                  ]
-                },
-                {
-                  "states": [
-                    "b"
-                  ]
-                }
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -10368,19 +10334,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                {
-                  "states": [
-                    "A"
-                  ]
-                },
-                {
-                  "states": [
-                    "b",
-                    null
-                  ]
-                }
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -10454,18 +10408,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                {
-                  "states": [
-                    null
-                  ]
-                },
-                {
-                  "states": [
-                    null
-                  ]
-                }
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -10547,20 +10490,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                {
-                  "states": [
-                    1,
-                    2
-                  ]
-                },
-                {
-                  "states": [
-                    null,
-                    4
-                  ]
-                }
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -10645,19 +10575,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                {
-                  "states": [
-                    "A"
-                  ]
-                },
-                {
-                  "states": [
-                    null,
-                    4
-                  ]
-                }
-              ],
+              "id": null,
               "type": "thing"
             }
           }
@@ -10731,14 +10649,7 @@
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": [
-                {
-                  "states": [
-                    "a",
-                    null
-                  ]
-                }
-              ],
+              "id": null,
               "type": "thing"
             }
           }

@@ -14,10 +14,11 @@ pub const INVALID_FROM: &str = "<invalid from>";
 
 pub const INVALID_IDENTIFIED_BY: &str = "<invalid identified_by>";
 pub const KEYED_ID_PROBLEM: &str = "not allowed with named by each of: the key is the id";
+pub const MISSING_ID_PROBLEM: &str = "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value";
 pub const POSITION_ID_PROBLEM: &str =
     "its position needs a from line that reads a list: write its location";
 pub fn keeps_id_text(problem: &str) -> bool {
-    problem == KEYED_ID_PROBLEM || problem == POSITION_ID_PROBLEM
+    problem == KEYED_ID_PROBLEM || problem == POSITION_ID_PROBLEM || problem == MISSING_ID_PROBLEM
 }
 pub const EACH_START_PROBLEM: &str = "named by each of takes a list from $params or $input, so it can't start at a field or a subject";
 const MAX_WALK_STEPS: usize = 10;
@@ -1251,6 +1252,12 @@ impl Reading {
                 && !matches!(found.def.identified_by, Text::Missing)
             {
                 add_problem(&mut problems, id_at.clone(), KEYED_ID_PROBLEM);
+            }
+            if matches!(found.def.identified_by, Text::Missing)
+                && !matches!(found.relation, Relation::Narrows(_))
+                && matches!(&found.from, FromState::Parsed(line) if line.named_by_each_of.is_none() && !line.member)
+            {
+                add_problem(&mut problems, id_at.clone(), MISSING_ID_PROBLEM);
             }
             let in_a_loop = problems
                 .get(&from_at)

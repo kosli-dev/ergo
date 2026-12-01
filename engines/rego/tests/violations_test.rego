@@ -14,8 +14,8 @@ test_a_subject_that_is_not_an_object_keeps_its_applies_row if {
 		"checks": {"c": "n exists"},
 	}}
 	rep := report({"items": ["b"]}, req)
-	[[r.subject.id, r.passed, r.cause] | some r in rows_for(rep, "s", "$applies")] == [["b", false, "not_an_object"]]
-	{v.check | some v in ergo.violations(rep)} == {"$applies", "$min_subjects"}
+	[[r.subject.id, r.passed, r.cause] | some r in rows_for(rep, "s", "$applies")] == [[null, false, "not_an_object"]]
+	{v.check | some v in ergo.violations(rep)} == {"$applies", "$min_subjects", "$unique_ids"}
 }
 
 test_violations_carry_the_cause if {
@@ -368,7 +368,7 @@ test_a_broken_branch_along_a_from_line_with_every_fails_min_subjects_with_the_wo
 		["item", "item 3 of artifacts", "null", "pull_requests is null", []],
 		["item", "item 4 of artifacts", "unusable", "pull_requests is text", []],
 	]]]
-	[[r.subject.id, r.cause] | some r in rep.results; r.check == "c"] == [["pr/7", "satisfied"], ["none", "not_an_object"]]
+	[[r.subject.id, r.cause] | some r in rep.results; r.check == "c"] == [["pr/7", "satisfied"], [null, "not_an_object"]]
 	rep.requirements.r.status == "not_met"
 	[[v.check, v.failures[0].name] | some v in ergo.violations(rep); v.check == "$min_subjects"] == [["$min_subjects", "item 1 of artifacts"]]
 	missing := _from_report({"artifacts": [{"pull_requests": [{"url": "pr/7"}]}, {}]}, _every_prs, {"c": "url exists"}, {})
@@ -407,7 +407,7 @@ test_a_policy_with_no_requirements_has_a_violation_for_the_row_that_says_so if {
 }
 
 test_a_set_of_requirements_reads_as_none if {
-	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs"}}, "requirements": {{"subject": "s", "checks": {"c": "x exists"}}}}
+	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": {{"subject": "s", "checks": {"c": "x exists"}}}}
 	rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
 	rep.compliant == false
 	object.keys(rep.requirements) == {"$policy"}

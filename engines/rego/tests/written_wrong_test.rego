@@ -117,7 +117,7 @@ test_a_byte_order_mark_in_a_subject_name_and_from_is_written_as_is if {
 }
 
 test_min_subjects_is_written_like_any_number if {
-	rep := report({"xs": []}, {"s": {"from": "xs", "min_subjects": 2.0, "checks": {"c": "x exists"}}})
+	rep := report({"xs": []}, {"s": {"from": "xs", "min_subjects": 2.0, "checks": {"c": "x exists"}, "identified_by": "its location"}})
 	rep.requirements.s.checks["$min_subjects"].expression == "count(matching(xs)) >= 2"
 }
 
@@ -134,8 +134,8 @@ test_a_ref_step_that_reads_a_number_written_with_an_exponent_is_not_a_list_posit
 
 test_a_requirement_with_a_number_out_of_range_is_not_well_formed if {
 	rows := [[r.check, r.passed] |
-		some m in [{"min_subjects": 1e-400}, {"from": "every xs.\"a\".1e400"}]
-		rep := report({"xs": [{"id": 1}]}, {"s": object.union({"from": "xs", "checks": {"c": "id exists"}}, m)})
+		some m in [{"min_subjects": 1e-400}, {"from": "every xs.\"a\".1e400", "identified_by": "its location"}]
+		rep := report({"xs": [{"id": 1}]}, {"s": object.union({"from": "xs", "checks": {"c": "id exists"}, "identified_by": "its location"}, m)})
 		some r in rows_for(rep, "s", "$well_formed")
 	]
 	rows == [["$well_formed", false], ["$well_formed", false]]
@@ -224,7 +224,7 @@ test_a_subject_with_id_instead_of_identified_by_is_written_wrong if {
 		{"releases": [{"id": "r-1", "signed": true}]},
 		{
 			"ergo_spec": ergo._spec,
-			"subjects": {"release": {"from": "releases", "id": ["id"]}},
+			"subjects": {"release": {"from": "releases", "id": ["id"], "identified_by": "its location"}},
 			"requirements": {"s": {"subject": "release", "checks": {"signed": "signed is true"}}},
 		},
 		{},
@@ -379,7 +379,7 @@ test_a_min_subjects_whose_value_is_a_whole_number_is_well_formed_however_it_is_w
 }
 
 test_a_field_of_the_right_type_adds_no_input_to_well_formed if {
-	rep := report({"items": [{"id": 1}]}, {"s": object.union(typed_req, {"from": "items whose id exists"})})
+	rep := report({"items": [{"id": 1}]}, {"s": object.union(typed_req, {"from": "items whose id exists", "identified_by": "its location"})})
 	row := rows_for(rep, "s", "$well_formed")[0]
 	[row.passed, count(row.inputs)] == [true, 2]
 }
@@ -484,13 +484,13 @@ test_a_badly_written_check_stops_its_requirement_at_well_formed if {
 }
 
 test_a_badly_written_filter_fails_well_formed_too if {
-	rep := ergo.report({"things": [{"x": 1}]}, filter_policy({"b": {"from": `things whose x is one of 1, "a"`}}), {})
+	rep := ergo.report({"things": [{"x": 1}]}, filter_policy({"b": {"from": `things whose x is one of 1, "a"`, "identified_by": "its location"}}), {})
 	problem_inputs(rep) == [{"name": "subjects.b.from", "value": ["values of mixed types"], "locations": []}]
 	stopped(rep)
 }
 
 test_a_badly_written_filter_is_named_after_the_subject_whose_from_line_holds_it if {
-	subjects := {"thing": {"from": `things whose x is one of 1, "a"`}, "b": {"from": "thing whose y exists"}}
+	subjects := {"thing": {"from": `things whose x is one of 1, "a"`, "identified_by": "its location"}, "b": {"from": "thing whose y exists"}}
 	rep := ergo.report({"things": [{"x": 1, "y": 1}]}, filter_policy(subjects), {})
 	problem_inputs(rep) == [{"name": "subjects.thing.from", "value": ["values of mixed types"], "locations": []}]
 }
@@ -523,7 +523,7 @@ test_an_index_that_cannot_be_a_key_is_written_wrong_wherever_it_sits if {
 		{"from": concat("", ["things whose items[", big, "] does not exist"])},
 	]
 	policies := array.concat(
-		[{"ergo_spec": ergo._spec, "subjects": {"b": {"from": "things"}}, "requirements": {"s": {"subject": "b", "checks": {"c": c}}}} | some c in checks],
+		[{"ergo_spec": ergo._spec, "subjects": {"b": {"from": "things", "identified_by": "its location"}}, "requirements": {"s": {"subject": "b", "checks": {"c": c}}}} | some c in checks],
 		[filter_policy({"b": def}) | some def in subjects],
 	)
 	got := [[rep.compliant, [p | some i in problem_inputs(rep); some p in i.value]] |
@@ -545,7 +545,7 @@ test_last_of_after_a_parents_name_in_a_from_line_is_written_wrong_and_still_list
 
 test_the_largest_position_a_float_holds_exactly_is_well_written if {
 	rep := ergo.report(
-		{"things": [{"items": [1]}]}, {"ergo_spec": ergo._spec, "subjects": {"b": {"from": "things"}}, "requirements": {"s": {"subject": "b", "checks": {
+		{"things": [{"items": [1]}]}, {"ergo_spec": ergo._spec, "subjects": {"b": {"from": "things", "identified_by": "its location"}}, "requirements": {"s": {"subject": "b", "checks": {
 			"c": "items[9007199254740991] does not exist",
 			"d": "item 9007199254740991 of items does not exist",
 		}}}},
@@ -555,7 +555,7 @@ test_the_largest_position_a_float_holds_exactly_is_well_written if {
 }
 
 test_a_from_lines_whose_takes_the_largest_list_position_a_sentence_takes if {
-	got := [problem_inputs(ergo.report({"things": [{"items": [1]}]}, filter_policy({"b": {"from": concat("", ["things whose items[", n, "] does not exist"])}}), {})) |
+	got := [problem_inputs(ergo.report({"things": [{"items": [1]}]}, filter_policy({"b": {"from": concat("", ["things whose items[", n, "] does not exist"]), "identified_by": "its location"}}), {})) |
 		some n in ["9007199254740991", "9007199254740992"]
 	]
 	got == [[], [{"name": "subjects.b.from", "value": ["9007199254740992 can't be a list position"], "locations": []}]]
@@ -796,11 +796,11 @@ test_a_count_whose_parents_are_written_in_either_order_lists_them_in_the_same_or
 test_a_chain_whose_parent_is_written_wrong_is_written_wrong_too if {
 	broken := {"artifact": {"from": "every trail.artifacts whose", "identified_by": "fingerprint"}, "pull request": {"from": "every artifact.pull_requests", "identified_by": "url"}}
 	_from_problems(_chain_report(_chain_doc, broken, {"c": "url exists"}, {})) == [{"name": "subjects.artifact.from", "value": ["doesn't parse"], "locations": []}]
-	four := object.union(_chain_subjects, {"x": {"from": "every artifact.pull_requests"}, "y": {"from": "every x.reviews"}, "pull request": {"from": "every y.comments"}})
+	four := object.union(_chain_subjects, {"x": {"from": "every artifact.pull_requests", "identified_by": "its location"}, "y": {"from": "every x.reviews", "identified_by": "its location"}, "pull request": {"from": "every y.comments", "identified_by": "its location"}})
 	_from_problems(_chain_report(_chain_doc, four, {"c": "url exists"}, {"name": "web"})) == [{"name": `subjects."pull request".from`, "value": ["a chain of more than three subjects isn't supported yet"], "locations": []}]
-	three := object.union(_chain_subjects, {"x": {"from": "every artifact.pull_requests"}, "pull request": {"from": "every x.reviews"}})
+	three := object.union(_chain_subjects, {"x": {"from": "every artifact.pull_requests", "identified_by": "its location"}, "pull request": {"from": "every x.reviews", "identified_by": "its location"}})
 	_from_problems(_chain_report(_chain_doc, three, {"c": "url exists"}, {"name": "web"})) == []
-	grand_broken := {"artifact": {"from": "every trail.artifacts whose", "identified_by": "fingerprint"}, "x": {"from": "every artifact.pull_requests"}, "pull request": {"from": "every x.reviews", "identified_by": "url"}}
+	grand_broken := {"artifact": {"from": "every trail.artifacts whose", "identified_by": "fingerprint"}, "x": {"from": "every artifact.pull_requests", "identified_by": "its location"}, "pull request": {"from": "every x.reviews", "identified_by": "url"}}
 	_from_problems(_chain_report(_chain_doc, grand_broken, {"c": "url exists"}, {})) == [{"name": "subjects.artifact.from", "value": ["doesn't parse"], "locations": []}]
 }
 
@@ -808,7 +808,7 @@ test_a_from_line_that_starts_at_input_reads_the_input_and_one_at_params_is_writt
 	doc := {"ds": [{"id": 5}]}
 	[[r[0], r[2]] | some r in _from_rows(_from_report(doc, {"d": {"from": "every $input.ds whose id is 5", "identified_by": "id"}}, {"c": "id exists"}, {}))] == [[5, "satisfied"], [5, "satisfied"]]
 	[[r[0], r[2]] | some r in _from_rows(_from_report(doc, {"d": {"from": "$input", "identified_by": "ds"}}, {"c": "ds exists"}, {}))] == [[[{"id": 5}], "satisfied"]]
-	_from_problems(_from_report(doc, {"d": {"from": "$params.ds"}}, {"c": "id exists"}, {"ds": [{"id": 1}]})) == [{"name": "subjects.d.from", "value": ["a from reads the input, so it can't start at $params"], "locations": []}]
+	_from_problems(_from_report(doc, {"d": {"from": "$params.ds", "identified_by": "its location"}}, {"c": "id exists"}, {"ds": [{"id": 1}]})) == [{"name": "subjects.d.from", "value": ["a from reads the input, so it can't start at $params"], "locations": []}]
 	both := ergo.report({"artifact": {"x": [{"id": 1}]}}, {"ergo_spec": ergo._spec, "subjects": {"artifact": null, "d": {"from": "every $input.artifact.x", "identified_by": "id"}}, "requirements": {"r": {"subject": "d", "checks": {"c": "id exists"}}}}, {})
 	[r.cause | some r in both.results; r.check == "c"] == ["satisfied"]
 }
@@ -832,7 +832,7 @@ test_elapsed_is_written_wrong_after_every_or_some_and_in_a_from_line if {
 	] {
 		msg in _sentence_problems(check)
 	}
-	_from_problems(_from_report({"xs": [{"id": 1}]}, {"x": {"from": "xs whose days elapsed from p to q is 1"}}, {"c": "id exists"}, {})) == [{"name": "subjects.x.from", "value": [msg], "locations": []}]
+	_from_problems(_from_report({"xs": [{"id": 1}]}, {"x": {"from": "xs whose days elapsed from p to q is 1", "identified_by": "its location"}}, {"c": "id exists"}, {})) == [{"name": "subjects.x.from", "value": [msg], "locations": []}]
 }
 
 test_a_from_written_wrong_still_gets_an_entry_marked_invalid if {
@@ -853,10 +853,10 @@ test_a_requirement_that_names_a_subject_written_wrong_still_reports_its_name if 
 }
 
 test_the_subjects_section_is_independent_of_the_order_the_policy_is_written_in if {
-	first := {"round": {"from": "rounds", "identified_by": "id"}, "done": {"from": `round whose state is "done"`}, "old": {"from": "ds whose .a exists and whose b exists"}}
+	first := {"round": {"from": "rounds", "identified_by": "id"}, "done": {"from": `round whose state is "done"`}, "old": {"from": "ds whose .a exists and whose b exists", "identified_by": "its location"}}
 	reqs := {"x": {"subject": "done", "checks": {"c": "id exists"}}, "y": {"subject": "old", "checks": {"c": "id exists"}}}
 	one := ergo.report({}, {"ergo_spec": ergo._spec, "subjects": first, "requirements": reqs}, {})
-	two := ergo.report({}, {"ergo_spec": ergo._spec, "requirements": {"y": reqs.y, "x": reqs.x}, "subjects": {"old": {"from": "ds whose .a exists and whose b exists"}, "done": first.done, "round": first.round}}, {})
+	two := ergo.report({}, {"ergo_spec": ergo._spec, "requirements": {"y": reqs.y, "x": reqs.x}, "subjects": {"old": {"from": "ds whose .a exists and whose b exists", "identified_by": "its location"}, "done": first.done, "round": first.round}}, {})
 	json.marshal(one) == json.marshal(two)
 	one.subjects.old.from == "ds whose .a exists and whose b exists"
 }
@@ -889,7 +889,7 @@ _parts_narrow := {
 _parts_rounds := {"rounds": [{"id": "a", "dd": {"b": {"x": 1, "n": 2}, "e": 5}}, {"id": "b", "dd": {"b": {"x": 2, "n": 2}, "e": 5}}]}
 
 test_re_adding_a_kept_alias_is_written_wrong_and_names_the_subject_it_comes_from if {
-	subjects := object.union(_parts_narrow.subjects, {"good round": {"from": "round whose cov.x is 1", "has": {"cov": "dd.q"}}})
+	subjects := object.union(_parts_narrow.subjects, {"good round": {"from": "round whose cov.x is 1", "has": {"cov": "dd.q"}, "identified_by": "its location"}})
 	rep := ergo.report(_parts_rounds, {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": "good round", "checks": {"c": "cov.n is 2"}}}}, {})
 	_parts_problems(rep)["subjects.\"good round\".has.cov"] == ["cov can't be an alias: it's a part of round"]
 }
@@ -993,8 +993,8 @@ test_a_named_by_that_names_a_part_alias_is_written_wrong_because_it_would_read_t
 
 test_a_part_with_no_alias_clash_works_when_another_subject_of_the_policy_is_written_wrong if {
 	subjects := {
-		"round": {"from": "rounds", "has": {"cov": "dd.b"}},
-		"bad": {"from": "rounds", "has": 5},
+		"round": {"from": "rounds", "has": {"cov": "dd.b"}, "identified_by": "its location"},
+		"bad": {"from": "rounds", "has": 5, "identified_by": "its location"},
 	}
 	policy := {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": "round", "checks": {"c": "cov.x is 1"}}}}
 	rep := ergo.report({"rounds": [{"dd": {"b": {"x": 1}}}]}, policy, {})
@@ -1071,8 +1071,8 @@ test_a_chained_subject_that_starts_at_its_parents_part_shows_its_from_as_written
 }
 
 test_a_count_of_over_more_than_ten_steps_on_the_right_of_a_from_lines_whose_is_written_wrong if {
-	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _eleven])}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["every and some over more than ten steps aren't supported yet"], "locations": []}]
-	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _ten])}}, {"c": "x exists"}, {})) == []
+	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _eleven]), "identified_by": "its location"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["every and some over more than ten steps aren't supported yet"], "locations": []}]
+	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _ten]), "identified_by": "its location"}}, {"c": "x exists"}, {})) == []
 }
 
 test_a_part_named_like_a_grandparent_is_written_wrong_as_a_subjects_name if {
@@ -1129,7 +1129,7 @@ test_a_check_named_with_a_dollar_sign_that_ergo_never_adds_is_written_wrong_and_
 test_a_from_line_that_starts_at_a_blank_subject_name_is_written_wrong_under_from if {
 	every case in [[" ", `" " whose id is "a"`], [" ", `" ".kids`], ["", `"" whose id is "a"`], ["", `"".kids`]] {
 		[name, from] := case
-		subjects := {name: {"from": "things", "identified_by": "id"}, "b": {"from": from}}
+		subjects := {name: {"from": "things", "identified_by": "id"}, "b": {"from": from, "identified_by": "its location"}}
 		subject_problems(subjects, "b", {"things": [{"id": "a", "kids": [{"v": 1}]}]}) == [{"name": "subjects.b.from", "value": [concat("", [`"`, name, `" isn't a subject name`])], "locations": []}]
 	}
 }
@@ -1138,17 +1138,17 @@ listed_subjects(subjects, subject) := object.keys(ergo.report({}, {"ergo_spec": 
 
 test_the_report_lists_every_subject_a_from_line_written_wrong_starts_at if {
 	listed_subjects({"x": {"from": "y"}, "y": {"from": "z"}, "z": {"from": "x"}}, "x") == {"x", "y", "z"}
-	listed_subjects({"p": {"from": "every q.x"}, "q": {"from": "every r.x"}, "r": {"from": "every p.x"}}, "p") == {"p", "q", "r"}
-	listed_subjects({"b": {"from": "kid"}, "kid": {"from": "every b.kids"}}, "kid") == {"b", "kid"}
-	listed_subjects({"pa": {"from": "pb"}, "pb": {"from": "pa"}, "pc": {"from": "pa"}, "t": {"from": "things"}}, "pc") == {"pa", "pb", "pc"}
-	listed_subjects({" ": {"from": "things"}, "b": {"from": `every " ".kids`}}, "b") == {" ", "b"}
+	listed_subjects({"p": {"from": "every q.x", "identified_by": "its location"}, "q": {"from": "every r.x", "identified_by": "its location"}, "r": {"from": "every p.x", "identified_by": "its location"}}, "p") == {"p", "q", "r"}
+	listed_subjects({"b": {"from": "kid"}, "kid": {"from": "every b.kids", "identified_by": "its location"}}, "kid") == {"b", "kid"}
+	listed_subjects({"pa": {"from": "pb"}, "pb": {"from": "pa"}, "pc": {"from": "pa"}, "t": {"from": "things", "identified_by": "its location"}}, "pc") == {"pa", "pb", "pc"}
+	listed_subjects({" ": {"from": "things", "identified_by": "its location"}, "b": {"from": `every " ".kids`}}, "b") == {" ", "b"}
 }
 
 test_a_whose_with_plus_on_its_left_is_written_wrong if {
 	inp := {"ts": [{"id": "t1", "p": 1, "q": 1, "xs": [{"p": 1, "q": 1, "v": 1}], "kids": [{"p": 1, "q": 1}]}]}
 	every case in [
-		[{"t": {"from": "ts whose p plus q is 2"}}, "t", "v exists", "subjects.t.from", "doesn't parse"],
-		[{"u": {"from": "ts", "identified_by": "id"}, "kid": {"from": "every u.kids whose u.p plus q is 2"}}, "kid", "v exists", "subjects.kid.from", "doesn't parse"],
+		[{"t": {"from": "ts whose p plus q is 2", "identified_by": "its location"}}, "t", "v exists", "subjects.t.from", "doesn't parse"],
+		[{"u": {"from": "ts", "identified_by": "id"}, "kid": {"from": "every u.kids whose u.p plus q is 2", "identified_by": "its location"}}, "kid", "v exists", "subjects.kid.from", "doesn't parse"],
 		[{"u": {"from": "ts", "identified_by": "id"}}, "u", "every xs.v whose p plus q is 2 is 1", "checks.c", "doesn't parse"],
 		[{"u": {"from": "ts", "identified_by": "id"}}, "u", {"for": "every xs whose p plus q is 2 as x", "assert": "x.v is 1"}, "checks.c", "for: doesn't parse"],
 		[{"u": {"from": "ts", "identified_by": "id"}}, "u", "count of xs whose p plus q is 2 is 1", "checks.c", "doesn't parse"],
@@ -1164,9 +1164,9 @@ _subject_has_no_problem(from, checks) if count([i | some i in _subject_report({"
 
 test_a_field_called_like_the_subject_is_written_with_a_dot_and_printed_with_one if {
 	doc := {"xs": [{"id": "a", "s": 1}, {"id": "b", "s": 2}]}
-	_subject_rows(doc, "every xs", ".s is 1", {}) == [[{"id": "a", "s": 1}, true, "satisfied", [_in(".s", 1, ["/xs/0/s"])]], [{"id": "b", "s": 2}, false, "value", [_seen(".s", 2, ["/xs/1/s"], "usable")]]]
+	_subject_rows(doc, "every xs", ".s is 1", {}) == [["/xs/0", true, "satisfied", [_in(".s", 1, ["/xs/0/s"])]], ["/xs/1", false, "value", [_seen(".s", 2, ["/xs/1/s"], "usable")]]]
 	[r[1] | some r in _subject_rows(doc, "every xs", "s is an object", {})] == [true, true]
-	_subject_rows({"xs": [{"id": "a", "x": {"s": 1}}]}, "every xs", "x.s is 1", {}) == [[{"id": "a", "x": {"s": 1}}, true, "satisfied", [{"name": "x.s", "value": 1, "locations": ["/xs/0/x/s"]}]]]
+	_subject_rows({"xs": [{"id": "a", "x": {"s": 1}}]}, "every xs", "x.s is 1", {}) == [["/xs/0", true, "satisfied", [{"name": "x.s", "value": 1, "locations": ["/xs/0/x/s"]}]]]
 	rep := _subject_report(doc, "every xs", {"c": ".s is 1 and s is an object"}, {})
 	rep.requirements.r.checks.c.expression == ".s is 1 and s is an object"
 }
@@ -1191,7 +1191,7 @@ test_a_written_wrong_subject_name_stops_the_requirement_with_only_its_well_forme
 
 test_a_field_called_it_is_written_with_a_dot_when_the_subject_is_called_it if {
 	doc := {"xs": [{"id": "a", "it": 1}]}
-	rep := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": {"it": {"from": "every xs"}}, "requirements": {"r": {"subject": "it", "checks": {"c": ".it is 1 and it is an object"}}}}, {})
+	rep := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": {"it": {"from": "every xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "it", "checks": {"c": ".it is 1 and it is an object"}}}}, {})
 	[[r.passed, r.cause] | some r in rep.results; r.check == "c"] == [[true, "satisfied"]]
 }
 
@@ -1303,24 +1303,24 @@ test_identified_by_is_written_wrong_on_every_form_of_a_from_line_listed_by_named
 }
 
 test_a_from_that_is_only_a_named_by_step_is_written_as_is_in_the_added_expressions if {
-	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every $input named by $params.k"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}
+	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every $input named by $params.k", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}
 	rep := ergo.report({"a": [{"id": 1}]}, policy, {"k": "a"})
 	rep.requirements.r.checks["$min_subjects"].expression == "count(matching(every $input named by $params.k)) >= 1"
 	rep.requirements.r.checks["$unique_ids"].expression == "count(missing(ids(every $input named by $params.k))) + count(repeated(ids(every $input named by $params.k))) == 0"
 }
 
 test_a_from_that_is_several_named_by_steps_or_a_named_by_with_a_position_is_written_as_it_was if {
-	subjects := {"s": {"from": "every $input named by $params.k named by $params.j"}}
+	subjects := {"s": {"from": "every $input named by $params.k named by $params.j", "identified_by": "its location"}}
 	rep := ergo.report({"a": {"b": [{"id": 1}]}}, {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}, {"k": "a", "j": "b"})
 	rep.requirements.r.checks["$min_subjects"].expression == "count(matching(every $input named by $params.k named by $params.j)) >= 1"
-	rep2 := ergo.report({"a": [{"id": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "$input named by $params.k[0]"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}, {"k": ["a"]})
+	rep2 := ergo.report({"a": [{"id": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "$input named by $params.k[0]", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}, {"k": ["a"]})
 	rep2.requirements.r.checks["$min_subjects"].expression == "count(matching(item 1 of $input named by $params.k)) >= 1"
-	rep3 := ergo.report({"a": [{"id": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every $input named by $params.k.x"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}, {"k": {"x": "a"}})
+	rep3 := ergo.report({"a": [{"id": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every $input named by $params.k.x", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}, {"k": {"x": "a"}})
 	rep3.requirements.r.checks["$min_subjects"].expression == "count(matching(every $input named by $params.k.x)) >= 1"
 }
 
 test_a_requirement_called_policy_is_written_wrong_and_leaves_no_policy_requirement_of_its_own if {
-	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs"}}, "requirements": {"$policy": {"subject": "s", "checks": {"c": "x exists"}}}}
+	policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": {"$policy": {"subject": "s", "checks": {"c": "x exists"}}}}
 	rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
 	object.keys(rep.requirements) == {"$policy"}
 	rep.requirements["$policy"].subject == "s"
@@ -1329,7 +1329,7 @@ test_a_requirement_called_policy_is_written_wrong_and_leaves_no_policy_requireme
 
 test_a_name_that_starts_with_a_dollar_sign_is_written_wrong_wherever_it_stands if {
 	wrong := ["a name can't start with $"]
-	policy := {"ergo_spec": ergo._spec, "subjects": {"$s": {"from": "xs"}, "t": {"from": "xs", "has": {"$p": "ys"}}}, "requirements": {
+	policy := {"ergo_spec": ergo._spec, "subjects": {"$s": {"from": "xs", "identified_by": "its location"}, "t": {"from": "xs", "has": {"$p": "ys"}, "identified_by": "its location"}}, "requirements": {
 		"$r": {"subject": "t", "checks": {"c": "x exists"}},
 		"q": {"subject": "$s", "checks": {"c": "x exists"}},
 		"o": {"subject": "t", "checks": {"c": {"any_of": {"$o": "x exists", "p": "x is 1"}}}},
@@ -1347,7 +1347,7 @@ test_a_name_that_starts_with_a_dollar_sign_is_written_wrong_wherever_it_stands i
 
 test_an_empty_name_is_written_wrong_wherever_it_stands if {
 	wrong := ["a name can't be empty"]
-	policy := {"ergo_spec": ergo._spec, "subjects": {"t": {"from": "xs", "has": {"": "ys"}}}, "requirements": {
+	policy := {"ergo_spec": ergo._spec, "subjects": {"t": {"from": "xs", "has": {"": "ys"}, "identified_by": "its location"}}, "requirements": {
 		"": {"subject": "t", "checks": {"c": "x exists"}},
 		"o": {"subject": "t", "checks": {"c": {"any_of": {"": "x exists", "p": "x is 1"}}}},
 		"k": {"subject": "t", "checks": {"": "x exists"}},
@@ -1361,7 +1361,7 @@ test_an_empty_name_is_written_wrong_wherever_it_stands if {
 
 test_a_name_with_spaces_inside_or_a_full_width_dollar_sign_is_written_correctly if {
 	every name in ["x y", "\uff04x", "a$b", "x\ud83d\ude00"] {
-		policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs"}}, "requirements": {name: {"subject": "s", "checks": {name: "x exists"}}}}
+		policy := {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": {name: {"subject": "s", "checks": {name: "x exists"}}}}
 		rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
 		[i.name | some i in rows_for(rep, name, "$well_formed")[0].inputs; i.name != "count(checks)"; i.name != "require"] == []
 	}

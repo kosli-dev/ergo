@@ -554,7 +554,7 @@ _s_subject_sentences(subjects, reads, parts) := {
 	"member": {name | some name, r in reads; _s_from_used(subjects[name], r); object.get(r, "every", false) == true; object.get(r, "member", false) == true},
 	"narrowed": {name | some name, r in reads; _s_from_used(subjects[name], r); "of" in object.keys(r.fields)},
 	"filters": {[name, n] | some name, r in reads; _s_from_used(subjects[name], r); some n, _ in object.get(r.fields, "applies_to", {})},
-	"problems": {name: probs | some name, def in subjects; probs := _s_subject_problems(name, def, reads, parts.lines); probs != {}},
+	"problems": {name: probs | some name, def in subjects; probs := _s_with_missing_id(_s_subject_problems(name, def, reads, parts.lines), _s_missing_id_problem(name, def, subjects, parts.lines)); probs != {}},
 	"follows": {name: r.follows | some name, r in reads; "follows" in object.keys(r)},
 } if is_object(subjects)
 
@@ -635,6 +635,41 @@ _s_from_names(path) := count([s | some s in object.get(path, "steps", []); not _
 _s_index_step(s) if {
 	is_object(s)
 	"index" in object.keys(s)
+}
+
+_s_with_missing_id(probs, missing) := probs if missing == set()
+
+else := object.union(probs, {"identified_by": sort(missing)})
+
+_s_missing_id := `missing: write a path, like "id" or "build.number", or its location, its position or its value`
+
+_s_missing_id_problem(name, def, subjects, lines) := {_s_missing_id} if {
+	not _s_has_id(def)
+	_s_is_object_or_null(def)
+	fl := _s_known_line(name, def, lines)
+	not "named_by_each_of" in object.keys(fl)
+	object.get(fl, "member", false) != true
+	not _s_narrows(name, fl, subjects)
+} else := set()
+
+_s_is_object_or_null(def) if is_object(def)
+
+_s_is_object_or_null(def) if def == null
+
+_s_has_id(def) if {
+	is_object(def)
+	"identified_by" in object.keys(def)
+}
+
+_s_known_line(name, def, lines) := {"path": {"steps": [name]}} if not _s_has_from(def)
+
+else := lines[name] if "path" in object.keys(object.get(lines, name, {}))
+
+else := lines[name].parsed if "path" in object.keys(object.get(object.get(lines, name, {}), "parsed", {}))
+
+_s_has_from(def) if {
+	is_object(def)
+	"from" in object.keys(def)
 }
 
 _s_keyed_id_problem(line) := {"not allowed with named by each of: the key is the id"} if "named_by_each_of" in object.keys(line)

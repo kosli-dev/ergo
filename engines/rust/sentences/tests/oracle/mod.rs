@@ -3,6 +3,8 @@
 pub mod checks;
 
 pub const FROM_OK: &[(&str, &str)] = &[
+    ("art whose live is true", "art whose live is true"),
+    ("every member of records", "every member of records"),
     ("art.pr", "art.pr"),
     ("every pa.ts", "every pa.ts"),
     ("pas", "pas"),
@@ -3379,6 +3381,11 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
 
 pub const PATH_OK: &[(&str, &str)] = &[
     ("pd", "pd"),
+    ("author_date", "author_date"),
+    ("dd", "dd"),
+    ("k", "k"),
+    ("status", "status"),
+    ("w", "w"),
     ("\"its position\"", "\"its position\""),
     ("deep.ms", "deep.ms"),
     ("deep.v", "deep.v"),

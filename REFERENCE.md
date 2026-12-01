@@ -247,12 +247,12 @@ deployment:
   identified_by: id
 ```
 
-| Field           | Meaning                                                                                                                                                                                     | Default                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `description`   | What the subject is, in words anyone can read. The report copies it into its [`subjects`](#subjects-in-the-report).                                                                         | `""`                                   |
-| `from`          | Where the subjects are in the input, and which of them are in scope, written as a [from line](#from-lines).                                                                                 | the input field named like the subject |
-| `identified_by` | The path, inside one subject, to the value that identifies it, or `its position`, `its location` or `its value`. See [Subjects with no id of their own](#subjects-with-no-id-of-their-own). | the whole subject                      |
-| `has`           | Names for paths inside the subject, so a check can write a short alias where a long path would go. See [Parts](#parts).                                                                     | none                                   |
+| Field           | Meaning                                                                                                                                                                                     | Default                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `description`   | What the subject is, in words anyone can read. The report copies it into its [`subjects`](#subjects-in-the-report).                                                                         | `""`                                                                                                |
+| `from`          | Where the subjects are in the input, and which of them are in scope, written as a [from line](#from-lines).                                                                                 | the input field named like the subject                                                              |
+| `identified_by` | The path, inside one subject, to the value that identifies it, or `its position`, `its location` or `its value`. See [Subjects with no id of their own](#subjects-with-no-id-of-their-own). | none: required, apart from `named by each of`, `every member of` and a subject that narrows another |
+| `has`           | Names for paths inside the subject, so a check can write a short alias where a long path would go. See [Parts](#parts).                                                                     | none                                                                                                |
 
 A `from` or `identified_by` that isn't a string, and the fields `applies_to` and `of`, are [written wrong](#policies-written-before-01). So is an `identified_by` that starts at `$input` or `$params`, like `$input.x`, because the path is read inside each subject.
 
@@ -266,14 +266,14 @@ A few details:
 - The input has to be an object. A `null` input fails `$min_subjects` as `null` when `from` is empty or left out, and as `absent` when it has a step. Any other input that isn't an object, a list included, fails it as `unusable`.
 - If `identified_by` doesn't lead anywhere, the subject's id is `null`. Its rows are still there. A subject whose `from` uses `named by each of` takes its key as its id, so it can't have an `identified_by`.
 - No two subjects can share an id, or their rows could be identical and the report couldn't say which one failed. If two do, `$unique_ids` fails and so does the requirement. Every subject counts, even one that its conditions leave out. Every subject also needs an id: when `identified_by` leads to nothing or to `null`, or a subject is `null`, `$unique_ids` fails too, because the report would show `"id": null` for it and couldn't say which subject a row is about. So a typo in `identified_by` fails the requirement. With `identified_by: id` and `ds` holding `[{"id": "a"}, {}, {"id": null}, {"id": "a"}]`, the row fails as `absent` with `repeated d ids is ["a"]; item 2 of ds: id is missing; item 3 of ds: id is null`, and each subject without an id is an `item` entry in its `failures`. A subject inside an item, like one read with `every xs.meta`, is named by that item, like `item 1 of xs: meta.id is missing`. Any other value, like `""`, `0` or `{}`, is an id. A requirement on a [child subject](#from-lines) checks the ids of its parent and grandparent in the same way, on `$unique_ancestor_ids` rows.
-- An item of the list that isn't an object, like a string or a `null`, is still a subject. Its id is the item itself, and its checks fail with cause `not_an_object`.
-- Without `from`, a subject reads the input field named like it, so `artifact` reads `artifact`. A subject with nothing under it, `artifact:` alone in YAML, does the same. To check the whole input as one subject, write `from: $input`. When the input is a list, `from: $input` and `from: every $input` make each item a subject, as `from: things` does on a list called `things`, with locations like `/0/x`. When a walk from the input breaks in one item, like `commits` being `5` in the second item for `from: every $input.commits`, `failures` has an entry `item 2 of $input` with the input `$input[1].commits`. When the walk breaks on the input itself, like an object or `null` for `from: every $input`, the place is named `$input`. The expressions of `$min_subjects` and `$unique_ids` name a position on the input from `$input` too, like `count(matching(item 1 of $input)) >= 1` for `from: $input[0]`, and write a `from` that starts with `named by` as it is, like `count(matching(every $input named by $params.k)) >= 1`. A position, like `from: $input[0]` or `from: first of $input`, reads the item at it, and ends `absent` when the list has none. `from: every $input[0]` makes each item of that item a subject. Without `identified_by`, each row repeats the whole subject as its id, so two identical subjects clash.
+- An item of the list that isn't an object, like a string or a `null`, is still a subject, but it has no id, because there is no field to read: `$unique_ids` fails, as `not_an_object` for the string, and its checks fail with cause `not_an_object` too.
+- Without `from`, a subject reads the input field named like it, so `artifact` reads `artifact`. A subject with nothing under it, `artifact:` alone in YAML, does the same, but it has no `identified_by`, so it's written wrong. To check the whole input as one subject, write `from: $input`. When the input is a list, `from: $input` and `from: every $input` make each item a subject, as `from: things` does on a list called `things`, with locations like `/0/x`. When a walk from the input breaks in one item, like `commits` being `5` in the second item for `from: every $input.commits`, `failures` has an entry `item 2 of $input` with the input `$input[1].commits`. When the walk breaks on the input itself, like an object or `null` for `from: every $input`, the place is named `$input`. The expressions of `$min_subjects` and `$unique_ids` name a position on the input from `$input` too, like `count(matching(item 1 of $input)) >= 1` for `from: $input[0]`, and write a `from` that starts with `named by` as it is, like `count(matching(every $input named by $params.k)) >= 1`. A position, like `from: $input[0]` or `from: first of $input`, reads the item at it, and ends `absent` when the list has none. `from: every $input[0]` makes each item of that item a subject. It needs `identified_by` like any subject, and `its location` gives the whole input the id `""`.
 - A subject that's written wrong fails `$well_formed` on every requirement that names it, so none of them is met. That's a subject that isn't an object, or that has a field that isn't in the table above, like `subject_type`, `applies_to` or `of`, or whose `from` or `identified_by` isn't a string or can't be read, or whose `description` isn't a string. The `$well_formed` row names each field with its subject, like `{"name": "subjects.deployment.from", "value": ["doesn't parse"], "locations": []}` or `{"name": "subjects.deployment.from", "value": ["not a string"], "locations": []}` for a list. Each of those requirements gets only its `$well_formed` row, as for a [requirement that's written wrong](#requirements), and a `from` that isn't a string or can't be read is shown as `<invalid from>` in expressions.
 
 When two subjects have the same id, there is no field that allows repeated ids, because the id is how a reader finds a subject in the input. What to write instead depends on why they share one:
 
 - Copies that are exactly the same, like `{"id": "r1", "ok": true}` twice: read them with `every distinct records`. They become one subject, `r1`, whose rows list both locations, and the requirement is met. With `every records` it isn't, and `$unique_ids` says `repeated record ids is ["r1"]`.
-- Values with no id of their own, like test results, work the same way. With `{"builds": [{"id": "b1", "results": [{"status": "pass"}, {"status": "pass"}]}]}`, a `result` subject read from `every build.results` fails `$unique_ids` with `repeated result ids is [{"status": "pass"}]`, and one read from `every distinct build.results` is met, with one subject whose row lists both results. A policy that means "two results" says so with `count of build.results is at least 2`.
+- Values with no id of their own, like test results, need `identified_by` too. With `{"builds": [{"id": "b1", "results": [{"status": "pass"}, {"status": "pass"}]}]}`, a `result` subject read from `every build.results` with no `identified_by` is written wrong, and with `identified_by: its position` it is met, one subject for each result, with the ids 1 and 2. A policy that means "two results" says so with `count of build.results is at least 2`.
 - Records that are snapshots of one thing, like the same pull request in several trails: make each snapshot a parent subject, so the ids only have to be unique inside it. With these trails, where pull request 7 is in all three and the policy only wants the merged ones,
 
   ```json
@@ -307,6 +307,8 @@ When two subjects have the same id, there is no field that allows repeated ids, 
 - Items that differ but have nothing inside them that tells them apart: identify them by where they are, with `identified_by: its position` or `its location`, as the next part says.
 
 ### Subjects with no id of their own
+
+Every subject that reads its own items needs `identified_by`. Only a subject read with `named by each of` or `every member of`, which takes its key, and one that narrows another, which keeps that subject's id, can leave it out. Without it the subject is written wrong, and `$well_formed` says `missing: write a path, like "id" or "build.number", or its location, its position or its value` under `subjects.<name>.identified_by`. A path gives no id to a subject that isn't an object, so with `identified_by: id`, the text `"a"` in a list `ds` fails `$unique_ids` as `not_an_object`, with `item 1 of ds is "a", which isn't an object`.
 
 When nothing inside a subject tells it apart from the others, `identified_by` can take one of three forms in place of a path:
 
@@ -1057,6 +1059,7 @@ Some controls only apply to some inputs, like "new features must be tested", whi
 subjects:
   deployment:
     from: $input whose deployment.change_type is not in $params.untested_change_types
+    identified_by: its location
 requirements:
   features_tested:
     subject: deployment
@@ -2246,6 +2249,7 @@ ergo_spec: v0.8-dev
 subjects:
   region:
     from: every deployment.regions
+    identified_by: its value
 requirements:
   allowed:
     subject: region
@@ -2253,7 +2257,7 @@ requirements:
       allowed: region is one of $params.allowed_regions
 ```
 
-each region is a subject, with the region as its id, and the one that isn't allowed fails. The check's `expression` is `region is in $params.allowed_regions`, and the rows are:
+each region is a subject, and `its value` makes the region its id, and the one that isn't allowed fails. The check's `expression` is `region is in $params.allowed_regions`, and the rows are:
 
 ```json
 {"check": "allowed", "subject": {"id": "eu-west-1", "type": "region"}, "passed": true, "cause": "satisfied",
@@ -2264,7 +2268,7 @@ each region is a subject, with the region as its id, and the one that isn't allo
 
 The subject's name, as the requirement's `subject` gives it, means the subject itself, whatever it holds. `region is an object` passes for an object, and a subject that is `null` or the wrong type for the phrase fails the way the same phrase fails on a field holding that value: `region is a string` on `null` fails as `null`, on `3` as `value`, and `region is at least 2` on `"a"` as `unusable`. Two regions with the same name still fail `$unique_ids`, because ids are the values.
 
-The name is also the path after `every`, `some`, `count of` and `sum of`, so a subject that is a list can be checked item by item. With the subject `tags`, `from: every releases.tags` and the input `{"releases": {"tags": [["a", "b"], [1, "x"]]}}`, `every tags is a string` passes the first tag list and fails the second, with the row:
+The name is also the path after `every`, `some`, `count of` and `sum of`, so a subject that is a list can be checked item by item. With the subject `tags`, `from: every releases.tags`, `identified_by: its position` and the input `{"releases": {"tags": [["a", "b"], [1, "x"]]}}`, `every tags is a string` passes the first tag list and fails the second, with the row:
 
 ```json
 {
@@ -2295,18 +2299,18 @@ The name is also the path after `every`, `some`, `count of` and `sum of`, so a s
   "inputs": [{"locations": ["/releases/tags/1/0", "/releases/tags/1/1"], "name": "tags[]", "outcome": "usable", "value": [1, "x"]}],
   "message": "item 1 of tags is 1",
   "passed": false,
-  "subject": {"id": [1, "x"], "type": "tags"}
+  "subject": {"id": 2, "type": "tags"}
 }
 ```
 
 A position is written in words, as for a field. With the input `{"releases": {"tags": [["a", "b"], [1, "x"], []]}}` and the same `from`, `first of tags is "a"` gives:
 
 ```json
-{"check": "c", "subject": {"id": ["a", "b"], "type": "tags"}, "passed": true, "cause": "satisfied",
+{"check": "c", "subject": {"id": 1, "type": "tags"}, "passed": true, "cause": "satisfied",
  "inputs": [{"name": "item 1 of tags", "value": "a", "locations": ["/releases/tags/0/0"]}], "requirement": "r"}
-{"check": "c", "subject": {"id": [1, "x"], "type": "tags"}, "passed": false, "cause": "unusable", "message": "item 1 of tags is 1, which isn't text",
+{"check": "c", "subject": {"id": 2, "type": "tags"}, "passed": false, "cause": "unusable", "message": "item 1 of tags is 1, which isn't text",
  "inputs": [{"name": "item 1 of tags", "value": 1, "locations": ["/releases/tags/1/0"]}], "requirement": "r"}
-{"check": "c", "subject": {"id": [], "type": "tags"}, "passed": false, "cause": "absent", "message": "item 1 of tags is missing",
+{"check": "c", "subject": {"id": 3, "type": "tags"}, "passed": false, "cause": "absent", "message": "item 1 of tags is missing",
  "inputs": [{"name": "item 1 of tags", "value": null, "locations": ["/releases/tags/2"]}], "requirement": "r"}
 ```
 
@@ -2331,6 +2335,7 @@ ergo_spec: v0.8-dev
 subjects:
   pipeline:
     from: every pipelines
+    identified_by: its position
 requirements:
   owned:
     subject: pipeline
@@ -2371,11 +2376,11 @@ the pipeline is one subject, a list of two stages, and the rows are:
   "inputs": [{"locations": ["/pipelines/0/0/owner", "/pipelines/0/1/owner"], "name": "pipeline[].owner", "outcome": "usable", "value": ["ana", "bo"]}],
   "message": "item 2 of pipeline: owner is \"bo\", and $params.allowed is [\"ana\"]",
   "passed": false,
-  "subject": {"id": [{"owner": "ana", "stage": "build"}, {"owner": "bo", "stage": "test"}], "type": "pipeline"}
+  "subject": {"id": 1, "type": "pipeline"}
 }
-{"check": "plain", "subject": {"id": [{"owner": "ana", "stage": "build"}, {"owner": "bo", "stage": "test"}], "type": "pipeline"}, "passed": false, "cause": "not_an_object", "message": "pipeline is [{\"owner\": \"ana\", \"stage\": \"build\"}, {\"owner\": \"bo\", \"stage\": \"test\"}], which isn't an object",
+{"check": "plain", "subject": {"id": 1, "type": "pipeline"}, "passed": false, "cause": "not_an_object", "message": "pipeline is [{\"owner\": \"ana\", \"stage\": \"build\"}, {\"owner\": \"bo\", \"stage\": \"test\"}], which isn't an object",
  "inputs": [{"name": "owner", "value": null, "locations": ["/pipelines/0"]}], "requirement": "owned"}
-{"check": "stages", "subject": {"id": [{"owner": "ana", "stage": "build"}, {"owner": "bo", "stage": "test"}], "type": "pipeline"}, "passed": true, "cause": "satisfied",
+{"check": "stages", "subject": {"id": 1, "type": "pipeline"}, "passed": true, "cause": "satisfied",
  "inputs": [{"name": "count of stage", "value": 2, "locations": ["/pipelines/0/0/stage", "/pipelines/0/1/stage"]}, {"name": "pipeline[].stage", "value": ["build", "test"], "locations": ["/pipelines/0/0/stage", "/pipelines/0/1/stage"]}], "requirement": "owned"}
 ```
 
@@ -2819,6 +2824,7 @@ subjects:
     from: deployment whose environment is "prod"
   release:
     from: releases
+    identified_by: version
 requirements:
   approved:
     subject: prod deployment
@@ -2862,7 +2868,7 @@ Each entry has:
 
 - `description` is the subject's, or `""` when it has none. A `description` that isn't a string is [written wrong](#subjects) and shows as `""`.
 - `from` says how the subject is found, as a [from line](#from-lines) is written. A `from` written as a line is printed the same way whatever spaces it had. A subject without `from` reads the input field named like it. A `from` that is written wrong, because it isn't a string or can't be read, shows as `<invalid from>`. So does one that reads but has a problem, like `values of mixed types`, and the `from` of a subject with `applies_to` or `of`, because those fields said how it was found.
-- `identified_by` is the path of the subject's id, `its location`, `its position` or `its value`, or `null` when it has none, and the whole subject is its id. A subject that narrows another has the id of the one it narrows, also when its `from` is written wrong. An id that is written wrong shows as `<invalid identified_by>`.
+- `identified_by` is the path of the subject's id, `its location`, `its position` or `its value`, or `null` when it has none, because the `from` line gives the id or because the subject is written wrong without one. A subject that narrows another has the id of the one it narrows, also when its `from` is written wrong. An id that is written wrong shows as `<invalid identified_by>`.
 - `parts` lists every [part](#parts) the subject has, including the ones it keeps from a subject it narrows, by alias. Each is `{"from": ..., "identified_by": ...}`, with `from` written the way a sentence writes a path, so `"  dd.b "` is `dd.b` and `x[$params.k]` is `x named by $params.k`, and `identified_by` the path of the part's id or `null` when it has none. For the policy under [Parts](#parts) it is
 
   ```json

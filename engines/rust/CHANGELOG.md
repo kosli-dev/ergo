@@ -24,6 +24,8 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ### Changed
 
+- A subject that reads its own items and has no `identified_by` is written wrong, and a path gives no id to a subject that isn't an object, as spec 0.8 says ([ids.source](../../spec/semantics.md#ids), [subjects.id](../../spec/semantics.md#requirements)). Reports change for such policies.
+
 - An `identified_by` that is written wrong says `identified_by is a path, like "id" or "build.number", or its location, its position or its value`, as spec 0.8 says. Changes the report only in that problem of the `$well_formed` row.
 
 - An `exists` condition in a `whose` or a `that` that finds its field missing or `null` leaves the item out of a `count of`, `sum of`, `every`, `some` or `for` line, whatever the other conditions on that item give and in any order, as spec 0.8 says ([walk.items](../../spec/semantics.md#every-and-some), [tally.whose](../../spec/semantics.md#counts-and-sums-in-sentences)). On `{"sha": "abc", "check_runs": [{"name": "unit", "conclusion": "success"}, {"name": "unit", "conclusion": "success"}, {"name": "lint", "conclusion": null}]}`, `count of check_runs whose name is "unit" and whose conclusion exists and whose conclusion is "success" is at least 2` passes, where it failed as `null` with `item 3 of check_runs: conclusion is null`, and `sum of check_runs.minutes that exists is 5` leaves out a run with no `minutes`, where it failed as `absent`. Changes the report of a check with such a condition on an item where it found its field missing: the check passes, or fails with `value`, where it failed as `null` or `absent`.
@@ -53,6 +55,19 @@ Each release names the version of the spec it follows. The spec's own changes ar
 - `ergo --version` prints just `ergo 0.6.0` when the build has no commit, like one made with `cargo install`, and no longer `ergo 0.6.0 (commit unknown)`. With a commit it prints `ergo 0.6.0 (commit <hash>)` as before.
 
 - On a `for` line, the `assertion` entry of an `every`, a `some`, or a `count of` or `sum of` on either side no longer lists the list the sentence walks when that list reads fine, like `runs[]` for `count of runs whose name is suite is at least 1` under `for: every $params.suites as suite`, as `ergo.rego` does and [row.parts](../../spec/semantics.md#what-a-row-shows) says. The verdict, the cause and the messages don't change. A sentence that doesn't read the line's alias does the same, like `count of ys is 2` under `for: every xs as x` with `xs` holding `[]`.
+
+### Upgrading
+
+From 0.5.0 to 0.6.0, with spec 0.8:
+
+- Give every subject that reads its own items an `identified_by`. Before, `from: builds` with no `identified_by` was read. Now the requirement fails `$well_formed` with `subjects.build.identified_by: missing: write a path, like "id" or "build.number", or its location, its position or its value`. Write `identified_by: id` (or another path), or `its location`, `its position` or `its value` when the items have no field that tells them apart.
+- Expect no id from a path on a subject that isn't an object. Before, `identified_by: id` on `"a"` gave the subject itself as its id. Now it gives no id, and `$unique_ids` fails as `not_an_object` with `item 1 of ds is "a", which isn't an object`. Fix the input, or use `its value`.
+- Expect no id for a parent that isn't an object. Before, a child under the parent `"a"` had `"in": {"p": "a"}`. Now it has `"in": {"p": null}`, and `$unique_ancestor_ids` fails as `not_an_object` with `item 1 of ps is "a", which isn't an object`. Fix the input.
+- Move any top-level field other than `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests` under `meta`. Before, `test:` in place of `tests:` was ignored. Now every requirement is `not_met`, with only its `$well_formed` row.
+- Check anything that matches the message of an `identified_by` that is written wrong. It now ends with `, or its location, its position or its value`.
+- In `ergo test`, give the name of an input in `tests.inputs` where an example's `input` was text. Before, the text was the input. Now a name that isn't there exits 2 with `no input named <name> in tests.inputs`.
+- In code that calls `ergo-policy-engine`, pass the subjects as the last argument of `outcome::read_check_line`, and in code that builds or matches a `SyntaxError` of `ergo-policy-sentences`, handle its new `expected` field.
+- Expect `--format outcome`, `--format pretty` and `ergo test` to print the id of a subject identified by `its position` as `1.2`, where `--format outcome` refused it and `--format pretty` printed `[1,2]`.
 
 ## 0.5.0
 

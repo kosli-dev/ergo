@@ -7,6 +7,7 @@ subjects:
     identified_by: id
   test run:
     from: test_runs
+    identified_by: id
 requirements:
   approved deployment:
     description: Each production deployment has an approver.

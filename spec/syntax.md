@@ -6,7 +6,7 @@ Draft 0.3. This file says how a policy is written: its sections and fields, its 
 
 ## Policies
 
-**[policy.shape]** A policy is an object with two sections. `subjects` maps each subject's name to its definition, with `from`, a `from` line, `identified_by`, a path in a string or `its location`, `its position` or `its value`, `has` and `description`, or to `null` for a subject with none of them (see [subjects.no_from](semantics.md#requirements)). `requirements` maps each requirement's name to its definition, with `subject`, `checks`, `require`, `min_subjects`, `description` and `meta`. `subject` is the name of an entry in `subjects`, and each check in `checks` is a sentence, a list of them under `assert`, or an `any_of` of them (see [The shape of a sentence](#the-shape-of-a-sentence)). The policy also has `ergo_spec`, the version of the spec it's written for (see [policy.version](#policies)), and can have a `description`, a `meta` and `tests` ([examples.shape](#examples)) of its own, next to its sections, and no other field ([policy.unknown_fields](#policies)).
+**[policy.shape]** A policy is an object with two sections. `subjects` maps each subject's name to its definition, with `from`, a `from` line, `identified_by`, a path in a string or `its location`, `its position` or `its value`, `has` and `description`. A subject that reads its own items needs `identified_by` ([ids.source](semantics.md#ids)), so a definition that is `null` is written wrong (see [subjects.no_from](semantics.md#requirements)). `requirements` maps each requirement's name to its definition, with `subject`, `checks`, `require`, `min_subjects`, `description` and `meta`. `subject` is the name of an entry in `subjects`, and each check in `checks` is a sentence, a list of them under `assert`, or an `any_of` of them (see [The shape of a sentence](#the-shape-of-a-sentence)). The policy also has `ergo_spec`, the version of the spec it's written for (see [policy.version](#policies)), and can have a `description`, a `meta` and `tests` ([examples.shape](#examples)) of its own, next to its sections, and no other field ([policy.unknown_fields](#policies)).
 
 **[policy.version]** A policy says which version of the spec it's written for in `ergo_spec`, at its top, like `ergo_spec: v0.8-dev`. YAML reads `v0.8-dev` as text, so it needs no quotes, but `ergo_spec: 0.1` is a number. It isn't called `ergo`, because OPA loads a policy written in YAML as data next to `ergo.rego`, and `data.ergo` is where `package ergo` lives, so `ergo: v0.8-dev` would stop `ergo.rego` from compiling. A policy without `ergo_spec`, or with `null`, is written wrong, and so is one whose `ergo_spec` isn't a string or isn't the version the implementation follows. An implementation follows one version. That makes the `$well_formed` row of every requirement fail, with an input named `policy ergo_spec` holding `["missing"]` when it's missing or `null`, `["not a string"]`, `["not a version V0.1"]` for a string that isn't a version (a `v`, a number, a dot and a number, and optionally `-dev`, like `v0.5` or `v0.8-dev`), or `["unsupported version v0.1, expected v0.8-dev"]` for a version the implementation doesn't follow. The spec has one version for the policy, the report and what one means for the other, see [Versions](README.md#versions).
 
@@ -228,6 +228,7 @@ subjects:
 subjects:
   release:
     from: release whose some files.path does not match "^docs/"
+    identified_by: version
   docs_release:
     from: release whose every files.path, if any, matches "^docs/"
 ```
@@ -248,7 +249,7 @@ The condition is a relative clause about the subject, so both its sides resolve 
 
 **[sentence.id.forms]** After [sentence.ends](#the-grammar) trims it, an `identified_by` that is the word `its`, one or more spaces and `location`, `position` or `value` is that form ([ids.forms](semantics.md#ids)), and the report prints it with one space. Anything else is read as a path, so `"its position"` is the field with that name, and `its` and `its.value` are paths. An `identified_by` that is neither is written wrong with `identified_by is a path, like "id" or "build.number", or its location, its position or its value`. `its position` needs a `from` line that can read a list or members as written: one with `every`, or one with at most one name ([subjects.from.names](semantics.md#requirements)). A line with more than one name and no `every` can't ([subjects.from.list](semantics.md#requirements)), so `its position` there is written wrong, with `its position needs a from line that reads a list: write its location` under `subjects.<name>.identified_by`. A line that can read a list but reaches its subject through none gives the position `[]`. On a subject listed by `named by each of`, or on one that narrows another, a form has only that subject's own problem ([subjects.keyed.id](semantics.md#requirements), [subjects.narrow.id](semantics.md#requirements)). A part's `identified_by` is a path, so a form there is written wrong ([parts.syntax](#parts)).
 
-**[sentence.subject.short]** A subject with no `from` reads the input field of its own name. It can still have `identified_by`:
+**[sentence.subject.short]** A subject with no `from` reads the input field of its own name. It still needs `identified_by`:
 
 ```yaml
 subjects:
@@ -259,7 +260,7 @@ subjects:
     identified_by: name
 ```
 
-The map is the only way to write `subjects`, and a simple subject is a name with nothing under it.
+The map is the only way to write `subjects`.
 
 ## Values
 

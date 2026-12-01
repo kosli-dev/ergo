@@ -17,7 +17,7 @@ const nutFree = 'allergens does not contain "nuts"';
 test("the policy has one subject that is the whole input, one requirement and one check", () => {
   assert.deepEqual(buildPolicy("x is 1"), {
     ergo_spec: "v0.8-dev",
-    subjects: { batch: { from: "$input" } },
+    subjects: { batch: { from: "$input", identified_by: "its location" } },
     requirements: { tutorial: { subject: "batch", checks: { sentence: "x is 1" } } },
   });
 });

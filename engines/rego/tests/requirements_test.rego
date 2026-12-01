@@ -50,7 +50,7 @@ test_no_applies_to_means_no_applies_rows_or_definition if {
 }
 
 test_min_subjects_is_described_like_any_number if {
-	rep := report({"xs": []}, {"s": {"from": "xs", "min_subjects": 2.0, "checks": {"c": "x exists"}}})
+	rep := report({"xs": []}, {"s": {"from": "xs", "min_subjects": 2.0, "checks": {"c": "x exists"}, "identified_by": "its location"}})
 	rep.requirements.s.checks["$min_subjects"].description == "The in-scope subject count is at least 2"
 }
 
@@ -145,7 +145,7 @@ test_min_subjects_fails_as_value_on_an_empty_list_so_a_missing_one_stays_apart i
 }
 
 test_min_subjects_reads_the_from_path_like_a_check_reads_a_path if {
-	req := {"s": object.union(min_subjects_req(0).s, {"from": "build.items"})}
+	req := {"s": object.union(min_subjects_req(0).s, {"from": "build.items", "identified_by": "its location"})}
 	every doc, cause in {
 		"{}": "absent",
 		`{"build": null}`: "absent",
@@ -159,7 +159,7 @@ test_min_subjects_reads_the_from_path_like_a_check_reads_a_path if {
 }
 
 test_min_subjects_reads_a_list_index_in_from if {
-	req := {"s": object.union(min_subjects_req(0).s, {"from": "every builds[1].items"})}
+	req := {"s": object.union(min_subjects_req(0).s, {"from": "every builds[1].items", "identified_by": "its location"})}
 	ok := report({"builds": [{}, {"items": []}]}, req)
 	[[r.passed, r.cause] | some r in rows_for(ok, "s", "$min_subjects")] == [[true, "satisfied"]]
 	short := report({"builds": [{}]}, req)
@@ -172,7 +172,7 @@ test_min_subjects_accepts_a_single_object_from_as_one_subject if {
 }
 
 test_min_subjects_with_an_empty_from_fails_when_the_document_is_not_an_object if {
-	req := {"s": object.union(min_subjects_req(0).s, {"from": "$input"})}
+	req := {"s": object.union(min_subjects_req(0).s, {"from": "$input", "identified_by": "its location"})}
 	every doc, cause in {"null": "null", `"x"`: "unusable", "3": "unusable", "true": "unusable"} {
 		rep := report(json.unmarshal(doc), req)
 		[[r.passed, r.cause] | some r in rows_for(rep, "s", "$min_subjects")] == [[false, cause]]
@@ -187,7 +187,7 @@ test_min_subjects_fails_when_from_has_steps_and_the_document_is_not_an_object if
 }
 
 test_min_subjects_at_zero_names_the_input_when_there_is_no_from if {
-	req := {"s": object.union(min_subjects_req(0).s, {"from": "$input"})}
+	req := {"s": object.union(min_subjects_req(0).s, {"from": "$input", "identified_by": "its location"})}
 	report({}, req).requirements.s.checks["$min_subjects"].expression == "$input can be read"
 }
 
@@ -197,8 +197,9 @@ test_unique_ids_fails_a_some_requirement_too if {
 	rep.requirements.s.status == "not_met"
 }
 
-test_unique_ids_reads_a_subject_that_is_not_an_object_as_its_own_id if {
-	unique_ids_row({"repos": ["api", "api", "web"]}, owner_req) == [[{"name": "repeated repo ids", "value": ["api"], "locations": ["/repos/0", "/repos/1"]}], false, "value"]
+test_unique_ids_with_its_value_reads_a_subject_that_is_text_as_its_own_id if {
+	unique_ids_row({"repos": ["api", "api", "web"]}, {"s": object.union(owner_req.s, {"identified_by": "its value"})}) == [[{"name": "repeated repo ids", "value": ["api"], "locations": ["/repos/0", "/repos/1"]}], false, "value"]
+	unique_ids_row({"repos": ["api", "web"]}, owner_req)[2] == "not_an_object"
 }
 
 test_unique_ids_lists_the_locations_of_the_repeated_ids_in_the_order_the_ids_are_listed_then_the_subjects if {
@@ -338,7 +339,7 @@ test_a_requirement_that_is_not_an_object_finds_no_subjects_so_it_cannot_claim_th
 
 test_min_subjects_names_the_whole_input_like_the_checks_do_when_from_reads_it if {
 	rows := [[d.expression, r.inputs[0].name] |
-		some m in [{}, {"from": "$input"}]
+		some m in [{"identified_by": "its location"}, {"from": "$input", "identified_by": "its location"}]
 		rep := report({"id": 1}, {"s": object.union({"checks": {"c": "id exists"}}, m)})
 		d := rep.requirements.s.checks["$min_subjects"]
 		some r in rows_for(rep, "s", "$min_subjects")
@@ -400,7 +401,7 @@ test_a_requirement_is_only_not_applicable_when_it_would_otherwise_be_met if {
 		{"min_subjects": 1},
 		{"require": "most"},
 		{"checks": {"approved": "approved_by is"}},
-		{"from": "deployments whose region is \"eu\""},
+		{"from": "deployments whose region is \"eu\"", "identified_by": "its location"},
 	]]
 	statuses == ["not_met", "not_met", "not_met", "not_met"]
 }
@@ -411,14 +412,14 @@ test_a_requirement_with_repeated_ids_and_nothing_in_scope_is_not_met if {
 }
 
 test_compliant_when_requirements_are_met_or_not_applicable if {
-	policy := {"a": prod_only.s, "b": object.union(prod_only.s, {"from": "deployments"})}
+	policy := {"a": prod_only.s, "b": object.union(prod_only.s, {"from": "deployments", "identified_by": "its location"})}
 	rep := report({"deployments": [{"id": 1, "env": "dev", "approved_by": "ann"}]}, policy)
 	[rep.requirements.a.status, rep.requirements.b.status] == ["not_applicable", "met"]
 	rep.compliant == true
 }
 
 test_not_compliant_when_one_requirement_is_not_applicable_and_another_is_not_met if {
-	policy := {"a": prod_only.s, "b": object.union(prod_only.s, {"from": "deployments"})}
+	policy := {"a": prod_only.s, "b": object.union(prod_only.s, {"from": "deployments", "identified_by": "its location"})}
 	rep := report({"deployments": [{"id": 1, "env": "dev"}]}, policy)
 	[rep.requirements.a.status, rep.requirements.b.status] == ["not_applicable", "not_met"]
 	rep.compliant == false
@@ -627,7 +628,7 @@ test_a_requirement_name_that_is_not_a_string_fails_the_requirement_and_the_polic
 test_a_subject_no_requirement_names_leaves_the_report_unchanged if {
 	policy := subject_policy({"deployment": prod_deployment}, {"a": approved_req("deployment")})
 	rep := ergo.report(deployments_doc, policy, {})
-	with_unused := object.union(policy, {"subjects": {"deployment": prod_deployment, "release": {"from": "releases", "zz": 1}}})
+	with_unused := object.union(policy, {"subjects": {"deployment": prod_deployment, "release": {"from": "releases", "zz": 1, "identified_by": "its location"}}})
 	ergo.report(deployments_doc, with_unused, {}) == rep
 }
 
@@ -681,30 +682,30 @@ test_the_report_lists_a_subject_with_its_description_from_and_id if {
 
 test_a_subject_description_that_is_null_or_the_wrong_type_is_empty if {
 	every description in [null, 1, true, [], {}] {
-		_listed({"d": {"from": "ds", "description": description}}, "d").d.description == ""
+		_listed({"d": {"from": "ds", "description": description, "identified_by": "its location"}}, "d").d.description == ""
 	}
-	_listed({"d": {"from": "ds"}}, "d").d.description == ""
+	_listed({"d": {"from": "ds", "identified_by": "its location"}}, "d").d.description == ""
 }
 
 test_a_subject_no_requirement_uses_is_not_listed if {
-	subjects := {"used": {"from": "us"}, "unused": {"from": "others"}, "broken": {"from": "???"}}
+	subjects := {"used": {"from": "us", "identified_by": "its location"}, "unused": {"from": "others", "identified_by": "its location"}, "broken": {"from": "???", "identified_by": "its location"}}
 	object.keys(_listed(subjects, "used")) == {"used"}
 }
 
 test_no_subject_is_listed_when_no_requirement_names_one if {
-	ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds"}}, "requirements": {"r": {"checks": {"c": "id exists"}}}}, {}).subjects == {}
-	ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds"}}}, {}).subjects == {}
-	ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds"}}, "requirements": {"r": {"subject": "nope", "checks": {"c": "id exists"}}}}, {}).subjects == {}
+	ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds", "identified_by": "its location"}}, "requirements": {"r": {"checks": {"c": "id exists"}}}}, {}).subjects == {}
+	ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds", "identified_by": "its location"}}}, {}).subjects == {}
+	ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds", "identified_by": "its location"}}, "requirements": {"r": {"subject": "nope", "checks": {"c": "id exists"}}}}, {}).subjects == {}
 }
 
 test_a_requirement_reports_the_name_of_its_subject if {
-	rep := ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds"}, "e": {"from": "es"}}, "requirements": {"a": {"subject": "d", "checks": {"c": "id exists"}}, "b": {"subject": "e", "checks": {"c": "id exists"}}}}, {})
+	rep := ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds", "identified_by": "its location"}, "e": {"from": "es", "identified_by": "its location"}}, "requirements": {"a": {"subject": "d", "checks": {"c": "id exists"}}, "b": {"subject": "e", "checks": {"c": "id exists"}}}}, {})
 	{name: entry.subject | some name, entry in rep.requirements} == {"a": "d", "b": "e"}
 }
 
 test_a_requirement_reports_no_subject_when_it_names_none_or_one_that_is_not_there if {
 	every req in [{"checks": {"c": "id exists"}}, {"subject": "nope", "checks": {"c": "id exists"}}, {"subject": 1, "checks": {"c": "id exists"}}, {"subject": null, "checks": {"c": "id exists"}}, {"subject": ["d"], "checks": {"c": "id exists"}}] {
-		ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds"}}, "requirements": {"r": req}}, {}).requirements.r.subject == null
+		ergo.report({}, {"ergo_spec": ergo._spec, "subjects": {"d": {"from": "ds", "identified_by": "its location"}}, "requirements": {"r": req}}, {}).requirements.r.subject == null
 	}
 	ergo.report({}, {"ergo_spec": ergo._spec, "subjects": [], "requirements": _listed_reqs("d")}, {}).requirements.r.subject == null
 }
@@ -737,7 +738,7 @@ test_an_applies_row_lists_an_input_read_by_two_conditions_once_with_its_location
 }
 
 test_two_equal_plain_values_fail_unique_ids_and_are_still_checked_with_it if {
-	rep := _subject_report({"xs": ["a", "a", "b"]}, "every xs", {"c": "s is a string"}, {})
+	rep := ergo.report({"xs": ["a", "a", "b"]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s is a string"}}}}, {})
 	uniq := [r | some r in rep.results; r.check == "$unique_ids"]
 	uniq[0].passed == false
 	uniq[0].inputs == [{"name": "repeated s ids", "value": ["a"], "locations": ["/xs/0", "/xs/1"]}]
@@ -746,7 +747,7 @@ test_two_equal_plain_values_fail_unique_ids_and_are_still_checked_with_it if {
 }
 
 test_a_policy_with_a_requirement_gets_no_policy_requirement_of_its_own if {
-	policy := {"ergo_spec": "v9.9", "subjects": {"s": {"from": "xs"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "x exists"}}}}
+	policy := {"ergo_spec": "v9.9", "subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "x exists"}}}}
 	rep := ergo.report({}, policy, {})
 	object.keys(rep.requirements) == {"r"}
 	every row in rep.results {
