@@ -5015,5 +5015,263 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a subject definition that is \"ds\"",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": "ds"
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "checks": {
+            "c": "d exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong as a definition, with no problem about identified_by, because nothing in it can be told",
+        "rules": [
+          "ids.source",
+          "subjects.no_from"
+        ],
+        "input": {},
+        "requirements": {
+          "r": {
+            "status": "not_met"
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.d",
+                "value": [
+                  "not an object"
+                ]
+              }
+            ],
+            "message": "subjects.d: not an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a subject definition that is [\"ds\"]",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": [
+          "ds"
+        ]
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "checks": {
+            "c": "d exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong as a definition, with no problem about identified_by, because nothing in it can be told",
+        "rules": [
+          "ids.source",
+          "subjects.no_from"
+        ],
+        "input": {},
+        "requirements": {
+          "r": {
+            "status": "not_met"
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.d",
+                "value": [
+                  "not an object"
+                ]
+              }
+            ],
+            "message": "subjects.d: not an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a subject definition that is 3",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": 3
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "checks": {
+            "c": "d exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong as a definition, with no problem about identified_by, because nothing in it can be told",
+        "rules": [
+          "ids.source",
+          "subjects.no_from"
+        ],
+        "input": {},
+        "requirements": {
+          "r": {
+            "status": "not_met"
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.d",
+                "value": [
+                  "not an object"
+                ]
+              }
+            ],
+            "message": "subjects.d: not an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a subject definition that is true",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "d": true
+      },
+      "requirements": {
+        "r": {
+          "subject": "d",
+          "checks": {
+            "c": "d exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong as a definition, with no problem about identified_by, because nothing in it can be told",
+        "rules": [
+          "ids.source",
+          "subjects.no_from"
+        ],
+        "input": {},
+        "requirements": {
+          "r": {
+            "status": "not_met"
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.d",
+                "value": [
+                  "not an object"
+                ]
+              }
+            ],
+            "message": "subjects.d: not an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "d"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
