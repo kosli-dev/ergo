@@ -3,6 +3,8 @@
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 
+type Positions = BTreeSet<String>;
+
 /// One item of an outcome: a line, or a heading with the lines under it.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub enum Item {
@@ -114,7 +116,19 @@ const SCOPE_WORDS: &str = "a subject in or out of scope is written with is in sc
 
 type Parents = Vec<(String, Value)>;
 
-fn read_parents<'t>(mut rest: &'t str, subjects: &[&str]) -> Result<(Parents, &'t str), String> {
+fn read_id_of<'t>(text: &'t str, subject: &str, positions: &Positions) -> Option<(Value, &'t str)> {
+    if positions.contains(subject) {
+        read_position(text)
+    } else {
+        read_id(text)
+    }
+}
+
+fn read_parents<'t>(
+    mut rest: &'t str,
+    subjects: &[&str],
+    positions: &Positions,
+) -> Result<(Parents, &'t str), String> {
     let mut parents = Vec::new();
     while let Some(after) = rest.strip_prefix(" in ") {
         let Some(parent) = subject_at(after, subjects).or_else(|| {
@@ -124,8 +138,11 @@ fn read_parents<'t>(mut rest: &'t str, subjects: &[&str]) -> Result<(Parents, &'
         }) else {
             return Err("it has no subject of the policy after in".to_string());
         };
-        let Some((parent_id, after)) = read_id(after.get(parent.len() + 1..).unwrap_or_default())
-        else {
+        let Some((parent_id, after)) = read_id_of(
+            after.get(parent.len() + 1..).unwrap_or_default(),
+            parent,
+            positions,
+        ) else {
             return Err(format!("it has no id after in {parent}"));
         };
         parents.push((parent.to_string(), parent_id));
@@ -166,14 +183,15 @@ fn read_with_id(
     requirement: &str,
     subjects: &[&str],
     checks: &[&str],
+    positions: &Positions,
 ) -> Result<CheckLine, String> {
     let Some(subject) = subject_at(text, subjects) else {
         return Err("it doesn't start with a subject of the policy".to_string());
     };
-    let Some((id, rest)) = read_id(&text[subject.len() + 1..]) else {
+    let Some((id, rest)) = read_id_of(&text[subject.len() + 1..], subject, positions) else {
         return Err(format!("it has no id after {subject}"));
     };
-    let (parents, rest) = read_parents(rest, subjects)?;
+    let (parents, rest) = read_parents(rest, subjects, positions)?;
     let line = |passes: bool, check: &str, because: Option<&str>| CheckLine {
         subject: subject.to_string(),
         id: Some(id.clone()),
@@ -214,7 +232,12 @@ fn read_with_id(
     Ok(line(passes, check, because.as_deref()))
 }
 
-fn read_without_id(text: &str, own: &str, subjects: &[&str]) -> Result<CheckLine, String> {
+fn read_without_id(
+    text: &str,
+    own: &str,
+    subjects: &[&str],
+    positions: &Positions,
+) -> Result<CheckLine, String> {
     let spaced = format!(" {text}");
     let (subject, parents, rest) = if verb(&spaced).is_some() {
         (own, Vec::new(), spaced.as_str())
@@ -222,7 +245,7 @@ fn read_without_id(text: &str, own: &str, subjects: &[&str]) -> Result<CheckLine
         let Some(subject) = subject_at(text, subjects) else {
             return Err("it doesn't start with a subject of the policy".to_string());
         };
-        let (parents, rest) = read_parents(&text[subject.len()..], subjects)?;
+        let (parents, rest) = read_parents(&text[subject.len()..], subjects, positions)?;
         if verb(rest).is_some() && parents.is_empty() && subject == own {
             return Err(format!(
                 "the row of a check Ergo adds for {own} itself has no subject to name, so its line starts with passes or fails"
@@ -259,26 +282,31 @@ fn names_a_check_ergo_adds(text: &str) -> bool {
     })
 }
 
-/// Reads a line under `requirement`, whose subject is `own`, against the policy's `subjects` and the requirement's `checks`. A check line is the longest of `subjects` it starts with, then an id, then for each ` in ` the longest of `subjects` that follows and an id, then `passes` or `fails`, and the longest of `checks` that the rest is or that is followed by ` because `. A scope line has `is in scope`, `is out of scope` or `is out of scope because <message>` in place of `passes` or `fails` and a check, and reads as the check `$applies`. A line for a check Ergo adds (`ADDED`) has no id, and starts with `passes` or `fails` when its row is for `own` and has no `in`. Gives why it can't be read otherwise.
+/// Reads a line under `requirement`, whose subject is `own`, against the policy's `subjects` and the requirement's `checks`. The id of a subject in `positions`, the subjects [crate::ids_by_position] gives, is read as [read_position] reads it. A check line is the longest of `subjects` it starts with, then an id, then for each ` in ` the longest of `subjects` that follows and an id, then `passes` or `fails`, and the longest of `checks` that the rest is or that is followed by ` because `. A scope line has `is in scope`, `is out of scope` or `is out of scope because <message>` in place of `passes` or `fails` and a check, and reads as the check `$applies`. A line for a check Ergo adds (`ADDED`) has no id, and starts with `passes` or `fails` when its row is for `own` and has no `in`. Gives why it can't be read otherwise.
 pub fn read_check_line(
     text: &str,
     requirement: &str,
     own: &str,
     subjects: &[&str],
     checks: &[&str],
+    positions: &Positions,
 ) -> Result<CheckLine, String> {
-    let with_id = read_with_id(text, requirement, subjects, checks);
+    let with_id = read_with_id(text, requirement, subjects, checks, positions);
     if with_id.is_ok() {
         return with_id;
     }
-    let without_id = read_without_id(text, own, subjects);
+    let without_id = read_without_id(text, own, subjects, positions);
     if without_id.is_ok() || (names_a_check_ergo_adds(text) && with_id != Err(SCOPE_WORDS.into())) {
         return without_id;
     }
     with_id
 }
 
-fn parents_of(row: &Value, policy: &Value) -> Result<Vec<(String, Value)>, String> {
+fn parents_of(
+    row: &Value,
+    policy: &Value,
+    positions: &Positions,
+) -> Result<Vec<(String, Value)>, String> {
     let subject = &row["subject"];
     let kind = subject["type"].as_str().unwrap_or_default();
     let order = crate::ancestors(policy, kind);
@@ -304,7 +332,7 @@ fn parents_of(row: &Value, policy: &Value) -> Result<Vec<(String, Value)>, Strin
         .into_iter()
         .map(|name| {
             let id = given[&name].clone();
-            match id_text(&id) {
+            match id_written(&id, false, false, &json_quoted) {
                 Some(_) => Ok((name, id)),
                 None => Err(format!(
                     "lines for ids that are objects or lists aren't supported yet, as for {} in {}",
@@ -316,7 +344,7 @@ fn parents_of(row: &Value, policy: &Value) -> Result<Vec<(String, Value)>, Strin
         .collect()
 }
 
-fn row_parts(row: &Value, policy: &Value) -> Result<CheckLine, String> {
+fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<CheckLine, String> {
     let check = row["check"].as_str().unwrap_or_default();
     let requirement = row["requirement"].as_str().unwrap_or_default();
     let passed = row["passed"] == true;
@@ -333,19 +361,19 @@ fn row_parts(row: &Value, policy: &Value) -> Result<CheckLine, String> {
     if added && !id.is_null() {
         return not_yet("a row of a check Ergo adds that has an id");
     }
-    if !added && id_text(id).is_none() {
-        return not_yet("ids that are objects or lists");
-    }
-    let parents = parents_of(row, policy)?;
     let subject = row["subject"]["type"]
         .as_str()
         .unwrap_or_default()
         .to_string();
+    if !added && id_written(id, false, false, &json_quoted).is_none() {
+        return not_yet("ids that are objects or lists");
+    }
+    let parents = parents_of(row, policy, positions)?;
     if check == APPLIES && !passed && row["cause"] != "value" {
         return Err(format!(
             "lines for an $applies row that failed with {}, not value, aren't supported yet, as for {} in {requirement}",
             row["cause"].as_str().unwrap_or("no cause"),
-            subject_words(&subject, Some(id), &parents)
+            subject_words(&subject, Some(id), &parents, positions)
         ));
     }
     Ok(CheckLine {
@@ -383,18 +411,21 @@ fn left_out(row: &Value) -> bool {
     row["passed"] == true && row["check"].as_str().is_some_and(|c| c.starts_with('$'))
 }
 
-fn id_written(id: &Value, quoted: bool, quote: &dyn Fn(&str) -> String) -> String {
+fn id_written(
+    id: &Value,
+    _by_position: bool,
+    quoted: bool,
+    quote: &dyn Fn(&str) -> String,
+) -> Option<String> {
     match id {
-        Value::String(_) if quoted => id.to_string(),
-        id => id_text_quoted(id, quote).unwrap_or_default(),
+        Value::String(_) if quoted => Some(id.to_string()),
+        id => id_text_quoted(id, quote),
     }
 }
 
 /// The subject of a report row as `subject_words` writes it, with the parents in the order the policy reads them in. A row whose parents the policy can't place gets the ones the row gives, in the order of their names, and an id that isn't a scalar is written as JSON.
 pub fn row_subject_words(row: &Value, policy: &Value) -> String {
-    row_subject_words_quoted(row, policy, &|text| {
-        Value::String(text.to_string()).to_string()
-    })
+    row_subject_words_quoted(row, policy, &json_quoted)
 }
 
 /// `row_subject_words`, with an id that needs quotes written by `quote` in place of JSON.
@@ -405,33 +436,35 @@ pub(crate) fn row_subject_words_quoted(
 ) -> String {
     let subject = &row["subject"];
     let kind = subject["type"].as_str().unwrap_or_default();
-    let plain =
-        |id: &Value| id_text(id).map_or_else(|| Value::String(id.to_string()), |_| id.clone());
+    let positions = crate::ids_by_position(policy);
+    let plain = |name: &str, id: &Value| {
+        id_written(id, positions.contains(name), false, &json_quoted)
+            .map_or_else(|| Value::String(id.to_string()), |_| id.clone())
+    };
     let id = match &subject["id"] {
         Value::Null => None,
         Value::String(own) if own == kind && kind.starts_with('$') => None,
-        id => Some(plain(id)),
+        id => Some(plain(kind, id)),
     };
-    let parents = parents_of(row, policy).unwrap_or_else(|_| {
+    let parents = parents_of(row, policy, &positions).unwrap_or_else(|_| {
         subject["in"]
             .as_object()
             .into_iter()
             .flatten()
-            .map(|(name, id)| (name.clone(), plain(id)))
+            .map(|(name, id)| (name.clone(), plain(name, id)))
             .collect()
     });
-    written_subject(kind, id.as_ref(), &parents, None, false, quote)
+    written_subject(kind, id.as_ref(), &parents, None, false, &positions, quote)
 }
 
-/// The subject a check line names, with its id, if it has one, and each parent after `in`, like `artifact web in deployment d1`.
+/// The subject a check line names, with its id, if it has one, and each parent after `in`, like `artifact web in deployment d1`, with the id of a subject in `positions` written as a position.
 pub(crate) fn subject_words(
     subject: &str,
     id: Option<&Value>,
     parents: &[(String, Value)],
+    positions: &Positions,
 ) -> String {
-    written_subject(subject, id, parents, None, false, &|text| {
-        Value::String(text.to_string()).to_string()
-    })
+    written_subject(subject, id, parents, None, false, positions, &json_quoted)
 }
 
 fn written_subject(
@@ -440,30 +473,32 @@ fn written_subject(
     parents: &[(String, Value)],
     own: Option<&str>,
     quoted: bool,
+    positions: &Positions,
     quote: &dyn Fn(&str) -> String,
 ) -> String {
+    let written = |name: &str, id: &Value| {
+        id_written(id, positions.contains(name), quoted, quote).unwrap_or_default()
+    };
     let mut text = match id {
-        Some(id) => format!("{subject} {}", id_written(id, quoted, quote)),
+        Some(id) => format!("{subject} {}", written(subject, id)),
         None if parents.is_empty() && own == Some(subject) => String::new(),
         None => subject.to_string(),
     };
     for (parent, parent_id) in parents {
-        text.push_str(&format!(
-            " in {parent} {}",
-            id_written(parent_id, quoted, quote)
-        ));
+        text.push_str(&format!(" in {parent} {}", written(parent, parent_id)));
     }
     text
 }
 
-fn write(line: &CheckLine, own: &str, quoted: bool) -> String {
+fn write(line: &CheckLine, own: &str, quoted: bool, positions: &Positions) -> String {
     let who = written_subject(
         &line.subject,
         line.id.as_ref(),
         &line.parents,
         Some(own),
         quoted,
-        &|text| Value::String(text.to_string()).to_string(),
+        positions,
+        &json_quoted,
     );
     let check = &line.check;
     let said = match (check == APPLIES, line.passes, &line.because) {
@@ -509,14 +544,21 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
         return Ok(None);
     }
     let own = own_subject(row, policy);
-    Ok(Some(write(&row_parts(row, policy)?, own, false)))
+    let positions = crate::ids_by_position(policy);
+    Ok(Some(write(
+        &row_parts(row, policy, &positions)?,
+        own,
+        false,
+        &positions,
+    )))
 }
 
 /// The line for any report row, even one `--format outcome` leaves out, like a subject in scope: the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
 pub(crate) fn said(row: &Value, policy: &Value) -> Result<String, String> {
-    let line = row_parts(row, policy)?;
-    Ok(read_back(row, policy, &line)
-        .unwrap_or_else(|_| write(&line, own_subject(row, policy), false)))
+    let positions = crate::ids_by_position(policy);
+    let line = row_parts(row, policy, &positions)?;
+    Ok(read_back(row, policy, &line, &positions)
+        .unwrap_or_else(|_| write(&line, own_subject(row, policy), false, &positions)))
 }
 
 fn own_subject<'a>(row: &Value, policy: &'a Value) -> &'a str {
@@ -531,10 +573,16 @@ pub fn line_for(row: &Value, policy: &Value) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    read_back(row, policy, &row_parts(row, policy)?).map(Some)
+    let positions = crate::ids_by_position(policy);
+    read_back(row, policy, &row_parts(row, policy, &positions)?, &positions).map(Some)
 }
 
-fn read_back(row: &Value, policy: &Value, line: &CheckLine) -> Result<String, String> {
+fn read_back(
+    row: &Value,
+    policy: &Value,
+    line: &CheckLine,
+    positions: &Positions,
+) -> Result<String, String> {
     let requirement = row["requirement"].as_str().unwrap_or_default();
     let own = own_subject(row, policy);
     let subjects = names(&policy["subjects"]);
@@ -549,15 +597,15 @@ fn read_back(row: &Value, policy: &Value, line: &CheckLine) -> Result<String, St
         (&without_because, false),
         (&without_because, true),
     ] {
-        let text = write(want, own, quoted);
-        let read = read_check_line(&text, requirement, own, &subjects, &checks);
+        let text = write(want, own, quoted, positions);
+        let read = read_check_line(&text, requirement, own, &subjects, &checks, positions);
         if read.is_ok_and(|read| same_line(&read, want)) {
             return Ok(text);
         }
     }
     Err(format!(
         "no line for {} and {} in {requirement} reads back as its row, because a longer subject or check name starts the same way",
-        subject_words(&line.subject, line.id.as_ref(), &line.parents),
+        subject_words(&line.subject, line.id.as_ref(), &line.parents, positions),
         line.check
     ))
 }
@@ -718,6 +766,7 @@ fn items(
     strict: bool,
 ) -> Result<Vec<Item>, String> {
     let mut items = Vec::new();
+    let positions = crate::ids_by_position(policy);
     if region.compliant {
         items.push(Item::Line(
             if report["compliant"] == true {
@@ -766,11 +815,14 @@ fn items(
                     return Err(format!(
                         "the rows of {} in {name} for {} don't all say the same, so no line agrees with every one of them: {said}, and {text}",
                         row["check"].as_str().unwrap_or_default(),
-                        row_parts(other, policy).map_or(String::new(), |line| subject_words(
-                            &line.subject,
-                            line.id.as_ref(),
-                            &line.parents
-                        ))
+                        row_parts(other, policy, &positions).map_or(String::new(), |line| {
+                            subject_words(
+                                &line.subject,
+                                line.id.as_ref(),
+                                &line.parents,
+                                &positions,
+                            )
+                        })
                     ));
                 }
                 said_before.push((row, text));

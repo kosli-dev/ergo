@@ -82,6 +82,136 @@ fn a_word_with_an_empty_or_badly_quoted_part_does_not_read_as_a_position() {
     }
 }
 
+fn by_position() -> Value {
+    json!({
+        "subjects": {
+            "build": {"from": "every groups.builds", "identified_by": "its position"},
+            "test": {"from": "every build.tests", "identified_by": "its position"},
+            "run": {"from": "every builds.runs", "identified_by": "its position"},
+            "evidence": {"from": "every member of records.evidence", "identified_by": "its position"},
+            "tagged": {"from": "every builds.tagged", "identified_by": "tags"},
+            "pull request": {"from": "pulls", "identified_by": "its position"},
+            "commit": {"from": "every \"pull request\".commits", "identified_by": "its position"}
+        },
+        "requirements": {
+            "r": {"subject": "run", "checks": {"ok": "ok is true"}},
+            "e": {"subject": "evidence", "checks": {"signed": "signed is true"}},
+            "t": {"subject": "test", "checks": {"ok": "ok is true"}},
+            "g": {"subject": "tagged", "checks": {"ok": "ok is true"}},
+            "c": {"subject": "commit", "checks": {"ok": "ok is true"}}
+        }
+    })
+}
+
+fn row_of(requirement: &str, check: &str, subject: Value, passed: bool) -> Value {
+    json!({"requirement": requirement, "check": check, "passed": passed, "subject": subject})
+}
+
+#[test]
+fn the_line_of_a_subject_identified_by_its_position_writes_the_position_with_dots() {
+    let policy = by_position();
+    for (row, line) in [
+        (
+            row_of("r", "ok", json!({"type": "run", "id": [1, 2]}), true),
+            "run 1.2 passes ok",
+        ),
+        (
+            row_of(
+                "e",
+                "signed",
+                json!({"type": "evidence", "id": [1, "sign-off"]}),
+                true,
+            ),
+            "evidence 1.sign-off passes signed",
+        ),
+        (
+            row_of("e", "signed", json!({"type": "evidence", "id": [1, "2"]}), true),
+            "evidence 1.\"2\" passes signed",
+        ),
+        (
+            row_of("e", "signed", json!({"type": "evidence", "id": "a.b"}), true),
+            "evidence \"a.b\" passes signed",
+        ),
+        (
+            row_of(
+                "c",
+                "ok",
+                json!({"type": "commit", "id": 2, "in": {"pull request": 1}}),
+                true,
+            ),
+            "commit 2 in pull request 1 passes ok",
+        ),
+        (
+            row_of(
+                "t",
+                "ok",
+                json!({"type": "test", "id": 3, "in": {"build": [1, 2]}}),
+                true,
+            ),
+            "test 3 in build 1.2 passes ok",
+        ),
+    ] {
+        assert_eq!(row_line(&row, &policy), Ok(Some(line.to_string())), "{row}");
+        assert_eq!(line_for(&row, &policy), Ok(Some(line.to_string())), "{row}");
+    }
+}
+
+#[test]
+fn a_list_id_from_a_field_or_a_position_that_cant_be_written_has_no_line() {
+    let policy = by_position();
+    for row in [
+        row_of("g", "ok", json!({"type": "tagged", "id": [1, 2]}), true),
+        row_of("r", "ok", json!({"type": "run", "id": [1]}), true),
+        row_of("r", "ok", json!({"type": "run", "id": []}), true),
+        row_of("r", "ok", json!({"type": "run", "id": [1, null]}), true),
+        row_of("r", "ok", json!({"type": "run", "id": {"a": 1}}), true),
+        row_of("r", "ok", json!({"type": "run", "id": 1.5}), true),
+        row_of(
+            "t",
+            "ok",
+            json!({"type": "test", "id": 3, "in": {"build": [1]}}),
+            true,
+        ),
+    ] {
+        assert!(row_line(&row, &policy).is_err(), "{row}");
+    }
+}
+
+#[test]
+fn a_missing_or_null_id_under_its_position_is_written_as_null_like_any_id() {
+    let policy = by_position();
+    for subject in [json!({"type": "run"}), json!({"type": "run", "id": null})] {
+        let row = row_of("r", "ok", subject, true);
+        assert_eq!(
+            row_line(&row, &policy),
+            Ok(Some("run null passes ok".to_string()))
+        );
+    }
+}
+
+#[test]
+fn a_line_reads_a_word_with_a_dot_as_a_position_only_for_a_subject_identified_by_its_position() {
+    let policy = by_position();
+    let subjects = names(&policy["subjects"]);
+    let positions = crate::ids_by_position(&policy);
+    let read = |text: &str, requirement: &str, own: &str| {
+        read_check_line(text, requirement, own, &subjects, &["ok"], &positions)
+            .map(|line| (line.id, line.parents))
+    };
+    assert_eq!(
+        read("run 1.2 passes ok", "r", "run"),
+        Ok((Some(json!([1, 2])), vec![]))
+    );
+    assert_eq!(
+        read("tagged 1.2 passes ok", "g", "tagged"),
+        Ok((Some(json!(1.2)), vec![]))
+    );
+    assert_eq!(
+        read("test 3 in build 1.2 passes ok", "t", "test"),
+        Ok((Some(json!(3)), vec![("build".to_string(), json!([1, 2]))]))
+    );
+}
+
 #[test]
 fn a_written_position_reads_back_as_the_same_parts() {
     for parts in [
