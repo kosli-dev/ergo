@@ -1295,7 +1295,12 @@ impl Parser {
     fn field_of(&self, i: usize) -> Reads<FieldOf> {
         let mut out = Vec::new();
         for (path, j) in self.plain_path(i, Side::Left) {
-            if !matches!(path.start, Start::Field { .. } | Start::Quoted(_)) {
+            let field = match &path.start {
+                Start::Field { key, dot } => *dot || key != "member",
+                Start::Quoted(_) => true,
+                Start::That | Start::Params | Start::Input | Start::Unknown(_) => false,
+            };
+            if !field {
                 continue;
             }
             for (that, k) in self.front_thats(j) {

@@ -247,6 +247,10 @@ fn the_word_of_the_language_wins_over_a_field_in_front_of_a_list() {
         }
     ));
     assert!(matches!(
+        one(r#"count of member of tests whose kind is "unit" is 1"#),
+        Assertion::Derived { field: None, .. }
+    ));
+    assert!(matches!(
         one(r#"every first of tests is 1"#),
         Assertion::Quantified { field: None, .. }
     ));

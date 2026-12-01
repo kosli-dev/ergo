@@ -176,6 +176,17 @@ impl Parser {
                 }
             }
         }
+        for ((terms, notes), j) in self.left_terms(i) {
+            let Some(k) = self.ws(j) else { continue };
+            for (phrase, end) in self.phrase(k, !self.lenient) {
+                let assertion = Assertion::Derived {
+                    terms: terms.clone(),
+                    field: None,
+                    phrase,
+                };
+                out.push(((assertion, notes.clone()), end));
+            }
+        }
         for (spelling, kind) in [
             ("count of", DerivedKind::Count),
             ("sum of", DerivedKind::Sum),
@@ -206,17 +217,6 @@ impl Parser {
                         out.push(((assertion, Vec::new()), end));
                     }
                 }
-            }
-        }
-        for ((terms, notes), j) in self.left_terms(i) {
-            let Some(k) = self.ws(j) else { continue };
-            for (phrase, end) in self.phrase(k, !self.lenient) {
-                let assertion = Assertion::Derived {
-                    terms: terms.clone(),
-                    field: None,
-                    phrase,
-                };
-                out.push(((assertion, notes.clone()), end));
             }
         }
         out
