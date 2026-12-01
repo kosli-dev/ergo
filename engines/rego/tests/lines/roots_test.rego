@@ -558,6 +558,26 @@ test_an_item_a_count_whose_cant_decide_is_read_before_any_item_whatever_the_root
 	}
 }
 
+test_a_count_whose_that_reads_the_line_alias_only_as_a_named_by_key_is_not_read_before_any_item if {
+	subj := {"xs": [], "zw": [{"k": 1}, {"k": 2}], "m": {"a": [1, 2]}, "zm": {"a": {"k": 1}}}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	params := {"m": {"a": [1, 2]}}
+	document := {"m": {"a": [1, 2]}}
+	every assertion in [
+		"count of zw whose k is in $params.m named by x is at most x.n",
+		"count of zw whose k is in m named by x is at most x.n",
+		"count of zw whose k is in $input.m named by x is at most x.n",
+		"count of zw whose k is in $params.m named by x.key is at most x.n",
+		"count of zw.k that is in $params.m named by x is at most x.n",
+		"count of member of zm whose k is in $params.m named by x is at most x.n",
+		"count of zw whose k is m named by x is at most x.n",
+	] {
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as params with data.ergo_document as document
+		ergo._walk_root_msgs(check, subj) == [] with input as names with data.ergo_params as params with data.ergo_document as document
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
