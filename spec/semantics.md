@@ -385,6 +385,8 @@ Follows from:
 1. A problem in something read from outside the item, which is the subject, `$input`, `$params`, a part or a parent, SHOULD be said once, before any item, with no item in front.
 2. A problem in a path inside the item, or through an earlier `for` line's alias, SHOULD be said for each item it is about, with that item in front.
 
+The one exception to 1 is a problem of the pair of an item, which stays with its item even when it is read from outside it ([tally.whose](#counts-and-sums-in-sentences)).
+
 When a key is read from an input that isn't an object, the message SHOULD say once that the input isn't an object, with no item in front, then the params when they are read and aren't an object, and nothing about the items.
 
 Follows from:
@@ -411,7 +413,7 @@ Follows from:
 2. The problem of the list a sentence or a line walks, when the list itself fails it: it is missing, `null`, not a list, or empty where an empty list fails, as [walk.lists](#every-and-some) and [tally.walk](#counts-and-sums-in-sentences) say.
 3. What each item says on its own, in the order of the list.
 
-The row's cause MUST be the worst cause of all the problems found, the roots included, in the order [Causes](#causes) gives, and of them only: a value the check doesn't read MUST NOT change the cause.
+The message names every problem of a root, and the row's cause MUST be the worst cause of the problems the check decided on, in the order [Causes](#causes) gives, and of them only: a value the check doesn't read MUST NOT change the cause, and a problem the message names after a root that already fails the check doesn't make the cause worse than the root's.
 
 Params that aren't an object are the exception. They make every check fail as `unusable`, whatever else it finds, `ambiguous` apart, and a check that reads them says them once, as its only root ([path.start](#reading-a-path), [for.roots](#for)).
 
