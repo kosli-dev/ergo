@@ -578,6 +578,19 @@ test_a_count_whose_that_reads_the_line_alias_only_as_a_named_by_key_is_not_read_
 	}
 }
 
+test_an_item_a_count_that_cant_decide_is_said_once_when_the_walk_to_its_value_also_fails_on_it if {
+	subj := {"xs": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["count of $params.zw.k that is at most zr is at most x.n", [{"k": 1}, 3], ["item 1 of $params.zw: k is 1, which isn't an object; item 2 of $params.zw is 3, which isn't an object"]],
+		["count of $params.zw.k that is after zr is at most x.n", [{"k": 1}, {"v": 2}], ["item 1 of $params.zw: k is 1, which isn't an object; item 2 of $params.zw: k is missing"]],
+	] {
+		[assertion, zw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"zw": zw}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
