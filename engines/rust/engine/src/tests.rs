@@ -5,7 +5,7 @@ use serde_json::json;
 fn problems_of_names_that_need_quoting_are_listed_in_the_order_the_report_writes_them() {
     let policy = json!({
         "ergo_spec": SPEC,
-        "subjects": {"s": {"from": "xs", "has": {"x\ty": "ys", "x y": "ys", "x\"y": "ys", "x": "ys"}}},
+        "subjects": {"s": {"from": "xs", "has": {"x\ty": "ys", "x y": "ys", "x\"y": "ys", "x": "ys"}, "identified_by": "its position"}},
         "requirements": {"r": {"subject": "s", "checks": {"c": "x exists"}}}
     });
     let report = report(&json!({"xs": [{"x": 1}]}), &policy, &json!({}));
@@ -36,7 +36,7 @@ fn problems_of_names_that_need_quoting_are_listed_in_the_order_the_report_writes
 fn the_fields_of_a_requirement_come_before_the_fields_of_its_subject() {
     let policy = json!({
         "ergo_spec": SPEC,
-        "subjects": {"s": {"from": "xs", "zq": 1}},
+        "subjects": {"s": {"from": "xs", "zq": 1, "identified_by": "its position"}},
         "requirements": {"r": {"subject": "s", "zz": 1, "checks": {"c": "x exists"}}}
     });
     let report = report(&json!({"xs": [{"x": 1}]}), &policy, &json!({}));
@@ -59,7 +59,7 @@ fn the_fields_of_a_requirement_come_before_the_fields_of_its_subject() {
 fn report_and_violations_work_from_json_alone() {
     let policy = json!({
         "ergo_spec": SPEC,
-        "subjects": {"thing": {"from": "things"}},
+        "subjects": {"thing": {"from": "things", "identified_by": "its position"}},
         "requirements": {"s": {"subject": "thing", "require": "most", "checks": {"c": "x exists"}}}
     });
     let report = report(&json!({}), &policy, &Value::Null);
@@ -84,7 +84,7 @@ fn the_same_policy_gives_the_same_report_whatever_order_it_was_written_in() {
 fn extra_problems_reach_the_report() {
     let policy = json!({
         "ergo_spec": SPEC,
-        "subjects": {"thing": {"from": "things"}},
+        "subjects": {"thing": {"from": "things", "identified_by": "its position"}},
         "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}
     });
     let mut problems = Problems::new();

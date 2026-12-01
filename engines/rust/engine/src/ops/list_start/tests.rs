@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 fn row(check: Value, subject: Value) -> Value {
     let policy = json!({
         "ergo_spec": SPEC,
-        "subjects": {"t": {"from": "every xs"}},
+        "subjects": {"t": {"from": "every xs", "identified_by": "its position"}},
         "requirements": {"r": {"subject": "t", "checks": {"c": check}}}
     });
     let report = crate::report::keeping_stash(|| {

@@ -191,7 +191,7 @@ fn tree_of(rows: &[Value], check: &str) -> Vec<String> {
 fn a_for_lines_whose_root_with_more_than_three_problems_is_said_once_capped_and_no_item_says_it() {
     let pos = rows_of(
         json!({
-            "subjects": {"c": {"from": "every cs", "has": {"pos": "os"}}},
+            "subjects": {"c": {"from": "every cs", "has": {"pos": "os"}, "identified_by": "its position"}},
             "requirements": {"r": {"subject": "c", "checks": {
                 "whose": {"for": "every rows whose v is in pos.name as r", "assert": "r.v is \"bob\""}
             }}}
@@ -208,7 +208,7 @@ fn a_for_lines_whose_root_with_more_than_three_problems_is_said_once_capped_and_
     );
     let counted = rows_of(
         json!({
-            "subjects": {"t": {"from": "every teams", "has": {"pl": "c"}}},
+            "subjects": {"t": {"from": "every teams", "has": {"pl": "c"}, "identified_by": "its position"}},
             "requirements": {"r": {"subject": "t", "checks": {
                 "own": {"for": "every rows whose n is count of pl.k, if any, as r", "assert": "r.n is at least 0"},
                 "second": {"for": "every ms as m, every m.ws whose n is count of pl.k, if any, as w", "assert": "w.n is at least 0"}

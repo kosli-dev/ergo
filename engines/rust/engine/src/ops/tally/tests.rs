@@ -1611,7 +1611,7 @@ fn a_count_carries_a_part_tag_only_when_its_list_is_read_from_the_part() {
 }
 
 fn named_row(subject: &str, has: Value, check: &str, input: Value) -> Value {
-    let mut found = json!({"from": "every xs"});
+    let mut found = json!({"from": "every xs", "identified_by": "its position"});
     if !has.is_null() {
         found["has"] = has;
     }
