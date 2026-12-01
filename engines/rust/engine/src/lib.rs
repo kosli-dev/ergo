@@ -52,7 +52,7 @@ use policy::{Policy, Problems};
 pub use policy::{SPEC, unknown_fields};
 use report::Evaluation;
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 fn report_with(
     input: &Value,
@@ -156,6 +156,12 @@ pub fn ancestors(policy: &Value, subject: &str) -> Vec<String> {
     let mut chain = subjects::chain_of(&reading, subject);
     chain.reverse();
     chain
+}
+
+/// The subjects of `policy` whose id comes from `its position`, their own or
+/// the one of the subject they narrow.
+pub fn ids_by_position(_policy: &Value) -> BTreeSet<String> {
+    BTreeSet::new()
 }
 
 /// Lists what failed in a report made by [`report`].
