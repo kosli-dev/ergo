@@ -28354,7 +28354,6 @@
       {
         "description": "an item of the inner list whose field is null",
         "rules": ["walk.right.fail", "tally.whose", "problems.all_said", "for.roots"],
-        "shown": ["problems.all_said"],
         "input": {"ts": [{"id": "t", "k": 0, "p": [], "xs": [{"ys": [{"v": null}]}]}]},
         "results": [
           {

@@ -45256,7 +45256,6 @@
             "problems.all_said",
             "problems.item_order"
           ],
-          "shown": ["problems.same_path"],
           "input": {
             "things": [
               {
