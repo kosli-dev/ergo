@@ -286,6 +286,7 @@ _s_sums(a) if {
 	count(terms) > 0
 	is_object(terms[count(terms) - 1])
 	"sum" in object.keys(terms[count(terms) - 1])
+	not "field" in object.keys(terms[count(terms) - 1])
 }
 
 _s_focus_names(c) := array.concat(

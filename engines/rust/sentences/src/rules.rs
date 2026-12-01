@@ -1231,10 +1231,10 @@ fn check_self(check: &Check, aliases: &[&str]) -> BTreeSet<String> {
             Assertion::Quantified { whose, .. } => {
                 out.extend(whose_self(whose, aliases));
             }
-            Assertion::Derived { terms, .. } => {
+            Assertion::Derived { terms, field, .. } => {
                 if let Some(Term::Derived(derived)) = terms.last() {
                     out.extend(whose_self(&derived.whose, aliases));
-                    if derived.kind == DerivedKind::Sum {
+                    if derived.kind == DerivedKind::Sum && field.is_none() {
                         out.extend(sum_whose(&derived.whose, aliases));
                     }
                 }
