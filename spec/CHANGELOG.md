@@ -209,6 +209,16 @@ Each version says whether reports changed, so that anyone who only stores report
 
 - [Which problems a message says](semantics.md#which-problems-a-message-says) writes down four rules that every row already follows where the cases pin it: a path gives the same outcome in every sentence it is in ([problems.same_path](semantics.md#which-problems-a-message-says)), a problem is said where its path starts ([problems.where_said](semantics.md#which-problems-a-message-says)), nothing hides a problem ([problems.all_said](semantics.md#which-problems-a-message-says)) and items stay in list order ([problems.item_order](semantics.md#which-problems-a-message-says)). [message.items](semantics.md#messages) and [for.roots](semantics.md#for) point to them where they said the same thing. Nothing changes in what a check means, and reports don't change. [OPEN.md](OPEN.md#differs-from-the-general-rules) lists the shapes that still break one of the rules.
 
+### Upgrading
+
+From spec 0.6 to 0.7:
+
+- Give every subject an id. Before, `from: ds` with `identified_by: id` passed when an item of `ds` had no `id`. Now `$unique_ids` fails as `absent` for each subject whose id is missing or `null`, and an `identified_by` with a typo fails too. Add the id to the input, or fix the name after `identified_by`.
+- Write a field called `ignoring` with a leading dot. Before, `ignoring is "a"` read the field. Now it is written wrong, and `.ignoring is "a"` reads it.
+- Write numbers with at most 15 significant digits. Before, `l equals 1234567890.1209567890` was read, and now it fails `$well_formed` and the requirement gets no other row. The same goes for a number in `from`, `meta` and `min_subjects`.
+- Read `failures` in a report, where it had `failed_items` and `failed_assertions`. Each entry has `kind`, `name`, `cause`, `inputs`, `failures` and `message`. Every input of a failed row that reads a path has `outcome` too, and `ergo.violations` copies it.
+- Check anything that matches the text of a message. Many messages changed, and so did the order in which a row says its problems.
+
 ## 0.6
 
 ### Changed
