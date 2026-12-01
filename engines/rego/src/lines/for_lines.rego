@@ -302,9 +302,9 @@ _for_second_roots(check, subj) := [{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_ali
 	names := _bound(_for_names, item.as, e.v, _walk_at(w, e))
 	some j, c in conds
 	keys := _for_second_keys_said(check, subj, c, j < count(whose)) with input as {"ergo/names": names}
-	root := _root_read_flaw(subj, c) with input as {"ergo/names": names}
+	root := _second_root(subj, c) with input as {"ergo/names": names}
 	fl := _second_flaw(root, keys)
-	not fl in _tolerated_root_flaws
+	fl != ""
 	_second_root_counts(fl)
 	said := array.concat([k[1] | some k in keys], _second_root_texts(subj, c, root)) with input as {"ergo/names": names}
 	ms := [_m_under(_m_for_item_name(check, e.i), _m_aliased(m)) | some m in said; not m in outer]
@@ -321,11 +321,19 @@ _for_second_keys_said(_, _, _, false) := []
 
 _for_second_has_items(check, subj) if _for_walk(object.remove(check.items[1], ["whose", "pick"]), subj, _for_names).items != []
 
-_second_flaw(root, keys) := _worst_of({k[0] | some k in keys} | ({root} - _tolerated_root_flaws)) if keys != []
+_second_root(subj, c) := root if {
+	root := _root_read_flaw(subj, c)
+	not root in _tolerated_root_flaws
+} else := "not_an_object" if {
+	some y in _undecided_tallies(subj, c)
+	"not_an_object" in _undecided_states(subj, y)
+} else := ""
+
+_second_flaw(root, keys) := _worst_of({k[0] | some k in keys} | ({root} - {""})) if keys != []
 
 else := root
 
-_second_root_texts(subj, c, root) := [] if root in _tolerated_root_flaws
+_second_root_texts(subj, c, root) := [] if root == ""
 
 else := array.concat(_m_cond_root_texts(subj, c), _m_walked_root_texts(c))
 
