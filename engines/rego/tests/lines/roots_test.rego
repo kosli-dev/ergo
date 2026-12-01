@@ -530,6 +530,34 @@ test_an_item_a_count_whose_cant_decide_in_a_sentence_under_a_for_line_is_read_be
 	}
 }
 
+test_an_item_a_count_whose_cant_decide_is_read_before_any_item_whatever_the_root_and_the_phrase_of_its_whose if {
+	bad := [{"k": 1}, {"k": "z"}]
+	subj := {"xs": [], "mm": {"zw": bad}, "zw": bad, "zv": [{"k": 1}, {"k": {"a": 1}}], "zt": [{"k": "2020-01-01T00:00:00Z"}, {"k": 5}], "zl": [1]}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	params := {"key": "zw", "zw": bad, "zn": [{"k": 1}, {}], "l": [1], "n": 1, "t": "2020-06-01T00:00:00Z"}
+	document := {"zw": bad, "zm": [{"k": 1}, {"k": null}], "zl": [1]}
+	every row in [
+		["count of mm named by $params.key whose k is 1 is at most x.n", "unusable", [`item 2 of mm.zw: k is "z", which isn't a number`]],
+		["count of $params.zw whose k is 1 is at most x.n", "unusable", [`item 2 of $params.zw: k is "z", which isn't a number`]],
+		["count of $input.zw whose k is 1 is at most x.n", "unusable", [`item 2 of $input.zw: k is "z", which isn't a number`]],
+		["count of $params.zw.k that is 1 is at most x.n", "unusable", [`item 2 of $params.zw: k is "z", which isn't a number`]],
+		["count of $params.zn.k that is 1 is at most x.n", "absent", ["item 2 of $params.zn: k is missing"]],
+		["sum of $input.zm.k that is at least 1 is at most x.n", "null", ["item 2 of $input.zm: k is null"]],
+		["sum of mm named by $params.key.k that is at least 1 is at most x.n", "unusable", [`item 2 of mm.zw: k is "z", which isn't a number`]],
+		["count of zw whose k is in $params.l is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw whose k is in $input.zl is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zv whose k is not in $params.l is at most x.n", "unusable", [`item 2 of zv: k is {"a": 1}, which isn't a number`]],
+		["count of zv whose k is $params.n is at most x.n", "unusable", [`item 2 of zv: k is {"a": 1}, which isn't a number`]],
+		["count of zw whose k is not $params.n is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zt whose k is before $params.t is at most x.n", "unusable", [`item 2 of zt: k is 5, which isn't a time written like "2020-06-01T00:00:00Z"`]],
+	] {
+		[assertion, flaw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params with data.ergo_document as document
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params with data.ergo_document as document
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
