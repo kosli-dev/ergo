@@ -4008,13 +4008,14 @@
     },
     "cases": [
       {
-        "description": "says the key in each member, the member that has its field too, in key order",
+        "description": "says the key once, before any member, and then the member that has its own problem",
         "rules": [
           "walk.member",
           "walk.flaws",
           "message.items",
           "row.parts",
-          "problems.all_said"
+          "problems.all_said",
+          "problems.where_said"
         ],
         "input": {
           "things": [
@@ -4073,38 +4074,13 @@
                 "outcome": "unusable"
               }
             ],
-            "message": "member a of ev: $params.k is 3, which isn't text; member b of ev: $params.k is 3, which isn't text",
+            "message": "$params.k is 3, which isn't text; member b of ev: kind is missing",
             "failures": [
               {
                 "kind": "item",
-                "name": "member a of ev",
-                "cause": "unusable",
-                "message": "$params.k is 3, which isn't text",
-                "inputs": [
-                  {
-                    "name": "ev.a.m",
-                    "value": null,
-                    "locations": [
-                      "/things/0/ev/a"
-                    ],
-                    "outcome": "unusable"
-                  }
-                ],
-                "failures": [],
-                "value": {
-                  "kind": "a",
-                  "m": {},
-                  "v": 1
-                },
-                "locations": [
-                  "/things/0/ev/a"
-                ]
-              },
-              {
-                "kind": "item",
                 "name": "member b of ev",
-                "cause": "unusable",
-                "message": "$params.k is 3, which isn't text",
+                "cause": "absent",
+                "message": "kind is missing",
                 "inputs": [
                   {
                     "name": "ev.b.kind",
@@ -4115,12 +4091,12 @@
                     "outcome": "absent"
                   },
                   {
-                    "name": "ev.b.m",
+                    "name": "ev.b.m named by $params.k",
                     "value": null,
                     "locations": [
                       "/things/0/ev/b"
                     ],
-                    "outcome": "unusable"
+                    "outcome": "absent"
                   }
                 ],
                 "failures": [],

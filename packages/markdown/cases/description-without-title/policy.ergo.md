@@ -1,5 +1,5 @@
 ---
-ergo_spec: v0.8
+ergo_spec: v0.9-dev
 ---
 
 Every batch that leaves the bakery is safe to eat.

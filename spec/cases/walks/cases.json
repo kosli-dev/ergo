@@ -30181,6 +30181,7 @@
           "row.parts",
           "problems.where_said"
         ],
+        "shown": ["problems.where_said"],
         "input": {
           "things": [
             {

@@ -123,12 +123,12 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 A path from such an input whose key comes from elsewhere MUST end `not_an_object` whatever the key holds, whatever the other checks of its requirement are, in a check that isn't a filter or a child subject's check and where no option or sentence goes through a list item by item.
 
-The message SHOULD say once that the input isn't an object, with no item in front, then the params when they are read and aren't one, and nothing about the items. The one exception is an item that isn't an object, `null` included, that a `sum of`, a `count of` or an `add` on a `for` line can't read: the message SHOULD name it by its value.
+The message SHOULD say what [problems.where_said](#which-problems-a-message-says) says about it. The one exception is an item that isn't an object, `null` included, that a `sum of`, a `count of` or an `add` on a `for` line can't read: the message SHOULD name it by its value.
 
 Follows from:
 
 - [problems.same_path](#which-problems-a-message-says): the key ends the same way in every sentence.
-- [problems.where_said](#which-problems-a-message-says): the input is read from outside the item, so it is said once.
+- [problems.where_said](#which-problems-a-message-says): the input is read from outside the item, so the message says it once.
 - [message.items](#messages): how an item that isn't an object is named on a `for` line.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
@@ -227,11 +227,11 @@ Follows from:
 3. Read the field. A missing one MUST end the path `absent`, a `null` one `null`, and one that isn't a string, a number included, `unusable`.
 4. The value before the field takes the key, as for any key.
 
-So once the steps before it are read, the field MUST decide first, even when the value it picks from, like an item or an alias, isn't an object. A field that can't be read MUST NOT let a check pass, `does not exist` included, whatever the steps before it hold. When a `null` before the field ends the path, outside an `every` or a `some`, the message SHOULD name it and a field that can't be read.
+So once the steps before it are read, the field MUST decide first, even when the value it picks from, like an item or an alias, isn't an object. A field that can't be read MUST NOT let a check pass, `does not exist` included, whatever the steps before it hold.
 
 Follows from:
 
-- [problems.item_order](#which-problems-a-message-says): the order the message names them in.
+- [problems.item_order](#which-problems-a-message-says): the order the message names the problems of the path in.
 - [sentence.path.dynamic](syntax.md#paths), [sentence.resolve.root](syntax.md#where-a-name-resolves): how it is written and what it reads.
 - [problems.where_said](#which-problems-a-message-says): a field of the subject, read on the right of a one-line `every` or `some`, is said once.
 - [walk.lists](#every-and-some): a `null` list a walk meets is the `list` entry in `failures`.
@@ -363,13 +363,90 @@ An input's `outcome` is how reading its path ended, as [Reading a path](#reading
 
 These four rules hold for every row, whatever sentence it comes from. The rules for each sentence add to them. The shapes where an engine or a rule does something else are listed in [OPEN.md](OPEN.md#differs-from-the-general-rules).
 
-**[problems.same_path]** A path gives the same outcome in every sentence it is in: a plain check, a `count of` or `sum of`, a `whose`, a one-line `every` or `some`, a `for` line, a child subject's checks, a `from` line and its `$applies` row. With no params and `xs` holding `[{"v": 1}, {"v": 2}]`, `v is $params.q`, `every xs.v is $params.q`, `count of xs whose v is $params.q is 1` and `x.v is $params.q` under `for: every xs as x` all fail as `absent` with `$params.q is missing`.
+**[problems.same_path]** A path MUST end the same way in every sentence it is read in: a plain check, a `count of` or a `sum of`, a `whose`, a one-line `every` or `some`, a `for` line, a child subject's checks, and a `from` line with its `$applies` row. A value that is missing in one of them MUST be missing in all of them.
 
-**[problems.where_said]** A problem in something read from outside the item, the subject, `$input`, `$params`, a part or a parent, is said once, before any item, with no item in front. A problem in a path inside the item, or through an earlier `for` line's alias, is said for each item it is about. With the params `{"min": "s"}` and `xs` holding `[{"v": 1}, {}, {"v": 2}]`, `for: every xs as x` with `x.v is at least $params.min` says `$params.min is "s", which isn't a number; item 2 of xs: x.v is missing`. With `ws` holding `[{"min": 1, "ys": [{"n": 2}]}, {"ys": [{"n": 1}]}, {"ys": [{"n": 3}]}]`, `for: every ws as w, every w.ys as y` with `y.n is at least w.min` says `item 2 of ws: w.min is missing; item 3 of ws: w.min is missing`.
+Follows from:
 
-**[problems.all_said]** Every problem Ergo finds is said once: the roots first, then the list's own problem, like `xs is []`, then what each item says on its own. The row takes the worst cause of all of them, in the order [Causes](#causes) gives, and only of them: with the params `3`, `count of es whose v is in $input.z is 0` doesn't read the params, so with no `es` it fails as `absent`, with `$input.z is missing; es is missing`. With the params `{"min": "s"}`, `for: every xs as x` with `x.v is at least $params.min` and `xs` holding `[{"v": null}, {}]` fails as `unusable`, not `null`, with `$params.min is "s", which isn't a number; item 1 of xs: x.v is null; item 2 of xs: x.v is missing`, and with `xs` holding `[]` it says `$params.min is "s", which isn't a number; xs is []`.
+- [path.absent](#reading-a-path), [path.unusable](#reading-a-path), [path.not_an_object](#reading-a-path): the outcomes a path can end in.
 
-**[problems.item_order]** Items are said in the order of their list, never sorted by cause. Only the roots of one sentence are sorted, worst cause first and then by name, as [for.roots](#for) says. A field of the subject, a `$params` or `$input` path, a part, and a key after `named by`, read from a ref or from a field, are all roots, so one order holds for all of them, whichever side of the phrase they are on: with no `k` in the params, `k is m named by $params.k` says `$params.k is missing; m is null` with `m` `null`, `m is "s", which isn't an object; $params.k is missing` with `m` holding `"s"`, and `$params.k is missing; k is missing; m is missing` on a subject with neither, and `x is at least y` with `x` `null` and no `y` says `y is missing, and x is null`. The list a sentence or a line walks isn't a root: its own problem comes after the roots ([problems.all_said](#which-problems-a-message-says)). With `xs` holding `[{"v": 2}, {"v": null}, {}]`, `every xs.v is 1` fails as `absent` with `item 1 of xs: v is 2; item 2 of xs: v is null; item 3 of xs: v is missing`.
+<!-- examples: problems.same_path -->
+
+**Examples**
+
+| Check                                                       | Input                                                               | Result                                                               |
+|-------------------------------------------------------------|---------------------------------------------------------------------|----------------------------------------------------------------------|
+| `count of fs plus count of es whose v is in $params.x is 0` | `{"things": [{"id": "t", "fs": null, "es": [{}]}]}`<br>params: `{}` | absent, $params.x is missing; fs is null; item 1 of es: v is missing |
+
+<!-- end examples -->
+
+**[problems.where_said]** What a message says about a problem depends on where the path is read:
+
+1. A problem in something read from outside the item, which is the subject, `$input`, `$params`, a part or a parent, SHOULD be said once, before any item, with no item in front.
+2. A problem in a path inside the item, or through an earlier `for` line's alias, SHOULD be said for each item it is about, with that item in front.
+
+When a key is read from an input that isn't an object, the message SHOULD say once that the input isn't an object, with no item in front, then the params when they are read and aren't an object, and nothing about the items. See [path.not_an_object.key](#reading-a-path) for the one exception, an item that isn't an object in a `sum of`, a `count of` or an `add` on a `for` line, which the message names by its value.
+
+Follows from:
+
+- [message.items](#messages), [message.alias](#messages): how an item and an alias are named.
+- [for.roots](#for): the roots of a `for` line, which an alias of an earlier line is one of.
+
+<!-- examples: problems.where_said -->
+
+**Examples**
+
+| Check                                                                    | Input                                                                          | Result                                                                            |
+|--------------------------------------------------------------------------|--------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| `count of ys plus count of xs whose v equals $input.m named by key is 1` | `{"things": [{"id": "t", "xs": [], "ys": [1]}]}`                               | absent, $input.m is missing                                                       |
+| `count of ys plus count of xs whose v equals $input.m named by key is 1` | `{"things": [{"id": "t", "xs": [], "ys": [1]}], "m": 3}`                       | unusable, $input.m is 3, which isn't an object                                    |
+| `every xs.v is at least $params.min`                                     | `{"things": [{"id": "t", "xs": [{"v": 1}, {}]}]}`<br>params: `{"min": "a; b"}` | unusable, $params.min is "a; b", which isn't a number; item 2 of xs: v is missing |
+
+<!-- end examples -->
+
+**[problems.all_said]** A message SHOULD say every problem Ergo finds, once, in this order:
+
+1. The roots, in the order of [problems.item_order](#which-problems-a-message-says).
+2. The problem of the list a sentence or a line walks, when the list itself fails it: it is missing, `null`, not a list, or empty where an empty list fails, as [walk.lists](#every-and-some) and [tally.walk](#counts-and-sums-in-sentences) say.
+3. What each item says on its own, in the order of the list.
+
+The row's cause MUST be the worst cause of all of them, in the order [Causes](#causes) gives, and of them only: a value the check doesn't read MUST NOT change it.
+
+Params that aren't an object follow the same rule: a check that doesn't read them MUST take the worst cause of what its row says, so a missing value it does read fails as `absent`, not `unusable`.
+
+Follows from:
+
+- [for.roots](#for): which names are roots on a `for` line.
+- [message.join](#messages): how the parts of several sentences are joined.
+
+<!-- examples: problems.all_said -->
+
+**Examples**
+
+| Check                                                       | Input                                                              | Result                                                                                                         |
+|-------------------------------------------------------------|--------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| `count of items whose w is at least $params.n is 1`         | `{"ts": [{"id": "a", "items": [{"w": "s"}, {}]}]}`                 | unusable, $params.n is missing; item 1 of items: w is "s", which isn't a number; item 2 of items: w is missing |
+| `count of fs plus count of es whose v is in $params.x is 0` | `{"things": [{"id": "t", "fs": "s", "es": [{}]}]}`<br>params: `{}` | unusable, $params.x is missing; fs is "s", which isn't a list or an object; item 1 of es: v is missing         |
+
+<!-- end examples -->
+
+**[problems.item_order]** The message of a row SHOULD put its problems in this order:
+
+1. The roots of one sentence come first, worst cause first and then by name. The roots of several sentences, and of a `for` line's own `whose`, follow the order [for.roots](#for) gives on a `for` line and [message.join](#messages) outside one.
+2. The items of a list come after the roots, in the order of the list and never sorted by cause.
+
+A field of the subject, a `$params` or `$input` path, a part, and a key after `named by` read from a ref or from a field are all roots, whichever side of the phrase they are on, so one order holds for all of them. The list a sentence or a line walks isn't a root: its own problem SHOULD come after the roots, as [problems.all_said](#which-problems-a-message-says) says.
+
+<!-- examples: problems.item_order -->
+
+**Examples**
+
+| Check                               | Input                                                       | Result                                                                                                                 |
+|-------------------------------------|-------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `sum of xs.v plus sum of ys.v is 0` | `{"things": [{"id": "t", "xs": [{}, {}], "ys": [{}, {}]}]}` | absent, item 1 of xs: v is missing; item 2 of xs: v is missing; item 1 of ys: v is missing; item 2 of ys: v is missing |
+| `m named by $params.k is 1`         | `{"things": [{"id": "t", "m": "s"}]}`<br>params: `{}`       | unusable, m is "s", which isn't an object; $params.k is missing                                                        |
+| `m named by $params.k is 1`         | `{"things": [{"id": "t", "m": null}]}`<br>params: `{}`      | absent, $params.k is missing; m is null                                                                                |
+
+<!-- end examples -->
 
 ## Where a value was read
 
@@ -833,7 +910,7 @@ A subject can have parts: named paths inside itself, each with an alias, written
 
 **[report.keys]** Every object in the report, `meta` and values copied from the input included, has its keys sorted by code point, whatever order the policy or the input wrote them in.
 
-**[report.version]** The report has `ergo` at its top, the version of the spec it follows, like `"ergo": "v0.8"`. That's the version the implementation follows, even when the policy names another or none.
+**[report.version]** The report has `ergo` at its top, the version of the spec it follows, like `"ergo": "v0.9-dev"`. That's the version the implementation follows, even when the policy names another or none.
 
 **[report.engine]** The report has `engine` at its top, saying which implementation made it: its `name` and `version`, both strings, like `{"name": "ergo-rego", "version": "0.1.0"}`, and nothing else. A name is `ergo-` and the engine, like `ergo-rego` or `ergo-rust`, so the name and version match the engine's release tag, like `rego-v0.3.0` or `rust-v0.1.0`. Apart from `engine`, a report depends only on the policy, the input and the params, so it says nothing about the machine that made it, like the version of OPA, and an implementation reads nothing from that machine: no clock, randomness, network or environment variables.
 
