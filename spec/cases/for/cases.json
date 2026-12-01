@@ -122701,5 +122701,149 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a count of whose whose reads the line's alias only as a named by key leaves the items it can't decide to each item of the line, so an empty list passes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "input": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $input.m named by x is at most x.n"
+            },
+            "params": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list with if any though an item has no k, because the whose reads the line's alias",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "v": 2
+                }
+              ]
+            }
+          ],
+          "m": {
+            "a": [
+              1,
+              2
+            ]
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "input",
+            "inputs": [
+              {
+                "locations": [
+                  "/m"
+                ],
+                "name": "$input.m",
+                "value": {
+                  "a": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "params",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

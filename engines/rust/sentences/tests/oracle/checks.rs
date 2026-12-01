@@ -169,6 +169,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of zw whose k is in $input.m named by x is at most x.n",
+        "count of zw whose k is in $input.m named by x is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "count of zw whose k is in $params.m named by y is at most y.n",
         "count of zw whose k is in $params.m named by y is at most y.n",
         &[],
