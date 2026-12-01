@@ -241,7 +241,10 @@ fn a_row_of_a_subject_identified_by_its_position_prints_the_position_with_dots()
         text.contains("    ✗ deployment 1.\"sign off\" fails c\n"),
         "{text}"
     );
-    assert!(text.contains("    ✗ test 3 in build 1.2 fails c\n"), "{text}");
+    assert!(
+        text.contains("    ✗ test 3 in build 1.2 fails c\n"),
+        "{text}"
+    );
 }
 
 #[test]

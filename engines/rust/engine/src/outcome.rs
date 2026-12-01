@@ -582,7 +582,13 @@ pub fn line_for(row: &Value, policy: &Value) -> Result<Option<String>, String> {
         return Ok(None);
     }
     let positions = crate::ids_by_position(policy);
-    read_back(row, policy, &row_parts(row, policy, &positions)?, &positions).map(Some)
+    read_back(
+        row,
+        policy,
+        &row_parts(row, policy, &positions)?,
+        &positions,
+    )
+    .map(Some)
 }
 
 fn read_back(
@@ -888,7 +894,8 @@ pub fn read_position(text: &str) -> Option<(Value, &str)> {
     if parts.len() == 1 {
         return read_id(text);
     }
-    (rest.is_empty() || rest.starts_with(char::is_whitespace)).then_some((Value::Array(parts), rest))
+    (rest.is_empty() || rest.starts_with(char::is_whitespace))
+        .then_some((Value::Array(parts), rest))
 }
 
 fn position_part(text: &str) -> Option<(Value, &str)> {

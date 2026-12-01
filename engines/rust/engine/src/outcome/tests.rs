@@ -76,7 +76,13 @@ fn a_word_with_no_dot_outside_quotes_reads_as_any_id_under_its_position() {
 #[test]
 fn a_word_with_an_empty_or_badly_quoted_part_does_not_read_as_a_position() {
     for text in [
-        "1. x", "1..2 x", ".1 x", "1.a\"b\" x", "1.\"b x", "1.\"b\"c x", "",
+        "1. x",
+        "1..2 x",
+        ".1 x",
+        "1.a\"b\" x",
+        "1.\"b x",
+        "1.\"b\"c x",
+        "",
     ] {
         assert_eq!(read_position(text), None, "{text}");
     }
@@ -125,11 +131,21 @@ fn the_line_of_a_subject_identified_by_its_position_writes_the_position_with_dot
             "evidence 1.sign-off passes signed",
         ),
         (
-            row_of("e", "signed", json!({"type": "evidence", "id": [1, "2"]}), true),
+            row_of(
+                "e",
+                "signed",
+                json!({"type": "evidence", "id": [1, "2"]}),
+                true,
+            ),
             "evidence 1.\"2\" passes signed",
         ),
         (
-            row_of("e", "signed", json!({"type": "evidence", "id": "a.b"}), true),
+            row_of(
+                "e",
+                "signed",
+                json!({"type": "evidence", "id": "a.b"}),
+                true,
+            ),
             "evidence \"a.b\" passes signed",
         ),
         (
