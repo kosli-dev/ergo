@@ -2068,14 +2068,16 @@ impl For {
             .is_some_and(|at| !at.value.is_object());
         let mut up = ctx.clone();
         up.aliases.remove(alias);
+        let said = |root: &Clause| super::clause::text(std::slice::from_ref(root));
         let before: Vec<String> = sentence_roots_said(&sentence.check, &outer_ctx(&up))
-            .into_iter()
-            .map(|root| root.text)
+            .iter()
+            .map(said)
             .collect();
         let mut out: Vec<Clause> = Vec::new();
         for root in sentence_roots_said(&sentence.check, &outer_ctx(ctx)) {
-            if !before.contains(&root.text) && !(whole && root.cause == Cause::NotAnObject) {
-                push_new(&mut out, Clause::said(root.cause, root.text));
+            let text = said(&root);
+            if !before.contains(&text) && !(whole && root.cause == Cause::NotAnObject) {
+                push_new(&mut out, Clause::said(root.cause, text));
             }
         }
         out
@@ -3259,11 +3261,13 @@ impl For {
             .is_some_and(|at| !at.value.is_object());
         let mut up = ctx.clone();
         up.aliases.remove(&self.items[depth].alias);
-        let before: Vec<String> = roots(&up).into_iter().map(|root| root.text).collect();
+        let said = |root: &Clause| super::clause::text(std::slice::from_ref(root));
+        let before: Vec<String> = roots(&up).iter().map(said).collect();
         let mut out: Vec<Clause> = Vec::new();
         for root in roots(ctx) {
-            if !before.contains(&root.text) && !(whole && root.cause == Cause::NotAnObject) {
-                push_new(&mut out, Clause::said(root.cause, root.text));
+            let text = said(&root);
+            if !before.contains(&text) && !(whole && root.cause == Cause::NotAnObject) {
+                push_new(&mut out, Clause::said(root.cause, text));
             }
         }
         out
@@ -3559,6 +3563,11 @@ fn listed_roots(clauses: Vec<Clause>) -> Vec<Clause> {
 }
 
 fn unrooted(clause: Clause, roots: &[&str]) -> Option<Clause> {
+    if clause.kind == super::clause::Kind::Item
+        && roots.contains(&super::clause::text(std::slice::from_ref(&clause)).as_str())
+    {
+        return None;
+    }
     let rooted = roots.contains(&clause.text.as_str())
         || clause.text.split("; ").all(|piece| roots.contains(&piece));
     let said: Vec<Clause> = clause
@@ -4275,24 +4284,27 @@ fn root_rank(path: &Path) -> (u8, String) {
 }
 
 fn reads_unbound_alias(check: &Check, ctx: &Ctx) -> bool {
-    fn unbound(path: &Path, ctx: &Ctx) -> bool {
-        let start = match &path.start {
+    nested_checks(check).into_iter().any(|inner| {
+        all_paths(inner)
+            .into_iter()
+            .any(|path| path_reads_unbound_alias(path, ctx))
+    })
+}
+
+fn path_reads_unbound_alias(path: &Path, ctx: &Ctx) -> bool {
+    let start = match &path.start {
+        Start::Alias(name) => Some(name),
+        Start::Part(part) => match &part.base {
             Start::Alias(name) => Some(name),
-            Start::Part(part) => match &part.base {
-                Start::Alias(name) => Some(name),
-                _ => None,
-            },
             _ => None,
-        };
-        start.is_some_and(|name| !ctx.aliases.contains_key(name))
-            || path.steps.iter().any(|step| match step {
-                Step::Ref(key) | Step::Field(key) => unbound(key, ctx),
-                _ => false,
-            })
-    }
-    nested_checks(check)
-        .into_iter()
-        .any(|inner| all_paths(inner).into_iter().any(|path| unbound(path, ctx)))
+        },
+        _ => None,
+    };
+    start.is_some_and(|name| !ctx.aliases.contains_key(name))
+        || path.steps.iter().any(|step| match step {
+            Step::Ref(key) | Step::Field(key) => path_reads_unbound_alias(key, ctx),
+            _ => false,
+        })
 }
 
 fn bound_alias(root: &Path, ctx: &Ctx) -> bool {
@@ -4352,11 +4364,7 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
         for counted in counted_terms(&form) {
             let root = &counted.path;
             if counted.whose.is_empty()
-                || !path::is_root(&root.start)
-                || !root
-                    .steps
-                    .iter()
-                    .all(|step| matches!(step, Step::Key(_) | Step::Index(_) | Step::Members))
+                || path_reads_unbound_alias(root, ctx)
                 || counted
                     .whose
                     .iter()
