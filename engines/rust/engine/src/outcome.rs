@@ -332,7 +332,7 @@ fn parents_of(
         .into_iter()
         .map(|name| {
             let id = given[&name].clone();
-            match id_written(&id, false, false, &json_quoted) {
+            match id_written(&id, positions.contains(&name), false, &json_quoted) {
                 Some(_) => Ok((name, id)),
                 None => Err(format!(
                     "lines for ids that are objects or lists aren't supported yet, as for {} in {}",
@@ -365,8 +365,13 @@ fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<Check
         .as_str()
         .unwrap_or_default()
         .to_string();
-    if !added && id_written(id, false, false, &json_quoted).is_none() {
-        return not_yet("ids that are objects or lists");
+    let by_position = positions.contains(&subject);
+    if !added && id_written(id, by_position, false, &json_quoted).is_none() {
+        return not_yet(if by_position {
+            "a position id that isn't a number, a key or two or more of them"
+        } else {
+            "ids that are objects or lists"
+        });
     }
     let parents = parents_of(row, policy, positions)?;
     if check == APPLIES && !passed && row["cause"] != "value" {
@@ -413,12 +418,15 @@ fn left_out(row: &Value) -> bool {
 
 fn id_written(
     id: &Value,
-    _by_position: bool,
+    by_position: bool,
     quoted: bool,
     quote: &dyn Fn(&str) -> String,
 ) -> Option<String> {
     match id {
         Value::String(_) if quoted => Some(id.to_string()),
+        Value::Array(_) if by_position => position_text_quoted(id, quoted, quote),
+        Value::String(text) if by_position && text.contains('.') => Some(quote(text)),
+        Value::Number(_) if by_position && id.to_string().contains('.') => None,
         id => id_text_quoted(id, quote),
     }
 }
