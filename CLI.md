@@ -515,7 +515,37 @@ The lines of Ergo's own checks and of scope count for no warning. A line that sa
 ergo: lines for an $applies row that failed with absent, not value, aren't supported yet, as for deployment d5 in approved
 ```
 
-`--format outcome` also refuses a report with a row whose id is an object or a list, a policy written wrong, two rows of one check and one subject that say different things, like two deployments `d1` where one passes and one fails, and a report whose heading could name two requirements, like `x is met:` for `x` when the policy also has a requirement called `x is met`, because `ergo test` would refuse that heading or no line would agree with both rows. An example whose lines cover a row that can't be written fails and says it can't check it yet. It also refuses a `$min_subjects` row with only some of its parents in `in`, like a test run inside an artifact inside a deployment that has no `artifacts` field, a row of a check Ergo adds whose subject name a longer one of the policy starts the same way as, like subjects `sign` and `sign in`, and two out-of-scope rows for one id with different `because` messages, though `deployment d3 is out of scope` with no `because` passes in `ergo test`.
+A subject identified by `its position` has a list as its id when its `from` line reads two lists or more, and a line writes it as its parts joined by `.`, as `--format pretty` does. With this policy in `positions.yaml`:
+
+```yaml
+ergo_spec: v0.8-dev
+subjects:
+  build:
+    from: every groups.builds
+    identified_by: its position
+  test:
+    from: every build.tests
+    identified_by: its position
+requirements:
+  tests_pass:
+    subject: test
+    checks:
+      ok: ok is true
+```
+
+and `builds.json` holding `{"groups": [{"builds": [{"tests": [{"ok": true}]}, {"tests": [{"ok": true}, {"ok": false}]}]}]}`, `ergo report --policy positions.yaml --input builds.json --format outcome` prints:
+
+```yaml
+- not compliant
+- tests_pass is not met:
+    - test 1 in build 1.1 passes ok
+    - test 1 in build 1.2 passes ok
+    - test 2 in build 1.2 fails ok because ok is false
+```
+
+A key in a position is written as a path writes it, so a key with a `.` or a space, or one that reads as a number, goes in quotes, like `evidence 1."2"`. `ergo test` reads a word with a `.` outside quotes as a list only for a subject identified by its position, so for any other subject `1.2` is the number 1.2.
+
+`--format outcome` also refuses a report with a row whose id is an object, or a list that isn't a position, a policy written wrong, two rows of one check and one subject that say different things, like two deployments `d1` where one passes and one fails, and a report whose heading could name two requirements, like `x is met:` for `x` when the policy also has a requirement called `x is met`, because `ergo test` would refuse that heading or no line would agree with both rows. An example whose lines cover a row that can't be written fails and says it can't check it yet. It also refuses a `$min_subjects` row with only some of its parents in `in`, like a test run inside an artifact inside a deployment that has no `artifacts` field, a row of a check Ergo adds whose subject name a longer one of the policy starts the same way as, like subjects `sign` and `sign in`, and two out-of-scope rows for one id with different `because` messages, though `deployment d3 is out of scope` with no `because` passes in `ergo test`.
 
 ### Run the examples on `ergo.rego`
 
