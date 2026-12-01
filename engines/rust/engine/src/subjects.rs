@@ -3016,7 +3016,7 @@ pub(crate) fn sentence_part(
     }
 }
 
-fn tally_part(
+pub(crate) fn tally_part(
     name: &str,
     cause: Cause,
     inputs: &[Value],

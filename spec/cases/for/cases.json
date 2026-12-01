@@ -117443,5 +117443,4531 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a count of member of whose whose, or a count of that, can't decide an item, in a sentence under a for line, reads the root once, before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "member": {
+              "for": "every xs, if any, as x",
+              "assert": "count of member of zm whose k is at least 1 is at most x.n"
+            },
+            "that": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that is at least 1 is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails on an empty list with if any and says the items the count can't decide once, as it says them alone",
+        "rules": [
+          "for.roots",
+          "tally.whose",
+          "problems.same_path",
+          "problems.where_said",
+          "row.parts"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zr": 1,
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ],
+              "zm": {
+                "a": {
+                  "k": 1
+                },
+                "b": {
+                  "k": null
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "member",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zm/b/k"
+                        ],
+                        "name": "zm.b.k",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zm/b"
+                    ],
+                    "message": "k is null",
+                    "name": "member b of zm",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zm/a",
+                      "/ts/0/zm/b"
+                    ],
+                    "name": "count of member of zm whose k is at least 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/member/assert"
+                ],
+                "message": "",
+                "name": "count of member of zm whose k is at least 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zm/a",
+                  "/ts/0/zm/b"
+                ],
+                "name": "count of member of zm whose k is at least 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zm/a",
+                  "/ts/0/zm/b"
+                ],
+                "name": "zm",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": null
+                  }
+                ]
+              }
+            ],
+            "message": "member b of zm: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "that",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zw/1/k"
+                        ],
+                        "name": "zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zw/0/k",
+                      "/ts/0/zw/1/k"
+                    ],
+                    "name": "count of zw.k that is at least 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/that/assert"
+                ],
+                "message": "",
+                "name": "count of zw.k that is at least 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1/k"
+                ],
+                "name": "count of zw.k that is at least 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1/k"
+                ],
+                "name": "zw[].k",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "message": "item 2 of zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says the items the count can't decide once with two items, with no item of xs in front",
+        "rules": [
+          "for.roots",
+          "tally.whose",
+          "problems.same_path",
+          "problems.where_said",
+          "row.parts"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 5
+                },
+                {
+                  "n": 6
+                }
+              ],
+              "zr": 1,
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ],
+              "zm": {
+                "a": {
+                  "k": 1
+                },
+                "b": {
+                  "k": null
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "member",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zm/b/k"
+                        ],
+                        "name": "zm.b.k",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zm/b"
+                    ],
+                    "message": "k is null",
+                    "name": "member b of zm",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zm/a",
+                      "/ts/0/zm/b"
+                    ],
+                    "name": "count of member of zm whose k is at least 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/member/assert"
+                ],
+                "message": "",
+                "name": "count of member of zm whose k is at least 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zm/a",
+                  "/ts/0/zm/b"
+                ],
+                "name": "count of member of zm whose k is at least 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zm/a",
+                  "/ts/0/zm/b"
+                ],
+                "name": "zm",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": null
+                  }
+                ]
+              }
+            ],
+            "message": "member b of zm: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "that",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zw/1/k"
+                        ],
+                        "name": "zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zw/0/k",
+                      "/ts/0/zw/1/k"
+                    ],
+                    "name": "count of zw.k that is at least 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/that/assert"
+                ],
+                "message": "",
+                "name": "count of zw.k that is at least 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1/k"
+                ],
+                "name": "count of zw.k that is at least 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1/k"
+                ],
+                "name": "zw[].k",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "message": "item 2 of zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of whose whose or that can't decide an item, over a root from params, input or a part, or with is or is in, in a sentence under a for line, reads the root once, before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id",
+          "has": {
+            "p": "pd"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "params": {
+              "for": "every xs, if any, as x",
+              "assert": "count of $params.zw whose k is 1 is at most x.n"
+            },
+            "input": {
+              "for": "every xs, if any, as x",
+              "assert": "count of $input.zw whose k is 1 is at most x.n"
+            },
+            "part": {
+              "for": "every xs, if any, as x",
+              "assert": "count of p.zw whose k is 1 is at most x.n"
+            },
+            "that": {
+              "for": "every xs, if any, as x",
+              "assert": "count of $params.zn.k that is 1 is at most x.n"
+            },
+            "in": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.l is at most x.n"
+            },
+            "is": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zv whose k is $params.n is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "key": "zw",
+      "zw": [
+        {
+          "k": 1
+        },
+        {
+          "k": "z"
+        }
+      ],
+      "zn": [
+        {
+          "k": 1
+        },
+        {}
+      ],
+      "l": [
+        1
+      ],
+      "n": 1
+    },
+    "cases": [
+      {
+        "description": "fails on an empty list with if any and says the items each count can't decide once, as it says them alone",
+        "rules": [
+          "for.roots",
+          "tally.whose",
+          "problems.same_path",
+          "problems.where_said"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "pd": {
+                "zw": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              "mm": {
+                "zw": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ],
+              "zv": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": {
+                    "a": 1
+                  }
+                }
+              ],
+              "ys": [
+                {
+                  "zw": [
+                    {
+                      "k": 1
+                    },
+                    {
+                      "k": "z"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "zw": [
+            {
+              "k": 1
+            },
+            {
+              "k": "z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "in",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zw/1/k"
+                        ],
+                        "name": "zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zw/0",
+                      "/ts/0/zw/1"
+                    ],
+                    "name": "count of zw whose k is in $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/in/assert"
+                ],
+                "message": "",
+                "name": "count of zw whose k is in $params.l is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "count of zw whose k is in $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "input",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/zw/1/k"
+                        ],
+                        "name": "$input.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of $input.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/zw/0",
+                      "/zw/1"
+                    ],
+                    "name": "count of $input.zw whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/input/assert"
+                ],
+                "message": "",
+                "name": "count of $input.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/zw/0",
+                  "/zw/1"
+                ],
+                "name": "$input.zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/zw/0",
+                  "/zw/1"
+                ],
+                "name": "count of $input.zw whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $input.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "is",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zv/1/k"
+                        ],
+                        "name": "zv[1].k",
+                        "outcome": "unusable",
+                        "value": {
+                          "a": 1
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/1"
+                    ],
+                    "message": "k is {\"a\": 1}, which isn't a number",
+                    "name": "item 2 of zv",
+                    "value": {
+                      "k": {
+                        "a": 1
+                      }
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zv/0",
+                      "/ts/0/zv/1"
+                    ],
+                    "name": "count of zv whose k equals $params.n",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/is/assert"
+                ],
+                "message": "",
+                "name": "count of zv whose k equals $params.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zv/0",
+                  "/ts/0/zv/1"
+                ],
+                "name": "count of zv whose k equals $params.n",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0",
+                  "/ts/0/zv/1"
+                ],
+                "name": "zv[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of zv: k is {\"a\": 1}, which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "params",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/zw/1/k"
+                        ],
+                        "name": "$params.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of $params.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/zw/0",
+                      "$params:/zw/1"
+                    ],
+                    "name": "count of $params.zw whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/params/assert"
+                ],
+                "message": "",
+                "name": "count of $params.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/zw/0",
+                  "$params:/zw/1"
+                ],
+                "name": "$params.zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/zw/0",
+                  "$params:/zw/1"
+                ],
+                "name": "count of $params.zw whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "part",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/pd/zw/1/k"
+                        ],
+                        "name": "p.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/pd/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of p.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/pd/zw/0",
+                      "/ts/0/pd/zw/1"
+                    ],
+                    "name": "count of p.zw whose k is 1",
+                    "part": {
+                      "id": null,
+                      "name": "p"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/part/assert"
+                ],
+                "message": "",
+                "name": "count of p.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/pd/zw/0",
+                  "/ts/0/pd/zw/1"
+                ],
+                "name": "count of p.zw whose k is 1",
+                "part": {
+                  "id": null,
+                  "name": "p"
+                },
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/pd/zw/0",
+                  "/ts/0/pd/zw/1"
+                ],
+                "name": "p.zw[]",
+                "outcome": "usable",
+                "part": {
+                  "id": null,
+                  "name": "p"
+                },
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of p.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "that",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/zn/1"
+                        ],
+                        "name": "$params.zn[1].k",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/zn/1"
+                    ],
+                    "message": "k is missing",
+                    "name": "item 2 of $params.zn",
+                    "value": {}
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/zn/0/k",
+                      "$params:/zn/1"
+                    ],
+                    "name": "count of $params.zn.k that is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/that/assert"
+                ],
+                "message": "",
+                "name": "count of $params.zn.k that is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/zn/0/k",
+                  "$params:/zn/1"
+                ],
+                "name": "$params.zn[].k",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/zn/0/k",
+                  "$params:/zn/1"
+                ],
+                "name": "count of $params.zn.k that is 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.zn: k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "with two items, says the items each count can't decide once, with no item of the line in front",
+        "rules": [
+          "for.roots",
+          "tally.whose",
+          "problems.same_path",
+          "problems.where_said"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 5
+                },
+                {
+                  "n": 6
+                }
+              ],
+              "pd": {
+                "zw": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              "mm": {
+                "zw": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ],
+              "zv": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": {
+                    "a": 1
+                  }
+                }
+              ],
+              "ys": [
+                {
+                  "zw": [
+                    {
+                      "k": 1
+                    },
+                    {
+                      "k": "z"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "zw": [
+            {
+              "k": 1
+            },
+            {
+              "k": "z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "in",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zw/1/k"
+                        ],
+                        "name": "zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zw/0",
+                      "/ts/0/zw/1"
+                    ],
+                    "name": "count of zw whose k is in $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/in/assert"
+                ],
+                "message": "",
+                "name": "count of zw whose k is in $params.l is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "count of zw whose k is in $params.l",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "input",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/zw/1/k"
+                        ],
+                        "name": "$input.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of $input.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/zw/0",
+                      "/zw/1"
+                    ],
+                    "name": "count of $input.zw whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/input/assert"
+                ],
+                "message": "",
+                "name": "count of $input.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/zw/0",
+                  "/zw/1"
+                ],
+                "name": "$input.zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/zw/0",
+                  "/zw/1"
+                ],
+                "name": "count of $input.zw whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $input.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "is",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zv/1/k"
+                        ],
+                        "name": "zv[1].k",
+                        "outcome": "unusable",
+                        "value": {
+                          "a": 1
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/1"
+                    ],
+                    "message": "k is {\"a\": 1}, which isn't a number",
+                    "name": "item 2 of zv",
+                    "value": {
+                      "k": {
+                        "a": 1
+                      }
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zv/0",
+                      "/ts/0/zv/1"
+                    ],
+                    "name": "count of zv whose k equals $params.n",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/is/assert"
+                ],
+                "message": "",
+                "name": "count of zv whose k equals $params.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zv/0",
+                  "/ts/0/zv/1"
+                ],
+                "name": "count of zv whose k equals $params.n",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0",
+                  "/ts/0/zv/1"
+                ],
+                "name": "zv[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of zv: k is {\"a\": 1}, which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "params",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/zw/1/k"
+                        ],
+                        "name": "$params.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of $params.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/zw/0",
+                      "$params:/zw/1"
+                    ],
+                    "name": "count of $params.zw whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/params/assert"
+                ],
+                "message": "",
+                "name": "count of $params.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/zw/0",
+                  "$params:/zw/1"
+                ],
+                "name": "$params.zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/zw/0",
+                  "$params:/zw/1"
+                ],
+                "name": "count of $params.zw whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "part",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/pd/zw/1/k"
+                        ],
+                        "name": "p.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/pd/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of p.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/pd/zw/0",
+                      "/ts/0/pd/zw/1"
+                    ],
+                    "name": "count of p.zw whose k is 1",
+                    "part": {
+                      "id": null,
+                      "name": "p"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/part/assert"
+                ],
+                "message": "",
+                "name": "count of p.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/pd/zw/0",
+                  "/ts/0/pd/zw/1"
+                ],
+                "name": "count of p.zw whose k is 1",
+                "part": {
+                  "id": null,
+                  "name": "p"
+                },
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/pd/zw/0",
+                  "/ts/0/pd/zw/1"
+                ],
+                "name": "p.zw[]",
+                "outcome": "usable",
+                "part": {
+                  "id": null,
+                  "name": "p"
+                },
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of p.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "that",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/zn/1"
+                        ],
+                        "name": "$params.zn[1].k",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/zn/1"
+                    ],
+                    "message": "k is missing",
+                    "name": "item 2 of $params.zn",
+                    "value": {}
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/zn/0/k",
+                      "$params:/zn/1"
+                    ],
+                    "name": "count of $params.zn.k that is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/that/assert"
+                ],
+                "message": "",
+                "name": "count of $params.zn.k that is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/zn/0/k",
+                  "$params:/zn/1"
+                ],
+                "name": "$params.zn[].k",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/zn/0/k",
+                  "$params:/zn/1"
+                ],
+                "name": "count of $params.zn.k that is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.zn: k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of or sum of whose whose or that can't decide an item, over a root read through a named by key, a parent or an earlier line's alias, in a sentence under a for line, reads the root once, before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id",
+          "has": {
+            "p": "pd"
+          }
+        },
+        "pa": {
+          "from": "pas",
+          "identified_by": "id"
+        },
+        "c": {
+          "from": "every pa.ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "keyed": {
+              "for": "every xs, if any, as x",
+              "assert": "count of mm named by $params.key whose k is 1 is at most x.n"
+            },
+            "sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of mm named by $params.key.k that is at least 1 is at most x.n"
+            },
+            "earlier": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "count of y.zw whose k is 1 is at most x.n"
+            }
+          }
+        },
+        "rc": {
+          "subject": "c",
+          "checks": {
+            "parent": {
+              "for": "every xs, if any, as x",
+              "assert": "count of pa.zw whose k is 1 is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "key": "zw",
+      "zw": [
+        {
+          "k": 1
+        },
+        {
+          "k": "z"
+        }
+      ],
+      "zn": [
+        {
+          "k": 1
+        },
+        {}
+      ],
+      "l": [
+        1
+      ],
+      "n": 1
+    },
+    "cases": [
+      {
+        "description": "fails on an empty list with if any and says the items each count can't decide once, as it says them alone",
+        "rules": [
+          "for.roots",
+          "tally.whose",
+          "problems.same_path",
+          "problems.where_said"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "pd": {
+                "zw": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              "mm": {
+                "zw": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ],
+              "zv": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": {
+                    "a": 1
+                  }
+                }
+              ],
+              "ys": [
+                {
+                  "zw": [
+                    {
+                      "k": 1
+                    },
+                    {
+                      "k": "z"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "zw": [
+            {
+              "k": 1
+            },
+            {
+              "k": "z"
+            }
+          ],
+          "pas": [
+            {
+              "id": "P",
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ],
+              "ts": [
+                {
+                  "id": "c1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "earlier",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/earlier/assert"
+                ],
+                "message": "item 1 of ys: item 2 of y.zw: k is \"z\", which isn't a number",
+                "name": "count of y.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "zw": [
+                      {
+                        "k": 1
+                      },
+                      {
+                        "k": "z"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: item 2 of y.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "keyed",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/mm/zw/1/k"
+                        ],
+                        "name": "mm.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/mm/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of mm.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/mm/zw/0",
+                      "/ts/0/mm/zw/1"
+                    ],
+                    "name": "count of mm named by $params.key whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/keyed/assert"
+                ],
+                "message": "",
+                "name": "count of mm named by $params.key whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/mm/zw/0",
+                  "/ts/0/mm/zw/1"
+                ],
+                "name": "count of mm named by $params.key whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/mm/zw/0",
+                  "/ts/0/mm/zw/1"
+                ],
+                "name": "mm named by $params.key[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of mm.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/mm/zw/1/k"
+                        ],
+                        "name": "mm.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/mm/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of mm.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/mm/zw/0/k",
+                      "/ts/0/mm/zw/1/k"
+                    ],
+                    "name": "sum of mm named by $params.key.k that is at least 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of mm named by $params.key.k that is at least 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/mm/zw/0/k",
+                  "/ts/0/mm/zw/1/k"
+                ],
+                "name": "mm named by $params.key[].k",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "z"
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/mm/zw/0/k",
+                  "/ts/0/mm/zw/1/k"
+                ],
+                "name": "sum of mm named by $params.key.k that is at least 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of mm.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "parent",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/pas/0/zw/1/k"
+                        ],
+                        "name": "pa.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/pas/0/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of pa.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/pas/0/zw/0",
+                      "/pas/0/zw/1"
+                    ],
+                    "name": "count of pa.zw whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/rc/checks/parent/assert"
+                ],
+                "message": "",
+                "name": "count of pa.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/pas/0/zw/0",
+                  "/pas/0/zw/1"
+                ],
+                "name": "count of pa.zw whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/pas/0/zw/0",
+                  "/pas/0/zw/1"
+                ],
+                "name": "pa.zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of pa.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "rc",
+            "subject": {
+              "id": "c1",
+              "in": {
+                "pa": "P"
+              },
+              "type": "c"
+            }
+          }
+        ]
+      },
+      {
+        "description": "with two items, says the items each count can't decide once, with no item of the line in front",
+        "rules": [
+          "for.roots",
+          "tally.whose",
+          "problems.same_path",
+          "problems.where_said"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 5
+                },
+                {
+                  "n": 6
+                }
+              ],
+              "pd": {
+                "zw": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              "mm": {
+                "zw": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ],
+              "zv": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": {
+                    "a": 1
+                  }
+                }
+              ],
+              "ys": [
+                {
+                  "zw": [
+                    {
+                      "k": 1
+                    },
+                    {
+                      "k": "z"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "zw": [
+            {
+              "k": 1
+            },
+            {
+              "k": "z"
+            }
+          ],
+          "pas": [
+            {
+              "id": "P",
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ],
+              "ts": [
+                {
+                  "id": "c1",
+                  "xs": [
+                    {
+                      "n": 5
+                    },
+                    {
+                      "n": 6
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "earlier",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/ys/0/zw/0",
+                              "/ts/0/ys/0/zw/1"
+                            ],
+                            "name": "count of y.zw whose k is 1",
+                            "value": null
+                          },
+                          {
+                            "locations": [
+                              "/ts/0/ys/0/zw/0",
+                              "/ts/0/ys/0/zw/1"
+                            ],
+                            "name": "y.zw[]",
+                            "outcome": "usable",
+                            "value": [
+                              {
+                                "k": 1
+                              },
+                              {
+                                "k": "z"
+                              }
+                            ]
+                          },
+                          {
+                            "locations": [
+                              "/ts/0/xs/0/n"
+                            ],
+                            "name": "x.n",
+                            "outcome": "usable",
+                            "value": 5
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/ts/0/xs/0"
+                        ],
+                        "message": "item 2 of y.zw: k is \"z\", which isn't a number",
+                        "name": "item 1 of xs",
+                        "value": {
+                          "n": 5
+                        }
+                      },
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/ys/0/zw/0",
+                              "/ts/0/ys/0/zw/1"
+                            ],
+                            "name": "count of y.zw whose k is 1",
+                            "value": null
+                          },
+                          {
+                            "locations": [
+                              "/ts/0/ys/0/zw/0",
+                              "/ts/0/ys/0/zw/1"
+                            ],
+                            "name": "y.zw[]",
+                            "outcome": "usable",
+                            "value": [
+                              {
+                                "k": 1
+                              },
+                              {
+                                "k": "z"
+                              }
+                            ]
+                          },
+                          {
+                            "locations": [
+                              "/ts/0/xs/1/n"
+                            ],
+                            "name": "x.n",
+                            "outcome": "usable",
+                            "value": 6
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/ts/0/xs/1"
+                        ],
+                        "message": "item 2 of y.zw: k is \"z\", which isn't a number",
+                        "name": "item 2 of xs",
+                        "value": {
+                          "n": 6
+                        }
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/ys/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of ys",
+                    "value": {
+                      "zw": [
+                        {
+                          "k": 1
+                        },
+                        {
+                          "k": "z"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/earlier/assert"
+                ],
+                "message": "item 1 of ys: item 2 of y.zw: k is \"z\", which isn't a number",
+                "name": "count of y.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "zw": [
+                      {
+                        "k": 1
+                      },
+                      {
+                        "k": "z"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: item 2 of y.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "keyed",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/mm/zw/1/k"
+                        ],
+                        "name": "mm.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/mm/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of mm.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/mm/zw/0",
+                      "/ts/0/mm/zw/1"
+                    ],
+                    "name": "count of mm named by $params.key whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/keyed/assert"
+                ],
+                "message": "",
+                "name": "count of mm named by $params.key whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/mm/zw/0",
+                  "/ts/0/mm/zw/1"
+                ],
+                "name": "count of mm named by $params.key whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/mm/zw/0",
+                  "/ts/0/mm/zw/1"
+                ],
+                "name": "mm named by $params.key[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of mm.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/mm/zw/1/k"
+                        ],
+                        "name": "mm.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/mm/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of mm.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/mm/zw/0/k",
+                      "/ts/0/mm/zw/1/k"
+                    ],
+                    "name": "sum of mm named by $params.key.k that is at least 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of mm named by $params.key.k that is at least 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/mm/zw/0/k",
+                  "/ts/0/mm/zw/1/k"
+                ],
+                "name": "mm named by $params.key[].k",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "z"
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/mm/zw/0/k",
+                  "/ts/0/mm/zw/1/k"
+                ],
+                "name": "sum of mm named by $params.key.k that is at least 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of mm.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "parent",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/pas/0/zw/1/k"
+                        ],
+                        "name": "pa.zw[1].k",
+                        "outcome": "unusable",
+                        "value": "z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/pas/0/zw/1"
+                    ],
+                    "message": "k is \"z\", which isn't a number",
+                    "name": "item 2 of pa.zw",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/pas/0/zw/0",
+                      "/pas/0/zw/1"
+                    ],
+                    "name": "count of pa.zw whose k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/rc/checks/parent/assert"
+                ],
+                "message": "",
+                "name": "count of pa.zw whose k is 1 is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/pas/0/zw/0",
+                  "/pas/0/zw/1"
+                ],
+                "name": "count of pa.zw whose k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/pas/0/zw/0",
+                  "/pas/0/zw/1"
+                ],
+                "name": "pa.zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": "z"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/pas/0/ts/0/xs/0",
+                  "/pas/0/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 5
+                  },
+                  {
+                    "n": 6
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of pa.zw: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "rc",
+            "subject": {
+              "id": "c1",
+              "in": {
+                "pa": "P"
+              },
+              "type": "c"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of whose whose or that reads the line's alias only as a named by key, in a sentence under a for line, is judged for each item of the line, not read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "keyed": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most x.n"
+            },
+            "second": {
+              "for": "every vs as v, every v.ys, if any, as y",
+              "assert": "count of zw whose k is in $params.m named by y is at most y.n"
+            },
+            "that": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that is in $params.m named by x is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list with if any, because the whose reads the line's alias and no item of the line runs it",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "vs": [
+                {
+                  "ys": []
+                }
+              ],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "keyed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "second",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "v.ys[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/vs/0"
+                ],
+                "name": "vs[]",
+                "value": [
+                  {
+                    "ys": []
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "that",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1/k"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an earlier line's alias of the wrong type, on the right of a count's whose in a sentence under a second for line over an empty list, fails the check",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "earlier": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "count of zw whose k is at most y.rv is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable with the item of ys in front when y.rv is an object, though xs is empty",
+        "rules": [
+          "for.roots",
+          "tally.walk"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "ys": [
+                {
+                  "rv": {
+                    "o": 1
+                  }
+                }
+              ],
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "earlier",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/earlier/assert"
+                ],
+                "message": "item 1 of ys: y.rv is {\"o\": 1}, which isn't a number",
+                "name": "count of zw whose k is at most y.rv is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "rv": {
+                      "o": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.rv is {\"o\": 1}, which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's or sum's that which decides each item, or reads the line's alias, in a sentence under a for line over an empty list with if any, passes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "exists": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that exists is at most x.n"
+            },
+            "exists_sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zw.k that exists is at most x.n"
+            },
+            "alias": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that is x.v is at most x.n"
+            },
+            "alias_sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zv.k that is x.v is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when an item has no k, which exists leaves out, and when the that reads the line's alias, since no item of the line runs it",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "message.items"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "v": 2
+                }
+              ],
+              "zv": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "alias",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "alias_sum",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0/k",
+                  "/ts/0/zv/1/k"
+                ],
+                "name": "zv[].k",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "exists",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "count of zw.k that exists",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "exists_sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "sum of zw.k that exists",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "keyed": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most 5"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": [
+          1,
+          2
+        ],
+        "b": [
+          1
+        ]
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when each item's count is at most 5",
+        "rules": [
+          "for.roots",
+          "tally.whose"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                "a",
+                "b"
+              ],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "keyed",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes on an empty list with if any, because the sentence reads the line's alias and no item runs it",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "keyed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of whose whose reads the line's alias only as a named by key leaves the items it can't decide to each item of the line, so an empty list passes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "input": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $input.m named by x is at most x.n"
+            },
+            "params": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list with if any though an item has no k, because the whose reads the line's alias",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "v": 2
+                }
+              ]
+            }
+          ],
+          "m": {
+            "a": [
+              1,
+              2
+            ]
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "input",
+            "inputs": [
+              {
+                "locations": [
+                  "/m"
+                ],
+                "name": "$input.m",
+                "value": {
+                  "a": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "params",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's whose that reads a root before a named by key the counted item holds reads that root once, before any item, in a sentence under a for line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "if_any": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by key is at most x.n"
+            },
+            "no_if_any": {
+              "for": "every xs as x",
+              "assert": "count of zw whose k is in $params.m named by key is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": "s"
+    },
+    "cases": [
+      {
+        "description": "fails on an empty list as unusable and says the root once, as the count says it alone",
+        "rules": [
+          "for.roots",
+          "tally.whose"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1,
+                  "key": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "if_any",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zw/0"
+                    ],
+                    "name": "count of zw whose k is in $params.m named by key",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/if_any/assert"
+                ],
+                "message": "$params.m is \"s\", which isn't an object",
+                "name": "count of zw whose k is in $params.m named by key is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0"
+                ],
+                "name": "count of zw whose k is in $params.m named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0"
+                ],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1,
+                    "key": "a"
+                  }
+                ]
+              }
+            ],
+            "message": "$params.m is \"s\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "no_if_any",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zw/0"
+                    ],
+                    "name": "count of zw whose k is in $params.m named by key",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/no_if_any/assert"
+                ],
+                "message": "$params.m is \"s\", which isn't an object",
+                "name": "count of zw whose k is in $params.m named by key is at most x.n"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zw/0"
+                ],
+                "name": "count of zw whose k is in $params.m named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0"
+                ],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1,
+                    "key": "a"
+                  }
+                ]
+              }
+            ],
+            "message": "$params.m is \"s\", which isn't an object; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails on an empty list as unusable when the counted list is empty too",
+        "rules": [
+          "for.roots",
+          "tally.whose"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "if_any",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of zw whose k is in $params.m named by key",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/if_any/assert"
+                ],
+                "message": "$params.m is \"s\", which isn't an object",
+                "name": "count of zw whose k is in $params.m named by key is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of zw whose k is in $params.m named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.m is \"s\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "no_if_any",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of zw whose k is in $params.m named by key",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/no_if_any/assert"
+                ],
+                "message": "$params.m is \"s\", which isn't an object",
+                "name": "count of zw whose k is in $params.m named by key is at most x.n"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of zw whose k is in $params.m named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.m is \"s\", which isn't an object; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's whose that reads $params or $input through a named by key that is the line's alias leaves the part before the key to each item of the line, so an empty list passes when that part is missing or null",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "params": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most x.n"
+            },
+            "input": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $input.m named by x is at most x.n"
+            },
+            "params_5": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most 5"
+            }
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "passes on an empty list with if any though $params.m is missing, $input.m is null and an item has no k, because each sentence reads the line's alias",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "v": 2
+                }
+              ]
+            }
+          ],
+          "m": null
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "input",
+            "inputs": [
+              {
+                "locations": [
+                  "/m"
+                ],
+                "name": "$input.m",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "params",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "params_5",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's whose or that that reads the line's alias only as a named by key and is compared with a number leaves the items it can't decide to each item of the line, so an empty list passes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "whose_5": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw whose k is in $params.m named by x is at most 5"
+            },
+            "that": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that is in $params.m named by x is at most x.n"
+            },
+            "that_5": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zw.k that is in $params.m named by x is at most 5"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list with if any though an item has no k, because each sentence reads the line's alias",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "v": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "that",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "that_5",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "whose_5",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's whose or a sum's that that reads a root through a named by key that is the line's alias or an earlier line's alias is judged for each item, with the key that item holds",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "sum": {
+              "for": "every xs as x",
+              "assert": "sum of zw.k that is at most $input.m named by x is at most 100"
+            },
+            "earlier": {
+              "for": "every ws as w, every ys, if any, as y",
+              "assert": "count of zw whose k is in $params.m named by w is at most y.n"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when each item's sum or count passes, and on an empty second list with if any",
+        "rules": [
+          "for.roots",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                "a",
+                "b"
+              ],
+              "ws": [
+                "a"
+              ],
+              "ys": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 3
+                }
+              ]
+            }
+          ],
+          "m": {
+            "a": 5,
+            "b": 5
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "earlier",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/ws/0"
+                ],
+                "name": "ws[]",
+                "value": [
+                  "a"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/m"
+                ],
+                "name": "$input.m",
+                "value": {
+                  "a": 5,
+                  "b": 5
+                }
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1/k"
+                ],
+                "name": "zw[].k",
+                "value": [
+                  1,
+                  3
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

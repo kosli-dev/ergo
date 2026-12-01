@@ -29,10 +29,83 @@ else := _named_root_states(subj, c)
 
 _walk_roots_on := false
 
-_named_root_states(subj, c) := _plain_root_states(subj, c) | {st |
+_named_root_states(subj, c) := (_plain_root_states(subj, c) | {st |
 	some y in (_walked_tallies(c) | _whose_sums(subj, c))
 	some st in _walked_tally_states(subj, y)
 	st in _failed_read_states
+}) | {st |
+	some y in _undecided_tallies(subj, c)
+	some st in _undecided_states(subj, y)
+}
+
+_undecided_tallies(subj, c) := {y |
+	some y in _line_tallies(c)
+	object.get(y, "whose", []) != []
+	p := y[_basic_form(y)]
+	is_array(p)
+	not _unbound_alias(p)
+	not _unbound_name_step(p)
+	_reads_unbound_alias(c)
+	not _tally_root_failed(subj, c, p)
+	not _whose_reads_unbound(y)
+	_undecided_states(subj, y) != set()
+}
+
+_undecided_states(subj, y) := {cause |
+	w := _tally_walk(subj, y)
+	alone := _undecided_alone(subj, y)
+	flaws := [_cond_flaw(c) | some c in alone.whose]
+	some e in w.items
+	not _tally_left_out(alone, e, flaws)
+	some i, c in alone.whose
+	cause := _tally_focus_cause(c, e, flaws[i])
+	cause in _failed_read_states
+} | _tally_keyed_root_states(subj, _undecided_alone(subj, y), [])
+
+_undecided_alone(subj, y) := object.union(y, {"whose": [_undecided_cond(subj, c) | some c in y.whose]})
+
+_undecided_cond(subj, c) := c if {
+	every p in _root_reads(c) {
+		_root_found(subj, p)
+		not _root_kind(subj, c, p)
+	}
+} else := _root_stand_in(c)
+
+_root_found(_, p) if {
+	_builtin(p)
+	_ref_state(p) == "value"
+}
+
+_root_found(subj, p) if {
+	not _builtin(p)
+	_read_state(subj, _as_subject_part(p)) == "value"
+}
+
+_undecided_paths(subj, c) := {y[_basic_form(y)] | some y in _undecided_tallies(subj, c)}
+
+_undecided_root(subj, c, p) := _undecided_alone(subj, y) if {
+	some y in _undecided_tallies(subj, c)
+	y[_basic_form(y)] == p
+}
+
+_tally_root_failed(subj, c, p) if _tally_root_fault(subj, c, p).state != ""
+
+_reads_unbound_alias(c) if {
+	walk(c, [_, p])
+	is_array(p)
+	count(p) > 0
+	_unbound_alias(p)
+}
+
+_reads_unbound_alias(c) if {
+	walk(c, [_, p])
+	is_array(p)
+	_unbound_name_step(p)
+}
+
+_whose_reads_unbound(y) if {
+	some c in y.whose
+	_reads_unbound_alias(c)
 }
 
 _whose_sums(subj, c) := {y |
@@ -119,8 +192,9 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 _m_cond_root_texts(subj, c) := _once([x[1] | some x in _m_cond_root_said(subj, c)])
 
 _m_cond_root_said(subj, c) := _once([[st, m] |
-	ys := _walked_tallies(c) | _whose_sums(subj, c)
-	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c))]
+	undecided := _undecided_paths(subj, c)
+	ys := {y | some y in (_walked_tallies(c) | _whose_sums(subj, c)); not y[_basic_form(y)] in undecided}
+	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c) | undecided)]
 	some st in _cause_precedence
 	some m in array.concat(
 		[m | some [p, s] in reads; s == st; m := _m_for_root_text(subj, c, p, st)],
@@ -140,6 +214,8 @@ _m_root_said_all(subj, c) := [[st, m] |
 
 _m_for_root_text(subj, c, p, st) := f.msg if {
 	f := _tally_root_fault(subj, c, p)
+} else := _message({"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}, subj, st) if {
+	_undecided_root(subj, c, p)
 } else := _m_isnt(_root_written_label(p), _root_keyed_value(subj, p), k) if k := _root_kind(subj, c, p)
 
 else := _m_isnt(_root_label(p), v, _text_items_kind) if {
@@ -233,6 +309,8 @@ _presence_path(c, x) if {
 _root_state(subj, c, p, lists) := "not_an_object" if {
 	_input_one_root(c, p)
 	is_array(data.ergo_document)
+} else := _worst_of(_undecided_states(subj, _undecided_root(subj, c, p))) if {
+	_undecided_root(subj, c, p)
 } else := f.state if {
 	f := _tally_root_fault(subj, c, p)
 } else := "unusable" if {

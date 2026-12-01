@@ -821,3 +821,20 @@ fn an_assertion_that_reads_the_alias_and_fails_on_a_root_a_plus_adds_holds_the_s
         ]
     );
 }
+
+#[test]
+fn an_assertion_that_reads_the_alias_and_fails_only_on_an_item_its_count_whose_cant_decide_has_the_entries_it_has_alone()
+ {
+    assert_eq!(
+        entries(
+            "every xs, if any, as x",
+            json!(["count of zw whose k is 1 is at most x.n"]),
+            json!({"xs": [], "zw": [{"k": 1}, {"k": "z"}]}),
+            json!({}),
+        ),
+        [
+            "assertion count of zw whose k is 1 is at most x.n [unusable] \"\" (\"count of zw whose k is 1\" null)",
+            "  item item 2 of zw [unusable] \"k is \\\"z\\\", which isn't a number\" (\"zw[1].k\" \"unusable\")"
+        ]
+    );
+}

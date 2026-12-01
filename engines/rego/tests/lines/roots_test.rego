@@ -509,6 +509,104 @@ test_a_root_named_by_a_key_that_a_sentence_under_a_for_line_compares_or_adds_is_
 	}
 }
 
+test_an_item_a_count_whose_cant_decide_in_a_sentence_under_a_for_line_is_read_before_any_item if {
+	subj := {"xs": [], "zr": 1, "zw": [{"k": 1}, {"k": "z"}], "zm": {"a": {"k": 1}, "b": {"k": null}}}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["count of zw whose k is 1 is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw whose k is at least $params.q is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw whose k is at least $params.min is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`, "$params.min is missing"]],
+		["count of member of zm whose k is at least 1 is at most x.n", "null", ["member b of zm: k is null"]],
+		["1 plus count of zw whose $params.q is at most k is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw.k that is at least $params.q is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw whose k is at least zr is at most x.n", "absent", ["item 1 of zw: zr is missing; item 2 of zw: zr is missing"]],
+		["count of zw whose k is at least x.n is 0", "", []],
+		["count of zw whose k exists is at most x.n", "", []],
+	] {
+		[assertion, flaw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"q": 1}
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"q": 1}
+	}
+}
+
+test_an_item_a_count_whose_cant_decide_is_read_before_any_item_whatever_the_root_and_the_phrase_of_its_whose if {
+	bad := [{"k": 1}, {"k": "z"}]
+	subj := {"xs": [], "mm": {"zw": bad}, "zw": bad, "zv": [{"k": 1}, {"k": {"a": 1}}], "zt": [{"k": "2020-01-01T00:00:00Z"}, {"k": 5}], "zl": [1]}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	params := {"key": "zw", "zw": bad, "zn": [{"k": 1}, {}], "l": [1], "n": 1, "t": "2020-06-01T00:00:00Z"}
+	document := {"zw": bad, "zm": [{"k": 1}, {"k": null}], "zl": [1]}
+	every row in [
+		["count of mm named by $params.key whose k is 1 is at most x.n", "unusable", [`item 2 of mm.zw: k is "z", which isn't a number`]],
+		["count of $params.zw whose k is 1 is at most x.n", "unusable", [`item 2 of $params.zw: k is "z", which isn't a number`]],
+		["count of $input.zw whose k is 1 is at most x.n", "unusable", [`item 2 of $input.zw: k is "z", which isn't a number`]],
+		["count of $params.zw.k that is 1 is at most x.n", "unusable", [`item 2 of $params.zw: k is "z", which isn't a number`]],
+		["count of $params.zn.k that is 1 is at most x.n", "absent", ["item 2 of $params.zn: k is missing"]],
+		["sum of $input.zm.k that is at least 1 is at most x.n", "null", ["item 2 of $input.zm: k is null"]],
+		["sum of mm named by $params.key.k that is at least 1 is at most x.n", "unusable", [`item 2 of mm.zw: k is "z", which isn't a number`]],
+		["count of zw whose k is in $params.l is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zw whose k is in $input.zl is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zv whose k is not in $params.l is at most x.n", "unusable", [`item 2 of zv: k is {"a": 1}, which isn't a number`]],
+		["count of zv whose k is $params.n is at most x.n", "unusable", [`item 2 of zv: k is {"a": 1}, which isn't a number`]],
+		["count of zw whose k is not $params.n is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["count of zt whose k is before $params.t is at most x.n", "unusable", [`item 2 of zt: k is 5, which isn't a time written like "2020-06-01T00:00:00Z"`]],
+	] {
+		[assertion, flaw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params with data.ergo_document as document
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params with data.ergo_document as document
+	}
+}
+
+test_a_count_whose_that_reads_the_line_alias_only_as_a_named_by_key_is_not_read_before_any_item if {
+	subj := {"xs": [], "zw": [{"k": 1}, {"k": 2}], "m": {"a": [1, 2]}, "zm": {"a": {"k": 1}}}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	params := {"m": {"a": [1, 2]}}
+	document := {"m": {"a": [1, 2]}}
+	every assertion in [
+		"count of zw whose k is in $params.m named by x is at most x.n",
+		"count of zw whose k is in m named by x is at most x.n",
+		"count of zw whose k is in $input.m named by x is at most x.n",
+		"count of zw whose k is in $params.m named by x.key is at most x.n",
+		"count of zw.k that is in $params.m named by x is at most x.n",
+		"count of member of zm whose k is in $params.m named by x is at most x.n",
+		"count of zw whose k is m named by x is at most x.n",
+	] {
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as params with data.ergo_document as document
+		ergo._walk_root_msgs(check, subj) == [] with input as names with data.ergo_params as params with data.ergo_document as document
+	}
+}
+
+test_a_count_whose_that_reads_a_root_before_a_key_the_counted_item_holds_takes_the_worst_cause_of_the_root_and_the_items if {
+	subj := {"xs": [], "zw": [{"k": 1}]}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is at least $params.m named by key is at most x.n"})
+	ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": "s"}
+	ergo._walk_root_msgs(check, subj) == [`$params.m is "s", which isn't an object; item 1 of zw: key is missing`] with input as names with data.ergo_params as {"m": "s"}
+}
+
+test_a_count_whose_that_reads_a_root_before_a_key_the_counted_item_holds_reads_that_root_when_the_counted_list_is_empty if {
+	subj := {"xs": [], "zw": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is at least $params.m named by key is at most x.n"})
+	ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": "s"}
+	ergo._walk_root_msgs(check, subj) == [`$params.m is "s", which isn't an object`] with input as names with data.ergo_params as {"m": "s"}
+}
+
+test_an_item_a_count_that_cant_decide_is_said_once_when_the_walk_to_its_value_also_fails_on_it if {
+	subj := {"xs": []}
+	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	every row in [
+		["count of $params.zw.k that is at most zr is at most x.n", [{"k": 1}, 3], ["item 1 of $params.zw: k is 1, which isn't an object; item 2 of $params.zw is 3, which isn't an object"]],
+		["count of $params.zw.k that is after zr is at most x.n", [{"k": 1}, {"v": 2}], ["item 1 of $params.zw: k is 1, which isn't an object; item 2 of $params.zw: k is missing"]],
+	] {
+		[assertion, zw, said] := row
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"zw": zw}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])

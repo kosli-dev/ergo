@@ -1888,7 +1888,24 @@ impl For {
                 }
             }
         }
+        for list in undecided_count_clauses(&sentence.check, &outer) {
+            for line in super::clause::lines(&list.said) {
+                push_new(&mut texts, line);
+            }
+        }
         texts
+    }
+
+    /// What the sentence at `idx` says about the items that a `count of`'s
+    /// `whose` can't decide, when the count reads a root from outside the
+    /// items and its `whose` reads no alias of the line: one line per count.
+    pub fn undecided_roots(&self, idx: usize, ctx: &Ctx) -> Vec<String> {
+        self.sentences
+            .get(idx)
+            .map(|sentence| {
+                super::clause::lines(&undecided_count_clauses(&sentence.check, &outer_ctx(ctx)))
+            })
+            .unwrap_or_default()
     }
 
     /// What the `whose` clauses of the `for` line's own items say about a
@@ -2051,14 +2068,16 @@ impl For {
             .is_some_and(|at| !at.value.is_object());
         let mut up = ctx.clone();
         up.aliases.remove(alias);
+        let said = |root: &Clause| super::clause::text(std::slice::from_ref(root));
         let before: Vec<String> = sentence_roots_said(&sentence.check, &outer_ctx(&up))
-            .into_iter()
-            .map(|root| root.text)
+            .iter()
+            .map(said)
             .collect();
         let mut out: Vec<Clause> = Vec::new();
         for root in sentence_roots_said(&sentence.check, &outer_ctx(ctx)) {
-            if !before.contains(&root.text) && !(whole && root.cause == Cause::NotAnObject) {
-                push_new(&mut out, Clause::said(root.cause, root.text));
+            let text = said(&root);
+            if !before.contains(&text) && !(whole && root.cause == Cause::NotAnObject) {
+                push_new(&mut out, Clause::said(root.cause, text));
             }
         }
         out
@@ -3242,11 +3261,13 @@ impl For {
             .is_some_and(|at| !at.value.is_object());
         let mut up = ctx.clone();
         up.aliases.remove(&self.items[depth].alias);
-        let before: Vec<String> = roots(&up).into_iter().map(|root| root.text).collect();
+        let said = |root: &Clause| super::clause::text(std::slice::from_ref(root));
+        let before: Vec<String> = roots(&up).iter().map(said).collect();
         let mut out: Vec<Clause> = Vec::new();
         for root in roots(ctx) {
-            if !before.contains(&root.text) && !(whole && root.cause == Cause::NotAnObject) {
-                push_new(&mut out, Clause::said(root.cause, root.text));
+            let text = said(&root);
+            if !before.contains(&text) && !(whole && root.cause == Cause::NotAnObject) {
+                push_new(&mut out, Clause::said(root.cause, text));
             }
         }
         out
@@ -3542,6 +3563,11 @@ fn listed_roots(clauses: Vec<Clause>) -> Vec<Clause> {
 }
 
 fn unrooted(clause: Clause, roots: &[&str]) -> Option<Clause> {
+    if clause.kind == super::clause::Kind::Item
+        && roots.contains(&super::clause::text(std::slice::from_ref(&clause)).as_str())
+    {
+        return None;
+    }
     let rooted = roots.contains(&clause.text.as_str())
         || clause.text.split("; ").all(|piece| roots.contains(&piece));
     let said: Vec<Clause> = clause
@@ -4257,6 +4283,33 @@ fn root_rank(path: &Path) -> (u8, String) {
     }
 }
 
+fn reads_unbound_alias(check: &Check, ctx: &Ctx) -> bool {
+    nested_checks(check).into_iter().any(|inner| {
+        all_paths(inner)
+            .into_iter()
+            .any(|path| path_reads_unbound_alias(path, ctx))
+            || super::lists::right_paths(inner)
+                .into_iter()
+                .any(|path| path_reads_unbound_alias(path, ctx))
+    })
+}
+
+fn path_reads_unbound_alias(path: &Path, ctx: &Ctx) -> bool {
+    let start = match &path.start {
+        Start::Alias(name) => Some(name),
+        Start::Part(part) => match &part.base {
+            Start::Alias(name) => Some(name),
+            _ => None,
+        },
+        _ => None,
+    };
+    start.is_some_and(|name| !ctx.aliases.contains_key(name))
+        || path.steps.iter().any(|step| match step {
+            Step::Ref(key) | Step::Field(key) => path_reads_unbound_alias(key, ctx),
+            _ => false,
+        })
+}
+
 fn bound_alias(root: &Path, ctx: &Ctx) -> bool {
     match &root.start {
         Start::Alias(name) => ctx.aliases.contains_key(name),
@@ -4284,8 +4337,9 @@ fn sentence_roots_said(check: &Check, ctx: &Ctx) -> Vec<Clause> {
 fn sentence_roots_listed(check: &Check, ctx: &Ctx) -> Vec<Clause> {
     let nested = nested_whose(check, false);
     let mut said = sentence_root_clauses(&root_forms(check), ctx);
-    said.extend(super::message::listed_root_clauses(&nested, ctx, false));
+    said.extend(super::message::listed_root_clauses(&nested, ctx, true));
     said.extend(super::message::walked_root_clauses(&nested, ctx));
+    said.extend(undecided_count_clauses(check, ctx));
     said.extend(super::message::walked_root_clauses_with(
         &[check],
         ctx,
@@ -4297,6 +4351,46 @@ fn sentence_roots_listed(check: &Check, ctx: &Ctx) -> Vec<Clause> {
             ctx,
             false,
         ));
+    }
+    said
+}
+
+fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
+    let mut said: Vec<Clause> = Vec::new();
+    if !reads_unbound_alias(check, ctx) {
+        return said;
+    }
+    for (form, _) in root_forms(check) {
+        let Check::Tally(tally) = &form else {
+            continue;
+        };
+        for counted in counted_terms(&form) {
+            let root = &counted.path;
+            if counted.whose.is_empty()
+                || path_reads_unbound_alias(root, ctx)
+                || counted
+                    .whose
+                    .iter()
+                    .any(|inner| reads_unbound_alias(inner, ctx))
+                || counted_root_fault(root, ctx).is_some()
+            {
+                continue;
+            }
+            for (_, said_of) in super::tally::counted_fault_clauses(tally, root, ctx) {
+                let items: Vec<Clause> = said_of
+                    .into_iter()
+                    .filter(|clause| clause.kind == super::clause::Kind::Item)
+                    .collect();
+                let Some(cause) = Cause::worst(items.iter().map(|item| item.cause)) else {
+                    continue;
+                };
+                let text = super::clause::text(&super::clause::shown(&items));
+                said.push(Clause {
+                    said: items,
+                    ..Clause::root(&crate::name::name(root), cause, text)
+                });
+            }
+        }
     }
     said
 }
