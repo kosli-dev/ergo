@@ -24,9 +24,8 @@ _subject_ref(subj, req) := {
 _subject_id(subj, req) := _value_at(subj, _id_of(req)) if {
 	is_object(subj)
 	is_array(_id_of(req))
-}
-
-_subject_id(subj, _) := subj if not is_object(subj)
+	_id_of(req) != []
+} else := null
 
 _absent := {"ergo/absent": set()}
 

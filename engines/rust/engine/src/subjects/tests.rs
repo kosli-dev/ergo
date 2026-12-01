@@ -2385,6 +2385,17 @@ fn a_field_path_on_an_item_that_is_not_an_object_gives_no_id() {
 }
 
 #[test]
+fn a_field_path_on_a_subject_in_a_field_of_an_item_that_is_not_an_object_names_the_field() {
+    let row = unique_row(
+        json!({"thing": {"from": "every xs.meta", "identified_by": "id"}}),
+        json!({"xs": [{"meta": "a"}]}),
+    );
+    assert_eq!(row["cause"], json!("not_an_object"));
+    assert_eq!(row["message"], json!("item 1 of xs: meta is \"a\", which isn't an object"));
+    assert_eq!(row["failures"][0]["inputs"][0]["name"], json!("xs[0].meta.id"));
+}
+
+#[test]
 fn a_field_path_on_an_item_that_is_not_an_object_fails_unique_ids_as_not_an_object() {
     let row = unique_row(
         json!({"thing": {"from": "ds", "identified_by": "id"}}),

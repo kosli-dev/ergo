@@ -69,6 +69,13 @@ test_a_field_path_on_an_item_that_is_not_an_object_fails_as_not_an_object if {
 	}
 }
 
+test_a_field_path_on_a_subject_in_a_field_of_an_item_that_is_not_an_object_names_the_field if {
+	p := ergo._id_fault_place({"subject": "a", "at": "/xs/0/meta", "c": ["xs", 0, "meta"]}, {"subject": "d"}, {"xs": [{"meta": "a"}]}) with ergo._id_of as id_path
+	p.cause == "not_an_object"
+	p.text == `item 1 of xs: meta is "a", which isn't an object`
+	p.name == "xs[0].meta.id"
+}
+
 test_a_null_under_its_value_stays_null if {
 	p := ergo._id_fault_place({"subject": null, "at": "/licenses/2", "c": ["licenses", 2]}, {"subject": "d"}, {"licenses": ["MIT", 1, null]}) with ergo._id_of as by_value
 	p.cause == "null"
