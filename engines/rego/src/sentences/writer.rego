@@ -37,7 +37,11 @@ _s_assertion_text(a) := concat(" ", [concat("", [word, " of ", _s_distinct_text(
 	some word in ({"count", "sum"} & object.keys(t))
 }
 
-_s_kept_term(a) if "field_of" in object.keys(object.get(a, "terms", [{}])[0])
+_s_kept_term(a) if {
+	t := object.get(a, "terms", [])[0]
+	is_object(t)
+	"field_of" in object.keys(t)
+}
 
 _s_quantified_text(a) := concat("", [_s_quantifier_of(a), " ", _s_distinct_text(a), _s_member_text(a), _s_field_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a), _s_if_any_text(a)])
 
