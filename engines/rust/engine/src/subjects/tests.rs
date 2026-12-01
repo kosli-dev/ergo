@@ -2375,6 +2375,33 @@ fn unique_row(subjects: Value, input: Value) -> Value {
 }
 
 #[test]
+fn a_field_path_on_an_item_that_is_not_an_object_gives_no_id() {
+    let r = run(
+        json!({"thing": {"from": "ds", "identified_by": "id"}}),
+        json!({"ds": ["a", 1, [2]]}),
+    );
+    let ids: Vec<Value> = rows(&r, "c").iter().map(|row| row["subject"]["id"].clone()).collect();
+    assert_eq!(ids, [Value::Null, Value::Null, Value::Null]);
+}
+
+#[test]
+fn a_field_path_on_an_item_that_is_not_an_object_fails_unique_ids_as_not_an_object() {
+    let row = unique_row(
+        json!({"thing": {"from": "ds", "identified_by": "id"}}),
+        json!({"ds": ["a", {"id": 2}, [2]]}),
+    );
+    assert_eq!(row["cause"], json!("not_an_object"));
+    assert_eq!(
+        row["message"],
+        json!("item 1 of ds is \"a\", which isn't an object; item 3 of ds is [2], which isn't an object")
+    );
+    assert_eq!(
+        row["failures"][0]["inputs"],
+        json!([{"name": "ds[0].id", "value": null, "locations": ["/ds/0"], "outcome": "not_an_object"}])
+    );
+}
+
+#[test]
 fn a_subject_whose_id_is_missing_or_null_fails_unique_ids_named_by_its_place() {
     let row = unique_row(
         json!({"thing": {"from": "ds", "identified_by": "id"}}),
