@@ -42,16 +42,20 @@
       },
       "subjects": {
         "A": {
-          "from": "aa (("
+          "from": "aa ((",
+          "identified_by": "its location"
         },
         "B": {
-          "from": "A.b"
+          "from": "A.b",
+          "identified_by": "its location"
         },
         "C": {
-          "from": "B.b"
+          "from": "B.b",
+          "identified_by": "its location"
         },
         "D": {
-          "from": "C.b"
+          "from": "C.b",
+          "identified_by": "its location"
         }
       }
     },
@@ -136,25 +140,25 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A.b",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B.b",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "D": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -1810,7 +1814,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -1961,7 +1966,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -1994,7 +1999,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -2136,7 +2142,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -2171,7 +2177,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -2319,7 +2326,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -2355,7 +2362,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -2506,7 +2514,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -2537,7 +2545,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -2679,7 +2688,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -2712,7 +2721,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -2854,7 +2864,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -2885,7 +2895,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -3027,7 +3038,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -3062,7 +3073,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -3210,7 +3222,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -3243,7 +3255,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "x"
         }
       }
     },
@@ -3382,9 +3395,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -3393,7 +3404,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -3442,7 +3453,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key whose x is $params.v"
+          "from": "m named by $params.key whose x is $params.v",
+          "identified_by": "x"
         }
       }
     },
@@ -3593,14 +3605,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "l": [
-                {
-                  "y": 1
-                }
-              ],
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         },
@@ -3619,14 +3624,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "l": [
-                {
-                  "y": 1
-                }
-              ],
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -3635,7 +3633,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key whose x equals $params.v",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -3869,7 +3867,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $input.sel"
+          "from": "m named by $input.sel",
+          "identified_by": "its location"
         }
       }
     },
@@ -4017,7 +4016,7 @@
         "d": {
           "description": "",
           "from": "m named by $input.sel",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -4047,7 +4046,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $input.sel"
+          "from": "m named by $input.sel",
+          "identified_by": "x"
         }
       }
     },
@@ -4186,9 +4186,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -4197,7 +4195,7 @@
         "d": {
           "description": "",
           "from": "m named by $input.sel",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -5577,7 +5575,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -5719,7 +5718,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -5769,7 +5768,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -5917,7 +5917,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -5967,7 +5967,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -6115,7 +6116,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -6161,7 +6162,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -6303,7 +6305,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -6351,7 +6353,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -6493,7 +6496,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -6539,7 +6542,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -6681,7 +6685,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -6729,7 +6733,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -6871,7 +6876,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -6921,7 +6926,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -7069,7 +7075,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -7117,7 +7123,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key.k"
+          "from": "m named by $params.key.k",
+          "identified_by": "its location"
         }
       }
     },
@@ -7259,7 +7266,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key.k",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -7307,7 +7314,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -7449,7 +7457,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -7499,7 +7507,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -7647,7 +7656,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -7697,7 +7706,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -7845,7 +7855,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -7891,7 +7901,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -8033,7 +8044,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -8081,7 +8092,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -8223,7 +8235,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -8269,7 +8281,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -8411,7 +8424,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -8459,7 +8472,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -8601,7 +8615,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -8651,7 +8665,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -8799,7 +8814,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -8847,7 +8862,8 @@
       },
       "subjects": {
         "d": {
-          "from": "zz named by $params.key"
+          "from": "zz named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -8989,7 +9005,7 @@
         "d": {
           "description": "",
           "from": "zz named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -9042,7 +9058,8 @@
           "from": "p whose x is 1"
         },
         "p": {
-          "from": "g named by $params.key"
+          "from": "g named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -9195,13 +9212,13 @@
         "d": {
           "description": "",
           "from": "p whose x is 1",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "p": {
           "description": "",
           "from": "g named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -9252,7 +9269,8 @@
           "from": "p whose x is 1"
         },
         "p": {
-          "from": "g named by $params.key"
+          "from": "g named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -9429,13 +9447,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "items": [
-                {
-                  "x": 1
-                }
-              ]
-            },
+            "id": "/g/a",
             "type": "d"
           }
         }
@@ -9444,13 +9456,13 @@
         "d": {
           "description": "",
           "from": "p whose x is 1",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "p": {
           "description": "",
           "from": "g named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -9498,7 +9510,8 @@
       },
       "subjects": {
         "d": {
-          "from": "m named by $params.key"
+          "from": "m named by $params.key",
+          "identified_by": "x"
         }
       }
     },
@@ -9637,14 +9650,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "l": [
-                {
-                  "y": 1
-                }
-              ],
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -9653,7 +9659,7 @@
         "d": {
           "description": "",
           "from": "m named by $params.key",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -9703,10 +9709,12 @@
       },
       "subjects": {
         "d": {
-          "from": "p.items"
+          "from": "p.items",
+          "identified_by": "its location"
         },
         "p": {
-          "from": "g named by $params.key"
+          "from": "g named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -9854,13 +9862,13 @@
         "d": {
           "description": "",
           "from": "p.items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "p": {
           "description": "",
           "from": "g named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -9906,10 +9914,12 @@
       },
       "subjects": {
         "d": {
-          "from": "p.items"
+          "from": "p.items",
+          "identified_by": "its location"
         },
         "p": {
-          "from": "g named by $params.key"
+          "from": "g named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -10055,13 +10065,13 @@
         "d": {
           "description": "",
           "from": "p.items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "p": {
           "description": "",
           "from": "g named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -10109,10 +10119,12 @@
       },
       "subjects": {
         "d": {
-          "from": "every p.items"
+          "from": "every p.items",
+          "identified_by": "x"
         },
         "p": {
-          "from": "g named by $params.key"
+          "from": "g named by $params.key",
+          "identified_by": "its location"
         }
       }
     },
@@ -10212,13 +10224,7 @@
           "subject": {
             "id": null,
             "in": {
-              "p": {
-                "items": [
-                  {
-                    "x": 1
-                  }
-                ]
-              }
+              "p": "/g/a"
             },
             "type": "d"
           }
@@ -10238,13 +10244,7 @@
           "subject": {
             "id": null,
             "in": {
-              "p": {
-                "items": [
-                  {
-                    "x": 1
-                  }
-                ]
-              }
+              "p": "/g/a"
             },
             "type": "d"
           }
@@ -10281,17 +10281,9 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "in": {
-              "p": {
-                "items": [
-                  {
-                    "x": 1
-                  }
-                ]
-              }
+              "p": "/g/a"
             },
             "type": "d"
           }
@@ -10301,13 +10293,13 @@
         "d": {
           "description": "",
           "from": "every p.items",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         },
         "p": {
           "description": "",
           "from": "g named by $params.key",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -10336,7 +10328,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "x"
         }
       }
     },
@@ -10455,9 +10448,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -10466,7 +10457,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -10495,7 +10486,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -10580,7 +10572,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -10609,7 +10601,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "x"
         }
       }
     },
@@ -10728,9 +10721,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -10739,7 +10730,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -10768,7 +10759,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -10853,7 +10845,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -10882,7 +10874,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "x"
         }
       }
     },
@@ -11001,9 +10994,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -11012,7 +11003,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -11041,7 +11032,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "x"
         }
       }
     },
@@ -11166,9 +11158,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -11177,7 +11167,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -11206,7 +11196,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -11291,7 +11282,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -11320,7 +11311,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -11405,7 +11397,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -11434,7 +11426,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -11519,7 +11512,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -11548,7 +11541,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -11633,7 +11627,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -11662,7 +11656,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -11747,7 +11742,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -11780,7 +11775,7 @@
         }
       },
       "subjects": {
-        "x y": null
+        "x y": {"identified_by": "x"}
       }
     },
     "report": {
@@ -11898,9 +11893,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "x y"
           }
         }
@@ -11909,7 +11902,7 @@
         "x y": {
           "description": "",
           "from": "\"x y\"",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -11931,7 +11924,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa (("
+          "from": "aa ((",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -12024,13 +12018,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -12078,10 +12072,12 @@
       },
       "subjects": {
         "A": {
-          "from": "aa"
+          "from": "aa",
+          "identified_by": "its location"
         },
         "B": {
-          "from": "A.b (("
+          "from": "A.b ((",
+          "identified_by": "its location"
         },
         "C": {
           "from": "B whose env is \"prod\""
@@ -12174,13 +12170,13 @@
         "B": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -12228,10 +12224,12 @@
       },
       "subjects": {
         "A": {
-          "from": "aa"
+          "from": "aa",
+          "identified_by": "its location"
         },
         "B": {
-          "from": "A.b"
+          "from": "A.b",
+          "identified_by": "its location"
         },
         "C": {
           "from": "B whose (("
@@ -12367,7 +12365,8 @@
       },
       "subjects": {
         "A": {
-          "from": "$params.x"
+          "from": "$params.x",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -12460,13 +12459,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -12513,7 +12512,8 @@
       },
       "subjects": {
         "A": {
-          "from": "$params.x"
+          "from": "$params.x",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -12606,13 +12606,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -12660,7 +12660,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa (("
+          "from": "aa ((",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -12753,13 +12754,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -12806,7 +12807,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa (("
+          "from": "aa ((",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -12899,13 +12901,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -12953,7 +12955,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa named by zz"
+          "from": "aa named by zz",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -13046,13 +13049,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -13099,7 +13102,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa named by zz"
+          "from": "aa named by zz",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -13192,13 +13196,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -13246,7 +13250,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa whose whose is 1"
+          "from": "aa whose whose is 1",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -13339,13 +13344,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -13392,7 +13397,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa whose whose is 1"
+          "from": "aa whose whose is 1",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -13485,13 +13491,13 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -13832,7 +13838,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa"
+          "from": "aa",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose (("
@@ -13967,7 +13974,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa"
+          "from": "aa",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose (("
@@ -14103,13 +14111,15 @@
       },
       "subjects": {
         "A": {
-          "from": "$params.x"
+          "from": "$params.x",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
         },
         "C": {
-          "from": "B.b"
+          "from": "B.b",
+          "identified_by": "its location"
         }
       }
     },
@@ -14199,19 +14209,19 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B.b",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -14259,13 +14269,15 @@
       },
       "subjects": {
         "A": {
-          "from": "aa (("
+          "from": "aa ((",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
         },
         "C": {
-          "from": "B.b"
+          "from": "B.b",
+          "identified_by": "its location"
         }
       }
     },
@@ -14355,19 +14367,19 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B.b",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -14415,13 +14427,15 @@
       },
       "subjects": {
         "A": {
-          "from": "aa named by zz"
+          "from": "aa named by zz",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
         },
         "C": {
-          "from": "B.b"
+          "from": "B.b",
+          "identified_by": "its location"
         }
       }
     },
@@ -14511,19 +14525,19 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B.b",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -14571,13 +14585,15 @@
       },
       "subjects": {
         "A": {
-          "from": "aa whose whose is 1"
+          "from": "aa whose whose is 1",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
         },
         "C": {
-          "from": "B.b"
+          "from": "B.b",
+          "identified_by": "its location"
         }
       }
     },
@@ -14667,19 +14683,19 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B.b",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -14733,7 +14749,8 @@
           "from": "A whose env is \"prod\""
         },
         "C": {
-          "from": "B.b"
+          "from": "B.b",
+          "identified_by": "its location"
         }
       }
     },
@@ -14835,7 +14852,7 @@
         "C": {
           "description": "",
           "from": "B.b",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -14883,13 +14900,15 @@
       },
       "subjects": {
         "A": {
-          "from": "aa"
+          "from": "aa",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose (("
         },
         "C": {
-          "from": "B.b"
+          "from": "B.b",
+          "identified_by": "its location"
         }
       }
     },
@@ -14985,7 +15004,7 @@
         "C": {
           "description": "",
           "from": "B.b",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -15033,13 +15052,15 @@
       },
       "subjects": {
         "A": {
-          "from": "aa"
+          "from": "aa",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
         },
         "C": {
-          "from": "B.b (("
+          "from": "B.b ((",
+          "identified_by": "its location"
         }
       }
     },
@@ -15124,7 +15145,7 @@
         "C": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -15172,7 +15193,8 @@
       },
       "subjects": {
         "A": {
-          "from": "$params.x"
+          "from": "$params.x",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -15268,19 +15290,19 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -15328,7 +15350,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa (("
+          "from": "aa ((",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -15424,19 +15447,19 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -15484,7 +15507,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa named by zz"
+          "from": "aa named by zz",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -15580,19 +15604,19 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -15640,7 +15664,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa whose whose is 1"
+          "from": "aa whose whose is 1",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -15736,19 +15761,19 @@
         "A": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "B": {
           "description": "",
           "from": "A whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "C": {
           "description": "",
           "from": "B whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -15952,7 +15977,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa"
+          "from": "aa",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose (("
@@ -16102,7 +16128,8 @@
       },
       "subjects": {
         "A": {
-          "from": "aa"
+          "from": "aa",
+          "identified_by": "its location"
         },
         "B": {
           "from": "A whose env is \"prod\""
@@ -16222,7 +16249,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items.xs[1e400]"
+          "from": "items.xs[1e400]",
+          "identified_by": "its location"
         }
       }
     },
@@ -16307,7 +16335,7 @@
         "d": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -16451,7 +16479,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -16536,7 +16565,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -16565,7 +16594,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -16650,7 +16680,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -40383,7 +40413,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items whose x is at least 1.0"
+          "from": "items whose x is at least 1.0",
+          "identified_by": "x"
         }
       }
     },
@@ -40518,20 +40549,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "big": 12345678901234567890,
-              "id": 1,
-              "l": [
-                1,
-                2.5
-              ],
-              "n": 0,
-              "s": "1.0",
-              "w": 0.0025,
-              "x": 1.5,
-              "y": 0,
-              "z": 100
-            },
+            "id": 1.5,
             "type": "d"
           }
         },
@@ -40550,10 +40568,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "id": 1,
-              "x": 100
-            },
+            "id": 100,
             "type": "d"
           }
         },
@@ -40584,20 +40599,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "big": 12345678901234567890,
-              "id": 1,
-              "l": [
-                1,
-                2.5
-              ],
-              "n": 0,
-              "s": "1.0",
-              "w": 0.0025,
-              "x": 1.5,
-              "y": 0,
-              "z": 100
-            },
+            "id": 1.5,
             "type": "d"
           }
         },
@@ -40628,20 +40630,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "big": 12345678901234567890,
-              "id": 1,
-              "l": [
-                1,
-                2.5
-              ],
-              "n": 0,
-              "s": "1.0",
-              "w": 0.0025,
-              "x": 1.5,
-              "y": 0,
-              "z": 100
-            },
+            "id": 1.5,
             "type": "d"
           }
         },
@@ -40702,10 +40691,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "id": 1,
-              "x": 100
-            },
+            "id": 100,
             "type": "d"
           }
         },
@@ -40766,10 +40752,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "id": 1,
-              "x": 100
-            },
+            "id": 100,
             "type": "d"
           }
         }
@@ -40778,7 +40761,7 @@
         "d": {
           "description": "",
           "from": "items whose x is at least 1",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -40823,7 +40806,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "its location"
         }
       }
     },
@@ -40913,7 +40897,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -41639,7 +41623,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "id"
         }
       }
     },
@@ -41797,20 +41782,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 1
-                }
-              ],
-              "env": "prod",
-              "id": "a",
-              "t": [
-                1,
-                2
-              ],
-              "x": 1
-            },
+            "id": "a",
             "type": "d"
           }
         },
@@ -41853,17 +41825,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 2
-                }
-              ],
-              "env": "dev",
-              "id": "b",
-              "t": [],
-              "x": 2
-            },
+            "id": "b",
             "type": "d"
           }
         }
@@ -41872,7 +41834,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         }
       }
@@ -41935,7 +41897,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "id"
         }
       }
     },
@@ -42119,20 +42082,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 1
-                }
-              ],
-              "env": "prod",
-              "id": "a",
-              "t": [
-                1,
-                2
-              ],
-              "x": 1
-            },
+            "id": "a",
             "type": "d"
           }
         },
@@ -42191,17 +42141,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 2
-                }
-              ],
-              "env": "dev",
-              "id": "b",
-              "t": [],
-              "x": 2
-            },
+            "id": "b",
             "type": "d"
           }
         }
@@ -42210,7 +42150,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         }
       }
@@ -42273,10 +42213,12 @@
       },
       "subjects": {
         "d": {
-          "from": "g.items"
+          "from": "g.items",
+          "identified_by": "its location"
         },
         "g": {
-          "from": "g"
+          "from": "g",
+          "identified_by": "its location"
         }
       }
     },
@@ -42418,13 +42360,13 @@
         "d": {
           "description": "",
           "from": "g.items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "g": {
           "description": "",
           "from": "g",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -43507,7 +43449,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g.items whose x is 1"
+          "from": "every g.items whose x is 1",
+          "identified_by": "x"
         }
       }
     },
@@ -43667,9 +43610,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         },
@@ -43712,9 +43653,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 2
-            },
+            "id": 2,
             "type": "d"
           }
         }
@@ -43723,7 +43662,7 @@
         "d": {
           "description": "",
           "from": "every g.items whose x is 1",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -43967,7 +43906,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g.items"
+          "from": "every g.items",
+          "identified_by": "x"
         }
       }
     },
@@ -44125,9 +44065,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         },
@@ -44170,9 +44108,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 2
-            },
+            "id": 2,
             "type": "d"
           }
         }
@@ -44181,7 +44117,7 @@
         "d": {
           "description": "",
           "from": "every g.items",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -44245,7 +44181,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every nolist.x"
+          "from": "every nolist.x",
+          "identified_by": "its location"
         }
       }
     },
@@ -44366,7 +44303,7 @@
         "d": {
           "description": "",
           "from": "every nolist.x",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -44429,7 +44366,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items whose env is \"prod\" and whose x is 1"
+          "from": "items whose env is \"prod\" and whose x is 1",
+          "identified_by": "id"
         }
       }
     },
@@ -44615,20 +44553,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 1
-                }
-              ],
-              "env": "prod",
-              "id": "a",
-              "t": [
-                1,
-                2
-              ],
-              "x": 1
-            },
+            "id": "a",
             "type": "d"
           }
         },
@@ -44698,17 +44623,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 2
-                }
-              ],
-              "env": "dev",
-              "id": "b",
-              "t": [],
-              "x": 2
-            },
+            "id": "b",
             "type": "d"
           }
         }
@@ -44717,7 +44632,7 @@
         "d": {
           "description": "",
           "from": "items whose env is \"prod\" and whose x is 1",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         }
       }
@@ -44780,7 +44695,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "id"
         }
       }
     },
@@ -44938,20 +44854,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 1
-                }
-              ],
-              "env": "prod",
-              "id": "a",
-              "t": [
-                1,
-                2
-              ],
-              "x": 1
-            },
+            "id": "a",
             "type": "d"
           }
         },
@@ -44994,17 +44897,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 2
-                }
-              ],
-              "env": "dev",
-              "id": "b",
-              "t": [],
-              "x": 2
-            },
+            "id": "b",
             "type": "d"
           }
         }
@@ -45013,7 +44906,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         }
       }
@@ -45077,7 +44970,8 @@
       },
       "subjects": {
         "d": {
-          "from": "nolist"
+          "from": "nolist",
+          "identified_by": "its location"
         }
       }
     },
@@ -45206,7 +45100,7 @@
         "d": {
           "description": "",
           "from": "nolist",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -45270,7 +45164,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "id"
         }
       }
     },
@@ -45428,20 +45323,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 1
-                }
-              ],
-              "env": "prod",
-              "id": "a",
-              "t": [
-                1,
-                2
-              ],
-              "x": 1
-            },
+            "id": "a",
             "type": "d"
           }
         },
@@ -45484,17 +45366,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 2
-                }
-              ],
-              "env": "dev",
-              "id": "b",
-              "t": [],
-              "x": 2
-            },
+            "id": "b",
             "type": "d"
           }
         }
@@ -45503,7 +45375,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         }
       }
@@ -45569,7 +45441,8 @@
           "from": "e whose x is 1"
         },
         "e": {
-          "from": "items whose env is \"prod\""
+          "from": "items whose env is \"prod\"",
+          "identified_by": "id"
         }
       }
     },
@@ -45755,20 +45628,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 1
-                }
-              ],
-              "env": "prod",
-              "id": "a",
-              "t": [
-                1,
-                2
-              ],
-              "x": 1
-            },
+            "id": "a",
             "type": "d"
           }
         },
@@ -45838,17 +45698,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 2
-                }
-              ],
-              "env": "dev",
-              "id": "b",
-              "t": [],
-              "x": 2
-            },
+            "id": "b",
             "type": "d"
           }
         }
@@ -45857,13 +45707,13 @@
         "d": {
           "description": "",
           "from": "e whose x is 1",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         },
         "e": {
           "description": "",
           "from": "items whose env is \"prod\"",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         }
       }
@@ -45926,7 +45776,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "id"
         }
       }
     },
@@ -46051,20 +45902,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 1
-                }
-              ],
-              "env": "prod",
-              "id": "a",
-              "t": [
-                1,
-                2
-              ],
-              "x": 1
-            },
+            "id": "a",
             "type": "d"
           }
         },
@@ -46107,17 +45945,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 2
-                }
-              ],
-              "env": "dev",
-              "id": "b",
-              "t": [],
-              "x": 2
-            },
+            "id": "b",
             "type": "d"
           }
         }
@@ -46126,7 +45954,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         }
       }
@@ -46738,7 +46566,8 @@
       },
       "subjects": {
         "d": {
-          "from": "items"
+          "from": "items",
+          "identified_by": "id"
         }
       }
     },
@@ -46896,20 +46725,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 1
-                }
-              ],
-              "env": "prod",
-              "id": "a",
-              "t": [
-                1,
-                2
-              ],
-              "x": 1
-            },
+            "id": "a",
             "type": "d"
           }
         },
@@ -46952,17 +46768,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": {
-              "c": [
-                {
-                  "v": 2
-                }
-              ],
-              "env": "dev",
-              "id": "b",
-              "t": [],
-              "x": 2
-            },
+            "id": "b",
             "type": "d"
           }
         }
@@ -46971,7 +46777,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "id",
           "parts": {}
         }
       }
@@ -47037,10 +46843,12 @@
           "from": "h whose x is 1"
         },
         "g": {
-          "from": "g"
+          "from": "g",
+          "identified_by": "its location"
         },
         "h": {
-          "from": "g.items"
+          "from": "g.items",
+          "identified_by": "its location"
         }
       }
     },
@@ -47188,19 +46996,19 @@
         "d": {
           "description": "",
           "from": "h whose x is 1",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "g": {
           "description": "",
           "from": "g",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "h": {
           "description": "",
           "from": "g.items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -47516,7 +47324,7 @@
         }
       },
       "subjects": {
-        "every": null
+        "every": {"identified_by": "x"}
       }
     },
     "report": {
@@ -47634,9 +47442,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "every"
           }
         }
@@ -47645,7 +47451,7 @@
         "every": {
           "description": "",
           "from": ".every",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -47678,7 +47484,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every every"
+          "from": "every every",
+          "identified_by": "its location"
         }
       }
     },
@@ -47763,7 +47570,7 @@
         "d": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -47823,7 +47630,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g"
+          "from": "every g",
+          "identified_by": "its position"
         }
       }
     },
@@ -47834,20 +47642,7 @@
       "meta": {},
       "requirements": {
         "r": {
-          "causes": [
-            {
-              "cause": "not_an_object",
-              "rows": 4
-            },
-            {
-              "cause": "unusable",
-              "rows": 1
-            },
-            {
-              "cause": "null",
-              "rows": 1
-            }
-          ],
+          "causes": [{"cause": "not_an_object", "rows": 4}, {"cause": "unusable", "rows": 1}],
           "checks": {
             "$min_subjects": {
               "description": "The in-scope d count is at least 1",
@@ -47997,31 +47792,8 @@
           }
         },
         {
-          "cause": "null",
+          "cause": "satisfied",
           "check": "$unique_ids",
-          "failures": [
-            {
-              "cause": "null",
-              "failures": [],
-              "inputs": [
-                {
-                  "locations": [
-                    "/g/2"
-                  ],
-                  "name": "g[2]",
-                  "outcome": "null",
-                  "value": null
-                }
-              ],
-              "kind": "item",
-              "locations": [
-                "/g/2"
-              ],
-              "message": "item 3 of g is null",
-              "name": "item 3 of g",
-              "value": null
-            }
-          ],
           "inputs": [
             {
               "locations": [],
@@ -48029,8 +47801,7 @@
               "value": []
             }
           ],
-          "message": "item 3 of g is null",
-          "passed": false,
+          "passed": true,
           "requirement": "r",
           "subject": {
             "id": null,
@@ -48076,7 +47847,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": "s",
+            "id": 1,
             "type": "d"
           }
         },
@@ -48119,7 +47890,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": 1,
+            "id": 2,
             "type": "d"
           }
         },
@@ -48162,7 +47933,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": null,
+            "id": 3,
             "type": "d"
           }
         },
@@ -48205,9 +47976,7 @@
           "passed": false,
           "requirement": "r",
           "subject": {
-            "id": [
-              1
-            ],
+            "id": 4,
             "type": "d"
           }
         }
@@ -48216,7 +47985,7 @@
         "d": {
           "description": "",
           "from": "every g",
-          "identified_by": null,
+          "identified_by": "its position",
           "parts": {}
         }
       }
@@ -48274,7 +48043,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g"
+          "from": "every g",
+          "identified_by": "its value"
         }
       }
     },
@@ -48431,7 +48201,7 @@
         "d": {
           "description": "",
           "from": "every g",
-          "identified_by": null,
+          "identified_by": "its value",
           "parts": {}
         }
       }
@@ -48491,7 +48261,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g.i"
+          "from": "every g.i",
+          "identified_by": "its location"
         }
       }
     },
@@ -48694,7 +48465,7 @@
         "d": {
           "description": "",
           "from": "every g.i",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -48754,7 +48525,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g.i"
+          "from": "every g.i",
+          "identified_by": "its location"
         }
       }
     },
@@ -48957,7 +48729,7 @@
         "d": {
           "description": "",
           "from": "every g.i",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -48991,7 +48763,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g.i"
+          "from": "every g.i",
+          "identified_by": "x"
         }
       }
     },
@@ -49139,9 +48912,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -49150,7 +48921,7 @@
         "d": {
           "description": "",
           "from": "every g.i",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -49181,7 +48952,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g.i"
+          "from": "every g.i",
+          "identified_by": "its value"
         }
       }
     },
@@ -49338,7 +49110,7 @@
         "d": {
           "description": "",
           "from": "every g.i",
-          "identified_by": null,
+          "identified_by": "its value",
           "parts": {}
         }
       }
@@ -49371,7 +49143,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g.i"
+          "from": "every g.i",
+          "identified_by": "x"
         }
       }
     },
@@ -49490,9 +49263,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -49501,7 +49272,7 @@
         "d": {
           "description": "",
           "from": "every g.i",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -49559,7 +49330,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every g.i"
+          "from": "every g.i",
+          "identified_by": "its location"
         }
       }
     },
@@ -49695,7 +49467,7 @@
         "d": {
           "description": "",
           "from": "every g.i",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -49755,7 +49527,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every items.y"
+          "from": "every items.y",
+          "identified_by": "its value"
         }
       }
     },
@@ -49943,7 +49716,7 @@
         "d": {
           "description": "",
           "from": "every items.y",
-          "identified_by": null,
+          "identified_by": "its value",
           "parts": {}
         }
       }
@@ -50003,7 +49776,8 @@
       },
       "subjects": {
         "d": {
-          "from": "every w.x"
+          "from": "every w.x",
+          "identified_by": "its value"
         }
       }
     },
@@ -50160,7 +49934,7 @@
         "d": {
           "description": "",
           "from": "every w.x",
-          "identified_by": null,
+          "identified_by": "its value",
           "parts": {}
         }
       }
@@ -50217,7 +49991,7 @@
         }
       },
       "subjects": {
-        "whose": null
+        "whose": {"identified_by": "x"}
       }
     },
     "report": {
@@ -50335,9 +50109,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "whose"
           }
         }
@@ -50346,7 +50118,7 @@
         "whose": {
           "description": "",
           "from": ".whose",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -50406,7 +50178,7 @@
         "d": {
           "from": "whose"
         },
-        "whose": null
+        "whose": {"identified_by": "its location"}
       }
     },
     "report": {
@@ -50555,7 +50327,8 @@
           "from": "c whose x is 1"
         },
         "p": {
-          "from": "pull request"
+          "from": "pull request",
+          "identified_by": "its location"
         }
       }
     },
@@ -50663,7 +50436,7 @@
         "p": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -50730,7 +50503,8 @@
           "from": "c whose y is 2"
         },
         "p": {
-          "from": "pull request"
+          "from": "pull request",
+          "identified_by": "its location"
         }
       }
     },
@@ -50838,7 +50612,7 @@
         "p": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -50906,7 +50680,8 @@
           "identified_by": 5
         },
         "p": {
-          "from": "pull request"
+          "from": "pull request",
+          "identified_by": "its location"
         }
       }
     },
@@ -51022,7 +50797,7 @@
         "p": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -51088,7 +50863,8 @@
           "identified_by": "zz"
         },
         "p": {
-          "from": "pull request"
+          "from": "pull request",
+          "identified_by": "its location"
         }
       }
     },
@@ -51203,7 +50979,7 @@
         "p": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -52147,7 +51923,7 @@
         }
       },
       "subjects": {
-        "of": null
+        "of": {"identified_by": "x"}
       }
     },
     "report": {
@@ -52265,9 +52041,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "of"
           }
         }
@@ -52276,7 +52050,7 @@
         "of": {
           "description": "",
           "from": ".of",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -52334,7 +52108,8 @@
       },
       "subjects": {
         "d": {
-          "from": "\"a b\""
+          "from": "\"a b\"",
+          "identified_by": "x"
         }
       }
     },
@@ -52453,9 +52228,7 @@
           "passed": true,
           "requirement": "r",
           "subject": {
-            "id": {
-              "x": 1
-            },
+            "id": 1,
             "type": "d"
           }
         }
@@ -52464,7 +52237,7 @@
         "d": {
           "description": "",
           "from": "\"a b\"",
-          "identified_by": null,
+          "identified_by": "x",
           "parts": {}
         }
       }
@@ -52522,10 +52295,12 @@
       },
       "subjects": {
         "d": {
-          "from": "\"pull request\".c"
+          "from": "\"pull request\".c",
+          "identified_by": "its location"
         },
         "pull request": {
-          "from": "pull request"
+          "from": "pull request",
+          "identified_by": "its location"
         }
       }
     },
@@ -52615,13 +52390,13 @@
         "d": {
           "description": "",
           "from": "\"pull request\".c",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "pull request": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -52682,10 +52457,12 @@
       },
       "subjects": {
         "d": {
-          "from": "\"pull request\".c"
+          "from": "\"pull request\".c",
+          "identified_by": "its location"
         },
         "pull request": {
-          "from": "pull request"
+          "from": "pull request",
+          "identified_by": "its location"
         }
       }
     },
@@ -52780,13 +52557,13 @@
         "d": {
           "description": "",
           "from": "\"pull request\".c",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "pull request": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -52844,10 +52621,12 @@
       },
       "subjects": {
         "d": {
-          "from": "\"pull request\".c"
+          "from": "\"pull request\".c",
+          "identified_by": "its location"
         },
         "pull request": {
-          "from": "pull request"
+          "from": "pull request",
+          "identified_by": "its location"
         }
       }
     },
@@ -52937,13 +52716,13 @@
         "d": {
           "description": "",
           "from": "\"pull request\".c",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "pull request": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -53001,10 +52780,12 @@
       },
       "subjects": {
         "d": {
-          "from": "\"pull request\".c"
+          "from": "\"pull request\".c",
+          "identified_by": "its location"
         },
         "pull request": {
-          "from": "pull request"
+          "from": "pull request",
+          "identified_by": "its location"
         }
       }
     },
@@ -53094,13 +52875,13 @@
         "d": {
           "description": "",
           "from": "\"pull request\".c",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "pull request": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
@@ -53160,7 +52941,8 @@
       },
       "subjects": {
         "d": {
-          "from": "\"pull request\".c"
+          "from": "\"pull request\".c",
+          "identified_by": "its location"
         },
         "pull request": {
           "from": "pull request",
@@ -53168,7 +52950,8 @@
             "my part": {
               "from": "c"
             }
-          }
+          },
+          "identified_by": "its location"
         }
       }
     },
@@ -53265,13 +53048,13 @@
         "d": {
           "description": "",
           "from": "\"pull request\".c",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         },
         "pull request": {
           "description": "",
           "from": "<invalid from>",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {
             "my part": {
               "from": "c",
@@ -53341,7 +53124,8 @@
             "my part": {
               "from": "y"
             }
-          }
+          },
+          "identified_by": "its location"
         }
       }
     },
@@ -53426,7 +53210,7 @@
         "d": {
           "description": "",
           "from": "items",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {
             "my part": {
               "from": "y",
@@ -53648,7 +53432,7 @@
         "d": {
           "from": "to"
         },
-        "to": null
+        "to": {"identified_by": "its location"}
       }
     },
     "report": {
@@ -53791,7 +53575,7 @@
         }
       },
       "subjects": {
-        "whose": null,
+        "whose": {"identified_by": "its location"},
         "x": {
           "from": "whose whose it.x is 1"
         }
@@ -53937,7 +53721,7 @@
         }
       },
       "subjects": {
-        "whose": null
+        "whose": {"identified_by": "its location"}
       }
     },
     "report": {
@@ -54058,7 +53842,7 @@
         "whose": {
           "description": "",
           "from": ".whose",
-          "identified_by": null,
+          "identified_by": "its location",
           "parts": {}
         }
       }
