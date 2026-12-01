@@ -12010,6 +12010,14 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["seconds is a word of the grammar: write .seconds"],
     ),
     (
+        "every count of tests is 1",
+        &["count is a word of the grammar: write .count"],
+    ),
+    (
+        "count of seconds of tests is 2",
+        &["seconds is a word of the grammar: write .seconds"],
+    ),
+    (
         "every status of whose kind is \"unit\" is \"passed\"",
         &["doesn't parse"],
     ),
