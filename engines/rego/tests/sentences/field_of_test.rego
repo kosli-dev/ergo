@@ -8,11 +8,11 @@ _unit := [{"path": {"steps": ["kind"]}, "phrase": {"op": "is", "value": "unit"}}
 test_a_field_in_front_of_a_list_with_whose_is_read_on_each_item_the_whose_keeps if {
 	ergo._sentence(`every status of tests whose kind is "unit" is "passed"`) == {"assertions": [{
 		"every": {"steps": ["tests"]},
-		"field": {"steps": ["status"]},
+		"field_of": {"steps": ["status"]},
 		"where": _unit,
 		"phrase": {"op": "is", "value": "passed"},
 	}]}
-	ergo._sentence(`every distinct status of tests whose kind is "unit", if any, exists`).assertions[0].field == {"steps": ["status"]}
+	ergo._sentence(`every distinct status of tests whose kind is "unit", if any, exists`).assertions[0].field_of == {"steps": ["status"]}
 }
 
 test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
@@ -25,26 +25,26 @@ test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
 test_a_that_between_the_field_and_of_keeps_the_field_values if {
 	a := ergo._sentence(`every status that is not "skipped" of tests whose kind is "unit" is "passed"`).assertions[0]
 	a.where == _unit
-	a.field_where == [{"path": {"steps": ["that"], "that": true}, "phrase": {"op": "is not", "value": "skipped"}}]
+	a.field_of_where == [{"path": {"steps": ["that"], "that": true}, "phrase": {"op": "is not", "value": "skipped"}}]
 	ergo._sentence(`every status that is not "skipped" and that is not "x" of tests is "passed"`) == ergo._sentence(`every tests.status that is not "skipped" and that is not "x" is "passed"`)
 }
 
 test_a_count_of_or_a_sum_of_alone_on_the_left_reads_a_field_in_front_of_its_list if {
 	ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`) == {"assertions": [{
-		"terms": [{"sum": {"steps": ["tests"]}, "field": {"steps": ["cost"]}}],
+		"terms": [{"sum": {"steps": ["tests"]}, "field_of": {"steps": ["cost"]}}],
 		"where": _unit,
 		"phrase": {"op": "is at most", "value": 15},
 	}]}
-	ergo._sentence(`count of distinct status of tests whose kind is "unit" is 2`).assertions[0].terms == [{"count": {"steps": ["tests"]}, "field": {"steps": ["status"]}, "distinct": true}]
-	ergo._sentence(`sum of .seconds of tests whose kind is "unit" is at most 15`).assertions[0].terms[0].field == {"steps": ["seconds"], "dot": true}
+	ergo._sentence(`count of distinct status of tests whose kind is "unit" is 2`).assertions[0].terms == [{"count": {"steps": ["tests"]}, "field_of": {"steps": ["status"]}, "distinct": true}]
+	ergo._sentence(`sum of .seconds of tests whose kind is "unit" is at most 15`).assertions[0].terms[0].field_of == {"steps": ["seconds"], "dot": true}
 }
 
 test_the_word_of_the_language_wins_over_a_field_in_front_of_a_list if {
-	not "field" in object.keys(ergo._sentence(`count of tests whose kind is "unit" is at least 1`).assertions[0].terms[0])
+	not "field_of" in object.keys(ergo._sentence(`count of tests whose kind is "unit" is at least 1`).assertions[0].terms[0])
 	ergo._sentence(`every member of tests whose kind is "unit" exists`).assertions[0].member == true
 	ergo._sentence(`count of member of tests whose kind is "unit" is 1`).assertions[0].terms[0].member == true
 	ergo._sentence(`every first of tests is 1`).assertions[0].every.position == "first"
-	ergo._sentence(`every .count of tests whose kind is "unit" is at least 1`).assertions[0].field == {"steps": ["count"], "dot": true}
+	ergo._sentence(`every .count of tests whose kind is "unit" is at least 1`).assertions[0].field_of == {"steps": ["count"], "dot": true}
 }
 
 test_a_field_in_front_of_a_list_does_not_read_with_a_piece_missing_or_out_of_place if {
@@ -124,4 +124,14 @@ test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_
 
 test_a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_not_on_the_numbers if {
 	ergo._s_self_problems(ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`).assertions) == set()
+}
+
+test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps if {
+	every text in [
+		`every status of tests whose kind is "unit" is "passed"`,
+		`count of distinct status of tests whose kind is "unit" is 2`,
+	] {
+		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == {_field_of_unsupported}
+	}
+	ergo._s_assertion_unsupported(ergo._sentence(`every status of tests is "passed"`).assertions[0]) == set()
 }

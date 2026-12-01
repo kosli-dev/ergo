@@ -9,7 +9,7 @@ else := (_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_probl
 _s_that_of_problems(parsed) := {"a that in front of the list can't have of on its right side: put the list on a for line" |
 	walk(parsed, [_, node])
 	is_object(node)
-	some c in object.get(node, "field_where", [])
+	some c in object.get(node, "field_of_where", [])
 	_s_holds_of(c)
 }
 
@@ -286,7 +286,7 @@ _s_sums(a) if {
 	count(terms) > 0
 	is_object(terms[count(terms) - 1])
 	"sum" in object.keys(terms[count(terms) - 1])
-	not "field" in object.keys(terms[count(terms) - 1])
+	not "field_of" in object.keys(terms[count(terms) - 1])
 }
 
 _s_focus_names(c) := array.concat(

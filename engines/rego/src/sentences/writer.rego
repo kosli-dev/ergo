@@ -37,18 +37,18 @@ _s_assertion_text(a) := concat(" ", [concat("", [word, " of ", _s_distinct_text(
 	some word in ({"count", "sum"} & object.keys(t))
 }
 
-_s_kept_term(a) if "field" in object.keys(object.get(a, "terms", [{}])[0])
+_s_kept_term(a) if "field_of" in object.keys(object.get(a, "terms", [{}])[0])
 
 _s_quantified_text(a) := concat("", [_s_quantifier_of(a), " ", _s_distinct_text(a), _s_member_text(a), _s_field_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a), _s_if_any_text(a)])
 
-_s_field_text(a) := concat("", [_s_path_text(a.field, "left"), _s_where_text({"where": a.field_where}), " of "]) if "field_where" in object.keys(a)
+_s_field_text(a) := concat("", [_s_path_text(a.field_of, "left"), _s_where_text({"where": a.field_of_where}), " of "]) if "field_of_where" in object.keys(a)
 
-_s_field_text(a) := concat("", [_s_path_text(a.field, "left"), " of "]) if {
-	"field" in object.keys(a)
-	not "field_where" in object.keys(a)
+_s_field_text(a) := concat("", [_s_path_text(a.field_of, "left"), " of "]) if {
+	"field_of" in object.keys(a)
+	not "field_of_where" in object.keys(a)
 }
 
-_s_field_text(a) := "" if not "field" in object.keys(a)
+_s_field_text(a) := "" if not "field_of" in object.keys(a)
 
 _s_quantifier_of(a) := "every" if "every" in object.keys(a)
 

@@ -320,14 +320,14 @@ _s_assertion_of(text, pat) := out if {
 	out := object.union({"terms": [object.remove(kept, ["where"])], "phrase": _s_phrase_of(m[8], pat)}, object.filter(kept, {"where"}))
 }
 
-_s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "field": _s_unlifted_path_of(m[2], pat)}, distinct), object.union(fronts, _s_where_of(conds, pat))) if {
+_s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "field_of": _s_unlifted_path_of(m[2], pat)}, distinct), object.union(fronts, _s_where_of(conds, pat))) if {
 	m := regex.find_all_string_submatch_n(pat.field_of, text, 1)[0]
 	_s_field_name(m[2])
 	not regex.match(`^(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`, m[4])
 	list := _s_path_of(m[4], pat)
 	distinct := {"distinct": true | m[1] != ""}
-	fronts := {"field_where": w | some w in _s_where_of(trim_left(m[3], " "), pat)}
-	_s_kept_whose(conds, object.get(fronts, "field_where", []))
+	fronts := {"field_of_where": w | some w in _s_where_of(trim_left(m[3], " "), pat)}
+	_s_kept_whose(conds, object.get(fronts, "field_of_where", []))
 } else := object.union(object.union({word: _s_path_of(concat(".", [m[4], trim_prefix(m[2], ".")]), pat)}, {"distinct": true | m[1] != ""}), _s_where_of(trim_left(m[3], " "), pat)) if {
 	m := regex.find_all_string_submatch_n(pat.field_of, text, 1)[0]
 	_s_field_name(m[2])

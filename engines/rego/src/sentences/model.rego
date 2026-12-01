@@ -402,15 +402,15 @@ _s_written_here(req, "applies_to", n) if {
 
 _s_unsupported(parsed) := set() if not "assertions" in object.keys(parsed)
 
-_s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_assertion_unsupported(a)} | _s_field_of_unsupported(parsed) if "assertions" in object.keys(parsed)
+_s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_assertion_unsupported(a)} if "assertions" in object.keys(parsed)
 
-_s_field_of_unsupported(parsed) := {"a field of the items a whose keeps isn't supported yet: put the list on a for line" |
-	walk(parsed.assertions, [_, node])
+_s_assertion_unsupported(a) := _s_kind_unsupported(a) | {"a field of the items a whose keeps isn't supported yet: put the list on a for line" |
+	walk(a, [_, node])
 	is_object(node)
-	"field" in object.keys(node)
+	"field_of" in object.keys(node)
 }
 
-_s_assertion_unsupported(a) := ((((_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | {u | some c in object.get(a, "where", []); some u in _s_cond_unsupported(c)}) | _s_walk_too_long(a)) | _s_derived_too_long(a)) | {"count of, sum of and plus after every or some aren't supported yet" |
+_s_kind_unsupported(a) := ((((_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | {u | some c in object.get(a, "where", []); some u in _s_cond_unsupported(c)}) | _s_walk_too_long(a)) | _s_derived_too_long(a)) | {"count of, sum of and plus after every or some aren't supported yet" |
 	terms := object.get(a.phrase, "terms", [])
 	terms != []
 	not _s_one_path(terms)
@@ -422,7 +422,7 @@ _s_cond_unsupported(c) := _s_argument_unsupported(c.phrase) | _s_derived_too_lon
 
 _s_walk_too_long(a) := {"every and some over more than ten steps aren't supported yet" | count(_walk_steps(_s_model_path(a[_s_quantifier_of(a)]))) > 10}
 
-_s_assertion_unsupported(a) := _s_derived_unsupported(a) if "terms" in object.keys(a)
+_s_kind_unsupported(a) := _s_derived_unsupported(a) if "terms" in object.keys(a)
 
 _s_derived_unsupported(a) := (_s_paths_unsupported(a) | {u | some c in object.get(a, "where", []); some u in _s_tally_cond_unsupported(c)}) | _s_derived_too_long(a)
 
@@ -456,7 +456,7 @@ _s_one_elapsed(terms) if {
 	"elapsed_from" in object.keys(terms[0])
 }
 
-_s_assertion_unsupported(a) := (_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | _s_derived_too_long(a) if object.keys(a) & {"every", "some", "terms"} == set()
+_s_kind_unsupported(a) := (_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | _s_derived_too_long(a) if object.keys(a) & {"every", "some", "terms"} == set()
 
 _s_model(a) := _s_leaf_model(a) if _s_quantifier_of(a) == ""
 
