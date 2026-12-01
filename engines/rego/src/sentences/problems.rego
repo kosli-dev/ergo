@@ -7,11 +7,15 @@ _s_sentence_problems(parsed, pat) := ((_s_base_problems(parsed) | _s_join_proble
 else := (_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)
 
 _s_that_of_problems(parsed) := {"a that in front of the list can't have of on its right side: put the list on a for line" |
-	walk(parsed, [_, node])
-	is_object(node)
+	some a in object.get(parsed, "assertions", [])
+	some node in _s_kept_places(a)
 	some c in object.get(node, "field_of_where", [])
 	_s_holds_of(c)
 }
+
+_s_kept_places(a) := [a, a.terms[0]] if _s_kept_term(a)
+
+else := [a]
 
 _s_ignoring_problems(parsed) := (({concat("", [`"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`]) |
 	some node in _s_nodes(parsed)
@@ -472,7 +476,7 @@ _s_bare_and_in(text, pat) if {
 }
 
 _s_parsed_anyway(text, pat) := {"assertions": assertions} if {
-	pieces := _s_pieces(pat.assertions, text)
+	pieces := _s_pieces(_s_assertions_pattern(text, pat), text)
 	assertions := [_s_assertion_of(a, pat) | some a in pieces]
 	count(assertions) == count(pieces)
 	count(pieces) > 0

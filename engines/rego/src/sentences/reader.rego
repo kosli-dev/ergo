@@ -23,8 +23,7 @@ else := _s_patterns
 
 _s_pattern_set(tail) := {
 	"assertions": concat("", [`(`, assertion, `)(?: +and +|$)`]),
-	"assertion": concat("", [`^(?:(every|some) +(`, qpath, `)|(`, left, `)|(every|some|count +of|sum +of) +(`, field_of, `))(?: +(`, conds, `))?(, +if +any,)? +(`, phrase, `)$`]),
-	"field_of": concat("", [`^(?:(distinct) +)?(`, xpath, `)((?: +`, fronts, `)?) +of +(`, path, `)$`]),
+	"assertion": concat("", [`^(?:(every|some) +(`, qpath, `)|(`, left, `))(?: +(`, conds, `))?(, +if +any,)? +(`, phrase, `)$`]),
 	"for_items": concat("", [`(`, for_item, `)(?:, +|$)`]),
 	"for_item": concat("", [`^(?:(every|some) +)?(`, qpath, `)(?: +(`, conds, `))?(?: +sorted +by +(`, path, `)( +alphabetically)?)?(, +if +any,)? +as +(`, key, `)$`]),
 	"from": concat("", [`^(`, qpath, `)(?: +named +by +each +of +(`, rpath, `))?(?: +(`, from_conds, `))?$`]),
@@ -54,6 +53,7 @@ _s_pattern_set(tail) := {
 	"strings": `"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'`,
 	"string": concat("", [`^(?:`, dq, `|`, sq, `)$`]),
 	"quantified_path": concat("", [`^(?:(?:every|some) +)?`, qpath, `$`]),
+	"pieces": {"key": key, "dq": dq, "step": step, "path": path, "qpath": qpath, "left": left, "phrase": phrase, "conds": conds},
 } if {
 	key := `[A-Za-z_][A-Za-z0-9_-]*`
 	dq := `"(?:[^"\\\x00-\x1f]|\\["\\/bfnrt]|\\u[0-9a-fA-F]{4})*"`
@@ -128,11 +128,32 @@ _s_pattern_set(tail) := {
 	conds := concat("", [cond, `(?: +and +`, cond, `)*`])
 	from_cond := concat("", [`(?:whose +(?:(?:every|some) +`, qpath, `(?:, +if +any,)?|(?:`, derived, `|`, path, `)) +|that +)(?:`, phrase, `)`])
 	from_conds := concat("", [from_cond, `(?: +and +`, from_cond, `)*`])
-	xpath := concat("", [`\.?(?:`, key, `|`, dq, `)(?:`, step, `)*`])
-	fronts := concat("", [`that +(?:`, phrase, `)(?: +and +that +(?:`, phrase, `))*`])
-	field_of := concat("", [`(?:distinct +)?`, xpath, `(?: +`, fronts, `)? +of +`, path])
-	assertion := concat("", [`(?:(?:every|some) +`, qpath, `|`, left, `|(?:every|some|count +of|sum +of) +`, field_of, `)(?: +`, conds, `)?(?:, +if +any,)? +(?:`, phrase, `)`])
+	assertion := concat("", [`(?:(?:every|some) +`, qpath, `|`, left, `)(?: +`, conds, `)?(?:, +if +any,)? +(?:`, phrase, `)`])
 	for_item := concat("", [`(?:(?:every|some) +)?`, qpath, `(?: +`, conds, `)?(?: +sorted +by +`, path, `(?: +alphabetically)?)?(?:, +if +any,)? +as +`, key])
+}
+
+_s_kept_patterns := _s_kept_pattern_set(_s_patterns.pieces)
+
+_s_kept_ignoring_patterns := _s_kept_pattern_set(_s_ignoring_patterns.pieces)
+
+_s_kept_patterns_for(pat) := _s_kept_ignoring_patterns if pat.ignoring
+
+else := _s_kept_patterns
+
+_s_kept_pattern_set(p) := {
+	"assertions": concat("", [`((?:(?:every|some) +`, p.qpath, `|`, p.left, `|(?:every|some|count +of|sum +of) +`, field_of, `)(?: +`, p.conds, `)?(?:, +if +any,)? +(?:`, p.phrase, `))(?: +and +|$)`]),
+	"assertion": concat("", [`^(every|some|count +of|sum +of) +(`, field_of, `)(?: +(`, p.conds, `))?(, +if +any,)? +(`, p.phrase, `)$`]),
+	"field_of": concat("", [`^(?:(distinct) +)?(`, xpath, `)((?: +`, fronts, `)?) +of +(`, p.path, `)$`]),
+} if {
+	xpath := concat("", [`\.?(?:`, p.key, `|`, p.dq, `)(?:`, p.step, `)*`])
+	fronts := concat("", [`that +(?:`, p.phrase, `)(?: +and +that +(?:`, p.phrase, `))*`])
+	field_of := concat("", [`(?:distinct +)?`, xpath, `(?: +`, fronts, `)? +of +`, p.path])
+}
+
+_s_may_keep(text) if {
+	contains(text, " of ")
+	some word in ["every ", "some ", "count ", "sum "]
+	contains(text, word)
 }
 
 _s_word(key) if key in _s_words
@@ -145,6 +166,10 @@ _s_words := {
 	"more", "named", "not", "null", "of", "on", "one", "or", "plus", "seconds", "some", "sorted",
 	"sum", "that", "to", "true", "weeks", "whose", "within",
 }
+
+_s_assertions_pattern(text, pat) := _s_kept_patterns_for(pat).assertions if _s_may_keep(text)
+
+else := pat.assertions
 
 _s_pieces(pattern, text) := [m[1] | some m in matches] if {
 	matches := regex.find_all_string_submatch_n(pattern, text, -1)
@@ -166,7 +191,7 @@ _sentence(raw) := {"assertions": [assertion]} if {
 } else := {"assertions": assertions} if {
 	pat := _s_patterns_for(raw)
 	text := trim_space(raw)
-	pieces := _s_pieces(pat.assertions, text)
+	pieces := _s_pieces(_s_assertions_pattern(text, pat), text)
 	assertions := [_s_assertion_of(a, pat) | some a in pieces]
 	count(assertions) == count(pieces)
 	count(pieces) > 0
@@ -286,42 +311,34 @@ _s_each_of("", _) := {}
 
 _s_each_of(text, pat) := {"named_by_each_of": _s_path_of(text, pat)} if text != ""
 
-_s_assertion_of(text, pat) := out if {
-	m := regex.find_all_string_submatch_n(pat.assertion, text, 1)[0]
-	m[1] != ""
-	out := object.union(
-		object.union({m[1]: _s_qpath_of(m[2], pat), "phrase": _s_phrase_of(m[8], pat)}, _s_list_words_of(m[2])),
-		object.union(_s_where_of(m[6], pat), _s_if_any(m[7])),
-	)
+_s_assertion_of(text, pat) := _s_assertion_at(regex.find_all_string_submatch_n(pat.assertion, text, 1), text, pat)
+
+_s_assertion_at([m], _, pat) := object.union(
+	object.union({m[1]: _s_qpath_of(m[2], pat), "phrase": _s_phrase_of(m[6], pat)}, _s_list_words_of(m[2])),
+	object.union(_s_where_of(m[4], pat), _s_if_any(m[5])),
+) if m[1] != ""
+
+_s_assertion_at([m], _, pat) := object.union(_s_left_of(m[3], pat), object.union(_s_where_of(m[4], pat), {"phrase": _s_phrase_of(m[6], pat)})) if {
+	m[1] == ""
+	m[5] == ""
 }
 
-_s_assertion_of(text, pat) := out if {
-	m := regex.find_all_string_submatch_n(pat.assertion, text, 1)[0]
-	m[3] != ""
-	m[7] == ""
-	out := object.union(_s_left_of(m[3], pat), object.union(_s_where_of(m[6], pat), {"phrase": _s_phrase_of(m[8], pat)}))
-}
+_s_assertion_at([], text, pat) := _s_kept_assertion(regex.find_all_string_submatch_n(_s_kept_patterns_for(pat).assertion, text, 1)[0], pat) if _s_may_keep(text)
 
-_s_assertion_of(text, pat) := out if {
-	m := regex.find_all_string_submatch_n(pat.assertion, text, 1)[0]
-	m[4] in {"every", "some"}
-	out := object.union(
-		object.union(_s_kept_list(m[4], m[5], m[6], pat), {"phrase": _s_phrase_of(m[8], pat)}),
-		_s_if_any(m[7]),
-	)
-}
+_s_kept_assertion(m, pat) := object.union(
+	object.union(_s_kept_list(m[1], m[2], m[3], pat), {"phrase": _s_phrase_of(m[5], pat)}),
+	_s_if_any(m[4]),
+) if m[1] in {"every", "some"}
 
-_s_assertion_of(text, pat) := out if {
-	m := regex.find_all_string_submatch_n(pat.assertion, text, 1)[0]
-	word := split(m[4], " ")[0]
+_s_kept_assertion(m, pat) := object.union({"terms": [object.remove(kept, ["where"])], "phrase": _s_phrase_of(m[5], pat)}, object.filter(kept, {"where"})) if {
+	word := split(m[1], " ")[0]
 	word in {"count", "sum"}
-	m[7] == ""
-	kept := _s_kept_list(word, m[5], m[6], pat)
-	out := object.union({"terms": [object.remove(kept, ["where"])], "phrase": _s_phrase_of(m[8], pat)}, object.filter(kept, {"where"}))
+	m[4] == ""
+	kept := _s_kept_list(word, m[2], m[3], pat)
 }
 
 _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "field_of": field}, distinct), object.union(fronts, _s_where_of(conds, pat))) if {
-	m := regex.find_all_string_submatch_n(pat.field_of, text, 1)[0]
+	m := regex.find_all_string_submatch_n(_s_kept_patterns_for(pat).field_of, text, 1)[0]
 	_s_field_name(m[2])
 	not regex.match(`^(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`, m[4])
 	list := _s_path_of(m[4], pat)
@@ -331,7 +348,7 @@ _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "
 	_s_kept_whose(conds, object.get(fronts, "field_of_where", []), field)
 } else := object.union(object.union({word: _s_path_of(concat(".", [m[4], trim_prefix(m[2], ".")]), pat)}, {"distinct": true | m[1] != ""}), _s_where_of(trim_left(m[3], " "), pat)) if {
 	conds == ""
-	m := regex.find_all_string_submatch_n(pat.field_of, text, 1)[0]
+	m := regex.find_all_string_submatch_n(_s_kept_patterns_for(pat).field_of, text, 1)[0]
 	_s_field_name(m[2])
 	not regex.match(`^(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`, m[4])
 }

@@ -405,8 +405,7 @@ _s_unsupported(parsed) := set() if not "assertions" in object.keys(parsed)
 _s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_assertion_unsupported(a)} if "assertions" in object.keys(parsed)
 
 _s_assertion_unsupported(a) := _s_kind_unsupported(a) | {"a field of the items a whose keeps isn't supported yet: put the list on a for line" |
-	walk(a, [_, node])
-	is_object(node)
+	some node in _s_kept_places(a)
 	"field_of" in object.keys(node)
 }
 
