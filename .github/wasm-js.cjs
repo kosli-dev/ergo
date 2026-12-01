@@ -98,7 +98,7 @@ Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 32 }), load(ergoDi
     ergo_spec: "v0.8-dev",
     subjects: {
       deployment: { from: 'deployments whose environment is "prod"', identified_by: "id" },
-      test: { from: "every deployment.tests" },
+      test: { from: "every deployment.tests", identified_by: "its position" },
     },
     requirements: { approved: { subject: "test", checks: { ok: "ok is true and deployment.approved_by exists" } } },
   };
