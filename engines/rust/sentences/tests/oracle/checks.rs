@@ -231,6 +231,32 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of zw whose k is in $params.m named by key is at most x.n",
+        "count of zw whose k is in $params.m named by key is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw whose k is in $params.m named by w is at most y.n",
+        "count of zw whose k is in $params.m named by w is at most y.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw.k that is in $params.m named by x is at most 5",
+        "count of zw.k that is in $params.m named by x is at most 5",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zw.k that is at most $input.m named by x is at most 100",
+        "sum of zw.k that is at most $input.m named by x is at most 100",
+        &[
+            "that x: sum of adds up numbers, which have no fields, so x can't be read from one: to read the subject's x, write \u{1}.x",
+        ],
+        &[],
+    ),
+    (
         "count of member of evidence whose kind is \"approval\" is 1",
         "count of member of evidence whose kind is \"approval\" is 1",
         &[],
@@ -14284,6 +14310,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
     ("every xs, if any, as x", "every xs, if any, as x", &[], &[]),
+    (
+        "every ws as w, every ys, if any, as y",
+        "every ws as w, every ys, if any, as y",
+        &[],
+        &[],
+    ),
     (
         "every vs as v, every v.ys, if any, as y",
         "every vs as v, every v.ys, if any, as y",
