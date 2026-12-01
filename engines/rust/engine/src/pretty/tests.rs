@@ -220,6 +220,34 @@ fn a_row_with_a_subject_id_that_is_not_a_scalar_is_printed_as_json() {
 }
 
 #[test]
+fn a_row_of_a_subject_identified_by_its_position_prints_the_position_with_dots() {
+    let policy = json!({"subjects": {
+        "build": {"from": "every groups.builds", "identified_by": "its position"},
+        "test": {"from": "every build.tests", "identified_by": "its position"},
+        "deployment": {"from": "every groups.deployments", "identified_by": "its position"}
+    }});
+    let mut test = row("a", "c", json!(3), false, None);
+    test["subject"] = json!({"type": "test", "id": 3, "in": {"build": [1, 2]}});
+    let report = json!({
+        "compliant": false,
+        "requirements": {"a": {"status": "not_met"}},
+        "results": [
+            row("a", "c", json!([1, "sign off"]), false, None),
+            test
+        ]
+    });
+    let text = render(&report, &policy, &GLYPHS).unwrap();
+    assert!(
+        text.contains("    ✗ deployment 1.\"sign off\" fails c\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("    ✗ test 3 in build 1.2 fails c\n"),
+        "{text}"
+    );
+}
+
+#[test]
 fn a_failed_row_of_a_met_requirement_is_still_listed_in_the_count_only() {
     let report = json!({
         "compliant": true,

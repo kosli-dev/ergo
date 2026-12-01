@@ -1,5 +1,6 @@
 use ergo_policy_engine::outcome::{self, Item};
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 
 fn row(check: &str, id: Value, passed: bool, message: Option<&str>) -> Value {
     let mut row = json!({
@@ -565,7 +566,8 @@ fn yaml_escapes_the_characters_yaml_cannot_hold_as_they_are() {
 fn a_check_line_names_the_longest_subject_and_the_longest_check_that_fit() {
     let subjects = ["t", "t x"];
     let checks = ["c", "c because d"];
-    let read = |text: &str| outcome::read_check_line(text, "r", "t", &subjects, &checks);
+    let read =
+        |text: &str| outcome::read_check_line(text, "r", "t", &subjects, &checks, &BTreeSet::new());
     let line = |subject: &str, id: Value, passes: bool, check: &str, because: Option<&str>| {
         Ok(outcome::CheckLine {
             subject: subject.to_string(),
@@ -772,7 +774,8 @@ fn a_row_whose_in_names_other_subjects_than_its_from_line_says_so_and_has_no_lin
 fn a_check_line_reads_each_in_after_the_id_with_the_longest_subject_name_that_fits() {
     let subjects = ["artifact", "deployment", "release", "release train"];
     let checks = ["c"];
-    let read = |text: &str| outcome::read_check_line(text, "r", "t", &subjects, &checks);
+    let read =
+        |text: &str| outcome::read_check_line(text, "r", "t", &subjects, &checks, &BTreeSet::new());
     let parents = |pairs: &[(&str, Value)]| -> Vec<(String, Value)> {
         pairs
             .iter()
@@ -821,7 +824,8 @@ fn a_check_line_reads_each_in_after_the_id_with_the_longest_subject_name_that_fi
 fn a_line_is_taken_for_a_check_ergo_adds_by_where_its_check_name_goes_not_by_its_message() {
     let subjects = ["artifact", "deployment"];
     let checks = ["c"];
-    let read = |text: &str| outcome::read_check_line(text, "r", "t", &subjects, &checks);
+    let read =
+        |text: &str| outcome::read_check_line(text, "r", "t", &subjects, &checks, &BTreeSet::new());
     for (text, reason) in [
         (
             "artifact w in deploymnt d1 fails c because a fails $p",
@@ -850,7 +854,14 @@ fn a_line_is_taken_for_a_check_ergo_adds_by_where_its_check_name_goes_not_by_its
 
 fn read_line(own: &str, text: &str) -> Result<outcome::CheckLine, String> {
     let subjects = ["deployment", "artifact", "pull request", "pull"];
-    outcome::read_check_line(text, "r", own, &subjects, &["c", "c is in scope"])
+    outcome::read_check_line(
+        text,
+        "r",
+        own,
+        &subjects,
+        &["c", "c is in scope"],
+        &BTreeSet::new(),
+    )
 }
 
 fn check_line(
@@ -1014,8 +1025,16 @@ fn a_scope_line_with_nothing_after_because_says_the_reason_is_empty() {
 #[test]
 fn a_check_of_the_policy_named_like_a_check_ergo_adds_is_read_as_the_policys_check_after_an_id() {
     let checks = ["fails $min_subjects", "c"];
-    let read =
-        |text: &str| outcome::read_check_line(text, "r", "deployment", &["deployment"], &checks);
+    let read = |text: &str| {
+        outcome::read_check_line(
+            text,
+            "r",
+            "deployment",
+            &["deployment"],
+            &checks,
+            &BTreeSet::new(),
+        )
+    };
     assert_eq!(
         read("deployment d1 passes fails $min_subjects"),
         Ok(check_line(

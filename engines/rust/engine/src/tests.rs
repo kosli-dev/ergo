@@ -139,3 +139,22 @@ fn no_number_in_the_report_or_the_violations_keeps_a_written_form() {
     plain_everywhere(&violations(&report), "violations");
     assert!(!report["results"].as_array().unwrap().is_empty());
 }
+
+#[test]
+fn the_subjects_identified_by_their_position_include_those_that_narrow_one() {
+    let policy = json!({"subjects": {
+        "job": {"from": "every builds.jobs", "identified_by": "its position"},
+        "open job": {"from": "job whose state is \"open\""},
+        "build": {"from": "builds", "identified_by": "its location"},
+        "deployment": {"from": "deployments", "identified_by": "name"},
+        "tag": {"from": "tags", "identified_by": "its value"},
+        "plain": {"from": "plains"},
+        "broken": {"from": "every", "identified_by": "its position"},
+        "odd": {"from": "odds", "identified_by": 3}
+    }});
+    assert_eq!(
+        ids_by_position(&policy),
+        BTreeSet::from(["job".to_string(), "open job".to_string()])
+    );
+    assert_eq!(ids_by_position(&json!(null)), BTreeSet::new());
+}

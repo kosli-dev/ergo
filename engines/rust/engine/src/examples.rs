@@ -247,6 +247,7 @@ fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, Stri
             .unwrap_or_default(),
         &outcome::names(&policy["subjects"]),
         &outcome::names(&policy["requirements"][requirement]["checks"]),
+        &crate::ids_by_position(policy),
     )?;
     let ancestors = crate::ancestors(policy, &line.subject);
     let named: Vec<&String> = line.parents.iter().map(|(name, _)| name).collect();
@@ -472,7 +473,12 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
         if matching.is_empty() {
             problems.push(format!(
                 "the report has no row for {} and {} in {}",
-                outcome::subject_words(&line.subject, line.id.as_ref(), &line.parents),
+                outcome::subject_words(
+                    &line.subject,
+                    line.id.as_ref(),
+                    &line.parents,
+                    &crate::ids_by_position(policy)
+                ),
                 line.check,
                 line.requirement
             ));
