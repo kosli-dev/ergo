@@ -62,9 +62,9 @@ fn params_that_are_not_json_are_named_in_the_message() {
 #[test]
 fn a_number_that_cannot_be_read_comes_back_with_its_digits() {
     let big = format!("1e1{}", "0".repeat(36));
-    let policy = r#"{"ergo_spec": "{{spec}}", "subjects": {"item": {"from": "items"}}, "requirements": {"r": {"subject": "item", "checks": {"c": "size is at least 5"}}}}"#.replace("{{spec}}", SPEC);
+    let policy = r#"{"ergo_spec": "{{spec}}", "subjects": {"item": {"from": "items", "identified_by": "id"}}, "requirements": {"r": {"subject": "item", "checks": {"c": "size is at least 5"}}}}"#.replace("{{spec}}", SPEC);
     let text = report_text(
-        &format!(r#"{{"items": [{{"size": {big}}}]}}"#),
+        &format!(r#"{{"items": [{{"id": {{"size": {big}}}, "size": {big}}}]}}"#),
         &policy,
         "{}",
     )

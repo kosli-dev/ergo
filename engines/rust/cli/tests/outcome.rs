@@ -453,11 +453,11 @@ fn a_requirement_status_this_ergo_does_not_know_is_named_in_the_error() {
 #[test]
 fn the_outcome_of_a_report_with_a_row_it_cannot_show_yet_is_an_error() {
     let mut policy = two_requirements();
-    policy["subjects"]["pull request"]
-        .as_object_mut()
-        .unwrap()
-        .remove("identified_by");
-    let error = shown(policy, two_requirements_input()).unwrap_err();
+    policy["subjects"]["pull request"]["identified_by"] = json!("meta");
+    let mut input = two_requirements_input();
+    input["prs"][0]["meta"] = json!({"n": 7});
+    input["prs"][1]["meta"] = json!({"n": 8});
+    let error = shown(policy, input).unwrap_err();
     assert!(error.contains("ids that are objects or lists"), "{error}");
 }
 

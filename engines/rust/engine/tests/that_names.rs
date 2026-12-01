@@ -6,7 +6,7 @@ fn report(name: &str, from: &str) -> Value {
         &json!({"ws": ["bay", "apple"], "items": [{"kind": "a"}, "x"]}),
         &json!({
             "ergo_spec": SPEC,
-            "subjects": {name: {"from": from}},
+            "subjects": {name: {"from": from, "identified_by": "its location"}},
             "requirements": {"r": {"subject": name, "checks": {"c": "it is not empty"}}}
         }),
         &json!({}),
@@ -50,7 +50,7 @@ fn a_subject_named_like_a_field_its_whose_reads_lists_the_field_and_the_item_apa
         &json!({"ws": [null]}),
         &json!({
             "ergo_spec": SPEC,
-            "subjects": {"x": {"from": "every ws whose x is 1 and that is not empty"}},
+            "subjects": {"x": {"from": "every ws whose x is 1 and that is not empty", "identified_by": "its position"}},
             "requirements": {"r": {"subject": "x", "checks": {"c": "it is not empty"}}}
         }),
         &json!({}),

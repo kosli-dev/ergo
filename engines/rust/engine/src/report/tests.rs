@@ -530,7 +530,7 @@ fn a_name_that_starts_with_a_dollar_sign_is_written_wrong_wherever_it_stands() {
     let wrong = json!(["a name can't start with $"]);
     let policy = json!({
         "ergo_spec": SPEC,
-        "subjects": {"$s": {"from": "xs"}, "t": {"from": "xs", "has": {"$p": "ys"}}},
+        "subjects": {"$s": {"from": "xs", "identified_by": "its position"}, "t": {"from": "xs", "has": {"$p": "ys"}, "identified_by": "its position"}},
         "requirements": {
             "$r": {"subject": "t", "checks": {"c": "x exists"}},
             "q": {"subject": "$s", "checks": {"c": "x exists"}},
@@ -586,7 +586,7 @@ fn a_name_that_starts_or_ends_with_a_space_or_an_invisible_character_is_written_
     for name in [" x", "x ", "\u{a0}x", "x\u{200b}", "\u{feff}x", "\tx"] {
         let policy = json!({
             "ergo_spec": SPEC,
-            "subjects": {name: {"from": "xs"}, "u": {"from": "xs"}},
+            "subjects": {name: {"from": "xs", "identified_by": "its position"}, "u": {"from": "xs", "identified_by": "its position"}},
             "requirements": {
                 name: {"subject": "u", "checks": {"c": "x exists"}},
                 "q": {"subject": name, "checks": {"c": "x exists"}},
@@ -615,7 +615,7 @@ fn a_name_that_starts_or_ends_with_a_space_or_an_invisible_character_is_written_
         let parts = report_of(
             json!({
                 "ergo_spec": SPEC,
-                "subjects": {"t": {"from": "xs", "has": {name: "ys"}}},
+                "subjects": {"t": {"from": "xs", "has": {name: "ys"}, "identified_by": "its position"}},
                 "requirements": {"h": {"subject": "t", "checks": {"c": "x exists"}}}
             }),
             Value::Null,
@@ -874,7 +874,7 @@ fn a_subject_entry_has_its_description_from_id_and_parts() {
 #[test]
 fn a_subject_that_is_written_wrong_still_has_its_entry_and_one_no_requirement_uses_has_none() {
     let mut p = policy(json!({"s": good()}));
-    p["subjects"] = json!({"thing": "x", "other": {"from": "t"}});
+    p["subjects"] = json!({"thing": "x", "other": {"from": "t", "identified_by": "its position"}});
     let report = report_of(p, Value::Null);
     assert_eq!(
         report["subjects"],
@@ -1579,7 +1579,7 @@ fn a_subject_that_narrows_a_child_checks_the_ids_of_the_childs_ancestors() {
     let policy = Policy::read(&json!({
         "ergo_spec": crate::SPEC,
         "subjects": {
-            "art": {"from": "arts"}, "b": {"from": "art.bs"}, "nb": {"from": "b whose x exists"}
+            "art": {"from": "arts", "identified_by": "its position"}, "b": {"from": "art.bs", "identified_by": "its position"}, "nb": {"from": "b whose x exists"}
         },
         "requirements": {"s": {"subject": "nb", "checks": {"c": "x exists"}}}
     }));

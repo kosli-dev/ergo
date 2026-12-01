@@ -6,7 +6,7 @@ fn report(subject: &str, from: &str, check: &str, input: Value) -> Value {
         &input,
         &json!({
             "ergo_spec": SPEC,
-            "subjects": {subject: {"from": from}},
+            "subjects": {subject: {"from": from, "identified_by": "its location"}},
             "requirements": {"r": {"subject": subject, "checks": {"c": check}}}
         }),
         &json!({}),

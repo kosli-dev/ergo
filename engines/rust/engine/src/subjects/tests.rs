@@ -69,8 +69,8 @@ fn the_chain_of_a_subject_that_narrows_a_child_holds_the_childs_ancestors() {
     let policy = crate::policy::Policy::read(&json!({
         "ergo_spec": SPEC,
         "subjects": {
-            "art": {"from": "arts"}, "b": {"from": "art.bs"}, "nb": {"from": "b whose x exists"},
-            "c": {"from": "nb.cs"}
+            "art": {"from": "arts", "identified_by": "its position"}, "b": {"from": "art.bs", "identified_by": "its position"}, "nb": {"from": "b whose x exists"},
+            "c": {"from": "nb.cs", "identified_by": "its position"}
         },
         "requirements": {}
     }));
@@ -98,7 +98,7 @@ fn each_item_of_the_list_is_a_subject_with_its_id_and_location() {
 
 #[test]
 fn a_missing_path_fails_min_subjects_with_the_outcome_even_with_min_zero() {
-    let r = run(json!({"thing": {"from": "ds"}}), json!({}));
+    let r = run(json!({"thing": {"from": "ds", "identified_by": "its position"}}), json!({}));
     let min = &rows(&r, "$min_subjects")[0];
     assert_eq!(min["cause"], json!("absent"));
     assert_eq!(min["passed"], json!(false));
@@ -107,9 +107,9 @@ fn a_missing_path_fails_min_subjects_with_the_outcome_even_with_min_zero() {
 
 #[test]
 fn a_from_line_that_ends_on_a_number_gives_it_as_one_subject_and_null_is_null() {
-    let r = run(json!({"thing": {"from": "ds"}}), json!({"ds": 3}));
+    let r = run(json!({"thing": {"from": "ds", "identified_by": "its position"}}), json!({"ds": 3}));
     assert_eq!(rows(&r, "$min_subjects")[0]["cause"], json!("satisfied"));
-    let r = run(json!({"thing": {"from": "ds"}}), json!({"ds": null}));
+    let r = run(json!({"thing": {"from": "ds", "identified_by": "its position"}}), json!({"ds": null}));
     assert_eq!(rows(&r, "$min_subjects")[0]["cause"], json!("null"));
 }
 
@@ -131,32 +131,32 @@ fn an_object_is_the_only_subject() {
 
 #[test]
 fn the_whole_input_is_one_subject_when_it_is_an_object_and_a_list_of_subjects_when_it_is_a_list() {
-    let r = run(json!({"thing": {"from": "$input"}}), json!({"x": 1}));
+    let r = run(json!({"thing": {"from": "$input", "identified_by": "its position"}}), json!({"x": 1}));
     assert_eq!(
         input_of(&rows(&r, "$min_subjects")[0], 0),
         json!({"name": "in-scope thing count", "value": 1, "locations": [""]})
     );
     let r = run(
-        json!({"thing": {"from": "$input"}}),
+        json!({"thing": {"from": "$input", "identified_by": "its position"}}),
         json!([{"a": 1}, {"a": 2}]),
     );
     assert_eq!(
         r["requirements"]["s"]["subjects"],
         json!({"total": 2, "matching": 2})
     );
-    let p = policy(json!({"thing": {"from": "$input"}}), json!(1));
+    let p = policy(json!({"thing": {"from": "$input", "identified_by": "its position"}}), json!(1));
     let r = report(&json!([]), &p, &json!({}));
     assert_eq!(rows(&r, "$min_subjects")[0]["cause"], json!("value"));
-    let r = run(json!({"thing": {"from": "$input"}}), json!("x"));
+    let r = run(json!({"thing": {"from": "$input", "identified_by": "its position"}}), json!("x"));
     assert_eq!(rows(&r, "$min_subjects")[0]["cause"], json!("unusable"));
-    let r = run(json!({"thing": {"from": "$input"}}), Value::Null);
+    let r = run(json!({"thing": {"from": "$input", "identified_by": "its position"}}), Value::Null);
     assert_eq!(rows(&r, "$min_subjects")[0]["cause"], json!("null"));
 }
 
 #[test]
 fn a_from_that_reaches_a_list_of_subjects_through_a_param_key() {
     let p = policy(
-        json!({"thing": {"from": "every ds named by $params.k"}}),
+        json!({"thing": {"from": "every ds named by $params.k", "identified_by": "its position"}}),
         json!(1),
     );
     let r = report(&json!({"ds": {"a": [1, 2]}}), &p, &json!({"k": "a"}));
@@ -407,9 +407,9 @@ fn a_subject_without_a_readable_id_has_a_null_id_that_never_repeats() {
 }
 
 #[test]
-fn an_item_that_is_not_an_object_is_its_own_id_when_nothing_names_the_id() {
+fn an_item_that_is_a_plain_value_is_its_own_id_under_its_value() {
     let r = run(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its value"}}),
         json!({"ds": ["a", "a", 1]}),
     );
     let unique = &rows(&r, "$unique_ids")[0];
@@ -500,7 +500,7 @@ fn a_filter_that_cannot_read_its_subject_fails_the_requirement_even_with_min_zer
 #[test]
 fn a_present_filter_that_finds_its_field_missing_rules_the_subject_out_whatever_the_others_say() {
     let r = run(
-        json!({"thing": {"from": "ds whose keep exists and whose b.c exists"}}),
+        json!({"thing": {"from": "ds whose keep exists and whose b.c exists", "identified_by": "its position"}}),
         json!({"ds": [{"b": 1}]}),
     );
     let applies = rows(&r, "$applies");
@@ -518,12 +518,12 @@ fn a_present_filter_that_finds_its_field_missing_rules_the_subject_out_whatever_
 #[test]
 fn several_filters_give_failed_assertions_and_one_filter_gives_none() {
     let r = run(
-        json!({"thing": {"from": "ds whose fa exists and whose fb exists"}}),
+        json!({"thing": {"from": "ds whose fa exists and whose fb exists", "identified_by": "its position"}}),
         json!({"ds": [{"fa": 1, "fb": 1}]}),
     );
     assert_eq!(rows(&r, "$applies")[0]["failed_assertions"], json!([]));
     let r = run(
-        json!({"thing": {"from": "ds whose fa exists"}}),
+        json!({"thing": {"from": "ds whose fa exists", "identified_by": "its position"}}),
         json!({"ds": [{"fa": 1}]}),
     );
     assert!(rows(&r, "$applies")[0].get("failed_assertions").is_none());
@@ -532,7 +532,7 @@ fn several_filters_give_failed_assertions_and_one_filter_gives_none() {
 #[test]
 fn an_applies_row_lists_a_field_read_twice_once_sorted_by_name() {
     let r = run(
-        json!({"thing": {"from": "ds whose fb exists and whose fa exists and whose fb does not exist"}}),
+        json!({"thing": {"from": "ds whose fb exists and whose fa exists and whose fb does not exist", "identified_by": "its position"}}),
         json!({"ds": [{"fa": 1, "fb": 1}]}),
     );
     let row = &rows(&r, "$applies")[0];
@@ -543,7 +543,7 @@ fn an_applies_row_lists_a_field_read_twice_once_sorted_by_name() {
 
 #[test]
 fn a_subject_with_no_filters_has_no_applies_row() {
-    let r = run(json!({"thing": {"from": "ds"}}), json!({"ds": [{}]}));
+    let r = run(json!({"thing": {"from": "ds", "identified_by": "its position"}}), json!({"ds": [{}]}));
     assert!(rows(&r, "$applies").is_empty());
 }
 
@@ -613,7 +613,7 @@ fn every_reads_one_flat_list_from_every_list_along_the_path() {
 fn every_over_only_empty_lists_finds_none_without_failing_anything() {
     let r = report(
         &json!({"arts": [{"prs": []}]}),
-        &policy(json!({"thing": {"from": "every arts.prs"}}), json!(1)),
+        &policy(json!({"thing": {"from": "every arts.prs", "identified_by": "its position"}}), json!(1)),
         &json!({}),
     );
     let min = &rows(&r, "$min_subjects")[0];
@@ -624,7 +624,7 @@ fn every_over_only_empty_lists_finds_none_without_failing_anything() {
 #[test]
 fn every_lists_each_place_it_broke_with_the_worst_cause_and_keeps_the_subjects_it_read() {
     let r = run(
-        json!({"thing": {"from": "every arts.prs"}}),
+        json!({"thing": {"from": "every arts.prs", "identified_by": "its position"}}),
         json!({"arts": [{"prs": [{"u": 1}]}, {}, {"prs": null}, {"prs": "none"}]}),
     );
     let min = &rows(&r, "$min_subjects")[0];
@@ -660,7 +660,7 @@ fn every_lists_each_place_it_broke_with_the_worst_cause_and_keeps_the_subjects_i
 #[test]
 fn every_names_a_broken_walk_from_a_list_input_from_dollar_input() {
     let r = run(
-        json!({"thing": {"from": "every $input.commits"}}),
+        json!({"thing": {"from": "every $input.commits", "identified_by": "its position"}}),
         json!([{"commits": [{"x": 1}]}, {"commits": null}]),
     );
     let min = &rows(&r, "$min_subjects")[0];
@@ -670,7 +670,7 @@ fn every_names_a_broken_walk_from_a_list_input_from_dollar_input() {
         json!([{"name": "$input[1].commits", "value": null, "locations": ["/1/commits"], "outcome": "null"}])
     );
     let r = run(
-        json!({"thing": {"from": "every $input[1].commits"}}),
+        json!({"thing": {"from": "every $input[1].commits", "identified_by": "its position"}}),
         json!([{"commits": []}, 5]),
     );
     let min = &rows(&r, "$min_subjects")[0];
@@ -679,7 +679,7 @@ fn every_names_a_broken_walk_from_a_list_input_from_dollar_input() {
 
 #[test]
 fn every_dollar_input_names_an_input_that_is_not_a_list_dollar_input() {
-    let r = run(json!({"thing": {"from": "every $input"}}), json!({"x": 1}));
+    let r = run(json!({"thing": {"from": "every $input", "identified_by": "its position"}}), json!({"x": 1}));
     let min = &rows(&r, "$min_subjects")[0];
     assert_eq!(
         min["failures"],
@@ -701,7 +701,7 @@ fn a_position_on_a_list_input_is_named_from_dollar_input_in_expressions() {
     for (from, name) in cases {
         let r = report(
             &json!([]),
-            &policy(json!({"thing": {"from": from}}), json!(1)),
+            &policy(json!({"thing": {"from": from, "identified_by": "its location"}}), json!(1)),
             &json!({}),
         );
         let checks = &r["requirements"]["s"]["checks"];
@@ -723,7 +723,7 @@ fn a_position_on_a_list_input_is_named_from_dollar_input_in_expressions() {
 #[test]
 fn every_with_no_list_along_the_path_fails_unusable_at_the_value_it_ends_at() {
     let r = run(
-        json!({"thing": {"from": "every arts.prs"}}),
+        json!({"thing": {"from": "every arts.prs", "identified_by": "its position"}}),
         json!({"arts": {"prs": {"u": 1}}}),
     );
     let min = &rows(&r, "$min_subjects")[0];
@@ -736,7 +736,7 @@ fn every_with_no_list_along_the_path_fails_unusable_at_the_value_it_ends_at() {
 
 #[test]
 fn every_whose_named_by_reads_a_param_that_is_missing_keeps_the_requirement_and_fails_absent() {
-    let subjects = json!({"thing": {"from": "every x named by $params.k"}});
+    let subjects = json!({"thing": {"from": "every x named by $params.k", "identified_by": "its position"}});
     for (params, cause) in [
         (json!({}), "absent"),
         (json!({"k": null}), "null"),
@@ -760,7 +760,7 @@ fn a_position_under_a_keyed_parent_the_object_lacks_fails_absent_and_not_unusabl
     for from in ["p[0]", "first of p", "p[0].x"] {
         let policy = json!({
             "ergo_spec": SPEC,
-            "subjects": {"p": {"from": "m named by each of $params.ks"}, "k": {"from": from}},
+            "subjects": {"p": {"from": "m named by each of $params.ks"}, "k": {"from": from, "identified_by": "its location"}},
             "requirements": {"r": {"subject": "k", "checks": {"c": "x exists"}}}
         });
         let r = report(
@@ -838,7 +838,7 @@ fn every_counts_ids_across_every_list() {
 #[test]
 fn every_takes_a_list_of_scalars_as_subjects() {
     let r = run(
-        json!({"thing": {"from": "every xs"}}),
+        json!({"thing": {"from": "every xs", "identified_by": "its position"}}),
         json!({"xs": ["a", "b"]}),
     );
     assert_eq!(r["requirements"]["s"]["subjects"]["total"], json!(2));
@@ -1016,7 +1016,7 @@ fn an_undecidable_middle_level_gets_a_row_with_in_up_to_that_ancestor() {
         json!({
             "art": {"from": "arts", "identified_by": "id"},
             "pr": {"from": "every art.prs whose open exists", "identified_by": "id"},
-            "thing": {"from": "every pr.cs"},
+            "thing": {"from": "every pr.cs", "identified_by": "its position"},
         }),
         json!({"arts": [{"id": "a", "prs": [7]}]}),
     );
@@ -1172,7 +1172,7 @@ fn a_part_in_a_condition_names_the_alias_and_tags_the_input_with_the_parts_id() 
 #[test]
 fn a_dot_reads_the_field_and_not_the_part_and_the_name_keeps_the_dot() {
     let r = run(
-        json!({"thing": {"from": "ds whose .att.id exists", "has": {"att": "atts.pr"}}}),
+        json!({"thing": {"from": "ds whose .att.id exists", "has": {"att": "atts.pr"}, "identified_by": "its position"}}),
         json!({"ds": [{"att": {"id": 1}, "atts": {"pr": {"id": 2}}}, {"atts": {"pr": {"id": 1}}}]}),
     );
     let applies = rows(&r, "$applies");
@@ -1185,7 +1185,7 @@ fn a_dot_reads_the_field_and_not_the_part_and_the_name_keeps_the_dot() {
 #[test]
 fn a_part_that_is_missing_fails_the_condition_as_the_full_path_would() {
     let r = run(
-        json!({"thing": {"from": "ds whose cov.x exists", "has": {"cov": "d.b"}}}),
+        json!({"thing": {"from": "ds whose cov.x exists", "has": {"cov": "d.b"}, "identified_by": "its position"}}),
         json!({"ds": [{"d": {}}, 3]}),
     );
     let applies = rows(&r, "$applies");
@@ -1208,7 +1208,7 @@ fn a_requirement_that_names_no_subject_gets_no_subjects() {
 fn params_that_are_not_an_object_keep_the_subjects_and_fail_min_subjects() {
     let r = report(
         &json!({"ds": [1]}),
-        &policy(json!({"thing": {"from": "ds"}}), json!(0)),
+        &policy(json!({"thing": {"from": "ds", "identified_by": "its position"}}), json!(0)),
         &json!([1]),
     );
     assert_eq!(rows(&r, "$min_subjects")[0]["cause"], json!("unusable"));
@@ -1218,7 +1218,7 @@ fn params_that_are_not_an_object_keep_the_subjects_and_fail_min_subjects() {
 #[test]
 fn a_condition_with_a_count_on_the_right_keeps_the_subjects_that_pass_it() {
     let r = run(
-        json!({"thing": {"from": "ds whose x is at least count of ys"}}),
+        json!({"thing": {"from": "ds whose x is at least count of ys", "identified_by": "its position"}}),
         json!({"ds": [{"x": 2, "ys": [1, 2]}, {"x": 1, "ys": [1, 2]}, {"x": 3}]}),
     );
     assert_eq!(r["requirements"]["s"]["subjects"]["matching"], json!(1));
@@ -1229,7 +1229,7 @@ fn a_condition_with_a_count_on_the_right_keeps_the_subjects_that_pass_it() {
 #[test]
 fn a_child_of_a_subject_with_a_count_on_the_right_reads_under_the_parents_that_pass() {
     let r = run(
-        json!({"art": {"from": "arts whose x is at least count of ys"}, "thing": {"from": "every art.prs"}}),
+        json!({"art": {"from": "arts whose x is at least count of ys", "identified_by": "its position"}, "thing": {"from": "every art.prs", "identified_by": "its position"}}),
         json!({"arts": [{"x": 1, "ys": [1], "prs": [{}]}, {"x": 0, "ys": [1], "prs": [{}]}]}),
     );
     assert_eq!(rows(&r, "$min_subjects")[0]["cause"], json!("satisfied"));
@@ -1238,7 +1238,7 @@ fn a_child_of_a_subject_with_a_count_on_the_right_reads_under_the_parents_that_p
 
 #[test]
 fn a_requirement_whose_subject_is_written_wrong_reads_no_subjects() {
-    let r = run(json!({"thing": {"from": "ds whose"}}), json!({"ds": [1]}));
+    let r = run(json!({"thing": {"from": "ds whose", "identified_by": "its position"}}), json!({"ds": [1]}));
     assert_eq!(rows(&r, "$well_formed")[0]["passed"], json!(false));
     assert!(rows(&r, "$min_subjects").is_empty());
 }
@@ -1246,7 +1246,7 @@ fn a_requirement_whose_subject_is_written_wrong_reads_no_subjects() {
 #[test]
 fn a_subjects_entry_is_listed_for_every_subject_the_requirement_uses_and_no_other() {
     let r = run(
-        json!({"art": {"from": "arts", "identified_by": "id"}, "thing": {"from": "every art.prs"}, "other": {}}),
+        json!({"art": {"from": "arts", "identified_by": "id"}, "thing": {"from": "every art.prs", "identified_by": "its position"}, "other": {}}),
         json!({"arts": []}),
     );
     let names: Vec<&String> = r["subjects"].as_object().unwrap().keys().collect();
@@ -1310,7 +1310,7 @@ fn every_in_scope_subject_gets_a_row_for_each_check_in_name_order() {
 #[test]
 fn a_check_row_reads_the_subject_and_a_requirement_with_a_failing_check_is_not_met() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": "x exists"}),
         json!({"ds": [{"x": 1}, {}]}),
     );
@@ -1330,7 +1330,7 @@ fn a_check_row_reads_the_subject_and_a_requirement_with_a_failing_check_is_not_m
 #[test]
 fn several_assertions_are_one_row_with_failed_assertions_the_worst_cause_and_merged_inputs() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": "x exists and y.z exists and x exists"}),
         json!({"ds": [{"x": 1, "y": 5}, {"x": 1, "y": {"z": 1}}]}),
     );
@@ -1349,7 +1349,7 @@ fn several_assertions_are_one_row_with_failed_assertions_the_worst_cause_and_mer
 #[test]
 fn one_assertion_keeps_its_inputs_in_the_order_it_read_them_left_then_right() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": "x is less than $input.limit"}),
         json!({"limit": 5, "ds": [{"x": 1}]}),
     );
@@ -1365,7 +1365,7 @@ fn one_assertion_keeps_its_inputs_in_the_order_it_read_them_left_then_right() {
 #[test]
 fn several_assertions_sort_their_inputs_by_name() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": "x is less than $input.limit and x exists"}),
         json!({"limit": 5, "ds": [{"x": 1}]}),
     );
@@ -1381,7 +1381,7 @@ fn several_assertions_sort_their_inputs_by_name() {
 #[test]
 fn one_assertion_has_no_failed_assertions() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": "x exists"}),
         json!({"ds": [{}]}),
     );
@@ -1391,7 +1391,7 @@ fn one_assertion_has_no_failed_assertions() {
 #[test]
 fn a_check_written_with_a_count_after_every_fails_the_requirement_so_nothing_passes_by_accident() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": "every xs.y is at least count of zs"}),
         json!({"ds": [{"xs": [{"y": 1}]}]}),
     );
@@ -1404,7 +1404,7 @@ fn a_check_written_with_a_count_after_every_fails_the_requirement_so_nothing_pas
 #[test]
 fn a_for_check_is_run_and_fails_as_absent_when_its_list_is_missing() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": {"for": "every xs as x", "assert": "x.y exists"}}),
         json!({"ds": [{}]}),
     );
@@ -1414,7 +1414,7 @@ fn a_for_check_is_run_and_fails_as_absent_when_its_list_is_missing() {
 #[test]
 fn an_any_of_row_passes_with_one_option_and_lists_its_inputs_sorted() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": {"any_of": {"o": "z exists", "p": ["y exists", "x exists"]}}}),
         json!({"ds": [{"y": 1, "x": 2}]}),
     );
@@ -1433,7 +1433,7 @@ fn an_any_of_row_passes_with_one_option_and_lists_its_inputs_sorted() {
 #[test]
 fn a_check_read_through_a_part_tags_its_input() {
     let r = with_checks(
-        json!({"thing": {"from": "ds", "has": {"cov": {"from": "d", "identified_by": "cid"}}}}),
+        json!({"thing": {"from": "ds", "has": {"cov": {"from": "d", "identified_by": "cid"}}, "identified_by": "its position"}}),
         json!({"a": "cov.x exists"}),
         json!({"ds": [{"d": {"x": 1, "cid": 4}}]}),
     );
@@ -1446,7 +1446,7 @@ fn a_check_read_through_a_part_tags_its_input() {
 #[test]
 fn a_check_written_wrong_gives_the_requirement_no_check_rows_and_lists_the_problem() {
     let r = with_checks(
-        json!({"thing": {"from": "ds"}}),
+        json!({"thing": {"from": "ds", "identified_by": "its position"}}),
         json!({"a": "x exists", "b": "y is \"a"}),
         json!({"ds": [{"x": 1}]}),
     );
@@ -1552,21 +1552,21 @@ fn deep_message(subjects: Value, input: Value) -> Value {
 fn a_position_on_the_input_names_the_list_without_dollar_input() {
     assert_eq!(
         min_message(
-            json!({"thing": {"from": "item 2 of things"}}),
+            json!({"thing": {"from": "item 2 of things", "identified_by": "its position"}}),
             json!({"things": [{"x": 1}]})
         ),
         json!("item 2 of things is missing")
     );
     assert_eq!(
         min_message(
-            json!({"thing": {"from": "item 2 of things"}}),
+            json!({"thing": {"from": "item 2 of things", "identified_by": "its position"}}),
             json!({"things": [{"x": 1}, null]})
         ),
         json!("item 2 of things is null")
     );
     assert_eq!(
         min_message(
-            json!({"thing": {"from": "first of things"}}),
+            json!({"thing": {"from": "first of things", "identified_by": "its position"}}),
             json!({"things": []})
         ),
         json!("item 1 of things is missing")
@@ -1575,7 +1575,7 @@ fn a_position_on_the_input_names_the_list_without_dollar_input() {
 
 #[test]
 fn a_child_names_the_path_it_walks_in_its_parent_without_the_parent() {
-    let subjects = |from: &str| json!({"p": {"from": "ps"}, "thing": {"from": from}});
+    let subjects = |from: &str| json!({"p": {"from": "ps", "identified_by": "its position"}, "thing": {"from": from, "identified_by": "its location"}});
     let said = |from: &str, parent: Value| deep_message(subjects(from), json!({"ps": [parent]}));
     assert_eq!(said("p.ws", json!({"id": 1})), json!("ws is missing"));
     assert_eq!(said("p.ws", json!({"ws": null})), json!("ws is null"));
@@ -1606,9 +1606,9 @@ fn a_grandchild_names_the_path_in_its_nearest_parent() {
     assert_eq!(
         deep_message(
             json!({
-                "t": {"from": "ts"},
-                "w": {"from": "every t.ws"},
-                "thing": {"from": "every w.kids"}
+                "t": {"from": "ts", "identified_by": "its position"},
+                "w": {"from": "every t.ws", "identified_by": "its position"},
+                "thing": {"from": "every w.kids", "identified_by": "its position"}
             }),
             json!({"ts": [{"ws": [{"id": 1}]}]})
         ),
@@ -1623,9 +1623,9 @@ fn a_name_in_a_child_filter_that_reads_a_grandparent_is_unknown_when_the_parent_
         &json!({
             "ergo_spec": SPEC,
             "subjects": {
-                "t": {"from": "ts"},
-                "w": {"from": "every t.ws named by zz"},
-                "thing": {"from": "every w.kids whose lo is at least t.cov.x"}
+                "t": {"from": "ts", "identified_by": "its position"},
+                "w": {"from": "every t.ws named by zz", "identified_by": "its position"},
+                "thing": {"from": "every w.kids whose lo is at least t.cov.x", "identified_by": "its position"}
             },
             "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}
         }),
@@ -1667,9 +1667,9 @@ fn a_name_in_a_child_filter_that_reads_a_grandparent_is_known_when_the_parent_is
         &json!({
             "ergo_spec": SPEC,
             "subjects": {
-                "t": {"from": "ts"},
-                "w": {"from": "every t.ws"},
-                "thing": {"from": "every w.kids whose lo is at least t.cov.x"}
+                "t": {"from": "ts", "identified_by": "its position"},
+                "w": {"from": "every t.ws", "identified_by": "its position"},
+                "thing": {"from": "every w.kids whose lo is at least t.cov.x", "identified_by": "its position"}
             },
             "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}
         }),
@@ -1685,8 +1685,8 @@ fn a_filter_comparing_two_unusable_sides_names_both() {
         &json!({
             "ergo_spec": SPEC,
             "subjects": {
-                "t": {"from": "ts"},
-                "thing": {"from": "every t.ws whose lo is at least t.cov.x"}
+                "t": {"from": "ts", "identified_by": "its position"},
+                "thing": {"from": "every t.ws whose lo is at least t.cov.x", "identified_by": "its position"}
             },
             "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}
         }),
@@ -1704,7 +1704,7 @@ fn an_any_of_tags_an_input_with_the_part_that_reads_the_same_path() {
         &json!({"things": [{"id": "a", "name": 1}]}),
         &json!({
             "ergo_spec": SPEC,
-            "subjects": {"thing": {"from": "things", "has": {"cv": "name"}}},
+            "subjects": {"thing": {"from": "things", "has": {"cv": "name"}, "identified_by": "its position"}},
             "requirements": {"s": {"subject": "thing", "checks": {
                 "c": {"any_of": {"a": "name is 2", "b": "cv is 2"}}
             }}}
@@ -1724,7 +1724,7 @@ fn an_any_of_tags_an_input_with_the_part_that_reads_the_same_path() {
 #[test]
 fn a_from_name_that_is_a_word_of_the_grammar_gets_one_problem() {
     let r = run(
-        json!({"p": {"from": "ps"}, "thing": {"from": "every p.ws named by one"}}),
+        json!({"p": {"from": "ps", "identified_by": "its position"}, "thing": {"from": "every p.ws named by one", "identified_by": "its position"}}),
         json!({}),
     );
     let texts: Vec<Value> = rows(&r, "$well_formed")[0]["inputs"]
@@ -1743,9 +1743,9 @@ fn from_problems_of(from: &str, parent: &str) -> Vec<Value> {
         &json!({
             "ergo_spec": SPEC,
             "subjects": {
-                "t": {"from": "ts"},
-                "w": {"from": parent},
-                "thing": {"from": from}
+                "t": {"from": "ts", "identified_by": "its position"},
+                "w": {"from": parent, "identified_by": "its location"},
+                "thing": {"from": from, "identified_by": "its location"}
             },
             "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}
         }),
@@ -1833,9 +1833,9 @@ fn a_child_blocked_by_an_unknown_grandparent_is_an_invalid_from_in_the_report() 
         &json!({
             "ergo_spec": SPEC,
             "subjects": {
-                "t": {"from": "ts"},
-                "w": {"from": "every t.ws whose x is x"},
-                "thing": {"from": "every w.kids whose t.lo is more than t.lo"}
+                "t": {"from": "ts", "identified_by": "its position"},
+                "w": {"from": "every t.ws whose x is x", "identified_by": "its position"},
+                "thing": {"from": "every w.kids whose t.lo is more than t.lo", "identified_by": "its position"}
             },
             "requirements": {"s": {"subject": "thing", "checks": {"c": "x exists"}}}
         }),
@@ -1954,7 +1954,7 @@ fn from_rows(line: &str, params: Value) -> Vec<(String, String, Value)> {
         &json!({"things": {"k": {"id": "t"}}}),
         &json!({
             "ergo_spec": SPEC,
-            "subjects": {"s": {"from": line}},
+            "subjects": {"s": if line.contains("named by each of") { json!({"from": line}) } else { json!({"from": line, "identified_by": "its location"}) }},
             "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}
         }),
         &params,
@@ -2423,12 +2423,12 @@ fn the_read_of_an_id_by_its_value_holds_the_value_it_read_when_it_cannot_be_used
 }
 
 #[test]
-fn a_null_item_is_its_own_id_so_it_fails_unique_ids_with_or_without_identified_by() {
-    for subject in [
-        json!({"from": "ds"}),
-        json!({"from": "ds", "identified_by": "id"}),
+fn a_null_item_has_no_id_under_its_value_or_a_field_so_it_fails_unique_ids() {
+    for (subject, input) in [
+        (json!({"from": "ds", "identified_by": "its value"}), json!({"ds": ["a", null]})),
+        (json!({"from": "ds", "identified_by": "id"}), json!({"ds": [{"id": "a"}, null]})),
     ] {
-        let row = unique_row(json!({"thing": subject}), json!({"ds": ["a", null]}));
+        let row = unique_row(json!({"thing": subject}), input);
         assert_eq!(row["cause"], json!("null"));
         assert_eq!(row["message"], json!("item 2 of ds is null"));
         assert_eq!(
@@ -2595,8 +2595,8 @@ fn keys_listed_by_named_by_each_of_are_ids_even_when_the_object_lacks_them() {
 #[test]
 fn copies_of_a_subject_without_an_id_list_every_copy() {
     let row = unique_row(
-        json!({"thing": {"from": "every distinct ds"}}),
-        json!({"ds": [null, "a", null]}),
+        json!({"thing": {"from": "every distinct ds", "identified_by": "id"}}),
+        json!({"ds": [null, {"id": "a"}, null]}),
     );
     assert_eq!(row["message"], json!("item 1 of ds is null"));
     assert_eq!(row["failures"][0]["locations"], json!(["/ds/0", "/ds/2"]));
@@ -2730,7 +2730,7 @@ fn a_from_line_whose_reads_an_item_of_an_input_list_with_no_name_as_a_check_does
 fn source_of(from: &str) -> crate::reading::Source {
     let policy = crate::policy::Policy::read(&json!({
         "ergo_spec": SPEC,
-        "subjects": {"t": {"from": from}},
+        "subjects": {"t": {"from": from, "identified_by": "its location"}},
         "requirements": {}
     }));
     crate::reading::Reading::of(&policy)
