@@ -118,3 +118,48 @@ fn the_stop_after_a_chain_of_whose_conditions_is_the_same_when_the_memo_answers(
         }
     );
 }
+
+fn read(text: &str) -> Vec<Assertion> {
+    let parser = Parser::new(text, false);
+    let (check, _) = parser
+        .read_check()
+        .unwrap_or_else(|| panic!("{text:?} doesn't read"));
+    check.assertions
+}
+
+fn one(text: &str) -> Assertion {
+    let mut assertions = read(text);
+    assert_eq!(assertions.len(), 1, "{text:?}");
+    assertions.remove(0)
+}
+
+fn field(key: &str) -> Path {
+    Path {
+        position: None,
+        start: Start::Field {
+            key: key.to_string(),
+            dot: false,
+        },
+        steps: Vec::new(),
+    }
+}
+
+#[test]
+fn a_field_in_front_of_a_list_with_whose_is_read_on_each_item_the_whose_keeps() {
+    let Assertion::Quantified {
+        quantifier,
+        path,
+        whose,
+        field: Some(kept),
+        ..
+    } = one(r#"every status of tests whose kind is "unit" is "passed""#)
+    else {
+        panic!("no field in front of the list");
+    };
+    assert_eq!(quantifier, Quantifier::Every);
+    assert_eq!(path, field("tests"));
+    assert_eq!(whose.len(), 1);
+    assert_eq!(whose[0].left, Left::Path(field("kind")));
+    assert_eq!(kept.path, field("status"));
+    assert!(kept.that.is_empty());
+}
