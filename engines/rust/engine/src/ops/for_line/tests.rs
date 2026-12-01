@@ -5941,3 +5941,37 @@ fn a_count_whose_cant_decide_an_item_of_an_earlier_lines_alias_fails_once_for_th
         );
     }
 }
+
+#[test]
+fn a_count_whose_that_reads_the_lines_alias_only_as_a_named_by_key_is_not_read_before_any_item() {
+    let params = json!({"m": {"a": [1, 2]}});
+    for zw in [json!([{"k": 1}, {"v": 2}]), json!([{"k": 1}, 3])] {
+        for assertion in [
+            "count of zw whose k is in $params.m named by x is at most x.n",
+            "count of zw whose k is in $input.m named by x is at most x.n",
+            "count of zw whose k is in $params.m named by x.key is at most x.n",
+            "count of member of zm whose k is in $params.m named by x is at most x.n",
+            "count of zw whose k is in m named by x is at most x.n",
+        ] {
+            let zm = json!({"a": zw[0].clone(), "b": zw[1].clone()});
+            let input = json!({
+                "things": [{"xs": [], "zw": zw, "zm": zm, "m": {"a": [1, 2]}}],
+                "m": {"a": [1, 2]},
+            });
+            let run = for_run_in(
+                "every xs, if any, as x",
+                &[assertion],
+                input,
+                params.clone(),
+            );
+            assert_eq!(
+                (
+                    run.verdict.cause.name().to_string(),
+                    run.message.unwrap_or_default()
+                ),
+                ("satisfied".to_string(), String::new()),
+                "{zw} / {assertion}"
+            );
+        }
+    }
+}
