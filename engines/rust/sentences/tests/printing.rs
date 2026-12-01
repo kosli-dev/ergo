@@ -557,3 +557,39 @@ fn ignoring_words_print_after_the_phrase() {
         "every xs whose k is not \"a\" ignoring case exists"
     );
 }
+
+#[test]
+fn a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_prints_as_the_dot_path() {
+    for (written, want) in [
+        (
+            r#"every  status of tests whose kind is "unit" is "passed""#,
+            r#"every status of tests whose kind is "unit" is "passed""#,
+        ),
+        (
+            r#"every distinct status that is not "skipped" of tests whose kind is "unit" and whose x is 1, if any, is "passed""#,
+            r#"every distinct status that is not "skipped" of tests whose kind is "unit" and whose x is 1, if any, is "passed""#,
+        ),
+        (
+            r#"some .count of tests whose kind is "unit" equals 2"#,
+            r#"some .count of tests whose kind is "unit" is 2"#,
+        ),
+        (
+            r#"sum of cost of tests whose kind is "unit" is at most 15"#,
+            r#"sum of cost of tests whose kind is "unit" is at most 15"#,
+        ),
+        (
+            r#"count of distinct status of tests whose kind is "unit" is 2"#,
+            r#"count of distinct status of tests whose kind is "unit" is 2"#,
+        ),
+        (
+            r#"every status of tests is "passed""#,
+            r#"every tests.status is "passed""#,
+        ),
+        (
+            r#"every .member that is 1 of tests is 1"#,
+            r#"every tests.member that is 1 is 1"#,
+        ),
+    ] {
+        assert_eq!(printed_check(written), want, "{written:?}");
+    }
+}
