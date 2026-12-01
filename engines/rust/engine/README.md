@@ -10,7 +10,7 @@ use serde_json::json;
 
 let policy = json!({
     "ergo_spec": "v0.8-dev",
-    "subjects": {"deployment": {"from": "deployments"}},
+    "subjects": {"deployment": {"from": "deployments", "identified_by": "its position"}},
     "requirements": {
         "approved": {
             "subject": "deployment",

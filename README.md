@@ -90,7 +90,7 @@ requirements:
 A policy says what to check. First it says what it's about, the things we call _subjects_. Each kind of subject gets a name, here `deployment`, that the report uses for each one, and says where to find them:
 
 - `from` says where the subjects are in the input. `deployments` means `input.deployments`, and `release.deployments` would mean `input.release.deployments`. `whose` keeps only the ones this policy is about, here the deployments whose `environment` is `prod`.
-- `identified_by` names the field that tells the subjects apart, here `id`. No two subjects can share one.
+- `identified_by` names the field that tells the subjects apart, here `id`. No two subjects can share one, and every subject needs one: `its position`, `its location` or `its value` when no field tells them apart (see [REFERENCE.md](REFERENCE.md#subjects-with-no-id-of-their-own)).
 
 Then the requirement says what must be true of them. Its `description` says what it requires, in words anyone can read, and `subject` names the subject it checks:
 
