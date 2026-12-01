@@ -120,7 +120,7 @@ badly_written_filters := [
 test_every_badly_written_filter_fails_well_formed_and_says_what_is_wrong if {
 	every case in badly_written_filters {
 		[whose, want] := case
-		rep := ergo.report({"things": [{"x": 1}]}, filter_policy({"b": {"from": concat(" whose ", ["things", whose])}}), {})
+		rep := ergo.report({"things": [{"x": 1}]}, filter_policy({"b": {"from": concat(" whose ", ["things", whose]), "identified_by": "its location"}}), {})
 		problem_inputs(rep) == [{"name": "subjects.b.from", "value": [want], "locations": []}]
 		rep.compliant == false
 	}
@@ -883,7 +883,7 @@ _distinct_scope_reads(place) if {
 			{"for": "every ys as y", "assert": ["y exists", sentence]},
 			{"any_of": {"x": sentence, "y": "xs exists"}},
 		]
-		rep := _from_report({"s": {"lo": 3, "ok": [5], "xs": [{"k": 5, "lo": 1}, {"k": 5, "lo": 9}], "ys": [1]}}, {"s": {}}, {"c": checks[place]}, {})
+		rep := _from_report({"s": {"lo": 3, "ok": [5], "xs": [{"k": 5, "lo": 1}, {"k": 5, "lo": 9}], "ys": [1]}}, {"s": {"identified_by": "its location"}}, {"c": checks[place]}, {})
 		[r.passed | some r in rep.results; r.check == "$well_formed"] == [true]
 	}
 }
