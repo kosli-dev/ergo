@@ -1,5 +1,65 @@
 pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
+        "count of distinct status of tests whose kind is \"unit\" is 2",
+        "count of distinct status of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of status of tests is 3",
+        "count of tests.status is 3",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose kind is \"unit\" is 2",
+        "count of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "every .count of tests whose kind is \"unit\" is at least 1",
+        "every .count of tests whose kind is \"unit\" is at least 1",
+        &[],
+        &[],
+    ),
+    (
+        "every status of tests is \"passed\"",
+        "every tests.status is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "every status of tests whose kind is \"unit\" is \"passed\"",
+        "every status of tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "every status that is not \"failed\" of tests is \"passed\"",
+        "every tests.status that is not \"failed\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "every status that is not \"skipped\" of tests whose kind is \"unit\" and whose cost is at least 1 is \"passed\"",
+        "every status that is not \"skipped\" of tests whose kind is \"unit\" and whose cost is at least 1 is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "some status of tests whose kind is \"unit\" is \"passed\"",
+        "some status of tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "sum of cost of tests whose kind is \"unit\" is at most 15",
+        "sum of cost of tests whose kind is \"unit\" is at most 15",
+        &[],
+        &[],
+    ),
+    (
         "e is a non-empty string",
         "e is a non-empty string",
         &[],
@@ -11946,6 +12006,15 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
+        "sum of seconds of tests whose kind is \"unit\" is at most 15",
+        &["seconds is a word of the grammar: write .seconds"],
+    ),
+    (
+        "every status of whose kind is \"unit\" is \"passed\"",
+        &["doesn't parse"],
+    ),
+    ("tests is count of status of tests", &["doesn't parse"]),
+    (
         "every ws.x whose x is 1 and 'a' is 'a' is not empty",
         &["doesn't parse"],
     ),
@@ -13071,6 +13140,18 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
+    (
+        "every cost that is at least count of $params.allowed of tests is 1",
+        &[
+            "a that in front of the list can't have of on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every status that is first of $params.allowed of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a that in front of the list can't have of on its right side: put the list on a for line",
+        ],
+    ),
     (
         "every distinct member of xs is 1",
         &["distinct can't go with every member of"],

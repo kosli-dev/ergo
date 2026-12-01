@@ -651,7 +651,11 @@ pub fn print_assertion(assertion: &Assertion, aliases: &[&str]) -> String {
             phrase,
         } => {
             let [Term::Derived(derived)] = terms.as_slice() else {
-                return format!("{} {}", terms_text(terms, aliases), phrase_text(phrase, aliases));
+                return format!(
+                    "{} {}",
+                    terms_text(terms, aliases),
+                    phrase_text(phrase, aliases)
+                );
             };
             let word = match derived.kind {
                 DerivedKind::Count => "count of",

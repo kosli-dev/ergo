@@ -225,7 +225,10 @@ fn a_count_of_or_a_sum_of_alone_on_the_left_reads_a_field_in_front_of_its_list()
     else {
         panic!("not a count");
     };
-    assert!(matches!(terms.as_slice(), [Term::Derived(Derived { distinct: true, .. })]));
+    assert!(matches!(
+        terms.as_slice(),
+        [Term::Derived(Derived { distinct: true, .. })]
+    ));
     assert_eq!(
         read("count of status of tests is 2"),
         read("count of tests.status is 2")
@@ -284,6 +287,9 @@ fn a_field_in_front_of_a_list_does_not_read_with_a_piece_missing_or_out_of_place
         r#"1 plus sum of seconds of tests whose kind is "unit" is 2"#,
         r#"status of tests whose kind is "unit" is "passed""#,
     ] {
-        assert!(Parser::new(text, false).read_check().is_none(), "{text:?} reads");
+        assert!(
+            Parser::new(text, false).read_check().is_none(),
+            "{text:?} reads"
+        );
     }
 }

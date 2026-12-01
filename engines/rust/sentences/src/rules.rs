@@ -829,7 +829,11 @@ impl Walk {
         for condition in &field.that {
             self.condition(condition);
         }
-        if field.that.iter().any(|condition| holds_of(&condition.phrase)) {
+        if field
+            .that
+            .iter()
+            .any(|condition| holds_of(&condition.phrase))
+        {
             self.out.insert(THAT_OF.to_string());
         }
     }

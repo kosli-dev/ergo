@@ -559,7 +559,8 @@ fn ignoring_words_print_after_the_phrase() {
 }
 
 #[test]
-fn a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_prints_as_the_dot_path() {
+fn a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_prints_as_the_dot_path()
+{
     for (written, want) in [
         (
             r#"every  status of tests whose kind is "unit" is "passed""#,

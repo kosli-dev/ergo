@@ -938,8 +938,8 @@ fn lower_condition_phrase(condition: &s::Condition, scope: &Scope) -> Result<Che
 }
 
 pub fn lower_assertion(assertion: &s::Assertion, scope: &Scope) -> Result<Check, Vec<String>> {
-    if let s::Assertion::Quantified { field: Some(_), .. } | s::Assertion::Derived { field: Some(_), .. } =
-        assertion
+    if let s::Assertion::Quantified { field: Some(_), .. }
+    | s::Assertion::Derived { field: Some(_), .. } = assertion
     {
         return Err(vec![FIELD_OF_UNSUPPORTED.to_string()]);
     }

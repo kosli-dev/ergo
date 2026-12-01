@@ -13,6 +13,7 @@ pub(crate) use changes::EXAMPLE_ITEM_START;
 pub(crate) use checks::{DISTINCT_PLACE, ITEM_START, Note, Notes};
 
 pub(crate) type Reads<T> = Vec<(T, usize)>;
+pub(crate) type ListWords = (bool, bool, Option<FieldOf>);
 pub(crate) type Noted<T> = (T, Notes);
 pub(crate) type Chain<T> = Option<Rc<Link<T>>>;
 type Heads<T> = RefCell<HashMap<usize, Rc<Reads<T>>>>;
@@ -1318,11 +1319,8 @@ impl Parser {
         out
     }
 
-    pub(crate) fn field_member_path(
-        &self,
-        i: usize,
-    ) -> Reads<((bool, bool, Option<FieldOf>), Path)> {
-        let mut out: Reads<((bool, bool, Option<FieldOf>), Path)> = self
+    pub(crate) fn field_member_path(&self, i: usize) -> Reads<(ListWords, Path)> {
+        let mut out: Reads<(ListWords, Path)> = self
             .member_path(i)
             .into_iter()
             .map(|(((distinct, member), path), end)| (((distinct, member, None), path), end))
