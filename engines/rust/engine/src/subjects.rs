@@ -2344,85 +2344,84 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
     };
     let by_value = lowered.id == Some(Id::Value);
     let by_path = matches!(lowered.id, Some(Id::Path(_)));
-    let (cause, path, stop, clause) = if (at.value.is_object() && !by_value)
-        || (by_path && !at.value.is_null())
-    {
-        let steps = match &lowered.id {
-            Some(Id::Path(steps)) => steps.clone(),
-            _ => Vec::new(),
-        };
-        let ctx = context(env, at.clone(), anc);
-        let read = read_from(
-            &Path {
-                start: Start::Subject,
-                steps: steps.clone(),
-            },
-            &ctx,
-        );
-        let cause = match read.outcome.cause() {
-            Some(Cause::Absent)
-                if ops::message::stops_at_a_null(
-                    &Path {
-                        start: Start::Subject,
-                        steps: steps.clone(),
-                    },
-                    &ctx,
-                ) =>
-            {
-                Cause::Null
-            }
-            Some(cause) => cause,
-            None => Cause::Null,
-        };
-        let stop = read
-            .location
-            .as_ref()
-            .map_or_else(|| at.location.render(), Location::render);
-        let clause = if listed {
-            let mut said = chain.clone();
-            let mut whole = key_steps.clone();
-            whole.extend(steps.iter().cloned());
-            let text = present_text(Start::Subject, whole, &item_ctx);
-            match said.pop() {
-                Some(own) if key_steps.is_empty() && !at.value.is_object() => {
-                    said.push(ops::message::prefixed(&own, &text))
+    let (cause, path, stop, clause) =
+        if (at.value.is_object() && !by_value) || (by_path && !at.value.is_null()) {
+            let steps = match &lowered.id {
+                Some(Id::Path(steps)) => steps.clone(),
+                _ => Vec::new(),
+            };
+            let ctx = context(env, at.clone(), anc);
+            let read = read_from(
+                &Path {
+                    start: Start::Subject,
+                    steps: steps.clone(),
+                },
+                &ctx,
+            );
+            let cause = match read.outcome.cause() {
+                Some(Cause::Absent)
+                    if ops::message::stops_at_a_null(
+                        &Path {
+                            start: Start::Subject,
+                            steps: steps.clone(),
+                        },
+                        &ctx,
+                    ) =>
+                {
+                    Cause::Null
                 }
-                Some(own) => {
-                    said.push(own);
-                    said.push(text)
+                Some(cause) => cause,
+                None => Cause::Null,
+            };
+            let stop = read
+                .location
+                .as_ref()
+                .map_or_else(|| at.location.render(), Location::render);
+            let clause = if listed {
+                let mut said = chain.clone();
+                let mut whole = key_steps.clone();
+                whole.extend(steps.iter().cloned());
+                let text = present_text(Start::Subject, whole, &item_ctx);
+                match said.pop() {
+                    Some(own) if key_steps.is_empty() && !at.value.is_object() => {
+                        said.push(ops::message::prefixed(&own, &text))
+                    }
+                    Some(own) => {
+                        said.push(own);
+                        said.push(text)
+                    }
+                    None => said.push(text),
                 }
-                None => said.push(text),
+                said.join(": ")
+            } else {
+                let mut whole: Vec<Step> = segs.iter().map(walk::Seg::to_step).collect();
+                whole.extend(steps.iter().cloned());
+                present_text(start, whole, &context(env, base.clone(), anc))
+            };
+            (
+                cause,
+                rooted_name(&segs, &steps, &root, child),
+                stop,
+                clause,
+            )
+        } else {
+            let name = rooted_name(&segs, &[], &root, child);
+            let mut said: Vec<String> = chain.clone();
+            let mut cause = Cause::Null;
+            if key_steps.is_empty() {
+                let own = said.pop().unwrap_or_else(|| name.clone());
+                let (found, text) = subject_fault(lowered.id.as_ref(), &own, at.value);
+                cause = found;
+                said.push(text);
+            } else if by_value && !at.value.is_null() {
+                let (found, text) = subject_fault(lowered.id.as_ref(), &steps_name(keys), at.value);
+                cause = found;
+                said.push(text);
+            } else {
+                said.push(present_text(Start::Subject, key_steps.clone(), &item_ctx));
             }
-            said.join(": ")
-        } else {
-            let mut whole: Vec<Step> = segs.iter().map(walk::Seg::to_step).collect();
-            whole.extend(steps.iter().cloned());
-            present_text(start, whole, &context(env, base.clone(), anc))
+            (cause, name, at.location.render(), said.join(": "))
         };
-        (
-            cause,
-            rooted_name(&segs, &steps, &root, child),
-            stop,
-            clause,
-        )
-    } else {
-        let name = rooted_name(&segs, &[], &root, child);
-        let mut said: Vec<String> = chain.clone();
-        let mut cause = Cause::Null;
-        if key_steps.is_empty() {
-            let own = said.pop().unwrap_or_else(|| name.clone());
-            let (found, text) = subject_fault(lowered.id.as_ref(), &own, at.value);
-            cause = found;
-            said.push(text);
-        } else if by_value && !at.value.is_null() {
-            let (found, text) = subject_fault(lowered.id.as_ref(), &steps_name(keys), at.value);
-            cause = found;
-            said.push(text);
-        } else {
-            said.push(present_text(Start::Subject, key_steps.clone(), &item_ctx));
-        }
-        (cause, name, at.location.render(), said.join(": "))
-    };
     let item_name = if listed {
         rooted_name(item_segs, &[], &root, child)
     } else {

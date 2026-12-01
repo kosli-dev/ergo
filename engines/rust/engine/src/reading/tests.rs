@@ -531,7 +531,9 @@ fn a_bare_name_after_named_by_is_an_unknown_alias() {
 
 #[test]
 fn a_condition_with_a_count_on_the_right_is_read_and_not_marked_unsupported() {
-    let (_, r) = reading(json!({"s": {"from": "art whose x is at least count of ys", "identified_by": "id"}}));
+    let (_, r) = reading(
+        json!({"s": {"from": "art whose x is at least count of ys", "identified_by": "id"}}),
+    );
     assert!(!r.infos["s"].unsupported);
     assert!(r.infos["s"].problems.is_empty());
     assert!(r.lowered("s").is_some());
@@ -1004,7 +1006,11 @@ fn a_subject_that_reads_its_own_items_without_identified_by_is_written_wrong() {
         json!({"from": "every records.jobs whose x exists"}),
     ] {
         let (_, r) = reading(json!({ "d": def }));
-        assert_eq!(texts(&r, "d", "subjects.d.identified_by"), [MISSING_ID], "{def}");
+        assert_eq!(
+            texts(&r, "d", "subjects.d.identified_by"),
+            [MISSING_ID],
+            "{def}"
+        );
     }
 }
 
@@ -1027,7 +1033,11 @@ fn a_subject_whose_from_line_gives_its_id_needs_no_identified_by() {
         "kid": {"from": "art named by each of $params.k"}
     }));
     for name in ["keyed", "member", "narrow", "kid"] {
-        assert!(problem_names(&r, name).is_empty(), "{name}: {:?}", problem_names(&r, name));
+        assert!(
+            problem_names(&r, name).is_empty(),
+            "{name}: {:?}",
+            problem_names(&r, name)
+        );
     }
 }
 
