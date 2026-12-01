@@ -68,4 +68,47 @@ case $out in
     exit 1
     ;;
 esac
+cat > "$dir/UPGRADING.md" <<'MD'
+## 0.4.0
+
+### Changed
+
+A rule moved.
+
+### Upgrading
+
+Write `a` instead of `b`.
+
+## 0.3.0
+
+### Removed
+
+A field went.
+
+## 0.2.0
+
+### New
+
+Something.
+MD
+actual=$(sh "$script" "$dir/UPGRADING.md" 0.4.0 "$base")
+case $actual in
+  *'### Upgrading'*'Write `a` instead of `b`.'*) ;;
+  *)
+    echo "release-notes.sh should print the Upgrading part, and printed: $actual" >&2
+    exit 1
+    ;;
+esac
+if out=$(sh "$script" "$dir/UPGRADING.md" 0.3.0 "$base" 2>&1); then
+  echo "release-notes.sh should fail on a Removed part without Upgrading, and printed: $out" >&2
+  exit 1
+fi
+case $out in
+  *'has a ### Changed or ### Removed part under "## 0.3.0" and no ### Upgrading part'*) ;;
+  *)
+    echo "release-notes.sh should say Upgrading is missing, and said: $out" >&2
+    exit 1
+    ;;
+esac
+sh "$script" "$dir/UPGRADING.md" 0.2.0 "$base" > /dev/null
 echo "release-notes.sh takes a version's notes and links their .md files to the tag"
