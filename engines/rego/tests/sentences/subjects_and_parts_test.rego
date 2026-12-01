@@ -67,6 +67,35 @@ test_a_form_on_a_keyed_subject_has_only_the_keyed_problem if {
 	}
 }
 
+_missing_id := `missing: write a path, like "id" or "build.number", or its location, its position or its value`
+
+_missing_id_of(subjects, name) := ergo._s_missing_id_problem(name, subjects[name], subjects, ergo._p_lines(subjects))
+
+test_a_subject_that_reads_its_own_items_without_identified_by_is_written_wrong if {
+	every def in [{"from": "deployments"}, null, {}, {"from": "$input"}, {"from": "every records.jobs whose x exists"}] {
+		_missing_id_of({"d": def}, "d") == {_missing_id}
+	}
+}
+
+test_a_child_subject_without_identified_by_is_written_wrong if {
+	_missing_id_of({"art": {"from": "arts", "identified_by": "id"}, "pr": {"from": "every art.pull_requests"}}, "pr") == {_missing_id}
+}
+
+test_a_subject_whose_from_line_gives_its_id_or_that_has_one_needs_no_identified_by if {
+	subjects := {
+		"art": {"from": "arts", "identified_by": "id"},
+		"keyed": {"from": "suites named by each of $params.names"},
+		"member": {"from": "every member of records.evidence"},
+		"narrow": {"from": "art whose x exists"},
+		"kid": {"from": "art named by each of $params.k"},
+		"broken": {"from": "things whose"},
+		"odd": {"from": 3},
+	}
+	every name, _ in subjects {
+		_missing_id_of(subjects, name) == set()
+	}
+}
+
 test_a_form_is_carried_into_the_compiled_subject if {
 	every form in ["location", "position", "value"] {
 		ergo._s_id_field({"identified_by": {"form": form}}) == {"identified_by": {"form": form}}
