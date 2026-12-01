@@ -5975,3 +5975,66 @@ fn a_count_whose_that_reads_the_lines_alias_only_as_a_named_by_key_is_not_read_b
         }
     }
 }
+
+#[test]
+fn a_count_whose_with_a_named_by_key_the_counted_item_holds_reads_the_part_before_the_key_once_before_any_item()
+{
+    let shapes = [
+        (
+            "count of zw whose k is in $params.m named by key is at most x.n",
+            json!({"m": "s"}),
+            "unusable",
+            "$params.m is \"s\", which isn't an object",
+        ),
+        (
+            "count of zw whose k is in $params.m named by key is at most x.n",
+            json!({}),
+            "absent",
+            "$params.m is missing",
+        ),
+        (
+            "count of zw whose k is $input.m named by key is at most x.n",
+            json!({}),
+            "null",
+            "$input.m is null",
+        ),
+        (
+            "count of member of zm whose k is in $params.m named by key is at most x.n",
+            json!({"m": "s"}),
+            "unusable",
+            "$params.m is \"s\", which isn't an object",
+        ),
+    ];
+    for (assertion, params, cause, said) in shapes {
+        let run = |line: &str, xs: Value| {
+            let input = json!({
+                "things": [{
+                    "xs": xs,
+                    "zw": [{"k": 1, "key": "a"}],
+                    "zm": {"a": {"k": 1, "key": "a"}},
+                }],
+                "m": null,
+            });
+            let run = for_run_in(line, &[assertion], input, params.clone());
+            (
+                run.verdict.cause.name().to_string(),
+                run.message.unwrap_or_default(),
+            )
+        };
+        assert_eq!(
+            run("every xs, if any, as x", json!([])),
+            (cause.to_string(), said.to_string()),
+            "if any, empty / {assertion} / {params}"
+        );
+        assert_eq!(
+            run("every xs as x", json!([])),
+            (cause.to_string(), format!("{said}; xs is []")),
+            "empty / {assertion} / {params}"
+        );
+        assert_eq!(
+            run("every xs as x", json!([{"n": 5}])),
+            (cause.to_string(), said.to_string()),
+            "one item / {assertion} / {params}"
+        );
+    }
+}
