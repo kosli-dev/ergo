@@ -38046,7 +38046,7 @@
   },
   {
     "description": "a from line that ends at text, a number or true or false",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"version": {}}, "requirements": {"s": {"subject": "version", "checks": {"c": "version is \"1.2.0\""}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"version": {"identified_by": "its value"}}, "requirements": {"s": {"subject": "version", "checks": {"c": "version is \"1.2.0\""}}}},
     "cases": [
       {
         "description": "gives text as one subject, which the check reads by the subject's name",
@@ -38435,7 +38435,7 @@
   },
   {
     "description": "a from line with every that ends at text",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"version": {"from": "every builds.version"}}, "requirements": {"s": {"subject": "version", "min_subjects": 2, "checks": {"c": "version matches \"^1\""}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"version": {"from": "every builds.version", "identified_by": "its value"}}, "requirements": {"s": {"subject": "version", "min_subjects": 2, "checks": {"c": "version matches \"^1\""}}}},
     "cases": [
       {
         "description": "gives each value at the end as a subject",
@@ -38678,7 +38678,7 @@
   },
   {
     "description": "subjects of more than one type",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag": {"from": "tags"}, "version": {"from": "every builds.version"}, "number": {"from": "nums"}}, "requirements": {"t": {"subject": "tag", "min_subjects": 0, "checks": {"c": "tag exists"}}, "v": {"subject": "version", "min_subjects": 0, "checks": {"c": "version exists"}}, "n": {"subject": "number", "checks": {"c": "number is at least 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag": {"from": "tags"}, "version": {"from": "every builds.version"}, "number": {"from": "nums", "identified_by": "its value"}}, "requirements": {"t": {"subject": "tag", "min_subjects": 0, "checks": {"c": "tag exists"}}, "v": {"subject": "version", "min_subjects": 0, "checks": {"c": "version exists"}}, "n": {"subject": "number", "checks": {"c": "number is at least 1"}}}},
     "cases": [
       {
         "description": "fail min_subjects as unusable even with min_subjects 0, name the first value of each type, and are still listed and checked",
@@ -41367,7 +41367,7 @@
   },
   {
     "description": "a name every reads as a list in one item but not in another",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag": {"from": "every builds.tags"}}, "requirements": {"s": {"subject": "tag", "checks": {"c": "tag matches \"^[a-z]+$\""}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag": {"from": "every builds.tags", "identified_by": "its value"}}, "requirements": {"s": {"subject": "tag", "checks": {"c": "tag matches \"^[a-z]+$\""}}}},
     "cases": [
       {
         "description": "fails min_subjects as unusable, and its values are still listed and checked",
@@ -42390,7 +42390,7 @@
   },
   {
     "description": "a name every reads as a list in one item of a nested list but not in another",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag": {"from": "every xs.ys.tags"}}, "requirements": {"s": {"subject": "tag", "checks": {"c": "tag exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"tag": {"from": "every xs.ys.tags", "identified_by": "its value"}}, "requirements": {"s": {"subject": "tag", "checks": {"c": "tag exists"}}}},
     "cases": [
       {
         "description": "names both items in full",
@@ -42844,7 +42844,8 @@
           "from": "every builds.version.x"
         },
         "n": {
-          "from": "every xs.n"
+          "from": "every xs.n",
+          "identified_by": "its value"
         }
       },
       "requirements": {
@@ -44353,7 +44354,8 @@
           "from": "xs[0]"
         },
         "u": {
-          "from": "ys[0]"
+          "from": "ys[0]",
+          "identified_by": "its value"
         }
       },
       "requirements": {

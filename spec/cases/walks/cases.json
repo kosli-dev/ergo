@@ -7903,7 +7903,7 @@
   },
   {
     "description": "a walk on a subject that isn't an object",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every xs is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "its value"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every xs is 1"}}}},
     "cases": [
       {
         "description": "fails as not_an_object, as any path with steps does",

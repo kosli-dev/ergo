@@ -14308,7 +14308,7 @@
   },
   {
     "description": "a subject read at the position of a list of the input",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "item 2 of things"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "item 2 of things", "identified_by": "its value"}}, "requirements": {"s": {"subject": "t", "checks": {"c": "x exists"}}}},
     "cases": [
       {
         "description": "says which item of the list is missing",

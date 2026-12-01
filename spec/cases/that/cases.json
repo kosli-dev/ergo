@@ -1,7 +1,7 @@
 [
   {
     "description": "word in the whose of a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"word": {"from": "every ws that is a string and that starts with 'b'"}}, "requirements": {"r": {"subject": "word", "checks": {"c": "word is a string"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"word": {"from": "every ws that is a string and that starts with 'b'", "identified_by": "its value"}}, "requirements": {"r": {"subject": "word", "checks": {"c": "word is a string"}}}},
     "cases": [
       {
         "description": "each item is read as the subject, and the $applies row names it word",
@@ -529,7 +529,7 @@
   },
   {
     "description": "that on a from line picks items by the value itself, and the $applies row names the item by the subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\""}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\"", "identified_by": "its value"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "each string is read as the subject, and the row names it w",
@@ -623,7 +623,7 @@
   },
   {
     "description": "that twice on a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" and that ends with \"y\""}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" and that ends with \"y\"", "identified_by": "its value"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "every condition has to pass, and the $applies row joins them with and",
@@ -886,7 +886,7 @@
   },
   {
     "description": "that and whose in one from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" and that ends with \"y\""}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "every ws that starts with \"b\" and that ends with \"y\"", "identified_by": "its value"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "the two words mix, and each condition keeps its own reading",
@@ -1023,7 +1023,7 @@
   },
   {
     "description": "that without every on a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "ws that starts with \"b\""}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"w": {"from": "ws that starts with \"b\"", "identified_by": "its value"}}, "requirements": {"r": {"subject": "w", "checks": {"c": "w is not empty"}}}},
     "cases": [
       {
         "description": "a list of strings is read like the subject name is with every",
@@ -2678,7 +2678,7 @@
   },
   {
     "description": "that on a from line, with a subject called \"my w\": the row and the message use the plain name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"my w": {"from": "every ws that starts with \"b\""}}, "requirements": {"r": {"subject": "my w", "checks": {"c": "\"my w\" is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"my w": {"from": "every ws that starts with \"b\"", "identified_by": "its value"}}, "requirements": {"r": {"subject": "my w", "checks": {"c": "\"my w\" is not empty"}}}},
     "cases": [
       {
         "description": "each string is read as the subject, and the row names it my w",
@@ -2893,7 +2893,7 @@
   },
   {
     "description": "that on a from line, with a subject called \"item\": the row and the message use the plain name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"item": {"from": "every ws that starts with \"b\""}}, "requirements": {"r": {"subject": "item", "checks": {"c": "\"item\" is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"item": {"from": "every ws that starts with \"b\"", "identified_by": "its value"}}, "requirements": {"r": {"subject": "item", "checks": {"c": "\"item\" is not empty"}}}},
     "cases": [
       {
         "description": "each string is read as the subject, and the row names it item",
@@ -3108,7 +3108,7 @@
   },
   {
     "description": "that on a from line, with a subject called \"that\": the row and the message use the plain name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"that": {"from": "every ws that starts with \"b\""}}, "requirements": {"r": {"subject": "that", "checks": {"c": "\"that\" is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"that": {"from": "every ws that starts with \"b\"", "identified_by": "its value"}}, "requirements": {"r": {"subject": "that", "checks": {"c": "\"that\" is not empty"}}}},
     "cases": [
       {
         "description": "each string is read as the subject, and the row names it that",
@@ -3323,7 +3323,7 @@
   },
   {
     "description": "a from line with that and a subject called it",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"it": {"from": "every ws that starts with \"b\""}}, "requirements": {"r": {"subject": "it", "checks": {"c": "it is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"it": {"from": "every ws that starts with \"b\"", "identified_by": "its value"}}, "requirements": {"r": {"subject": "it", "checks": {"c": "it is not empty"}}}},
     "cases": [
       {
         "description": "the row names the subject it like any other name",

@@ -5563,7 +5563,7 @@
   },
   {
     "description": "a position on an input that is a list, then a key",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "$input[0].id is \"a\""}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "its value"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "$input[0].id is \"a\""}}}},
     "cases": [
       {
         "description": "a key on an item that isn't an object fails as unusable and names the item",

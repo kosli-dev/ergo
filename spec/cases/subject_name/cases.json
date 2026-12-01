@@ -123,7 +123,7 @@
   },
   {
     "description": "region is checked like a field that holds the same value",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is a string"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is a string"}}}},
     "cases": [
       {
         "description": "a string passes, null fails as null and a number as value",
@@ -241,7 +241,7 @@
   },
   {
     "description": "region is a non-empty string",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is a non-empty string"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is a non-empty string"}}}},
     "cases": [
       {
         "description": "an empty string and null fail",
@@ -359,7 +359,7 @@
   },
   {
     "description": "region exists",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region exists"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region exists"}}}},
     "cases": [
       {
         "description": "null fails as value, as a field holding null does",
@@ -618,7 +618,7 @@
   },
   {
     "description": "region compared with a number",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is at least 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is at least 2"}}}},
     "cases": [
       {
         "description": "a string is unusable and null fails as null",
@@ -779,7 +779,7 @@
   },
   {
     "description": "region matched against a pattern",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region starts with 'a'"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region starts with 'a'"}}}},
     "cases": [
       {
         "description": "a number is unusable",
@@ -2754,7 +2754,7 @@
   },
   {
     "description": "region in a check with and",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is 1 and region is a number"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": "region is 1 and region is a number"}}}},
     "cases": [
       {
         "description": "each assertion reads the subject, and failed_assertions name them with the subject name",
@@ -2829,7 +2829,7 @@
   },
   {
     "description": "region in the options of an any_of",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": {"any_of": {"num": "region is a number", "str": ["region is a string", "region is 'a'"]}}}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"allowed": {"subject": "region", "checks": {"c": {"any_of": {"num": "region is a number", "str": ["region is a string", "region is 'a'"]}}}}}},
     "cases": [
       {
         "description": "an option passes when its sentences pass",
@@ -4263,7 +4263,7 @@
   },
   {
     "description": "a check that reads plain, on a plain value, a list and a from line that keeps lists",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"plain": {"from": "every values"}, "list": {"from": "every lists"}, "kept": {"from": "every sets that contains 1"}}, "requirements": {"p": {"subject": "plain", "checks": {"c": "plain is 1"}}, "l": {"subject": "list", "checks": {"all": "every plain is 1", "size": "count of plain is 2"}}, "k": {"subject": "kept", "checks": {"c": "plain is not empty"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"plain": {"from": "every values", "identified_by": "its value"}, "list": {"from": "every lists"}, "kept": {"from": "every sets that contains 1"}}, "requirements": {"p": {"subject": "plain", "checks": {"c": "plain is 1"}}, "l": {"subject": "list", "checks": {"all": "every plain is 1", "size": "count of plain is 2"}}, "k": {"subject": "kept", "checks": {"c": "plain is not empty"}}}},
     "cases": [
       {
         "description": "has the location of the subject itself for its name, one for each item for every and count of the subject name, and where each failed item was read",
@@ -4656,7 +4656,7 @@
   },
   {
     "description": "a subject name on the right side of a phrase reads the subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"c": "$params.wanted equals region", "d": "region is $params.wanted", "e": "region is in $params.allowed"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"r": {"subject": "region", "checks": {"c": "$params.wanted equals region", "d": "region is $params.wanted", "e": "region is in $params.allowed"}}}},
     "params": {"wanted": "eu", "allowed": ["eu", "us"]},
     "cases": [
       {
@@ -5677,7 +5677,7 @@
   },
   {
     "description": "a subject name on the right side of a whose in a check reads the subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"c": "count of $input.ws whose ref is region is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"r": {"subject": "region", "checks": {"c": "count of $input.ws whose ref is region is 1"}}}},
     "cases": [
       {
         "description": "the items whose ref equals the subject are counted",
@@ -5818,7 +5818,7 @@
   },
   {
     "description": "on the right side of a whose in a check, the subject name reads the subject and a dot reads the item's field",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every xs"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "count of $input.ys whose k is s is 1", "d": "count of $input.ys whose k is .s is 2"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "count of $input.ys whose k is s is 1", "d": "count of $input.ys whose k is .s is 2"}}}},
     "cases": [
       {
         "description": "c counts the items whose k is the subject, and d the items whose k is their own s",
@@ -6093,7 +6093,7 @@
   },
   {
     "description": "a subject name on the left side of a whose in a check is a field of the item",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs"}}, "requirements": {"r": {"subject": "region", "checks": {"c": "count of $input.ws whose region is 1 is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"region": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"r": {"subject": "region", "checks": {"c": "count of $input.ws whose region is 1 is 1"}}}},
     "cases": [
       {
         "description": "the items are filtered by their own field with the subject name",
@@ -6416,7 +6416,7 @@
   },
   {
     "description": "a quoted subject name that is a word of the grammar reads the subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"item": {"from": "every xs"}}, "requirements": {"r": {"subject": "item", "checks": {"a": "\"item\" is a string"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"item": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"r": {"subject": "item", "checks": {"a": "\"item\" is a string"}}}},
     "cases": [
       {
         "description": "item is a word of the grammar, so the subject is written in double quotes",
@@ -8257,7 +8257,7 @@
   },
   {
     "description": "a subject called it is read like any other subject",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"it": {"from": "every xs"}}, "requirements": {"r": {"subject": "it", "checks": {"a": "it is a string", "b": "it is not empty", "c": "$params.p equals it", "d": ".it is 1"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"it": {"from": "every xs", "identified_by": "its value"}}, "requirements": {"r": {"subject": "it", "checks": {"a": "it is a string", "b": "it is not empty", "c": "$params.p equals it", "d": ".it is 1"}}}},
     "params": {"p": "a"},
     "cases": [
       {
