@@ -136,3 +136,5 @@ when.refused_words
 when.shown
 when.value
 when.variations
+ids.forms
+sentence.id.forms
