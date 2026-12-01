@@ -39,8 +39,8 @@ fn a_check_that_stops_after_every_and_a_path_lists_the_phrases_and_whose() {
         Stop {
             column: 21,
             expected: words(&[
-                "contains", "does", "ends", "equals", "exists", "is", "matches", "named", "starts",
-                "that", "whose",
+                "contains", "does", "ends", "equals", "exists", "is", "matches", "named", "of",
+                "starts", "that", "whose",
             ]),
         }
     );

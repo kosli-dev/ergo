@@ -1267,6 +1267,76 @@ impl Parser {
         out
     }
 
+    fn front_thats(&self, i: usize) -> Reads<Vec<Condition>> {
+        let mut out = Vec::new();
+        if let Some(k) = self.ws(i) {
+            let chains = chain_reads(
+                k,
+                usize::MAX,
+                |at| {
+                    Rc::new(
+                        self.lead(at, "that")
+                            .map(|m| self.that_condition(m))
+                            .unwrap_or_default(),
+                    )
+                },
+                |end| self.ws(end).and_then(|m| self.lead(m, "and")),
+            );
+            out.extend(
+                chains
+                    .into_iter()
+                    .map(|(chain, end)| (chain_items(&chain), end)),
+            );
+        }
+        out.push((Vec::new(), i));
+        out
+    }
+
+    fn field_of(&self, i: usize) -> Reads<FieldOf> {
+        let mut out = Vec::new();
+        for (path, j) in self.plain_path(i, Side::Left) {
+            if !matches!(path.start, Start::Field { .. } | Start::Quoted(_)) {
+                continue;
+            }
+            for (that, k) in self.front_thats(j) {
+                if let Some(end) = self.ws(k).and_then(|m| self.lead(m, "of")) {
+                    out.push((
+                        FieldOf {
+                            path: path.clone(),
+                            that,
+                        },
+                        end,
+                    ));
+                }
+            }
+        }
+        out
+    }
+
+    pub(crate) fn field_member_path(
+        &self,
+        i: usize,
+    ) -> Reads<((bool, bool, Option<FieldOf>), Path)> {
+        let mut out: Reads<((bool, bool, Option<FieldOf>), Path)> = self
+            .member_path(i)
+            .into_iter()
+            .map(|(((distinct, member), path), end)| (((distinct, member, None), path), end))
+            .collect();
+        let mut starts = Vec::new();
+        if let Some(j) = self.lead(i, "distinct") {
+            starts.push((true, j));
+        }
+        starts.push((false, i));
+        for (distinct, j) in starts {
+            for (field, k) in self.field_of(j) {
+                for (path, end) in self.plain_path(k, Side::Left) {
+                    out.push((((distinct, false, Some(field.clone())), path), end));
+                }
+            }
+        }
+        out
+    }
+
     pub(crate) fn read_from_core(&self, i: usize, every: bool) -> Reads<FromRead> {
         let mut out = Vec::new();
         for (((distinct, member), path), j) in self.member_path(i) {
