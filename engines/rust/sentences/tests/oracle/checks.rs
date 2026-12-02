@@ -120,6 +120,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every \"$m\" named by $params.k of tests whose kind is \"unit\", if any, is 1",
+        "every \"$m\" named by $params.k of tests whose kind is \"unit\", if any, is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every \"$c\".sha of prs whose state is \"merged\" is \"ok\"",
+        "every \"$c\".sha of prs whose state is \"merged\" is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
         "every m named by $params.k that is not 2 of tests whose kind is \"unit\" is 1",
         "every m named by $params.k that is not 2 of tests whose kind is \"unit\" is 1",
         &[],

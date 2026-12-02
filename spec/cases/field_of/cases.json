@@ -19411,5 +19411,365 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a quoted field that starts with a dollar in front of a list with whose is a field of each kept item: a list along it is walked",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every \"$c\".sha of prs whose state is \"merged\" is \"ok\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "every sha of the merged pull request is ok, and the open pull request's $c, a number, is not read",
+        "expressions": {
+          "r": {
+            "c": "every \"$c\".sha of prs whose state is \"merged\" is \"ok\""
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "prs": [
+                {
+                  "state": "merged",
+                  "$c": [
+                    {
+                      "sha": "ok"
+                    },
+                    {
+                      "sha": "ok"
+                    }
+                  ]
+                },
+                {
+                  "state": "open",
+                  "$c": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/prs/0/$c/0/sha",
+                  "/builds/0/prs/0/$c/1/sha"
+                ],
+                "name": "\"$c\".sha of prs whose state is \"merged\"",
+                "value": [
+                  "ok",
+                  "ok"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/prs/0",
+                  "/builds/0/prs/1"
+                ],
+                "name": "prs[]",
+                "value": [
+                  {
+                    "state": "merged",
+                    "$c": [
+                      {
+                        "sha": "ok"
+                      },
+                      {
+                        "sha": "ok"
+                      }
+                    ]
+                  },
+                  {
+                    "state": "open",
+                    "$c": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "name.keys",
+          "sentence.of.kept",
+          "walk.kept",
+          "walk.lists",
+          "walk.every"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a quoted field that starts with a dollar in front of a list with whose is a field of each kept item: a named by in it is read on each kept item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every \"$m\" named by $params.k of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "every unit test has 1 under the key, and the e2e test's $m, a number, is not read",
+        "expressions": {
+          "r": {
+            "c": "every \"$m\" named by $params.k of tests whose kind is \"unit\", if any, is 1"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "$m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "$m": 5
+                },
+                {
+                  "kind": "unit",
+                  "$m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/$m/a",
+                  "/builds/0/tests/2/$m/a"
+                ],
+                "name": "\"$m\" named by $params.k of tests whose kind is \"unit\"",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "$m": {
+                      "a": 1
+                    }
+                  },
+                  {
+                    "kind": "e2e",
+                    "$m": 5
+                  },
+                  {
+                    "kind": "unit",
+                    "$m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "name.keys",
+          "sentence.of.kept",
+          "walk.kept",
+          "path.field_step",
+          "walk.every"
+        ]
+      },
+      {
+        "description": "a unit test has 2 under the key, so every fails on it, and with if any too",
+        "expressions": {
+          "r": {
+            "c": "every \"$m\" named by $params.k of tests whose kind is \"unit\", if any, is 1"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "$m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "$m": 5
+                },
+                {
+                  "kind": "unit",
+                  "$m": {
+                    "a": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/2/$m/a"
+                        ],
+                        "name": "tests[2].\"$m\".a",
+                        "outcome": "usable",
+                        "value": 2
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/2"
+                    ],
+                    "message": "\"$m\".a is 2",
+                    "name": "item 3 of tests",
+                    "value": {
+                      "kind": "unit",
+                      "$m": {
+                        "a": 2
+                      }
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every \"$m\" named by $params.k of tests whose kind is \"unit\", if any, is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/$m/a",
+                  "/builds/0/tests/2/$m/a"
+                ],
+                "name": "\"$m\" named by $params.k of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "$m": {
+                      "a": 1
+                    }
+                  },
+                  {
+                    "kind": "e2e",
+                    "$m": 5
+                  },
+                  {
+                    "kind": "unit",
+                    "$m": {
+                      "a": 2
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of tests: \"$m\".a is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "name.keys",
+          "sentence.of.kept",
+          "walk.kept",
+          "path.field_step",
+          "walk.every"
+        ]
+      }
+    ],
+    "params": {
+      "k": "a"
+    }
   }
 ]
