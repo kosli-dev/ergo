@@ -48,6 +48,42 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every commits.sha of prs whose state is \"merged\" exists",
+        "every commits.sha of prs whose state is \"merged\" exists",
+        &[],
+        &[],
+    ),
+    (
+        "every cost of tests whose kind is \"unit\" is at least 5",
+        "every cost of tests whose kind is \"unit\" is at least 5",
+        &[],
+        &[],
+    ),
+    (
+        "every distinct status of tests whose kind is \"unit\" is \"passed\"",
+        "every distinct status of tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "every status of tests whose kind is \"smoke\" is \"passed\"",
+        "every status of tests whose kind is \"smoke\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "every status of tests whose kind is \"smoke\", if any, is \"passed\"",
+        "every status of tests whose kind is \"smoke\", if any, is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "some status of tests whose kind is \"smoke\" is \"passed\"",
+        "some status of tests whose kind is \"smoke\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
         "every status that is not \"failed\" of tests is \"passed\"",
         "every tests.status that is not \"failed\" is \"passed\"",
         &[],

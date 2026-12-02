@@ -531,14 +531,14 @@ fn a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_kee
 fn a_that_in_front_of_the_list_keeps_the_items_by_their_field() {
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
-    let Ok(Check::Walk(that)) = lower(
-        r#"every status that is not "skipped" of tests whose kind is "unit" is "passed""#,
-    ) else {
+    let Ok(Check::Walk(that)) =
+        lower(r#"every status that is not "skipped" of tests whose kind is "unit" is "passed""#)
+    else {
         panic!("the that in front of the list doesn't lower");
     };
-    let Ok(Check::Walk(whose)) = lower(
-        r#"every tests whose kind is "unit" and whose status is not "skipped" is "passed""#,
-    ) else {
+    let Ok(Check::Walk(whose)) =
+        lower(r#"every tests whose kind is "unit" and whose status is not "skipped" is "passed""#)
+    else {
         panic!("the walk doesn't lower");
     };
     assert_eq!(that.whose, whose.whose);

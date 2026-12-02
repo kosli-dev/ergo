@@ -2583,7 +2583,12 @@ fn an_item_that_fails_on_its_field_is_said_and_listed_as_the_dot_path_says_and_l
     ]});
     let kept = kept_status(subject.clone());
     let dotted = row(
-        &every(&["tests", "status"], Vec::new(), equals(json!("passed")), false),
+        &every(
+            &["tests", "status"],
+            Vec::new(),
+            equals(json!("passed")),
+            false,
+        ),
         subject,
     );
     assert_eq!(kept.rich, dotted.rich);
@@ -2612,7 +2617,10 @@ fn the_row_shows_the_field_of_each_item_the_whose_keeps_under_the_words_of_the_s
         vec!["/s/tests/0/status", "/s/tests/2", "/s/tests/3/status"]
     );
     let names: Vec<&str> = run.verdict.inputs.iter().map(|i| i.name.as_str()).collect();
-    assert_eq!(names, vec!["status of tests whose kind is \"unit\"", "tests[]"]);
+    assert_eq!(
+        names,
+        vec!["status of tests whose kind is \"unit\"", "tests[]"]
+    );
 }
 
 #[test]
