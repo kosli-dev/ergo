@@ -57,6 +57,65 @@ distinct / locations read through the subject and read from the input / a read t
 field_of / a field in front of a list with whose is read on each item the whose keeps: every with no item kept fails, as every does on a whose that keeps nothing / no test is a smoke test
 field_of / a field in front of a list with whose is read on each item the whose keeps: some with no item kept fails / no test is a smoke test
 field_of / a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is the text the phrase wants, and the unit test's own field isn't
+field_of / a list along the field of the items a whose keeps is walked, as the for line over the kept items does: every, which passes when every commit of a merged pull request passes and an open pull request is not read / every sha of a merged pull request is ok, and the open pull request's bad commit is not read
+field_of / a list along the field of the items a whose keeps is walked, as the for line over the kept items does: every, which passes when every commit of a merged pull request passes and an open pull request is not read / two merged pull requests, all ok
+field_of / a list along the field of the items a whose keeps: a commit that is not an object fails as not_an_object / a null commit and a number commit
+field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / one kept pull request has commits that are text, the other passes
+field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / one kept pull request has no commit, the other passes
+field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / one kept pull request has no commits field, the other passes
+field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / one kept pull request has null commits, the other passes
+field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / the empty list of a pull request the whose leaves out is not read
+field_of / a list along the field of the items a whose keeps: chained and whose after the list keeps the pull requests that both conditions keep / a bad commit in a kept pull request
+field_of / a list along the field of the items a whose keeps: chained and whose after the list keeps the pull requests that both conditions keep / the merged draft is left out and its bad commit is not read
+field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a commit whose sha is a number
+field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a commit whose sha is null
+field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a commit with no sha
+field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a commit with the wrong sha
+field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a failed commit in each of two merged pull requests, and the worst cause wins
+field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / the third and fourth failures are counted in the message
+field_of / a list along the field of the items a whose keeps: every, if any, passes when the whose keeps nothing and when a list is empty, and fails on a bad commit / a merged pull request has a bad commit
+field_of / a list along the field of the items a whose keeps: every, if any, passes when the whose keeps nothing and when a list is empty, and fails on a bad commit / a merged pull request has no commit
+field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / a commit has a null sha
+field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / a commit has no sha
+field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / every merged commit has a sha
+field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / no commit passes
+field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / no pull request is merged
+field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / one commit passes among bad ones
+field_of / a list along the field of the items a whose keeps: the whose keeps no pull request, with a list of pull requests, an empty list, and as a missing or null list / no pull request is merged
+field_of / a list along the field of the items a whose keeps: with no list in any kept item the path is read as the dot path reads it on an object / commits is an object with a bad sha
+field_of / a list along the field of the items a whose keeps: with no list in any kept item the path is read as the dot path reads it on an object / commits is missing in the only kept pull request
+field_of / a named by in a field with a that between the field and of: the that keeps the items by the field value, then every / a unit test with 3 stays and fails
+field_of / a named by in a field with a that between the field and of: the that keeps the items by the field value, then every / the unit test with 2 is left out by the that
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the input: every / a unit test has 2 under the key
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the input: every / a unit test has text under the key
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the input: every / a unit test whose m has no such key
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the input: every / a unit test with no m
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the input: every / every unit test has 1 under the key, and the e2e test's 9 is not read
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the input: every / no test is a unit test
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a test with another kind and no m is left out
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a unit test has 2 under the key
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a unit test has text under the key
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a unit test whose m has no such key
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a unit test whose m is a list
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a unit test whose m is a number
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a unit test whose m is null
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a unit test with no m
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / every unit test has 1 under the key, and the e2e test's 9 is not read
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / no test is a unit test
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / the list is empty
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / the other key a unit test holds is not read
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the subject: every / a unit test has 2 under the key
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the subject: every / a unit test whose m has no such key
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the subject: every / every unit test has 1 under the key, and the e2e test's 9 is not read
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps: every, if any / a unit test has 2
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps: every, if any / no test is a unit test
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps: every, if any / the list is empty
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps: some / no test is a unit test
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps: some / no unit test has 1
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps: some / one unit test has 1, another has 2
+field_of / a named by in the field in front of a list with a whose: a list that is missing, null or not a list fails as the list does / the list is an object
+field_of / a named by in the field in front of a list with a whose: a list that is missing, null or not a list fails as the list does / the list is missing
+field_of / a named by in the field in front of a list with a whose: a list that is missing, null or not a list fails as the list does / the list is null
 for / a $params list that a for line reads fails it when the line's whose leaves nothing and an item of the list can't be read / fails, when the whose leaves nothing
 for / a $params list that a for line walks fails it on an empty list when an item of it can't be read / fails, with an empty rows, when an item of it has no name
 for / a $params list that a for line walks fails it on an empty list when an item of it is null / fails, with an empty rows
