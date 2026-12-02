@@ -235,6 +235,12 @@ test_a_whose_after_the_list_that_does_not_read_is_never_dropped if {
 	}
 }
 
+test_the_subjects_name_as_a_key_is_allowed_in_a_that_in_front_of_the_list_and_not_in_the_field if {
+	ergo._p_named_by_problems([`every m that is not n named by build.key of tests whose kind is "unit" is 1`], "", {"build"}, "build") == set()
+	ergo._p_named_by_problems([`every tests.m that is not n named by build.key is 1`], "", {"build"}, "build") == set()
+	ergo._p_named_by_problems([`every m named by build.key of tests whose kind is "unit" is 1`], "", {"build"}, "build") == {"named by build: build is the whole subject, so it can't name a key"}
+}
+
 test_the_subjects_name_on_the_right_of_a_that_in_front_of_the_list_reads_the_subject_as_in_a_whose if {
 	every text in [
 		`every status that is not build.k of tests whose kind is "unit" is "passed"`,
