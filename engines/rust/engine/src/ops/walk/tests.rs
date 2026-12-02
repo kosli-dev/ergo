@@ -2637,3 +2637,54 @@ fn the_entry_of_the_kept_fields_belongs_to_the_walk_and_not_to_its_assertion() {
             .contains(&"status of tests whose kind is \"unit\"".to_string())
     );
 }
+
+fn lowered_row(sentence: &str, subject: Value) -> (Cause, Option<String>) {
+    let Check::Walk(walk) = lowered(sentence) else {
+        panic!("{sentence:?} doesn't lower to a walk");
+    };
+    let out = row(&walk, subject);
+    (out.verdict.cause, out.message)
+}
+
+#[test]
+fn a_that_in_front_of_the_list_reads_both_sides_of_its_condition_on_the_field_as_the_dot_path_does()
+{
+    for (kept, dotted, tests) in [
+        (
+            r#"every status that is not k of tests whose kind is "unit" is "passed""#,
+            r#"every tests.status that is not k is "passed""#,
+            json!([{"kind": "unit", "status": "passed", "k": "skipped"}]),
+        ),
+        (
+            r#"every v.n that is at least m of tests whose kind is "unit" exists"#,
+            "every tests.v.n that is at least m exists",
+            json!([{"kind": "unit", "v": {"n": 1, "m": 1}, "m": 5}]),
+        ),
+        (
+            r#"every v that is at least m of tests whose kind is "unit" exists"#,
+            "every tests.v that is at least m exists",
+            json!([{"kind": "unit", "v": {"m": 1}, "m": 5}]),
+        ),
+    ] {
+        let subject = json!({ "tests": tests });
+        assert_eq!(
+            lowered_row(kept, subject.clone()),
+            lowered_row(dotted, subject),
+            "{kept}"
+        );
+    }
+}
+
+#[test]
+fn a_named_by_key_in_the_field_in_front_of_the_list_is_read_on_the_subject_as_the_dot_path_reads_it()
+{
+    let subject =
+        json!({"key": "a", "tests": [{"key": "a", "m": {"a": 1}}, {"key": "b", "m": {"a": 1}}]});
+    assert_eq!(
+        lowered_row(
+            "every m named by key of tests whose m exists is 1",
+            subject.clone()
+        ),
+        lowered_row("every tests.m named by key is 1", subject),
+    );
+}
