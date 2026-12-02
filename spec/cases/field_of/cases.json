@@ -6236,5 +6236,169 @@
         }
       }
     ]
+  },
+  {
+    "description": "a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as e",
+              "assert": "every e of tests whose kind is \"unit\" is \"passed\""
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is the text the phrase wants, and the unit test's own field isn't",
+        "rules": [
+          "sentence.for.alias",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "passed"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "failed"
+                },
+                {
+                  "kind": "e2e",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0"
+                ],
+                "name": "in-scope build count",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated build ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "e of tests whose kind is \"unit\"",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "e": "failed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "e": "x"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "for every envs as e: every e of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
   }
 ]

@@ -66,6 +66,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every tests whose m named by pr.key is 1 exists",
+        "every tests whose m named by pr.key is 1 exists",
+        &[],
+        &[],
+    ),
+    (
+        "every e of tests whose kind is \"unit\" is \"passed\"",
+        "every e of tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
         "every status of tests whose kind is \"smoke\" is \"passed\"",
         "every status of tests whose kind is \"smoke\" is \"passed\"",
         &[],
@@ -17084,6 +17096,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every envs as e", "every envs as e", &[], &[]),
     (
         "every envs as e, every deploys whose env is e as d",
         "every envs as e, every deploys whose env equals e as d",
