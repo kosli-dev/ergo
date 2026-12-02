@@ -57,47 +57,13 @@ distinct / locations read through the subject and read from the input / a read t
 field_of / a field in front of a list with no whose and a list along the field is the dot path and is reported as it: every commits.sha of prs exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / a field in front of a list with no whose, with if any, and a list along the field is the dot path: every commits.sha of prs, if any, exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / a field in front of a list with whose and a list along the field, named like a for alias, is the alias, which shadows the field of the same name / the alias holds the sha the phrase wants, and the commit of the kept pull request does not
-field_of / a field in front of a list with whose is read on each item the whose keeps: a list along the field is walked in each kept item, as the dot path walks it / a merged pull request with a list of commits
 field_of / a field in front of a list with whose is read on each item the whose keeps: every with no item kept fails, as every does on a whose that keeps nothing / no test is a smoke test
 field_of / a field in front of a list with whose is read on each item the whose keeps: some with no item kept fails / no test is a smoke test
 field_of / a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is the text the phrase wants, and the unit test's own field isn't
 field_of / a field with a dot in front of a list with whose and a list along the field, named like a for alias, reads the field and not the alias / the commit of the kept pull request is ok, and the alias holds a sha that is not
-field_of / a list along the field of the items a whose keeps is walked, as the for line over the kept items does: every, which passes when every commit of a merged pull request passes and an open pull request is not read / every sha of a merged pull request is ok, and the open pull request's bad commit is not read
-field_of / a list along the field of the items a whose keeps is walked, as the for line over the kept items does: every, which passes when every commit of a merged pull request passes and an open pull request is not read / two merged pull requests, all ok
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: every / a bad commit in each of three kept
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: every / a bad commit in the middle one of three kept
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: every / one of three kept has no commit
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: every / three kept pull requests all pass, and two left out are not read
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: every, if any / three kept pull requests pass and one of them has no commit
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: every, if any / three kept pull requests with a bad commit in one
 field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: exists / one of three kept pull requests has a commit with no sha
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: exists / three kept pull requests all have a sha
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: some / no commit of three kept pull requests passes, and the one that does is left out
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: some / one of the commits of three kept pull requests passes
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: some / the only kept pull request holds one failing commit
-field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: some / the only kept pull request holds one passing commit
-field_of / a list along the field of the items a whose keeps: a commit that is not an object fails as not_an_object / a null commit and a number commit
-field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / one kept pull request has commits that are text, the other passes
-field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / one kept pull request has no commit, the other passes
-field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / one kept pull request has no commits field, the other passes
-field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / one kept pull request has null commits, the other passes
-field_of / a list along the field of the items a whose keeps: a kept pull request whose list of commits is empty, null, missing or text fails the list under that pull request, as the walk does / the empty list of a pull request the whose leaves out is not read
-field_of / a list along the field of the items a whose keeps: chained and whose after the list keeps the pull requests that both conditions keep / a bad commit in a kept pull request
-field_of / a list along the field of the items a whose keeps: chained and whose after the list keeps the pull requests that both conditions keep / the merged draft is left out and its bad commit is not read
-field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a commit whose sha is a number
-field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a commit whose sha is null
-field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a commit with no sha
-field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a commit with the wrong sha
-field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / a failed commit in each of two merged pull requests, and the worst cause wins
-field_of / a list along the field of the items a whose keeps: every fails on the commit that failed, named by its place in its list under its pull request / the third and fourth failures are counted in the message
-field_of / a list along the field of the items a whose keeps: every, if any, passes when the whose keeps nothing and when a list is empty, and fails on a bad commit / a merged pull request has a bad commit
-field_of / a list along the field of the items a whose keeps: every, if any, passes when the whose keeps nothing and when a list is empty, and fails on a bad commit / a merged pull request has no commit
-field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / a commit has a null sha
 field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / a commit has no sha
-field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / every merged commit has a sha
-field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / no commit passes
 field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / no pull request is merged
-field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / one commit passes among bad ones
 field_of / a list along the field of the items a whose keeps: the whose keeps no pull request, with a list of pull requests, an empty list, and as a missing or null list / no pull request is merged
 field_of / a named by in a field with a that between the field and of: the that keeps the items by the field value, then every / the unit test with 2 is left out by the that
 field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a test with another kind and no m is left out

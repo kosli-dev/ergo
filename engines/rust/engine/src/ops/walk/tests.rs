@@ -2785,9 +2785,104 @@ fn a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_path
         ),
     ] {
         let (kept_row, dotted_row) = kept_and_dotted(kept, dotted, prs.clone(), left_out.clone());
-        assert_eq!(kept_row.verdict.cause, dotted_row.verdict.cause, "{kept} on {prs}");
+        assert_eq!(
+            kept_row.verdict.cause, dotted_row.verdict.cause,
+            "{kept} on {prs}"
+        );
         assert_eq!(kept_row.message, dotted_row.message, "{kept} on {prs}");
-        assert_eq!(kept_row.failed_items, dotted_row.failed_items, "{kept} on {prs}");
+        assert_eq!(
+            kept_row.failed_items, dotted_row.failed_items,
+            "{kept} on {prs}"
+        );
         assert_eq!(kept_row.rich, dotted_row.rich, "{kept} on {prs}");
     }
+}
+
+#[test]
+fn a_list_at_the_end_of_the_field_is_walked_as_the_dot_path_walks_it() {
+    let left_out = json!([{"state": "open", "costs": "x"}]);
+    let prs = json!([
+        {"state": "merged", "costs": [7, 1]},
+        {"state": "merged", "costs": [8]}
+    ]);
+    let (kept_row, dotted_row) = kept_and_dotted(
+        r#"every costs of prs whose state is "merged" is at least 5"#,
+        "every prs.costs is at least 5",
+        prs,
+        left_out,
+    );
+    assert_eq!(kept_row.verdict.cause, Cause::Value);
+    assert_eq!(kept_row.message, dotted_row.message);
+    assert_eq!(kept_row.rich, dotted_row.rich);
+}
+
+#[test]
+fn an_item_the_whose_cant_decide_fails_with_its_cause_when_the_field_walks_a_list() {
+    let Check::Walk(walk) = lowered(r#"every commits.sha of prs whose state is "merged" is "ok""#)
+    else {
+        panic!("not a walk");
+    };
+    for (prs, cause) in [
+        (
+            json!([{"state": "merged", "commits": [{"sha": "ok"}]}, {"commits": [{"sha": "ok"}]}]),
+            Cause::Absent,
+        ),
+        (
+            json!([{"state": "merged", "commits": [{"sha": "ok"}]}, {"state": null, "commits": []}]),
+            Cause::Null,
+        ),
+        (
+            json!([{"state": "merged", "commits": [{"sha": "ok"}]}, 3]),
+            Cause::NotAnObject,
+        ),
+    ] {
+        let out = row(&walk, json!({ "prs": prs }));
+        assert_eq!(out.verdict.cause, cause, "{prs}");
+        assert!(
+            out.message
+                .as_deref()
+                .is_some_and(|m| m.starts_with("item 2 of prs")),
+            "{prs}: {:?}",
+            out.message
+        );
+    }
+}
+
+#[test]
+fn the_entry_of_the_kept_fields_holds_each_end_of_a_list_along_the_field_in_list_order() {
+    let Check::Walk(walk) = lowered(r#"every commits.sha of prs whose state is "merged" is "ok""#)
+    else {
+        panic!("not a walk");
+    };
+    let out = row(
+        &walk,
+        json!({"prs": [
+            {"state": "merged", "commits": [{"sha": "ok"}, {}]},
+            {"state": "open", "commits": [{"sha": "no"}]},
+            {"state": "merged", "commits": []},
+            {"state": "merged", "commits": [{"sha": "ok"}]}
+        ]}),
+    );
+    let kept = out
+        .verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == "commits.sha of prs whose state is \"merged\"")
+        .expect("no entry for the kept values");
+    assert_eq!(kept.value, json!(["ok", null, "ok"]));
+    assert_eq!(
+        kept.locations,
+        vec![
+            "/s/prs/0/commits/0/sha",
+            "/s/prs/0/commits/1",
+            "/s/prs/3/commits/0/sha"
+        ]
+    );
+    let listed = out
+        .verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == "prs[]")
+        .expect("no entry for the list");
+    assert_eq!(listed.value.as_array().map(Vec::len), Some(4));
 }
