@@ -22402,5 +22402,6288 @@
         ]
       }
     ]
+  },
+  {
+    "description": "count of a field of the items a whose keeps counts one value for each kept item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "two unit tests and an e2e one: two",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "three unit tests: three is not two",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1/status",
+                      "/builds/0/tests/2/status"
+                    ],
+                    "name": "count of status of tests whose kind is \"unit\"",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of status of tests whose kind is \"unit\" is 3",
+                "name": "count of status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "passed",
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "message": "count of status of tests whose kind is \"unit\" is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "a test that is left out and has no status is not read",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "e2e"
+                },
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "e2e"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "b"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "a kept test whose status is null is counted",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": null
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  null,
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": null
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "b"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "a kept test without a status fails the count as absent",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].status",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "status is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "count of status of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1"
+                ],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: status is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "nothing kept: a count over no item is 0",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "e2e",
+                  "status": "a"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of status of tests whose kind is \"unit\"",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of status of tests whose kind is \"unit\" is 0",
+                "name": "count of status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "e2e",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "b"
+                  }
+                ]
+              }
+            ],
+            "message": "count of status of tests whose kind is \"unit\" is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "one kept test among others",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "e2e",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "c"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "e2e",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "b"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "c"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of distinct before a field of the items a whose keeps counts each value once",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of distinct status of tests whose kind is \"unit\" is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the statuses are passed and failed",
+        "expressions": {
+          "r": {
+            "c": "count of distinct status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "x"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of distinct status of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "x"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.distinct",
+          "walk.distinct"
+        ]
+      },
+      {
+        "description": "copies count once",
+        "expressions": {
+          "r": {
+            "c": "count of distinct status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status",
+                  "/builds/0/tests/3/status"
+                ],
+                "name": "count of distinct status of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status",
+                  "/builds/0/tests/3/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  "passed",
+                  "passed",
+                  "failed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2",
+                  "/builds/0/tests/3"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.distinct",
+          "walk.distinct"
+        ]
+      },
+      {
+        "description": "three different statuses",
+        "expressions": {
+          "r": {
+            "c": "count of distinct status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                },
+                {
+                  "kind": "unit",
+                  "status": "c"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1/status",
+                      "/builds/0/tests/2/status"
+                    ],
+                    "name": "count of distinct status of tests whose kind is \"unit\"",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of distinct status of tests whose kind is \"unit\" is 3",
+                "name": "count of distinct status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of distinct status of tests whose kind is \"unit\"",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "b"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "c"
+                  }
+                ]
+              }
+            ],
+            "message": "count of distinct status of tests whose kind is \"unit\" is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.distinct",
+          "walk.distinct"
+        ]
+      },
+      {
+        "description": "a copy in a test that is left out is not read",
+        "expressions": {
+          "r": {
+            "c": "count of distinct status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of distinct status of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "b"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.distinct",
+          "walk.distinct"
+        ]
+      },
+      {
+        "description": "null is a value and counts once",
+        "expressions": {
+          "r": {
+            "c": "count of distinct status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": null
+                },
+                {
+                  "kind": "unit",
+                  "status": null
+                },
+                {
+                  "kind": "unit",
+                  "status": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of distinct status of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  null,
+                  null,
+                  "a"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": null
+                  },
+                  {
+                    "kind": "unit",
+                    "status": null
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "a"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.distinct",
+          "walk.distinct"
+        ]
+      },
+      {
+        "description": "a kept test without a status fails closed",
+        "expressions": {
+          "r": {
+            "c": "count of distinct status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].status",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "status is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1",
+                      "/builds/0/tests/2/status"
+                    ],
+                    "name": "count of distinct status of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of distinct status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of distinct status of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  null,
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "b"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: status is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.distinct",
+          "walk.distinct",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "nothing kept is 0",
+        "expressions": {
+          "r": {
+            "c": "count of distinct status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "e2e",
+                  "status": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of distinct status of tests whose kind is \"unit\"",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "e2e",
+                    "status": "a"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.distinct",
+          "walk.distinct"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of a field with that in front of the list counts the kept values that pass the that",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of status that is \"passed\" of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "one of two kept values passes",
+        "expressions": {
+          "r": {
+            "c": "count of status that is \"passed\" of tests whose kind is \"unit\" is 1"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "passed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "count of status that is \"passed\" of tests whose kind is \"unit\"",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "status that is \"passed\" of tests whose kind is \"unit\"",
+                "value": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "passed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "two kept values pass",
+        "expressions": {
+          "r": {
+            "c": "count of status that is \"passed\" of tests whose kind is \"unit\" is 1"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1/status"
+                    ],
+                    "name": "count of status that is \"passed\" of tests whose kind is \"unit\"",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of status that is \"passed\" of tests whose kind is \"unit\" is 2",
+                "name": "count of status that is \"passed\" of tests whose kind is \"unit\" is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "count of status that is \"passed\" of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "status that is \"passed\" of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "passed",
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  }
+                ]
+              }
+            ],
+            "message": "count of status that is \"passed\" of tests whose kind is \"unit\" is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "no kept value passes",
+        "expressions": {
+          "r": {
+            "c": "count of status that is \"passed\" of tests whose kind is \"unit\" is 1"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "passed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status"
+                    ],
+                    "name": "count of status that is \"passed\" of tests whose kind is \"unit\"",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of status that is \"passed\" of tests whose kind is \"unit\" is 0",
+                "name": "count of status that is \"passed\" of tests whose kind is \"unit\" is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status"
+                ],
+                "name": "count of status that is \"passed\" of tests whose kind is \"unit\"",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status"
+                ],
+                "name": "status that is \"passed\" of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "passed"
+                  }
+                ]
+              }
+            ],
+            "message": "count of status that is \"passed\" of tests whose kind is \"unit\" is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of a field with two whose after the list keeps the items both keep",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of status of tests whose kind is \"unit\" and whose ok is true is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "only the test that is unit and ok is kept",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" and whose ok is true is 1"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "ok": true,
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "ok": false,
+                  "status": "b"
+                },
+                {
+                  "kind": "e2e",
+                  "ok": true,
+                  "status": "c"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status"
+                ],
+                "name": "count of status of tests whose kind is \"unit\" and whose ok is true",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status"
+                ],
+                "name": "status of tests whose kind is \"unit\" and whose ok is true",
+                "value": [
+                  "a"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "ok": true,
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit",
+                    "ok": false,
+                    "status": "b"
+                  },
+                  {
+                    "kind": "e2e",
+                    "ok": true,
+                    "status": "c"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "two are kept: two is not one",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" and whose ok is true is 1"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "ok": true,
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "ok": true,
+                  "status": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1/status"
+                    ],
+                    "name": "count of status of tests whose kind is \"unit\" and whose ok is true",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of status of tests whose kind is \"unit\" and whose ok is true is 2",
+                "name": "count of status of tests whose kind is \"unit\" and whose ok is true is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "count of status of tests whose kind is \"unit\" and whose ok is true",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "status of tests whose kind is \"unit\" and whose ok is true",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "ok": true,
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit",
+                    "ok": true,
+                    "status": "b"
+                  }
+                ]
+              }
+            ],
+            "message": "count of status of tests whose kind is \"unit\" and whose ok is true is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sum of a field of the items a whose keeps adds up the kept values",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the unit tests add up to 10 and the e2e one is left out",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 90,
+                  "kind": "e2e"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": 10
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "value": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 90,
+                    "kind": "e2e"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "the unit tests add up to 20",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 14,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 1,
+                  "kind": "e2e"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration",
+                      "/builds/0/tests/2/duration"
+                    ],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": 20
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "sum of duration of tests whose kind is \"unit\" is 20",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": 20
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  14,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "duration": 14,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 1,
+                    "kind": "e2e"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "sum of duration of tests whose kind is \"unit\" is 20",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "exactly 15 passes at most 15",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 9,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": 15
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "value": [
+                  9,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "duration": 9,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "a test that is left out and has no duration is not read",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "e2e"
+                },
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": 4
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "value": [
+                  4
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "e2e"
+                  },
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "nothing kept: a sum over no item is 0",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 90,
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "duration of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "duration": 90,
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "decimals add as decimals",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is 0.3"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 0.1,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 0.2,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": 0.3
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "value": [
+                  0.1,
+                  0.2
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "duration": 0.1,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 0.2,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "a kept test without a duration fails as absent",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].duration",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "duration is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  4,
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: duration is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "a kept test whose duration is null fails as null",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": null,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/duration"
+                        ],
+                        "name": "tests[0].duration",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "duration is null",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "duration": null,
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration",
+                      "/builds/0/tests/1/duration"
+                    ],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  null,
+                  4
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "duration": null,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: duration is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "a kept test whose duration is text fails as unusable",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": "x",
+                  "kind": "unit"
+                },
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/duration"
+                        ],
+                        "name": "tests[0].duration",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "duration is \"x\", which isn't a number",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "duration": "x",
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration",
+                      "/builds/0/tests/1/duration"
+                    ],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "x",
+                  4
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "duration": "x",
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: duration is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "a kept test whose duration is true fails as unusable",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": true,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/duration"
+                        ],
+                        "name": "tests[0].duration",
+                        "outcome": "unusable",
+                        "value": true
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "duration is true, which isn't a number",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "duration": true,
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration"
+                    ],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  true
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "duration": true,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: duration is true, which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "an absent, a null and a text duration fail as the worst, unusable, and each is named",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "duration": null,
+                  "kind": "unit"
+                },
+                {
+                  "duration": "x",
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "tests[0].duration",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "duration is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  },
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/duration"
+                        ],
+                        "name": "tests[1].duration",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "duration is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "duration": null,
+                      "kind": "unit"
+                    }
+                  },
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/2/duration"
+                        ],
+                        "name": "tests[2].duration",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/2"
+                    ],
+                    "message": "duration is \"x\", which isn't a number",
+                    "name": "item 3 of tests",
+                    "value": {
+                      "duration": "x",
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0",
+                      "/builds/0/tests/1/duration",
+                      "/builds/0/tests/2/duration"
+                    ],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  null,
+                  null,
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": null,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": "x",
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: duration is missing; item 2 of tests: duration is null; item 3 of tests: duration is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sum of distinct before a field of the items a whose keeps adds each value once",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "sum of distinct duration of tests whose kind is \"unit\" is 10"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "4 twice and 6 add up to 10",
+        "expressions": {
+          "r": {
+            "c": "sum of distinct duration of tests whose kind is \"unit\" is 10"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "sum of distinct duration of tests whose kind is \"unit\"",
+                "value": 10
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "value": [
+                  4,
+                  4,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2",
+                  "/builds/0/tests/3"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "4, 6 and 6 add 4 once and 6 once: 10",
+        "expressions": {
+          "r": {
+            "c": "sum of distinct duration of tests whose kind is \"unit\" is 10"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "sum of distinct duration of tests whose kind is \"unit\"",
+                "value": 10
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "value": [
+                  4,
+                  6,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "three different values add to 15",
+        "expressions": {
+          "r": {
+            "c": "sum of distinct duration of tests whose kind is \"unit\" is 10"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 5,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration",
+                      "/builds/0/tests/1/duration",
+                      "/builds/0/tests/2/duration"
+                    ],
+                    "name": "sum of distinct duration of tests whose kind is \"unit\"",
+                    "value": 15
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "sum of distinct duration of tests whose kind is \"unit\" is 15",
+                "name": "sum of distinct duration of tests whose kind is \"unit\" is 10"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "sum of distinct duration of tests whose kind is \"unit\"",
+                "value": 15
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  4,
+                  5,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 5,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "sum of distinct duration of tests whose kind is \"unit\" is 15",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sum of a field with that in front of the list adds the kept values that pass the that",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "sum of duration that is at least 5 of tests whose kind is \"unit\" is 6"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "only 6 of 4 and 6 passes the that",
+        "expressions": {
+          "r": {
+            "c": "sum of duration that is at least 5 of tests whose kind is \"unit\" is 6"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 9,
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of duration that is at least 5 of tests whose kind is \"unit\"",
+                "value": 6
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "duration that is at least 5 of tests whose kind is \"unit\"",
+                "value": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "duration": 4,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 9,
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      },
+      {
+        "description": "both pass: 11 is not 6",
+        "expressions": {
+          "r": {
+            "c": "sum of duration that is at least 5 of tests whose kind is \"unit\" is 6"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 5,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration",
+                      "/builds/0/tests/1/duration"
+                    ],
+                    "name": "sum of duration that is at least 5 of tests whose kind is \"unit\"",
+                    "value": 11
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "sum of duration that is at least 5 of tests whose kind is \"unit\" is 11",
+                "name": "sum of duration that is at least 5 of tests whose kind is \"unit\" is 6"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of duration that is at least 5 of tests whose kind is \"unit\"",
+                "value": 11
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "duration that is at least 5 of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  5,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "duration": 5,
+                    "kind": "unit"
+                  },
+                  {
+                    "duration": 6,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "sum of duration that is at least 5 of tests whose kind is \"unit\" is 11",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sum of a field called seconds, written with a dot, reads the seconds field of each kept item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "sum of .seconds of tests whose kind is \"unit\" is at most 15"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the unit tests add up to 10",
+        "expressions": {
+          "r": {
+            "c": "sum of seconds of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "seconds": 4
+                },
+                {
+                  "kind": "e2e",
+                  "seconds": 90
+                },
+                {
+                  "kind": "unit",
+                  "seconds": 6
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/seconds",
+                  "/builds/0/tests/2/seconds"
+                ],
+                "name": "sum of seconds of tests whose kind is \"unit\"",
+                "value": 10
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/seconds",
+                  "/builds/0/tests/2/seconds"
+                ],
+                "name": "seconds of tests whose kind is \"unit\"",
+                "value": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "seconds": 4
+                  },
+                  {
+                    "kind": "e2e",
+                    "seconds": 90
+                  },
+                  {
+                    "kind": "unit",
+                    "seconds": 6
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "sentence.of.words"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of a field called count, written with a dot, counts the count fields of the kept items",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of .count of tests whose kind is \"unit\" is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "two unit tests have a count field",
+        "expressions": {
+          "r": {
+            "c": "count of count of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "count": 1,
+                  "kind": "unit"
+                },
+                {
+                  "count": 3,
+                  "kind": "e2e"
+                },
+                {
+                  "count": 1,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/count",
+                  "/builds/0/tests/2/count"
+                ],
+                "name": "count of count of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/count",
+                  "/builds/0/tests/2/count"
+                ],
+                "name": "count of tests whose kind is \"unit\"",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "count": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "count": 3,
+                    "kind": "e2e"
+                  },
+                  {
+                    "count": 1,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "sentence.of.words"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the list is missing",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0"
+                        ],
+                        "name": "tests",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is missing",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of status of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0"
+                ],
+                "name": "tests",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "tests is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.walk",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "the list is null",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is null",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of status of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests"
+                ],
+                "name": "tests",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "tests is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.walk",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "the list is text",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": "x"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is \"x\", which isn't a list",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of status of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests"
+                ],
+                "name": "tests",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "tests is \"x\", which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.walk",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "the list is an object",
+        "expressions": {
+          "r": {
+            "c": "count of status of tests whose kind is \"unit\" is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": {}
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "unusable",
+                        "value": {}
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is {}, which isn't a list",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of status of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of status of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of status of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests"
+                ],
+                "name": "tests",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "tests is {}, which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.walk",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the list is missing",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0"
+                        ],
+                        "name": "tests",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is missing",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0"
+                ],
+                "name": "tests",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "tests is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.walk",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "the list is null",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is null",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests"
+                ],
+                "name": "tests",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "tests is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.walk",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "the list is text",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": "x"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is \"x\", which isn't a list",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests"
+                ],
+                "name": "tests",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "tests is \"x\", which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.walk",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "the list is an object",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": {}
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "unusable",
+                        "value": {}
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is {}, which isn't a list",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of duration of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of duration of tests whose kind is \"unit\" is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "duration of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests"
+                ],
+                "name": "tests",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "tests is {}, which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each",
+          "tally.walk",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "the list is empty: the sum is 0",
+        "expressions": {
+          "r": {
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of duration of tests whose kind is \"unit\"",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "duration of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "walk.kept",
+          "location.each"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of a field of a list with no whose is the dot path count of tests.status",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of status of tests is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "two tests",
+        "expressions": {
+          "r": {
+            "c": "count of tests.status is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "count of tests.status",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "tests[].status",
+                "value": [
+                  "a",
+                  "b"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.dot",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.count",
+          "tally.inputs",
+          "location.each"
+        ]
+      },
+      {
+        "description": "three tests",
+        "expressions": {
+          "r": {
+            "c": "count of tests.status is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                },
+                {
+                  "kind": "unit",
+                  "status": "c"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1/status",
+                      "/builds/0/tests/2/status"
+                    ],
+                    "name": "count of tests.status",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of tests.status is 3",
+                "name": "count of tests.status is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of tests.status",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "tests[].status",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              }
+            ],
+            "message": "count of tests.status is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.dot",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.count",
+          "tally.inputs",
+          "location.each"
+        ]
+      },
+      {
+        "description": "a test without a status fails as absent",
+        "expressions": {
+          "r": {
+            "c": "count of tests.status is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].status",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "status is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "count of tests.status",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of tests.status is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1"
+                ],
+                "name": "count of tests.status",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[].status",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of tests: status is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.dot",
+          "sentence.derived.count",
+          "tally.walk",
+          "tally.count",
+          "tally.inputs",
+          "location.each",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sum of a field of a list with no whose is the dot path sum of tests.duration",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "sum of duration of tests is at most 15"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "two tests add up to 10",
+        "expressions": {
+          "r": {
+            "c": "sum of tests.duration is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 6,
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of tests.duration",
+                "value": 10
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "tests[].duration",
+                "value": [
+                  4,
+                  6
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.dot",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.sum",
+          "tally.inputs",
+          "location.each"
+        ]
+      },
+      {
+        "description": "add up to 100",
+        "expressions": {
+          "r": {
+            "c": "sum of tests.duration is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": 90,
+                  "kind": "e2e"
+                },
+                {
+                  "duration": 6,
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration",
+                      "/builds/0/tests/1/duration",
+                      "/builds/0/tests/2/duration"
+                    ],
+                    "name": "sum of tests.duration",
+                    "value": 100
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "sum of tests.duration is 100",
+                "name": "sum of tests.duration is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "sum of tests.duration",
+                "value": 100
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration",
+                  "/builds/0/tests/2/duration"
+                ],
+                "name": "tests[].duration",
+                "outcome": "usable",
+                "value": [
+                  4,
+                  90,
+                  6
+                ]
+              }
+            ],
+            "message": "sum of tests.duration is 100",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.dot",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.sum",
+          "tally.inputs",
+          "location.each"
+        ]
+      },
+      {
+        "description": "a null duration fails as null",
+        "expressions": {
+          "r": {
+            "c": "sum of tests.duration is at most 15"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "duration": 4,
+                  "kind": "unit"
+                },
+                {
+                  "duration": null,
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/duration"
+                        ],
+                        "name": "tests[1].duration",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "duration is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "duration": null,
+                      "kind": "e2e"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/duration",
+                      "/builds/0/tests/1/duration"
+                    ],
+                    "name": "sum of tests.duration",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "sum of tests.duration is at most 15"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "sum of tests.duration",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/duration",
+                  "/builds/0/tests/1/duration"
+                ],
+                "name": "tests[].duration",
+                "outcome": "usable",
+                "value": [
+                  4,
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of tests: duration is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.dot",
+          "sentence.derived.sum",
+          "tally.walk",
+          "tally.sum",
+          "tally.inputs",
+          "location.each",
+          "tally.fail",
+          "sentence.derived.fail",
+          "message.items",
+          "row.parts"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of distinct before a field of a list with no whose is the dot path count of distinct tests.status",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "count of distinct status of tests is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "two different statuses among three",
+        "expressions": {
+          "r": {
+            "c": "count of distinct tests.status is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of distinct tests.status",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "tests[].status",
+                "value": [
+                  "a",
+                  "a",
+                  "b"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.dot",
+          "tally.distinct",
+          "tally.inputs"
+        ]
+      },
+      {
+        "description": "three different statuses",
+        "expressions": {
+          "r": {
+            "c": "count of distinct tests.status is 2"
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                },
+                {
+                  "kind": "unit",
+                  "status": "c"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/status",
+                      "/builds/0/tests/1/status",
+                      "/builds/0/tests/2/status"
+                    ],
+                    "name": "count of distinct tests.status",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of distinct tests.status is 3",
+                "name": "count of distinct tests.status is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "count of distinct tests.status",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "tests[].status",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              }
+            ],
+            "message": "count of distinct tests.status is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.dot",
+          "tally.distinct",
+          "tally.inputs"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every distinct before a field of the items a whose keeps checks each kept value once",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every distinct status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passed twice: passes",
+        "expressions": {
+          "r": {
+            "c": "every distinct status of tests whose kind is \"unit\" is \"passed\""
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "value": [
+                  "passed",
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.of.kept",
+          "sentence.distinct",
+          "walk.kept",
+          "walk.distinct",
+          "walk.every",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "a failed value that comes twice fails once, and its item lists both copies",
+        "expressions": {
+          "r": {
+            "c": "every distinct status of tests whose kind is \"unit\" is \"passed\""
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/status",
+                          "/builds/0/tests/3/status"
+                        ],
+                        "name": "tests[1].status",
+                        "outcome": "usable",
+                        "value": "failed"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1",
+                      "/builds/0/tests/3"
+                    ],
+                    "message": "status is \"failed\"",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "unit",
+                      "status": "failed"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every distinct status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/3/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "passed",
+                  "failed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2",
+                  "/builds/0/tests/3"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: status is \"failed\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.of.kept",
+          "sentence.distinct",
+          "walk.kept",
+          "walk.distinct",
+          "walk.every",
+          "message.items",
+          "row.parts"
+        ]
+      },
+      {
+        "description": "two different failed values fail each",
+        "expressions": {
+          "r": {
+            "c": "every distinct status of tests whose kind is \"unit\" is \"passed\""
+          }
+        },
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "a"
+                },
+                {
+                  "kind": "unit",
+                  "status": "b"
+                },
+                {
+                  "kind": "unit",
+                  "status": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/status",
+                          "/builds/0/tests/2/status"
+                        ],
+                        "name": "tests[0].status",
+                        "outcome": "usable",
+                        "value": "a"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0",
+                      "/builds/0/tests/2"
+                    ],
+                    "message": "status is \"a\"",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit",
+                      "status": "a"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/status"
+                        ],
+                        "name": "tests[1].status",
+                        "outcome": "usable",
+                        "value": "b"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "status is \"b\"",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "unit",
+                      "status": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every distinct status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  "b",
+                  "a"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "a"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "b"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "a"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: status is \"a\"; item 2 of tests: status is \"b\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "rules": [
+          "sentence.of.form",
+          "sentence.of.kept",
+          "sentence.distinct",
+          "walk.kept",
+          "walk.distinct",
+          "walk.every",
+          "message.items",
+          "row.parts"
+        ]
+      }
+    ]
   }
 ]

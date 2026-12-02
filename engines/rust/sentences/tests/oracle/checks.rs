@@ -12290,6 +12290,17 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("count of .count of tests whose kind is \"unit\" is 2", "count of .count of tests whose kind is \"unit\" is 2", &[], &[]),
+    ("count of distinct status of tests is 2", "count of distinct tests.status is 2", &[], &[]),
+    ("count of status of tests is 2", "count of tests.status is 2", &[], &[]),
+    ("count of status of tests whose kind is \"unit\" and whose ok is true is 1", "count of status of tests whose kind is \"unit\" and whose ok is true is 1", &[], &[]),
+    ("count of status of tests whose kind is \"unit\" is 2", "count of status of tests whose kind is \"unit\" is 2", &[], &[]),
+    ("count of status that is \"passed\" of tests whose kind is \"unit\" is 1", "count of status that is \"passed\" of tests whose kind is \"unit\" is 1", &[], &[]),
+    ("sum of .seconds of tests whose kind is \"unit\" is at most 15", "sum of .seconds of tests whose kind is \"unit\" is at most 15", &[], &[]),
+    ("sum of distinct duration of tests whose kind is \"unit\" is 10", "sum of distinct duration of tests whose kind is \"unit\" is 10", &[], &[]),
+    ("sum of duration of tests is at most 15", "sum of tests.duration is at most 15", &[], &[]),
+    ("sum of duration of tests whose kind is \"unit\" is at most 15", "sum of duration of tests whose kind is \"unit\" is at most 15", &[], &[]),
+    ("sum of duration that is at least 5 of tests whose kind is \"unit\" is 6", "sum of duration that is at least 5 of tests whose kind is \"unit\" is 6", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

@@ -71,6 +71,55 @@ field_of / a named by and a that between the field and of are read only on the i
 field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is null, and isn't read
 field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is text, and isn't read
 field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the subject: every / every unit test has 1 under the key, and the e2e test's 9 is not read
+field_of / count of a field called count, written with a dot, counts the count fields of the kept items / two unit tests have a count field
+field_of / count of a field of the items a whose keeps counts one value for each kept item / a kept test whose status is null is counted
+field_of / count of a field of the items a whose keeps counts one value for each kept item / a kept test without a status fails the count as absent
+field_of / count of a field of the items a whose keeps counts one value for each kept item / a test that is left out and has no status is not read
+field_of / count of a field of the items a whose keeps counts one value for each kept item / nothing kept: a count over no item is 0
+field_of / count of a field of the items a whose keeps counts one value for each kept item / one kept test among others
+field_of / count of a field of the items a whose keeps counts one value for each kept item / three unit tests: three is not two
+field_of / count of a field of the items a whose keeps counts one value for each kept item / two unit tests and an e2e one: two
+field_of / count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause / the list is an object
+field_of / count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause / the list is missing
+field_of / count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause / the list is null
+field_of / count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause / the list is text
+field_of / count of a field with that in front of the list counts the kept values that pass the that / no kept value passes
+field_of / count of a field with that in front of the list counts the kept values that pass the that / one of two kept values passes
+field_of / count of a field with that in front of the list counts the kept values that pass the that / two kept values pass
+field_of / count of a field with two whose after the list keeps the items both keep / only the test that is unit and ok is kept
+field_of / count of a field with two whose after the list keeps the items both keep / two are kept: two is not one
+field_of / count of distinct before a field of the items a whose keeps counts each value once / a copy in a test that is left out is not read
+field_of / count of distinct before a field of the items a whose keeps counts each value once / a kept test without a status fails closed
+field_of / count of distinct before a field of the items a whose keeps counts each value once / copies count once
+field_of / count of distinct before a field of the items a whose keeps counts each value once / nothing kept is 0
+field_of / count of distinct before a field of the items a whose keeps counts each value once / null is a value and counts once
+field_of / count of distinct before a field of the items a whose keeps counts each value once / the statuses are passed and failed
+field_of / count of distinct before a field of the items a whose keeps counts each value once / three different statuses
+field_of / every distinct before a field of the items a whose keeps checks each kept value once / a failed value that comes twice fails once, and its item lists both copies
+field_of / every distinct before a field of the items a whose keeps checks each kept value once / passed twice: passes
+field_of / every distinct before a field of the items a whose keeps checks each kept value once / two different failed values fail each
+field_of / sum of a field called seconds, written with a dot, reads the seconds field of each kept item / the unit tests add up to 10
+field_of / sum of a field of the items a whose keeps adds up the kept values / a kept test whose duration is null fails as null
+field_of / sum of a field of the items a whose keeps adds up the kept values / a kept test whose duration is text fails as unusable
+field_of / sum of a field of the items a whose keeps adds up the kept values / a kept test whose duration is true fails as unusable
+field_of / sum of a field of the items a whose keeps adds up the kept values / a kept test without a duration fails as absent
+field_of / sum of a field of the items a whose keeps adds up the kept values / a test that is left out and has no duration is not read
+field_of / sum of a field of the items a whose keeps adds up the kept values / an absent, a null and a text duration fail as the worst, unusable, and each is named
+field_of / sum of a field of the items a whose keeps adds up the kept values / decimals add as decimals
+field_of / sum of a field of the items a whose keeps adds up the kept values / exactly 15 passes at most 15
+field_of / sum of a field of the items a whose keeps adds up the kept values / nothing kept: a sum over no item is 0
+field_of / sum of a field of the items a whose keeps adds up the kept values / the unit tests add up to 10 and the e2e one is left out
+field_of / sum of a field of the items a whose keeps adds up the kept values / the unit tests add up to 20
+field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is an object
+field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is empty: the sum is 0
+field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is missing
+field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is null
+field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is text
+field_of / sum of a field with that in front of the list adds the kept values that pass the that / both pass: 11 is not 6
+field_of / sum of a field with that in front of the list adds the kept values that pass the that / only 6 of 4 and 6 passes the that
+field_of / sum of distinct before a field of the items a whose keeps adds each value once / 4 twice and 6 add up to 10
+field_of / sum of distinct before a field of the items a whose keeps adds each value once / 4, 6 and 6 add 4 once and 6 once: 10
+field_of / sum of distinct before a field of the items a whose keeps adds each value once / three different values add to 15
 field_of / the dot path read on the same input as a list along the field with a whose: every prs.commits.sha exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the dot path with if any, read on the same input: every prs.commits.sha, if any, exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the for line that a list along the field of the items a whose keeps is the same as, three kept pull requests among others the whose leaves out: exists / one of three kept pull requests has a commit with no sha
