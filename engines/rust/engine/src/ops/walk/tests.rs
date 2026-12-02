@@ -2799,6 +2799,31 @@ fn a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_path
 }
 
 #[test]
+fn a_dotted_field_named_like_a_for_alias_walks_the_list_along_it_in_each_kept_item() {
+    let tree = ergo_policy_sentences::parse_check(
+        r#"every .commits.sha of prs whose state is "merged" is "ok""#,
+    )
+    .unwrap();
+    let scope = crate::lower::Scope::new().with_for_alias("commits");
+    let Check::Walk(walk) = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap()
+    else {
+        panic!("not a walk");
+    };
+    let out = row(
+        &walk,
+        json!({"prs": [
+            {"state": "merged", "commits": [{"sha": "ok"}, {"sha": "bad"}]},
+            {"state": "open", "commits": [{"sha": "bad"}]}
+        ]}),
+    );
+    assert_eq!(out.verdict.cause, Cause::Value);
+    assert_eq!(
+        out.message.as_deref(),
+        Some(r#"item 1 of prs: item 2 of commits: sha is "bad""#)
+    );
+}
+
+#[test]
 fn a_list_at_the_end_of_the_field_is_walked_as_the_dot_path_walks_it() {
     let left_out = json!([{"state": "open", "costs": "x"}]);
     let prs = json!([
