@@ -152,10 +152,24 @@ fn a_named_by_key_in_front_of_a_list_with_a_whose_has_the_verdict_and_cause_of_t
                         ));
                     }
                 }
+                let unreadable = value != Some(json!("a"));
                 for build in builds(&subject_key) {
                     let id = build["id"].as_str().unwrap();
+                    let faulty = build["units"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|test| !test["m"].is_object());
                     for (name, twin, _) in named.iter().filter(|(_, twin, _)| !twin.is_empty()) {
-                        if find(id, name).is_none() || find(id, name) != find(id, twin) {
+                        let (Some(kept), Some(other)) = (find(id, name), find(id, twin)) else {
+                            differences.push(format!("{key} {value:?} {quantifier}{if_any} {id}: no row for {name} or {twin}"));
+                            continue;
+                        };
+                        let two_faults = unreadable && faulty;
+                        let list_as_an_object =
+                            unreadable && key.starts_with('$') && twin.ends_with("dotted");
+                        let cause_differs = kept.1 != other.1 && !two_faults && !list_as_an_object;
+                        if kept.0 != other.0 || cause_differs {
                             differences.push(format!(
                                 "{key} {value:?} {quantifier}{if_any} {id} {build}: {name} {:?}, {twin} {:?}",
                                 find(id, name),

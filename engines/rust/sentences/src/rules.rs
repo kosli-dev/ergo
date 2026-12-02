@@ -423,7 +423,6 @@ fn in_range_number(value: &Value) -> bool {
 struct Walk {
     out: BTreeSet<String>,
     counted: bool,
-    named_by: bool,
 }
 
 impl Walk {
@@ -465,10 +464,6 @@ impl Walk {
             }
             _ => {}
         }
-        self.named_by |= path
-            .steps
-            .iter()
-            .any(|step| matches!(step, Step::NamedBy(_) | Step::Brackets(_)));
         for step in &path.steps {
             match step {
                 Step::Index(digits) => self.index(digits),
@@ -1077,19 +1072,6 @@ fn phrase_list_path(phrase: &Phrase) -> Option<&Path> {
         },
         _ => None,
     }
-}
-
-/// Whether the field in front of a list, or a `that` between it and `of`, reads a key with
-/// `named by` or with a name in brackets, like `m named by k` or `that is n[$params.k]`.
-pub fn field_named_by(field: &FieldOf) -> bool {
-    let mut walk = Walk::default();
-    walk.field_of(&Some(field.clone()));
-    for condition in &field.that {
-        if let Left::Path(path) = &condition.left {
-            walk.path(path);
-        }
-    }
-    walk.named_by
 }
 
 pub(crate) const THAT_OF: &str =

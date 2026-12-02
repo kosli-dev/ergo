@@ -1496,7 +1496,7 @@ fn before_key<'a>(path: &Path, at: &Ctx<'a>) -> Option<(Path, path::Read<'a>, Ca
     Some((before, read, outcome))
 }
 
-fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
+fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx, split: bool) -> Vec<Judged> {
     let mut at = ctx.clone();
     let read_leaf = walk.leaf();
     let leaf_roots = message::root_clauses(&[&read_leaf], ctx);
@@ -1518,10 +1518,10 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                 .whose
                 .iter()
                 .enumerate()
-                .filter(|_| !item.along)
+                .filter(|(index, _)| !split || (*index >= field_from) == item.along)
                 .map(|(index, check)| {
                     let read = match &on_field {
-                        Some(field) if index >= field_from => field,
+                        Some(field) if !split && index >= field_from => field,
                         _ => item,
                     };
                     let (verdict, lost) = focus_verdict(check, read, &at, &focus_ctx(read, ctx));
@@ -1746,26 +1746,28 @@ fn kept_field_input(walk: &Walk, walked: &Walked, judged: &[Judged], ctx: &Ctx) 
     })
 }
 
-fn along<'a>(
-    walk: &Walk,
-    listed: &Walked<'a>,
-    judged: &[Judged],
-    ctx: &Ctx<'a>,
-) -> Option<Walked<'a>> {
+fn keyed(field: &Field) -> bool {
+    field
+        .path
+        .steps
+        .iter()
+        .any(|step| matches!(step, Step::Field(_) | Step::Ref(_)))
+}
+
+fn along<'a>(walk: &Walk, listed: &Walked<'a>, ctx: &Ctx<'a>) -> Option<Walked<'a>> {
     walk.field
         .as_ref()
         .filter(|field| matches!(field.path.start, Start::Subject | Start::Own))?;
     let level = *listed.walked.iter().next_back()?;
+    let judged = judge(walk, listed, ctx, true);
     let kept: BTreeSet<Vec<Seg>> = listed
         .items
         .iter()
-        .zip(judged)
+        .zip(&judged)
         .filter(|(_, judgement)| judgement.kept && judgement.decided)
         .map(|(item, _)| item.item_segs.clone())
         .collect();
-    if kept.is_empty() {
-        return None;
-    }
+
     let found = walk_kept(
         &walked_path(walk),
         ctx,
@@ -1775,7 +1777,7 @@ fn along<'a>(
         },
         Some((level, &kept)),
     );
-    if found.unreadable.is_some() || !found.walked.iter().any(|at| *at > level) {
+    if found.unreadable.is_some() {
         return None;
     }
     let mut items = Vec::new();
@@ -1955,14 +1957,22 @@ pub fn list_state(walked: &Walked) -> Outcome {
 
 fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
     let outer = outer(ctx);
-    let walked = self::walk(
-        &walk.path,
-        &outer,
-        Options {
-            if_any: walk.if_any,
-            empty_adds_nothing: false,
-        },
-    );
+    let options = Options {
+        if_any: walk.if_any,
+        empty_adds_nothing: false,
+    };
+    let walked = self::walk(&walk.path, &outer, options);
+    let walked = match walk.field.as_ref().filter(|field| keyed(field)) {
+        Some(_) if walked.unreadable.is_none() => {
+            let keys = self::walk(&walked_path(walk), &outer, options);
+            if keys.unreadable.is_some() {
+                keys
+            } else {
+                walked
+            }
+        }
+        _ => walked,
+    };
     let outside = outside_inputs(walk, &outer);
     if let Some(outcome) = walked.unreadable {
         let mut inputs = vec![Input {
@@ -2038,14 +2048,13 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
             parts,
         };
     }
-    let judged = judge(walk, &walked, &outer);
     let listed = walked;
-    let (walked, judged) = match along(walk, &listed, &judged, &outer) {
+    let (walked, judged) = match along(walk, &listed, &outer) {
         Some(along) => {
-            let judged = judge(walk, &along, &outer);
+            let judged = judge(walk, &along, &outer, true);
             (along, judged)
         }
-        None => (listed.clone(), judged),
+        None => (listed.clone(), judge(walk, &listed, &outer, false)),
     };
     let kept_input = kept_field_input(walk, &walked, &judged, &outer);
     let judged = if walk.distinct {

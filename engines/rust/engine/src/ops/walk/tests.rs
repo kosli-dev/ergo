@@ -717,7 +717,7 @@ fn judged(sentence: &str, items: Value, params: Value) -> Vec<Option<(Cause, Str
     let context = ctx(&subject, &input, Some(&params));
     let outer = outer(&context);
     let walked = walk(&walk_check.path, &outer, Options::default());
-    judge(&walk_check, &walked, &outer)
+    judge(&walk_check, &walked, &outer, false)
         .into_iter()
         .map(|said| {
             said.failure
