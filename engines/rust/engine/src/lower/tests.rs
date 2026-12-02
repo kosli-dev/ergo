@@ -507,6 +507,47 @@ fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_d
 }
 
 #[test]
+fn a_named_by_in_front_of_a_list_with_a_whose_is_not_supported_yet() {
+    let scope = Scope::new();
+    let problems = |text: &str| {
+        lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope)
+            .err()
+            .unwrap_or_default()
+    };
+    for text in [
+        r#"every m named by key of tests whose kind is "unit" is 1"#,
+        r#"some m named by $params.k of tests whose kind is "unit" is 1"#,
+        r#"every m named by $input.k of tests whose kind is "unit", if any, is 1"#,
+        r#"every m named by pr.key of tests whose kind is "unit" is 1"#,
+        r#"every m named by .key of tests whose kind is "unit" is 1"#,
+        r#"every m[key] of tests whose kind is "unit" is 1"#,
+        r#"every m[$params.k].v of tests whose kind is "unit" is 1"#,
+        r#"every m named by key that exists of tests whose kind is "unit", if any, is 1"#,
+        r#"every m that is not n named by $input.k of tests whose kind is "unit" is 1"#,
+        r#"every m that is in $params.ls[$params.k] of tests whose kind is "unit" is 1"#,
+        r#"sum of m named by key of tests whose kind is "unit" is 1"#,
+    ] {
+        assert!(
+            problems(text).contains(&FIELD_NAMED_BY_UNSUPPORTED.to_string()),
+            "{text:?}"
+        );
+    }
+    for text in [
+        r#"every m of tests whose kind named by $params.k is "unit" is 1"#,
+        r#"every m["a"][0] that is not n["b"] of tests whose kind is "unit" is 1"#,
+        r#"every m named by key of tests is 1"#,
+        r#"every m named by key that is not 2 of tests is 1"#,
+        r#"every tests.m named by key is 1"#,
+        r#"every tests whose m named by $params.k is 1 exists"#,
+    ] {
+        assert!(
+            !problems(text).contains(&FIELD_NAMED_BY_UNSUPPORTED.to_string()),
+            "{text:?}"
+        );
+    }
+}
+
+#[test]
 fn a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_keeps() {
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);

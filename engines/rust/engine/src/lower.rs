@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub const UNSUPPORTED_SUFFIX: &str = " isn't supported by this engine yet";
 pub const FIELD_OF_UNSUPPORTED: &str = "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line";
+pub const FIELD_NAMED_BY_UNSUPPORTED: &str =
+    "named by in front of a list with a whose isn't supported yet: put the list on a for line";
 pub const MAX_POSITION: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
