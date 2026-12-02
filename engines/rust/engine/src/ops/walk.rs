@@ -1640,6 +1640,7 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                 let said = failure_clause(&failure);
                 Some((failure, said))
             } else if let Some(key_base) = key_base.filter(|_| reached) {
+                let key_cause = key_base.key_cause;
                 key_base.base.map(|(text, cause, _)| {
                     let mut steps: Vec<Step> = item.end_segs.iter().map(Seg::to_step).collect();
                     steps.extend(
@@ -1662,7 +1663,7 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                         location: Some(end.2.clone()),
                         copies: Vec::new(),
                         seen: Some((item.item.value.clone(), item.item.location.clone())),
-                        outcome: None,
+                        outcome: Cause::worst([cause, key_cause]),
                     };
                     let said = failure_clause(&failure);
                     (failure, said)
@@ -1720,18 +1721,20 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
 }
 
 fn field_end(walk: &Walk, walked: &Walked, item: &WalkItem, at: &Ctx) -> (String, Value, Location) {
-    let Some(field) = &walk.field else {
+    if walk.field.is_none() {
         return (
             walked.name_of(&item.end_segs, item.unaliased),
             item.shown(),
             item.end_location.clone(),
         );
-    };
+    }
     let read = path::read(&leaf_path(walk, item), at);
-    let mut steps: Vec<Step> = item.end_segs.iter().map(Seg::to_step).collect();
-    steps.extend(field.path.steps.iter().cloned());
+    let segs = field_item(walk, item, at).map_or_else(
+        || item.end_segs.clone(),
+        |on_field| on_field.end_segs,
+    );
     (
-        walked.name_of_steps(steps, item.unaliased),
+        walked.name_of(&segs, item.unaliased),
         read.value.cloned().unwrap_or(Value::Null),
         read.location.unwrap_or_else(|| item.end_location.clone()),
     )

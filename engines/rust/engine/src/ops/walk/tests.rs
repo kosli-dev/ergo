@@ -2731,9 +2731,9 @@ fn a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_once_before
 }
 
 #[test]
-fn an_item_that_fails_on_a_field_read_through_a_key_names_the_key_and_holds_what_was_read() {
+fn an_item_that_fails_on_a_field_read_through_a_key_is_named_by_the_key_it_read_and_holds_what_was_read() {
     let out = kept_m_by_params(json!({"k": "a"}));
-    assert_eq!(out.failed_items[0]["path"], json!("tests[1].m named by $params.k"));
+    assert_eq!(out.failed_items[0]["path"], json!("tests[1].m.a"));
     assert_eq!(out.failed_items[0]["value"], json!(2));
     assert_eq!(
         out.failed_items[0]["locations"],
