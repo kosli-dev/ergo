@@ -33,6 +33,13 @@ pub struct Field {
 }
 
 impl Walk {
+    pub fn leaf(&self) -> Check {
+        match &self.field {
+            Some(field) => self.check.with_left(field.path.clone()),
+            None => (*self.check).clone(),
+        }
+    }
+
     pub fn flawed(&self, ctx: &Ctx) -> bool {
         let outer = outer(ctx);
         self.whose
@@ -1477,8 +1484,9 @@ fn before_key<'a>(path: &Path, at: &Ctx<'a>) -> Option<(Path, path::Read<'a>, Ca
 
 fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
     let mut at = ctx.clone();
-    let leaf_roots = message::root_clauses(&[&*walk.check], ctx);
-    let leaf_walked = message::walked_root_clauses(&[&*walk.check], ctx);
+    let read_leaf = walk.leaf();
+    let leaf_roots = message::root_clauses(&[&read_leaf], ctx);
+    let leaf_walked = message::walked_root_clauses(&[&read_leaf], ctx);
     let emptied: Vec<&Check> = walk
         .whose
         .iter()
@@ -1531,6 +1539,10 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
             let leaf_check = walk.check.with_left(leaf_path(walk, item));
             let leaf = run_check(&leaf_check, &at);
             let end = field_end(walk, walked, item, &at);
+            let key_base = walk
+                .field
+                .as_ref()
+                .and_then(|field| super::key_base::of_path(&field.path, false, &at));
             let passed = !undecided && kept && leaf.passed();
             let reached = kept
                 && !leaf.passed()
@@ -1627,6 +1639,34 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                 };
                 let said = failure_clause(&failure);
                 Some((failure, said))
+            } else if let Some(key_base) = key_base.filter(|_| reached) {
+                key_base.base.map(|(text, cause, _)| {
+                    let mut steps: Vec<Step> = item.end_segs.iter().map(Seg::to_step).collect();
+                    steps.extend(
+                        walk.field
+                            .iter()
+                            .flat_map(|field| field.path.steps.iter())
+                            .take_while(|step| matches!(step, Step::Key(_)))
+                            .cloned(),
+                    );
+                    let failure = Failure {
+                        wants_object: false,
+                        msg: message::prefixed(&walked.item_name(&item.item_segs), &text),
+                        order: item.end_segs.clone(),
+                        said: walked.item_name_dotted(&item.end_segs),
+                        rank: rank_of(&walk.path.start, &item.end_segs),
+                        path: walked.name_of_steps(steps, item.unaliased),
+                        item: walked.name_of(&item.item_segs, item.unaliased),
+                        cause,
+                        value: Value::Null,
+                        location: Some(end.2.clone()),
+                        copies: Vec::new(),
+                        seen: Some((item.item.value.clone(), item.item.location.clone())),
+                        outcome: None,
+                    };
+                    let said = failure_clause(&failure);
+                    (failure, said)
+                })
             } else if !reached || alone.is_some() {
                 None
             } else {
@@ -1688,10 +1728,10 @@ fn field_end(walk: &Walk, walked: &Walked, item: &WalkItem, at: &Ctx) -> (String
         );
     };
     let read = path::read(&leaf_path(walk, item), at);
-    let mut segs = item.end_segs.clone();
-    segs.extend(field.path.steps.iter().map(seg_of));
+    let mut steps: Vec<Step> = item.end_segs.iter().map(Seg::to_step).collect();
+    steps.extend(field.path.steps.iter().cloned());
     (
-        walked.name_of(&segs, item.unaliased),
+        walked.name_of_steps(steps, item.unaliased),
         read.value.cloned().unwrap_or(Value::Null),
         read.location.unwrap_or_else(|| item.end_location.clone()),
     )
@@ -1936,7 +1976,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
             .collect();
         let mut roots = key_root;
         once(&mut roots, whose_roots(walk, &outer, true));
-        once(&mut roots, message::root_clauses(&[&*walk.check], &outer));
+        once(&mut roots, message::root_clauses(&[&walk.leaf()], &outer));
         let (cause, mut parts) = row_clauses(roots, list, items);
         and_walked_roots(walk, &outer, &mut parts);
         return Run {
@@ -1979,14 +2019,14 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
             .any(|(_, item)| item.kind == Kind::List && item.cause.is_failure())
             && super::lists::text_list_flawed(&walk.check, &outer);
         let leaf = if text_beside_list {
-            let mut leaf = message::root_clauses(&[&*walk.check], &outer);
+            let mut leaf = message::root_clauses(&[&walk.leaf()], &outer);
             once(
                 &mut leaf,
-                message::walked_root_clauses(&[&*walk.check], &outer),
+                message::walked_root_clauses(&[&walk.leaf()], &outer),
             );
             leaf
         } else if flawed || !roots.is_empty() {
-            message::root_clauses(&[&*walk.check], &outer)
+            message::root_clauses(&[&walk.leaf()], &outer)
         } else {
             let items: Vec<Clause> = said.iter().map(|(_, item)| item.clone()).collect();
             let alone: Vec<Cause> = judged.iter().filter_map(|j| j.alone).collect();
@@ -1995,7 +2035,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
             if walked.items.is_empty() && !walk.if_any {
                 once(
                     &mut leaf,
-                    message::walked_root_clauses(&[&*walk.check], &outer)
+                    message::walked_root_clauses(&[&walk.leaf()], &outer)
                         .into_iter()
                         .filter(|root| root.last_of_cause)
                         .collect(),
@@ -2119,7 +2159,7 @@ fn leaf_roots(
     {
         return Vec::new();
     }
-    message::root_clauses(&[&*walk.check], outer)
+    message::root_clauses(&[&walk.leaf()], outer)
         .into_iter()
         .filter(|root| {
             alone.contains(&root.cause)
