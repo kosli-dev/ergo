@@ -2690,3 +2690,53 @@ fn a_named_by_key_in_the_field_in_front_of_the_list_is_read_on_the_subject_as_th
         lowered_row("every tests.m named by key is 1", subject),
     );
 }
+
+fn kept_m_by_params(params: Value) -> Run {
+    let Check::Walk(walk) =
+        lowered(r#"every m named by $params.k of tests whose kind is "unit" is 1"#)
+    else {
+        panic!("the field in front of the list doesn't lower to a walk");
+    };
+    let subject = json!({"tests": [
+        {"kind": "unit", "m": {"a": 1}},
+        {"kind": "unit", "m": {"a": 2}},
+        {"kind": "unit"},
+        {"kind": "e2e"}
+    ]});
+    let input = json!({});
+    run(&walk, &ctx(&subject, &input, Some(&params)))
+}
+
+#[test]
+fn a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_once_before_the_items() {
+    for (params, cause, message) in [
+        (
+            json!({"k": 3}),
+            Cause::Unusable,
+            "$params.k is 3, which isn't text; item 3 of tests: m is missing",
+        ),
+        (
+            json!({}),
+            Cause::Absent,
+            "$params.k is missing; item 3 of tests: m is missing",
+        ),
+    ] {
+        let out = kept_m_by_params(params.clone());
+        assert_eq!(
+            (out.verdict.cause, out.message.as_deref()),
+            (cause, Some(message)),
+            "{params}"
+        );
+    }
+}
+
+#[test]
+fn an_item_that_fails_on_a_field_read_through_a_key_names_the_key_and_holds_what_was_read() {
+    let out = kept_m_by_params(json!({"k": "a"}));
+    assert_eq!(out.failed_items[0]["path"], json!("tests[1].m named by $params.k"));
+    assert_eq!(out.failed_items[0]["value"], json!(2));
+    assert_eq!(
+        out.failed_items[0]["locations"],
+        json!(["/s/tests/1/m/a"])
+    );
+}
