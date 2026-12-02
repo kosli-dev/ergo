@@ -20,12 +20,6 @@ for.second_items
 for.shared_failures
 for.walk
 location.read
-message.alias
-message.empty
-message.from
-message.items
-message.join
-message.print
 missing.fail
 name.dot
 name.index

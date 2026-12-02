@@ -26088,7 +26088,8 @@
           "message.items",
           "tally.whose",
           "sentence.derived.count",
-          "sentence.phrase.contains"
+          "sentence.phrase.contains",
+          "message.items.order"
         ],
         "input": {
           "things": [
@@ -30411,8 +30412,10 @@
           "problems.all_said",
           "row.parts",
           "tally.whose",
-          "sentence.derived.count"
+          "sentence.derived.count",
+          "message.items.order"
         ],
+        "shown": ["message.items.order"],
         "input": {
           "things": [
             {

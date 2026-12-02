@@ -10,7 +10,7 @@ import rule_text
 FILES = ["semantics.md", "syntax.md"]
 WIDTH = 100
 MOST = 3
-LINE_RULES = ("subjects", "for", "walk", "any_of", "list_items")
+LINE_RULES = ("subjects", "for", "walk", "any_of", "list_items", "message")
 NOTE = "Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check, and shows its `for`, `from` or `any_of` lines only under a rule about them."
 
 

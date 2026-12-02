@@ -339,25 +339,251 @@ An input's `outcome` is how reading its path ended, as [Reading a path](#reading
 
 **[message.cause]** A row that failed with any other cause names only the inputs in that state, except that a check's own row that fails as `absent` or `null` names every input read from the subject or an item that is missing or `null`: `c.z is d.z` with `c` `{}` and `d` `null` says `c.z is missing, and d is null`. `absent` reads `<name> is missing`, `null` reads `<name> is null`, `unusable` reads `<name> is <value>, which isn't <kind>`, like `x is "3", which isn't a number`, and `not_an_object` reads `<name> is <value>, which isn't an object`, where the name for the subject itself is the subject's name, like `region`, and `the subject` where a report has no name for it. `ambiguous` names the items that tie and the key they were sorted by: `item 1 and item 2 of commits tie on ts`. On a `for` line with two items, a tie in the second list names the key of the second item, and a tie in the first list the key of the first: `item 1 and item 2 of p.items tie on hi` under `first of ws sorted by w as p, first of p.items sorted by hi as q`.
 
-**[message.print]** A value is printed as JSON, with `, ` between items and `: ` after keys, and keys sorted. Text over 60 code points keeps its first 60 and ends with `…"`. A list over 3 items shows its first 3 and then `and N more`, as in `["a", "b", "c", and 2 more]`. An object whose JSON is over 80 characters prints as `an object with N keys`, or `an object with 1 key`. A line separator (U+2028, U+2029 or U+0085) inside text, or inside a name, is written as `\u2028`, `\u2029` or `\u0085`, so a message stays on one line.
+**[message.print]** A message SHOULD print a value as JSON, with `, ` between items, `: ` after keys and the keys sorted, within these limits:
+
+- Text over 60 code points keeps its first 60, and ends with `…` before the closing quote.
+- A list over 3 items shows its first 3, and then `and N more` as its last item, where N counts the items after the third.
+- An object whose JSON is over 80 characters prints as `an object with N keys`, or `an object with 1 key`.
+- A line separator (U+2028, U+2029 or U+0085) inside text, or inside a name, is written as ` `, ` ` or `\u0085`, so a message stays on one line.
+
+<!-- examples: message.print -->
+
+**Examples**
+
+| Check    | Input                                                                                                | Result                                                                                               |
+|----------|------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| `x is 3` | `{"things": [{"id": "t1", "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaébcd"}]}` | unusable, x is "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé…", which isn't a number |
+| `x is 3` | `{"things": [{"id": "t1", "x": ["a", "b", "c", "d", "e"]}]}`                                         | unusable, x is ["a", "b", "c", and 2 more], which isn't a number                                     |
+| `x is 3` | `{"things": [{"id": "t", "x": "a b"}]}`                                                              | unusable, x is "a\u2028b", which isn't a number                                                      |
+
+<!-- end examples -->
 
 **[message.worked_out]** A value Ergo works out, like a `count of`, a `sum of`, a `plus` or an elapsed time, is printed as the number it gave, under the name of that side, not as the values it came from: `count of tests is 1`, `sum of items.n plus extra is 12`.
 
 **[message.followed_by]** A side written with `followed by` is printed as the text it joins to: `spec is "v0.4", and "v" followed by version is "v0.4.1"`.
 
-**[message.items]** An `every` or `some`, and a `for` line, lists only the items that failed, each as `item N of <list>: ` and what was found there, counted from 1, and joined with `; `: `item 2 of tests: ok is false; item 3 of tests: ok is missing`. An item of a list in a list names both. On a plain walk, which has no alias, the inner list is named without the outer item: `item 1 of commits: item 2 of reviews: ok is false`. On a `for` line it is named as written, with its alias: `item 1 of prs: item 1 of pr.meta.cs: c.ok is null`. When no step sits between two positions, like `x[0][0]`, the inner list is named `it`: `item 1 of x: item 1 of it: item 1 of it is 1, which isn't an object`. After three items, the message ends with `; and N more`, where N counts items, or pairs of items on a `for` line with two items, and never sentences. On a `for` line over one list, the part of a sentence that doesn't walk a list goes with its item, whenever the item is shown, and isn't counted. The inputs of an item in `failures` keep their paths as they were, like `xs[1].v`, and the entry names and messages say the same as the row's message ([row.parts](#what-a-row-shows)). On a `for` line, an item that isn't an object, where a `whose` reads a field of it, is named like a sentence names it, with no colon: `item 2 of commits is null, which isn't an object`. A `for` line on a subject that isn't an object names the subject the same way, `thing is 3, which isn't an object` with subject `thing`. Within an item, what a sentence found in the items of a list under it comes before a part it couldn't read: `item 1 of ws: item 2 of items is null, which isn't an object; item 1 of ws: cov.x is missing`. In a sentence, a `count of`, a `sum of` or a `whose` that reads an item that isn't an object, `null` included, names it as `item N of <list> is <value>, which isn't an object`, like `item 2 of commits is null, which isn't an object`. When the focus is past the list, the message names the item of the list, then the rest of the path after a colon, then what was found: `item 1 of approvers: username is "ann", which isn't an object`, `item 2 of approvers: username is missing`, and on a `for` line `item 1 of xs: item 2 of ys: z is "s", which isn't an object`. `item N of <list> is <value>, which isn't an object` stays for a focus that is the item itself. A `count of` or `sum of` names every item it can't read, in list order, whatever its cause, as an `every` does: an item whose `whose` can't read its focus, whose value is missing, `null` in a `sum of`, or not a number in a `sum of`, that isn't an object, or whose inner list fails while walking. So `sum of xs.v is 5` on `[{"v": "a"}, {}, {"v": null}]` says `item 1 of xs: v is "a", which isn't a number; item 2 of xs: v is missing; item 3 of xs: v is null` and fails as `unusable`. An item it left out, or whose value only changed the count or the sum, isn't named. A whose that doesn't read the focus, like `whose $params.z is 1`, names the item alone. When a name read from a root on the right of the phrase after `every` or `some`, a subject's field, `$params`, `$input`, an alias, a part or a parent, is missing, `null`, or of a type the phrase can't use whatever the item holds, like text after `is at least`, no item can pass, and that name's problem is said once, first, with no item in front: `m is "zz", which isn't a number`, `$params.q is missing`. Each item that fails on its own is said after it, in list order: with `$params.min` holding `"s"` and `xs` holding five `{}`, `every xs.v is at least $params.min` says `$params.min is "s", which isn't a number; item 1 of xs: v is missing; item 2 of xs: v is missing; item 3 of xs: v is missing; and 2 more` and fails as `unusable`. A key that can't be read is named, as the plain check names it: `k is null` for `every xs equals m named by k`. The key is named alone only when the key is what can't be read: when the steps before it are missing, the whole path is named as written, as the plain check names it, so `every xs.v equals pl named by k` with the part `pl` missing says `pl named by k is missing`. A name read from a root anywhere in a relative clause is named the same way, once, as [problems.where_said](#which-problems-a-message-says) says. With subject `l`, `count of $input.xs whose v equals l[0] is 1` says `l is "s", which isn't a list` when `l` is `"s"`, and `count of xs whose v equals pr.a.b is 1` says `pr.a is 3, which isn't an object`. When the clause compares the item's value with the root, with `is`, `is not`, `is one of`, `is in` or a phrase that orders numbers or times, like `is at least` or `is after`, or with any phrase when the root is read through a key the item holds, like `$input.m named by key`, such a root doesn't hide the items the relative clause can't read: the root comes first, and then each item whose own value the clause can't read, in list order, whatever its cause, even when it fails no worse than the root, in a `count of`, a `sum of`, an `every` and a `some` alike, as on a `for` line ([for.roots](#for), [problems.all_said](#which-problems-a-message-says)). With `starts with`, `matches` or `contains` and a root read without such a key, only the root is said for now ([OPEN.md](OPEN.md#left-for-a-later-pr)). So with `$params.min` holding `"s"` and `xs` holding `[{"v": 1}, {}]`, `count of xs whose v is at least $params.min is 1` says `$params.min is "s", which isn't a number; item 2 of xs: v is missing`, where `x.v is at least $params.min` under `for: every xs as x` says `$params.min is "s", which isn't a number; item 2 of xs: x.v is missing`. The root is an input of the assertion, once, and each such item is an `item` entry under it with its own read ([row.parts](#what-a-row-shows)). The same holds on a `for` line: `for: every ms as m, every m.ws whose v is in pos.name as w` with the part `pos` holding `[{"name": "bob"}, {}]` and an item of `ws` without `v` says `item 2 of pos: name is missing; item 1 of ms: item 2 of m.ws: v is missing`. An item whose focus isn't an object, so the `whose` can't read its field, is one of them: `every ws.n whose v is in pos.name is 2` with the same `pos` and `ws` holding `[{"v": "bob", "n": 2}, {"n": 2}]` says `item 2 of pos: name is missing; item 1 of ws: n is 2, which isn't an object; item 2 of ws: n is 2, which isn't an object` and fails as `unusable`. The params themselves are a root too: when they aren't an object, `$params is 3, which isn't an object` is said once, and then each item or the list, so with the params `3` and no `es`, `count of es whose v is in $params.z is 0 plus $params.q` says `$params is 3, which isn't an object; es is missing`. When more than one of them can't be read, each is named, whatever its cause, worst cause first and then by name, and they come before what the items say: `count of xs whose aa equals $params.q and whose b equals pr.z is 1` on `xs` holding `[{"aa": 1, "b": "s"}, {}]`, with neither root there, says `$params.q is missing; pr.z is missing; item 2 of xs: aa is missing; item 2 of xs: b is missing`, and `every xs whose w is in pr.l and whose v is in $params.l, if any, exists` on `xs` holding `[{"v": 1}]`, with `pr.l` `"s"` and `$params.l` `null`, says `pr.l is "s", which isn't a list; $params.l is null; item 1 of xs: w is missing`. A missing one is named by its whole path as written, like `pl.z is missing`, except that a key that can't be read, like `pr.k` in `$params.m named by pr.k`, is named alone. When the list can't be read either, its problem comes after them, as [problems.all_said](#which-problems-a-message-says) says. A root's own positions are still named as positions of that root, like `item 1 of l is missing`. On a `for` line, a prefix naming an item is left out when the name doesn't depend on that item: `for: every xs as x, every x.ys whose v equals pr named by pr.k as y` says `pr.k is missing`, and `every x.ys whose v is x.k as y` says `item 1 of xs: x.k is missing`, keeping the first item it depends on. Only a name read against the focus gets the item: `item 1 of xs: v is missing`. Inside one item, what the item can't read on its own is named in the order the sentence reads it: with `$input.m` `null` and an item without `key` or `v`, `count of xs whose v is $input.m named by key is 0` says `$input.m is null; item 1 of xs: v is missing, and key is missing`, and `count of xs whose $input.m named by key is v is 0` says `$input.m is null; item 1 of xs: key is missing, and v is missing`. The root is still said once, first, whatever the item holds, so with `$input.m` holding `3`, `count of xs whose tags contains $input.m named by key is 1` says `$input.m is 3, which isn't an object; item 1 of xs: tags is {"a": ["x"]}, which isn't a list` for an item whose `tags` holds `{"a": ["x"]}`, and a key the item holds is said once even when both sides of the phrase read a root through it. When that name walks a list of its own and an item of it can't be read, the message names that item of the name's list, with no item of the phrase, and lists such items as an `every` does, three at most: `item 2 of $params.envs is null, which isn't an object; item 3 of $params.envs: name is missing` for `every xs.n is in $params.envs.name`. A problem of the pair stays with its item: `item 1 of xs: n is 1, which isn't text`. When the sentence also reads a name spelled like the item's, the item's name is written as the walked path: `item 2 of conditions: conditions.type is "b", and type is "a"`.
+**[message.items]** An `every` or `some`, and a `for` line, SHOULD list only the items that failed, each as `item N of <list>: ` and then what was found there, counted from 1 and joined with `; `. On a plain walk, what was found is named by the rest of the path after the item, and on a `for` line as [message.alias](#messages) says. After three items, the message SHOULD end with `; and N more`, where N counts the items after the third, or pairs of items on a `for` line with two items, and never sentences. On a `for` line over one list, the part of a sentence that doesn't walk a list goes with its item, whenever the item is shown, and isn't counted.
+
+An item of a list in a list SHOULD name both lists, the outer item first. On a plain walk, which has no alias, the inner list is named by its path from the outer item. On a `for` line it is named as written, with its alias. When no step sits between two positions, the inner list is named `it`. Within an item, what a sentence found in the items of a list under it SHOULD come before a part it couldn't read.
+
+Follows from:
+
+- [problems.item_order](#which-problems-a-message-says): the items come in list order.
+- [row.parts](#what-a-row-shows): the entries of the items give the same names and messages, and their inputs keep their paths with positions.
+- [message.join](#messages): how the parts of several sentences of a `for` line are joined.
+
+<!-- examples: message.items -->
+
+**Examples**
+
+| Check                                                                                 | Input                                                                                 | Result                                                                             |
+|---------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| `every tests.ok is true`                                                              | `{"things": [{"id": "t1", "tests": [{"ok": true}, {"ok": false}, {}]}]}`              | absent, item 2 of tests: ok is false; item 3 of tests: ok is missing               |
+| `for: every commits as commit, every commit.reviews as review`<br>`review.ok is true` | `{"things": [{"id": "t1", "commits": [{"reviews": [{"ok": true}, {"ok": false}]}]}]}` | value, item 1 of commits: item 2 of commit.reviews: review.ok is false             |
+| `count of x[0][0] named by zz is 1`                                                   | `{"things": [{"id": "t", "x": [[[1]]], "zz": "a"}]}`                                  | not_an_object, item 1 of x: item 1 of it: item 1 of it is 1, which isn't an object |
+
+<!-- end examples -->
+
+**[message.items.not_an_object]** An item that isn't an object, `null` included, SHOULD be named with no colon, as `item N of <list> is <value>, which isn't an object`, when a sentence, a `count of`, a `sum of` or a `whose` reads a field of it, and on a `for` line when a `whose` reads a field of it. A `for` line on a subject that isn't an object SHOULD name the subject the same way, by the subject's name. That form is only for a focus that is the item itself. When the focus is past the item, the message SHOULD name the item, then the rest of the path after a colon, then what was found there, on a `for` line too. A `whose` that doesn't read the focus SHOULD name the item alone.
+
+Follows from:
+
+- [walk.items](#every-and-some): what the focus is, and that a focus that isn't an object fails a check that reads a field of it.
+- [message.cause](#messages): how `not_an_object` reads.
+
+<!-- examples: message.items.not_an_object -->
+
+**Examples**
+
+| Check                                                                                             | Input                                                                                    | Result                                                                                                         |
+|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| `from: every xs`<br>`identified_by: its value`<br>`for: every ys whose k is 1 as y`<br>`y.k is 1` | `{"xs": [3]}`                                                                            | not_an_object, thing is 3, which isn't an object                                                               |
+| `count of commits whose signed is true is 3`                                                      | `{"things": [{"id": "t", "commits": [null, {"signed": true}, 5]}]}`                      | not_an_object, item 1 of commits is null, which isn't an object; item 3 of commits is 5, which isn't an object |
+| `for: last of xs.meta sorted by t as x`<br>`x.v is 1`                                             | `{"prs": [{"id": "p", "xs": [{"meta": {"t": 2, "v": 1}}, {"meta": {"v": 9}, "t": 1}]}]}` | absent, item 2 of xs: meta: t is missing                                                                       |
+
+<!-- end examples -->
+
+**[message.items.tally]** A `count of` or a `sum of` SHOULD name every item it can't read, in list order, whatever its cause, as an `every` does. An item it can't read is one whose `whose` can't read its focus, whose value is missing, whose value is `null` or not a number in a `sum of`, that isn't an object, or whose inner list fails while walking. It SHOULD NOT name an item it left out, or an item whose value only changed the count or the sum.
+
+Follows from:
+
+- [tally.walk](#counts-and-sums-in-sentences), [tally.whose](#counts-and-sums-in-sentences): which items a `count of` or a `sum of` can't read, and which it leaves out.
+- [row.parts](#what-a-row-shows): an item that couldn't be read is a failed part, and an item that only changed the count or the sum isn't.
+- [problems.all_said](#which-problems-a-message-says): the row's cause.
+
+<!-- examples: message.items.tally -->
+
+**Examples**
+
+| Check                                   | Input                                                                         | Result                                                                                                           |
+|-----------------------------------------|-------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| `sum of commits.n is 5`                 | `{"things": [{"id": "t", "commits": [{"kind": "code", "n": 2}, "s", null]}]}` | not_an_object, item 2 of commits is "s", which isn't an object; item 3 of commits is null, which isn't an object |
+| `count of xs whose v is 1 is $params.n` | `{"things": [{"id": "t", "xs": [{}, {}]}]}`<br>params: `{}`                   | absent, $params.n is missing; item 1 of xs: v is missing; item 2 of xs: v is missing                             |
+
+<!-- end examples -->
+
+**[message.items.roots]** A root here is a name read from a field of the subject, `$params`, `$input`, an alias, a part or a parent. When a root on the right of the phrase after `every` or `some`, or anywhere in a relative clause, is missing, `null`, or of a type the phrase can't use whatever the item holds, no item can pass. Its problem SHOULD be said once, first, with no item in front, and each item that fails on its own SHOULD be said after it, in list order. Params that aren't an object are a root too, and each item or the list comes after them. When several roots can't be read, each SHOULD be named, whatever its cause, and the list's own problem comes after them.
+
+A root SHOULD be named as the plain check names it: by its whole path as written when it is missing, and a `named by` key that can't be read alone, unless the steps before the key are missing. A root's own positions SHOULD be named as positions of that root. When a root walks a list of its own and an item of that list can't be read, the message SHOULD name that item of the root's list, with no item of the phrase, three at most, as an `every` does, and a problem of the pair stays with the item of the phrase.
+
+Follows from:
+
+- [problems.where_said](#which-problems-a-message-says): a root is said once, with no item in front, and on a `for` line a name keeps in front only the item it depends on, so only a name read against the focus gets the item of the phrase.
+- [problems.all_said](#which-problems-a-message-says): the roots, then the list, then the items, and the row's cause.
+- [problems.item_order](#which-problems-a-message-says): the roots come worst cause first and then by name.
+- [for.roots](#for), [tally.whose](#counts-and-sums-in-sentences), [walk.flaws](#every-and-some): when a root is read, once and before any item.
+
+<!-- examples: message.items.roots -->
+
+**Examples**
+
+| Check                                                                   | Input                                                                                                 | Result                                                          |
+|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+| `every xs.v, if any, is not in $params.q`                               | `{"prs": [{"id": "p", "xs": []}]}`<br>params: `{"q": "s"}`                                            | unusable, $params.q is "s", which isn't a list                  |
+| `every xs.n is in $params.envs.name`                                    | `{"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}`<br>params: `{"envs": [{"name": "a"}, null]}` | unusable, item 2 of $params.envs is null, which isn't an object |
+| `from: prs`<br>`identified_by: id`<br>`every xs.v equals pl named by k` | `{"prs": [{"id": "p", "k": "z", "xs": [{"v": 5}]}]}`                                                  | absent, pl named by k is missing                                |
+
+<!-- end examples -->
+
+**[message.items.clause]** When a relative clause compares the item's value with a root, with `is`, `is not`, `is one of`, `is in` or a phrase that orders numbers or times, or with any phrase when the root is read through a key the item holds, the root SHOULD NOT hide the items the clause can't read. The root comes first, and then each item whose own value the clause can't read, in list order, whatever its cause, even when it fails no worse than the root. That holds in a `count of`, a `sum of`, an `every` and a `some` alike, and on a `for` line. An item whose focus isn't an object, so the clause can't read its field, is one of those items. With `starts with`, `matches` or `contains` and a root read without such a key, only the root is said for now.
+
+The root SHOULD be an input of the assertion, once, and each such item an `item` entry under it, with its own read.
+
+Follows from:
+
+- [message.items.roots](#messages): how the root is said.
+- [for.roots](#for), [problems.all_said](#which-problems-a-message-says): the same order on a `for` line.
+- [row.parts](#what-a-row-shows): what the assertion and an item hold.
+
+Known gaps: [OPEN.md](OPEN.md#left-for-a-later-pr)
+
+<!-- examples: message.items.clause -->
+
+**Examples**
+
+| Check                                                                                              | Input                                                                                                 | Result                                                                                                           |
+|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| `from: ts`<br>`identified_by: its position`<br>`count of items whose w is at least $params.n is 1` | `{"ts": [{"id": "a", "items": [{"w": {"a": 1}}, {"w": null}]}]}`                                      | unusable, $params.n is missing; item 1 of items: w is {"a": 1}, which isn't a number; item 2 of items: w is null |
+| `count of xs whose $input.m named by key is 1 is 0`                                                | `{"m": null, "things": [{"id": "a", "xs": [{"v": 1, "key": "a"}, {"v": 1}, {"v": 1, "key": null}]}]}` | absent, $input.m is null; item 2 of xs: key is missing; item 3 of xs: key is null                                |
+
+<!-- end examples -->
+
+**[message.items.order]** Inside one item, what the item can't read on its own SHOULD be named in the order the sentence reads it, joined with `, and`. A root read through a key the item holds is still said once, first, whatever the item holds, and the key SHOULD be said once in the item, even when both sides of the phrase read a root through it. When the sentence also reads a name spelled like the item's, the item's name SHOULD be written as the walked path.
+
+Follows from:
+
+- [message.items.roots](#messages): the root comes first.
+
+<!-- examples: message.items.order -->
+
+**Examples**
+
+| Check                                                     | Input                                                                                           | Result                                                                                                                                                                       |
+|-----------------------------------------------------------|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `count of xs whose v is not $input.d.m named by key is 0` | `{"things": [{"id": "t", "xs": [null, {"key": "a", "tags": ["x"]}, {"tags": ["x"]}]}], "d": 3}` | not_an_object, $input.d is 3, which isn't an object; item 1 of xs is null, which isn't an object; item 2 of xs: v is missing; item 3 of xs: v is missing, and key is missing |
+
+<!-- end examples -->
 
 **[message.part]** A path through a part that breaks before the part is reached says so, naming the part and the value that stopped the read: `cov can't be read: reports is "none", which isn't an object`, or `which isn't a list or an object` under an `every`, `some` or `count of`. When the part is reached and what it holds can't take the next step, the part is named as the value, as `cov is "x", which isn't an object` says.
 
-**[message.alias]** In a `for` line, a name read through an alias is written as the policy wrote it, with its alias, wherever it is said, in the row's message and in the names and messages of `failures`: `item 2 of commits: c.signed is false`, and `item 1 of deploys: d.ok is false` when a `whose` picked the deploys. The alias on its own becomes the item, when it's the only thing a sentence read: `item 1 of commits is null`. A name that isn't read through the alias, like a subject's field, a param, `$input`, a name in `named by`, a worked-out value or another item, is written as the policy wrote it too: `item 2 of commits: c.author is "ann", and owner is "ann"`. A path read through an alias is cut where the read stopped ([location.read](#where-a-value-was-read)): `pr.meta.commits is null`, and `pr.meta is null` when `meta` is `null`. A `for` line's second list is named as written in the lead of its items, with the alias, `item 1 of pr.meta.cs`. An alias or a part is always named as the policy calls it, never with a `$` in front: `item 1 of z: z.k is 1`, and `x is 2, and cov.x is 1` for a part on the right. Names the policy writes with a `$`, like `$params.limit` and `$input`, keep it. A message never changes what the input held, so a value or a key that spells an alias, like `"$z: x"`, prints as it is.
+**[message.alias]** On a `for` line, a name read through an alias SHOULD be written as the policy wrote it, with its alias, wherever it is said: in the row's message, and in the names and messages of `failures`. That holds for an item a `whose` picked too. When the alias alone is all a sentence read, it SHOULD be written as the item, `item N of <list>`. A name not read through the alias, like a field of the subject, a param, `$input`, a name in `named by`, a worked-out value or another item, SHOULD be written as the policy wrote it too.
 
-**[message.join]** A check with several sentences gives each failed sentence's message, joined with `; `, in the order of its sentences: `x is 2; y is missing`. In an `any_of`, each option's message starts with the option's name: `one: x is 2; two: y is missing`. On a `for` line, an item is named once, and the sentences that failed for it follow, joined with `, and`: `item 2 of prs: item 1 of approvers: approver.state is "COMMENTED", and approver.username is "bob"`. A sentence that fails for several items of the second list gives each pair of items its own part, joined with `; `, and a sentence that doesn't read the second item joins the first part. A sentence that walks another list, like a list of the subject, gives each of that list's items its own part in the same way, under the first list's item: `item 1 of ws: item 1 of xs: k is 1; item 1 of ws: item 2 of xs: k is missing`. The pairs come in the order of the items, the first list's item and then the second's, not in the order of the sentences. On a line with one list, a sentence that walks a list under the item has its own part, and so does one that doesn't: `item 1 of cs: item 2 of reviews: ok is false; item 1 of cs: a is 2`. When two sentences walk the same list under the item, their parts come in the order of that list's items too, not in the order of the sentences: `for: every xs as x` with `every x.ys.n is 1` and `every x.ys.m is 1`, on `xs` holding `[{"ys": [{"n": 1, "m": 2}, {"m": 1}]}]`, says `item 1 of xs: item 1 of x.ys: m is 2; item 1 of xs: item 2 of x.ys: n is missing`. When they walk different lists under the item, each list's items come in list order, and the lists come in the order of the sentences: with `every x.ys.n is 1` and `every x.zs.n is 1` on `xs` holding `[{"ys": [{"n": 1}, {"n": 2}, {"n": 3}], "zs": [{"n": 4}]}]`, the line says `item 1 of xs: item 2 of x.ys: n is 2; item 1 of xs: item 3 of x.ys: n is 3; item 1 of xs: item 1 of x.zs: n is 4`. A check with several sentences outside a `for` line keeps the order of its sentences, so `assert: ["every xs.ys.n is 1", "every xs.ys.m is 1"]` on the same `xs` says `item 1 of xs: item 2 of ys: n is missing; item 1 of xs: item 1 of ys: m is 2`. A message that is the same as one before it in the row is left out, so `x is 1` and `x is 2` with `x` 5 say `x is 5` once, and so does a clause that repeats one before it in a message, so `tags contains none of tags` says `tags is ["a"]` once. A clause that an earlier sentence of the row already gave is left out of the row's message too, in a check with several sentences, in an `any_of` option and among the sentences of one item on a `for` line: on `{}`, `assert: ["expires_at exists", "expires_at is after as_of"]` says `expires_at is missing; as_of is missing`, and the option `e: ["expires_at exists", "expires_at is after as_of"]` says `e: expires_at is missing, and as_of is missing`. The same holds for the clauses of a `$min_subjects` row: one that [subjects.one_type](#requirements) gives after [subjects.every.same](#requirements) already gave it is left out. Each sentence's own entry in `failures` still says its whole message.
+A path read through an alias SHOULD be cut where the read stopped. A `for` line's second list SHOULD be named as written, with the alias, in the lead of its items. An alias or a part SHOULD be named as the policy calls it, never with a `$` in front, a part on the right of a phrase too, and a name the policy writes with a `$`, like a `$params` or `$input` path, keeps it. A message SHOULD NOT change what the input held, so a value or a key that spells an alias prints as it is.
+
+Follows from:
+
+- [location.read](#where-a-value-was-read): where the read stopped.
+- [message.items](#messages): the lead of an item.
+- [message.print](#messages): how a value prints.
+
+<!-- examples: message.alias -->
+
+**Examples**
+
+| Check                                                        | Input                                                                                             | Result                                                          |
+|--------------------------------------------------------------|---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+| `for: every commits as c`<br>`c.signed is true`              | `{"releases": [{"id": "r1", "commits": [{"signed": true}, {"signed": false}]}]}`                  | value, item 2 of commits: c.signed is false                     |
+| `for: every commits as c`<br>`c.author does not equal owner` | `{"releases": [{"id": "r1", "owner": "ann", "commits": [{"author": "bob"}, {"author": "ann"}]}]}` | value, item 2 of commits: c.author is "ann", and owner is "ann" |
+| `for: every commits as c`<br>`every c.files is a string`     | `{"releases": [{"id": "r1", "commits": [null]}]}`                                                 | null, item 1 of commits is null                                 |
+
+<!-- end examples -->
+
+**[message.join]** A check with several sentences SHOULD give the message of each sentence that failed, in the order of its sentences, joined with `; `. In an `any_of`, each option's message SHOULD start with the option's name and `: `, and the sentences that failed in one option are joined with `, and`. Outside a `for` line, the order of the sentences holds even when two of them walk the same list.
+
+A message that is the same as one before it in the row SHOULD be left out, and so should a clause that repeats one before it in a message, or that an earlier sentence of the row already gave. That holds in a check with several sentences, in an `any_of` option, among the sentences of one item on a `for` line, and among the clauses of a `$min_subjects` row, where a clause that [subjects.one_type](#requirements) gives after [subjects.every.same](#requirements) gave it is left out. Each sentence's own entry in `failures` still says its whole message.
+
+Follows from:
+
+- [row.parts](#what-a-row-shows): every clause of the row's message comes from an entry.
+
+<!-- examples: message.join -->
+
+**Examples**
+
+| Check                                            | Input                                          | Result                                 |
+|--------------------------------------------------|------------------------------------------------|----------------------------------------|
+| `x is 1`<br>`y is 2`                             | `{"things": [{"id": "t1", "x": 2}]}`           | absent, x is 2; y is missing           |
+| `one: x is 1`<br>`two: y is 2`                   | `{"things": [{"id": "t1", "x": 2}]}`           | absent, one: x is 2; two: y is missing |
+| `for: every xs as x`<br>`x.k is 1`<br>`x.k is 2` | `{"things": [{"id": "t1", "xs": [{"k": 5}]}]}` | value, item 1 of xs: x.k is 5          |
+
+<!-- end examples -->
+
+**[message.join.for]** On a `for` line, an item SHOULD be named once, followed by the sentences that failed for it, joined with `, and`. These SHOULD each be a part of their own instead, with the item's lead in front, joined with `; `:
+
+- Each pair of items that a sentence fails for, on a line with two lists. A sentence that doesn't read the second item joins the part of the first pair.
+- Each item of another list that a sentence walks, like a list of the subject, under the first list's item.
+- On a line with one list, a sentence that walks a list under the item, and a sentence beside it that doesn't.
+
+The pairs SHOULD come in the order of the items, the first list's item and then the second's, not in the order of the sentences. When two sentences walk the same list under the item, their parts SHOULD come in the order of that list's items. When they walk different lists under the item, each list's items SHOULD come in list order, and the lists in the order of the sentences.
+
+Follows from:
+
+- [message.items](#messages): the lead of an item and of an item of a list in it.
+- [message.join](#messages): the order of the sentences outside a `for` line.
+
+<!-- examples: message.join.for -->
+
+**Examples**
+
+| Check                                                                                                         | Input                                                                                                | Result                                                                                                                                                  |
+|---------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `for: every cs as c`<br>`every c.reviews.ok is true`<br>`c.a is 1`                                            | `{"things": [{"id": "t", "cs": [{"a": 2, "reviews": [{"ok": true}, {"ok": false}]}]}]}`              | value, item 1 of cs: item 2 of c.reviews: ok is false; item 1 of cs: c.a is 2                                                                           |
+| `for: every prs as pr, some pr.approvers as approver`<br>`approver.state is "APPROVED"`<br>`pr.author is "z"` | `{"things": [{"id": "t", "prs": [{"author": "a", "approvers": [{"state": "X"}, {"state": "Y"}]}]}]}` | value, item 1 of prs: item 1 of pr.approvers: approver.state is "X", and pr.author is "a"; item 1 of prs: item 2 of pr.approvers: approver.state is "Y" |
+
+<!-- end examples -->
 
 **[message.applies]** An `$applies` row that rules a subject out says what its filter found, as a check would: `env is "staging"`.
 
-**[message.empty]** A `for` line that picks no item, because a `whose` leaves none or the list is empty, prints the list it read as found, naming only the lists that a `whose` or a position narrowed, or that are empty: `commits is [{"signed": false}]`, `commits is []`. A `for` line whose sentence can't be checked at all, because a param it reads as a list isn't one, prints the list it read in the same way: `xs is [{"k": 1}]`. When there's no list to print, it prints the check as the report writes it, then `is false`: `for every xs as x: x.k is in $params.l is false`.
+**[message.empty]** A `for` line that picks no item, because a `whose` leaves none or the list is empty, SHOULD print each list it read as found, as `<list> is <value>`, naming only the lists that a `whose` or a position narrowed, or that are empty. A `for` line whose sentence can't be checked at all, because a param it reads as a list isn't one, SHOULD print the list it read in the same way. When there's no list to print, it SHOULD print the check as the report writes it, then `is false`.
 
-**[message.from]** A `$min_subjects` row that failed because its `from` line couldn't be read says where the read stopped, in the words of [message.cause](#messages): `item 2 of things is missing`, `things is 5, which isn't a list or an object`. A subject read under another subject names the path as it walks that parent's value, without the parent's name: `ws is missing`, `item 1 of ws is missing`, `meta.owner is missing`. When the read stops before its first step, the message names where it starts: `$input is null`, or the parent subject's name, like `artifact is "x", which isn't an object` and `item 1 of artifact is missing` for a child of `artifact`. A path that stops at something that isn't a list or an object says what it found there. A line that was read but gives too few subjects says the count, as [message.value](#messages) says, when it reads the keys of an object with `named by each of`: `attestations named by each of $params.names` with `$params.names` `[]` says `in-scope suite count is 0`, and with two keys and `min_subjects: 3` it says `in-scope suite count is 2`, even when the object doesn't have one of them. Any other line that ends at an object says the object isn't a list, like `scans is {"sast": {"x": 1}}, which isn't a list` for `from: scans` with `min_subjects: 2`, and a list before `named by each of` says what [subjects.keyed.list_before](#requirements) says.
+Follows from:
+
+- [message.print](#messages): how the list prints.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: message.empty -->
+
+**Examples**
+
+| Check                                                                         | Input                                                        | Result                                 |
+|-------------------------------------------------------------------------------|--------------------------------------------------------------|----------------------------------------|
+| `for: first of commits whose signed is true as commit`<br>`commit.ok is true` | `{"things": [{"id": "t1", "commits": [{"signed": false}]}]}` | absent, commits is [{"signed": false}] |
+| `for: first of commits whose signed is true as commit`<br>`commit.ok is true` | `{"things": [{"id": "t1", "commits": []}]}`                  | absent, commits is []                  |
+
+<!-- end examples -->
+
+**[message.from]** A `$min_subjects` row that failed because its `from` line couldn't be read SHOULD say where the read stopped, in the words of [message.cause](#messages). A path that stops at something that isn't a list or an object says what it found there. A subject read under another subject SHOULD name the path as it walks that parent's value, without the parent's name. When the read stops before its first step, the message SHOULD name where it starts: `$input`, or the parent subject's name.
+
+A line that was read but gives too few subjects SHOULD say:
+
+- The count, as [message.value](#messages) says, when it reads the keys of an object with `named by each of`, even when the object doesn't have one of the keys.
+- That the object isn't a list, as `<name> is <value>, which isn't a list`, for any other line that ends at an object.
+- What [subjects.keyed.list_before](#requirements) says, for a list before `named by each of`.
+
+Follows from:
+
+- [path.start](#reading-a-path): what the row says when the line reads params that aren't an object.
 
 ## Which problems a message says
 

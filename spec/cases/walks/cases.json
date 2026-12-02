@@ -29804,7 +29804,7 @@
     "cases": [
       {
         "description": "five items without v",
-        "rules": ["message.items", "problems.all_said", "row.parts"],
+        "rules": ["message.items", "problems.all_said", "row.parts", "message.items.roots"],
         "input": {"things": [{"id": "t", "xs": [{}, {}, {}, {}, {}]}]},
         "results": [
           {"cause": "unusable", "check": "every", "failures": [{"cause": "unusable", "failures": [
