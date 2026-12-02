@@ -104,7 +104,7 @@ test_a_sum_of_terms_that_starts_with_a_number_prints_with_no_field_in_front_of_a
 
 _that_of := "a that in front of the list can't have of on its right side: put the list on a for line"
 
-_field_of_unsupported := "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+_field_of_unsupported := "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line"
 
 test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 	every text in [
@@ -144,34 +144,55 @@ test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wron
 	ergo._sentence(`every "count" of tests is 1`) == ergo._sentence(`every tests.count is 1`)
 }
 
-test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_runs if {
+test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_distinct if {
 	every text in [
-		`every status of tests whose kind is "unit" is "passed"`,
-		`some status that is not "x" of tests whose kind is "unit" is "passed"`,
 		`sum of cost of tests whose kind is "unit" is at most 15`,
 		`count of distinct status of tests whose kind is "unit" is 2`,
+		`every distinct status of tests whose kind is "unit" is "passed"`,
 	] {
 		ergo._s_unsupported(ergo._sentence(text)) == {_field_of_unsupported}
 	}
-	ergo._s_unsupported(ergo._sentence(`every status of tests is "passed"`)) == set()
+	every text in [
+		`every status of tests whose kind is "unit" is "passed"`,
+		`some status that is not "x" of tests whose kind is "unit" is "passed"`,
+		`every status of tests is "passed"`,
+	] {
+		ergo._s_unsupported(ergo._sentence(text)) == set()
+	}
+}
+
+test_a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_keeps if {
+	kept := ergo._s_model(ergo._sentence(`every status of tests whose kind is "unit" is "passed"`).assertions[0])
+	items := ergo._s_model(ergo._sentence(`every tests whose kind is "unit" is "passed"`).assertions[0])
+	object.remove(kept, ["field"]) == items
+	kept.field == {"path": ["status"], "name": `status of tests whose kind is "unit"`}
+}
+
+test_a_that_in_front_of_the_list_keeps_the_items_by_their_field if {
+	that := ergo._s_model(ergo._sentence(`every status that is not "skipped" of tests whose kind is "unit" is "passed"`).assertions[0])
+	whose := ergo._s_model(ergo._sentence(`every tests whose kind is "unit" and whose status is not "skipped" is "passed"`).assertions[0])
+	that.whose == whose.whose
+	that.field.name == `status that is not "skipped" of tests whose kind is "unit"`
 }
 
 test_a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_not_on_the_numbers if {
 	ergo._s_self_problems(ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`).assertions) == set()
 }
 
-test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps if {
+test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps_in_a_tally_or_after_distinct if {
 	every text in [
-		`every status of tests whose kind is "unit" is "passed"`,
+		`every distinct status of tests whose kind is "unit" is "passed"`,
 		`count of distinct status of tests whose kind is "unit" is 2`,
 	] {
 		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == {_field_of_unsupported}
 		ergo._s_check([text], {}, set(), set())["$sentence"] == [_field_of_unsupported]
 		ergo._s_check_for([text], "every builds as b", {}, set(), set())["$sentence"] == [_field_of_unsupported]
 	}
-	ergo._s_assertion_unsupported(ergo._sentence(`every status of tests is "passed"`).assertions[0]) == set()
-	not "$sentence" in object.keys(ergo._s_check([`every status of tests is "passed"`], {}, set(), set()))
-	not "$sentence" in object.keys(ergo._s_check_for([`every status of tests is "passed"`], "every builds as b", {}, set(), set()))
+	every text in [`every status of tests is "passed"`, `every status of tests whose kind is "unit" is "passed"`] {
+		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == set()
+		not "$sentence" in object.keys(ergo._s_check([text], {}, set(), set()))
+		not "$sentence" in object.keys(ergo._s_check_for([text], "every builds as b", {}, set(), set()))
+	}
 }
 
 test_a_whose_after_the_list_that_does_not_read_is_never_dropped if {
