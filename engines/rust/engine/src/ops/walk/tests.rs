@@ -2799,6 +2799,59 @@ fn a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_path
 }
 
 #[test]
+fn a_named_by_key_in_the_field_is_read_from_the_subject_as_the_dot_path_reads_it() {
+    let tests = json!([
+        {"kind": "unit", "k": "b", "m": {"a": 1, "b": 2}, "n": {"a": 2, "b": 1}},
+        {"kind": "unit", "k": "b", "m": {"a": 2, "b": 1}, "n": {"a": 1, "b": 2}},
+        {"kind": "unit", "m": {}}
+    ]);
+    let left_out = json!([{"kind": "e2e", "m": {"a": 9}}]);
+    let params = json!({"k": "a"});
+    let input = json!({"k": "a"});
+    for (kept, dotted) in [
+        (
+            r#"every m named by key of tests whose kind is "unit" is 1"#,
+            "every units.m named by key is 1",
+        ),
+        (
+            r#"some m named by $params.k of tests whose kind is "unit" is 1"#,
+            "some units.m named by $params.k is 1",
+        ),
+        (
+            r#"every m[$input.k] of tests whose kind is "unit" is 1"#,
+            "every units.m[$input.k] is 1",
+        ),
+        (
+            r#"every m named by key that is not 2 of tests whose kind is "unit" is 1"#,
+            "every units.m named by key that is not 2 is 1",
+        ),
+        (
+            r#"every m that is not n named by key of tests whose kind is "unit", if any, exists"#,
+            "every units.m that is not n named by key, if any, exists",
+        ),
+    ] {
+        let mut all = tests.as_array().unwrap().clone();
+        all.extend(left_out.as_array().unwrap().iter().cloned());
+        let subject = json!({"key": "a", "tests": all, "units": tests});
+        let context = ctx(&subject, &input, Some(&params));
+        let Check::Walk(kept_walk) = lowered(kept) else {
+            panic!("{kept:?} doesn't lower to a walk");
+        };
+        let Check::Walk(dotted_walk) = lowered(dotted) else {
+            panic!("{dotted:?} doesn't lower to a walk");
+        };
+        let kept_row = run(&kept_walk, &context);
+        let dotted_row = run(&dotted_walk, &context);
+        assert_eq!(kept_row.verdict.cause, dotted_row.verdict.cause, "{kept}");
+        assert_eq!(
+            kept_row.message.map(|m| m.replace("units", "tests")),
+            dotted_row.message.map(|m| m.replace("units", "tests")),
+            "{kept}"
+        );
+    }
+}
+
+#[test]
 fn a_dotted_field_named_like_a_for_alias_walks_the_list_along_it_in_each_kept_item() {
     let tree = ergo_policy_sentences::parse_check(
         r#"every .commits.sha of prs whose state is "merged" is "ok""#,

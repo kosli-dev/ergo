@@ -507,43 +507,29 @@ fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_d
 }
 
 #[test]
-fn a_named_by_in_front_of_a_list_with_a_whose_is_not_supported_yet() {
+fn a_named_by_in_front_of_a_list_with_a_whose_lowers_to_a_walk() {
     let scope = Scope::new();
-    let problems = |text: &str| {
-        lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope)
-            .err()
-            .unwrap_or_default()
-    };
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
     for text in [
         r#"every m named by key of tests whose kind is "unit" is 1"#,
         r#"some m named by $params.k of tests whose kind is "unit" is 1"#,
         r#"every m named by $input.k of tests whose kind is "unit", if any, is 1"#,
-        r#"every m named by pr.key of tests whose kind is "unit" is 1"#,
         r#"every m[key] of tests whose kind is "unit" is 1"#,
         r#"every m[$params.k].v of tests whose kind is "unit" is 1"#,
         r#"every m named by key that exists of tests whose kind is "unit", if any, is 1"#,
         r#"every m that is not n named by $input.k of tests whose kind is "unit" is 1"#,
         r#"every m that is in $params.ls[$params.k] of tests whose kind is "unit" is 1"#,
-        r#"sum of m named by key of tests whose kind is "unit" is 1"#,
     ] {
         assert!(
-            problems(text).contains(&FIELD_NAMED_BY_UNSUPPORTED.to_string()),
-            "{text:?}"
+            matches!(lower(text), Ok(Check::Walk(_))),
+            "{text:?}: {:?}",
+            lower(text).err()
         );
     }
-    for text in [
-        r#"every m of tests whose kind named by $params.k is "unit" is 1"#,
-        r#"every m["a"][0] that is not n["b"] of tests whose kind is "unit" is 1"#,
-        r#"every m named by key of tests is 1"#,
-        r#"every m named by key that is not 2 of tests is 1"#,
-        r#"every tests.m named by key is 1"#,
-        r#"every tests whose m named by $params.k is 1 exists"#,
-    ] {
-        assert!(
-            !problems(text).contains(&FIELD_NAMED_BY_UNSUPPORTED.to_string()),
-            "{text:?}"
-        );
-    }
+    assert_eq!(
+        lower(r#"sum of m named by key of tests whose kind is "unit" is 1"#).err(),
+        Some(vec![FIELD_OF_UNSUPPORTED.to_string()])
+    );
 }
 
 #[test]
@@ -559,7 +545,7 @@ fn the_subjects_name_as_a_key_of_the_field_in_front_of_a_list_is_outside_a_relat
     let whole = "named by pr: pr is the whole subject, so it can't name a key".to_string();
     assert_eq!(
         problems(r#"every m named by pr.key of tests whose kind is "unit" is 1"#),
-        BTreeSet::from([whole.clone(), FIELD_NAMED_BY_UNSUPPORTED.to_string()])
+        BTreeSet::from([whole.clone()])
     );
     assert_eq!(
         problems("every tests.m named by pr.key is 1"),
@@ -567,7 +553,7 @@ fn the_subjects_name_as_a_key_of_the_field_in_front_of_a_list_is_outside_a_relat
     );
     assert_eq!(
         problems(r#"every m that is not n named by pr.key of tests whose kind is "unit" is 1"#),
-        BTreeSet::from([FIELD_NAMED_BY_UNSUPPORTED.to_string()])
+        BTreeSet::new()
     );
 }
 
