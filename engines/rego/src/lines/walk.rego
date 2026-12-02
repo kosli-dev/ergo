@@ -81,7 +81,11 @@ _walk_read_row(check, subj) := {"cause": cause, "inputs": inputs, "failed": fail
 
 _walk_row_inputs(check, subj, listed, _, _) := array.concat(_walk_inputs(check, listed), _walk_side_inputs(subj, check)) if not check.field
 
-_walk_row_inputs(check, subj, listed, w, judged) := array.concat(array.concat(_walk_inputs(check, listed), _walk_side_inputs(subj, check)), _walk_field_inputs(check, w, judged)) if check.field
+_walk_row_inputs(check, subj, listed, w, judged) := array.concat(array.concat(_walk_inputs(check, listed), _walk_side_inputs(subj, check)), _walk_field_inputs(check, w, _walk_copies_kept(check, w, judged))) if check.field
+
+_walk_copies_kept(check, w, _) := _walk_judged(object.remove(check, ["distinct"]), w) if object.get(check, "distinct", false) == true
+
+_walk_copies_kept(check, _, judged) := judged if object.get(check, "distinct", false) != true
 
 _walk_along(check, subj, listed) := {"w": w, "judged": _walk_judged(check, w)} if {
 	check.field
