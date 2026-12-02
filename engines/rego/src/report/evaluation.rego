@@ -94,7 +94,10 @@ _row_inputs(subj, check) := _with_key_fields(subj, check, _check_inputs(subj, ch
 
 _with_key_fields(subj, check, inputs) := inputs if count(_key_fields(check)) == 0
 
-else := _once(array.concat(
+else := [i | some n in sort({x.name | some x in all}); some i in all; i.name == n] if {
+	check.field
+	all := _once(array.concat(inputs, [_path_input(subj, [f]) | some f in _key_fields(check)]))
+} else := _once(array.concat(
 	[x |
 		some entry in inputs
 		some x in array.concat([entry], [_path_input(subj, [f]) | some p in _field_paths(check); _names_path(entry, p); some f in _own_key_fields(p)])
@@ -120,7 +123,7 @@ _own_key_fields(path) := [_fk(seg) |
 
 _key_fields(check) := sort({_fk(seg) |
 	is_object(check)
-	some p in array.concat([object.get(check, "path", [])], array.concat(_side_paths(object.get(check, "left", null)), _side_paths(object.get(check, "right", null))))
+	some p in array.concat([object.get(check, "path", []), object.get(object.get(check, "field", {}), "path", [])], array.concat(_side_paths(object.get(check, "left", null)), _side_paths(object.get(check, "right", null))))
 	is_array(p)
 	some seg in p
 	_field_step(seg)
