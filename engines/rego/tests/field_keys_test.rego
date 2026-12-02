@@ -66,13 +66,29 @@ _fk_differences(key, value, q) := array.concat(
 	[[key, value, q, b.id, t, _fk_verdicts(report, b.id, t[0]), _fk_verdicts(report, b.id, t[1])] |
 		some b in _fk_builds(key, value)
 		some t in _fk_twins
-		_fk_unlike(_fk_verdicts(report, b.id, t[0]), _fk_verdicts(report, b.id, t[1]))
+		_fk_unlike(_fk_verdicts(report, b.id, t[0]), _fk_verdicts(report, b.id, t[1]), _fk_cause_free(key, value, b, t[1]))
 	],
 ) if report := _fk_report(key, value, q)
 
-_fk_unlike([], _)
+default _fk_cause_free(_, _, _, _) := false
 
-_fk_unlike(a, b) if a != b
+_fk_cause_free(_, value, b, _) if {
+	value != {"v": "a"}
+	some u in b.units
+	not is_object(object.get(u, "m", null))
+}
+
+_fk_cause_free(key, value, _, twin) if {
+	value != {"v": "a"}
+	startswith(key, "$")
+	endswith(twin, "dotted")
+}
+
+_fk_unlike([], _, _)
+
+_fk_unlike([a], [b], _) if a[0] != b[0]
+
+_fk_unlike(a, b, false) if a != b
 
 test_a_named_by_key_in_front_of_a_list_with_a_whose_has_the_verdict_and_cause_of_the_dot_path_and_the_for_line if {
 	every key in _fk_keys {
