@@ -7,7 +7,6 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const UNSUPPORTED_SUFFIX: &str = " isn't supported by this engine yet";
-pub const FIELD_OF_UNSUPPORTED: &str = "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line";
 pub const MAX_POSITION: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -937,15 +936,12 @@ fn lower_condition_phrase(condition: &s::Condition, scope: &Scope) -> Result<Che
 }
 
 pub fn lower_assertion(assertion: &s::Assertion, scope: &Scope) -> Result<Check, Vec<String>> {
-    let mut extra = match assertion {
+    let extra = match assertion {
         s::Assertion::Plain { phrase, .. } | s::Assertion::Derived { phrase, .. } => {
             argument_problems(phrase)
         }
         s::Assertion::Quantified { .. } => Vec::new(),
     };
-    if let s::Assertion::Derived { field: Some(_), .. } = assertion {
-        extra.push(FIELD_OF_UNSUPPORTED.to_string());
-    }
     with_problems(lower_assertion_phrase(assertion, scope), extra)
 }
 
@@ -1026,7 +1022,7 @@ pub fn walk_too_long(path: &path::Path) -> Option<String> {
         .then(|| "every and some over more than ten steps aren't supported yet".to_string())
 }
 
-fn field_path(field: &s::FieldOf) -> s::Path {
+pub(crate) fn field_path(field: &s::FieldOf) -> s::Path {
     let start = match &field.path.start {
         s::Start::Field { key, .. } | s::Start::Quoted(key) | s::Start::Unknown(key) => {
             s::Start::Field {

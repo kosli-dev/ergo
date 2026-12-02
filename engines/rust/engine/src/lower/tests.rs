@@ -486,22 +486,17 @@ fn member_of_ends_the_walked_path_with_its_members_and_is_not_one_of_the_ten_ste
 }
 
 #[test]
-fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_distinct() {
+fn a_field_of_the_items_a_whose_keeps_lowers_in_a_tally_after_distinct_and_after_every_or_some() {
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
-    let unsupported = vec![FIELD_OF_UNSUPPORTED.to_string()];
     for text in [
         r#"sum of cost of tests whose kind is "unit" is at most 15"#,
         r#"count of distinct status of tests whose kind is "unit" is 2"#,
-    ] {
-        assert_eq!(lower(text).err(), Some(unsupported.clone()), "{text:?}");
-    }
-    for text in [
         r#"every status of tests whose kind is "unit" is "passed""#,
         r#"some status that is not "x" of tests whose kind is "unit" is "passed""#,
         r#"every status of tests is "passed""#,
     ] {
-        assert!(lower(text).is_ok(), "{text:?}");
+        assert!(lower(text).is_ok(), "{text:?}: {:?}", lower(text).err());
     }
 }
 
@@ -579,10 +574,10 @@ fn a_named_by_in_front_of_a_list_with_a_whose_lowers_to_a_walk() {
             lower(text).err()
         );
     }
-    assert_eq!(
-        lower(r#"sum of m named by key of tests whose kind is "unit" is 1"#).err(),
-        Some(vec![FIELD_OF_UNSUPPORTED.to_string()])
-    );
+    assert!(matches!(
+        lower(r#"sum of m named by key of tests whose kind is "unit" is 1"#),
+        Ok(Check::Tally(_))
+    ));
 }
 
 #[test]

@@ -1035,7 +1035,12 @@ fn term_text(term: &s::Term, names: &[&str], left: Option<&[&str]>) -> String {
     s::print_term(term, names)
 }
 
-fn lower_term(term: &s::Term, scope: &Scope, names: &[&str]) -> Result<Option<Term>, Vec<String>> {
+fn lower_term(
+    term: &s::Term,
+    scope: &Scope,
+    names: &[&str],
+    field: Option<&s::FieldOf>,
+) -> Result<Option<Term>, Vec<String>> {
     let parent_names = scope.left_print_names();
     let parent_refs: Vec<&str> = parent_names.iter().map(String::as_str).collect();
     let scope_left = scope.prints_left().then_some(parent_refs.as_slice());
@@ -1064,7 +1069,7 @@ fn lower_term(term: &s::Term, scope: &Scope, names: &[&str]) -> Result<Option<Te
                 (from, to) => Err(from.err().into_iter().chain(to.err()).flatten().collect()),
             }
         }
-        s::Term::Derived(derived) => lower_counted(term, derived, scope, names),
+        s::Term::Derived(derived) => lower_counted(term, derived, scope, names, field),
     }
 }
 
@@ -1073,6 +1078,7 @@ fn lower_counted(
     derived: &s::Derived,
     scope: &Scope,
     names: &[&str],
+    field: Option<&s::FieldOf>,
 ) -> Result<Option<Term>, Vec<String>> {
     let parent_names = scope.left_print_names();
     let parent_refs: Vec<&str> = parent_names.iter().map(String::as_str).collect();
@@ -1089,11 +1095,64 @@ fn lower_counted(
         }
     };
     let item = scope.in_tally_item();
-    let mut whose = Vec::new();
-    for condition in &derived.whose {
-        match crate::lower::lower_tally_condition(condition, &item) {
-            Ok(check) => whose.push(check),
-            Err(found) => problems.extend(found),
+    let lower_whose = |conditions: &[s::Condition], problems: &mut Vec<String>| {
+        let mut lowered = Vec::new();
+        for condition in conditions {
+            match crate::lower::lower_tally_condition(condition, &item) {
+                Ok(check) => lowered.push(check),
+                Err(found) => problems.extend(found),
+            }
+        }
+        lowered
+    };
+    let mut whose = lower_whose(&derived.whose, &mut problems);
+    let kind = match derived.kind {
+        s::DerivedKind::Count => Kind::Count,
+        s::DerivedKind::Sum => Kind::Sum,
+    };
+    let mut text = term_text(term, names, scope_left);
+    let mut keep = None;
+    let mut path = path;
+    if let Some(field) = field {
+        let written = crate::lower::field_path(field);
+        if let Err(found) = scope.left_path(&written) {
+            problems.extend(found);
+        }
+        let read = match item.left_path(&written) {
+            Ok(read) if read.start == path::Start::Subject => Some(read),
+            Ok(_) => {
+                problems.push(format!(
+                    "{}{}",
+                    s::print_kept(field, &derived.path, &derived.whose, names),
+                    crate::lower::UNSUPPORTED_SUFFIX
+                ));
+                None
+            }
+            Err(found) => {
+                problems.extend(found);
+                None
+            }
+        };
+        let that = lower_whose(&field.that, &mut problems);
+        let name = s::print_kept(field, &derived.path, &derived.whose, names);
+        text = format!(
+            "{} of {}{name}",
+            match kind {
+                Kind::Count => "count",
+                Kind::Sum => "sum",
+            },
+            if derived.distinct { "distinct " } else { "" }
+        );
+        if let (Some(list), Some(read)) = (path.take(), read) {
+            let mut kept = list.clone();
+            kept.steps.extend(read.steps);
+            path = Some(kept);
+            keep = Some(Keep {
+                name,
+                list,
+                whose: std::mem::take(&mut whose),
+            });
+            whose = that;
         }
     }
     if !problems.is_empty() {
@@ -1101,15 +1160,12 @@ fn lower_counted(
     }
     Ok(path.map(|path| {
         Term::Counted(Counted {
-            text: term_text(term, names, scope_left),
-            kind: match derived.kind {
-                s::DerivedKind::Count => Kind::Count,
-                s::DerivedKind::Sum => Kind::Sum,
-            },
+            text,
+            kind,
             path,
             distinct: derived.distinct,
             whose,
-            keep: None,
+            keep,
         })
     }))
 }
@@ -1118,6 +1174,7 @@ fn lower_side(
     terms: &[s::Term],
     scope: &Scope,
     names: &[&str],
+    field: Option<&s::FieldOf>,
 ) -> Result<Option<Side>, Vec<String>> {
     let parent_names = scope.left_print_names();
     let parent_refs: Vec<&str> = parent_names.iter().map(String::as_str).collect();
@@ -1126,7 +1183,7 @@ fn lower_side(
     let mut problems = Vec::new();
     let mut not_yet = false;
     for term in terms {
-        match lower_term(term, scope, names) {
+        match lower_term(term, scope, names, field) {
             Ok(Some(term)) => lowered.push(term),
             Ok(None) => not_yet = true,
             Err(found) => problems.extend(found),
@@ -1141,6 +1198,10 @@ fn lower_side(
     Ok(Some(match lowered.as_slice() {
         [Term::Path(path)] => Side::Plain(compare::Side::Path(path.clone())),
         [Term::Number(n)] => Side::Plain(compare::Side::Value(Value::Number(n.clone()))),
+        [Term::Counted(counted)] if counted.keep.is_some() => Side::Derived(Derived {
+            text: counted.text.clone(),
+            terms: lowered,
+        }),
         _ => Side::Derived(Derived {
             text: terms
                 .iter()
@@ -1163,7 +1224,7 @@ fn plain_right(
 ) -> Result<Option<Side>, Vec<String>> {
     match operand {
         s::Operand::Value(v) => Ok(Some(Side::Plain(compare::Side::Value(scope.value(v)?)))),
-        s::Operand::Field(terms) => lower_side(terms, scope, names),
+        s::Operand::Field(terms) => lower_side(terms, scope, names, None),
         s::Operand::Joined(_) => Ok(None),
     }
 }
@@ -1236,8 +1297,12 @@ pub fn lower_assertion(
 ) -> Option<Result<Check, Vec<String>>> {
     let aliases = scope.aliases();
     let names: Vec<&str> = aliases.iter().map(String::as_str).collect();
-    let (left, phrase): (Vec<s::Term>, &s::Phrase) = match assertion {
-        s::Assertion::Derived { terms, phrase, .. } => (terms.clone(), phrase),
+    let (left, phrase, field): (Vec<s::Term>, &s::Phrase, Option<&s::FieldOf>) = match assertion {
+        s::Assertion::Derived {
+            terms,
+            phrase,
+            field,
+        } => (terms.clone(), phrase, field.as_ref()),
         s::Assertion::Plain {
             path,
             phrase:
@@ -1249,11 +1314,11 @@ pub fn lower_assertion(
                     operand: s::Operand::Field(terms),
                     ..
                 }),
-        } if mine(terms) => (vec![s::Term::Path(path.clone())], phrase),
+        } if mine(terms) => (vec![s::Term::Path(path.clone())], phrase, None),
         _ => return None,
     };
     Some(
-        lower_terms(&left, phrase, scope).and_then(|lowered| match lowered {
+        lower_terms(&left, phrase, scope, field).and_then(|lowered| match lowered {
             Some(tally) => Ok(Check::Tally(tally)),
             None => Err(vec![format!(
                 "{}{UNSUPPORTED_SUFFIX}",
@@ -1267,10 +1332,11 @@ fn lower_terms(
     left: &[s::Term],
     phrase: &s::Phrase,
     scope: &Scope,
+    field: Option<&s::FieldOf>,
 ) -> Result<Option<Tally>, Vec<String>> {
     let aliases = scope.aliases();
     let names: Vec<&str> = aliases.iter().map(String::as_str).collect();
-    let left = lower_side(left, &scope.as_left(), &names)?;
+    let left = lower_side(left, &scope.as_left(), &names, field)?;
     let Some((test, right)) = lower_test(phrase, scope, &names).transpose()? else {
         return Ok(None);
     };
@@ -1297,7 +1363,7 @@ pub fn lower_condition(
             _ => return None,
         },
     };
-    Some(lower_terms(&[term], phrase, scope).map(|lowered| lowered.map(Check::Tally)))
+    Some(lower_terms(&[term], phrase, scope, None).map(|lowered| lowered.map(Check::Tally)))
 }
 
 pub fn derived_value(derived: &Derived, ctx: &Ctx) -> Result<Number, Cause> {
