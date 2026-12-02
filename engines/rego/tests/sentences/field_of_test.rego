@@ -148,7 +148,6 @@ test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after
 	every text in [
 		`sum of cost of tests whose kind is "unit" is at most 15`,
 		`count of distinct status of tests whose kind is "unit" is 2`,
-		`every distinct status of tests whose kind is "unit" is "passed"`,
 	] {
 		ergo._s_unsupported(ergo._sentence(text)) == {_field_of_unsupported}
 	}
@@ -217,10 +216,7 @@ test_a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_no
 }
 
 test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps_in_a_tally_or_after_distinct if {
-	every text in [
-		`every distinct status of tests whose kind is "unit" is "passed"`,
-		`count of distinct status of tests whose kind is "unit" is 2`,
-	] {
+	every text in [`count of distinct status of tests whose kind is "unit" is 2`] {
 		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == {_field_of_unsupported}
 		ergo._s_check([text], {}, set(), set())["$sentence"] == [_field_of_unsupported]
 		ergo._s_check_for([text], "every builds as b", {}, set(), set())["$sentence"] == [_field_of_unsupported]

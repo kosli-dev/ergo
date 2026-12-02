@@ -412,8 +412,6 @@ _s_assertion_unsupported(a) := _s_kind_unsupported(a) | {"count of, sum of and d
 
 _s_kept_unrun(a, _) if not _s_quantifier_of(a) in {"every", "some"}
 
-_s_kept_unrun(_, node) if object.get(node, "distinct", false) == true
-
 _s_kind_unsupported(a) := ((((_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | {u | some c in object.get(a, "where", []); some u in _s_cond_unsupported(c)}) | _s_walk_too_long(a)) | _s_derived_too_long(a)) | {"count of, sum of and plus after every or some aren't supported yet" |
 	terms := object.get(a.phrase, "terms", [])
 	terms != []

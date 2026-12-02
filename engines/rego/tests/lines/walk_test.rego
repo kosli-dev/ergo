@@ -259,6 +259,20 @@ test_a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_pa
 	}
 }
 
+test_every_distinct_over_a_field_of_the_kept_items_checks_each_value_of_the_field_once_as_the_dot_path_does if {
+	every c in [
+		[`every distinct sha of prs whose state is "merged" is "ok"`, `every distinct prs.sha is "ok"`, [{"state": "merged", "sha": "ok"}, {"state": "merged", "sha": "bad"}, {"state": "merged", "sha": "bad"}, {"state": "merged", "sha": "ok"}, {"state": "merged", "sha": "worse"}]],
+		[`every distinct commits.sha of prs whose state is "merged" is "ok"`, `every distinct prs.commits.sha is "ok"`, [{"state": "merged", "commits": [{"sha": "bad"}, {"sha": "ok"}]}, {"state": "merged", "commits": [{"sha": "bad"}, {}]}]],
+	] {
+		kept := _kept_row(c[0], {"prs": array.concat(c[2], [{"state": "open", "sha": "bad", "commits": [{"sha": "bad"}]}])})
+		dotted := _kept_row(c[1], {"prs": c[2]})
+		kept.cause == "value"
+		kept.cause == dotted.cause
+		kept.failed == dotted.failed
+		[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
+	}
+}
+
 test_an_item_the_whose_cant_decide_fails_with_its_cause_when_the_field_walks_a_list if {
 	every c in [
 		[[{"state": "merged", "commits": [{"sha": "ok"}]}, {"commits": [{"sha": "ok"}]}], "absent"],
