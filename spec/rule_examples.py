@@ -12,7 +12,7 @@ WIDTH = 100
 MOST = 3
 LINE_BREAKS = {ord(c): f"\\u{ord(c):04x}" for c in "\u2028\u2029\u0085"}
 LINE_RULES = ("subjects", "for", "walk", "any_of", "list_items", "message")
-NOTE = "Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check, and shows its `for`, `from` or `any_of` lines only under a rule about them."
+NOTE = "Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, its `for` line and the names of its `any_of` options."
 
 
 def shown_cases(root):
@@ -45,9 +45,12 @@ def shown_cases(root):
     return shown, problems
 
 
+def code_text(value):
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False).translate(LINE_BREAKS)
+
+
 def code(value):
-    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False).translate(LINE_BREAKS)
-    text = text.replace("|", "\\|")
+    text = code_text(value).replace("|", "\\|")
     return f"`` {text} ``" if "`" in text else f"`{text}`"
 
 
@@ -77,6 +80,8 @@ def check_lines(group, case, rule):
     show = about_lines(rule)
     if show and not default_subject(subject):
         lines += [f"{key}: {subject[key]}" for key in ("from", "identified_by") if key in subject]
+        if "has" in subject:
+            lines.append("has: {" + ", ".join(f"{name}: {code_text(part)}" for name, part in sorted(subject["has"].items())) + "}")
     if isinstance(entry, str):
         return lines + [entry]
     if "for" in entry and show:

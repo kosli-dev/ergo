@@ -83,7 +83,7 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **Examples**
 
-Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check, and shows its `for`, `from` or `any_of` lines only under a rule about them.
+Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, its `for` line and the names of its `any_of` options.
 
 | Check             | Input                                                  | Result                                        |
 |-------------------|--------------------------------------------------------|-----------------------------------------------|
@@ -436,11 +436,11 @@ Follows from:
 
 **Examples**
 
-| Check                                                                   | Input                                                                                                 | Result                                                          |
-|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
-| `every xs.v, if any, is not in $params.q`                               | `{"prs": [{"id": "p", "xs": []}]}`<br>params: `{"q": "s"}`                                            | unusable, $params.q is "s", which isn't a list                  |
-| `every xs.n is in $params.envs.name`                                    | `{"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}`<br>params: `{"envs": [{"name": "a"}, null]}` | unusable, item 2 of $params.envs is null, which isn't an object |
-| `from: prs`<br>`identified_by: id`<br>`every xs.v equals pl named by k` | `{"prs": [{"id": "p", "k": "z", "xs": [{"v": 5}]}]}`                                                  | absent, pl named by k is missing                                |
+| Check                                                                                     | Input                                                                                                 | Result                                                          |
+|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+| `every xs.v, if any, is not in $params.q`                                                 | `{"prs": [{"id": "p", "xs": []}]}`<br>params: `{"q": "s"}`                                            | unusable, $params.q is "s", which isn't a list                  |
+| `every xs.n is in $params.envs.name`                                                      | `{"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}`<br>params: `{"envs": [{"name": "a"}, null]}` | unusable, item 2 of $params.envs is null, which isn't an object |
+| `from: prs`<br>`identified_by: id`<br>`has: {pl: c}`<br>`every xs.v equals pl named by k` | `{"prs": [{"id": "p", "k": "z", "xs": [{"v": 5}]}]}`                                                  | absent, pl named by k is missing                                |
 
 <!-- end examples -->
 
