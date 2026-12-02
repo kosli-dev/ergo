@@ -12301,6 +12301,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("sum of duration of tests is at most 15", "sum of tests.duration is at most 15", &[], &[]),
     ("sum of duration of tests whose kind is \"unit\" is at most 15", "sum of duration of tests whose kind is \"unit\" is at most 15", &[], &[]),
     ("sum of duration that is at least 5 of tests whose kind is \"unit\" is 6", "sum of duration that is at least 5 of tests whose kind is \"unit\" is 6", &[], &[]),
+    ("count of \"$c\" of tests whose kind is \"unit\" is 2", "count of \"$c\" of tests whose kind is \"unit\" is 2", &[], &[]),
+    ("count of .first of tests whose kind is \"unit\" is 2", "count of .first of tests whose kind is \"unit\" is 2", &[], &[]),
+    ("count of .last of tests whose kind is \"unit\" is 2", "count of .last of tests whose kind is \"unit\" is 2", &[], &[]),
+    ("count of .member of tests whose kind is \"unit\" is 2", "count of member of tests whose kind is \"unit\" is 2", &[], &[]),
+    ("count of commits.sha of prs whose state is \"merged\" is 3", "count of commits.sha of prs whose state is \"merged\" is 3", &[], &[]),
+    ("count of distinct status that is not \"skipped\" of tests whose kind is \"unit\" is 2", "count of distinct status that is not \"skipped\" of tests whose kind is \"unit\" is 2", &[], &[]),
+    ("sum of \"$c\" of tests whose kind is \"unit\" is at most 15", "sum of \"$c\" of tests whose kind is \"unit\" is at most 15", &[], &[]),
+    ("sum of .first of tests whose kind is \"unit\" is 3", "sum of .first of tests whose kind is \"unit\" is 3", &[], &[]),
+    ("sum of .last of tests whose kind is \"unit\" is 3", "sum of .last of tests whose kind is \"unit\" is 3", &[], &[]),
+    ("sum of .member of tests whose kind is \"unit\" is 3", "sum of member of tests whose kind is \"unit\" is 3", &[], &[]),
+    ("sum of .sum of tests whose kind is \"unit\" is 3", "sum of .sum of tests whose kind is \"unit\" is 3", &[], &[]),
+    ("sum of costs.usd of prs whose state is \"merged\" is at most 7", "sum of costs.usd of prs whose state is \"merged\" is at most 7", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

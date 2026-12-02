@@ -72,6 +72,9 @@ field_of / a named by and a that between the field and of are read only on the i
 field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is text, and isn't read
 field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the subject: every / every unit test has 1 under the key, and the e2e test's 9 is not read
 field_of / count of a field called count, written with a dot, counts the count fields of the kept items / two unit tests have a count field
+field_of / count of a field called first, written with a dot, reads the first field of each kept item / two unit tests have a first field
+field_of / count of a field called last, written with a dot, reads the last field of each kept item / two unit tests have a last field
+field_of / count of a field called member, written with a dot, reads the member field of each kept item / two unit tests have a member field
 field_of / count of a field of the items a whose keeps counts one value for each kept item / a kept test whose status is null is counted
 field_of / count of a field of the items a whose keeps counts one value for each kept item / a kept test without a status fails the count as absent
 field_of / count of a field of the items a whose keeps counts one value for each kept item / a test that is left out and has no status is not read
@@ -88,6 +91,11 @@ field_of / count of a field with that in front of the list counts the kept value
 field_of / count of a field with that in front of the list counts the kept values that pass the that / two kept values pass
 field_of / count of a field with two whose after the list keeps the items both keep / only the test that is unit and ok is kept
 field_of / count of a field with two whose after the list keeps the items both keep / two are kept: two is not one
+field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / a list that is an object is walked as one item
+field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / an empty list of a kept pull request adds nothing (tally.walk), so two commits are not three
+field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / four commits are not three
+field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / two commits and one commit of two merged pull requests are three, and the open pull request's commit is not counted
+field_of / count of a quoted field that starts with a dollar of the items a whose keeps counts the field, not the dollar root / two unit tests have a $c field and the e2e test's $c is not read
 field_of / count of distinct before a field of the items a whose keeps counts each value once / a copy in a test that is left out is not read
 field_of / count of distinct before a field of the items a whose keeps counts each value once / a kept test without a status fails closed
 field_of / count of distinct before a field of the items a whose keeps counts each value once / copies count once
@@ -95,10 +103,15 @@ field_of / count of distinct before a field of the items a whose keeps counts ea
 field_of / count of distinct before a field of the items a whose keeps counts each value once / null is a value and counts once
 field_of / count of distinct before a field of the items a whose keeps counts each value once / the statuses are passed and failed
 field_of / count of distinct before a field of the items a whose keeps counts each value once / three different statuses
+field_of / count of distinct with that in front of the list counts the kept values that pass the that once each / passed twice, failed and a skipped value: the kept entry holds only the values that are not skipped
 field_of / every distinct before a field of the items a whose keeps checks each kept value once / a failed value that comes twice fails once, and its item lists both copies
 field_of / every distinct before a field of the items a whose keeps checks each kept value once / passed twice: passes
 field_of / every distinct before a field of the items a whose keeps checks each kept value once / two different failed values fail each
+field_of / sum of a field called first, written with a dot, reads the first field of each kept item / the first fields of the two unit tests add up to 3
+field_of / sum of a field called last, written with a dot, reads the last field of each kept item / the last fields of the two unit tests add up to 3
+field_of / sum of a field called member, written with a dot, reads the member field of each kept item / the member fields of the two unit tests add up to 3
 field_of / sum of a field called seconds, written with a dot, reads the seconds field of each kept item / the unit tests add up to 10
+field_of / sum of a field called sum, written with a dot, reads the sum field of each kept item / the sum fields of the two unit tests add up to 3
 field_of / sum of a field of the items a whose keeps adds up the kept values / a kept test whose duration is null fails as null
 field_of / sum of a field of the items a whose keeps adds up the kept values / a kept test whose duration is text fails as unusable
 field_of / sum of a field of the items a whose keeps adds up the kept values / a kept test whose duration is true fails as unusable
@@ -117,6 +130,11 @@ field_of / sum of a field of the items a whose keeps over a list that is missing
 field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is text
 field_of / sum of a field with that in front of the list adds the kept values that pass the that / both pass: 11 is not 6
 field_of / sum of a field with that in front of the list adds the kept values that pass the that / only 6 of 4 and 6 passes the that
+field_of / sum of a list along the field of the items a whose keeps adds the values of the kept items' lists / a kept pull request with an empty list adds 0
+field_of / sum of a list along the field of the items a whose keeps adds the values of the kept items' lists / the costs add up to 9, not at most 7
+field_of / sum of a list along the field of the items a whose keeps adds the values of the kept items' lists / three costs of two merged pull requests add up to 6, the open one's 90 is not added
+field_of / sum of a quoted field that starts with a dollar of the items a whose keeps adds the field, not the dollar root / the unit tests' $c fields add up to 10 and the e2e test's is not added
+field_of / sum of a quoted field that starts with a dollar of the items a whose keeps adds the field, not the dollar root / the unit tests' $c fields add up to 20
 field_of / sum of distinct before a field of the items a whose keeps adds each value once / 4 twice and 6 add up to 10
 field_of / sum of distinct before a field of the items a whose keeps adds each value once / 4, 6 and 6 add 4 once and 6 once: 10
 field_of / sum of distinct before a field of the items a whose keeps adds each value once / three different values add to 15
