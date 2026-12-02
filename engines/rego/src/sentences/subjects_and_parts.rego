@@ -789,6 +789,8 @@ _p_read_on_item(at) if "sorted_by" in at
 
 _p_read_on_item(at) if "where" in at
 
+_p_read_on_item(at) if "field_of_where" in at
+
 _p_part_walk_problems(_, _, pc) := set() if _p_idle(pc)
 
 _p_part_walk_problems(lines, ftext, pc) := {concat("", [prefix, "every and some over more than ten steps aren't supported yet"]) |
