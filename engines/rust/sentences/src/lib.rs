@@ -14,11 +14,12 @@ pub use error::SyntaxError;
 pub use numbers::rust_pattern;
 pub use print::{
     print_assertion, print_check, print_condition, print_for, print_for_item, print_from,
-    print_from_condition, print_left_term, print_path, print_path_as_written, print_term,
+    print_from_condition, print_kept, print_left_term, print_path, print_path_as_written,
+    print_term,
 };
 pub use rules::{
-    SUBJECT_MARK, check_problems, check_self_problems, example_for_problems, for_problems,
-    from_problems, from_self_problems, unread_aliases, when_problems,
+    SUBJECT_MARK, check_problems, check_self_problems, example_for_problems, field_named_by,
+    for_problems, from_problems, from_self_problems, unread_aliases, when_problems,
 };
 pub use tree::*;
 

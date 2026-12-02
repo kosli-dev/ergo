@@ -194,3 +194,59 @@ test_an_exists_condition_on_one_field_does_not_leave_out_an_item_another_conditi
 	r := ergo._walk_row(ergo._s_written_check("every xs whose w exists and whose v is 1 exists"), {"xs": [{"v": 1, "w": 1}, {"v": null, "w": 1}]})
 	[f.cause | some f in r.fails] == ["null"]
 }
+
+_kept_model(text) := ergo._s_model(ergo._sentence(text).assertions[0])
+
+_kept_row(text, subj) := r if {
+	r := ergo._walk_row(_kept_model(text), subj) with data.ergo_document as {} with data.ergo_params as {} with input as {"ergo/names": {}}
+}
+
+test_an_item_that_fails_on_its_field_is_said_and_listed_as_the_dot_path_says_and_lists_it if {
+	subj := {"tests": [{"kind": "unit", "status": "passed"}, {"kind": "unit", "status": "failed"}, {"kind": "unit"}]}
+	kept := _kept_row(`every status of tests whose kind is "unit" is "passed"`, subj)
+	dotted := _kept_row(`every tests.status is "passed"`, subj)
+	kept.cause == dotted.cause
+	kept.failed == dotted.failed
+}
+
+test_the_row_shows_the_field_of_each_item_the_whose_keeps_under_the_words_of_the_sentence if {
+	subj := {"tests": [{"kind": "unit", "status": "passed"}, {"kind": "e2e", "status": "failed"}, {"kind": "unit"}, {"kind": "unit", "status": "failed"}]}
+	r := _kept_row(`every status of tests whose kind is "unit" is "passed"`, subj)
+	[i.name | some i in r.inputs] == [`status of tests whose kind is "unit"`, "tests[]"]
+	r.inputs[0].value == ["passed", null, "failed"]
+	r.inputs[0].locations == ["~~/tests/0/status", "~~/tests/2", "~~/tests/3/status"]
+}
+
+_kept_row_on(text, subj, params) := r if {
+	r := ergo._walk_row(ergo._rooted(ergo._s_written_check(text)), subj) with data.ergo_document as {} with data.ergo_params as params with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
+test_a_that_in_front_of_the_list_reads_both_sides_of_its_condition_on_the_field_as_the_dot_path_does if {
+	every pair in [
+		[`every status that is not k of tests whose kind is "unit" is "passed"`, `every tests.status that is not k is "passed"`, [{"kind": "unit", "status": "passed", "k": "skipped"}]],
+		[`every v.n that is at least m of tests whose kind is "unit" exists`, `every tests.v.n that is at least m exists`, [{"kind": "unit", "v": {"n": 1, "m": 1}, "m": 5}]],
+	] {
+		kept := _kept_row_on(pair[0], {"tests": pair[2]}, {})
+		dotted := _kept_row_on(pair[1], {"tests": pair[2]}, {})
+		kept.cause == dotted.cause
+		[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
+	}
+}
+
+test_a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_walked_path if {
+	subj := {"status": "passed", "tests": [{"kind": "unit", "status": "passed"}, {"kind": "unit", "status": "failed"}]}
+	kept := _kept_row_on(`every status of tests whose kind is "unit" is status`, subj, {})
+	dotted := _kept_row_on(`every tests.status is status`, subj, {})
+	[f.msg | some f in kept.fails] == [`item 2 of tests: tests.status is "failed", and status is "passed"`]
+	[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
+}
+
+test_the_field_of_an_item_is_read_step_by_step_and_stops_as_a_walk_stops if {
+	ergo._walk_field_read({"v": {"n": 1}}, ["v", "n"]) == 1
+	ergo._walk_field_read({"v": {"n": null}}, ["v", "n"]) == null
+	ergo._walk_field_read({"v": [5, 6]}, ["v", 1]) == 6
+	ergo._walk_field_read({"v": {}}, ["v", "n"]) == ergo._absent
+	ergo._walk_field_read({"v": null}, ["v", "n"]) == ergo._absent
+	ergo._walk_field_read({"v": "s"}, ["v", "n"]) == ergo._unusable_mark
+	ergo._walk_field_read({"v": [5]}, ["v", "n"]) == ergo._unusable_mark
+}

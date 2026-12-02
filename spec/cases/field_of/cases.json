@@ -1,6 +1,6 @@
 [
   {
-    "description": "a field in front of a list with whose reads and prints, but no engine runs it yet, so the check is written wrong: every",
+    "description": "a field in front of a list with whose is read on each item the whose keeps: every, which fails on the unit test that failed",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -23,7 +23,142 @@
         "description": "every",
         "rules": [
           "sentence.of.form",
-          "sentence.of.unsupported"
+          "sentence.of.kept",
+          "walk.kept"
+        ],
+        "shown": [
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b",
+              "tests": [
+                {
+                  "kind": "e2e"
+                },
+                {
+                  "kind": "unit",
+                  "status": "no"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/status"
+                        ],
+                        "name": "tests[1].status",
+                        "outcome": "usable",
+                        "value": "no"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "status is \"no\"",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "unit",
+                      "status": "no"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "no"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "e2e"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "no"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: status is \"no\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a quoted field named member in front of a list with whose is a field too: every",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every \"member\" of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "every, which fails on each unit test, since none has the field",
+        "rules": [
+          "sentence.of.form",
+          "sentence.of.kept",
+          "walk.kept"
         ],
         "input": {
           "builds": [
@@ -54,139 +189,136 @@
         },
         "results": [
           {
-            "cause": "value",
-            "check": "$well_formed",
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "tests[0].member",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "member is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "cost": 4,
+                      "count": 1,
+                      "kind": "unit",
+                      "status": "passed"
+                    }
+                  },
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/2"
+                        ],
+                        "name": "tests[2].member",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/2"
+                    ],
+                    "message": "member is missing",
+                    "name": "item 3 of tests",
+                    "value": {
+                      "cost": 6,
+                      "count": 1,
+                      "kind": "unit",
+                      "status": "failed"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every member of tests whose kind is \"unit\" is 1"
+              }
+            ],
             "inputs": [
               {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/2"
+                ],
+                "name": "member of tests whose kind is \"unit\"",
+                "outcome": "usable",
                 "value": [
-                  "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+                  null,
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "cost": 4,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "cost": 90,
+                    "count": 1,
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "cost": 6,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "failed"
+                  }
                 ]
               }
             ],
-            "message": "checks.c: a field of the items a whose keeps isn't supported yet: put the list on a for line",
+            "message": "item 1 of tests: member is missing; item 3 of tests: member is missing",
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
-              "type": "build"
-            }
-          }
-        ],
-        "expressions": {
-          "r": {
-            "c": "every status of tests whose kind is \"unit\" is \"passed\""
-          }
-        }
-      }
-    ]
-  },
-  {
-    "description": "a quoted field named member in front of a list with whose is a field too, so the check is written wrong: every",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "subjects": {
-        "build": {
-          "from": "builds",
-          "identified_by": "id"
-        }
-      },
-      "requirements": {
-        "r": {
-          "subject": "build",
-          "checks": {
-            "c": "every \"member\" of tests whose kind is \"unit\" is 1"
-          }
-        }
-      }
-    },
-    "cases": [
-      {
-        "description": "every",
-        "rules": [
-          "sentence.of.form",
-          "sentence.of.unsupported"
-        ],
-        "input": {
-          "builds": [
-            {
               "id": "b1",
-              "tests": [
-                {
-                  "kind": "unit",
-                  "status": "passed",
-                  "cost": 4,
-                  "count": 1
-                },
-                {
-                  "kind": "e2e",
-                  "status": "failed",
-                  "cost": 90,
-                  "count": 1
-                },
-                {
-                  "kind": "unit",
-                  "status": "failed",
-                  "cost": 6,
-                  "count": 1
-                }
-              ]
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "a field of the items a whose keeps isn't supported yet: put the list on a for line"
-                ]
-              }
-            ],
-            "message": "checks.c: a field of the items a whose keeps isn't supported yet: put the list on a for line",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": null,
               "type": "build"
             }
           }
         ],
         "expressions": {
           "r": {
-            "c": "every \"member\" of tests whose kind is \"unit\" is 1"
+            "c": "every member of tests whose kind is \"unit\" is 1"
           }
         }
       }
     ]
   },
   {
-    "description": "a field in front of a list with whose reads and prints, but no engine runs it yet, so the check is written wrong: some",
+    "description": "a field in front of a list with whose is read on each item the whose keeps: some, which passes on the unit test that passed",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -209,7 +341,8 @@
         "description": "some",
         "rules": [
           "sentence.of.form",
-          "sentence.of.unsupported"
+          "sentence.of.kept",
+          "walk.kept"
         ],
         "input": {
           "builds": [
@@ -240,32 +373,53 @@
         },
         "results": [
           {
-            "cause": "value",
-            "check": "$well_formed",
+            "cause": "satisfied",
+            "check": "c",
             "inputs": [
               {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
                 "value": [
-                  "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "cost": 4,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "cost": 90,
+                    "count": 1,
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "cost": 6,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "failed"
+                  }
                 ]
               }
             ],
-            "message": "checks.c: a field of the items a whose keeps isn't supported yet: put the list on a for line",
-            "passed": false,
+            "passed": true,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": "b1",
               "type": "build"
             }
           }
@@ -279,7 +433,7 @@
     ]
   },
   {
-    "description": "a field in front of a list with whose reads and prints, but no engine runs it yet, so the check is written wrong: a sum of",
+    "description": "a field in front of a list with whose doesn't run yet after a count of or a sum of, so the check is written wrong: a sum of",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -350,11 +504,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+                  "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line"
                 ]
               }
             ],
-            "message": "checks.c: a field of the items a whose keeps isn't supported yet: put the list on a for line",
+            "message": "checks.c: count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -372,7 +526,7 @@
     ]
   },
   {
-    "description": "a field in front of a list with whose reads and prints, but no engine runs it yet, so the check is written wrong: a count of distinct",
+    "description": "a field in front of a list with whose doesn't run yet after a count of or a sum of, so the check is written wrong: a count of distinct",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -443,11 +597,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+                  "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line"
                 ]
               }
             ],
-            "message": "checks.c: a field of the items a whose keeps isn't supported yet: put the list on a for line",
+            "message": "checks.c: count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -465,7 +619,7 @@
     ]
   },
   {
-    "description": "a field in front of a list with whose reads and prints, but no engine runs it yet, so the check is written wrong: a that between the field and of, and two whose after the list",
+    "description": "a field in front of a list with whose is read on each item the whose keeps: a that between the field and of, and two whose after the list, all keep the items",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -488,7 +642,8 @@
         "description": "a that between the field and of, and two whose after the list",
         "rules": [
           "sentence.of.form",
-          "sentence.of.unsupported"
+          "sentence.of.kept",
+          "walk.kept"
         ],
         "input": {
           "builds": [
@@ -520,31 +675,95 @@
         "results": [
           {
             "cause": "value",
-            "check": "$well_formed",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/2/status"
+                        ],
+                        "name": "tests[2].status",
+                        "outcome": "usable",
+                        "value": "failed"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/2"
+                    ],
+                    "message": "status is \"failed\"",
+                    "name": "item 3 of tests",
+                    "value": {
+                      "cost": 6,
+                      "count": 1,
+                      "kind": "unit",
+                      "status": "failed"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status that is not \"skipped\" of tests whose kind is \"unit\" and whose cost is at least 1 is \"passed\""
+              }
+            ],
             "inputs": [
               {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status that is not \"skipped\" of tests whose kind is \"unit\" and whose cost is at least 1",
+                "outcome": "usable",
                 "value": [
-                  "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "cost": 4,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "cost": 90,
+                    "count": 1,
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "cost": 6,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "failed"
+                  }
                 ]
               }
             ],
-            "message": "checks.c: a field of the items a whose keeps isn't supported yet: put the list on a for line",
+            "message": "item 3 of tests: status is \"failed\"",
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": "b1",
               "type": "build"
             }
           }
@@ -558,7 +777,7 @@
     ]
   },
   {
-    "description": "a field in front of a list with whose reads and prints, but no engine runs it yet, so the check is written wrong: a field with a dot named like a word that takes of",
+    "description": "a field in front of a list with whose is read on each item the whose keeps: a field with a dot named like a word that takes of",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -581,7 +800,8 @@
         "description": "a field with a dot named like a word that takes of",
         "rules": [
           "sentence.of.words",
-          "sentence.of.unsupported"
+          "sentence.of.kept",
+          "walk.kept"
         ],
         "input": {
           "builds": [
@@ -612,32 +832,53 @@
         },
         "results": [
           {
-            "cause": "value",
-            "check": "$well_formed",
+            "cause": "satisfied",
+            "check": "c",
             "inputs": [
               {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
+                "locations": [
+                  "/builds/0/tests/0/count",
+                  "/builds/0/tests/2/count"
+                ],
+                "name": ".count of tests whose kind is \"unit\"",
                 "value": [
-                  "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+                  1,
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "cost": 4,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "cost": 90,
+                    "count": 1,
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "cost": 6,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "failed"
+                  }
                 ]
               }
             ],
-            "message": "checks.c: a field of the items a whose keeps isn't supported yet: put the list on a for line",
-            "passed": false,
+            "passed": true,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": "b1",
               "type": "build"
             }
           }
@@ -1896,6 +2137,4265 @@
         "expressions": {
           "r": {
             "c": "tests is count of status of tests"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "distinct before a field in front of a list with whose doesn't run yet, so the check is written wrong",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every distinct status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "every distinct",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed",
+                  "cost": 4,
+                  "count": 1
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed",
+                  "cost": 90,
+                  "count": 1
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed",
+                  "cost": 6,
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every distinct status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose is read on each item the whose keeps: every with no item kept fails, as every does on a whose that keeps nothing",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status of tests whose kind is \"smoke\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "no test is a smoke test",
+        "rules": [
+          "walk.kept",
+          "walk.every"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed",
+                  "cost": 4,
+                  "count": 1
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed",
+                  "cost": 90,
+                  "count": 1
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed",
+                  "cost": 6,
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "usable",
+                        "value": [
+                          {
+                            "cost": 4,
+                            "count": 1,
+                            "kind": "unit",
+                            "status": "passed"
+                          },
+                          {
+                            "cost": 90,
+                            "count": 1,
+                            "kind": "e2e",
+                            "status": "failed"
+                          },
+                          {
+                            "cost": 6,
+                            "count": 1,
+                            "kind": "unit",
+                            "status": "failed"
+                          }
+                        ]
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is [{\"cost\": 4, \"count\": 1, \"kind\": \"unit\", \"status\": \"passed\"}, {\"cost\": 90, \"count\": 1, \"kind\": \"e2e\", \"status\": \"failed\"}, {\"cost\": 6, \"count\": 1, \"kind\": \"unit\", \"status\": \"failed\"}]",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"smoke\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"smoke\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "cost": 4,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "cost": 90,
+                    "count": 1,
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "cost": 6,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "message": "tests is [{\"cost\": 4, \"count\": 1, \"kind\": \"unit\", \"status\": \"passed\"}, {\"cost\": 90, \"count\": 1, \"kind\": \"e2e\", \"status\": \"failed\"}, {\"cost\": 6, \"count\": 1, \"kind\": \"unit\", \"status\": \"failed\"}]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"smoke\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose is read on each item the whose keeps: every with no item kept passes with if any",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status of tests whose kind is \"smoke\", if any, is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "no test is a smoke test",
+        "rules": [
+          "walk.kept",
+          "walk.every",
+          "sentence.every.if_any"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed",
+                  "cost": 4,
+                  "count": 1
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed",
+                  "cost": 90,
+                  "count": 1
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed",
+                  "cost": 6,
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"smoke\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "cost": 4,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "cost": 90,
+                    "count": 1,
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "cost": 6,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"smoke\", if any, is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose is read on each item the whose keeps: some with no item kept fails",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "some status of tests whose kind is \"smoke\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "no test is a smoke test",
+        "rules": [
+          "walk.kept",
+          "walk.some"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed",
+                  "cost": 4,
+                  "count": 1
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed",
+                  "cost": 90,
+                  "count": 1
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed",
+                  "cost": 6,
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "usable",
+                        "value": [
+                          {
+                            "cost": 4,
+                            "count": 1,
+                            "kind": "unit",
+                            "status": "passed"
+                          },
+                          {
+                            "cost": 90,
+                            "count": 1,
+                            "kind": "e2e",
+                            "status": "failed"
+                          },
+                          {
+                            "cost": 6,
+                            "count": 1,
+                            "kind": "unit",
+                            "status": "failed"
+                          }
+                        ]
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is [{\"cost\": 4, \"count\": 1, \"kind\": \"unit\", \"status\": \"passed\"}, {\"cost\": 90, \"count\": 1, \"kind\": \"e2e\", \"status\": \"failed\"}, {\"cost\": 6, \"count\": 1, \"kind\": \"unit\", \"status\": \"failed\"}]",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "some status of tests whose kind is \"smoke\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"smoke\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "cost": 4,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "cost": 90,
+                    "count": 1,
+                    "kind": "e2e",
+                    "status": "failed"
+                  },
+                  {
+                    "cost": 6,
+                    "count": 1,
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "message": "tests is [{\"cost\": 4, \"count\": 1, \"kind\": \"unit\", \"status\": \"passed\"}, {\"cost\": 90, \"count\": 1, \"kind\": \"e2e\", \"status\": \"failed\"}, {\"cost\": 6, \"count\": 1, \"kind\": \"unit\", \"status\": \"failed\"}]",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "some status of tests whose kind is \"smoke\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose is read on each item the whose keeps: a kept item without the field fails as absent, and an item the whose leaves out isn't read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the second unit test has no status, and the e2e test has none either",
+        "rules": [
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "e2e"
+                },
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/2"
+                        ],
+                        "name": "tests[2].status",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/2"
+                    ],
+                    "message": "status is missing",
+                    "name": "item 3 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "passed",
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "e2e"
+                  },
+                  {
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of tests: status is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      },
+      {
+        "description": "the unit test's status is null",
+        "rules": [
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/status"
+                        ],
+                        "name": "tests[0].status",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "status is null",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit",
+                      "status": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: status is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      },
+      {
+        "description": "the second unit test's status is a number",
+        "rules": [
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/status"
+                        ],
+                        "name": "tests[1].status",
+                        "outcome": "unusable",
+                        "value": 3
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "status is 3, which isn't text",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "kind": "unit",
+                      "status": 3
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "passed",
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": 3
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: status is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose is read on each item the whose keeps: a cost that is text or a list fails as unusable",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every cost of tests whose kind is \"unit\" is at least 5"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "costs that aren't numbers",
+        "rules": [
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "cost": "a"
+                },
+                {
+                  "kind": "unit",
+                  "cost": [
+                    1
+                  ]
+                },
+                {
+                  "kind": "e2e",
+                  "cost": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/cost"
+                        ],
+                        "name": "tests[0].cost",
+                        "outcome": "unusable",
+                        "value": "a"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "cost is \"a\", which isn't a number",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "cost": "a",
+                      "kind": "unit"
+                    }
+                  },
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/cost"
+                        ],
+                        "name": "tests[1].cost",
+                        "outcome": "unusable",
+                        "value": [
+                          1
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "cost is [1], which isn't a number",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "cost": [
+                        1
+                      ],
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every cost of tests whose kind is \"unit\" is at least 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/cost",
+                  "/builds/0/tests/1/cost"
+                ],
+                "name": "cost of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  [
+                    1
+                  ]
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "cost": "a",
+                    "kind": "unit"
+                  },
+                  {
+                    "cost": [
+                      1
+                    ],
+                    "kind": "unit"
+                  },
+                  {
+                    "cost": "b",
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: cost is \"a\", which isn't a number; item 2 of tests: cost is [1], which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every cost of tests whose kind is \"unit\" is at least 5"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose is read on each item the whose keeps: an item the whose can't decide, and items that aren't objects, fail",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "a test with no kind, a null test and a number",
+        "rules": [
+          "walk.kept",
+          "walk.items"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "status": "failed"
+                },
+                null,
+                3
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "status": "failed"
+                    }
+                  },
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/2"
+                        ],
+                        "name": "tests[2].kind",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/2"
+                    ],
+                    "message": "item 3 of tests is null, which isn't an object",
+                    "name": "item 3 of tests",
+                    "value": null
+                  },
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/3"
+                        ],
+                        "name": "tests[3].kind",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/3"
+                    ],
+                    "message": "item 4 of tests is 3, which isn't an object",
+                    "name": "item 4 of tests",
+                    "value": 3
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2",
+                  "/builds/0/tests/3"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "status": "failed"
+                  },
+                  null,
+                  3
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is missing; item 3 of tests is null, which isn't an object; item 4 of tests is 3, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose is read on each item the whose keeps: a list that is missing, null or not a list fails as every does",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "no tests",
+        "rules": [
+          "walk.kept",
+          "walk.lists"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0"
+                        ],
+                        "name": "tests",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is missing",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "tests",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "tests is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      },
+      {
+        "description": "tests is null",
+        "rules": [
+          "walk.kept",
+          "walk.lists"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is null",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "tests",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "tests is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      },
+      {
+        "description": "tests is an object",
+        "rules": [
+          "walk.kept",
+          "walk.lists"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": {
+                "kind": "unit"
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests"
+                        ],
+                        "name": "tests",
+                        "outcome": "unusable",
+                        "value": {
+                          "kind": "unit"
+                        }
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "tests is {\"kind\": \"unit\"}, which isn't a list",
+                    "name": "tests"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "tests",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "tests is {\"kind\": \"unit\"}, which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose is read on each item the whose keeps: a list along the field isn't walked, so a kept item fails as unusable",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every commits.sha of prs whose state is \"merged\" exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "a merged pull request with a list of commits",
+        "rules": [
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "prs": [
+                {
+                  "state": "merged",
+                  "commits": [
+                    {
+                      "sha": "a"
+                    }
+                  ]
+                },
+                {
+                  "state": "open",
+                  "commits": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/prs/0/commits"
+                        ],
+                        "name": "prs[0].commits.sha",
+                        "outcome": "unusable",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/prs/0"
+                    ],
+                    "message": "commits is [{\"sha\": \"a\"}], which isn't an object",
+                    "name": "item 1 of prs",
+                    "value": {
+                      "commits": [
+                        {
+                          "sha": "a"
+                        }
+                      ],
+                      "state": "merged"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every commits.sha of prs whose state is \"merged\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/prs/0/commits"
+                ],
+                "name": "commits.sha of prs whose state is \"merged\"",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/prs/0",
+                  "/builds/0/prs/1"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "commits": [
+                      {
+                        "sha": "a"
+                      }
+                    ],
+                    "state": "merged"
+                  },
+                  {
+                    "commits": [],
+                    "state": "open"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of prs: commits is [{\"sha\": \"a\"}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every commits.sha of prs whose state is \"merged\" exists"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a that between the field and of reads both sides of its condition on the field: a name on its right side is a field of the field",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status that is not k of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the status isn't an object, so k can't be read on it",
+        "rules": [
+          "walk.kept",
+          "sentence.resolve.clause",
+          "walk.items"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed",
+                  "k": "skipped"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/status"
+                        ],
+                        "name": "tests[0].status.k",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "status is \"passed\", which isn't an object",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "k": "skipped",
+                      "kind": "unit",
+                      "status": "passed"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status that does not equal k of tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "status that does not equal k of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": "skipped",
+                    "kind": "unit",
+                    "status": "passed"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: status is \"passed\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status that does not equal k of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a that between the field and of reads both sides of its condition on the field: the subject's name on its right side reads the subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status that is not build.k of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the failed test is left out by the subject's k",
+        "rules": [
+          "walk.kept",
+          "sentence.resolve.clause"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ],
+              "k": "failed"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/k"
+                ],
+                "name": "build.k",
+                "value": "failed"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status"
+                ],
+                "name": "status that does not equal build.k of tests whose kind is \"unit\"",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status that does not equal build.k of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key from the subject, whatever it holds",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m named by key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key is text",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": "a",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      },
+      {
+        "description": "the key is missing",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      },
+      {
+        "description": "the key is null",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": null,
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      },
+      {
+        "description": "the key is a number",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": 3,
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      },
+      {
+        "description": "the key is a list",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": [
+                "a"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key from the subject with a that before of and if any",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m named by key that exists of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key is null",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": null,
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key that exists of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      },
+      {
+        "description": "the key is missing",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key that exists of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key that can't be read and no item kept, with if any",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m named by key of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the list is empty",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": null,
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      },
+      {
+        "description": "the whose keeps no item",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": null,
+              "tests": [
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by key of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key from the params that is missing, and no item kept",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m named by $params.k of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the list is empty",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by $params.k of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      },
+      {
+        "description": "the whose keeps no item",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by $params.k of tests whose kind is \"unit\", if any, is 1"
+          }
+        }
+      }
+    ],
+    "params": {}
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key from the params that is text",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m named by $params.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "each unit test has m",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by $params.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ],
+    "params": {
+      "k": "a"
+    }
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key from the params that is missing",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m named by $params.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "each unit test has m",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by $params.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ],
+    "params": {}
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key from the params that isn't text",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "some m named by $params.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "each unit test has m",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "some m named by $params.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ],
+    "params": {
+      "k": 3
+    }
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key from the params that is missing, with a that before of",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m named by $params.k that is not 2 of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "each unit test has m",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by $params.k that is not 2 of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ],
+    "params": {}
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key read through the subject's name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m named by build.key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key is text",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": "a",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by build: build is the whole subject, so it can't name a key",
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by build: build is the whole subject, so it can't name a key; checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m named by build.key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key read through the subject's name on the right side of a that, which is a relative clause",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m that is not n named by build.key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key is text",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": "a",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": 1,
+                  "n": {
+                    "a": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m that is not n named by build.key of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key from the input in brackets",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m[$input.k] of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key is text",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "k": "a"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m[$input.k] of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a key on the right side of a that",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every m that is not n named by $input.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key is text",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": 1,
+                  "n": {
+                    "a": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "k": "a"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m that is not n named by $input.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      },
+      {
+        "description": "the key is a number",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": 1,
+                  "n": {
+                    "a": 2
+                  }
+                }
+              ]
+            }
+          ],
+          "k": 3
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every m that is not n named by $input.k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a named by in front of a list with a whose isn't supported yet, so the check is written wrong: a sum of",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "sum of m named by key of tests whose kind is \"unit\" is 3"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key is text",
+        "rules": [
+          "sentence.of.unsupported"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "key": "a",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 1
+                  }
+                },
+                {
+                  "kind": "unit",
+                  "m": {
+                    "a": 2
+                  }
+                },
+                {
+                  "kind": "e2e",
+                  "m": {
+                    "a": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line",
+                  "named by in front of a list with a whose isn't supported yet: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line; checks.c: named by in front of a list with a whose isn't supported yet: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "sum of m named by key of tests whose kind is \"unit\" is 3"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose, where the list is read through a part, tags the entry of the kept fields with the part",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id",
+          "has": {
+            "ts": "deep.tests"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status of ts whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the second unit test failed",
+        "rules": [
+          "walk.kept",
+          "parts.tag"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b",
+              "deep": {
+                "tests": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "e2e"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/deep/tests/2/status"
+                        ],
+                        "name": "ts[2].status",
+                        "outcome": "usable",
+                        "value": "failed"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/deep/tests/2"
+                    ],
+                    "message": "status is \"failed\"",
+                    "name": "item 3 of ts",
+                    "value": {
+                      "kind": "unit",
+                      "status": "failed"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of ts whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/deep/tests/0/status",
+                  "/builds/0/deep/tests/2/status"
+                ],
+                "name": "status of ts whose kind is \"unit\"",
+                "outcome": "usable",
+                "part": {
+                  "id": null,
+                  "name": "ts"
+                },
+                "value": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/deep/tests/0",
+                  "/builds/0/deep/tests/1",
+                  "/builds/0/deep/tests/2"
+                ],
+                "name": "ts[]",
+                "outcome": "usable",
+                "part": {
+                  "id": null,
+                  "name": "ts"
+                },
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "e2e"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of ts: status is \"failed\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of ts whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose, where only a that reads a part, gives the entry of the kept fields no part",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id",
+          "has": {
+            "pa": "cfg"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status that is in pa.ok of tests whose kind is \"unit\" exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the part allows the passed test only",
+        "rules": [
+          "walk.kept",
+          "parts.tag"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ],
+              "cfg": {
+                "ok": [
+                  "passed"
+                ]
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/cfg/ok"
+                ],
+                "name": "pa.ok",
+                "part": {
+                  "id": null,
+                  "name": "pa"
+                },
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status"
+                ],
+                "name": "status that is in pa.ok of tests whose kind is \"unit\"",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status that is in pa.ok of tests whose kind is \"unit\" exists"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose, named like a name on the right of the phrase, is said as the walked path",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status of tests whose kind is \"unit\" is status"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the subject's status is passed",
+        "rules": [
+          "walk.kept",
+          "message.items"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "e2e",
+                  "status": "x"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ],
+              "status": "passed"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/2/status"
+                        ],
+                        "name": "tests[2].status",
+                        "outcome": "usable",
+                        "value": "failed"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/2"
+                    ],
+                    "message": "tests.status is \"failed\", and status is \"passed\"",
+                    "name": "item 3 of tests",
+                    "value": {
+                      "kind": "unit",
+                      "status": "failed"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/status"
+                    ],
+                    "name": "status",
+                    "outcome": "usable",
+                    "value": "passed"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every status of tests whose kind is \"unit\" equals status"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/status"
+                ],
+                "name": "status",
+                "outcome": "usable",
+                "value": "passed"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/2/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "status": "x"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "message": "item 3 of tests: tests.status is \"failed\", and status is \"passed\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" equals status"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose keeps the entry of the kept fields off the assertion when a root fails",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status of tests whose kind is \"unit\" is in $params.ok"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "no ok in the params",
+        "rules": [
+          "walk.kept",
+          "message.items"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.ok",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.ok is missing",
+                "name": "every status of tests whose kind is \"unit\" is in $params.ok"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/status",
+                  "/builds/0/tests/1/status"
+                ],
+                "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "status": "passed"
+                  },
+                  {
+                    "kind": "unit",
+                    "status": "failed"
+                  }
+                ]
+              }
+            ],
+            "message": "$params.ok is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status of tests whose kind is \"unit\" is in $params.ok"
+          }
+        },
+        "refs": {
+          "r": {
+            "c": [
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.ok",
+                "outcome": "absent",
+                "value": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as e",
+              "assert": "every e of tests whose kind is \"unit\" is \"passed\""
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is the text the phrase wants, and the unit test's own field isn't",
+        "rules": [
+          "sentence.for.alias",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "passed"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "failed"
+                },
+                {
+                  "kind": "e2e",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0"
+                ],
+                "name": "in-scope build count",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated build ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "e of tests whose kind is \"unit\"",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "e": "failed"
+                  },
+                  {
+                    "kind": "e2e",
+                    "e": "x"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "for every envs as e: every e of tests whose kind is \"unit\" is \"passed\""
           }
         }
       }

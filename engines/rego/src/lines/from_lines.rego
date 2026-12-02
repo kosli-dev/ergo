@@ -1243,7 +1243,7 @@ _tagging_of(req) if {
 
 _tagged(inputs, _, req, _) := inputs if not _tagging(req)
 
-_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | some p in parts; _mentions(_value_source(i.name), p.patterns)}) | some i in inputs] if {
+_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | some p in parts; _mentions(_tag_source(i, check), p.patterns)}) | some i in inputs] if {
 	_tagging(req)
 	parts := _check_parts(check, req)
 }
@@ -1280,6 +1280,10 @@ _id_path(read) := path if {
 	is_object(read.identified_by)
 	path := read.identified_by.path
 }
+
+_tag_source(i, check) := _path_name(check.path) if i.name == check.field.name
+
+else := _value_source(i.name)
 
 _value_source(name) := substring(name, 0, min(cuts)) if {
 	regex.match(`^(count|sum) of `, name)

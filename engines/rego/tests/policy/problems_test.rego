@@ -12,3 +12,8 @@ test_a_list_after_the_words_that_holds_text_and_other_values_names_each_item_and
 	not ergo._node_param_broken(words) with data.ergo_document as {"cs": [{"name": "a"}, {"name": 3}]}
 	ergo._node_param_broken(object.remove(words, ["ignoring"])) with data.ergo_document as {"cs": [{"name": "a"}, {"name": 3}]}
 }
+
+test_a_walk_with_a_field_in_front_of_its_list_has_no_unknown_field if {
+	node := ergo._s_model(ergo._sentence(`every status of tests whose kind is "unit" is "passed"`).assertions[0])
+	ergo._unknown_fields_problem(node, true) == set()
+}

@@ -178,3 +178,10 @@ test_an_alias_marker_inside_a_literal_names_no_subject_and_reads_no_whole_subjec
 	not ergo._names_subject_in({"meta": {"x": _alias_marker}})
 	not ergo._has_old_marker({"meta": {"x": _alias_marker}})
 }
+
+test_the_entry_of_the_kept_fields_takes_the_part_of_its_list_and_not_of_its_conditions if {
+	check := ergo._s_model(ergo._sentence(`every status that is in pa.ok of tests whose kind is "unit" exists`).assertions[0])
+	ergo._tag_source({"name": check.field.name}, check) == "tests"
+	ergo._tag_source({"name": "pa.ok"}, check) == "pa.ok"
+	ergo._tag_source({"name": `count of items whose w is pa.w`}, {}) == "count of items"
+}

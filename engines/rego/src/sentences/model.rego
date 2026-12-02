@@ -404,10 +404,24 @@ _s_unsupported(parsed) := set() if not "assertions" in object.keys(parsed)
 
 _s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_assertion_unsupported(a)} if "assertions" in object.keys(parsed)
 
-_s_assertion_unsupported(a) := _s_kind_unsupported(a) | {"a field of the items a whose keeps isn't supported yet: put the list on a for line" |
+_s_assertion_unsupported(a) := (_s_kind_unsupported(a) | {"count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line" |
 	some node in _s_kept_places(a)
 	"field_of" in object.keys(node)
+	_s_kept_unrun(a, node)
+}) | {"named by in front of a list with a whose isn't supported yet: put the list on a for line" |
+	some node in _s_kept_places(a)
+	"field_of" in object.keys(node)
+	_s_field_named_by(node)
 }
+
+_s_field_named_by(node) if {
+	walk([node.field_of, object.get(node, "field_of_where", [])], [p, _])
+	p[count(p) - 1] == "named_by"
+}
+
+_s_kept_unrun(a, _) if not _s_quantifier_of(a) in {"every", "some"}
+
+_s_kept_unrun(_, node) if object.get(node, "distinct", false) == true
 
 _s_kind_unsupported(a) := ((((_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | {u | some c in object.get(a, "where", []); some u in _s_cond_unsupported(c)}) | _s_walk_too_long(a)) | _s_derived_too_long(a)) | {"count of, sum of and plus after every or some aren't supported yet" |
 	terms := object.get(a.phrase, "terms", [])
@@ -459,7 +473,12 @@ _s_kind_unsupported(a) := (_s_paths_unsupported(a) | _s_argument_unsupported(a.p
 
 _s_model(a) := _s_leaf_model(a) if _s_quantifier_of(a) == ""
 
-_s_model(a) := object.union(
+_s_model(a) := _s_walk_model(a) if {
+	_s_quantifier_of(a) != ""
+	not "field_of" in object.keys(a)
+}
+
+_s_walk_model(a) := object.union(
 	{
 		"op": q,
 		"path": _s_model_path(a[q]),
@@ -472,6 +491,13 @@ _s_model(a) := object.union(
 	q := _s_quantifier_of(a)
 	q != ""
 }
+
+_s_model(a) := object.union(_s_walk_model(_s_kept_items(a)), {"field": {"path": _s_model_path(a.field_of), "name": concat("", [_s_field_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a)]), "that": count(object.get(a, "field_of_where", []))}}) if {
+	_s_quantifier_of(a) != ""
+	"field_of" in object.keys(a)
+}
+
+_s_kept_items(a) := object.union(object.remove(a, ["field_of", "field_of_where", "where"]), {"where": array.concat(object.get(a, "where", []), object.get(a, "field_of_where", []))})
 
 _s_paths_unsupported(a) := ({`last of isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"` |
 	some node in _s_nodes(a)

@@ -486,27 +486,139 @@ fn member_of_ends_the_walked_path_with_its_members_and_is_not_one_of_the_ten_ste
 }
 
 #[test]
-fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_runs() {
+fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_distinct() {
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
     let unsupported = vec![FIELD_OF_UNSUPPORTED.to_string()];
     for text in [
-        r#"every status of tests whose kind is "unit" is "passed""#,
-        r#"some status that is not "x" of tests whose kind is "unit" is "passed""#,
         r#"sum of cost of tests whose kind is "unit" is at most 15"#,
         r#"count of distinct status of tests whose kind is "unit" is 2"#,
+        r#"every distinct status of tests whose kind is "unit" is "passed""#,
     ] {
         assert_eq!(lower(text).err(), Some(unsupported.clone()), "{text:?}");
     }
-    assert!(lower(r#"every status of tests is "passed""#).is_ok());
+    for text in [
+        r#"every status of tests whose kind is "unit" is "passed""#,
+        r#"some status that is not "x" of tests whose kind is "unit" is "passed""#,
+        r#"every status of tests is "passed""#,
+    ] {
+        assert!(lower(text).is_ok(), "{text:?}");
+    }
+}
+
+#[test]
+fn a_named_by_in_front_of_a_list_with_a_whose_is_not_supported_yet() {
+    let scope = Scope::new();
+    let problems = |text: &str| {
+        lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope)
+            .err()
+            .unwrap_or_default()
+    };
+    for text in [
+        r#"every m named by key of tests whose kind is "unit" is 1"#,
+        r#"some m named by $params.k of tests whose kind is "unit" is 1"#,
+        r#"every m named by $input.k of tests whose kind is "unit", if any, is 1"#,
+        r#"every m named by pr.key of tests whose kind is "unit" is 1"#,
+        r#"every m[key] of tests whose kind is "unit" is 1"#,
+        r#"every m[$params.k].v of tests whose kind is "unit" is 1"#,
+        r#"every m named by key that exists of tests whose kind is "unit", if any, is 1"#,
+        r#"every m that is not n named by $input.k of tests whose kind is "unit" is 1"#,
+        r#"every m that is in $params.ls[$params.k] of tests whose kind is "unit" is 1"#,
+        r#"sum of m named by key of tests whose kind is "unit" is 1"#,
+    ] {
+        assert!(
+            problems(text).contains(&FIELD_NAMED_BY_UNSUPPORTED.to_string()),
+            "{text:?}"
+        );
+    }
+    for text in [
+        r#"every m of tests whose kind named by $params.k is "unit" is 1"#,
+        r#"every m["a"][0] that is not n["b"] of tests whose kind is "unit" is 1"#,
+        r#"every m named by key of tests is 1"#,
+        r#"every m named by key that is not 2 of tests is 1"#,
+        r#"every tests.m named by key is 1"#,
+        r#"every tests whose m named by $params.k is 1 exists"#,
+    ] {
+        assert!(
+            !problems(text).contains(&FIELD_NAMED_BY_UNSUPPORTED.to_string()),
+            "{text:?}"
+        );
+    }
+}
+
+#[test]
+fn the_subjects_name_as_a_key_of_the_field_in_front_of_a_list_is_outside_a_relative_clause() {
+    let scope = Scope::new().with_subject("pr");
+    let problems = |text: &str| -> BTreeSet<String> {
+        lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope)
+            .err()
+            .unwrap_or_default()
+            .into_iter()
+            .collect()
+    };
+    let whole = "named by pr: pr is the whole subject, so it can't name a key".to_string();
+    assert_eq!(
+        problems(r#"every m named by pr.key of tests whose kind is "unit" is 1"#),
+        BTreeSet::from([whole.clone(), FIELD_NAMED_BY_UNSUPPORTED.to_string()])
+    );
+    assert_eq!(
+        problems("every tests.m named by pr.key is 1"),
+        BTreeSet::from([whole])
+    );
+    assert_eq!(
+        problems(r#"every m that is not n named by pr.key of tests whose kind is "unit" is 1"#),
+        BTreeSet::from([FIELD_NAMED_BY_UNSUPPORTED.to_string()])
+    );
+}
+
+#[test]
+fn a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_keeps() {
+    let scope = Scope::new();
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+    let Ok(Check::Walk(kept)) = lower(r#"every status of tests whose kind is "unit" is "passed""#)
+    else {
+        panic!("the field in front of the list doesn't lower to a walk");
+    };
+    let Ok(Check::Walk(items)) = lower(r#"every tests whose kind is "unit" is "passed""#) else {
+        panic!("the walk doesn't lower");
+    };
+    assert_eq!(kept.path, items.path);
+    assert_eq!(kept.whose, items.whose);
+    assert_eq!(kept.check, items.check);
+    assert_eq!(
+        kept.field.map(|field| field.path),
+        Some(scope.in_item().left_path(&path("status")).unwrap())
+    );
+    assert_eq!(items.field, None);
+}
+
+#[test]
+fn a_that_in_front_of_the_list_keeps_the_items_by_their_field() {
+    let scope = Scope::new();
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+    let Ok(Check::Walk(that)) =
+        lower(r#"every status that is not "skipped" of tests whose kind is "unit" is "passed""#)
+    else {
+        panic!("the that in front of the list doesn't lower");
+    };
+    let Ok(Check::Walk(items)) = lower(r#"every tests whose kind is "unit" is "passed""#) else {
+        panic!("the walk doesn't lower");
+    };
+    let Ok(Check::Walk(dotted)) = lower(r#"every tests.status that is not "skipped" is "passed""#)
+    else {
+        panic!("the dot path doesn't lower");
+    };
+    assert_eq!(that.whose[..1], items.whose[..]);
+    assert_eq!(that.whose[1..], dotted.whose[..]);
+    assert_eq!(that.field.map(|field| field.that), Some(1));
 }
 
 #[test]
 fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too() {
     let scope = Scope::new();
     for text in [
-        r#"every status of tests whose kind is "unit" is at least count of tests"#,
-        r#"some status of tests whose kind is "unit" is at least sum of $params.x plus 1"#,
+        r#"every distinct status of tests whose kind is "unit" is at least count of tests"#,
+        r#"some distinct status of tests whose kind is "unit" is at least sum of $params.x plus 1"#,
     ] {
         let problems: BTreeSet<String> =
             lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope)

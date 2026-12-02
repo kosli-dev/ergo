@@ -115,6 +115,7 @@ fn every_member_of_an_object_with_no_list_on_the_path_passes_when_each_member_pa
             value: json!(1),
         })),
         for_aliases: Vec::new(),
+        field: None,
     };
     assert_eq!(run(&walk, &ctx).verdict.cause, Cause::Satisfied);
     let walked = walk_of(&walk, &ctx);
@@ -231,6 +232,7 @@ fn a_failed_member_is_named_by_its_key_in_the_failed_items() {
             value: json!(1),
         })),
         for_aliases: Vec::new(),
+        field: None,
     };
     let row = run(&walk, &ctx);
     assert_eq!(row.failed_items.len(), 1);

@@ -423,6 +423,18 @@ fn field_text(field: &Option<FieldOf>, aliases: &[&str]) -> String {
     }
 }
 
+/// Prints a field in front of a list with the list and its `whose`, like `status of tests whose kind is "unit"`.
+///
+/// `aliases` holds the names that shadow a field, like a `for` alias or a part. A field written with a dot and called like one of them keeps its dot.
+pub fn print_kept(field: &FieldOf, list: &Path, whose: &[Condition], aliases: &[&str]) -> String {
+    format!(
+        "{}{}{}",
+        field_text(&Some(field.clone()), aliases),
+        path_text(list, Side::Left, aliases, false),
+        whose_text(whose, aliases)
+    )
+}
+
 fn whose_text(whose: &[Condition], aliases: &[&str]) -> String {
     if whose.is_empty() {
         return String::new();

@@ -47,6 +47,7 @@ fn every(steps: &[&str], whose: Vec<Check>, check: Check, if_any: bool) -> Walk 
         if_any,
         check: Box::new(check),
         for_aliases: Vec::new(),
+        field: None,
     }
 }
 
@@ -507,6 +508,7 @@ fn a_walk_through_a_part_names_its_entry_with_the_part_and_tags_it() {
         if_any: false,
         check: Box::new(equals(json!(2))),
         for_aliases: Vec::new(),
+        field: None,
     };
     let out = run(&walk, &context);
     assert_eq!(
@@ -538,6 +540,7 @@ fn a_walk_through_a_list_inside_a_part_is_named_with_the_full_path() {
         if_any: false,
         check: Box::new(equals(json!("bad"))),
         for_aliases: Vec::new(),
+        field: None,
     };
     let out = run(&walk, &context);
     assert_eq!(out.verdict.inputs[0].name, "prs[].rs[].s");
@@ -2552,4 +2555,177 @@ fn an_exists_condition_on_the_value_walked_leaves_out_an_item_where_the_value_is
             "{sentence}"
         );
     }
+}
+
+fn kept_status(subject: Value) -> Run {
+    let mut walk = every(
+        &["tests"],
+        vec![Check::Equals(Equals {
+            path: at(Start::Subject, &["kind"]),
+            value: json!("unit"),
+        })],
+        equals(json!("passed")),
+        false,
+    );
+    walk.field = Some(Field {
+        name: "status of tests whose kind is \"unit\"".to_string(),
+        path: at(Start::Subject, &["status"]),
+        that: 0,
+    });
+    row(&walk, subject)
+}
+
+#[test]
+fn an_item_that_fails_on_its_field_is_said_and_listed_as_the_dot_path_says_and_lists_it() {
+    let subject = json!({"tests": [
+        {"kind": "unit", "status": "passed"},
+        {"kind": "unit", "status": "failed"},
+        {"kind": "unit"}
+    ]});
+    let kept = kept_status(subject.clone());
+    let dotted = row(
+        &every(
+            &["tests", "status"],
+            Vec::new(),
+            equals(json!("passed")),
+            false,
+        ),
+        subject,
+    );
+    assert_eq!(kept.rich, dotted.rich);
+    assert_eq!(kept.failed_items, dotted.failed_items);
+    assert_eq!(kept.message, dotted.message);
+    assert_eq!(kept.verdict.cause, dotted.verdict.cause);
+}
+
+#[test]
+fn the_row_shows_the_field_of_each_item_the_whose_keeps_under_the_words_of_the_sentence() {
+    let run = kept_status(json!({"tests": [
+        {"kind": "unit", "status": "passed"},
+        {"kind": "e2e", "status": "failed"},
+        {"kind": "unit"},
+        {"kind": "unit", "status": "failed"}
+    ]}));
+    let kept = run
+        .verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == "status of tests whose kind is \"unit\"")
+        .expect("no entry for the kept values");
+    assert_eq!(kept.value, json!(["passed", null, "failed"]));
+    assert_eq!(
+        kept.locations,
+        vec!["/s/tests/0/status", "/s/tests/2", "/s/tests/3/status"]
+    );
+    let names: Vec<&str> = run.verdict.inputs.iter().map(|i| i.name.as_str()).collect();
+    assert_eq!(
+        names,
+        vec!["status of tests whose kind is \"unit\"", "tests[]"]
+    );
+}
+
+#[test]
+fn the_entry_of_the_kept_fields_belongs_to_the_walk_and_not_to_its_assertion() {
+    let mut walk = every(&["tests"], Vec::new(), equals(json!("passed")), false);
+    walk.field = Some(Field {
+        name: "status of tests whose kind is \"unit\"".to_string(),
+        path: at(Start::Subject, &["status"]),
+        that: 0,
+    });
+    let subject = json!({"tests": []});
+    let input = json!({});
+    assert!(
+        walked_names(&walk, &ctx(&subject, &input, None))
+            .contains(&"status of tests whose kind is \"unit\"".to_string())
+    );
+}
+
+fn lowered_row(sentence: &str, subject: Value) -> (Cause, Option<String>) {
+    let Check::Walk(walk) = lowered(sentence) else {
+        panic!("{sentence:?} doesn't lower to a walk");
+    };
+    let out = row(&walk, subject);
+    (out.verdict.cause, out.message)
+}
+
+#[test]
+fn a_that_in_front_of_the_list_reads_both_sides_of_its_condition_on_the_field_as_the_dot_path_does()
+{
+    for (kept, dotted, tests) in [
+        (
+            r#"every status that is not k of tests whose kind is "unit" is "passed""#,
+            r#"every tests.status that is not k is "passed""#,
+            json!([{"kind": "unit", "status": "passed", "k": "skipped"}]),
+        ),
+        (
+            r#"every v.n that is at least m of tests whose kind is "unit" exists"#,
+            "every tests.v.n that is at least m exists",
+            json!([{"kind": "unit", "v": {"n": 1, "m": 1}, "m": 5}]),
+        ),
+        (
+            r#"every v that is at least m of tests whose kind is "unit" exists"#,
+            "every tests.v that is at least m exists",
+            json!([{"kind": "unit", "v": {"m": 1}, "m": 5}]),
+        ),
+    ] {
+        let subject = json!({ "tests": tests });
+        assert_eq!(
+            lowered_row(kept, subject.clone()),
+            lowered_row(dotted, subject),
+            "{kept}"
+        );
+    }
+}
+
+#[test]
+fn the_entry_of_the_kept_fields_of_a_list_read_through_a_part_is_tagged_with_the_part() {
+    let subject = json!({"deep": {"tests": [{"kind": "unit", "status": "passed"}]}});
+    let input = json!({});
+    let context = ctx(&subject, &input, None);
+    let start = Start::Part(Box::new(path::PartStart {
+        name: "ts".into(),
+        base: Start::Subject,
+        steps: vec![key("deep"), key("tests")],
+        id: None,
+    }));
+    let mut walk = every(&[], Vec::new(), equals(json!("passed")), false);
+    walk.path = Path {
+        start,
+        steps: Vec::new(),
+    };
+    walk.field = Some(Field {
+        name: "status of ts whose kind is \"unit\"".to_string(),
+        path: at(Start::Subject, &["status"]),
+        that: 0,
+    });
+    let out = run(&walk, &context);
+    let kept = out
+        .verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == "status of ts whose kind is \"unit\"")
+        .expect("no entry for the kept values");
+    assert_eq!(kept.to_json()["part"], json!({"name": "ts", "id": null}));
+}
+
+#[test]
+fn a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_walked_path() {
+    let subject = json!({"status": "passed", "tests": [
+        {"kind": "unit", "status": "passed"},
+        {"kind": "unit", "status": "failed"}
+    ]});
+    let kept = r#"every status of tests whose kind is "unit" is status"#;
+    assert_eq!(
+        lowered_row(kept, subject.clone()),
+        (
+            Cause::Value,
+            Some(
+                r#"item 2 of tests: tests.status is "failed", and status is "passed""#.to_string()
+            )
+        ),
+    );
+    assert_eq!(
+        lowered_row("every tests.status is status", subject.clone()),
+        lowered_row(kept, subject),
+    );
 }

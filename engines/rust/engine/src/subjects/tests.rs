@@ -2294,6 +2294,74 @@ fn walk_assertion(sentence: &str, input: Value, params: Value) -> crate::parts::
 }
 
 #[test]
+fn the_entry_of_the_kept_fields_is_never_an_input_of_the_assertion_even_when_a_root_fails() {
+    for (sentence, params) in [
+        (
+            r#"every status of tests whose kind is "unit" is in $params.ok"#,
+            json!({}),
+        ),
+        (
+            r#"every n of tests whose kind is "unit" is at least lo"#,
+            json!({}),
+        ),
+        (
+            r#"every status of tests whose kind is not in $params.l is "passed""#,
+            json!({"l": null}),
+        ),
+        (
+            r#"every status that is in $params.ok of tests whose kind is "unit" exists"#,
+            json!({}),
+        ),
+    ] {
+        let tree = ergo_policy_sentences::parse_check(sentence).unwrap();
+        let check = crate::lower::lower_assertion(&tree.assertions[0], &crate::lower::Scope::new())
+            .unwrap();
+        let crate::ops::Check::Walk(walk) = &check else {
+            panic!("{sentence} is not every or some");
+        };
+        let input = json!({"things": [{"tests": [
+            {"kind": "unit", "status": "passed", "n": 1},
+            {"kind": "unit", "status": "failed", "n": 2}
+        ]}]});
+        let ctx = crate::path::Ctx {
+            label: Some("thing".to_string()),
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: &input["things"][0],
+                location: crate::path::Location::input_root().key("things").index(0),
+            },
+            input: &input,
+            params: Some(&params),
+            aliases: std::collections::BTreeMap::new(),
+        };
+        let run = crate::ops::walk::run(walk, &ctx);
+        let inputs: Vec<Value> = run.verdict.inputs.iter().map(|i| i.to_json()).collect();
+        let field = walk.field.as_ref().unwrap().name.clone();
+        assert!(
+            inputs.iter().any(|i| i["name"] == field.as_str()),
+            "{sentence}"
+        );
+        let part = super::walk_part(
+            sentence,
+            run.verdict.cause,
+            &inputs,
+            &[vec![crate::ops::message::Piece::Counted(run.parts.clone())]],
+            &run.failed_items,
+            &run.rich,
+            Some(&run.parts),
+            walk,
+            &ctx,
+            true,
+        );
+        assert!(
+            !part.inputs.iter().any(|i| i["name"] == field.as_str()),
+            "{sentence}: {:?}",
+            part.inputs
+        );
+    }
+}
+
+#[test]
 fn a_walks_assertion_says_a_root_after_the_phrase_once_holds_it_as_an_input_and_lists_each_item() {
     let part = walk_assertion(
         "every xs.v is at least $params.min",

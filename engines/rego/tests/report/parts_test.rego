@@ -460,3 +460,10 @@ test_no_row_of_a_report_its_violations_or_a_compiled_policy_holds_the_clauses_of
 		}
 	}
 }
+
+test_the_entry_of_the_kept_fields_belongs_to_the_walk_and_not_to_its_assertion if {
+	check := ergo._s_model(ergo._sentence(`every status of tests whose kind is "unit" is "passed"`).assertions[0])
+	ergo._kept_field_input({"name": `status of tests whose kind is "unit"`}, check)
+	not ergo._kept_field_input({"name": "tests[]"}, check)
+	not ergo._kept_field_input({"name": `status of tests whose kind is "unit"`}, object.remove(check, ["field"]))
+}

@@ -2939,6 +2939,7 @@ fn walk_part(
             .filter(|i| {
                 let n = i.get("name").and_then(Value::as_str).unwrap_or("");
                 !walked_list_input(n, &lists, walk, ctx)
+                    && walk.field.as_ref().is_none_or(|field| field.name != n)
                     && ((failures.is_empty() && !keyed) || !own.iter().any(|o| o == n))
             })
             .cloned()
