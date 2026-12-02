@@ -99,6 +99,8 @@ _walk_item_field(path) if {
 	not startswith(path[0], "$")
 }
 
+_walk_item_field(path) if _is_literal(path[0])
+
 _walk_along_items(e, ks, _) := [e] if not e.i in ks
 
 _walk_along_items(e, ks, found) := [object.union(x, {"along": true}) | some x in found.items; array.slice(x.i, 0, count(e.i)) == e.i] if e.i in ks
@@ -419,7 +421,13 @@ _walk_empty_ok(_, true)
 
 _walk_step(e, keys, i, _) := e if i >= count(keys)
 
-_walk_step(e, keys, i, start) := {"c": array.concat(e.c, [keys[i]]), "v": _walk_read(e.v, keys[i], e, start), "i": e.i, "iv": e.iv, "r": array.concat(e.r, [keys[i]])} if i < count(keys)
+_walk_step(e, keys, i, start) := {"c": array.concat(e.c, [keys[i]]), "v": _walk_read(e.v, keys[i], e, start), "i": e.i, "iv": e.iv, "r": array.concat(e.r, [_walk_r_step(e.r, keys[i])])} if i < count(keys)
+
+_walk_r_step(r, k) := {"literal": k} if {
+	r == []
+	is_string(k)
+	startswith(k, "$")
+} else := k
 
 _walk_read(v, k, at, start) := object.get(v, k, _absent) if {
 	_ = at
