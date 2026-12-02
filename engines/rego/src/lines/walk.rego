@@ -826,6 +826,7 @@ _key_item_row(check, subj) := {"cause": cause, "inputs": raw.inputs, "failed": _
 	fails := [{"path": array.concat(e.c, f.prefix), "item": e.i, "cause": f.cause, "value": _key_list_value(f.value), "at": _item_read_at(w, e, array.concat(object.get(e, "r", []), f.prefix)), "iv": e.iv, "iat": _item_at(w, e), "lv": _item_levels(w, e), "msg": "", "ergo/base": f, "read_outcome": _key_flaw_outcome(f, p)} |
 		some e in w.items
 		some c in _key_item_conds(check)
+		_key_cond_read(check, c, e)
 		some [p, mode] in _key_base_reads(c)
 		not p[0] in _params_starts
 		p[0] != "$$input"
@@ -833,6 +834,15 @@ _key_item_row(check, subj) := {"cause": cause, "inputs": raw.inputs, "failed": _
 	]
 	raw := _walk_read_row(check, subj)
 	cause := _worst_of(flaws | {f.cause | some f in fails})
+}
+
+_key_cond_read(check, c, _) if c in object.get(check, "whose", [])
+
+_key_cond_read(check, c, e) if {
+	not c in object.get(check, "whose", [])
+	every k in array.slice(check.whose, 0, count(check.whose) - check.field.that) {
+		_focus_cause(k, e) != "value"
+	}
 }
 
 _key_flaw_outcome(f, p) := _worst_of({f.cause} | {x | some seg in p; x := _ref_step_flaw(seg); x in _value_fault_causes})
