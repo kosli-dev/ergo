@@ -241,16 +241,6 @@ test_a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_
 	[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
 }
 
-test_the_field_of_an_item_is_read_step_by_step_and_stops_as_a_walk_stops if {
-	ergo._walk_field_read({"v": {"n": 1}}, ["v", "n"]) == 1
-	ergo._walk_field_read({"v": {"n": null}}, ["v", "n"]) == null
-	ergo._walk_field_read({"v": [5, 6]}, ["v", 1]) == 6
-	ergo._walk_field_read({"v": {}}, ["v", "n"]) == ergo._absent
-	ergo._walk_field_read({"v": null}, ["v", "n"]) == ergo._absent
-	ergo._walk_field_read({"v": "s"}, ["v", "n"]) == ergo._unusable_mark
-	ergo._walk_field_read({"v": [5]}, ["v", "n"]) == ergo._unusable_mark
-}
-
 _left_out_prs := [{"state": "open", "commits": [{"sha": "bad"}, 3, []]}]
 
 test_a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_path_walks_it if {

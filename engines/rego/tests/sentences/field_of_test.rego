@@ -184,6 +184,25 @@ test_a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_k
 	kept.field == {"path": ["status"], "name": `status of tests whose kind is "unit"`, "that": 0}
 }
 
+test_the_first_step_of_a_field_in_front_of_a_list_is_a_name_of_the_item_or_a_quoted_key if {
+	every pair in [
+		[`every status of tests whose kind is "unit" is "passed"`, "status"],
+		[`every .count of tests whose kind is "unit" is 1`, "count"],
+		[`every "x y" of tests whose kind is "unit" is 1`, "x y"],
+		[`every "$x" of tests whose kind is "unit" is 1`, {"literal": "$x"}],
+		[`every ."$x" of tests whose kind is "unit" is 1`, {"literal": "$x"}],
+		[`every "$m".n named by key of tests whose kind is "unit" is 1`, {"literal": "$m"}],
+		[`every m named by $params.k that is 1 of tests whose kind is "unit" is 1`, "m"],
+	] {
+		ergo._s_model(ergo._sentence(pair[0]).assertions[0]).field.path[0] == pair[1]
+	}
+}
+
+test_distinct_over_a_field_in_front_of_a_list_without_whose_is_the_dot_path_with_no_field if {
+	ergo._s_model(ergo._sentence(`every distinct status of tests is "passed"`).assertions[0]) == ergo._s_model(ergo._sentence(`every distinct tests.status is "passed"`).assertions[0])
+	ergo._s_model(ergo._sentence(`some distinct status of tests is "passed"`).assertions[0]) == ergo._s_model(ergo._sentence(`some distinct tests.status is "passed"`).assertions[0])
+}
+
 test_a_that_in_front_of_the_list_keeps_the_items_by_their_field if {
 	that := ergo._s_model(ergo._sentence(`every status that is not "skipped" of tests whose kind is "unit" is "passed"`).assertions[0])
 	items := ergo._s_model(ergo._sentence(`every tests whose kind is "unit" is "passed"`).assertions[0])

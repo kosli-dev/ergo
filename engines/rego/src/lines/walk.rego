@@ -62,10 +62,9 @@ _walk_read_row(check, subj) := _key_listed({"cause": state, "inputs": _merged_in
 	not _walk_keys({"path": p}, subj)
 }
 
-_walk_read_path(check) := array.concat(check.path, check.field.path) if {
-	check.field
-	_walk_item_field(check.field.path)
-} else := check.path
+_walk_read_path(check) := array.concat(check.path, check.field.path) if check.field
+
+else := check.path
 
 _walk_read_row(check, subj) := {"cause": cause, "inputs": inputs, "failed": failed, "fails": fails, "empty": _walk_none(listed, cause)} if {
 	keys := _walk_keys(check, subj)
@@ -86,20 +85,12 @@ _walk_row_inputs(check, subj, listed, w, judged) := array.concat(array.concat(_w
 
 _walk_along(check, subj, listed) := {"w": w, "judged": _walk_judged(check, w)} if {
 	check.field
-	_walk_item_field(check.field.path)
 	n := max(listed.walked)
-	j := _walk_judged(check, object.union(listed, {"split": true}))
+	j := _walk_judged(check, listed)
 	ks := {e.i | some k, e in listed.items; j[k].kept; j[k].decided}
 	found := _walk_kept(_walk_start(check, subj), _walk_keys({"path": _walk_read_path(check)}, subj), check.if_any == true, n, ks)
-	w := object.union(found, {"split": true, "items": [x | some e in listed.items; some x in _walk_along_items(e, ks, found)]})
+	w := object.union(found, {"items": [x | some e in listed.items; some x in _walk_along_items(e, ks, found)]})
 } else := {"w": listed, "judged": _walk_judged(check, listed)}
-
-_walk_item_field(path) if {
-	is_string(path[0])
-	not startswith(path[0], "$")
-}
-
-_walk_item_field(path) if _is_literal(path[0])
 
 _walk_along_items(e, ks, _) := [e] if not e.i in ks
 
@@ -182,20 +173,6 @@ _walk_decided(check, e) if {
 	not check.field
 	every c in check.whose {
 		_focus_cause(c, e) in _not_failing_causes
-	}
-}
-
-_walk_decided(check, e) if {
-	check.field
-	e.along
-}
-
-_walk_decided(check, e) if {
-	check.field
-	not e.along
-	fe := _walk_field_entry(check, e)
-	every i, c in check.whose {
-		_focus_cause(c, _walk_read_on(check, i, e, fe)) in _not_failing_causes
 	}
 }
 
@@ -500,7 +477,6 @@ _walk_judgement(check, w, e) := _walk_split_judgement(check, w, e, array.slice(c
 _walk_judgement(check, w, e) := _walk_split_judgement(check, w, e, array.slice(check.whose, 0, count(check.whose) - check.field.that), check.path) if {
 	check.field
 	not e.along
-	w.split
 }
 
 _walk_split_judgement(check, w, e, conds, path) := {"kept": kept, "passed": passed, "failure": failure, "decided": undecided == []} if {
@@ -512,53 +488,9 @@ _walk_split_judgement(check, w, e, conds, path) := {"kept": kept, "passed": pass
 	failure := _walk_failure(path, w, e, undecided, kept, leaf, passed)
 }
 
-_walk_judgement(check, w, e) := {"kept": kept, "passed": passed, "failure": failure} if {
-	check.field
-	not e.along
-	not w.split
-	fe := _walk_field_entry(check, e)
-	causes := [_focus_cause(c, _walk_read_on(check, i, e, fe)) | some i, c in check.whose]
-	at := [i | some i, _ in check.whose; not causes[i] in _not_failing_causes; not _guarded_out(check.whose, causes)]
-	undecided := [[check.whose[i], causes[i]] | some i in at]
-	kept := count([i | some i, _ in check.whose; causes[i] == "value"]) == 0
-	leaf := _walk_target(check.check, fe.r)
-	passed := _walk_passed(undecided, kept, leaf, e.iv)
-	failure := _walk_failure(array.concat(check.path, check.field.path), w, _walk_leaf_entry(check, e, fe, at), undecided, kept, leaf, passed)
-}
-
-_walk_read_on(check, i, e, fe) := fe if {
-	i >= count(check.whose) - check.field.that
-	_ = e
-} else := e
-
-_walk_field_entry(check, e) := object.union(object.remove(e, ["c", "v", "r"]), {"c": array.concat(e.c, keys), "v": _walk_field_read(e.v, keys), "r": array.concat(e.r, check.field.path)}) if {
-	keys := _keys_of(check.field.path)
-}
-
-_walk_field_reads(v, keys) := [object.get({"v": v}, array.concat(["v"], array.slice(keys, 0, j)), _absent) | some j in numbers.range(0, count(keys))]
-
-_walk_field_read(v, keys) := x if {
-	x := _walk_field_reads(v, keys)[count(keys)]
-	x != _absent
-} else := _walk_read(vals[j - 1], keys[j - 1], null, null) if {
-	vals := _walk_field_reads(v, keys)
-	j := min({i | some i, x in vals; x == _absent})
-}
-
-_walk_leaf_entry(_, _, fe, []) := fe
-
-_walk_leaf_entry(check, _, fe, at) := fe if at[0] >= count(check.whose) - check.field.that
-
-_walk_leaf_entry(check, e, _, at) := e if at[0] < count(check.whose) - check.field.that
-
 _walk_field_inputs(check, w, judged) := [{"name": check.field.name, "value": [_walk_value(f.v, f, w) | some f in kept], "locations": [_walk_at(w, f) | some f in kept]}] if {
-	kept := [_walk_kept_entry(check, e) | some i, e in w.items; judged[i].kept; judged[i].decided]
+	kept := [e | some i, e in w.items; judged[i].kept; judged[i].decided]
 }
-
-_walk_kept_entry(check, e) := e if {
-	e.along
-	_ = check
-} else := _walk_field_entry(check, e)
 
 _focus_entry(e) := object.union(object.remove(e, ["i", "iv", "r"]), {"i": e.c, "iv": e.v, "r": []}) if {
 	e.r != []
