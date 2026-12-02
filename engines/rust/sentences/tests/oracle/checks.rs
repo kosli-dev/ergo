@@ -102,6 +102,36 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every commits.sha that is not \"skip\" of prs whose state is \"merged\" is \"ok\"",
+        "every commits.sha that is not \"skip\" of prs whose state is \"merged\" is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "every m named by key that is not 2 of tests whose kind is \"unit\" is 1",
+        "every m named by key that is not 2 of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every status that is not \"skipped\" of tests whose kind is \"unit\" is \"passed\"",
+        "every status that is not \"skipped\" of tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "every status that is not \"skipped\" of tests whose kind is \"unit\", if any, is \"passed\"",
+        "every status that is not \"skipped\" of tests whose kind is \"unit\", if any, is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "some status that is not \"skipped\" of tests whose kind is \"unit\" is \"passed\"",
+        "some status that is not \"skipped\" of tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
         "every status that is not \"skipped\" of tests whose kind is \"unit\" and whose cost is at least 1 is \"passed\"",
         "every status that is not \"skipped\" of tests whose kind is \"unit\" and whose cost is at least 1 is \"passed\"",
         &[],
