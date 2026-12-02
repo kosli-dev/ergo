@@ -1682,9 +1682,9 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                             &walked.item_name(&item.item_segs),
                             &message::message(&leaf_check, &at, &leaf),
                         ),
-                        item,
+                        on_field.as_ref().unwrap_or(item),
                         &leaf_check,
-                        &walk.path,
+                        &walked_path(walk),
                     )
                 };
                 let failure = Failure {
@@ -1761,6 +1761,13 @@ fn kept_field_input(walk: &Walk, walked: &Walked, judged: &[Judged], ctx: &Ctx) 
         null_at: None,
         worked: false,
     })
+}
+
+fn walked_path(walk: &Walk) -> Path {
+    let mut path = walk.path.clone();
+    path.steps
+        .extend(walk.field.iter().flat_map(|field| field.path.steps.iter().cloned()));
+    path
 }
 
 fn field_item<'a>(walk: &Walk, item: &WalkItem<'a>, at: &Ctx<'a>) -> Option<WalkItem<'a>> {
