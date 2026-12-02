@@ -544,15 +544,7 @@ _walk_leaf_entry(check, _, fe, at) := fe if at[0] >= count(check.whose) - check.
 _walk_leaf_entry(check, e, _, at) := e if at[0] < count(check.whose) - check.field.that
 
 _walk_field_inputs(check, w, judged) := [{"name": check.field.name, "value": [_walk_value(f.v, f, w) | some f in kept], "locations": [_walk_at(w, f) | some f in kept]}] if {
-	kept := [_walk_kept_entry(check, e) | some i, e in w.items; judged[i].kept; _walk_judged_decided(check, judged[i], e)]
-}
-
-_walk_judged_decided(check, j, e) if {
-	"decided" in object.keys(j)
-	j.decided
-} else if {
-	not "decided" in object.keys(j)
-	_walk_decided(check, e)
+	kept := [_walk_kept_entry(check, e) | some i, e in w.items; judged[i].kept; judged[i].decided]
 }
 
 _walk_kept_entry(check, e) := e if {

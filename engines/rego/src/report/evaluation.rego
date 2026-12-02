@@ -94,9 +94,9 @@ _row_inputs(subj, check) := _with_key_fields(subj, check, _check_inputs(subj, ch
 
 _with_key_fields(subj, check, inputs) := inputs if count(_key_fields(check)) == 0
 
-else := [i | some n in sort({x.name | some x in all}); some i in all; i.name == n] if {
+else := [i | some n in sort({x.name | some x in with_keys}); some i in with_keys; i.name == n] if {
 	check.field
-	all := _once(array.concat(inputs, [_path_input(subj, [f]) | some f in _key_fields(check)]))
+	with_keys := _once(array.concat(inputs, [_path_input(subj, [f]) | some f in _key_fields(check)]))
 } else := _once(array.concat(
 	[x |
 		some entry in inputs

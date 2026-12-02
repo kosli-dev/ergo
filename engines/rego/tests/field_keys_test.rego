@@ -2,10 +2,6 @@ package ergo_test
 
 import data.ergo
 
-_fk_keys := ["key", "$params.k", "$input.k"]
-
-_fk_values := [{"v": "a"}, {}, {"v": null}, {"v": 3}, {"v": ["a"]}]
-
 _fk_shapes := [
 	{"m": {"a": 1}},
 	{"m": {"a": 2}},
@@ -30,7 +26,10 @@ _fk_sets := array.concat([[[], []], [[_fk_other], []]], [s |
 
 _fk_builds(key, value) := [object.union({"id": concat("", ["b", format_int(i, 10)]), "tests": s[0], "units": s[1]}, _fk_subject_key(key, value)) | some i, s in _fk_sets]
 
-_fk_subject_key("key", value) := {"key": value.v} if "v" in object.keys(value)
+_fk_subject_key(key, value) := {"key": value.v} if {
+	key == "key"
+	"v" in object.keys(value)
+}
 
 else := {}
 
@@ -81,21 +80,63 @@ _fk_cause_free(_, value, b, _) if {
 _fk_cause_free(key, value, _, twin) if {
 	value != {"v": "a"}
 	startswith(key, "$")
-	endswith(twin, "dotted")
+	twin == "line"
 }
 
-_fk_unlike([], _, _)
+_fk_cause_free(key, {"v": null}, _, "right_dotted") if startswith(key, "$")
 
-_fk_unlike([a], [b], _) if a[0] != b[0]
+_fk_unlike(a, b, free) if {
+	count(a) == 0
+} else if {
+	count(a) == 1
+	count(b) == 1
+	a[0][0] != b[0][0]
+} else if {
+	not free
+	a != b
+}
 
-_fk_unlike(a, b, false) if a != b
-
-test_a_named_by_key_in_front_of_a_list_with_a_whose_has_the_verdict_and_cause_of_the_dot_path_and_the_for_line if {
-	every key in _fk_keys {
-		every value in _fk_values {
-			every q in [["every", ""], ["every", ", if any,"], ["some", ""]] {
-				_fk_differences(key, value, q) == []
-			}
-		}
+_fk_agrees(key, value) if {
+	every q in [["every", ""], ["every", ", if any,"], ["some", ""]] {
+		_fk_differences(key, value, q) == []
 	}
+}
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_the_subjects_key_as_a_text_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("key", {"v": "a"})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_the_subjects_key_as_a_missing_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("key", {})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_the_subjects_key_as_a_null_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("key", {"v": null})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_the_subjects_key_as_a_number_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("key", {"v": 3})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_the_subjects_key_as_a_list_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("key", {"v": ["a"]})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_a_param_as_a_text_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$params.k", {"v": "a"})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_a_param_as_a_missing_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$params.k", {})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_a_param_as_a_null_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$params.k", {"v": null})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_a_param_as_a_number_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$params.k", {"v": 3})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_a_param_as_a_list_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$params.k", {"v": ["a"]})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_an_input_key_as_a_text_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$input.k", {"v": "a"})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_an_input_key_as_a_missing_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$input.k", {})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_an_input_key_as_a_null_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$input.k", {"v": null})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_an_input_key_as_a_number_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$input.k", {"v": 3})
+
+test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_an_input_key_as_a_list_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$input.k", {"v": ["a"]})
+
+test_a_row_missing_from_the_first_twin_is_a_difference if _fk_unlike([], [[true, "satisfied"]], false)
+
+test_twin_rows_with_other_verdicts_are_a_difference_even_when_the_cause_is_free if _fk_unlike([[true, "satisfied"]], [[false, "value"]], true)
+
+test_twin_rows_with_other_causes_are_a_difference_unless_the_cause_is_free if {
+	_fk_unlike([[false, "unusable"]], [[false, "null"]], false)
+	not _fk_unlike([[false, "unusable"]], [[false, "null"]], true)
 }
