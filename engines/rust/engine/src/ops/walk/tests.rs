@@ -2614,3 +2614,18 @@ fn the_row_shows_the_field_of_each_item_the_whose_keeps_under_the_words_of_the_s
     let names: Vec<&str> = run.verdict.inputs.iter().map(|i| i.name.as_str()).collect();
     assert_eq!(names, vec!["status of tests whose kind is \"unit\"", "tests[]"]);
 }
+
+#[test]
+fn the_entry_of_the_kept_fields_belongs_to_the_walk_and_not_to_its_assertion() {
+    let mut walk = every(&["tests"], Vec::new(), equals(json!("passed")), false);
+    walk.field = Some(Field {
+        name: "status of tests whose kind is \"unit\"".to_string(),
+        path: at(Start::Subject, &["status"]),
+    });
+    let subject = json!({"tests": []});
+    let input = json!({});
+    assert!(
+        walked_names(&walk, &ctx(&subject, &input, None))
+            .contains(&"status of tests whose kind is \"unit\"".to_string())
+    );
+}

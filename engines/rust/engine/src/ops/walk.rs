@@ -672,7 +672,9 @@ pub fn first_list_name(walk: &Walk, ctx: &Ctx) -> Option<String> {
 /// `xs[].v` and `xs.v` for `every xs.v is 1`.
 pub fn walked_names(walk: &Walk, ctx: &Ctx) -> Vec<String> {
     let walked = self::walk(&walk.path, &outer(ctx), Options::default());
-    vec![walked.name, name::name(&walk.path)]
+    let mut names = vec![walked.name, name::name(&walk.path)];
+    names.extend(walk.field.iter().map(|field| field.name.clone()));
+    names
 }
 
 fn outer<'a>(ctx: &Ctx<'a>) -> Ctx<'a> {
