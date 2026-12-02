@@ -2708,6 +2708,27 @@ fn kept_m_by_params(params: Value) -> Run {
 }
 
 #[test]
+fn a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_before_a_list_that_cant_be_read()
+{
+    let params = json!({"k": 3});
+    let input = json!({});
+    for tests in [json!({"tests": null}), json!({})] {
+        let said = |sentence: &str| {
+            let Check::Walk(walk) = lowered(sentence) else {
+                panic!("{sentence:?} doesn't lower to a walk");
+            };
+            let out = run(&walk, &ctx(&tests, &input, Some(&params)));
+            (out.verdict.cause, out.message)
+        };
+        assert_eq!(
+            said("every m named by $params.k of tests whose zz is 2, if any, exists"),
+            said("every tests whose m named by $params.k is 1, if any, exists"),
+            "{tests}"
+        );
+    }
+}
+
+#[test]
 fn a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_once_before_the_items() {
     for (params, cause, message) in [
         (
