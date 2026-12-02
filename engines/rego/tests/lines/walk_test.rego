@@ -218,7 +218,7 @@ test_the_row_shows_the_field_of_each_item_the_whose_keeps_under_the_words_of_the
 }
 
 _kept_row_on(text, subj, params) := r if {
-	r := ergo._walk_row(_kept_model(text), subj) with data.ergo_document as {} with data.ergo_params as params with input as {"ergo/names": {"ergo/subject": subj}}
+	r := ergo._walk_row(ergo._rooted(ergo._s_written_check(text)), subj) with data.ergo_document as {} with data.ergo_params as params with input as {"ergo/names": {"ergo/subject": subj}}
 }
 
 test_a_that_in_front_of_the_list_reads_both_sides_of_its_condition_on_the_field_as_the_dot_path_does if {
