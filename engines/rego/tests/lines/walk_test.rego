@@ -268,3 +268,28 @@ test_a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_pa
 		[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
 	}
 }
+
+test_an_item_the_whose_cant_decide_fails_with_its_cause_when_the_field_walks_a_list if {
+	every c in [
+		[[{"state": "merged", "commits": [{"sha": "ok"}]}, {"commits": [{"sha": "ok"}]}], "absent"],
+		[[{"state": "merged", "commits": [{"sha": "ok"}]}, {"state": null, "commits": []}], "null"],
+		[[{"state": "merged", "commits": [{"sha": "ok"}]}, 3], "not_an_object"],
+	] {
+		r := _kept_row(`every commits.sha of prs whose state is "merged" is "ok"`, {"prs": c[0]})
+		r.cause == c[1]
+		[f.item | some f in r.fails] == [["prs", 1]]
+	}
+}
+
+test_the_entry_of_the_kept_fields_holds_each_end_of_a_list_along_the_field_in_list_order if {
+	r := _kept_row(`every commits.sha of prs whose state is "merged" is "ok"`, {"prs": [
+		{"state": "merged", "commits": [{"sha": "ok"}, {}]},
+		{"state": "open", "commits": [{"sha": "no"}]},
+		{"state": "merged", "commits": []},
+		{"state": "merged", "commits": [{"sha": "ok"}]},
+	]})
+	[i.name | some i in r.inputs] == [`commits.sha of prs whose state is "merged"`, "prs[]"]
+	r.inputs[0].value == ["ok", null, "ok"]
+	r.inputs[0].locations == ["~~/prs/0/commits/0/sha", "~~/prs/0/commits/1", "~~/prs/3/commits/0/sha"]
+	count(r.inputs[1].value) == 4
+}
