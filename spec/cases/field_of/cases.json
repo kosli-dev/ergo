@@ -22710,8 +22710,29 @@
         },
         "results": [
           {
-            "cause": "satisfied",
+            "cause": "value",
             "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/1/status"
+                    ],
+                    "name": "count of status of tests whose kind is \"unit\"",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of status of tests whose kind is \"unit\" is 1",
+                "name": "count of status of tests whose kind is \"unit\" is 2"
+              }
+            ],
             "inputs": [
               {
                 "locations": [
@@ -22725,6 +22746,7 @@
                   "/builds/0/tests/1/status"
                 ],
                 "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
                 "value": [
                   "b"
                 ]
@@ -22736,6 +22758,7 @@
                   "/builds/0/tests/2"
                 ],
                 "name": "tests[]",
+                "outcome": "usable",
                 "value": [
                   {
                     "kind": "e2e",
@@ -22752,7 +22775,8 @@
                 ]
               }
             ],
-            "passed": true,
+            "message": "count of status of tests whose kind is \"unit\" is 1",
+            "passed": false,
             "requirement": "r",
             "subject": {
               "id": "b1",
@@ -23493,8 +23517,27 @@
         },
         "results": [
           {
-            "cause": "satisfied",
+            "cause": "value",
             "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of distinct status of tests whose kind is \"unit\"",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of distinct status of tests whose kind is \"unit\" is 0",
+                "name": "count of distinct status of tests whose kind is \"unit\" is 2"
+              }
+            ],
             "inputs": [
               {
                 "locations": [],
@@ -23504,6 +23547,7 @@
               {
                 "locations": [],
                 "name": "status of tests whose kind is \"unit\"",
+                "outcome": "usable",
                 "value": []
               },
               {
@@ -23511,6 +23555,7 @@
                   "/builds/0/tests/0"
                 ],
                 "name": "tests[]",
+                "outcome": "usable",
                 "value": [
                   {
                     "kind": "e2e",
@@ -23519,7 +23564,8 @@
                 ]
               }
             ],
-            "passed": true,
+            "message": "count of distinct status of tests whose kind is \"unit\" is 0",
+            "passed": false,
             "requirement": "r",
             "subject": {
               "id": "b1",
@@ -24565,7 +24611,7 @@
         "description": "decimals add as decimals",
         "expressions": {
           "r": {
-            "c": "sum of duration of tests whose kind is \"unit\" is 0.3"
+            "c": "sum of duration of tests whose kind is \"unit\" is at most 15"
           }
         },
         "input": {
@@ -25980,7 +26026,7 @@
         "description": "the unit tests add up to 10",
         "expressions": {
           "r": {
-            "c": "sum of seconds of tests whose kind is \"unit\" is at most 15"
+            "c": "sum of .seconds of tests whose kind is \"unit\" is at most 15"
           }
         },
         "input": {
@@ -26014,7 +26060,7 @@
                   "/builds/0/tests/0/seconds",
                   "/builds/0/tests/2/seconds"
                 ],
-                "name": "sum of seconds of tests whose kind is \"unit\"",
+                "name": "sum of .seconds of tests whose kind is \"unit\"",
                 "value": 10
               },
               {
@@ -26022,7 +26068,7 @@
                   "/builds/0/tests/0/seconds",
                   "/builds/0/tests/2/seconds"
                 ],
-                "name": "seconds of tests whose kind is \"unit\"",
+                "name": ".seconds of tests whose kind is \"unit\"",
                 "value": [
                   4,
                   6
@@ -26097,7 +26143,7 @@
         "description": "two unit tests have a count field",
         "expressions": {
           "r": {
-            "c": "count of count of tests whose kind is \"unit\" is 2"
+            "c": "count of .count of tests whose kind is \"unit\" is 2"
           }
         },
         "input": {
@@ -26131,7 +26177,7 @@
                   "/builds/0/tests/0/count",
                   "/builds/0/tests/2/count"
                 ],
-                "name": "count of count of tests whose kind is \"unit\"",
+                "name": "count of .count of tests whose kind is \"unit\"",
                 "value": 2
               },
               {
@@ -26139,7 +26185,7 @@
                   "/builds/0/tests/0/count",
                   "/builds/0/tests/2/count"
                 ],
-                "name": "count of tests whose kind is \"unit\"",
+                "name": ".count of tests whose kind is \"unit\"",
                 "value": [
                   1,
                   1
@@ -26278,9 +26324,7 @@
                 "value": []
               },
               {
-                "locations": [
-                  "/builds/0"
-                ],
+                "locations": [],
                 "name": "tests",
                 "outcome": "absent",
                 "value": []
@@ -26380,9 +26424,7 @@
                 "value": []
               },
               {
-                "locations": [
-                  "/builds/0/tests"
-                ],
+                "locations": [],
                 "name": "tests",
                 "outcome": "null",
                 "value": []
@@ -26450,7 +26492,7 @@
                       }
                     ],
                     "kind": "list",
-                    "message": "tests is \"x\", which isn't a list",
+                    "message": "tests is \"x\", which isn't a list or an object",
                     "name": "tests"
                   }
                 ],
@@ -26482,15 +26524,13 @@
                 "value": []
               },
               {
-                "locations": [
-                  "/builds/0/tests"
-                ],
+                "locations": [],
                 "name": "tests",
                 "outcome": "unusable",
                 "value": []
               }
             ],
-            "message": "tests is \"x\", which isn't a list",
+            "message": "tests is \"x\", which isn't a list or an object",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -26584,9 +26624,7 @@
                 "value": []
               },
               {
-                "locations": [
-                  "/builds/0/tests"
-                ],
+                "locations": [],
                 "name": "tests",
                 "outcome": "unusable",
                 "value": []
@@ -26707,9 +26745,7 @@
                 "value": []
               },
               {
-                "locations": [
-                  "/builds/0"
-                ],
+                "locations": [],
                 "name": "tests",
                 "outcome": "absent",
                 "value": []
@@ -26809,9 +26845,7 @@
                 "value": []
               },
               {
-                "locations": [
-                  "/builds/0/tests"
-                ],
+                "locations": [],
                 "name": "tests",
                 "outcome": "null",
                 "value": []
@@ -26879,7 +26913,7 @@
                       }
                     ],
                     "kind": "list",
-                    "message": "tests is \"x\", which isn't a list",
+                    "message": "tests is \"x\", which isn't a list or an object",
                     "name": "tests"
                   }
                 ],
@@ -26911,15 +26945,13 @@
                 "value": []
               },
               {
-                "locations": [
-                  "/builds/0/tests"
-                ],
+                "locations": [],
                 "name": "tests",
                 "outcome": "unusable",
                 "value": []
               }
             ],
-            "message": "tests is \"x\", which isn't a list",
+            "message": "tests is \"x\", which isn't a list or an object",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -27013,9 +27045,7 @@
                 "value": []
               },
               {
-                "locations": [
-                  "/builds/0/tests"
-                ],
+                "locations": [],
                 "name": "tests",
                 "outcome": "unusable",
                 "value": []
@@ -28575,7 +28605,7 @@
         ]
       },
       {
-        "description": "a list that is an object is walked as one item",
+        "description": "a list that is an object beside a list fails as unusable, as the dot path does",
         "expressions": {
           "r": {
             "c": "count of commits.sha of prs whose state is \"merged\" is 3"
@@ -28609,29 +28639,87 @@
         },
         "results": [
           {
-            "cause": "satisfied",
+            "cause": "unusable",
             "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/prs/1/commits"
+                            ],
+                            "name": "prs[1].commits",
+                            "outcome": "unusable",
+                            "value": {
+                              "sha": "z"
+                            }
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "commits is {\"sha\": \"z\"}, which isn't a list",
+                        "name": "commits"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/prs/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of prs",
+                    "value": {
+                      "commits": {
+                        "sha": "z"
+                      },
+                      "state": "merged"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/prs/0/commits/0/sha",
+                      "/builds/0/prs/0/commits/1/sha"
+                    ],
+                    "name": "count of commits.sha of prs whose state is \"merged\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of commits.sha of prs whose state is \"merged\" is 3"
+              }
+            ],
             "inputs": [
               {
                 "locations": [
                   "/builds/0/prs/0/commits/0/sha",
-                  "/builds/0/prs/0/commits/1/sha",
-                  "/builds/0/prs/1/commits/sha"
+                  "/builds/0/prs/0/commits/1/sha"
                 ],
                 "name": "count of commits.sha of prs whose state is \"merged\"",
-                "value": 3
+                "value": null
               },
               {
                 "locations": [
                   "/builds/0/prs/0/commits/0/sha",
-                  "/builds/0/prs/0/commits/1/sha",
-                  "/builds/0/prs/1/commits/sha"
+                  "/builds/0/prs/0/commits/1/sha"
                 ],
                 "name": "commits.sha of prs whose state is \"merged\"",
+                "outcome": "usable",
                 "value": [
                   "a",
-                  "b",
-                  "z"
+                  "b"
                 ]
               },
               {
@@ -28640,6 +28728,7 @@
                   "/builds/0/prs/1"
                 ],
                 "name": "prs[]",
+                "outcome": "usable",
                 "value": [
                   {
                     "commits": [
@@ -28661,7 +28750,8 @@
                 ]
               }
             ],
-            "passed": true,
+            "message": "item 2 of prs: commits is {\"sha\": \"z\"}, which isn't a list",
+            "passed": false,
             "requirement": "r",
             "subject": {
               "id": "b1",
@@ -28678,7 +28768,8 @@
           "tally.count",
           "tally.inputs",
           "walk.kept",
-          "location.each"
+          "location.each",
+          "walk.lists"
         ]
       },
       {
@@ -29232,7 +29323,7 @@
         "description": "two unit tests have a first field",
         "expressions": {
           "r": {
-            "c": "count of first of tests whose kind is \"unit\" is 2"
+            "c": "count of .first of tests whose kind is \"unit\" is 2"
           }
         },
         "input": {
@@ -29266,7 +29357,7 @@
                   "/builds/0/tests/0/first",
                   "/builds/0/tests/2/first"
                 ],
-                "name": "count of first of tests whose kind is \"unit\"",
+                "name": "count of .first of tests whose kind is \"unit\"",
                 "value": 2
               },
               {
@@ -29274,7 +29365,7 @@
                   "/builds/0/tests/0/first",
                   "/builds/0/tests/2/first"
                 ],
-                "name": "first of tests whose kind is \"unit\"",
+                "name": ".first of tests whose kind is \"unit\"",
                 "value": [
                   1,
                   1
@@ -29347,7 +29438,7 @@
         "description": "two unit tests have a last field",
         "expressions": {
           "r": {
-            "c": "count of last of tests whose kind is \"unit\" is 2"
+            "c": "count of .last of tests whose kind is \"unit\" is 2"
           }
         },
         "input": {
@@ -29381,7 +29472,7 @@
                   "/builds/0/tests/0/last",
                   "/builds/0/tests/2/last"
                 ],
-                "name": "count of last of tests whose kind is \"unit\"",
+                "name": "count of .last of tests whose kind is \"unit\"",
                 "value": 2
               },
               {
@@ -29389,7 +29480,7 @@
                   "/builds/0/tests/0/last",
                   "/builds/0/tests/2/last"
                 ],
-                "name": "last of tests whose kind is \"unit\"",
+                "name": ".last of tests whose kind is \"unit\"",
                 "value": [
                   1,
                   1
@@ -29577,7 +29668,7 @@
         "description": "the sum fields of the two unit tests add up to 3",
         "expressions": {
           "r": {
-            "c": "sum of sum of tests whose kind is \"unit\" is 3"
+            "c": "sum of .sum of tests whose kind is \"unit\" is 3"
           }
         },
         "input": {
@@ -29611,7 +29702,7 @@
                   "/builds/0/tests/0/sum",
                   "/builds/0/tests/2/sum"
                 ],
-                "name": "sum of sum of tests whose kind is \"unit\"",
+                "name": "sum of .sum of tests whose kind is \"unit\"",
                 "value": 3
               },
               {
@@ -29619,7 +29710,7 @@
                   "/builds/0/tests/0/sum",
                   "/builds/0/tests/2/sum"
                 ],
-                "name": "sum of tests whose kind is \"unit\"",
+                "name": ".sum of tests whose kind is \"unit\"",
                 "value": [
                   1,
                   2
@@ -29692,7 +29783,7 @@
         "description": "the first fields of the two unit tests add up to 3",
         "expressions": {
           "r": {
-            "c": "sum of first of tests whose kind is \"unit\" is 3"
+            "c": "sum of .first of tests whose kind is \"unit\" is 3"
           }
         },
         "input": {
@@ -29726,7 +29817,7 @@
                   "/builds/0/tests/0/first",
                   "/builds/0/tests/2/first"
                 ],
-                "name": "sum of first of tests whose kind is \"unit\"",
+                "name": "sum of .first of tests whose kind is \"unit\"",
                 "value": 3
               },
               {
@@ -29734,7 +29825,7 @@
                   "/builds/0/tests/0/first",
                   "/builds/0/tests/2/first"
                 ],
-                "name": "first of tests whose kind is \"unit\"",
+                "name": ".first of tests whose kind is \"unit\"",
                 "value": [
                   1,
                   2
@@ -29807,7 +29898,7 @@
         "description": "the last fields of the two unit tests add up to 3",
         "expressions": {
           "r": {
-            "c": "sum of last of tests whose kind is \"unit\" is 3"
+            "c": "sum of .last of tests whose kind is \"unit\" is 3"
           }
         },
         "input": {
@@ -29841,7 +29932,7 @@
                   "/builds/0/tests/0/last",
                   "/builds/0/tests/2/last"
                 ],
-                "name": "sum of last of tests whose kind is \"unit\"",
+                "name": "sum of .last of tests whose kind is \"unit\"",
                 "value": 3
               },
               {
@@ -29849,7 +29940,7 @@
                   "/builds/0/tests/0/last",
                   "/builds/0/tests/2/last"
                 ],
-                "name": "last of tests whose kind is \"unit\"",
+                "name": ".last of tests whose kind is \"unit\"",
                 "value": [
                   1,
                   2

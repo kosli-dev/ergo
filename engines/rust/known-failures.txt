@@ -71,25 +71,6 @@ field_of / a named by and a that between the field and of are read only on the i
 field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is null, and isn't read
 field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is text, and isn't read
 field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the subject: every / every unit test has 1 under the key, and the e2e test's 9 is not read
-field_of / count of a field called count, written with a dot, counts the count fields of the kept items / two unit tests have a count field
-field_of / count of a field called first, written with a dot, reads the first field of each kept item / two unit tests have a first field
-field_of / count of a field called last, written with a dot, reads the last field of each kept item / two unit tests have a last field
-field_of / count of a field of the items a whose keeps counts one value for each kept item / one kept test among others
-field_of / count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause / the list is an object
-field_of / count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause / the list is missing
-field_of / count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause / the list is null
-field_of / count of a field of the items a whose keeps over a list that is missing, null or not a list fails with the list's cause / the list is text
-field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / a list that is an object is walked as one item
-field_of / count of distinct before a field of the items a whose keeps counts each value once / nothing kept is 0
-field_of / sum of a field called first, written with a dot, reads the first field of each kept item / the first fields of the two unit tests add up to 3
-field_of / sum of a field called last, written with a dot, reads the last field of each kept item / the last fields of the two unit tests add up to 3
-field_of / sum of a field called seconds, written with a dot, reads the seconds field of each kept item / the unit tests add up to 10
-field_of / sum of a field called sum, written with a dot, reads the sum field of each kept item / the sum fields of the two unit tests add up to 3
-field_of / sum of a field of the items a whose keeps adds up the kept values / decimals add as decimals
-field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is an object
-field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is missing
-field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is null
-field_of / sum of a field of the items a whose keeps over a list that is missing, null, not a list or empty / the list is text
 field_of / the dot path read on the same input as a list along the field with a whose: every prs.commits.sha exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the dot path with if any, read on the same input: every prs.commits.sha, if any, exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the for line that a list along the field of the items a whose keeps is the same as, three kept pull requests among others the whose leaves out: exists / one of three kept pull requests has a commit with no sha

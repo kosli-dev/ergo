@@ -37,7 +37,7 @@ known_differences := {
 	"field_of / count of a field with that in front of the list counts the kept values that pass the that / two kept values pass",
 	"field_of / count of a field with two whose after the list keeps the items both keep / only the test that is unit and ok is kept",
 	"field_of / count of a field with two whose after the list keeps the items both keep / two are kept: two is not one",
-	"field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / a list that is an object is walked as one item",
+	"field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / a list that is an object beside a list fails as unusable, as the dot path does",
 	"field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / an empty list of a kept pull request adds nothing (tally.walk), so two commits are not three",
 	"field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / four commits are not three",
 	"field_of / count of a list along the field of the items a whose keeps counts the values of the kept items' lists / two commits and one commit of two merged pull requests are three, and the open pull request's commit is not counted",
