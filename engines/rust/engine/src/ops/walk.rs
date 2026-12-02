@@ -50,6 +50,9 @@ impl Walk {
 
     pub fn refs(&self) -> Vec<Path> {
         let mut refs = path::step_refs(&self.path);
+        if let Some(field) = &self.field {
+            refs.extend(path::step_refs(&field.path));
+        }
         for check in self.whose.iter().chain(std::iter::once(&*self.check)) {
             refs.extend(check.refs());
         }
