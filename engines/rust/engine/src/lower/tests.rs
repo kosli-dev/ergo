@@ -547,6 +547,31 @@ fn a_named_by_in_front_of_a_list_with_a_whose_is_not_supported_yet() {
 }
 
 #[test]
+fn the_subjects_name_as_a_key_of_the_field_in_front_of_a_list_is_outside_a_relative_clause() {
+    let scope = Scope::new().with_subject("pr");
+    let problems = |text: &str| -> BTreeSet<String> {
+        lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope)
+            .err()
+            .unwrap_or_default()
+            .into_iter()
+            .collect()
+    };
+    let whole = "named by pr: pr is the whole subject, so it can't name a key".to_string();
+    assert_eq!(
+        problems(r#"every m named by pr.key of tests whose kind is "unit" is 1"#),
+        BTreeSet::from([whole.clone(), FIELD_NAMED_BY_UNSUPPORTED.to_string()])
+    );
+    assert_eq!(
+        problems("every tests.m named by pr.key is 1"),
+        BTreeSet::from([whole])
+    );
+    assert_eq!(
+        problems(r#"every m that is not n named by pr.key of tests whose kind is "unit" is 1"#),
+        BTreeSet::from([FIELD_NAMED_BY_UNSUPPORTED.to_string()])
+    );
+}
+
+#[test]
 fn a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_keeps() {
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
