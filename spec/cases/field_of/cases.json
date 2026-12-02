@@ -9008,7 +9008,7 @@
                       }
                     ],
                     "kind": "list",
-                    "message": "prs is [{\"state\": \"open\", \"commits\": [{\"sha\": \"ok\"}]}]",
+                    "message": "prs is [{\"commits\": [{\"sha\": \"ok\"}], \"state\": \"open\"}]",
                     "name": "prs"
                   }
                 ],
@@ -9046,7 +9046,7 @@
                 ]
               }
             ],
-            "message": "prs is [{\"state\": \"open\", \"commits\": [{\"sha\": \"ok\"}]}]",
+            "message": "prs is [{\"commits\": [{\"sha\": \"ok\"}], \"state\": \"open\"}]",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -9783,7 +9783,7 @@
                       }
                     ],
                     "kind": "list",
-                    "message": "prs is [{\"state\": \"open\", \"commits\": [{\"sha\": \"ok\"}]}]",
+                    "message": "prs is [{\"commits\": [{\"sha\": \"ok\"}], \"state\": \"open\"}]",
                     "name": "prs"
                   }
                 ],
@@ -9821,7 +9821,7 @@
                 ]
               }
             ],
-            "message": "prs is [{\"state\": \"open\", \"commits\": [{\"sha\": \"ok\"}]}]",
+            "message": "prs is [{\"commits\": [{\"sha\": \"ok\"}], \"state\": \"open\"}]",
             "passed": false,
             "requirement": "r",
             "subject": {
