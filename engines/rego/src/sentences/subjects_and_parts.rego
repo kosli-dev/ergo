@@ -720,12 +720,16 @@ _p_named_by_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref
 
 _p_subject_keyed(tree, at, ref, subject) if {
 	ref.steps[0] == subject
-	"where" in at
+	_p_in_clause(at)
 	count(at) > 0
 	is_number(at[count(at) - 1])
 	steps := object.get(tree, array.slice(at, 0, count(at) - 1), [])
 	is_string(steps[at[count(at) - 1] + 1])
 }
+
+_p_in_clause(at) if "where" in at
+
+_p_in_clause(at) if "field_of_where" in at
 
 _p_named_by_message(name, subject) := concat("", ["named by ", name, ": ", name, " is the whole subject, so it can't name a key"]) if name == subject
 
