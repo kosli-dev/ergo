@@ -65,6 +65,11 @@ field_of / a list along the field of the items a whose keeps, three of them kept
 field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / a commit has no sha
 field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / no pull request is merged
 field_of / a list along the field of the items a whose keeps: the whose keeps no pull request, with a list of pull requests, an empty list, and as a missing or null list / no pull request is merged
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is 3, and isn't read
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is a list, and isn't read
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is missing, and isn't read
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is null, and isn't read
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is text, and isn't read
 field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the subject: every / every unit test has 1 under the key, and the e2e test's 9 is not read
 field_of / the dot path read on the same input as a list along the field with a whose: every prs.commits.sha exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the dot path with if any, read on the same input: every prs.commits.sha, if any, exists / a commit has no sha, and a pull request that is not merged is read too
