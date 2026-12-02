@@ -732,6 +732,18 @@ A side of `compare` can also be `count_of` or `sum_of`, each with a path, `whose
 
 **[walk.member.not_an_object]** A value the path of `member of` ends at that is there but isn't an object, a list, text, a number or true or false, fails as `unusable`, named with the message a check gives where it needs an object, like `statuses is ["DONE"], which isn't an object`, and has a `list` entry in `failures`. A value that is missing or `null` gives `absent` or `null` as any path does. The row's input for the object then has the `outcome` `unusable`, `absent` or `null`, as [row.parts](#what-a-row-shows) says. This holds on a `count of` or a `sum of` whose path has no list along it, and on a `for` line's second list. When an `every member of` sentence walks a list on the way and no object is found at any of its ends, the input takes the worst of what the ends hold, in the order [Causes](#causes) gives, whatever the order of the items: `every member of rs.statuses is "DONE"` with `rs` holding `[{"statuses": null}, {"statuses": 3}]` has the input `rs[].statuses` with the `outcome` `unusable`.
 
+**[walk.kept]** `every <field> of <list> whose <conditions>` is checked as `every <list> whose <conditions>` is, with the field as the path the basic check reads on each item: an item is left in as [walk.items](#every-and-some) says, and a `that` between the field and `of` is a `whose` on the field. So a kept item whose field is missing fails as `absent`, an item a `whose` can't decide fails with its cause, and a failed item is named by its place in the list, like `item 3 of tests`. With no item left in, `every` fails as `value` and passes with `, if any,`, as [walk.every](#every-and-some) says, and `some` fails as [walk.some](#every-and-some) says. A list along the field isn't walked: the item fails as `unusable`, as a path that meets a list does. The row's `inputs` are those of `every <list> whose <conditions>`, and one more entry, named by the sentence's words from the field to its last condition, like `status of tests whose kind is "unit"`, holding the field of each item left in, in list order, `null` where it is missing, with where each was read ([location.read](#where-a-value-was-read)). That entry isn't an input of the assertion.
+
+<!-- examples: walk.kept -->
+
+**Examples**
+
+| Check                                                    | Input                                                                                     | Result                                 |
+|----------------------------------------------------------|-------------------------------------------------------------------------------------------|----------------------------------------|
+| `every status of tests whose kind is "unit" is "passed"` | `{"builds": [{"id": "b", "tests": [{"kind": "e2e"}, {"kind": "unit", "status": "no"}]}]}` | value, item 2 of tests: status is "no" |
+
+<!-- end examples -->
+
 ## `for`
 
 `for` takes `items`, one or two, each with `every` or `some`, a path, `whose`, `if_any`, an alias and, when the item has it, `distinct` or `member`, and `checks` and `assertions`, as `all_of` does. It's what a check with a `for` line reads into, see [sentence.for.line](syntax.md#the-for-line).
