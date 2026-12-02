@@ -206,20 +206,13 @@ jobs:
 
   tests-wasm:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 2
     strategy:
       matrix:
         part: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v7
-      - uses: open-policy-agent/setup-opa@v2
-        with:
-          version: 1.23.0
-      - name: Run the tests compiled to Wasm
-        env:
-          PART: ${{ matrix.part }}
-          PARTS: 4
-        run: .github/wasm-tests.sh
+      - name: Wasm tests run nightly on OPA 1.23.0 (nightly.yml), and tests-wasm-js runs on every pull request
+        run: echo "Wasm tests run nightly"
 
   tests-compiled-policy:
     if: github.event.action != 'edited'
