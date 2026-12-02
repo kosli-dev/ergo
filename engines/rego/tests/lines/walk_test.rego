@@ -272,3 +272,13 @@ test_the_field_read_through_a_key_holds_what_was_read_where_it_was_read if {
 	r.inputs[0].locations == ["~~/tests/0/m/a", "~~/tests/1/m/a", "~~/tests/2"]
 	[[f.path, f.value, f.locations] | some f in r.failed] == [["tests[1].m.a", 2, ["~~/tests/1/m/a"]], ["tests[2].m.a", null, ["~~/tests/2"]]]
 }
+
+test_the_field_of_an_item_is_read_step_by_step_and_stops_as_a_walk_stops if {
+	ergo._walk_field_read({"v": {"n": 1}}, ["v", "n"]) == 1
+	ergo._walk_field_read({"v": {"n": null}}, ["v", "n"]) == null
+	ergo._walk_field_read({"v": [5, 6]}, ["v", 1]) == 6
+	ergo._walk_field_read({"v": {}}, ["v", "n"]) == ergo._absent
+	ergo._walk_field_read({"v": null}, ["v", "n"]) == ergo._absent
+	ergo._walk_field_read({"v": "s"}, ["v", "n"]) == ergo._unusable_mark
+	ergo._walk_field_read({"v": [5]}, ["v", "n"]) == ergo._unusable_mark
+}

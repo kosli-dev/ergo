@@ -464,10 +464,7 @@ _walk_field_entry(check, e) := object.union(object.remove(e, ["c", "v", "r"]), {
 
 _walk_field_reads(v, keys) := [object.get({"v": v}, array.concat(["v"], array.slice(keys, 0, j)), _absent) | some j in numbers.range(0, count(keys))]
 
-_walk_field_read(v, keys) := v if {
-	_walk_marked(v)
-	_ = keys
-} else := x if {
+_walk_field_read(v, keys) := x if {
 	x := _walk_field_reads(v, keys)[count(keys)]
 	x != _absent
 } else := _walk_read(vals[j - 1], keys[j - 1], null, null) if {
