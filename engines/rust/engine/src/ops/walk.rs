@@ -29,6 +29,7 @@ pub struct Walk {
 pub struct Field {
     pub name: String,
     pub path: Path,
+    pub that: usize,
 }
 
 impl Walk {
@@ -1483,26 +1484,32 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
         .iter()
         .filter(|check| empty_root(check, ctx))
         .collect();
+    let field_from = walk.whose.len() - walk.field.as_ref().map_or(0, |field| field.that);
     walked
         .items
         .iter()
         .map(|item| {
             at.subject = item.item.clone();
             at.label = None;
-            let focus = focus_ctx(item, ctx);
-            let verdicts: Vec<(&Check, Verdict, bool)> = walk
+            let on_field = field_item(walk, item, &at);
+            let verdicts: Vec<(&Check, Verdict, bool, &WalkItem)> = walk
                 .whose
                 .iter()
-                .map(|check| {
-                    let (verdict, lost) = focus_verdict(check, item, &at, &focus);
-                    (check, verdict, lost)
+                .enumerate()
+                .map(|(index, check)| {
+                    let read = match &on_field {
+                        Some(field) if index >= field_from => field,
+                        _ => item,
+                    };
+                    let (verdict, lost) = focus_verdict(check, read, &at, &focus_ctx(read, ctx));
+                    (check, verdict, lost, read)
                 })
                 .collect();
             let guarded = verdicts
                 .iter()
-                .any(|(check, v, _)| leaves_out(check, v.cause));
+                .any(|(check, v, _, _)| leaves_out(check, v.cause));
             let failing = || {
-                verdicts.iter().filter(|(check, v, _)| {
+                verdicts.iter().filter(|(check, v, _, _)| {
                     !guarded
                         && (v.cause.is_failure()
                             || emptied.iter().any(|empty| std::ptr::eq(*empty, *check)))
@@ -1510,17 +1517,17 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
             };
             let undecided = failing().next().is_some();
             let own = failing()
-                .filter(|(check, _, _)| !check.flawed(ctx))
-                .find_map(|(check, _, lost)| {
-                    item_own(check, item, walked, ctx).map(|said| (*check, *lost, said))
+                .filter(|(check, _, _, _)| !check.flawed(ctx))
+                .find_map(|(check, _, lost, read)| {
+                    item_own(check, read, walked, ctx).map(|said| (*check, *lost, said, *read))
                 })
                 .or_else(|| {
-                    failing().find_map(|(check, verdict, _)| {
+                    failing().find_map(|(check, verdict, _, read)| {
                         walked_root_said(check, ctx, verdict.cause)
-                            .map(|said| (*check, false, said))
+                            .map(|said| (*check, false, said, *read))
                     })
                 });
-            let kept = !verdicts.iter().any(|(_, v, _)| v.cause == Cause::Value);
+            let kept = !verdicts.iter().any(|(_, v, _, _)| v.cause == Cause::Value);
             let leaf_check = walk.check.with_left(leaf_path(walk, item));
             let leaf = run_check(&leaf_check, &at);
             let end = field_end(walk, walked, item, &at);
@@ -1530,34 +1537,34 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                 && (!undecided
                     || own.is_none()
                         && leaf.cause.is_failure()
-                        && failing().all(|(check, _, _)| reads_focus(check)));
+                        && failing().all(|(check, _, _, _)| reads_focus(check)));
             let alone = reached.then_some(leaf.cause).filter(|cause| {
                 (super::lists::text_stand_in(&leaf_check, &at).is_some()
                     || leaf_roots.iter().any(|root| root.cause == *cause))
                     && !leaf_walked.iter().any(|root| root.cause == *cause)
             });
-            let failure = if let Some((_, true, said)) = own {
+            let failure = if let Some((_, true, said, read)) = own {
                 Some((
                     Failure {
                         wants_object: false,
                         msg: clause::text(std::slice::from_ref(&said)),
-                        order: item.end_segs.clone(),
-                        said: walked.item_name_dotted(&item.end_segs),
-                        rank: rank_of(&walk.path.start, &item.end_segs),
-                        path: walked.name_of(&item.end_segs, item.unaliased),
+                        order: read.end_segs.clone(),
+                        said: walked.item_name_dotted(&read.end_segs),
+                        rank: rank_of(&walk.path.start, &read.end_segs),
+                        path: walked.name_of(&read.end_segs, item.unaliased),
                         item: walked.name_of(&item.item_segs, item.unaliased),
                         cause: said.cause,
                         value: Value::Null,
-                        location: Some(item.end_location.clone()),
+                        location: Some(read.end_location.clone()),
                         copies: Vec::new(),
                         seen: Some((item.item.value.clone(), item.item.location.clone())),
                         outcome: None,
                     },
                     said,
                 ))
-            } else if let Some((check, false, said)) = own {
-                let at = &focus;
-                let item_segs = focus_segs(item, check);
+            } else if let Some((check, false, said, read)) = own {
+                let at = &focus_ctx(read, ctx);
+                let item_segs = focus_segs(read, check);
                 let named = named_side_of(check, at, |path| {
                     !reads_outside(path) && path.start != Start::Params
                 });
@@ -1713,6 +1720,47 @@ fn kept_field_input(walk: &Walk, walked: &Walked, judged: &[Judged], ctx: &Ctx) 
         state: Outcome::Found,
         null_at: None,
         worked: false,
+    })
+}
+
+fn field_item<'a>(walk: &Walk, item: &WalkItem<'a>, at: &Ctx<'a>) -> Option<WalkItem<'a>> {
+    let field = walk.field.as_ref()?;
+    let mut segs = Vec::new();
+    for step in &field.path.steps {
+        match step {
+            Step::Key(key) => segs.push(Seg::Key(key.clone())),
+            Step::Index(index) => segs.push(Seg::Index(*index)),
+            Step::Field(key) | Step::Ref(key) => match path::read(key, at).value {
+                Some(Value::String(name)) => segs.push(Seg::Key(name.clone())),
+                _ => break,
+            },
+            Step::Members => break,
+        }
+    }
+    let read = path::read(&leaf_path(walk, item), at);
+    let off_object = !item.item.value.is_object() && matches!(segs.first(), Some(Seg::Key(_)));
+    let miss = match (off_object, read.outcome, read.value) {
+        (true, _, _) => Cause::NotAnObject,
+        (_, Outcome::Absent, _) => Cause::Absent,
+        (_, Outcome::Null, _) | (_, _, Some(Value::Null)) => Cause::Null,
+        _ => Cause::Unusable,
+    };
+    let mut rest = item.rest.clone();
+    rest.extend(segs.iter().cloned());
+    let mut end_segs = item.end_segs.clone();
+    end_segs.extend(segs);
+    Some(WalkItem {
+        item: item.item.clone(),
+        item_segs: item.item_segs.clone(),
+        rest,
+        end: match read.outcome {
+            Outcome::Found | Outcome::Null => read.value,
+            _ => None,
+        },
+        miss,
+        end_location: read.location.unwrap_or_else(|| item.end_location.clone()),
+        end_segs,
+        unaliased: item.unaliased,
     })
 }
 

@@ -536,12 +536,16 @@ fn a_that_in_front_of_the_list_keeps_the_items_by_their_field() {
     else {
         panic!("the that in front of the list doesn't lower");
     };
-    let Ok(Check::Walk(whose)) =
-        lower(r#"every tests whose kind is "unit" and whose status is not "skipped" is "passed""#)
-    else {
+    let Ok(Check::Walk(items)) = lower(r#"every tests whose kind is "unit" is "passed""#) else {
         panic!("the walk doesn't lower");
     };
-    assert_eq!(that.whose, whose.whose);
+    let Ok(Check::Walk(dotted)) = lower(r#"every tests.status that is not "skipped" is "passed""#)
+    else {
+        panic!("the dot path doesn't lower");
+    };
+    assert_eq!(that.whose[..1], items.whose[..]);
+    assert_eq!(that.whose[1..], dotted.whose[..]);
+    assert_eq!(that.field.map(|field| field.that), Some(1));
 }
 
 #[test]

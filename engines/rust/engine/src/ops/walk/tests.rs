@@ -2570,6 +2570,7 @@ fn kept_status(subject: Value) -> Run {
     walk.field = Some(Field {
         name: "status of tests whose kind is \"unit\"".to_string(),
         path: at(Start::Subject, &["status"]),
+        that: 0,
     });
     row(&walk, subject)
 }
@@ -2629,6 +2630,7 @@ fn the_entry_of_the_kept_fields_belongs_to_the_walk_and_not_to_its_assertion() {
     walk.field = Some(Field {
         name: "status of tests whose kind is \"unit\"".to_string(),
         path: at(Start::Subject, &["status"]),
+        that: 0,
     });
     let subject = json!({"tests": []});
     let input = json!({});

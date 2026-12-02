@@ -1051,22 +1051,25 @@ fn field_path(field: &s::FieldOf) -> s::Path {
 
 fn kept_whose(whose: &[s::Condition], field: Option<&s::FieldOf>) -> Vec<s::Condition> {
     let mut all = whose.to_vec();
-    if let Some(field) = field {
-        let on_field = field_path(field);
-        all.extend(field.that.iter().map(|condition| match &condition.left {
-            s::Left::Path(path) if path.start == s::Start::That => {
-                let mut read = on_field.clone();
-                read.steps.extend(path.steps.iter().cloned());
-                s::Condition {
-                    left: s::Left::Path(read),
-                    phrase: condition.phrase.clone(),
-                    that: false,
-                }
-            }
-            _ => condition.clone(),
-        }));
-    }
+    all.extend(field.into_iter().flat_map(|field| field.that.iter().cloned()));
     all
+}
+
+fn keys_on_subject(read: path::Path) -> path::Path {
+    path::Path {
+        steps: read
+            .steps
+            .into_iter()
+            .map(|step| match step {
+                Step::Field(key) if key.start == Start::Subject => Step::Field(Box::new(path::Path {
+                    start: path::root(false),
+                    steps: key.steps,
+                })),
+                other => other,
+            })
+            .collect(),
+        ..read
+    }
 }
 
 pub fn lower_quantified(
@@ -1118,7 +1121,8 @@ pub fn lower_quantified(
                 let list_whose = &whose[..whose.len() - written.that.len()];
                 Some(crate::ops::walk::Field {
                     name: s::print_kept(written, path, list_whose, &names),
-                    path: read,
+                    path: keys_on_subject(read),
+                    that: written.that.len(),
                 })
             }
             Err(found) => {
