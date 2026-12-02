@@ -205,3 +205,12 @@ test_a_whose_after_the_list_that_does_not_read_is_never_dropped if {
 		"problems" in object.keys(ergo._sentence(text))
 	}
 }
+
+test_the_subjects_name_on_the_right_of_a_that_in_front_of_the_list_reads_the_subject_as_in_a_whose if {
+	every text in [
+		`every status that is not build.k of tests whose kind is "unit" is "passed"`,
+		`every tests whose kind is "unit" and whose status is not build.k is "passed"`,
+	] {
+		ergo._p_subject_follow_problems({"assert": text}, [text], "", {"subject": "build"}) == set()
+	}
+}
