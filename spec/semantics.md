@@ -497,6 +497,8 @@ Follows from:
 - [message.items](#messages): the lead of an item.
 - [message.print](#messages): how a value prints.
 
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
 <!-- examples: message.alias -->
 
 **Examples**
@@ -541,6 +543,8 @@ Follows from:
 
 - [message.items](#messages): the lead of an item and of an item of a list in it.
 - [message.join](#messages): the order of the sentences outside a `for` line.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- examples: message.join.for -->
 
