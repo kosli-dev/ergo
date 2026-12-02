@@ -417,7 +417,7 @@ pub fn walk<'a>(path: &Path, ctx: &Ctx<'a>, options: Options) -> Walked<'a> {
     walk_kept(path, ctx, options, None)
 }
 
-fn walk_kept<'a>(
+pub(super) fn walk_kept<'a>(
     path: &Path,
     ctx: &Ctx<'a>,
     options: Options,

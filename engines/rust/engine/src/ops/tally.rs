@@ -225,15 +225,15 @@ impl Tally {
                     if let Term::Counted(counted) = term
                         && !walk::path_needs_an_object_subject(&counted.path, ctx)
                     {
-                        let walked = walk::walk(
-                            &counted.path,
-                            &outer,
-                            Options {
-                                if_any: false,
-                                empty_adds_nothing: true,
-                            },
-                        );
-                        out.push((walked.name, counted_said(counted, ctx).1));
+                        let (walked, _, listed) = counted_walk(counted, &outer);
+                        let rich = counted_said(counted, ctx).1;
+                        match (&counted.keep, listed) {
+                            (Some(keep), Some(listed)) => {
+                                out.push((keep.name.clone(), rich));
+                                out.push((listed.walked.name, Vec::new()));
+                            }
+                            _ => out.push((walked.name, rich)),
+                        }
                     }
                 }
             }
@@ -587,10 +587,23 @@ fn outer_ctx<'a>(ctx: &Ctx<'a>) -> Ctx<'a> {
     outer
 }
 
+fn empty_kept(keep: &Keep) -> Input {
+    Input {
+        name: keep.name.clone(),
+        value: Value::Array(Vec::new()),
+        locations: Vec::new(),
+        part: None,
+        state: crate::path::Outcome::Found,
+        null_at: None,
+        worked: false,
+    }
+}
+
 fn counted_entries(
     counted: &Counted,
     result: &Result<Number, Cause>,
     list: Input,
+    listed: Option<Input>,
     outside: Vec<Input>,
     ctx: &Ctx,
 ) -> (Vec<Input>, Vec<String>) {
@@ -612,9 +625,145 @@ fn counted_entries(
         worked: true,
     }];
     entries.push(list);
+    entries.extend(listed);
     entries.extend(super::field_inputs(&counted.path, ctx));
     entries.extend(outside);
     (entries, located)
+}
+
+type Found = Vec<(Clause, Vec<walk::Seg>, Option<Value>)>;
+
+struct Listed<'a> {
+    walked: walk::Walked<'a>,
+    found: Found,
+    causes: Vec<Cause>,
+    undecided: bool,
+}
+
+fn counted_walk<'a>(
+    counted: &Counted,
+    outer: &Ctx<'a>,
+) -> (walk::Walked<'a>, Path, Option<Listed<'a>>) {
+    let options = Options {
+        if_any: false,
+        empty_adds_nothing: true,
+    };
+    let Some(keep) = &counted.keep else {
+        return (
+            walk::walk(&counted.path, outer, options),
+            counted.path.clone(),
+            None,
+        );
+    };
+    let listed = walk::walk(&keep.list, outer, options);
+    let level = listed.walked.iter().next_back().copied();
+    let (Some(level), None) = (level, listed.unreadable) else {
+        return (
+            listed.clone(),
+            keep.list.clone(),
+            Some(Listed {
+                walked: listed,
+                found: Vec::new(),
+                causes: Vec::new(),
+                undecided: false,
+            }),
+        );
+    };
+    let whose: Vec<&Check> = keep.whose.iter().collect();
+    let roots = super::message::root_clauses(&whose, outer);
+    let emptied: Vec<&Check> = whose
+        .iter()
+        .copied()
+        .filter(|check| walk::empty_root(check, outer))
+        .collect();
+    let mut any_undecided = !emptied.is_empty();
+    let mut causes: Vec<Cause> = roots.iter().map(|root| root.cause).collect();
+    let mut found: Found = Vec::new();
+    let mut kept = std::collections::BTreeSet::new();
+    let mut at = outer.clone();
+    for item in &listed.items {
+        at.subject = item.item.clone();
+        at.label = None;
+        let focus = walk::focus_ctx(item, outer);
+        let name = listed.item_name(&item.item_segs);
+        let verdicts: Vec<(&Check, Cause, bool)> = keep
+            .whose
+            .iter()
+            .map(|check| {
+                let (verdict, lost) = walk::focus_verdict(check, item, &at, &focus);
+                (check, verdict.cause, lost)
+            })
+            .collect();
+        let guarded = verdicts
+            .iter()
+            .any(|(check, cause, _)| walk::leaves_out(check, *cause));
+        let mut undecided = false;
+        for (check, cause, lost) in verdicts.iter().filter(|_| !guarded) {
+            if !cause.is_failure() && !emptied.iter().any(|empty| std::ptr::eq(*empty, *check)) {
+                continue;
+            }
+            undecided = true;
+            match walk::item_own(check, item, &listed, outer) {
+                Some(said) => {
+                    causes.push(said.cause);
+                    let read = if *lost {
+                        ItemRead::End(Value::Null)
+                    } else {
+                        ItemRead::Field(check)
+                    };
+                    let record = own_item(&said, &name)
+                        .then(|| {
+                            item_record(&listed, item, &focus, read, said.cause, &said_text(&said))
+                        })
+                        .flatten();
+                    found.push((said, item.item_segs.clone(), record));
+                }
+                None if roots.is_empty() => causes.push(*cause),
+                None => {}
+            }
+        }
+        any_undecided |= undecided;
+        if !undecided && verdicts.iter().all(|(_, cause, _)| *cause != Cause::Value) {
+            kept.insert(item.item_segs.clone());
+        }
+    }
+    if any_undecided {
+        causes.extend(
+            super::message::walked_root_clauses(&whose, outer)
+                .iter()
+                .map(|root| root.cause),
+        );
+    } else {
+        causes.extend(
+            with_text_lists(Vec::new(), &whose, outer)
+                .iter()
+                .map(|root| root.cause),
+        );
+    }
+    (
+        walk::walk_kept(&counted.path, outer, options, Some((level, &kept))),
+        counted.path.clone(),
+        Some(Listed {
+            walked: listed,
+            found,
+            causes,
+            undecided: any_undecided,
+        }),
+    )
+}
+
+fn all_whose(counted: &Counted) -> Vec<&Check> {
+    counted
+        .keep
+        .iter()
+        .flat_map(|keep| keep.whose.iter())
+        .chain(counted.whose.iter())
+        .collect()
+}
+
+fn kept_list(counted: &Counted, listed: &Listed, outer: &Ctx) -> Option<Input> {
+    let keep = counted.keep.as_ref()?;
+    Some(walked_list(&listed.walked, &keep.list, outer))
 }
 
 fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
@@ -622,7 +771,12 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
     if walk::path_needs_an_object_subject(&counted.path, ctx) {
         let result = Err(Cause::NotAnObject);
         let list = Input {
-            name: name::name(&counted.path),
+            name: name::name(
+                counted
+                    .keep
+                    .as_ref()
+                    .map_or(&counted.path, |keep| &keep.list),
+            ),
             value: Value::Array(Vec::new()),
             locations: Vec::new(),
             part: None,
@@ -630,34 +784,43 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             null_at: None,
             worked: false,
         };
-        let whose: Vec<&Check> = counted.whose.iter().collect();
+        let whose = all_whose(counted);
         let mut outside = walk::outside_inputs_of(&whose, &outer);
         outside.sort_by(|a, b| a.name.cmp(&b.name));
-        let (entries, located) = counted_entries(counted, &result, list, outside, ctx);
+        let (list, listed) = match &counted.keep {
+            Some(keep) => (empty_kept(keep), Some(list)),
+            None => (list, None),
+        };
+        let (entries, located) = counted_entries(counted, &result, list, listed, outside, ctx);
         return Worked {
             entries,
             located,
             result,
         };
     }
-    let walked = walk::walk(
-        &counted.path,
-        &outer,
-        Options {
-            if_any: false,
-            empty_adds_nothing: true,
-        },
-    );
-    let whose: Vec<&Check> = counted.whose.iter().collect();
-    let mut outside = walk::outside_inputs_of(&whose, &outer);
+    let (walked, _, listed) = counted_walk(counted, &outer);
+    let every_whose = all_whose(counted);
+    let mut outside = walk::outside_inputs_of(&every_whose, &outer);
     outside.sort_by(|a, b| a.name.cmp(&b.name));
+    let whose: Vec<&Check> = counted.whose.iter().collect();
     let roots = super::message::root_clauses(&whose, &outer);
     if let Some(outcome) = walked.unreadable {
         let own = outcome.cause().unwrap_or(Cause::Unusable);
-        let result =
-            Err(Cause::worst(roots.iter().map(|root| root.cause).chain([own])).unwrap_or(own));
+        let every_root = super::message::root_clauses(&every_whose, &outer);
+        let result = Err(Cause::worst(
+            every_root
+                .iter()
+                .map(|root| root.cause)
+                .chain(
+                    listed
+                        .iter()
+                        .flat_map(|listed| listed.causes.iter().copied()),
+                )
+                .chain([own]),
+        )
+        .unwrap_or(own));
         let list = Input {
-            name: walked.name,
+            name: walked.name.clone(),
             value: Value::Array(Vec::new()),
             locations: Vec::new(),
             part: None,
@@ -668,7 +831,14 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             null_at: None,
             worked: false,
         };
-        let (entries, located) = counted_entries(counted, &result, list, outside, ctx);
+        let (list, listed) = match (&counted.keep, &listed) {
+            (Some(keep), Some(found)) if found.walked.unreadable.is_some() => {
+                (empty_kept(keep), Some(list))
+            }
+            (Some(keep), Some(found)) => (empty_kept(keep), kept_list(counted, found, &outer)),
+            _ => (list, None),
+        };
+        let (entries, located) = counted_entries(counted, &result, list, listed, outside, ctx);
         return Worked {
             entries,
             located,
@@ -677,6 +847,12 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
     }
     let mut causes: Vec<Cause> = walked.failures.iter().map(|f| f.cause).collect();
     causes.extend(roots.iter().map(|root| root.cause));
+    causes.extend(
+        listed
+            .iter()
+            .flat_map(|listed| listed.causes.iter().copied()),
+    );
+    let mut kept_values: Vec<(Value, String)> = Vec::new();
     let mut numbers: Vec<Value> = Vec::new();
     let mut at = outer.clone();
     let emptied: Vec<&Check> = whose
@@ -715,6 +891,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         if undecided || verdicts.iter().any(|(_, cause)| *cause == Cause::Value) {
             continue;
         }
+        kept_values.push((item.shown(), item.end_location.render()));
         match item.end {
             Some(end) => numbers.push(end.clone()),
             None => causes.push(item_miss(item, &at)),
@@ -747,8 +924,22 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         Some(cause) => Err(cause),
         None => total,
     };
-    let list = walked_list(&walked, &counted.path, &outer);
-    let (entries, located) = counted_entries(counted, &result, list, outside, ctx);
+    let (list, listed) = match (&counted.keep, &listed) {
+        (Some(keep), Some(found)) => (
+            Input {
+                name: keep.name.clone(),
+                value: Value::Array(kept_values.iter().map(|(value, _)| value.clone()).collect()),
+                locations: kept_values.into_iter().map(|(_, at)| at).collect(),
+                part: path::part_tag(&keep.list, &outer).map(|(name, id)| Part { name, id }),
+                state: crate::path::Outcome::Found,
+                null_at: None,
+                worked: false,
+            },
+            kept_list(counted, found, &outer),
+        ),
+        _ => (walked_list(&walked, &counted.path, &outer), None),
+    };
+    let (entries, located) = counted_entries(counted, &result, list, listed, outside, ctx);
     Worked {
         entries,
         located,
@@ -1745,16 +1936,9 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
         if walk::path_needs_an_object_subject(&counted.path, ctx) {
             return (out, rich);
         }
-        let whose: Vec<&Check> = counted.whose.iter().collect();
-        let roots = super::message::root_clauses(&whose, &outer);
-        let walked = walk::walk(
-            &counted.path,
-            &outer,
-            Options {
-                if_any: false,
-                empty_adds_nothing: true,
-            },
-        );
+        let every_whose = all_whose(counted);
+        let roots = super::message::root_clauses(&every_whose, &outer);
+        let (walked, read_path, listed) = counted_walk(counted, &outer);
         if let Some(outcome) = walked.unreadable {
             match outcome.cause() {
                 Some(Cause::Absent) => {
@@ -1766,12 +1950,12 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                     out.push(Clause::list(&walked.name, Cause::Null, text));
                 }
                 Some(Cause::Unusable) => {
-                    let blocked = if walk::through_a_list(&counted.path, &outer) {
+                    let blocked = if walk::through_a_list(&read_path, &outer) {
                         Vec::new()
                     } else {
-                        let found = super::message::blocked_of(&counted.path, &outer);
+                        let found = super::message::blocked_of(&read_path, &outer);
                         if found.is_empty() {
-                            super::message::blocked_before_key(&counted.path, &outer)
+                            super::message::blocked_before_key(&read_path, &outer)
                         } else {
                             found
                         }
@@ -1783,7 +1967,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                                 .map(|text| Clause::list(&walked.name, Cause::Unusable, text)),
                         );
                     } else {
-                        let read = path::read(&counted.path, &outer);
+                        let read = path::read(&read_path, &outer);
                         if let (path::Outcome::Found, Some(value)) = (read.outcome, read.value)
                             && !value.is_array()
                             && !value.is_object()
@@ -1797,7 +1981,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                 _ => {}
             }
             if !out.is_empty() {
-                let read = path::read(&counted.path, &outer);
+                let read = path::read(&read_path, &outer);
                 rich.push(rich_item(
                     &walked.name,
                     walked.name.clone(),
@@ -1820,7 +2004,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             out.splice(0..0, roots);
             return (out, rich);
         }
-        let mut found: Vec<(Clause, Vec<walk::Seg>, Option<Value>)> = walked
+        let mut found: Found = walked
             .failures
             .iter()
             .map(|f| {
@@ -1831,6 +2015,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                 )
             })
             .collect();
+        let whose: Vec<&Check> = counted.whose.iter().collect();
         let mut at = outer.clone();
         let emptied: Vec<&Check> = whose
             .iter()
@@ -1838,6 +2023,10 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             .filter(|check| walk::empty_root(check, &outer))
             .collect();
         let mut any_undecided = !emptied.is_empty();
+        if let Some(listed) = listed {
+            found.extend(listed.found);
+            any_undecided |= listed.undecided;
+        }
         for item in &walked.items {
             at.subject = item.item.clone();
             at.label = None;
@@ -1945,9 +2134,9 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
         }
         found.sort_by(|a, b| a.1.cmp(&b.1));
         out = if any_undecided {
-            and_walked_roots(roots, &whose, &outer)
+            and_walked_roots(roots, &every_whose, &outer)
         } else {
-            with_text_lists(roots, &whose, &outer)
+            with_text_lists(roots, &every_whose, &outer)
         };
         for (said, _, record) in found {
             rich.extend(record);

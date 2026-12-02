@@ -3436,7 +3436,10 @@ fn kept_and_dotted(kept: &str, dotted: &str, units: Value, others: Value) -> (Ve
     let mut tests = units.as_array().unwrap().clone();
     tests.extend(others.as_array().unwrap().iter().cloned());
     let subject = json!({"tests": tests, "units": units});
-    (verdict_of(kept, subject.clone()), verdict_of(dotted, subject))
+    (
+        verdict_of(kept, subject.clone()),
+        verdict_of(dotted, subject),
+    )
 }
 
 fn value_of(verdict: &Verdict, name: &str) -> Option<Value> {
@@ -3499,6 +3502,35 @@ fn a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_th
                 value_of(&kept_verdict, total),
                 value_of(&dotted_verdict, dotted_total),
                 "{kept} {units}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_tally_of_a_field_of_the_items_a_whose_keeps_over_a_list_that_is_missing_null_or_not_a_list_fails_as_the_count_of_the_items_does()
+ {
+    for subject in [
+        json!({}),
+        json!({"tests": null}),
+        json!({"tests": "x"}),
+        json!({"tests": {}}),
+        json!({"tests": 3}),
+    ] {
+        for (kept, items) in [
+            (
+                r#"count of status of tests whose kind is "unit" is 2"#,
+                r#"count of tests whose kind is "unit" is 2"#,
+            ),
+            (
+                r#"sum of n of tests whose kind is "unit" is 2"#,
+                r#"count of tests whose kind is "unit" is 2"#,
+            ),
+        ] {
+            assert_eq!(
+                cause(kept, subject.clone()),
+                cause(items, subject.clone()),
+                "{kept} {subject}"
             );
         }
     }
