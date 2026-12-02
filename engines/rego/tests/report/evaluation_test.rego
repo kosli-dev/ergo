@@ -135,3 +135,8 @@ test_an_item_that_is_missing_or_unusable_is_unread_and_a_text_item_is_read if {
 	not ergo._rwalk_item_unread({"v": "a"})
 	not ergo._rwalk_item_unread({"v": null, "iv": 1})
 }
+
+test_a_key_the_field_in_front_of_a_list_reads_from_the_subject_is_a_key_field_of_the_check if {
+	ergo._key_fields(ergo._s_model(ergo._sentence(`every m named by key of tests whose kind is "unit" is 1`).assertions[0])) == ["key"]
+	ergo._key_fields(ergo._s_model(ergo._sentence(`every m named by $params.k of tests whose kind is "unit" is 1`).assertions[0])) == []
+}
