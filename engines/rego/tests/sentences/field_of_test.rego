@@ -232,6 +232,19 @@ test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps_in_a_
 	}
 }
 
+test_every_distinct_before_a_field_of_the_items_a_whose_keeps_runs_as_a_distinct_walk_of_the_field if {
+	every text in [
+		`every distinct status of tests whose kind is "unit" is "passed"`,
+		`every distinct status that is not "x" of tests whose kind is "unit", if any, is "passed"`,
+		`some distinct commits.sha of prs whose state is "merged" is "ok"`,
+	] {
+		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == set()
+		model := ergo._s_model(ergo._sentence(text).assertions[0])
+		model.distinct == true
+		model.field.path != []
+	}
+}
+
 test_a_whose_after_the_list_that_does_not_read_is_never_dropped if {
 	every text in [
 		`sum of x of .status that is not 1 followed by ..env does not equal 2`,
