@@ -146,5 +146,34 @@ Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 32 }), load(ergoDi
   const withChain = await measure("deployments with the tests of each prod deployment as subjects", chainPolicy, 266, 132, 45);
   const withFor = await measure("deployments with two for checks on each deployment", forPolicy, 235, 66, 118, { ok: true });
   const withNumbers = await measure("rows with four checks that compare numbers", numbersPolicy, 403, 100, 53, {}, numbers);
-  process.exit(failed.length > 0 || !withEvery || !withSentences || !withChain || !withFor || !withNumbers ? 1 : 0);
+  const mixedKinds = [
+    ['every status of tests whose kind is "unit" is "passed"', false],
+    ['every status of tests whose kind is "unit" is "PASSED" ignoring case', false],
+    ["n is 2", true],
+    ['kind is "X" ignoring case', true],
+    ['every status of tests is "passed"', false],
+    ['some status that is not "failed" of tests whose kind is "unit" and whose cost is at least 1 is "passed"', true],
+    ['count of tests whose kind is "unit" is 2', true],
+    ['every .count of tests whose kind is "unit", if any, is at least 1', true],
+    ['every tests.status is one of "passed", "failed" and n is 2', true],
+    ['some cost of tests whose kind is "e2e" is at least 5', true],
+  ];
+  const mixedChecks = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [`c${i}`, mixedKinds[i % mixedKinds.length][0]]));
+  const mixedPolicy = { ergo_spec: "v0.9-dev", subjects: { build: { from: "builds", identified_by: "id" } }, requirements: { r: { subject: "build", checks: mixedChecks } } };
+  const mixedDoc = { builds: [{ id: "b1", n: 2, kind: "x", tests: [{ kind: "unit", status: "passed", cost: 4, count: 1 }, { kind: "e2e", status: "failed", cost: 9, count: 1 }, { kind: "unit", status: "failed", cost: 6, count: 1 }] }] };
+  const mixed = await (async () => {
+    const fresh = await load(ergoDir);
+    try {
+      const report = fresh.evaluate({ document: mixedDoc, policy: mixedPolicy, params: {} }, "entrypoint/report")[0].result;
+      const usedMB = (fresh.wasmInstance.exports.opa_heap_ptr_get() - fresh.baseHeapPtr) / 1e6;
+      const wrong = Object.keys(mixedChecks).filter((c, i) => report.results.find((r) => r.check === c)?.passed !== mixedKinds[i % mixedKinds.length][1]);
+      console.log(`A report that reads sentences of main's patterns and fields in front of lists in one evaluation used ${usedMB.toFixed(1)} MB of Wasm memory`);
+      if (wrong.length > 0) console.error(`It gave the wrong verdict for ${wrong.join(", ")}`);
+      return wrong.length === 0;
+    } catch (e) {
+      console.error(`A report that reads sentences of main's patterns and fields in front of lists in one evaluation stopped: ${e.message}`);
+      return false;
+    }
+  })();
+  process.exit(failed.length > 0 || !withEvery || !withSentences || !withChain || !withFor || !withNumbers || !mixed ? 1 : 0);
 });
