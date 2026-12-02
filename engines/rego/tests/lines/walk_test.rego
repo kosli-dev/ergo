@@ -214,5 +214,5 @@ test_the_row_shows_the_field_of_each_item_the_whose_keeps_under_the_words_of_the
 	r := _kept_row(`every status of tests whose kind is "unit" is "passed"`, subj)
 	[i.name | some i in r.inputs] == [`status of tests whose kind is "unit"`, "tests[]"]
 	r.inputs[0].value == ["passed", null, "failed"]
-	r.inputs[0].locations == ["/tests/0/status", "/tests/2", "/tests/3/status"]
+	r.inputs[0].locations == ["~~/tests/0/status", "~~/tests/2", "~~/tests/3/status"]
 }

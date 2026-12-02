@@ -68,7 +68,7 @@ _walk_read_row(check, subj) := {"cause": cause, "inputs": inputs, "failed": fail
 	fails := array.concat(array.concat(w.fails, [j.failure | some j in judged; j.failure != null]), _walk_stop(w))
 	cause := _walk_cause(check, w, judged, fails)
 	failed := _walk_failed(cause, fails, check.path)
-	inputs := _merged_inputs(array.concat(_walk_inputs(check, w), _walk_side_inputs(subj, check)))
+	inputs := _merged_inputs(array.concat(array.concat(_walk_inputs(check, w), _walk_side_inputs(subj, check)), _walk_field_inputs(check, w, judged)))
 }
 
 default _walk_none(_, _) := false
@@ -422,10 +422,29 @@ _walk_judgement(check, w, e) := {"kept": kept, "passed": passed, "failure": fail
 	causes := [_focus_cause(c, e) | some c in check.whose]
 	undecided := [[c, causes[i]] | some i, c in check.whose; not causes[i] in _not_failing_causes; not _guarded_out(check.whose, causes)]
 	kept := count([c | some c in check.whose; _focus_cause(c, e) == "value"]) == 0
-	leaf := _walk_target(check.check, e.r)
+	leaf := _walk_target(check.check, _walk_field_entry(check, e).r)
 	passed := _walk_passed(undecided, kept, leaf, e.iv)
-	failure := _walk_failure(check.path, w, e, undecided, kept, leaf, passed)
+	failure := _walk_failure(check.path, w, _walk_leaf_entry(check, e, undecided), undecided, kept, leaf, passed)
 }
+
+_walk_field_entry(check, e) := object.union(object.remove(e, ["c", "v", "r"]), {"c": array.concat(e.c, check.field.path), "v": _walk_field_read(e.v, check.field.path), "r": array.concat(e.r, check.field.path)}) if "field" in object.keys(check)
+
+else := e
+
+_walk_field_read(v, path) := object.get(v, path, _absent) if is_object(v)
+
+else := _absent if _walk_gone(v)
+
+else := _unusable_mark
+
+_walk_leaf_entry(check, e, []) := _walk_field_entry(check, e)
+
+_walk_leaf_entry(_, e, undecided) := e if undecided != []
+
+_walk_field_inputs(check, w, judged) := [{"name": check.field.name, "value": [_walk_value(f.v, f, w) | some f in kept], "locations": [_walk_at(w, f) | some f in kept]}] if {
+	"field" in object.keys(check)
+	kept := [_walk_field_entry(check, e) | some i, e in w.items; judged[i].kept; _walk_decided(check, e)]
+} else := []
 
 _focus_entry(e) := object.union(object.remove(e, ["i", "iv", "r"]), {"i": e.c, "iv": e.v, "r": []}) if {
 	e.r != []
