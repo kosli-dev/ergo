@@ -344,7 +344,7 @@ An input's `outcome` is how reading its path ended, as [Reading a path](#reading
 - Text over 60 code points keeps its first 60, and ends with `…` before the closing quote.
 - A list over 3 items shows its first 3, and then `and N more` as its last item, where N counts the items after the third.
 - An object whose JSON is over 80 characters prints as `an object with N keys`, or `an object with 1 key`.
-- A line separator (U+2028, U+2029 or U+0085) inside text, or inside a name, is written as ` `, ` ` or `\u0085`, so a message stays on one line.
+- A line separator (U+2028, U+2029 or U+0085) inside text, or inside a name, is written as `\u2028`, `\u2029` or `\u0085`, so a message stays on one line.
 
 <!-- examples: message.print -->
 
@@ -354,7 +354,7 @@ An input's `outcome` is how reading its path ended, as [Reading a path](#reading
 |----------|------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
 | `x is 3` | `{"things": [{"id": "t1", "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaébcd"}]}` | unusable, x is "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé…", which isn't a number |
 | `x is 3` | `{"things": [{"id": "t1", "x": ["a", "b", "c", "d", "e"]}]}`                                         | unusable, x is ["a", "b", "c", and 2 more], which isn't a number                                     |
-| `x is 3` | `{"things": [{"id": "t", "x": "a b"}]}`                                                              | unusable, x is "a\u2028b", which isn't a number                                                      |
+| `x is 3` | `{"things": [{"id": "t", "x": "a\u2028b"}]}`                                                         | unusable, x is "a\u2028b", which isn't a number                                                      |
 
 <!-- end examples -->
 

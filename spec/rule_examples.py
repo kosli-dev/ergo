@@ -10,6 +10,7 @@ import rule_text
 FILES = ["semantics.md", "syntax.md"]
 WIDTH = 100
 MOST = 3
+LINE_BREAKS = {ord(c): f"\\u{ord(c):04x}" for c in "\u2028\u2029\u0085"}
 LINE_RULES = ("subjects", "for", "walk", "any_of", "list_items", "message")
 NOTE = "Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check, and shows its `for`, `from` or `any_of` lines only under a rule about them."
 
@@ -45,7 +46,7 @@ def shown_cases(root):
 
 
 def code(value):
-    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False).translate(LINE_BREAKS)
     text = text.replace("|", "\\|")
     return f"`` {text} ``" if "`" in text else f"`{text}`"
 
