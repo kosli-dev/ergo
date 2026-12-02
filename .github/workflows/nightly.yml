@@ -86,3 +86,29 @@ jobs:
           { cat .github/status-intro.md; echo; cat status/block.md; } > status/body.md
           cat status/block.md >> "$GITHUB_STEP_SUMMARY"
           gh issue edit 573 --body-file status/body.md
+
+  tests-wasm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.23.0
+      - name: Run the tests compiled to Wasm and print the time and the peak memory
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: 4
+        run: |
+          (peak=0; while sleep 2; do used=$(free -m | awk '/^Mem:/ {print $3}'); [ "$used" -gt "$peak" ] && peak=$used && echo "$peak" > "$RUNNER_TEMP/peak"; done) &
+          sampler=$!
+          start=$SECONDS
+          status=0
+          .github/wasm-tests.sh || status=$?
+          kill "$sampler"
+          echo "part $PART: $((SECONDS - start)) seconds, peak memory in use $(cat "$RUNNER_TEMP/peak" 2>/dev/null || echo unknown) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
