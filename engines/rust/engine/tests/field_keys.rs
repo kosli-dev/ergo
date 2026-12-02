@@ -117,6 +117,8 @@ fn verdicts(report: &Value) -> Vec<(String, String, Value, Value)> {
 fn a_named_by_key_in_front_of_a_list_with_a_whose_has_the_verdict_and_cause_of_the_dot_path_and_the_for_line()
  {
     let mut differences = Vec::new();
+    let mut reports = 0;
+    let mut compared = 0;
     for key in KEYS {
         for value in key_values() {
             for (quantifier, if_any) in [("every", ""), ("every", ", if any,"), ("some", "")] {
@@ -139,6 +141,7 @@ fn a_named_by_key_in_front_of_a_list_with_a_whose_has_the_verdict_and_cause_of_t
                     "requirements": {"r": {"subject": "build", "checks": Value::Object(written)}}
                 });
                 let rows = verdicts(&ergo_policy_engine::report(&input, &policy, &params));
+                reports += 1;
                 let find = |id: &str, check: &str| {
                     rows.iter()
                         .find(|row| row.0 == id && row.1 == check)
@@ -165,6 +168,7 @@ fn a_named_by_key_in_front_of_a_list_with_a_whose_has_the_verdict_and_cause_of_t
                             differences.push(format!("{key} {value:?} {quantifier}{if_any} {id}: no row for {name} or {twin}"));
                             continue;
                         };
+                        compared += 1;
                         let two_faults = unreadable && faulty;
                         let list_as_an_object =
                             unreadable && key.starts_with('$') && twin.ends_with("dotted");
@@ -181,6 +185,11 @@ fn a_named_by_key_in_front_of_a_list_with_a_whose_has_the_verdict_and_cause_of_t
             }
         }
     }
+    assert_eq!(
+        (reports, compared),
+        (45, 3600),
+        "reports built and twin rows compared"
+    );
     assert!(
         differences.is_empty(),
         "{} differences:\n{}",

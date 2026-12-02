@@ -85,8 +85,17 @@ _fk_cause_free(key, value, _, twin) if {
 
 _fk_cause_free(key, {"v": null}, _, "right_dotted") if startswith(key, "$")
 
+_fk_compared(key, value, q) := count([t |
+	some b in _fk_builds(key, value)
+	some t in _fk_twins
+	count(_fk_verdicts(report, b.id, t[0])) == 1
+	count(_fk_verdicts(report, b.id, t[1])) == 1
+]) if report := _fk_report(key, value, q)
+
 _fk_unlike(a, b, free) if {
-	count(a) == 0
+	count(a) != 1
+} else if {
+	count(b) != 1
 } else if {
 	count(a) == 1
 	count(b) == 1
@@ -99,8 +108,11 @@ _fk_unlike(a, b, free) if {
 _fk_agrees(key, value) if {
 	every q in [["every", ""], ["every", ", if any,"], ["some", ""]] {
 		_fk_differences(key, value, q) == []
+		_fk_compared(key, value, q) == count(_fk_sets) * count(_fk_twins)
 	}
 }
+
+test_each_report_of_the_differential_tests_compares_twenty_builds_on_four_twins if count(_fk_sets) * count(_fk_twins) == 80
 
 test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_the_subjects_key_as_a_text_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("key", {"v": "a"})
 
@@ -133,6 +145,8 @@ test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_an_input_key_as_a_numb
 test_a_named_by_key_in_front_of_a_list_with_a_whose_reads_an_input_key_as_a_list_key_with_the_verdict_and_cause_of_the_dot_path_and_the_for_line if _fk_agrees("$input.k", {"v": ["a"]})
 
 test_a_row_missing_from_the_first_twin_is_a_difference if _fk_unlike([], [[true, "satisfied"]], false)
+
+test_a_row_missing_from_the_second_twin_is_a_difference_even_when_the_cause_is_free if _fk_unlike([[true, "satisfied"]], [], true)
 
 test_twin_rows_with_other_verdicts_are_a_difference_even_when_the_cause_is_free if _fk_unlike([[true, "satisfied"]], [[false, "value"]], true)
 
