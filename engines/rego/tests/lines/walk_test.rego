@@ -273,6 +273,13 @@ test_every_distinct_over_a_field_of_the_kept_items_checks_each_value_of_the_fiel
 	}
 }
 
+test_the_entry_of_the_kept_fields_under_every_distinct_holds_each_copy if {
+	subj := {"tests": [{"kind": "unit", "status": "passed"}, {"kind": "e2e", "status": "x"}, {"kind": "unit", "status": "passed"}]}
+	r := _kept_row(`every distinct status of tests whose kind is "unit" is "passed"`, subj)
+	r.inputs[0].value == ["passed", "passed"]
+	r.inputs[0].locations == ["~~/tests/0/status", "~~/tests/2/status"]
+}
+
 test_an_item_the_whose_cant_decide_fails_with_its_cause_when_the_field_walks_a_list if {
 	every c in [
 		[[{"state": "merged", "commits": [{"sha": "ok"}]}, {"commits": [{"sha": "ok"}]}], "absent"],
