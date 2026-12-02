@@ -314,7 +314,7 @@ The map is the only way to write `subjects`.
 
 **[sentence.of.kept]** With a `whose` after the list, after `every` or `some`, the `whose` and every `and whose` keep the list's items as they do in `every <list> whose <conditions>`, a `that` between the field and `of` keeps them by the field's value, and the assertion is read on the field of each item they keep: `every status of tests whose kind is "unit" is "passed"` says that every unit test passed. [walk.kept](semantics.md#every-and-some) says how it is checked.
 
-**[sentence.of.unsupported]** With a `whose` after the list, `count of`, `sum of` and `distinct` don't run the form yet. The check is written wrong with `count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line`, so its requirement's `$well_formed` row fails and the check never passes. Until then, a `for` line can keep the items, as the message says.
+**[sentence.of.unsupported]** With a `whose` after the list, `count of`, `sum of` and `distinct` don't run the form yet. The check is written wrong with `count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line`, so its requirement's `$well_formed` row fails and the check never passes. A `named by` in the field, or in a `that` between the field and `of`, isn't supported yet either, after `every` and `some` too, and the check is written wrong with `named by in front of a list with a whose isn't supported yet: put the list on a for line`. Until then, a `for` line can keep the items, as the messages say.
 
 ## Derived values
 
