@@ -2774,3 +2774,23 @@ fn the_entry_of_the_kept_fields_of_a_list_read_through_a_part_is_tagged_with_the
         json!({"name": "ts", "id": null})
     );
 }
+
+#[test]
+fn a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_walked_path() {
+    let subject = json!({"status": "passed", "tests": [
+        {"kind": "unit", "status": "passed"},
+        {"kind": "unit", "status": "failed"}
+    ]});
+    let kept = r#"every status of tests whose kind is "unit" is status"#;
+    assert_eq!(
+        lowered_row(kept, subject.clone()),
+        (
+            Cause::Value,
+            Some(r#"item 2 of tests: tests.status is "failed", and status is "passed""#.to_string())
+        ),
+    );
+    assert_eq!(
+        lowered_row("every tests.status is status", subject.clone()),
+        lowered_row(kept, subject),
+    );
+}
