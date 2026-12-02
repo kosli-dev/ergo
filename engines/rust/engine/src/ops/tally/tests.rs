@@ -3431,3 +3431,75 @@ fn an_exists_condition_on_the_value_counted_does_not_leave_out_an_item_the_path_
         Cause::Unusable
     );
 }
+
+fn kept_and_dotted(kept: &str, dotted: &str, units: Value, others: Value) -> (Verdict, Verdict) {
+    let mut tests = units.as_array().unwrap().clone();
+    tests.extend(others.as_array().unwrap().iter().cloned());
+    let subject = json!({"tests": tests, "units": units});
+    (verdict_of(kept, subject.clone()), verdict_of(dotted, subject))
+}
+
+fn value_of(verdict: &Verdict, name: &str) -> Option<Value> {
+    verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == name)
+        .map(|input| input.value.clone())
+}
+
+#[test]
+fn a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_the_dot_path_reads_them()
+ {
+    let others = json!([
+        {"kind": "e2e", "status": "x", "n": 9},
+        {"kind": "e2e"},
+        {"kind": "e2e", "n": "x", "status": null}
+    ]);
+    for (kept, dotted) in [
+        (
+            r#"count of status of tests whose kind is "unit" is 2"#,
+            "count of units.status is 2",
+        ),
+        (
+            r#"sum of n of tests whose kind is "unit" is 3"#,
+            "sum of units.n is 3",
+        ),
+        (
+            r#"count of distinct status of tests whose kind is "unit" is 2"#,
+            "count of distinct units.status is 2",
+        ),
+        (
+            r#"sum of distinct n of tests whose kind is "unit" is 3"#,
+            "sum of distinct units.n is 3",
+        ),
+        (
+            r#"count of status that is not "x" of tests whose kind is "unit" is 1"#,
+            r#"count of units.status that is not "x" is 1"#,
+        ),
+        (
+            r#"sum of n that is at least 2 of tests whose kind is "unit" is 2"#,
+            "sum of units.n that is at least 2 is 2",
+        ),
+    ] {
+        for units in [
+            json!([]),
+            json!([{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "x", "n": 2}]),
+            json!([{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "a", "n": 1}]),
+            json!([{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit"}]),
+            json!([{"kind": "unit", "status": null, "n": null}]),
+            json!([{"kind": "unit", "status": 3, "n": "x"}]),
+            json!([{"kind": "unit", "status": [], "n": true}]),
+        ] {
+            let (kept_verdict, dotted_verdict) =
+                kept_and_dotted(kept, dotted, units.clone(), others.clone());
+            assert_eq!(kept_verdict.cause, dotted_verdict.cause, "{kept} {units}");
+            let total = kept.rsplit_once(" is ").unwrap().0;
+            let dotted_total = dotted.rsplit_once(" is ").unwrap().0;
+            assert_eq!(
+                value_of(&kept_verdict, total),
+                value_of(&dotted_verdict, dotted_total),
+                "{kept} {units}"
+            );
+        }
+    }
+}
