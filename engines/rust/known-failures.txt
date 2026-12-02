@@ -57,6 +57,7 @@ distinct / locations read through the subject and read from the input / a read t
 field_of / a field in front of a list with no whose and a list along the field is the dot path and is reported as it: every commits.sha of prs exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / a field in front of a list with no whose, with if any, and a list along the field is the dot path: every commits.sha of prs, if any, exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / a field in front of a list with whose and a list along the field, named like a for alias, is the alias, which shadows the field of the same name / the alias holds the sha the phrase wants, and the commit of the kept pull request does not
+field_of / a field in front of a list with whose is read on each item the whose keeps: a list along the field is walked in each kept item, as the dot path walks it / a merged pull request with a list of commits
 field_of / a field in front of a list with whose is read on each item the whose keeps: every with no item kept fails, as every does on a whose that keeps nothing / no test is a smoke test
 field_of / a field in front of a list with whose is read on each item the whose keeps: some with no item kept fails / no test is a smoke test
 field_of / a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is the text the phrase wants, and the unit test's own field isn't

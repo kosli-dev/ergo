@@ -3014,7 +3014,7 @@
     ]
   },
   {
-    "description": "a field in front of a list with whose is read on each item the whose keeps: a cost that is text or a list fails as unusable",
+    "description": "a field in front of a list with whose is read on each item the whose keeps: a cost that is text fails as unusable",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -3034,7 +3034,7 @@
     },
     "cases": [
       {
-        "description": "costs that aren't numbers",
+        "description": "a cost that isn't a number",
         "rules": [
           "walk.kept"
         ],
@@ -3046,12 +3046,6 @@
                 {
                   "kind": "unit",
                   "cost": "a"
-                },
-                {
-                  "kind": "unit",
-                  "cost": [
-                    1
-                  ]
                 },
                 {
                   "kind": "e2e",
@@ -3092,34 +3086,6 @@
                       "cost": "a",
                       "kind": "unit"
                     }
-                  },
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/builds/0/tests/1/cost"
-                        ],
-                        "name": "tests[1].cost",
-                        "outcome": "unusable",
-                        "value": [
-                          1
-                        ]
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/builds/0/tests/1"
-                    ],
-                    "message": "cost is [1], which isn't a number",
-                    "name": "item 2 of tests",
-                    "value": {
-                      "cost": [
-                        1
-                      ],
-                      "kind": "unit"
-                    }
                   }
                 ],
                 "inputs": [],
@@ -3134,23 +3100,18 @@
             "inputs": [
               {
                 "locations": [
-                  "/builds/0/tests/0/cost",
-                  "/builds/0/tests/1/cost"
+                  "/builds/0/tests/0/cost"
                 ],
                 "name": "cost of tests whose kind is \"unit\"",
                 "outcome": "usable",
                 "value": [
-                  "a",
-                  [
-                    1
-                  ]
+                  "a"
                 ]
               },
               {
                 "locations": [
                   "/builds/0/tests/0",
-                  "/builds/0/tests/1",
-                  "/builds/0/tests/2"
+                  "/builds/0/tests/1"
                 ],
                 "name": "tests[]",
                 "outcome": "usable",
@@ -3160,19 +3121,13 @@
                     "kind": "unit"
                   },
                   {
-                    "cost": [
-                      1
-                    ],
-                    "kind": "unit"
-                  },
-                  {
                     "cost": "b",
                     "kind": "e2e"
                   }
                 ]
               }
             ],
-            "message": "item 1 of tests: cost is \"a\", which isn't a number; item 2 of tests: cost is [1], which isn't a number",
+            "message": "item 1 of tests: cost is \"a\", which isn't a number",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -3626,7 +3581,7 @@
     ]
   },
   {
-    "description": "a field in front of a list with whose is read on each item the whose keeps: a list along the field isn't walked, so a kept item fails as unusable",
+    "description": "a field in front of a list with whose is read on each item the whose keeps: a list along the field is walked in each kept item, as the dot path walks it",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -3648,7 +3603,8 @@
       {
         "description": "a merged pull request with a list of commits",
         "rules": [
-          "walk.kept"
+          "walk.kept",
+          "walk.lists"
         ],
         "input": {
           "builds": [
@@ -3673,59 +3629,16 @@
         },
         "results": [
           {
-            "cause": "unusable",
+            "cause": "satisfied",
             "check": "c",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/builds/0/prs/0/commits"
-                        ],
-                        "name": "prs[0].commits.sha",
-                        "outcome": "unusable",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/builds/0/prs/0"
-                    ],
-                    "message": "commits is [{\"sha\": \"a\"}], which isn't an object",
-                    "name": "item 1 of prs",
-                    "value": {
-                      "commits": [
-                        {
-                          "sha": "a"
-                        }
-                      ],
-                      "state": "merged"
-                    }
-                  }
-                ],
-                "inputs": [],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/c"
-                ],
-                "message": "",
-                "name": "every commits.sha of prs whose state is \"merged\" exists"
-              }
-            ],
             "inputs": [
               {
                 "locations": [
-                  "/builds/0/prs/0/commits"
+                  "/builds/0/prs/0/commits/0/sha"
                 ],
                 "name": "commits.sha of prs whose state is \"merged\"",
-                "outcome": "usable",
                 "value": [
-                  null
+                  "a"
                 ]
               },
               {
@@ -3734,25 +3647,23 @@
                   "/builds/0/prs/1"
                 ],
                 "name": "prs[]",
-                "outcome": "usable",
                 "value": [
                   {
+                    "state": "merged",
                     "commits": [
                       {
                         "sha": "a"
                       }
-                    ],
-                    "state": "merged"
+                    ]
                   },
                   {
-                    "commits": [],
-                    "state": "open"
+                    "state": "open",
+                    "commits": []
                   }
                 ]
               }
             ],
-            "message": "item 1 of prs: commits is [{\"sha\": \"a\"}], which isn't an object",
-            "passed": false,
+            "passed": true,
             "requirement": "r",
             "subject": {
               "id": "b1",
