@@ -250,6 +250,13 @@ test_a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_once_as_a
 	}
 }
 
+test_a_key_of_the_field_in_front_of_the_list_that_cant_be_read_names_only_the_items_the_whose_keeps if {
+	subj := {"tests": [{"kind": "unit", "m": {"a": 1}}, {"kind": "unit"}, {"kind": "e2e"}]}
+	r := _kept_row_on(`every m named by $params.k of tests whose kind is "unit" is 1`, subj, {"k": 3})
+	r.cause == "unusable"
+	[f.path | some f in r.failed] == ["tests[1].m"]
+}
+
 test_the_field_read_through_a_key_holds_what_was_read_where_it_was_read if {
 	subj := {"tests": [{"kind": "unit", "m": {"a": 1}}, {"kind": "unit", "m": {"a": 2}}, {"kind": "unit"}]}
 	r := _kept_row_on(`every m named by $params.k of tests whose kind is "unit" is 1`, subj, {"k": "a"})
