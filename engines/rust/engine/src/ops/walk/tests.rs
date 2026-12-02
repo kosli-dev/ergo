@@ -2729,3 +2729,65 @@ fn a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_wa
         lowered_row(kept, subject),
     );
 }
+
+fn kept_and_dotted(kept: &str, dotted: &str, prs: Value, left_out: Value) -> (Run, Run) {
+    let mut all = prs.as_array().unwrap().clone();
+    all.extend(left_out.as_array().unwrap().iter().cloned());
+    let Check::Walk(kept_walk) = lowered(kept) else {
+        panic!("{kept:?} doesn't lower to a walk");
+    };
+    let Check::Walk(dotted_walk) = lowered(dotted) else {
+        panic!("{dotted:?} doesn't lower to a walk");
+    };
+    (
+        row(&kept_walk, json!({ "prs": all })),
+        row(&dotted_walk, json!({ "prs": prs })),
+    )
+}
+
+#[test]
+fn a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_path_walks_it() {
+    let left_out = json!([{"state": "open", "commits": [{"sha": "bad"}, 3, []]}]);
+    for (kept, dotted, prs) in [
+        (
+            r#"every commits.sha of prs whose state is "merged" is "ok""#,
+            r#"every prs.commits.sha is "ok""#,
+            json!([
+                {"state": "merged", "commits": [{"sha": "ok"}, {"sha": "bad"}]},
+                {"state": "merged", "commits": [{}, {"sha": null}, {"sha": 3}, null]}
+            ]),
+        ),
+        (
+            r#"every commits.sha of prs whose state is "merged" is "ok""#,
+            r#"every prs.commits.sha is "ok""#,
+            json!([
+                {"state": "merged", "commits": [{"sha": "ok"}]},
+                {"state": "merged", "commits": []},
+                {"state": "merged", "commits": null},
+                {"state": "merged"},
+                {"state": "merged", "commits": "x"}
+            ]),
+        ),
+        (
+            r#"some commits.sha of prs whose state is "merged" is "ok""#,
+            r#"some prs.commits.sha is "ok""#,
+            json!([
+                {"state": "merged", "commits": [{"sha": "bad"}]},
+                {"state": "merged", "commits": [{}]}
+            ]),
+        ),
+        (
+            r#"every commits.sha of prs whose state is "merged" exists"#,
+            "every prs.commits.sha exists",
+            json!([
+                {"state": "merged", "commits": [{"sha": "a"}, {}, {"sha": null}]}
+            ]),
+        ),
+    ] {
+        let (kept_row, dotted_row) = kept_and_dotted(kept, dotted, prs.clone(), left_out.clone());
+        assert_eq!(kept_row.verdict.cause, dotted_row.verdict.cause, "{kept} on {prs}");
+        assert_eq!(kept_row.message, dotted_row.message, "{kept} on {prs}");
+        assert_eq!(kept_row.failed_items, dotted_row.failed_items, "{kept} on {prs}");
+        assert_eq!(kept_row.rich, dotted_row.rich, "{kept} on {prs}");
+    }
+}
