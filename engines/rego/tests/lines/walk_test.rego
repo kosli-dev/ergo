@@ -216,3 +216,44 @@ test_the_row_shows_the_field_of_each_item_the_whose_keeps_under_the_words_of_the
 	r.inputs[0].value == ["passed", null, "failed"]
 	r.inputs[0].locations == ["~~/tests/0/status", "~~/tests/2", "~~/tests/3/status"]
 }
+
+_kept_row_on(text, subj, params) := r if {
+	r := ergo._walk_row(_kept_model(text), subj) with data.ergo_document as {} with data.ergo_params as params with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
+test_a_that_in_front_of_the_list_reads_both_sides_of_its_condition_on_the_field_as_the_dot_path_does if {
+	every pair in [
+		[`every status that is not k of tests whose kind is "unit" is "passed"`, `every tests.status that is not k is "passed"`, [{"kind": "unit", "status": "passed", "k": "skipped"}]],
+		[`every v.n that is at least m of tests whose kind is "unit" exists`, `every tests.v.n that is at least m exists`, [{"kind": "unit", "v": {"n": 1, "m": 1}, "m": 5}]],
+	] {
+		kept := _kept_row_on(pair[0], {"tests": pair[2]}, {})
+		dotted := _kept_row_on(pair[1], {"tests": pair[2]}, {})
+		kept.cause == dotted.cause
+		[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
+	}
+}
+
+test_a_named_by_key_in_the_field_in_front_of_the_list_is_read_on_the_subject_as_the_dot_path_reads_it if {
+	subj := {"key": "a", "tests": [{"key": "a", "m": {"a": 1}}, {"key": "b", "m": {"a": 1}}]}
+	_kept_row_on(`every m named by key of tests whose m exists is 1`, subj, {}).cause == "satisfied"
+	_kept_row_on(`every tests.m named by key is 1`, subj, {}).cause == "satisfied"
+}
+
+test_a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_once_as_a_whose_says_it if {
+	subj := {"tests": [{"kind": "unit", "m": {"a": 1}}, {"kind": "unit", "m": {"a": 2}}, {"kind": "unit"}]}
+	every params in [{"k": 3}, {}, {"k": null}] {
+		kept := _kept_row_on(`every m named by $params.k of tests whose kind is "unit" is 1`, subj, params)
+		whose := _kept_row_on(`every tests whose m named by $params.k is 1 exists`, subj, params)
+		kept.cause == whose.cause
+		kept.failed == whose.failed
+		kept.other_roots == whose.other_roots
+	}
+}
+
+test_the_field_read_through_a_key_holds_what_was_read_where_it_was_read if {
+	subj := {"tests": [{"kind": "unit", "m": {"a": 1}}, {"kind": "unit", "m": {"a": 2}}, {"kind": "unit"}]}
+	r := _kept_row_on(`every m named by $params.k of tests whose kind is "unit" is 1`, subj, {"k": "a"})
+	r.inputs[0].value == [1, 2, null]
+	r.inputs[0].locations == ["~~/tests/0/m/a", "~~/tests/1/m/a", "~~/tests/2"]
+	[[f.path, f.value, f.locations] | some f in r.failed] == [["tests[1].m.a", 2, ["~~/tests/1/m/a"]], ["tests[2].m.a", null, ["~~/tests/2"]]]
+}
