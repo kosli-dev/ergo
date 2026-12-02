@@ -165,13 +165,15 @@ test_a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_k
 	kept := ergo._s_model(ergo._sentence(`every status of tests whose kind is "unit" is "passed"`).assertions[0])
 	items := ergo._s_model(ergo._sentence(`every tests whose kind is "unit" is "passed"`).assertions[0])
 	object.remove(kept, ["field"]) == items
-	kept.field == {"path": ["status"], "name": `status of tests whose kind is "unit"`}
+	kept.field == {"path": ["status"], "name": `status of tests whose kind is "unit"`, "that": 0}
 }
 
 test_a_that_in_front_of_the_list_keeps_the_items_by_their_field if {
 	that := ergo._s_model(ergo._sentence(`every status that is not "skipped" of tests whose kind is "unit" is "passed"`).assertions[0])
-	whose := ergo._s_model(ergo._sentence(`every tests whose kind is "unit" and whose status is not "skipped" is "passed"`).assertions[0])
-	that.whose == whose.whose
+	items := ergo._s_model(ergo._sentence(`every tests whose kind is "unit" is "passed"`).assertions[0])
+	dotted := ergo._s_model(ergo._sentence(`every tests.status that is not "skipped" is "passed"`).assertions[0])
+	that.whose == array.concat(items.whose, dotted.whose)
+	that.field.that == 1
 	that.field.name == `status that is not "skipped" of tests whose kind is "unit"`
 }
 

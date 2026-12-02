@@ -483,14 +483,12 @@ _s_walk_model(a) := object.union(
 	q != ""
 }
 
-_s_model(a) := object.union(_s_walk_model(_s_kept_items(a)), {"field": {"path": _s_model_path(a.field_of), "name": concat("", [_s_field_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a)])}}) if {
+_s_model(a) := object.union(_s_walk_model(_s_kept_items(a)), {"field": {"path": _root_fields(_s_model_path(a.field_of)), "name": concat("", [_s_field_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a)]), "that": count(object.get(a, "field_of_where", []))}}) if {
 	_s_quantifier_of(a) != ""
 	"field_of" in object.keys(a)
 }
 
-_s_kept_items(a) := object.union(object.remove(a, ["field_of", "field_of_where", "where"]), {"where": array.concat(object.get(a, "where", []), [_s_on_field(c, a.field_of) | some c in object.get(a, "field_of_where", [])])})
-
-_s_on_field(c, field) := object.union(object.remove(c, ["path"]), {"path": {"steps": array.concat(field.steps, array.slice(c.path.steps, 1, count(c.path.steps)))}})
+_s_kept_items(a) := object.union(object.remove(a, ["field_of", "field_of_where", "where"]), {"where": array.concat(object.get(a, "where", []), object.get(a, "field_of_where", []))})
 
 _s_paths_unsupported(a) := ({`last of isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"` |
 	some node in _s_nodes(a)
