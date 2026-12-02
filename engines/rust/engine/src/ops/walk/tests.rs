@@ -2740,3 +2740,37 @@ fn an_item_that_fails_on_a_field_read_through_a_key_names_the_key_and_holds_what
         json!(["/s/tests/1/m/a"])
     );
 }
+
+#[test]
+fn the_entry_of_the_kept_fields_of_a_list_read_through_a_part_is_tagged_with_the_part() {
+    let subject = json!({"deep": {"tests": [{"kind": "unit", "status": "passed"}]}});
+    let input = json!({});
+    let context = ctx(&subject, &input, None);
+    let start = Start::Part(Box::new(path::PartStart {
+        name: "ts".into(),
+        base: Start::Subject,
+        steps: vec![key("deep"), key("tests")],
+        id: None,
+    }));
+    let mut walk = every(&[], Vec::new(), equals(json!("passed")), false);
+    walk.path = Path {
+        start,
+        steps: Vec::new(),
+    };
+    walk.field = Some(Field {
+        name: "status of ts whose kind is \"unit\"".to_string(),
+        path: at(Start::Subject, &["status"]),
+        that: 0,
+    });
+    let out = run(&walk, &context);
+    let kept = out
+        .verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == "status of ts whose kind is \"unit\"")
+        .expect("no entry for the kept values");
+    assert_eq!(
+        kept.to_json()["part"],
+        json!({"name": "ts", "id": null})
+    );
+}
