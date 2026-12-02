@@ -257,6 +257,14 @@ test_a_key_of_the_field_in_front_of_the_list_that_cant_be_read_names_only_the_it
 	[f.path | some f in r.failed] == ["tests[1].m"]
 }
 
+test_a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_walked_path if {
+	subj := {"status": "passed", "tests": [{"kind": "unit", "status": "passed"}, {"kind": "unit", "status": "failed"}]}
+	kept := _kept_row_on(`every status of tests whose kind is "unit" is status`, subj, {})
+	dotted := _kept_row_on(`every tests.status is status`, subj, {})
+	[f.msg | some f in kept.fails] == [`item 2 of tests: tests.status is "failed", and status is "passed"`]
+	[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
+}
+
 test_the_field_read_through_a_key_holds_what_was_read_where_it_was_read if {
 	subj := {"tests": [{"kind": "unit", "m": {"a": 1}}, {"kind": "unit", "m": {"a": 2}}, {"kind": "unit"}]}
 	r := _kept_row_on(`every m named by $params.k of tests whose kind is "unit" is 1`, subj, {"k": "a"})
