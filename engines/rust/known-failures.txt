@@ -66,6 +66,7 @@ field_of / a list along the field of the items a whose keeps: exists, which fail
 field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / no pull request is merged
 field_of / a list along the field of the items a whose keeps: the whose keeps no pull request, with a list of pull requests, an empty list, and as a missing or null list / no pull request is merged
 field_of / a named by in a field with a that between the field and of: the that keeps the items by the field value, then every / the unit test with 2 is left out by the that
+field_of / a named by in front of a list with a whose that reads the subject's name followed by a step outside a relative clause is written wrong / the key is text
 field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / a test with another kind and no m is left out
 field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / every unit test has 1 under the key, and the e2e test's 9 is not read
 field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the params: every / the other key a unit test holds is not read
@@ -77,6 +78,7 @@ field_of / a named by in the field in front of a list with a whose, three of the
 field_of / a named by in the field in front of a list with a whose, three of them kept among others it leaves out: every / three unit tests have 1 and two other tests are left out
 field_of / a named by in the field in front of a list with a whose, three of them kept among others it leaves out: every, if any / three unit tests have 1 and two other tests are left out
 field_of / a named by in the field in front of a list with a whose, three of them kept among others it leaves out: some / three unit tests, one of them has 1, and two other tests are left out
+field_of / a sum of over a field with a named by in front of a list with a whose isn't supported yet, so the check is written wrong / the key is text
 field_of / the dot path read on the same input as a list along the field with a whose: every prs.commits.sha exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the dot path with if any, read on the same input: every prs.commits.sha, if any, exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the for line that a list along the field of the items a whose keeps is the same as, three kept pull requests among others the whose leaves out: exists / one of three kept pull requests has a commit with no sha
