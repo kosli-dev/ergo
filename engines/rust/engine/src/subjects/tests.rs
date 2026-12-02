@@ -2300,7 +2300,10 @@ fn the_entry_of_the_kept_fields_is_never_an_input_of_the_assertion_even_when_a_r
             r#"every status of tests whose kind is "unit" is in $params.ok"#,
             json!({}),
         ),
-        (r#"every n of tests whose kind is "unit" is at least lo"#, json!({})),
+        (
+            r#"every n of tests whose kind is "unit" is at least lo"#,
+            json!({}),
+        ),
         (
             r#"every status of tests whose kind is not in $params.l is "passed""#,
             json!({"l": null}),
@@ -2311,9 +2314,8 @@ fn the_entry_of_the_kept_fields_is_never_an_input_of_the_assertion_even_when_a_r
         ),
     ] {
         let tree = ergo_policy_sentences::parse_check(sentence).unwrap();
-        let check =
-            crate::lower::lower_assertion(&tree.assertions[0], &crate::lower::Scope::new())
-                .unwrap();
+        let check = crate::lower::lower_assertion(&tree.assertions[0], &crate::lower::Scope::new())
+            .unwrap();
         let crate::ops::Check::Walk(walk) = &check else {
             panic!("{sentence} is not every or some");
         };
@@ -2335,7 +2337,10 @@ fn the_entry_of_the_kept_fields_is_never_an_input_of_the_assertion_even_when_a_r
         let run = crate::ops::walk::run(walk, &ctx);
         let inputs: Vec<Value> = run.verdict.inputs.iter().map(|i| i.to_json()).collect();
         let field = walk.field.as_ref().unwrap().name.clone();
-        assert!(inputs.iter().any(|i| i["name"] == field.as_str()), "{sentence}");
+        assert!(
+            inputs.iter().any(|i| i["name"] == field.as_str()),
+            "{sentence}"
+        );
         let part = super::walk_part(
             sentence,
             run.verdict.cause,

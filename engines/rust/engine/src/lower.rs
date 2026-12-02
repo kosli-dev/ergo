@@ -1051,7 +1051,11 @@ fn field_path(field: &s::FieldOf) -> s::Path {
 
 fn kept_whose(whose: &[s::Condition], field: Option<&s::FieldOf>) -> Vec<s::Condition> {
     let mut all = whose.to_vec();
-    all.extend(field.into_iter().flat_map(|field| field.that.iter().cloned()));
+    all.extend(
+        field
+            .into_iter()
+            .flat_map(|field| field.that.iter().cloned()),
+    );
     all
 }
 
@@ -1061,10 +1065,12 @@ fn keys_on_subject(read: path::Path) -> path::Path {
             .steps
             .into_iter()
             .map(|step| match step {
-                Step::Field(key) if key.start == Start::Subject => Step::Field(Box::new(path::Path {
-                    start: path::root(false),
-                    steps: key.steps,
-                })),
+                Step::Field(key) if key.start == Start::Subject => {
+                    Step::Field(Box::new(path::Path {
+                        start: path::root(false),
+                        steps: key.steps,
+                    }))
+                }
                 other => other,
             })
             .collect(),

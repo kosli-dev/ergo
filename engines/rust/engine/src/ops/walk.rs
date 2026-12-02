@@ -1732,10 +1732,8 @@ fn field_end(walk: &Walk, walked: &Walked, item: &WalkItem, at: &Ctx) -> (String
         );
     }
     let read = path::read(&leaf_path(walk, item), at);
-    let segs = field_item(walk, item, at).map_or_else(
-        || item.end_segs.clone(),
-        |on_field| on_field.end_segs,
-    );
+    let segs = field_item(walk, item, at)
+        .map_or_else(|| item.end_segs.clone(), |on_field| on_field.end_segs);
     (
         walked.name_of(&segs, item.unaliased),
         read.value.cloned().unwrap_or(Value::Null),
@@ -1771,8 +1769,11 @@ fn kept_field_input(walk: &Walk, walked: &Walked, judged: &[Judged], ctx: &Ctx) 
 
 fn walked_path(walk: &Walk) -> Path {
     let mut path = walk.path.clone();
-    path.steps
-        .extend(walk.field.iter().flat_map(|field| field.path.steps.iter().cloned()));
+    path.steps.extend(
+        walk.field
+            .iter()
+            .flat_map(|field| field.path.steps.iter().cloned()),
+    );
     path
 }
 

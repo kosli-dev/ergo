@@ -2679,7 +2679,7 @@ fn a_that_in_front_of_the_list_reads_both_sides_of_its_condition_on_the_field_as
 
 #[test]
 fn a_named_by_key_in_the_field_in_front_of_the_list_is_read_on_the_subject_as_the_dot_path_reads_it()
-{
+ {
     let subject =
         json!({"key": "a", "tests": [{"key": "a", "m": {"a": 1}}, {"key": "b", "m": {"a": 1}}]});
     assert_eq!(
@@ -2731,14 +2731,12 @@ fn a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_once_before
 }
 
 #[test]
-fn an_item_that_fails_on_a_field_read_through_a_key_is_named_by_the_key_it_read_and_holds_what_was_read() {
+fn an_item_that_fails_on_a_field_read_through_a_key_is_named_by_the_key_it_read_and_holds_what_was_read()
+ {
     let out = kept_m_by_params(json!({"k": "a"}));
     assert_eq!(out.failed_items[0]["path"], json!("tests[1].m.a"));
     assert_eq!(out.failed_items[0]["value"], json!(2));
-    assert_eq!(
-        out.failed_items[0]["locations"],
-        json!(["/s/tests/1/m/a"])
-    );
+    assert_eq!(out.failed_items[0]["locations"], json!(["/s/tests/1/m/a"]));
 }
 
 #[test]
@@ -2769,10 +2767,7 @@ fn the_entry_of_the_kept_fields_of_a_list_read_through_a_part_is_tagged_with_the
         .iter()
         .find(|input| input.name == "status of ts whose kind is \"unit\"")
         .expect("no entry for the kept values");
-    assert_eq!(
-        kept.to_json()["part"],
-        json!({"name": "ts", "id": null})
-    );
+    assert_eq!(kept.to_json()["part"], json!({"name": "ts", "id": null}));
 }
 
 #[test]
@@ -2799,7 +2794,9 @@ fn a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_wa
         lowered_row(kept, subject.clone()),
         (
             Cause::Value,
-            Some(r#"item 2 of tests: tests.status is "failed", and status is "passed""#.to_string())
+            Some(
+                r#"item 2 of tests: tests.status is "failed", and status is "passed""#.to_string()
+            )
         ),
     );
     assert_eq!(
