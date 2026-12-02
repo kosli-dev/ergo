@@ -1115,6 +1115,9 @@ pub fn lower_quantified(
     let field = match field {
         Some(written) => match item.left_path(&field_path(written)) {
             Ok(read) => {
+                if let Err(found) = scope.left_path(&field_path(written)) {
+                    problems.extend(found);
+                }
                 let aliases = scope.aliases();
                 let names: Vec<&str> = aliases.iter().map(String::as_str).collect();
                 let list_whose = &whose[..whose.len() - written.that.len()];
