@@ -6,7 +6,7 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ### New
 
-- `every` and `some` run a field in front of a list with a `whose`, as spec 0.9 says ([walk.kept](../../spec/semantics.md#every-and-some)). `Walk` in `ergo-policy-engine` has a `field`, and `ergo-policy-sentences` has `print_kept`. After `count of`, `sum of` or `distinct` the check is still written wrong, now with `count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line`.
+- `every` and `some` run a field in front of a list with a `whose`, as spec 0.9 says ([walk.kept](../../spec/semantics.md#every-and-some)). `Walk` in `ergo-policy-engine` has a `field`, whose `that` counts the conditions read on the field, and `ergo-policy-sentences` has `print_kept`. A `that` between the field and `of` reads both sides of its condition on the field, and a `named by` key in the field is read as on the dot path. After `count of`, `sum of` or `distinct` the check is still written wrong, now with `count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line`.
 - A field in front of a list with `of` reads, as spec 0.9 says ([sentence.of.form](../../spec/syntax.md#a-field-in-front-of-a-list)). In `ergo-policy-sentences`, `Assertion::Quantified` and `Assertion::Derived` have a `field`, a `FieldOf` with the field's path and its `that` conditions, set when a `whose` follows the list, and `every status of tests is "passed"` reads as `every tests.status is "passed"`. The engine writes a check with a `field` wrong, with `a field of the items a whose keeps isn't supported yet: put the list on a for line`, until it runs it.
 
 ## 0.6.0
