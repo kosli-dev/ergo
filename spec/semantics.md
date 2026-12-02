@@ -423,7 +423,7 @@ Follows from:
 
 **[message.items.roots]** A root here is a name read from a field of the subject, `$params`, `$input`, an alias, a part or a parent. When a root on the right of the phrase after `every` or `some` is missing, `null`, or of a type the phrase can't use whatever the item holds, no item can pass, and its problem SHOULD be said once, first, with no item in front. Each item that fails on its own SHOULD follow, in list order. A root anywhere in a relative clause SHOULD be said the same way, once. Params that aren't an object are a root too, and each item or the list comes after them. When several roots can't be read, each SHOULD be named, whatever its cause, and the list's own problem comes after them.
 
-A root SHOULD be named as the plain check names it: by its whole path as written when it is missing, and a `named by` key that can't be read alone, unless the steps before the key are missing. A root's own positions SHOULD be named as its positions. When a root walks a list of its own and an item of that list can't be read, the message SHOULD name that item of the root's list, with no item of the phrase, three at most, as an `every` does. A problem of the pair SHOULD stay with its item.
+A root SHOULD be named as the plain check names it: by its whole path as written when it is missing, and a `named by` key that can't be read alone, unless the steps before the key are missing. A root's positions SHOULD be named as items of that root. When a root walks a list of its own and an item of that list can't be read, the message SHOULD name that item of the root's list, with no item of the phrase, three at most, as an `every` does. A problem of the pair SHOULD stay with its item.
 
 Follows from:
 
@@ -469,11 +469,12 @@ Known gaps: [OPEN.md](OPEN.md#left-for-a-later-pr)
 
 <!-- end examples -->
 
-**[message.items.order]** Inside one item, what the item can't read on its own SHOULD be named in the order the sentence reads it, joined with `, and`. A root read through a key the item holds is still said once, first, whatever the item holds, and the key SHOULD be said once in the item, even when both sides of the phrase read a root through it. When the sentence also reads a name spelled like the item's, the item's name SHOULD be written as the walked path.
+**[message.items.order]** Inside one item, what the item can't read on its own SHOULD be named in the order the sentence reads it. What one relative clause can't read SHOULD be joined with `, and`. When several relative clauses of a `count of` or a `sum of` can't read the item, each SHOULD give its own part, with the item in front, in the order they are written. A root read through a key the item holds is still said once, first, whatever the item holds, and the key SHOULD be said once in the item, even when both sides of the phrase read a root through it. When the sentence also reads a name spelled like the item's, the item's name SHOULD be written as the walked path.
 
 Follows from:
 
 - [message.items.roots](#messages): the root comes first.
+- [message.items](#messages): how the parts of the items are joined.
 
 <!-- examples: message.items.order -->
 

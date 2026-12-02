@@ -16812,7 +16812,7 @@
     "cases": [
       {
         "description": "names every root that failed, worst cause first and then by name",
-        "rules": ["message.items", "message.items.roots"],
+        "rules": ["message.items", "message.items.roots", "message.items.order"],
         "input": {"prs": [{"id": "p0", "q": 3, "xs": [{"aa": 1, "b": "s"}, {}]}]},
         "results": [
           {
@@ -18909,7 +18909,7 @@
     "cases": [
       {
         "description": "names both, worst cause first and then by name, on a list with items",
-        "rules": ["message.items", "tally.walk", "walk.flaws"],
+        "rules": ["message.items", "tally.walk", "walk.flaws", "message.items.order"],
         "input": {"prs": [{"id": "p0", "l": 3, "xs": [{"v": 1, "w": 1}, {}]}]},
         "results": [
           {
