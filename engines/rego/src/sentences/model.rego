@@ -490,9 +490,7 @@ _s_model(a) := object.union(_s_walk_model(_s_kept_items(a)), {"field": {"path": 
 
 _s_kept_items(a) := object.union(object.remove(a, ["field_of", "field_of_where", "where"]), {"where": array.concat(object.get(a, "where", []), [_s_on_field(c, a.field_of) | some c in object.get(a, "field_of_where", [])])})
 
-_s_on_field(c, field) := object.union(object.remove(c, ["path"]), {"path": {"steps": array.concat(field.steps, array.slice(c.path.steps, 1, count(c.path.steps)))}}) if c.path.that == true
-
-else := c
+_s_on_field(c, field) := object.union(object.remove(c, ["path"]), {"path": {"steps": array.concat(field.steps, array.slice(c.path.steps, 1, count(c.path.steps)))}})
 
 _s_paths_unsupported(a) := ({`last of isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"` |
 	some node in _s_nodes(a)
