@@ -1521,6 +1521,7 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
             let kept = !verdicts.iter().any(|(_, v, _)| v.cause == Cause::Value);
             let leaf_check = walk.check.with_left(leaf_path(walk, item));
             let leaf = run_check(&leaf_check, &at);
+            let end = field_end(walk, walked, item, &at);
             let passed = !undecided && kept && leaf.passed();
             let reached = kept
                 && !leaf.passed()
@@ -1606,11 +1607,11 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                     order: item.end_segs.clone(),
                     said: walked.item_name_dotted(&item.end_segs),
                     rank: rank_of(&walk.path.start, &item.end_segs),
-                    path: walked.name_of(&item.end_segs, item.unaliased),
+                    path: end.0.clone(),
                     item: walked.name_of(&item.item_segs, item.unaliased),
                     cause: verdict.cause,
-                    value: item.shown(),
-                    location: Some(item.end_location.clone()),
+                    value: end.1.clone(),
+                    location: Some(end.2.clone()),
                     copies: Vec::new(),
                     seen: Some((item.item.value.clone(), item.item.location.clone())),
                     outcome: None,
@@ -1643,11 +1644,11 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                     order: item.end_segs.clone(),
                     said: walked.item_name_dotted(&item.end_segs),
                     rank: rank_of(&walk.path.start, &item.end_segs),
-                    path: walked.name_of(&item.end_segs, item.unaliased),
+                    path: end.0,
                     item: walked.name_of(&item.item_segs, item.unaliased),
                     cause: leaf.cause,
-                    value: item.shown(),
-                    location: Some(item.end_location.clone()),
+                    value: end.1,
+                    location: Some(end.2),
                     copies: Vec::new(),
                     seen: Some((item.item.value.clone(), item.item.location.clone())),
                     outcome: None,
@@ -1667,6 +1668,50 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
             }
         })
         .collect()
+}
+
+fn field_end(walk: &Walk, walked: &Walked, item: &WalkItem, at: &Ctx) -> (String, Value, Location) {
+    let Some(field) = &walk.field else {
+        return (
+            walked.name_of(&item.end_segs, item.unaliased),
+            item.shown(),
+            item.end_location.clone(),
+        );
+    };
+    let read = path::read(&leaf_path(walk, item), at);
+    let mut segs = item.end_segs.clone();
+    segs.extend(field.path.steps.iter().map(seg_of));
+    (
+        walked.name_of(&segs, item.unaliased),
+        read.value.cloned().unwrap_or(Value::Null),
+        read.location.unwrap_or_else(|| item.end_location.clone()),
+    )
+}
+
+fn kept_field_input(walk: &Walk, walked: &Walked, judged: &[Judged], ctx: &Ctx) -> Option<Input> {
+    let field = walk.field.as_ref()?;
+    let mut at = ctx.clone();
+    at.label = None;
+    let mut value = Vec::new();
+    let mut locations = Vec::new();
+    for (item, judgement) in walked.items.iter().zip(judged) {
+        if !judgement.kept || !judgement.decided {
+            continue;
+        }
+        at.subject = item.item.clone();
+        let (_, shown, location) = field_end(walk, walked, item, &at);
+        value.push(shown);
+        locations.push(location.render());
+    }
+    Some(Input {
+        name: field.name.clone(),
+        value: Value::Array(value),
+        locations,
+        part: None,
+        state: Outcome::Found,
+        null_at: None,
+        worked: false,
+    })
 }
 
 fn leaf_path(walk: &Walk, item: &WalkItem) -> Path {
@@ -1853,6 +1898,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
         };
     }
     let judged = judge(walk, &walked, &outer);
+    let kept_input = kept_field_input(walk, &walked, &judged, &outer);
     let judged = if walk.distinct {
         merged_copies(&walked, judged)
     } else {
@@ -1979,6 +2025,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
         worked: false,
     }];
     inputs.extend(outside);
+    inputs.extend(kept_input);
     inputs.sort_by(|a, b| a.name.cmp(&b.name));
     inputs.dedup();
     with_fields(&mut inputs, &walked.name, &walk.path, ctx);
