@@ -293,3 +293,22 @@ test_the_entry_of_the_kept_fields_holds_each_end_of_a_list_along_the_field_in_li
 	r.inputs[0].locations == ["~~/prs/0/commits/0/sha", "~~/prs/0/commits/1", "~~/prs/3/commits/0/sha"]
 	count(r.inputs[1].value) == 4
 }
+
+test_a_named_by_key_in_the_field_is_read_from_the_subject_as_the_dot_path_reads_it if {
+	tests := [
+		{"kind": "unit", "k": "b", "m": {"a": 1, "b": 2}, "n": {"a": 2, "b": 1}},
+		{"kind": "unit", "k": "b", "m": {"a": 2, "b": 1}, "n": {"a": 1, "b": 2}},
+		{"kind": "unit", "m": {}},
+	]
+	subj := {"key": "a", "tests": array.concat(tests, [{"kind": "e2e", "m": {"a": 9, "key": "a"}}]), "units": tests}
+	every pair in [
+		[`every m named by key of tests whose kind is "unit" is 1`, `every units.m named by key is 1`],
+		[`some m named by $params.k of tests whose kind is "unit" is 1`, `some units.m named by $params.k is 1`],
+		[`every m named by key that is not 2 of tests whose kind is "unit" is 1`, `every units.m named by key that is not 2 is 1`],
+	] {
+		kept := _kept_row_on(pair[0], subj, {"k": "a"})
+		dotted := _kept_row_on(pair[1], subj, {"k": "a"})
+		kept.cause == dotted.cause
+		[replace(f.msg, "units", "tests") | some f in kept.fails] == [replace(f.msg, "units", "tests") | some f in dotted.fails]
+	}
+}
