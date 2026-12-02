@@ -86,8 +86,8 @@ _walk_row_inputs(check, subj, listed, w, judged) := array.concat(array.concat(_w
 _walk_along(check, subj, listed) := {"w": w, "judged": _walk_judged(check, w)} if {
 	check.field
 	n := max(listed.walked)
-	j := _walk_judged(check, listed)
-	ks := {e.i | some k, e in listed.items; j[k].kept; j[k].decided}
+	j := _walk_judged(object.remove(check, ["distinct"]), listed)
+	ks :={e.i | some k, e in listed.items; j[k].kept; j[k].decided}
 	found := _walk_kept(_walk_start(check, subj), _walk_keys({"path": _walk_read_path(check)}, subj), check.if_any == true, n, ks)
 	w := object.union(found, {"items": [x | some e in listed.items; some x in _walk_along_items(e, ks, found)]})
 } else := {"w": listed, "judged": _walk_judged(check, listed)}
@@ -161,7 +161,7 @@ _walk_judged(check, w) := [_walk_judge(check, w, e, long) | some e in w.items] i
 
 else := [_walk_copied(j, i, w, copies) | some i, j in judged; not i in copies.dropped] if {
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
-	judged := [object.union(_walk_judge(check, w, e, long), {"decided": _walk_decided(check, e)}) | some e in w.items]
+	judged := [object.union({"decided": _walk_decided(check, e)}, _walk_judge(check, w, e, long)) | some e in w.items]
 	vs := [e.v | some e in w.items]
 	keys := _exact_keys(vs, json.marshal(vs))
 	copies := _copies_of([[keys[i], i] | some i, j in judged; j.kept; j.decided; not _walk_marked(w.items[i].v)])
