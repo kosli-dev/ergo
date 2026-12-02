@@ -717,7 +717,7 @@ fn judged(sentence: &str, items: Value, params: Value) -> Vec<Option<(Cause, Str
     let context = ctx(&subject, &input, Some(&params));
     let outer = outer(&context);
     let walked = walk(&walk_check.path, &outer, Options::default());
-    judge(&walk_check, &walked, &outer)
+    judge(&walk_check, &walked, &outer, false)
         .into_iter()
         .map(|said| {
             said.failure
@@ -2728,4 +2728,239 @@ fn a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_wa
         lowered_row("every tests.status is status", subject.clone()),
         lowered_row(kept, subject),
     );
+}
+
+fn kept_and_dotted(kept: &str, dotted: &str, prs: Value, left_out: Value) -> (Run, Run) {
+    let mut all = prs.as_array().unwrap().clone();
+    all.extend(left_out.as_array().unwrap().iter().cloned());
+    let Check::Walk(kept_walk) = lowered(kept) else {
+        panic!("{kept:?} doesn't lower to a walk");
+    };
+    let Check::Walk(dotted_walk) = lowered(dotted) else {
+        panic!("{dotted:?} doesn't lower to a walk");
+    };
+    (
+        row(&kept_walk, json!({ "prs": all })),
+        row(&dotted_walk, json!({ "prs": prs })),
+    )
+}
+
+#[test]
+fn a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_path_walks_it() {
+    let left_out = json!([{"state": "open", "commits": [{"sha": "bad"}, 3, []]}]);
+    for (kept, dotted, prs) in [
+        (
+            r#"every commits.sha of prs whose state is "merged" is "ok""#,
+            r#"every prs.commits.sha is "ok""#,
+            json!([
+                {"state": "merged", "commits": [{"sha": "ok"}, {"sha": "bad"}]},
+                {"state": "merged", "commits": [{}, {"sha": null}, {"sha": 3}, null]}
+            ]),
+        ),
+        (
+            r#"every commits.sha of prs whose state is "merged" is "ok""#,
+            r#"every prs.commits.sha is "ok""#,
+            json!([
+                {"state": "merged", "commits": [{"sha": "ok"}]},
+                {"state": "merged", "commits": []},
+                {"state": "merged", "commits": null},
+                {"state": "merged"},
+                {"state": "merged", "commits": "x"}
+            ]),
+        ),
+        (
+            r#"some commits.sha of prs whose state is "merged" is "ok""#,
+            r#"some prs.commits.sha is "ok""#,
+            json!([
+                {"state": "merged", "commits": [{"sha": "bad"}]},
+                {"state": "merged", "commits": [{}]}
+            ]),
+        ),
+        (
+            r#"every commits.sha of prs whose state is "merged" exists"#,
+            "every prs.commits.sha exists",
+            json!([
+                {"state": "merged", "commits": [{"sha": "a"}, {}, {"sha": null}]}
+            ]),
+        ),
+    ] {
+        let (kept_row, dotted_row) = kept_and_dotted(kept, dotted, prs.clone(), left_out.clone());
+        assert_eq!(
+            kept_row.verdict.cause, dotted_row.verdict.cause,
+            "{kept} on {prs}"
+        );
+        assert_eq!(kept_row.message, dotted_row.message, "{kept} on {prs}");
+        assert_eq!(
+            kept_row.failed_items, dotted_row.failed_items,
+            "{kept} on {prs}"
+        );
+        assert_eq!(kept_row.rich, dotted_row.rich, "{kept} on {prs}");
+    }
+}
+
+#[test]
+fn a_named_by_key_in_the_field_is_read_from_the_subject_as_the_dot_path_reads_it() {
+    let tests = json!([
+        {"kind": "unit", "k": "b", "m": {"a": 1, "b": 2}, "n": {"a": 2, "b": 1}},
+        {"kind": "unit", "k": "b", "m": {"a": 2, "b": 1}, "n": {"a": 1, "b": 2}},
+        {"kind": "unit", "m": {}}
+    ]);
+    let left_out = json!([{"kind": "e2e", "m": {"a": 9}}]);
+    let params = json!({"k": "a"});
+    let input = json!({"k": "a"});
+    for (kept, dotted) in [
+        (
+            r#"every m named by key of tests whose kind is "unit" is 1"#,
+            "every units.m named by key is 1",
+        ),
+        (
+            r#"some m named by $params.k of tests whose kind is "unit" is 1"#,
+            "some units.m named by $params.k is 1",
+        ),
+        (
+            r#"every m[$input.k] of tests whose kind is "unit" is 1"#,
+            "every units.m[$input.k] is 1",
+        ),
+        (
+            r#"every m named by key that is not 2 of tests whose kind is "unit" is 1"#,
+            "every units.m named by key that is not 2 is 1",
+        ),
+        (
+            r#"every m that is not n named by key of tests whose kind is "unit", if any, exists"#,
+            "every units.m that is not n named by key, if any, exists",
+        ),
+    ] {
+        let mut all = tests.as_array().unwrap().clone();
+        all.extend(left_out.as_array().unwrap().iter().cloned());
+        let subject = json!({"key": "a", "tests": all, "units": tests});
+        let context = ctx(&subject, &input, Some(&params));
+        let Check::Walk(kept_walk) = lowered(kept) else {
+            panic!("{kept:?} doesn't lower to a walk");
+        };
+        let Check::Walk(dotted_walk) = lowered(dotted) else {
+            panic!("{dotted:?} doesn't lower to a walk");
+        };
+        let kept_row = run(&kept_walk, &context);
+        let dotted_row = run(&dotted_walk, &context);
+        assert_eq!(kept_row.verdict.cause, dotted_row.verdict.cause, "{kept}");
+        assert_eq!(
+            kept_row.message.map(|m| m.replace("units", "tests")),
+            dotted_row.message.map(|m| m.replace("units", "tests")),
+            "{kept}"
+        );
+    }
+}
+
+#[test]
+fn a_dotted_field_named_like_a_for_alias_walks_the_list_along_it_in_each_kept_item() {
+    let tree = ergo_policy_sentences::parse_check(
+        r#"every .commits.sha of prs whose state is "merged" is "ok""#,
+    )
+    .unwrap();
+    let scope = crate::lower::Scope::new().with_for_alias("commits");
+    let Check::Walk(walk) = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap()
+    else {
+        panic!("not a walk");
+    };
+    let out = row(
+        &walk,
+        json!({"prs": [
+            {"state": "merged", "commits": [{"sha": "ok"}, {"sha": "bad"}]},
+            {"state": "open", "commits": [{"sha": "bad"}]}
+        ]}),
+    );
+    assert_eq!(out.verdict.cause, Cause::Value);
+    assert_eq!(
+        out.message.as_deref(),
+        Some(r#"item 1 of prs: item 2 of commits: sha is "bad""#)
+    );
+}
+
+#[test]
+fn a_list_at_the_end_of_the_field_is_walked_as_the_dot_path_walks_it() {
+    let left_out = json!([{"state": "open", "costs": "x"}]);
+    let prs = json!([
+        {"state": "merged", "costs": [7, 1]},
+        {"state": "merged", "costs": [8]}
+    ]);
+    let (kept_row, dotted_row) = kept_and_dotted(
+        r#"every costs of prs whose state is "merged" is at least 5"#,
+        "every prs.costs is at least 5",
+        prs,
+        left_out,
+    );
+    assert_eq!(kept_row.verdict.cause, Cause::Value);
+    assert_eq!(kept_row.message, dotted_row.message);
+    assert_eq!(kept_row.rich, dotted_row.rich);
+}
+
+#[test]
+fn an_item_the_whose_cant_decide_fails_with_its_cause_when_the_field_walks_a_list() {
+    let Check::Walk(walk) = lowered(r#"every commits.sha of prs whose state is "merged" is "ok""#)
+    else {
+        panic!("not a walk");
+    };
+    for (prs, cause) in [
+        (
+            json!([{"state": "merged", "commits": [{"sha": "ok"}]}, {"commits": [{"sha": "ok"}]}]),
+            Cause::Absent,
+        ),
+        (
+            json!([{"state": "merged", "commits": [{"sha": "ok"}]}, {"state": null, "commits": []}]),
+            Cause::Null,
+        ),
+        (
+            json!([{"state": "merged", "commits": [{"sha": "ok"}]}, 3]),
+            Cause::NotAnObject,
+        ),
+    ] {
+        let out = row(&walk, json!({ "prs": prs }));
+        assert_eq!(out.verdict.cause, cause, "{prs}");
+        assert!(
+            out.message
+                .as_deref()
+                .is_some_and(|m| m.starts_with("item 2 of prs")),
+            "{prs}: {:?}",
+            out.message
+        );
+    }
+}
+
+#[test]
+fn the_entry_of_the_kept_fields_holds_each_end_of_a_list_along_the_field_in_list_order() {
+    let Check::Walk(walk) = lowered(r#"every commits.sha of prs whose state is "merged" is "ok""#)
+    else {
+        panic!("not a walk");
+    };
+    let out = row(
+        &walk,
+        json!({"prs": [
+            {"state": "merged", "commits": [{"sha": "ok"}, {}]},
+            {"state": "open", "commits": [{"sha": "no"}]},
+            {"state": "merged", "commits": []},
+            {"state": "merged", "commits": [{"sha": "ok"}]}
+        ]}),
+    );
+    let kept = out
+        .verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == "commits.sha of prs whose state is \"merged\"")
+        .expect("no entry for the kept values");
+    assert_eq!(kept.value, json!(["ok", null, "ok"]));
+    assert_eq!(
+        kept.locations,
+        vec![
+            "/s/prs/0/commits/0/sha",
+            "/s/prs/0/commits/1",
+            "/s/prs/3/commits/0/sha"
+        ]
+    );
+    let listed = out
+        .verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == "prs[]")
+        .expect("no entry for the list");
+    assert_eq!(listed.value.as_array().map(Vec::len), Some(4));
 }

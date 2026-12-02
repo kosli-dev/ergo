@@ -241,12 +241,103 @@ test_a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_
 	[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
 }
 
-test_the_field_of_an_item_is_read_step_by_step_and_stops_as_a_walk_stops if {
-	ergo._walk_field_read({"v": {"n": 1}}, ["v", "n"]) == 1
-	ergo._walk_field_read({"v": {"n": null}}, ["v", "n"]) == null
-	ergo._walk_field_read({"v": [5, 6]}, ["v", 1]) == 6
-	ergo._walk_field_read({"v": {}}, ["v", "n"]) == ergo._absent
-	ergo._walk_field_read({"v": null}, ["v", "n"]) == ergo._absent
-	ergo._walk_field_read({"v": "s"}, ["v", "n"]) == ergo._unusable_mark
-	ergo._walk_field_read({"v": [5]}, ["v", "n"]) == ergo._unusable_mark
+_left_out_prs := [{"state": "open", "commits": [{"sha": "bad"}, 3, []]}]
+
+test_a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_path_walks_it if {
+	every c in [
+		[`every commits.sha of prs whose state is "merged" is "ok"`, `every prs.commits.sha is "ok"`, [{"state": "merged", "commits": [{"sha": "ok"}, {"sha": "bad"}]}, {"state": "merged", "commits": [{}, {"sha": null}, {"sha": 3}, null]}]],
+		[`every commits.sha of prs whose state is "merged" is "ok"`, `every prs.commits.sha is "ok"`, [{"state": "merged", "commits": [{"sha": "ok"}]}, {"state": "merged", "commits": []}, {"state": "merged", "commits": null}, {"state": "merged"}, {"state": "merged", "commits": "x"}]],
+		[`some commits.sha of prs whose state is "merged" is "ok"`, `some prs.commits.sha is "ok"`, [{"state": "merged", "commits": [{"sha": "bad"}]}, {"state": "merged", "commits": [{}]}]],
+		[`every commits.sha of prs whose state is "merged" exists`, `every prs.commits.sha exists`, [{"state": "merged", "commits": [{"sha": "a"}, {}, {"sha": null}]}]],
+		[`every costs of prs whose state is "merged" is at least 5`, `every prs.costs is at least 5`, [{"state": "merged", "costs": [7, 1]}, {"state": "merged", "costs": [8]}]],
+	] {
+		kept := _kept_row(c[0], {"prs": array.concat(c[2], _left_out_prs)})
+		dotted := _kept_row(c[1], {"prs": c[2]})
+		kept.cause == dotted.cause
+		kept.failed == dotted.failed
+		[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
+	}
+}
+
+test_an_item_the_whose_cant_decide_fails_with_its_cause_when_the_field_walks_a_list if {
+	every c in [
+		[[{"state": "merged", "commits": [{"sha": "ok"}]}, {"commits": [{"sha": "ok"}]}], "absent"],
+		[[{"state": "merged", "commits": [{"sha": "ok"}]}, {"state": null, "commits": []}], "null"],
+		[[{"state": "merged", "commits": [{"sha": "ok"}]}, 3], "not_an_object"],
+	] {
+		r := _kept_row(`every commits.sha of prs whose state is "merged" is "ok"`, {"prs": c[0]})
+		r.cause == c[1]
+		[f.item | some f in r.fails] == [["prs", 1]]
+	}
+}
+
+test_the_entry_of_the_kept_fields_holds_each_end_of_a_list_along_the_field_in_list_order if {
+	r := _kept_row(`every commits.sha of prs whose state is "merged" is "ok"`, {"prs": [
+		{"state": "merged", "commits": [{"sha": "ok"}, {}]},
+		{"state": "open", "commits": [{"sha": "no"}]},
+		{"state": "merged", "commits": []},
+		{"state": "merged", "commits": [{"sha": "ok"}]},
+	]})
+	[i.name | some i in r.inputs] == [`commits.sha of prs whose state is "merged"`, "prs[]"]
+	r.inputs[0].value == ["ok", null, "ok"]
+	r.inputs[0].locations == ["~~/prs/0/commits/0/sha", "~~/prs/0/commits/1", "~~/prs/3/commits/0/sha"]
+	count(r.inputs[1].value) == 4
+}
+
+test_a_named_by_key_in_the_field_is_read_from_the_subject_as_the_dot_path_reads_it if {
+	tests := [
+		{"kind": "unit", "k": "b", "m": {"a": 1, "b": 2}, "n": {"a": 2, "b": 1}},
+		{"kind": "unit", "k": "b", "m": {"a": 2, "b": 1}, "n": {"a": 1, "b": 2}},
+		{"kind": "unit", "m": {}},
+	]
+	subj := {"key": "a", "tests": array.concat(tests, [{"kind": "e2e", "m": {"a": 9, "key": "a"}}]), "units": tests}
+	every pair in [
+		[`every m named by key of tests whose kind is "unit" is 1`, `every units.m named by key is 1`],
+		[`some m named by $params.k of tests whose kind is "unit" is 1`, `some units.m named by $params.k is 1`],
+		[`every m named by key that is not 2 of tests whose kind is "unit" is 1`, `every units.m named by key that is not 2 is 1`],
+	] {
+		kept := _kept_row_on(pair[0], subj, {"k": "a"})
+		dotted := _kept_row_on(pair[1], subj, {"k": "a"})
+		kept.cause == dotted.cause
+		[replace(f.msg, "units", "tests") | some f in kept.fails] == [replace(f.msg, "units", "tests") | some f in dotted.fails]
+	}
+}
+
+test_a_quoted_field_that_starts_with_a_dollar_is_walked_and_keyed_in_each_kept_item_as_the_dot_path_does if {
+	prs := [{"state": "merged", "$c": [{"sha": "ok"}, {"sha": "bad"}]}, {"state": "merged", "$c": [{"sha": "ok"}]}]
+	tests := [{"kind": "unit", "$m": {"a": 1}}, {"kind": "unit", "$m": {"a": 1}}]
+	subj := {"key": "a", "prs": array.concat(prs, [{"state": "open", "$c": 3}]), "merged": prs, "tests": array.concat(tests, [{"kind": "e2e", "$m": 5}]), "units": tests}
+	every pair in [
+		[`every "$c".sha of prs whose state is "merged" is "ok"`, `every merged."$c".sha is "ok"`],
+		[`some "$c".sha of prs whose state is "merged" is "bad"`, `some merged."$c".sha is "bad"`],
+		[`every "$c".sha that is "ok" of prs whose state is "merged", if any, is "ok"`, `every merged."$c".sha that is "ok", if any, is "ok"`],
+		[`every "$m" named by key of tests whose kind is "unit", if any, is 2`, `every units."$m" named by key, if any, is 2`],
+		[`every "$m" named by key that is 1 of tests whose kind is "unit", if any, is 2`, `every units."$m" named by key that is 1, if any, is 2`],
+	] {
+		kept := _kept_row_on(pair[0], subj, {})
+		dotted := _kept_row_on(pair[1], subj, {})
+		kept.cause == dotted.cause
+		[replace(f.msg, "merged", "prs") | some f in kept.fails] == [replace(replace(f.msg, "merged", "prs"), "units", "tests") | some f in dotted.fails]
+	}
+}
+
+test_a_key_of_an_item_that_starts_with_a_dollar_is_read_as_a_key_and_not_as_a_name if {
+	subj := {"key": "a", "tests": [{"$x": 1, "$m": {"a": 1}}, {"$x": 1, "$m": {"a": 1}}]}
+	every c in [
+		[`every tests."$x" is 1`, "satisfied", []],
+		[`every tests."$x" is 2`, "value", [`item 1 of tests: "$x" is 1`, `item 2 of tests: "$x" is 1`]],
+		[`every tests."$m" named by key is 1`, "satisfied", []],
+		[`every tests."$m" named by key, if any, is 2`, "value", [`item 1 of tests: "$m".a is 1`, `item 2 of tests: "$m".a is 1`]],
+	] {
+		r := _kept_row_on(c[0], subj, {})
+		r.cause == c[1]
+		[f.msg | some f in r.fails] == c[2]
+	}
+}
+
+test_the_entry_of_the_kept_fields_holds_the_field_of_each_kept_item_when_the_field_is_quoted_and_starts_with_a_dollar if {
+	r := _kept_row(`every "$x" of tests whose kind is "unit" is 1`, {"tests": [{"kind": "unit", "$x": 1}, {"kind": "e2e", "$x": 3}, {"kind": "unit", "$x": 1}]})
+	r.cause == "satisfied"
+	r.inputs[0].name == `"$x" of tests whose kind is "unit"`
+	r.inputs[0].value == [1, 1]
 }

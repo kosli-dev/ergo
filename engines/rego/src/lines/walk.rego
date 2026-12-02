@@ -56,24 +56,45 @@ _walk_flawed(check) if _param_broken(check, set())
 
 _walk_flawed(_) if _unreadable_input
 
-_walk_read_row(check, subj) := _key_listed({"cause": state, "inputs": _merged_inputs(array.concat([{"name": _path_name(check.path), "value": [], "locations": [], "ergo/outcome": _outcome_word(state)}], _walk_side_inputs(subj, check))), "failed": _walk_failed(state, _null_prefix_fails(check, subj), check.path)}, subj, check.path, object.get(check, "if_any", false) == true) if {
-	state := _walk_list_state(subj, check.path)
-	not _walk_keys(check, subj)
+_walk_read_row(check, subj) := _key_listed({"cause": state, "inputs": _merged_inputs(array.concat([{"name": _path_name(p), "value": [], "locations": [], "ergo/outcome": _outcome_word(state)}], _walk_side_inputs(subj, check))), "failed": _walk_failed(state, _null_prefix_fails({"path": p}, subj), p)}, subj, p, object.get(check, "if_any", false) == true) if {
+	p := _walk_read_path(check)
+	state := _walk_list_state(subj, p)
+	not _walk_keys({"path": p}, subj)
 }
 
-_walk_read_row(check, subj) := {"cause": cause, "inputs": inputs, "failed": failed, "fails": fails, "empty": _walk_none(w, cause)} if {
+_walk_read_path(check) := array.concat(check.path, check.field.path) if check.field
+
+else := check.path
+
+_walk_read_row(check, subj) := {"cause": cause, "inputs": inputs, "failed": failed, "fails": fails, "empty": _walk_none(listed, cause)} if {
 	keys := _walk_keys(check, subj)
-	w := _walk(_walk_start(check, subj), keys, check.if_any == true)
-	judged := _walk_judged(check, w)
+	_walk_keys({"path": _walk_read_path(check)}, subj)
+	listed := _walk(_walk_start(check, subj), keys, check.if_any == true)
+	a := _walk_along(check, subj, listed)
+	w := a.w
+	judged := a.judged
 	fails := array.concat(array.concat(w.fails, [j.failure | some j in judged; j.failure != null]), _walk_stop(w))
 	cause := _walk_cause(check, w, judged, fails)
 	failed := _walk_failed(cause, fails, check.path)
-	inputs := _merged_inputs(_walk_row_inputs(check, subj, w, judged))
+	inputs := _merged_inputs(_walk_row_inputs(check, subj, listed, w, judged))
 }
 
-_walk_row_inputs(check, subj, w, _) := array.concat(_walk_inputs(check, w), _walk_side_inputs(subj, check)) if not check.field
+_walk_row_inputs(check, subj, listed, _, _) := array.concat(_walk_inputs(check, listed), _walk_side_inputs(subj, check)) if not check.field
 
-_walk_row_inputs(check, subj, w, judged) := array.concat(array.concat(_walk_inputs(check, w), _walk_side_inputs(subj, check)), _walk_field_inputs(check, w, judged)) if check.field
+_walk_row_inputs(check, subj, listed, w, judged) := array.concat(array.concat(_walk_inputs(check, listed), _walk_side_inputs(subj, check)), _walk_field_inputs(check, w, judged)) if check.field
+
+_walk_along(check, subj, listed) := {"w": w, "judged": _walk_judged(check, w)} if {
+	check.field
+	n := max(listed.walked)
+	j := _walk_judged(check, listed)
+	ks := {e.i | some k, e in listed.items; j[k].kept; j[k].decided}
+	found := _walk_kept(_walk_start(check, subj), _walk_keys({"path": _walk_read_path(check)}, subj), check.if_any == true, n, ks)
+	w := object.union(found, {"items": [x | some e in listed.items; some x in _walk_along_items(e, ks, found)]})
+} else := {"w": listed, "judged": _walk_judged(check, listed)}
+
+_walk_along_items(e, ks, _) := [e] if not e.i in ks
+
+_walk_along_items(e, ks, found) := [object.union(x, {"along": true}) | some x in found.items; array.slice(x.i, 0, count(e.i)) == e.i] if e.i in ks
 
 default _walk_none(_, _) := false
 
@@ -152,14 +173,6 @@ _walk_decided(check, e) if {
 	not check.field
 	every c in check.whose {
 		_focus_cause(c, e) in _not_failing_causes
-	}
-}
-
-_walk_decided(check, e) if {
-	check.field
-	fe := _walk_field_entry(check, e)
-	every i, c in check.whose {
-		_focus_cause(c, _walk_read_on(check, i, e, fe)) in _not_failing_causes
 	}
 }
 
@@ -282,23 +295,32 @@ _walk_root(path) := [] if not _named(path)
 
 _walk(start, keys, if_any) := _member_walk(start, keys, if_any) if {
 	keys[count(keys) - 1] == _fm_mark
-} else := {"items": items, "fails": fails, "walked": walked, "trail": trail} if {
-	r0 := _walk_level([start], keys, 0, if_any, start)
-	r1 := _walk_level(r0.entries, keys, 1, if_any, start)
-	r2 := _walk_level(r1.entries, keys, 2, if_any, start)
-	r3 := _walk_level(r2.entries, keys, 3, if_any, start)
-	r4 := _walk_level(r3.entries, keys, 4, if_any, start)
-	r5 := _walk_level(r4.entries, keys, 5, if_any, start)
-	r6 := _walk_level(r5.entries, keys, 6, if_any, start)
-	r7 := _walk_level(r6.entries, keys, 7, if_any, start)
-	r8 := _walk_level(r7.entries, keys, 8, if_any, start)
-	r9 := _walk_level(r8.entries, keys, 9, if_any, start)
-	r10 := _walk_level(r9.entries, keys, 10, if_any, start)
+} else := _walk_kept(start, keys, if_any, -1, set())
+
+_walk_kept(start, keys, if_any, n, ks) := {"items": items, "fails": fails, "walked": walked, "trail": trail} if {
+	r0 := _walk_kept_level([start], keys, 0, if_any, start, n, ks)
+	r1 := _walk_kept_level(r0.entries, keys, 1, if_any, start, n, ks)
+	r2 := _walk_kept_level(r1.entries, keys, 2, if_any, start, n, ks)
+	r3 := _walk_kept_level(r2.entries, keys, 3, if_any, start, n, ks)
+	r4 := _walk_kept_level(r3.entries, keys, 4, if_any, start, n, ks)
+	r5 := _walk_kept_level(r4.entries, keys, 5, if_any, start, n, ks)
+	r6 := _walk_kept_level(r5.entries, keys, 6, if_any, start, n, ks)
+	r7 := _walk_kept_level(r6.entries, keys, 7, if_any, start, n, ks)
+	r8 := _walk_kept_level(r7.entries, keys, 8, if_any, start, n, ks)
+	r9 := _walk_kept_level(r8.entries, keys, 9, if_any, start, n, ks)
+	r10 := _walk_kept_level(r9.entries, keys, 10, if_any, start, n, ks)
 	levels := [r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10]
 	fails := [object.union(f, {"at": _pointer(start.a, start.v, array.slice(f.path, count(start.c), count(f.path))), "lv": _list_levels(start, f.path)}) | some r in levels; some f in r.fails]
 	walked := {i | some i, r in levels; r.walked}
 	items := [e | some e in r10.entries; e.i != null]
 	trail := array.concat([start], [r.entries[0] | some i, r in levels; i < count(keys); count(r.entries) == 1])
+}
+
+_walk_kept_level(entries, keys, i, if_any, start, n, _) := _walk_level(entries, keys, i, if_any, start) if i != n
+
+_walk_kept_level(entries, keys, i, if_any, start, n, ks) := object.union(r, {"entries": [e | some e in r.entries; e.i in ks]}) if {
+	i == n
+	r := _walk_level(entries, keys, i, if_any, start)
 }
 
 _walk_level(entries, keys, i, _, _) := {"entries": entries, "fails": [], "walked": false} if i > count(keys)
@@ -376,7 +398,13 @@ _walk_empty_ok(_, true)
 
 _walk_step(e, keys, i, _) := e if i >= count(keys)
 
-_walk_step(e, keys, i, start) := {"c": array.concat(e.c, [keys[i]]), "v": _walk_read(e.v, keys[i], e, start), "i": e.i, "iv": e.iv, "r": array.concat(e.r, [keys[i]])} if i < count(keys)
+_walk_step(e, keys, i, start) := {"c": array.concat(e.c, [keys[i]]), "v": _walk_read(e.v, keys[i], e, start), "i": e.i, "iv": e.iv, "r": array.concat(e.r, [_walk_r_step(e.r, keys[i])])} if i < count(keys)
+
+_walk_r_step(r, k) := {"literal": k} if {
+	r == []
+	is_string(k)
+	startswith(k, "$")
+} else := k
 
 _walk_read(v, k, at, start) := object.get(v, k, _absent) if {
 	_ = at
@@ -441,45 +469,27 @@ _walk_judgement(check, w, e) := {"kept": kept, "passed": passed, "failure": fail
 	failure := _walk_failure(check.path, w, e, undecided, kept, leaf, passed)
 }
 
-_walk_judgement(check, w, e) := {"kept": kept, "passed": passed, "failure": failure} if {
+_walk_judgement(check, w, e) := _walk_split_judgement(check, w, e, array.slice(check.whose, count(check.whose) - check.field.that, count(check.whose)), array.concat(check.path, check.field.path)) if {
 	check.field
-	fe := _walk_field_entry(check, e)
-	causes := [_focus_cause(c, _walk_read_on(check, i, e, fe)) | some i, c in check.whose]
-	at := [i | some i, _ in check.whose; not causes[i] in _not_failing_causes; not _guarded_out(check.whose, causes)]
-	undecided := [[check.whose[i], causes[i]] | some i in at]
-	kept := count([i | some i, _ in check.whose; causes[i] == "value"]) == 0
-	leaf := _walk_target(check.check, fe.r)
+	e.along
+}
+
+_walk_judgement(check, w, e) := _walk_split_judgement(check, w, e, array.slice(check.whose, 0, count(check.whose) - check.field.that), check.path) if {
+	check.field
+	not e.along
+}
+
+_walk_split_judgement(check, w, e, conds, path) := {"kept": kept, "passed": passed, "failure": failure, "decided": undecided == []} if {
+	causes := [_focus_cause(c, e) | some c in conds]
+	undecided := [[c, causes[i]] | some i, c in conds; not causes[i] in _not_failing_causes; not _guarded_out(conds, causes)]
+	kept := count([i | some i, _ in conds; causes[i] == "value"]) == 0
+	leaf := _walk_target(check.check, e.r)
 	passed := _walk_passed(undecided, kept, leaf, e.iv)
-	failure := _walk_failure(array.concat(check.path, check.field.path), w, _walk_leaf_entry(check, e, fe, at), undecided, kept, leaf, passed)
+	failure := _walk_failure(path, w, e, undecided, kept, leaf, passed)
 }
-
-_walk_read_on(check, i, e, fe) := fe if {
-	i >= count(check.whose) - check.field.that
-	_ = e
-} else := e
-
-_walk_field_entry(check, e) := object.union(object.remove(e, ["c", "v", "r"]), {"c": array.concat(e.c, keys), "v": _walk_field_read(e.v, keys), "r": array.concat(e.r, check.field.path)}) if {
-	keys := _keys_of(check.field.path)
-}
-
-_walk_field_reads(v, keys) := [object.get({"v": v}, array.concat(["v"], array.slice(keys, 0, j)), _absent) | some j in numbers.range(0, count(keys))]
-
-_walk_field_read(v, keys) := x if {
-	x := _walk_field_reads(v, keys)[count(keys)]
-	x != _absent
-} else := _walk_read(vals[j - 1], keys[j - 1], null, null) if {
-	vals := _walk_field_reads(v, keys)
-	j := min({i | some i, x in vals; x == _absent})
-}
-
-_walk_leaf_entry(_, _, fe, []) := fe
-
-_walk_leaf_entry(check, _, fe, at) := fe if at[0] >= count(check.whose) - check.field.that
-
-_walk_leaf_entry(check, e, _, at) := e if at[0] < count(check.whose) - check.field.that
 
 _walk_field_inputs(check, w, judged) := [{"name": check.field.name, "value": [_walk_value(f.v, f, w) | some f in kept], "locations": [_walk_at(w, f) | some f in kept]}] if {
-	kept := [_walk_field_entry(check, e) | some i, e in w.items; judged[i].kept; _walk_decided(check, e)]
+	kept := [e | some i, e in w.items; judged[i].kept; judged[i].decided]
 }
 
 _focus_entry(e) := object.union(object.remove(e, ["i", "iv", "r"]), {"i": e.c, "iv": e.v, "r": []}) if {

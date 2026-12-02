@@ -102,6 +102,36 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every commits.sha that is not \"skip\" of prs whose state is \"merged\" is \"ok\"",
+        "every commits.sha that is not \"skip\" of prs whose state is \"merged\" is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "every m named by key that is not 2 of tests whose kind is \"unit\" is 1",
+        "every m named by key that is not 2 of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every status that is not \"skipped\" of tests whose kind is \"unit\" is \"passed\"",
+        "every status that is not \"skipped\" of tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "every status that is not \"skipped\" of tests whose kind is \"unit\", if any, is \"passed\"",
+        "every status that is not \"skipped\" of tests whose kind is \"unit\", if any, is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "some status that is not \"skipped\" of tests whose kind is \"unit\" is \"passed\"",
+        "some status that is not \"skipped\" of tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
         "every status that is not \"skipped\" of tests whose kind is \"unit\" and whose cost is at least 1 is \"passed\"",
         "every status that is not \"skipped\" of tests whose kind is \"unit\" and whose cost is at least 1 is \"passed\"",
         &[],
@@ -116,6 +146,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every m named by $params.k of tests whose kind is \"unit\", if any, is 1",
         "every m named by $params.k of tests whose kind is \"unit\", if any, is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every \"$m\" named by $params.k of tests whose kind is \"unit\", if any, is 1",
+        "every \"$m\" named by $params.k of tests whose kind is \"unit\", if any, is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every \"$c\".sha of prs whose state is \"merged\" is \"ok\"",
+        "every \"$c\".sha of prs whose state is \"merged\" is \"ok\"",
         &[],
         &[],
     ),
@@ -12170,6 +12212,84 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("m named by k is n", "m named by k equals n", &[], &[]),
     ("n is m named by k", "n equals m named by k", &[], &[]),
+    (
+        "every commits.sha of prs whose state is \"merged\" and whose draft is false is \"ok\"",
+        "every commits.sha of prs whose state is \"merged\" and whose draft is false is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "every commits.sha of prs whose state is \"merged\" is \"ok\"",
+        "every commits.sha of prs whose state is \"merged\" is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "every commits.sha of prs whose state is \"merged\", if any, is \"ok\"",
+        "every commits.sha of prs whose state is \"merged\", if any, is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "some commits.sha of prs whose state is \"merged\" is \"ok\"",
+        "some commits.sha of prs whose state is \"merged\" is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "every .commits.sha of prs whose state is \"merged\" is \"ok\"",
+        "every commits.sha of prs whose state is \"merged\" is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "every commits.sha of prs exists",
+        "every prs.commits.sha exists",
+        &[],
+        &[],
+    ),
+    (
+        "every commits.sha of prs, if any, exists",
+        "every prs.commits.sha, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every p.commits.sha exists",
+        "every p.commits.sha exists",
+        &[],
+        &[],
+    ),
+    (
+        "every p.commits.sha is \"ok\"",
+        "every p.commits.sha is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "every p.commits.sha, if any, is \"ok\"",
+        "every p.commits.sha, if any, is \"ok\"",
+        &[],
+        &[],
+    ),
+    (
+        "every prs.commits.sha exists",
+        "every prs.commits.sha exists",
+        &[],
+        &[],
+    ),
+    (
+        "every prs.commits.sha, if any, exists",
+        "every prs.commits.sha, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "t.m named by $params.k is 1",
+        "t.m named by $params.k is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -14560,6 +14680,10 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "v is one of xs[0] ignoring surrounding spaces",
         &["\"is in\" can't take ignoring surrounding spaces yet"],
+    ),
+    (
+        "some m named by $params.k of tests whose kind is \"unit\", if any, is 1",
+        &["if any can't go with some"],
     ),
 ];
 
@@ -17130,6 +17254,43 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every check_runs whose conclusion is \"success\" and whose conclusion exists as run",
         "every check_runs whose conclusion is \"success\" and whose conclusion exists as run",
+        &[],
+        &[],
+    ),
+    ("every envs as commits", "every envs as commits", &[], &[]),
+    (
+        "every prs whose state is \"merged\" and whose draft is false as p",
+        "every prs whose state is \"merged\" and whose draft is false as p",
+        &[],
+        &[],
+    ),
+    (
+        "every prs whose state is \"merged\" as p",
+        "every prs whose state is \"merged\" as p",
+        &[],
+        &[],
+    ),
+    (
+        "every prs whose state is \"merged\", if any, as p",
+        "every prs whose state is \"merged\", if any, as p",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose kind is \"unit\" as t",
+        "every tests whose kind is \"unit\" as t",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose kind is \"unit\", if any, as t",
+        "every tests whose kind is \"unit\", if any, as t",
+        &[],
+        &[],
+    ),
+    (
+        "some tests whose kind is \"unit\" as t",
+        "some tests whose kind is \"unit\" as t",
         &[],
         &[],
     ),

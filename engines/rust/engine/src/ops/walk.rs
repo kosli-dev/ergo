@@ -166,6 +166,7 @@ pub struct WalkItem<'a> {
     pub end_location: Location,
     pub end_segs: Vec<Seg>,
     pub unaliased: bool,
+    pub along: bool,
 }
 
 impl WalkItem<'_> {
@@ -413,6 +414,15 @@ fn before_field(path: &Path, at: usize, ctx: &Ctx) -> Option<Outcome> {
 }
 
 pub fn walk<'a>(path: &Path, ctx: &Ctx<'a>, options: Options) -> Walked<'a> {
+    walk_kept(path, ctx, options, None)
+}
+
+fn walk_kept<'a>(
+    path: &Path,
+    ctx: &Ctx<'a>,
+    options: Options,
+    keep: Option<(usize, &BTreeSet<Vec<Seg>>)>,
+) -> Walked<'a> {
     let (path, member) = member::split(path);
     let path = &path;
     let leading = path::leading_steps(&path.start);
@@ -517,6 +527,9 @@ pub fn walk<'a>(path: &Path, ctx: &Ctx<'a>, options: Options) -> Walked<'a> {
                     )),
                 }
             }
+            if let Some((_, kept)) = keep.filter(|(at, _)| *at == level) {
+                next.retain(|entry| kept.contains(&entry.segs));
+            }
             entries = next;
         }
         if let Some(seg) = seg {
@@ -616,6 +629,7 @@ pub fn walk<'a>(path: &Path, ctx: &Ctx<'a>, options: Options) -> Walked<'a> {
                 end_location: entry.location,
                 end_segs: entry.segs,
                 unaliased: entry.unaliased,
+                along: false,
             })
         })
         .collect();
@@ -1482,7 +1496,7 @@ fn before_key<'a>(path: &Path, at: &Ctx<'a>) -> Option<(Path, path::Read<'a>, Ca
     Some((before, read, outcome))
 }
 
-fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
+fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx, split: bool) -> Vec<Judged> {
     let mut at = ctx.clone();
     let read_leaf = walk.leaf();
     let leaf_roots = message::root_clauses(&[&read_leaf], ctx);
@@ -1504,9 +1518,10 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                 .whose
                 .iter()
                 .enumerate()
+                .filter(|(index, _)| !split || (*index >= field_from) == item.along)
                 .map(|(index, check)| {
                     let read = match &on_field {
-                        Some(field) if index >= field_from => field,
+                        Some(field) if !split && index >= field_from => field,
                         _ => item,
                     };
                     let (verdict, lost) = focus_verdict(check, read, &at, &focus_ctx(read, ctx));
@@ -1688,7 +1703,7 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
 }
 
 fn field_end(walk: &Walk, walked: &Walked, item: &WalkItem, at: &Ctx) -> (String, Value, Location) {
-    if walk.field.is_none() {
+    if walk.field.is_none() || item.along {
         return (
             walked.name_of(&item.end_segs, item.unaliased),
             item.shown(),
@@ -1731,6 +1746,69 @@ fn kept_field_input(walk: &Walk, walked: &Walked, judged: &[Judged], ctx: &Ctx) 
     })
 }
 
+fn keyed(field: &Field) -> bool {
+    field
+        .path
+        .steps
+        .iter()
+        .any(|step| matches!(step, Step::Field(_) | Step::Ref(_)))
+}
+
+fn along<'a>(walk: &Walk, listed: &Walked<'a>, ctx: &Ctx<'a>) -> Option<Walked<'a>> {
+    walk.field
+        .as_ref()
+        .filter(|field| matches!(field.path.start, Start::Subject | Start::Own))?;
+    let level = *listed.walked.iter().next_back()?;
+    let judged = judge(walk, listed, ctx, true);
+    let kept: BTreeSet<Vec<Seg>> = listed
+        .items
+        .iter()
+        .zip(&judged)
+        .filter(|(_, judgement)| judgement.kept && judgement.decided)
+        .map(|(item, _)| item.item_segs.clone())
+        .collect();
+
+    let found = walk_kept(
+        &walked_path(walk),
+        ctx,
+        Options {
+            if_any: walk.if_any,
+            empty_adds_nothing: false,
+        },
+        Some((level, &kept)),
+    );
+    if found.unreadable.is_some() {
+        return None;
+    }
+    let mut items = Vec::new();
+    for item in &listed.items {
+        if !kept.contains(&item.item_segs) {
+            items.push(item.clone());
+            continue;
+        }
+        items.extend(
+            found
+                .items
+                .iter()
+                .filter(|inner| inner.item_segs.starts_with(&item.item_segs))
+                .map(|inner| WalkItem {
+                    along: true,
+                    ..inner.clone()
+                }),
+        );
+    }
+    Some(Walked {
+        items,
+        failures: found.failures,
+        walked: found.walked,
+        steps: found.steps,
+        name: listed.name.clone(),
+        unreadable: None,
+        start: listed.start.clone(),
+        keeps_dot: listed.keeps_dot,
+    })
+}
+
 fn walked_path(walk: &Walk) -> Path {
     let mut path = walk.path.clone();
     path.steps.extend(
@@ -1742,7 +1820,7 @@ fn walked_path(walk: &Walk) -> Path {
 }
 
 fn field_item<'a>(walk: &Walk, item: &WalkItem<'a>, at: &Ctx<'a>) -> Option<WalkItem<'a>> {
-    let field = walk.field.as_ref()?;
+    let field = walk.field.as_ref().filter(|_| !item.along)?;
     let mut segs = Vec::new();
     for step in &field.path.steps {
         match step {
@@ -1775,12 +1853,13 @@ fn field_item<'a>(walk: &Walk, item: &WalkItem<'a>, at: &Ctx<'a>) -> Option<Walk
         end_location: read.location.unwrap_or_else(|| item.end_location.clone()),
         end_segs,
         unaliased: item.unaliased,
+        along: false,
     })
 }
 
 fn leaf_path(walk: &Walk, item: &WalkItem) -> Path {
     let mut path = item.rest_path();
-    if let Some(field) = &walk.field {
+    if let Some(field) = walk.field.as_ref().filter(|_| !item.along) {
         path.steps.extend(field.path.steps.iter().cloned());
     }
     path
@@ -1878,14 +1957,22 @@ pub fn list_state(walked: &Walked) -> Outcome {
 
 fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
     let outer = outer(ctx);
-    let walked = self::walk(
-        &walk.path,
-        &outer,
-        Options {
-            if_any: walk.if_any,
-            empty_adds_nothing: false,
-        },
-    );
+    let options = Options {
+        if_any: walk.if_any,
+        empty_adds_nothing: false,
+    };
+    let walked = self::walk(&walk.path, &outer, options);
+    let walked = match walk.field.as_ref().filter(|field| keyed(field)) {
+        Some(_) if walked.unreadable.is_none() => {
+            let keys = self::walk(&walked_path(walk), &outer, options);
+            if keys.unreadable.is_some() {
+                keys
+            } else {
+                walked
+            }
+        }
+        _ => walked,
+    };
     let outside = outside_inputs(walk, &outer);
     if let Some(outcome) = walked.unreadable {
         let mut inputs = vec![Input {
@@ -1961,7 +2048,14 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
             parts,
         };
     }
-    let judged = judge(walk, &walked, &outer);
+    let listed = walked;
+    let (walked, judged) = match along(walk, &listed, &outer) {
+        Some(along) => {
+            let judged = judge(walk, &along, &outer, true);
+            (along, judged)
+        }
+        None => (listed.clone(), judge(walk, &listed, &outer, false)),
+    };
     let kept_input = kept_field_input(walk, &walked, &judged, &outer);
     let judged = if walk.distinct {
         merged_copies(&walked, judged)
@@ -2076,15 +2170,15 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
     };
     let tag = path::part_tag(&walk.path, &outer).map(|(name, id)| super::Part { name, id });
     let mut inputs = vec![Input {
-        name: walked.name.clone(),
-        value: Value::Array(walked.items.iter().map(WalkItem::shown).collect()),
-        locations: walked
+        name: listed.name.clone(),
+        value: Value::Array(listed.items.iter().map(WalkItem::shown).collect()),
+        locations: listed
             .items
             .iter()
             .map(|item| item.end_location.render())
             .collect(),
         part: tag,
-        state: list_state(&walked),
+        state: list_state(&listed),
         null_at: None,
         worked: false,
     }];
@@ -2092,7 +2186,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
     inputs.extend(kept_input);
     inputs.sort_by(|a, b| a.name.cmp(&b.name));
     inputs.dedup();
-    with_fields(&mut inputs, &walked.name, &walk.path, ctx);
+    with_fields(&mut inputs, &listed.name, &walk.path, ctx);
     Run {
         verdict: Verdict { cause, inputs },
         failed_items,

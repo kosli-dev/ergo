@@ -161,33 +161,20 @@ test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after
 	}
 }
 
-_field_named_by := "named by in front of a list with a whose isn't supported yet: put the list on a for line"
-
-test_a_named_by_in_front_of_a_list_with_a_whose_is_not_supported_yet if {
+test_a_named_by_in_front_of_a_list_with_a_whose_runs_and_sum_of_stays_part_c if {
 	every text in [
 		`every m named by key of tests whose kind is "unit" is 1`,
 		`some m named by $params.k of tests whose kind is "unit" is 1`,
 		`every m named by $input.k of tests whose kind is "unit", if any, is 1`,
-		`every m named by pr.key of tests whose kind is "unit" is 1`,
 		`every m[key] of tests whose kind is "unit" is 1`,
 		`every m[$params.k].v of tests whose kind is "unit" is 1`,
 		`every m named by key that exists of tests whose kind is "unit", if any, is 1`,
 		`every m that is not n named by $input.k of tests whose kind is "unit" is 1`,
 		`every m that is in $params.ls[$params.k] of tests whose kind is "unit" is 1`,
-		`sum of m named by key of tests whose kind is "unit" is 1`,
 	] {
-		_field_named_by in ergo._s_unsupported(ergo._sentence(text))
+		ergo._s_unsupported(ergo._sentence(text)) == set()
 	}
-	every text in [
-		`every m of tests whose kind named by $params.k is "unit" is 1`,
-		`every m["a"][0] that is not n["b"] of tests whose kind is "unit" is 1`,
-		`every m named by key of tests is 1`,
-		`every m named by key that is not 2 of tests is 1`,
-		`every tests.m named by key is 1`,
-		`every tests whose m named by $params.k is 1 exists`,
-	] {
-		not _field_named_by in ergo._s_unsupported(ergo._sentence(text))
-	}
+	ergo._s_unsupported(ergo._sentence(`sum of m named by key of tests whose kind is "unit" is 1`)) == {_field_of_unsupported}
 }
 
 test_a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_keeps if {
@@ -195,6 +182,25 @@ test_a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_k
 	items := ergo._s_model(ergo._sentence(`every tests whose kind is "unit" is "passed"`).assertions[0])
 	object.remove(kept, ["field"]) == items
 	kept.field == {"path": ["status"], "name": `status of tests whose kind is "unit"`, "that": 0}
+}
+
+test_the_first_step_of_a_field_in_front_of_a_list_is_a_name_of_the_item_or_a_quoted_key if {
+	every pair in [
+		[`every status of tests whose kind is "unit" is "passed"`, "status"],
+		[`every .count of tests whose kind is "unit" is 1`, "count"],
+		[`every "x y" of tests whose kind is "unit" is 1`, "x y"],
+		[`every "$x" of tests whose kind is "unit" is 1`, {"literal": "$x"}],
+		[`every ."$x" of tests whose kind is "unit" is 1`, {"literal": "$x"}],
+		[`every "$m".n named by key of tests whose kind is "unit" is 1`, {"literal": "$m"}],
+		[`every m named by $params.k that is 1 of tests whose kind is "unit" is 1`, "m"],
+	] {
+		ergo._s_model(ergo._sentence(pair[0]).assertions[0]).field.path[0] == pair[1]
+	}
+}
+
+test_distinct_over_a_field_in_front_of_a_list_without_whose_is_the_dot_path_with_no_field if {
+	ergo._s_model(ergo._sentence(`every distinct status of tests is "passed"`).assertions[0]) == ergo._s_model(ergo._sentence(`every distinct tests.status is "passed"`).assertions[0])
+	ergo._s_model(ergo._sentence(`some distinct status of tests is "passed"`).assertions[0]) == ergo._s_model(ergo._sentence(`some distinct tests.status is "passed"`).assertions[0])
 }
 
 test_a_that_in_front_of_the_list_keeps_the_items_by_their_field if {

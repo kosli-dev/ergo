@@ -54,9 +54,27 @@ distinct / distinct with a list read through an alias or a part / the list is ou
 distinct / distinct with a list that is the subject / the subject's name reads the subject, outside the item, so it reads
 distinct / every distinct with conditions / copies a condition can't decide fail one $applies row with every copy's location
 distinct / locations read through the subject and read from the input / a read through the subject lists every copy, and a path from the input lists only the location it names
+field_of / a field in front of a list with no whose and a list along the field is the dot path and is reported as it: every commits.sha of prs exists / a commit has no sha, and a pull request that is not merged is read too
+field_of / a field in front of a list with no whose, with if any, and a list along the field is the dot path: every commits.sha of prs, if any, exists / a commit has no sha, and a pull request that is not merged is read too
+field_of / a field in front of a list with whose and a list along the field, named like a for alias, is the alias, which shadows the field of the same name / the alias holds the sha the phrase wants, and the commit of the kept pull request does not
 field_of / a field in front of a list with whose is read on each item the whose keeps: every with no item kept fails, as every does on a whose that keeps nothing / no test is a smoke test
 field_of / a field in front of a list with whose is read on each item the whose keeps: some with no item kept fails / no test is a smoke test
 field_of / a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is the text the phrase wants, and the unit test's own field isn't
+field_of / a field with a dot in front of a list with whose and a list along the field, named like a for alias, reads the field and not the alias / the commit of the kept pull request is ok, and the alias holds a sha that is not
+field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: exists / one of three kept pull requests has a commit with no sha
+field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / a commit has no sha
+field_of / a list along the field of the items a whose keeps: some passes on one passing commit among kept pull requests, and fails with the causes of what failed when none passes / no pull request is merged
+field_of / a list along the field of the items a whose keeps: the whose keeps no pull request, with a list of pull requests, an empty list, and as a missing or null list / no pull request is merged
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is 3, and isn't read
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is a list, and isn't read
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is missing, and isn't read
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is null, and isn't read
+field_of / a named by and a that between the field and of are read only on the items the whose keeps, with the key from the subject / the test the whose leaves out has an m that is text, and isn't read
+field_of / a named by in the field in front of a list with a whose is read on each item the whose keeps, with the key from the subject: every / every unit test has 1 under the key, and the e2e test's 9 is not read
+field_of / the dot path read on the same input as a list along the field with a whose: every prs.commits.sha exists / a commit has no sha, and a pull request that is not merged is read too
+field_of / the dot path with if any, read on the same input: every prs.commits.sha, if any, exists / a commit has no sha, and a pull request that is not merged is read too
+field_of / the for line that a list along the field of the items a whose keeps is the same as, three kept pull requests among others the whose leaves out: exists / one of three kept pull requests has a commit with no sha
+field_of / the for line that a list along the field of the items a whose keeps is the same as: exists on the commits of the alias / a commit has no sha
 for / a $params list that a for line reads fails it when the line's whose leaves nothing and an item of the list can't be read / fails, when the whose leaves nothing
 for / a $params list that a for line walks fails it on an empty list when an item of it can't be read / fails, with an empty rows, when an item of it has no name
 for / a $params list that a for line walks fails it on an empty list when an item of it is null / fails, with an empty rows
