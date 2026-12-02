@@ -450,7 +450,7 @@ _walk_judgement(check, w, e) := {"kept": kept, "passed": passed, "failure": fail
 	kept := count([i | some i, _ in check.whose; causes[i] == "value"]) == 0
 	leaf := _walk_target(check.check, fe.r)
 	passed := _walk_passed(undecided, kept, leaf, e.iv)
-	failure := _walk_failure(check.path, w, _walk_leaf_entry(check, e, fe, at), undecided, kept, leaf, passed)
+	failure := _walk_failure(array.concat(check.path, check.field.path), w, _walk_leaf_entry(check, e, fe, at), undecided, kept, leaf, passed)
 }
 
 _walk_read_on(check, i, e, fe) := fe if {
