@@ -364,13 +364,12 @@ An input's `outcome` is how reading its path ended, as [Reading a path](#reading
 
 **[message.items]** An `every` or `some`, and a `for` line, SHOULD list only the items that failed, each as `item N of <list>: ` and then what was found there, counted from 1 and joined with `; `. On a plain walk, what was found is named by the rest of the path after the item, and on a `for` line as [message.alias](#messages) says. After three items, the message SHOULD end with `; and N more`, where N counts the items after the third, or pairs of items on a `for` line with two items, and never sentences. On a `for` line over one list, the part of a sentence that doesn't walk a list goes with its item, whenever the item is shown, and isn't counted.
 
-An item of a list in a list SHOULD name both lists, the outer item first. On a plain walk, which has no alias, the inner list is named by its path from the outer item. On a `for` line it is named as written, with its alias. When no step sits between two positions, the inner list is named `it`. Within an item, what a sentence found in the items of a list under it SHOULD come before a part it couldn't read.
+An item of a list in a list SHOULD name both lists, the outer item first. On a plain walk, which has no alias, the inner list is named by its path from the outer item. On a `for` line it is named as written, with its alias. When no step sits between two positions, the inner list is named `it`. Within an item, what a sentence found in the items of a list under it SHOULD come before a part it couldn't read. How the parts of several sentences of a `for` line are joined is in [message.join.for](#messages).
 
 Follows from:
 
 - [problems.item_order](#which-problems-a-message-says): the items come in list order.
 - [row.parts](#what-a-row-shows): the entries of the items give the same names and messages, and their inputs keep their paths with positions.
-- [message.join.for](#messages): how the parts of several sentences of a `for` line are joined.
 
 <!-- examples: message.items -->
 
