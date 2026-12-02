@@ -1756,7 +1756,7 @@ fn kept_field_input(walk: &Walk, walked: &Walked, judged: &[Judged], ctx: &Ctx) 
         name: field.name.clone(),
         value: Value::Array(value),
         locations,
-        part: None,
+        part: path::part_tag(&walk.path, ctx).map(|(name, id)| super::Part { name, id }),
         state: Outcome::Found,
         null_at: None,
         worked: false,
