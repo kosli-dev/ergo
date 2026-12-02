@@ -264,3 +264,18 @@ test_the_subjects_name_on_the_right_of_a_that_in_front_of_the_list_reads_the_sub
 		ergo._p_subject_follow_problems({"assert": text}, [text], "", {"subject": "build"}) == set()
 	}
 }
+
+test_a_tally_of_a_field_of_the_items_a_whose_keeps_counts_the_dot_path_of_the_field_over_the_kept_items if {
+	kept := ergo._s_leaf_model(ergo._sentence(`count of status that is "passed" of tests whose kind is "unit" is 1`).assertions[0]).left
+	dotted := ergo._s_leaf_model(ergo._sentence(`count of tests.status that is "passed" is 1`).assertions[0]).left
+	items := ergo._s_leaf_model(ergo._sentence(`count of tests whose kind is "unit" is 1`).assertions[0]).left
+	kept.count_of == dotted.count_of
+	kept.whose == dotted.whose
+	kept.kept == {"path": items.count_of, "whose": items.whose, "name": `status that is "passed" of tests whose kind is "unit"`}
+	kept.text == `count of status that is "passed" of tests whose kind is "unit"`
+	not "kept" in object.keys(dotted)
+	summed := ergo._s_leaf_model(ergo._sentence(`sum of distinct costs.usd of prs whose state is "merged" is 1`).assertions[0]).left
+	summed.distinct == true
+	summed.sum_of == ergo._s_leaf_model(ergo._sentence("sum of prs.costs.usd is 1").assertions[0]).left.sum_of
+	ergo._s_assertion_unsupported(ergo._sentence(`count of status of tests whose kind is "unit" is 2`).assertions[0]) == set()
+}
