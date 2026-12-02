@@ -493,7 +493,6 @@ fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_d
     for text in [
         r#"sum of cost of tests whose kind is "unit" is at most 15"#,
         r#"count of distinct status of tests whose kind is "unit" is 2"#,
-        r#"every distinct status of tests whose kind is "unit" is "passed""#,
     ] {
         assert_eq!(lower(text).err(), Some(unsupported.clone()), "{text:?}");
     }
@@ -632,10 +631,7 @@ fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too
                 .collect();
         assert_eq!(
             problems,
-            BTreeSet::from([
-                AFTER_QUANTIFIER.to_string(),
-                FIELD_OF_UNSUPPORTED.to_string()
-            ]),
+            BTreeSet::from([AFTER_QUANTIFIER.to_string()]),
             "{text:?}"
         );
     }

@@ -104,9 +104,6 @@ field_of / count of distinct before a field of the items a whose keeps counts ea
 field_of / count of distinct before a field of the items a whose keeps counts each value once / the statuses are passed and failed
 field_of / count of distinct before a field of the items a whose keeps counts each value once / three different statuses
 field_of / count of distinct with that in front of the list counts the kept values that pass the that once each / passed twice, failed and a skipped value: the kept entry holds only the values that are not skipped
-field_of / every distinct before a field of the items a whose keeps checks each kept value once / a failed value that comes twice fails once, and its item lists both copies
-field_of / every distinct before a field of the items a whose keeps checks each kept value once / passed twice: passes
-field_of / every distinct before a field of the items a whose keeps checks each kept value once / two different failed values fail each
 field_of / sum of a field called first, written with a dot, reads the first field of each kept item / the first fields of the two unit tests add up to 3
 field_of / sum of a field called last, written with a dot, reads the last field of each kept item / the last fields of the two unit tests add up to 3
 field_of / sum of a field called member, written with a dot, reads the member field of each kept item / the member fields of the two unit tests add up to 3

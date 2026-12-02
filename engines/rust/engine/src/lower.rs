@@ -943,13 +943,7 @@ pub fn lower_assertion(assertion: &s::Assertion, scope: &Scope) -> Result<Check,
         }
         s::Assertion::Quantified { .. } => Vec::new(),
     };
-    if let s::Assertion::Quantified {
-        field: Some(_),
-        options: s::ListOptions { distinct: true, .. },
-        ..
-    }
-    | s::Assertion::Derived { field: Some(_), .. } = assertion
-    {
+    if let s::Assertion::Derived { field: Some(_), .. } = assertion {
         extra.push(FIELD_OF_UNSUPPORTED.to_string());
     }
     with_problems(lower_assertion_phrase(assertion, scope), extra)
