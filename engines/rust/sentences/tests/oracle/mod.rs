@@ -10,6 +10,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("pas", "pas"),
     ("pd", "pd"),
     ("builds.tests", "builds.tests"),
+    ("cfg", "cfg"),
+    ("deep.tests", "deep.tests"),
     ("every build.tests", "every build.tests"),
     ("every builds.results", "every builds.results"),
     ("every builds.tests", "every builds.tests"),
@@ -3381,6 +3383,8 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
 
 pub const PATH_OK: &[(&str, &str)] = &[
     ("pd", "pd"),
+    ("cfg", "cfg"),
+    ("deep.tests", "deep.tests"),
     ("author_date", "author_date"),
     ("dd", "dd"),
     ("k", "k"),
