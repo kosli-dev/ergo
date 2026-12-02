@@ -211,8 +211,8 @@ jobs:
       matrix:
         part: [1, 2, 3, 4]
     steps:
-      - name: Paused until OPA closes the engines of Wasm tests (open-policy-agent/opa#9513)
-        run: echo "Wasm tests are paused"
+      - name: Wasm tests run nightly on OPA 1.23.0 (nightly.yml), and tests-wasm-js runs on every pull request
+        run: echo "Wasm tests run nightly"
 
   tests-compiled-policy:
     if: github.event.action != 'edited'
