@@ -15,6 +15,7 @@ NON_SYNTAX = [
         r" is given twice$",
         r"^if any can't go with some$",
         r"^distinct can't go with every member of$",
+        r"^a that in front of the list can't have of on its right side: put the list on a for line$",
         r"^unknown name ",
         r"^unknown alias ",
         r"^min above max$",

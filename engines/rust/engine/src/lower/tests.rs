@@ -484,3 +484,43 @@ fn member_of_ends_the_walked_path_with_its_members_and_is_not_one_of_the_ten_ste
     };
     assert_eq!(line.items[0].path.steps, vec![key("xs"), Step::Members]);
 }
+
+#[test]
+fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_runs() {
+    let scope = Scope::new();
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+    let unsupported = vec![FIELD_OF_UNSUPPORTED.to_string()];
+    for text in [
+        r#"every status of tests whose kind is "unit" is "passed""#,
+        r#"some status that is not "x" of tests whose kind is "unit" is "passed""#,
+        r#"sum of cost of tests whose kind is "unit" is at most 15"#,
+        r#"count of distinct status of tests whose kind is "unit" is 2"#,
+    ] {
+        assert_eq!(lower(text).err(), Some(unsupported.clone()), "{text:?}");
+    }
+    assert!(lower(r#"every status of tests is "passed""#).is_ok());
+}
+
+#[test]
+fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too() {
+    let scope = Scope::new();
+    for text in [
+        r#"every status of tests whose kind is "unit" is at least count of tests"#,
+        r#"some status of tests whose kind is "unit" is at least sum of $params.x plus 1"#,
+    ] {
+        let problems: BTreeSet<String> =
+            lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope)
+                .err()
+                .unwrap_or_default()
+                .into_iter()
+                .collect();
+        assert_eq!(
+            problems,
+            BTreeSet::from([
+                AFTER_QUANTIFIER.to_string(),
+                FIELD_OF_UNSUPPORTED.to_string()
+            ]),
+            "{text:?}"
+        );
+    }
+}

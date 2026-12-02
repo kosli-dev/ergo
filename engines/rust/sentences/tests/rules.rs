@@ -1256,3 +1256,43 @@ fn a_field_compared_with_itself_ignoring_case_is_written_wrong() {
         one("x is compared with itself")
     );
 }
+
+const THAT_OF: &str =
+    "a that in front of the list can't have of on its right side: put the list on a for line";
+
+#[test]
+fn a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong() {
+    for line in [
+        r#"every status that is first of build.allowed of tests whose kind is "unit" is "passed""#,
+        r#"every status that is in last of $params.lists of tests whose kind is "unit" is "passed""#,
+        r#"some n that is at least count of xs of tests whose kind is "unit" exists"#,
+        r#"count of n that is not sum of member of m of tests whose kind is "unit" is 1"#,
+        r#"every status that is first of build.allowed of tests is "passed""#,
+        r#"every n that is item 2 of ys followed by "a" of tests is "a""#,
+    ] {
+        assert_eq!(problems(line), one(THAT_OF), "{line:?}");
+    }
+    for line in [
+        r#"every status that is not "skipped" of tests whose kind is "unit" is "passed""#,
+        r#"every status that is one of "a", "b" of tests whose kind is "unit" is "passed""#,
+        r#"every status of tests whose kind is first of build.kinds is "passed""#,
+    ] {
+        assert_eq!(problems(line), none(), "{line:?}");
+    }
+}
+
+#[test]
+fn a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong() {
+    assert_eq!(
+        check_failure(r#"sum of seconds of tests whose kind is "unit" is at most 15"#),
+        one("seconds is a word of the grammar: write .seconds")
+    );
+}
+
+#[test]
+fn a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_not_on_the_numbers() {
+    assert_eq!(
+        problems(r#"sum of cost of tests whose kind is "unit" is at most 15"#),
+        none()
+    );
+}

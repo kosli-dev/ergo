@@ -1,0 +1,184 @@
+package ergo_test
+
+import data.ergo
+import rego.v1
+
+_unit := [{"path": {"steps": ["kind"]}, "phrase": {"op": "is", "value": "unit"}}]
+
+test_a_field_in_front_of_a_list_with_whose_is_read_on_each_item_the_whose_keeps if {
+	ergo._sentence(`every status of tests whose kind is "unit" is "passed"`) == {"assertions": [{
+		"every": {"steps": ["tests"]},
+		"field_of": {"steps": ["status"]},
+		"where": _unit,
+		"phrase": {"op": "is", "value": "passed"},
+	}]}
+	ergo._sentence(`every distinct status of tests whose kind is "unit", if any, exists`).assertions[0].field_of == {"steps": ["status"]}
+}
+
+test_a_count_of_or_a_sum_of_with_several_spaces_reads_a_field_in_front_of_its_list_as_with_one_space if {
+	ergo._sentence(`count   of  distinct status of tests whose kind is "unit" is 2`) == ergo._sentence(`count of distinct status of tests whose kind is "unit" is 2`)
+	ergo._sentence(`sum  of cost of tests whose kind is "unit" is at most 15`) == ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`)
+	ergo._sentence(`count    of status of tests is 3`) == ergo._sentence(`count of tests.status is 3`)
+}
+
+test_a_field_in_front_of_a_list_reads_with_ignoring_and_beside_another_assertion if {
+	ergo._sentence(`every name of tests whose kind is "unit" is "a" ignoring case`).assertions[0].field_of == {"steps": ["name"]}
+	[a.field_of | some a in ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15 and every status of tests whose kind is "unit" is "passed"`).assertions] == [{"steps": ["status"]}]
+	ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15 and every status of tests whose kind is "unit" is "passed"`).assertions[0].terms[0].field_of == {"steps": ["cost"]}
+}
+
+test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
+	ergo._sentence(`every status of tests is "passed"`) == ergo._sentence(`every tests.status is "passed"`)
+	ergo._sentence(`some commits.sha of pull_requests.x exists`) == ergo._sentence(`some pull_requests.x.commits.sha exists`)
+	ergo._sentence(`every distinct .count of tests, if any, is 1`) == ergo._sentence(`every distinct tests.count, if any, is 1`)
+	ergo._sentence(`count of status of tests is 2`) == ergo._sentence(`count of tests.status is 2`)
+	ergo._sentence(`every "member" of tests is 1`) == ergo._sentence(`every tests.member is 1`)
+	ergo._sentence(`count of "member" of tests is 2`) == ergo._sentence(`count of tests.member is 2`)
+	ergo._sentence(`every "member".x of tests is 1`) == ergo._sentence(`every tests.member.x is 1`)
+}
+
+test_a_that_between_the_field_and_of_keeps_the_field_values if {
+	a := ergo._sentence(`every status that is not "skipped" of tests whose kind is "unit" is "passed"`).assertions[0]
+	a.where == _unit
+	a.field_of_where == [{"path": {"steps": ["that"], "that": true}, "phrase": {"op": "is not", "value": "skipped"}}]
+	ergo._sentence(`every status that is not "skipped" and that is not "x" of tests is "passed"`) == ergo._sentence(`every tests.status that is not "skipped" and that is not "x" is "passed"`)
+}
+
+test_a_count_of_or_a_sum_of_alone_on_the_left_reads_a_field_in_front_of_its_list if {
+	ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`) == {"assertions": [{
+		"terms": [{"sum": {"steps": ["tests"]}, "field_of": {"steps": ["cost"]}}],
+		"where": _unit,
+		"phrase": {"op": "is at most", "value": 15},
+	}]}
+	ergo._sentence(`count of distinct status of tests whose kind is "unit" is 2`).assertions[0].terms == [{"count": {"steps": ["tests"]}, "field_of": {"steps": ["status"]}, "distinct": true}]
+	ergo._sentence(`sum of .seconds of tests whose kind is "unit" is at most 15`).assertions[0].terms[0].field_of == {"steps": ["seconds"], "dot": true}
+}
+
+test_the_word_of_the_language_wins_over_a_field_in_front_of_a_list if {
+	not "field_of" in object.keys(ergo._sentence(`count of tests whose kind is "unit" is at least 1`).assertions[0].terms[0])
+	ergo._sentence(`every member of tests whose kind is "unit" exists`).assertions[0].member == true
+	ergo._sentence(`count of member of tests whose kind is "unit" is 1`).assertions[0].terms[0].member == true
+	ergo._sentence(`every first of tests is 1`).assertions[0].every.position == "first"
+	ergo._sentence(`every .count of tests whose kind is "unit" is at least 1`).assertions[0].field_of == {"steps": ["count"], "dot": true}
+}
+
+test_a_field_in_front_of_a_list_does_not_read_with_a_piece_missing_or_out_of_place if {
+	every text in [
+		`every of tests whose kind is "unit" is "passed"`,
+		`every status of whose kind is "unit" is "passed"`,
+		`every status of is "passed"`,
+		`every status of tests of builds whose kind is "unit" is "passed"`,
+		`every $params.s of tests whose kind is "unit" is "passed"`,
+		`every status of first of tests whose kind is "unit" is "passed"`,
+		`every status whose a is 1 of tests whose kind is "unit" is "passed"`,
+		`x is count of status of tests`,
+		`count of xs whose count of status of tests is 1 is 2`,
+		`1 plus sum of cost of tests whose kind is "unit" is 2`,
+		`status of tests whose kind is "unit" is "passed"`,
+		`count of status of tests whose kind is "unit", if any, is 2`,
+	] {
+		"problems" in object.keys(ergo._sentence(text))
+	}
+}
+
+test_a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_prints_as_the_dot_path if {
+	every pair in [
+		[`every  status of tests whose kind is "unit" is "passed"`, `every status of tests whose kind is "unit" is "passed"`],
+		[`every distinct status that is not "skipped" of tests whose kind is "unit" and whose x is 1, if any, is "passed"`, `every distinct status that is not "skipped" of tests whose kind is "unit" and whose x is 1, if any, is "passed"`],
+		[`some .count of tests whose kind is "unit" equals 2`, `some .count of tests whose kind is "unit" is 2`],
+		[`sum of cost of tests whose kind is "unit" is at most 15`, `sum of cost of tests whose kind is "unit" is at most 15`],
+		[`count of distinct status of tests whose kind is "unit" is 2`, `count of distinct status of tests whose kind is "unit" is 2`],
+		[`every status of tests is "passed"`, `every tests.status is "passed"`],
+		[`every .member that is 1 of tests is 1`, `every tests.member that is 1 is 1`],
+		[`every ids[2] of tests whose kind is "unit" exists`, `every ids[2] of tests whose kind is "unit" exists`],
+		[`every ids[2] of tests exists`, `every item 3 of tests.ids exists`],
+	] {
+		ergo._s_check_text(ergo._sentence(pair[0])) == pair[1]
+	}
+}
+
+test_a_sum_of_terms_that_starts_with_a_number_prints_with_no_field_in_front_of_a_list if {
+	ergo._s_check_text(ergo._sentence(`1 plus count of xs whose n is 1 is at least 2`)) == `1 plus count of xs whose n is 1 is at least 2`
+	ergo._s_check_text(ergo._sentence(`2 plus x is 3`)) == `2 plus x is 3`
+}
+
+_that_of := "a that in front of the list can't have of on its right side: put the list on a for line"
+
+_field_of_unsupported := "a field of the items a whose keeps isn't supported yet: put the list on a for line"
+
+test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
+	every text in [
+		`every status that is first of build.allowed of tests whose kind is "unit" is "passed"`,
+		`every status that is in last of $params.lists of tests whose kind is "unit" is "passed"`,
+		`some n that is at least count of xs of tests whose kind is "unit" exists`,
+		`count of n that is not sum of member of m of tests whose kind is "unit" is 1`,
+		`every status that is first of build.allowed of tests is "passed"`,
+		`every n that is item 2 of ys followed by "a" of tests is "a"`,
+	] {
+		ergo._sentence(text) == {"problems": [_that_of]}
+	}
+	every text in [
+		`every status that is not "skipped" of tests whose kind is "unit" is "passed"`,
+		`every status that is one of "a", "b" of tests whose kind is "unit" is "passed"`,
+		`every status of tests whose kind is first of build.kinds is "passed"`,
+	] {
+		"assertions" in object.keys(ergo._sentence(text))
+	}
+}
+
+test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong if {
+	ergo._sentence(`sum of seconds of tests whose kind is "unit" is at most 15`) == {"problems": ["seconds is a word of the grammar: write .seconds"]}
+}
+
+test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong_without_whose_too if {
+	every pair in [
+		[`every count of tests is 1`, "count"],
+		[`count of count of tests is 2`, "count"],
+		[`some seconds of tests is 1`, "seconds"],
+		[`sum of not of tests is 1`, "not"],
+		[`every that.x of tests is 1`, "that"],
+		[`every distinct null of tests, if any, is 1`, "null"],
+	] {
+		ergo._sentence(pair[0]) == {"problems": [concat("", [pair[1], " is a word of the grammar: write .", pair[1]])]}
+	}
+	ergo._sentence(`every "count" of tests is 1`) == ergo._sentence(`every tests.count is 1`)
+}
+
+test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_so_its_check_never_runs if {
+	every text in [
+		`every status of tests whose kind is "unit" is "passed"`,
+		`some status that is not "x" of tests whose kind is "unit" is "passed"`,
+		`sum of cost of tests whose kind is "unit" is at most 15`,
+		`count of distinct status of tests whose kind is "unit" is 2`,
+	] {
+		ergo._s_unsupported(ergo._sentence(text)) == {_field_of_unsupported}
+	}
+	ergo._s_unsupported(ergo._sentence(`every status of tests is "passed"`)) == set()
+}
+
+test_a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_not_on_the_numbers if {
+	ergo._s_self_problems(ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`).assertions) == set()
+}
+
+test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps if {
+	every text in [
+		`every status of tests whose kind is "unit" is "passed"`,
+		`count of distinct status of tests whose kind is "unit" is 2`,
+	] {
+		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == {_field_of_unsupported}
+		ergo._s_check([text], {}, set(), set())["$sentence"] == [_field_of_unsupported]
+		ergo._s_check_for([text], "every builds as b", {}, set(), set())["$sentence"] == [_field_of_unsupported]
+	}
+	ergo._s_assertion_unsupported(ergo._sentence(`every status of tests is "passed"`).assertions[0]) == set()
+	not "$sentence" in object.keys(ergo._s_check([`every status of tests is "passed"`], {}, set(), set()))
+	not "$sentence" in object.keys(ergo._s_check_for([`every status of tests is "passed"`], "every builds as b", {}, set(), set()))
+}
+
+test_a_whose_after_the_list_that_does_not_read_is_never_dropped if {
+	every text in [
+		`sum of x of .status that is not 1 followed by ..env does not equal 2`,
+		`every x of tests whose kind is 1 followed by ..env exists`,
+	] {
+		"problems" in object.keys(ergo._sentence(text))
+	}
+}

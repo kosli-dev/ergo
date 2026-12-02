@@ -56,6 +56,7 @@ fn a_quantified_assertion_keeps_its_whose_and_if_any() {
                 phrase: is(number("1")),
                 that: false
             }],
+            field: None,
             phrase: Phrase::Empty { not: false }
         }
     );
@@ -158,6 +159,7 @@ fn a_count_with_a_whose_is_a_derived_assertion() {
                     that: false
                 }]
             })],
+            field: None,
             phrase: Phrase::Order {
                 order: Order::AtLeast,
                 operand: value(number("2"))
@@ -195,6 +197,7 @@ fn a_chain_of_terms_needs_two_terms_unless_it_is_a_count_or_a_time() {
                 Term::Derived(count(key("x"))),
                 Term::Derived(count(key("y")))
             ],
+            field: None,
             phrase: is(number("4"))
         }
     );

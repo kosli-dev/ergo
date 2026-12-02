@@ -7,6 +7,8 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const UNSUPPORTED_SUFFIX: &str = " isn't supported by this engine yet";
+pub const FIELD_OF_UNSUPPORTED: &str =
+    "a field of the items a whose keeps isn't supported yet: put the list on a for line";
 pub const MAX_POSITION: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -936,12 +938,17 @@ fn lower_condition_phrase(condition: &s::Condition, scope: &Scope) -> Result<Che
 }
 
 pub fn lower_assertion(assertion: &s::Assertion, scope: &Scope) -> Result<Check, Vec<String>> {
-    let extra = match assertion {
+    let mut extra = match assertion {
         s::Assertion::Plain { phrase, .. } | s::Assertion::Derived { phrase, .. } => {
             argument_problems(phrase)
         }
         s::Assertion::Quantified { .. } => Vec::new(),
     };
+    if let s::Assertion::Quantified { field: Some(_), .. }
+    | s::Assertion::Derived { field: Some(_), .. } = assertion
+    {
+        extra.push(FIELD_OF_UNSUPPORTED.to_string());
+    }
     with_problems(lower_assertion_phrase(assertion, scope), extra)
 }
 
@@ -966,6 +973,7 @@ fn lower_assertion_phrase(assertion: &s::Assertion, scope: &Scope) -> Result<Che
             options,
             whose,
             phrase,
+            ..
         } => lower_quantified(*quantifier, path, *options, whose, phrase, &scope),
         s::Assertion::Derived { .. } => tally::lower_assertion(assertion, &scope)
             .unwrap_or_else(|| Err(unsupported_assertion(assertion, &scope))),

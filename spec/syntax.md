@@ -302,6 +302,18 @@ The map is the only way to write `subjects`.
 
 **[sentence.argument.subject]** After `count of` and `sum of`, the assertion is about one number for the subject, so a path in the argument starts at the subject: in `sum of stages.usd equals total_usd`, `total_usd` is the subject's.
 
+## A field in front of a list
+
+**[sentence.of.form]** `<field> of <list> whose <conditions>` reads the field on each item of the list that the `whose` keeps. It goes right after `every` or `some` at the start of an assertion, or after a `count of` or a `sum of` that is alone on the left of an assertion, with `distinct` before the field when it's written: `every status of tests whose kind is "unit" is "passed"` and `count of distinct status of tests whose kind is "unit" is 2`. The field is a path that starts with a field name, bare, with a dot or in double quotes, and the list is a path with no position. A `whose` or a `that` belongs to the name right before it: the `whose` and every `and whose` after the list keep the list's items, and a `that` written between the field and `of` keeps the field's values. Anywhere else, like on the right side of a phrase, in a condition, after `plus`, on a `for` line or a `from` line, or after a position, it doesn't read, and nor does a sentence with the field or the list missing, a second `of`, or a `whose` between the field and `of`.
+
+**[sentence.of.dot]** `<field> of <list>` with no `whose` after the list is the dot path `<list>.<field>`: it reads, prints and is reported as the dot path, so `every status of tests is "passed"` is `every tests.status is "passed"`. A `that` between the field and `of` then belongs to the walk, as it would after the dot path.
+
+**[sentence.of.that]** A `that` between the field and `of` can't have `of` on its right side, as in a position, a `count of` or a `sum of`, so that no sentence has two `of` to tell apart. The line is written wrong with `a that in front of the list can't have of on its right side: put the list on a for line`, with a `whose` after the list or without one. A phrase with `of` in its own words, like `is one of`, is fine.
+
+**[sentence.of.words]** A field named like a word that takes `of`, which are `count`, `sum`, `first`, `last` and `member`, is written with a dot in front: `every .count of tests whose kind is "unit" is at least 1` reads each test's `count`. Without the dot, the word of the language wins, so `count of tests whose kind is "unit" is at least 1` counts the unit tests and `every member of xs` walks the members of `xs`, as they did before this form. The field is a path, so [sentence.words](#words-a-field-cant-be-called) holds for its first key too, with a `whose` after the list or without one: a field called `seconds` is written `.seconds`.
+
+**[sentence.of.unsupported]** With a `whose` after the list, the form reads and prints, but no engine runs it yet. The check is written wrong with `a field of the items a whose keeps isn't supported yet: put the list on a for line`, so its requirement's `$well_formed` row fails and the check never passes. Until then, a `for` line says the same: `for: every tests whose kind is "unit" as t` with `assert: t.status is "passed"`.
+
 ## Derived values
 
 **[sentence.derived.count]** `count of <path>` walks the path as `every` does and counts the values it ends at, so `count of findings` is the number of findings. With `whose`, it counts the items that pass.

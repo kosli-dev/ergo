@@ -412,6 +412,17 @@ fn derived_text(derived: &Derived, aliases: &[&str], own: bool) -> String {
     )
 }
 
+fn field_text(field: &Option<FieldOf>, aliases: &[&str]) -> String {
+    match field {
+        Some(field) => format!(
+            "{}{} of ",
+            path_text_with(&field.path, Side::Left, aliases, true, false),
+            whose_text(&field.that, aliases)
+        ),
+        None => String::new(),
+    }
+}
+
 fn whose_text(whose: &[Condition], aliases: &[&str]) -> String {
     if whose.is_empty() {
         return String::new();
@@ -622,17 +633,44 @@ pub fn print_assertion(assertion: &Assertion, aliases: &[&str]) -> String {
             path,
             options,
             whose,
+            field,
             phrase,
         } => format!(
-            "{} {}{}{}{} {}",
+            "{} {}{}{}{}{} {}",
             quantifier_text(*quantifier),
             walk_words(options.distinct, options.member),
+            field_text(field, aliases),
             path_text(path, Side::Left, aliases, false),
             whose_text(whose, aliases),
             if_any_text(options.if_any),
             phrase_text(phrase, aliases)
         ),
-        Assertion::Derived { terms, phrase } => format!(
+        Assertion::Derived {
+            terms,
+            field: field @ Some(_),
+            phrase,
+        } => {
+            let [Term::Derived(derived)] = terms.as_slice() else {
+                return format!(
+                    "{} {}",
+                    terms_text(terms, aliases),
+                    phrase_text(phrase, aliases)
+                );
+            };
+            let word = match derived.kind {
+                DerivedKind::Count => "count of",
+                DerivedKind::Sum => "sum of",
+            };
+            format!(
+                "{word} {}{}{}{} {}",
+                distinct_text(derived.distinct),
+                field_text(field, aliases),
+                path_text(&derived.path, Side::Left, aliases, false),
+                whose_text(&derived.whose, aliases),
+                phrase_text(phrase, aliases)
+            )
+        }
+        Assertion::Derived { terms, phrase, .. } => format!(
             "{} {}",
             terms_text(terms, aliases),
             phrase_text(phrase, aliases)

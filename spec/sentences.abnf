@@ -11,15 +11,23 @@
 ; a YAML list holds one assertion per item and means the same.
 check             = assertion *(WS "and" WS assertion)
 
-assertion         = plain / quantified / derived-assertion / elapsed-assertion
+assertion         = plain / quantified / derived-assertion / elapsed-assertion / kept
 plain             = path WS phrase
 quantified        = quantifier WS [distinct] [member-of] path [WS whose] [if-any] WS phrase
+kept              = quantifier WS [distinct] field-of plain-path [WS whose] [if-any] WS phrase
+                  / ("count" / "sum") WS "of" WS [distinct] field-of plain-path [WS whose] WS compare-phrase
 quantifier        = "every" / "some"
 if-any            = "," WS "if" WS "any,"
 ; distinct drops the items that are exactly the same as an earlier one.
 distinct          = "distinct" WS
 derived-assertion = derived-left WS compare-phrase
 elapsed-assertion = elapsed WS compare-phrase
+
+; A field in front of a list is read on each item the whose after the list
+; keeps, and with no whose it is the dot path. A that before "of" keeps the
+; field's values, and syntax.md writes it wrong when it holds "of" itself.
+field-of          = first-key *step [WS front-that] WS "of" WS
+front-that        = "that" WS phrase *(WS "and" WS "that" WS phrase)
 
 ; A for: line walks one or two lists and gives each item an alias, or
 ; picks one item of a list by its position.

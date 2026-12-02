@@ -34,6 +34,33 @@ fn flatten<T: Clone>(chain: &Chain<Noted<T>>) -> (Vec<T>, Notes) {
     (items, notes)
 }
 
+fn kept(
+    field: Option<FieldOf>,
+    list: &Path,
+    whose: Vec<Condition>,
+) -> (Option<FieldOf>, Path, Vec<Condition>) {
+    match field {
+        Some(field)
+            if whose.is_empty()
+                && !matches!(&field.path.start, Start::Field { key, dot: false } if is_word(key))
+                && !field
+                    .that
+                    .iter()
+                    .any(|condition| crate::rules::holds_of(&condition.phrase)) =>
+        {
+            let key = match field.path.start {
+                Start::Field { key, .. } | Start::Quoted(key) | Start::Unknown(key) => key,
+                Start::That | Start::Params | Start::Input => String::new(),
+            };
+            let mut path = list.clone();
+            path.steps.push(Step::Key(key));
+            path.steps.extend(field.path.steps);
+            (None, path, field.that)
+        }
+        field => (field, list.clone(), whose),
+    }
+}
+
 impl Parser {
     fn conditions(&self, i: usize) -> Reads<Chain<Condition>> {
         chain_reads(
@@ -106,8 +133,9 @@ impl Parser {
         if let Some((quantifier, j)) = self.quantifier(i)
             && let Some(k) = self.ws(j)
         {
-            for (((distinct, member), path), m) in self.member_path(k) {
+            for (((distinct, member, field), path), m) in self.field_member_path(k) {
                 for (whose, w) in self.whose_opt(m) {
+                    let (field, path, whose) = kept(field.clone(), &path, chain_items(&whose));
                     for (if_any, n) in self.if_any_opt(w) {
                         let Some(p) = self.ws(n) else { continue };
                         for (phrase, end) in self.phrase(p, false) {
@@ -119,7 +147,8 @@ impl Parser {
                                     member,
                                     if_any,
                                 },
-                                whose: chain_items(&whose),
+                                whose: whose.clone(),
+                                field: field.clone(),
                                 phrase,
                             };
                             out.push(((assertion, Vec::new()), end));
@@ -153,9 +182,42 @@ impl Parser {
             for (phrase, end) in self.phrase(k, !self.lenient) {
                 let assertion = Assertion::Derived {
                     terms: terms.clone(),
+                    field: None,
                     phrase,
                 };
                 out.push(((assertion, notes.clone()), end));
+            }
+        }
+        for (spelling, kind) in [
+            ("count of", DerivedKind::Count),
+            ("sum of", DerivedKind::Sum),
+        ] {
+            let Some(j) = self.lead(i, spelling) else {
+                continue;
+            };
+            for (((distinct, _, field), path), m) in self.field_member_path(j) {
+                if field.is_none() {
+                    continue;
+                }
+                for (whose, w) in self.whose_opt(m) {
+                    let (field, path, whose) = kept(field.clone(), &path, chain_items(&whose));
+                    let Some(k) = self.ws(w) else { continue };
+                    for (phrase, end) in self.phrase(k, !self.lenient) {
+                        let derived = Derived {
+                            kind,
+                            path: path.clone(),
+                            distinct,
+                            member: false,
+                            whose: whose.clone(),
+                        };
+                        let assertion = Assertion::Derived {
+                            terms: vec![Term::Derived(derived)],
+                            field: field.clone(),
+                            phrase,
+                        };
+                        out.push(((assertion, Vec::new()), end));
+                    }
+                }
             }
         }
         out

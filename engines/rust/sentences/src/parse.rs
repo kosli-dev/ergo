@@ -13,6 +13,7 @@ pub(crate) use changes::EXAMPLE_ITEM_START;
 pub(crate) use checks::{DISTINCT_PLACE, ITEM_START, Note, Notes};
 
 pub(crate) type Reads<T> = Vec<(T, usize)>;
+pub(crate) type ListWords = (bool, bool, Option<FieldOf>);
 pub(crate) type Noted<T> = (T, Notes);
 pub(crate) type Chain<T> = Option<Rc<Link<T>>>;
 type Heads<T> = RefCell<HashMap<usize, Rc<Reads<T>>>>;
@@ -580,7 +581,7 @@ impl Parser {
                 if is_word(&key) && !self.lenient {
                     Some((Start::Quoted(key), end))
                 } else {
-                    let dot = is_word(&key);
+                    let dot = is_word(&key) || key == "member";
                     Some((Start::Field { key, dot }, end))
                 }
             }
@@ -1263,6 +1264,78 @@ impl Parser {
                     .into_iter()
                     .map(|(p, end)| (((distinct, false), p), end)),
             );
+        }
+        out
+    }
+
+    fn front_thats(&self, i: usize) -> Reads<Vec<Condition>> {
+        let mut out = Vec::new();
+        if let Some(k) = self.ws(i) {
+            let chains = chain_reads(
+                k,
+                usize::MAX,
+                |at| {
+                    Rc::new(
+                        self.lead(at, "that")
+                            .map(|m| self.that_condition(m))
+                            .unwrap_or_default(),
+                    )
+                },
+                |end| self.ws(end).and_then(|m| self.lead(m, "and")),
+            );
+            out.extend(
+                chains
+                    .into_iter()
+                    .map(|(chain, end)| (chain_items(&chain), end)),
+            );
+        }
+        out.push((Vec::new(), i));
+        out
+    }
+
+    fn field_of(&self, i: usize) -> Reads<FieldOf> {
+        let mut out = Vec::new();
+        for (path, j) in self.plain_path(i, Side::Left) {
+            let field = match &path.start {
+                Start::Field { key, dot } => *dot || key != "member",
+                Start::Quoted(_) => true,
+                Start::That | Start::Params | Start::Input | Start::Unknown(_) => false,
+            };
+            if !field {
+                continue;
+            }
+            for (that, k) in self.front_thats(j) {
+                if let Some(end) = self.ws(k).and_then(|m| self.lead(m, "of")) {
+                    out.push((
+                        FieldOf {
+                            path: path.clone(),
+                            that,
+                        },
+                        end,
+                    ));
+                }
+            }
+        }
+        out
+    }
+
+    pub(crate) fn field_member_path(&self, i: usize) -> Reads<(ListWords, Path)> {
+        let mut out: Reads<(ListWords, Path)> = self
+            .member_path(i)
+            .into_iter()
+            .map(|(((distinct, member), path), end)| (((distinct, member, None), path), end))
+            .collect();
+        let mut starts = Vec::new();
+        if let Some(j) = self.lead(i, "distinct") {
+            starts.push((true, j));
+        }
+        starts.push((false, i));
+        for (distinct, j) in starts {
+            for (field, k) in self.field_of(j) {
+                for (path, end) in self.plain_path(k, Side::Left) {
+                    out.push((((distinct, false, Some(field.clone())), path), end));
+                }
+            }
         }
         out
     }

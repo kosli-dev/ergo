@@ -38,6 +38,12 @@ pub enum Assertion {
         options: ListOptions,
         /// The `whose` conditions that pick items.
         whose: Vec<Condition>,
+        /// The field read on each item the `whose` keeps, when it is written in front of the list with `of`.
+        #[cfg_attr(
+            feature = "serde",
+            serde(default, skip_serializing_if = "Option::is_none")
+        )]
+        field: Option<FieldOf>,
         /// What must hold for the items.
         phrase: Phrase,
     },
@@ -45,9 +51,30 @@ pub enum Assertion {
     Derived {
         /// The terms that make up the left side.
         terms: Vec<Term>,
+        /// The field read on each item the `whose` of its one term keeps, when it is written in front of the list with `of`.
+        #[cfg_attr(
+            feature = "serde",
+            serde(default, skip_serializing_if = "Option::is_none")
+        )]
+        field: Option<FieldOf>,
         /// What is said about the result.
         phrase: Phrase,
     },
+}
+
+/// The `field-of` rule: the field read on each item a `whose` keeps, written in front of the list with `of`.
+///
+/// ```text
+/// status of
+/// status that is not "skipped" of
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct FieldOf {
+    /// The field, read on each kept item.
+    pub path: Path,
+    /// The `that` conditions written between the field and `of`, which keep the field's values.
+    pub that: Vec<Condition>,
 }
 
 /// The `quantifier` rule: how many items must match.
