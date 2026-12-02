@@ -1754,7 +1754,7 @@ fn along<'a>(
 ) -> Option<Walked<'a>> {
     walk.field
         .as_ref()
-        .filter(|field| field.path.start == Start::Subject)?;
+        .filter(|field| matches!(field.path.start, Start::Subject | Start::Own))?;
     let level = *listed.walked.iter().next_back()?;
     let kept: BTreeSet<Vec<Seg>> = listed
         .items
