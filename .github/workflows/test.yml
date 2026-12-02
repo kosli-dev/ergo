@@ -206,13 +206,20 @@ jobs:
 
   tests-wasm:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 15
     strategy:
       matrix:
         part: [1, 2, 3, 4]
     steps:
-      - name: Paused until OPA closes the engines of Wasm tests (open-policy-agent/opa#9513)
-        run: echo "Wasm tests are paused"
+      - uses: actions/checkout@v7
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.23.0
+      - name: Run the tests compiled to Wasm
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: 4
+        run: .github/wasm-tests.sh
 
   tests-compiled-policy:
     if: github.event.action != 'edited'
