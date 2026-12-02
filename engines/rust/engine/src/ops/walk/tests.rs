@@ -2776,6 +2776,19 @@ fn the_entry_of_the_kept_fields_of_a_list_read_through_a_part_is_tagged_with_the
 }
 
 #[test]
+fn a_key_of_the_field_in_front_of_the_list_is_a_reference_of_the_walk_as_it_is_on_the_dot_path() {
+    let Check::Walk(kept) =
+        lowered(r#"every m named by $params.k of tests whose kind is "unit" is 1"#)
+    else {
+        panic!("the field in front of the list doesn't lower to a walk");
+    };
+    let Check::Walk(dotted) = lowered("every tests.m named by $params.k is 1") else {
+        panic!("the dot path doesn't lower to a walk");
+    };
+    assert_eq!(kept.refs(), dotted.refs());
+}
+
+#[test]
 fn a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_walked_path() {
     let subject = json!({"status": "passed", "tests": [
         {"kind": "unit", "status": "passed"},
