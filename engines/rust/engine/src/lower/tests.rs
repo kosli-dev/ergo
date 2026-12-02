@@ -519,15 +519,12 @@ fn a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_kee
     };
     assert_eq!(kept.path, items.path);
     assert_eq!(kept.whose, items.whose);
-    let s::Assertion::Plain { path, phrase } =
-        &s::parse_check(r#"status is "passed""#).unwrap().assertions[0]
-    else {
-        panic!("not a plain assertion");
-    };
-    let on_item = lower_with_operator_modules(path, phrase, &scope.in_item().rooted())
-        .unwrap()
-        .unwrap();
-    assert_eq!(*kept.check, on_item);
+    assert_eq!(kept.check, items.check);
+    assert_eq!(
+        kept.field.map(|field| field.path),
+        Some(scope.in_item().left_path(&path("status")).unwrap())
+    );
+    assert_eq!(items.field, None);
 }
 
 #[test]

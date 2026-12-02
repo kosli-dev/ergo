@@ -7,8 +7,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const UNSUPPORTED_SUFFIX: &str = " isn't supported by this engine yet";
-pub const FIELD_OF_UNSUPPORTED: &str =
-    "a field of the items a whose keeps isn't supported yet: put the list on a for line";
+pub const FIELD_OF_UNSUPPORTED: &str = "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line";
 pub const MAX_POSITION: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -944,7 +943,11 @@ pub fn lower_assertion(assertion: &s::Assertion, scope: &Scope) -> Result<Check,
         }
         s::Assertion::Quantified { .. } => Vec::new(),
     };
-    if let s::Assertion::Quantified { field: Some(_), .. }
+    if let s::Assertion::Quantified {
+        field: Some(_),
+        options: s::ListOptions { distinct: true, .. },
+        ..
+    }
     | s::Assertion::Derived { field: Some(_), .. } = assertion
     {
         extra.push(FIELD_OF_UNSUPPORTED.to_string());
@@ -972,9 +975,17 @@ fn lower_assertion_phrase(assertion: &s::Assertion, scope: &Scope) -> Result<Che
             path,
             options,
             whose,
+            field,
             phrase,
-            ..
-        } => lower_quantified(*quantifier, path, *options, whose, phrase, &scope),
+        } => lower_quantified(
+            *quantifier,
+            path,
+            *options,
+            &kept_whose(whose, field.as_ref()),
+            field.as_ref(),
+            phrase,
+            &scope,
+        ),
         s::Assertion::Derived { .. } => tally::lower_assertion(assertion, &scope)
             .unwrap_or_else(|| Err(unsupported_assertion(assertion, &scope))),
     }
@@ -1021,11 +1032,49 @@ pub fn walk_too_long(path: &path::Path) -> Option<String> {
         .then(|| "every and some over more than ten steps aren't supported yet".to_string())
 }
 
+fn field_path(field: &s::FieldOf) -> s::Path {
+    let start = match &field.path.start {
+        s::Start::Field { key, .. } | s::Start::Quoted(key) | s::Start::Unknown(key) => {
+            s::Start::Field {
+                key: key.clone(),
+                dot: false,
+            }
+        }
+        other => other.clone(),
+    };
+    s::Path {
+        position: None,
+        start,
+        steps: field.path.steps.clone(),
+    }
+}
+
+fn kept_whose(whose: &[s::Condition], field: Option<&s::FieldOf>) -> Vec<s::Condition> {
+    let mut all = whose.to_vec();
+    if let Some(field) = field {
+        let on_field = field_path(field);
+        all.extend(field.that.iter().map(|condition| match &condition.left {
+            s::Left::Path(path) if path.start == s::Start::That => {
+                let mut read = on_field.clone();
+                read.steps.extend(path.steps.iter().cloned());
+                s::Condition {
+                    left: s::Left::Path(read),
+                    phrase: condition.phrase.clone(),
+                    that: false,
+                }
+            }
+            _ => condition.clone(),
+        }));
+    }
+    all
+}
+
 pub fn lower_quantified(
     quantifier: s::Quantifier,
     path: &s::Path,
     options: s::ListOptions,
     whose: &[s::Condition],
+    field: Option<&s::FieldOf>,
     phrase: &s::Phrase,
     scope: &Scope,
 ) -> Result<Check, Vec<String>> {
@@ -1060,6 +1109,24 @@ pub fn lower_quantified(
         position: None,
         start: s::Start::That,
         steps: Vec::new(),
+    };
+    let field = match field {
+        Some(written) => match item.left_path(&field_path(written)) {
+            Ok(read) => {
+                let aliases = scope.aliases();
+                let names: Vec<&str> = aliases.iter().map(String::as_str).collect();
+                let list_whose = &whose[..whose.len() - written.that.len()];
+                Some(crate::ops::walk::Field {
+                    name: s::print_kept(written, path, list_whose, &names),
+                    path: read,
+                })
+            }
+            Err(found) => {
+                problems.extend(found);
+                None
+            }
+        },
+        None => None,
     };
     let check = match phrase {
         s::Phrase::Exists { not } => match item.left_path(&on_item) {
@@ -1096,6 +1163,7 @@ pub fn lower_quantified(
             if_any,
             check: Box::new(check),
             for_aliases: item.for_aliases.iter().cloned().collect(),
+            field,
         }))),
         _ => Err(vec![format!("every or some{UNSUPPORTED_SUFFIX}")]),
     }

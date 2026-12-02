@@ -1180,6 +1180,7 @@ impl Reading {
                                 &lower::name_dotted(path, name),
                                 *options,
                                 &[],
+                                None,
                                 phrase,
                                 &scope.clone().with_subject(name).for_from_line(),
                             ) {

@@ -22,6 +22,13 @@ pub struct Walk {
     pub if_any: bool,
     pub check: Box<Check>,
     pub for_aliases: Vec<String>,
+    pub field: Option<Field>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Field {
+    pub name: String,
+    pub path: Path,
 }
 
 impl Walk {
@@ -1512,7 +1519,7 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                     })
                 });
             let kept = !verdicts.iter().any(|(_, v, _)| v.cause == Cause::Value);
-            let leaf_check = walk.check.with_left(item.rest_path());
+            let leaf_check = walk.check.with_left(leaf_path(walk, item));
             let leaf = run_check(&leaf_check, &at);
             let passed = !undecided && kept && leaf.passed();
             let reached = kept
@@ -1660,6 +1667,14 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
             }
         })
         .collect()
+}
+
+fn leaf_path(walk: &Walk, item: &WalkItem) -> Path {
+    let mut path = item.rest_path();
+    if let Some(field) = &walk.field {
+        path.steps.extend(field.path.steps.iter().cloned());
+    }
+    path
 }
 
 fn walked_root_said(check: &Check, ctx: &Ctx, cause: Cause) -> Option<Clause> {
