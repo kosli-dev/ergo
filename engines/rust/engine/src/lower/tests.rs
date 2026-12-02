@@ -507,6 +507,24 @@ fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_d
 }
 
 #[test]
+fn every_distinct_before_a_field_of_the_items_a_whose_keeps_lowers_to_a_distinct_walk_of_the_field()
+{
+    let scope = Scope::new();
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+    for text in [
+        r#"every distinct status of tests whose kind is "unit" is "passed""#,
+        r#"every distinct status that is not "x" of tests whose kind is "unit", if any, is "passed""#,
+        r#"some distinct commits.sha of prs whose state is "merged" is "ok""#,
+    ] {
+        let Ok(Check::Walk(walk)) = lower(text) else {
+            panic!("{text:?}: {:?}", lower(text).err());
+        };
+        assert!(walk.distinct, "{text:?}");
+        assert!(walk.field.is_some(), "{text:?}");
+    }
+}
+
+#[test]
 fn a_named_by_in_front_of_a_list_with_a_whose_lowers_to_a_walk() {
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
