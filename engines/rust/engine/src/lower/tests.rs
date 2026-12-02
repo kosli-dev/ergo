@@ -519,7 +519,6 @@ fn a_named_by_in_front_of_a_list_with_a_whose_is_not_supported_yet() {
         r#"some m named by $params.k of tests whose kind is "unit" is 1"#,
         r#"every m named by $input.k of tests whose kind is "unit", if any, is 1"#,
         r#"every m named by pr.key of tests whose kind is "unit" is 1"#,
-        r#"every m named by .key of tests whose kind is "unit" is 1"#,
         r#"every m[key] of tests whose kind is "unit" is 1"#,
         r#"every m[$params.k].v of tests whose kind is "unit" is 1"#,
         r#"every m named by key that exists of tests whose kind is "unit", if any, is 1"#,

@@ -50,9 +50,6 @@ impl Walk {
 
     pub fn refs(&self) -> Vec<Path> {
         let mut refs = path::step_refs(&self.path);
-        if let Some(field) = &self.field {
-            refs.extend(path::step_refs(&field.path));
-        }
         for check in self.whose.iter().chain(std::iter::once(&*self.check)) {
             refs.extend(check.refs());
         }
@@ -1542,10 +1539,6 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
             let leaf_check = walk.check.with_left(leaf_path(walk, item));
             let leaf = run_check(&leaf_check, &at);
             let end = field_end(walk, walked, item, &at);
-            let key_base = walk
-                .field
-                .as_ref()
-                .and_then(|field| super::key_base::of_path(&field.path, false, &at));
             let passed = !undecided && kept && leaf.passed();
             let reached = kept
                 && !leaf.passed()
@@ -1642,35 +1635,6 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx) -> Vec<Judged> {
                 };
                 let said = failure_clause(&failure);
                 Some((failure, said))
-            } else if let Some(key_base) = key_base.filter(|_| reached) {
-                let key_cause = key_base.key_cause;
-                key_base.base.map(|(text, cause, _)| {
-                    let mut steps: Vec<Step> = item.end_segs.iter().map(Seg::to_step).collect();
-                    steps.extend(
-                        walk.field
-                            .iter()
-                            .flat_map(|field| field.path.steps.iter())
-                            .take_while(|step| matches!(step, Step::Key(_)))
-                            .cloned(),
-                    );
-                    let failure = Failure {
-                        wants_object: false,
-                        msg: message::prefixed(&walked.item_name(&item.item_segs), &text),
-                        order: item.end_segs.clone(),
-                        said: walked.item_name_dotted(&item.end_segs),
-                        rank: rank_of(&walk.path.start, &item.end_segs),
-                        path: walked.name_of_steps(steps, item.unaliased),
-                        item: walked.name_of(&item.item_segs, item.unaliased),
-                        cause,
-                        value: Value::Null,
-                        location: Some(end.2.clone()),
-                        copies: Vec::new(),
-                        seen: Some((item.item.value.clone(), item.item.location.clone())),
-                        outcome: Cause::worst([cause, key_cause]),
-                    };
-                    let said = failure_clause(&failure);
-                    (failure, said)
-                })
             } else if !reached || alone.is_some() {
                 None
             } else {
@@ -1784,11 +1748,7 @@ fn field_item<'a>(walk: &Walk, item: &WalkItem<'a>, at: &Ctx<'a>) -> Option<Walk
         match step {
             Step::Key(key) => segs.push(Seg::Key(key.clone())),
             Step::Index(index) => segs.push(Seg::Index(*index)),
-            Step::Field(key) | Step::Ref(key) => match path::read(key, at).value {
-                Some(Value::String(name)) => segs.push(Seg::Key(name.clone())),
-                _ => break,
-            },
-            Step::Members => break,
+            Step::Field(_) | Step::Ref(_) | Step::Members => break,
         }
     }
     let read = path::read(&leaf_path(walk, item), at);
@@ -2143,13 +2103,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
 }
 
 fn whose_roots(walk: &Walk, outer: &Ctx, failing: bool) -> Vec<Clause> {
-    let field = walk.field.as_ref().map(|field| {
-        Check::Present(super::present::Present {
-            path: field.path.clone(),
-            missing: false,
-        })
-    });
-    let whose: Vec<&Check> = walk.whose.iter().chain(field.as_ref()).collect();
+    let whose: Vec<&Check> = walk.whose.iter().collect();
     let mut roots = message::side_root_clauses(&whose, outer);
     if failing {
         once(&mut roots, message::root_clauses(&whose, outer));

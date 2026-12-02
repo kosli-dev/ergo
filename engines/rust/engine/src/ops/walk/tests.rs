@@ -2678,89 +2678,6 @@ fn a_that_in_front_of_the_list_reads_both_sides_of_its_condition_on_the_field_as
 }
 
 #[test]
-fn a_named_by_key_in_the_field_in_front_of_the_list_is_read_on_the_subject_as_the_dot_path_reads_it()
- {
-    let subject =
-        json!({"key": "a", "tests": [{"key": "a", "m": {"a": 1}}, {"key": "b", "m": {"a": 1}}]});
-    assert_eq!(
-        lowered_row(
-            "every m named by key of tests whose m exists is 1",
-            subject.clone()
-        ),
-        lowered_row("every tests.m named by key is 1", subject),
-    );
-}
-
-fn kept_m_by_params(params: Value) -> Run {
-    let Check::Walk(walk) =
-        lowered(r#"every m named by $params.k of tests whose kind is "unit" is 1"#)
-    else {
-        panic!("the field in front of the list doesn't lower to a walk");
-    };
-    let subject = json!({"tests": [
-        {"kind": "unit", "m": {"a": 1}},
-        {"kind": "unit", "m": {"a": 2}},
-        {"kind": "unit"},
-        {"kind": "e2e"}
-    ]});
-    let input = json!({});
-    run(&walk, &ctx(&subject, &input, Some(&params)))
-}
-
-#[test]
-fn a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_before_a_list_that_cant_be_read()
- {
-    let params = json!({"k": 3});
-    let input = json!({});
-    for tests in [json!({"tests": null}), json!({})] {
-        let said = |sentence: &str| {
-            let Check::Walk(walk) = lowered(sentence) else {
-                panic!("{sentence:?} doesn't lower to a walk");
-            };
-            let out = run(&walk, &ctx(&tests, &input, Some(&params)));
-            (out.verdict.cause, out.message)
-        };
-        assert_eq!(
-            said("every m named by $params.k of tests whose zz is 2, if any, exists"),
-            said("every tests whose m named by $params.k is 1, if any, exists"),
-            "{tests}"
-        );
-    }
-}
-
-#[test]
-fn a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_once_before_the_items() {
-    for (params, cause, message) in [
-        (
-            json!({"k": 3}),
-            Cause::Unusable,
-            "$params.k is 3, which isn't text; item 3 of tests: m is missing",
-        ),
-        (
-            json!({}),
-            Cause::Absent,
-            "$params.k is missing; item 3 of tests: m is missing",
-        ),
-    ] {
-        let out = kept_m_by_params(params.clone());
-        assert_eq!(
-            (out.verdict.cause, out.message.as_deref()),
-            (cause, Some(message)),
-            "{params}"
-        );
-    }
-}
-
-#[test]
-fn an_item_that_fails_on_a_field_read_through_a_key_is_named_by_the_key_it_read_and_holds_what_was_read()
- {
-    let out = kept_m_by_params(json!({"k": "a"}));
-    assert_eq!(out.failed_items[0]["path"], json!("tests[1].m.a"));
-    assert_eq!(out.failed_items[0]["value"], json!(2));
-    assert_eq!(out.failed_items[0]["locations"], json!(["/s/tests/1/m/a"]));
-}
-
-#[test]
 fn the_entry_of_the_kept_fields_of_a_list_read_through_a_part_is_tagged_with_the_part() {
     let subject = json!({"deep": {"tests": [{"kind": "unit", "status": "passed"}]}});
     let input = json!({});
@@ -2789,19 +2706,6 @@ fn the_entry_of_the_kept_fields_of_a_list_read_through_a_part_is_tagged_with_the
         .find(|input| input.name == "status of ts whose kind is \"unit\"")
         .expect("no entry for the kept values");
     assert_eq!(kept.to_json()["part"], json!({"name": "ts", "id": null}));
-}
-
-#[test]
-fn a_key_of_the_field_in_front_of_the_list_is_a_reference_of_the_walk_as_it_is_on_the_dot_path() {
-    let Check::Walk(kept) =
-        lowered(r#"every m named by $params.k of tests whose kind is "unit" is 1"#)
-    else {
-        panic!("the field in front of the list doesn't lower to a walk");
-    };
-    let Check::Walk(dotted) = lowered("every tests.m named by $params.k is 1") else {
-        panic!("the dot path doesn't lower to a walk");
-    };
-    assert_eq!(kept.refs(), dotted.refs());
 }
 
 #[test]

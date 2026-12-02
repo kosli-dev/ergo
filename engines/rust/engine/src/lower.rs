@@ -954,6 +954,16 @@ pub fn lower_assertion(assertion: &s::Assertion, scope: &Scope) -> Result<Check,
     {
         extra.push(FIELD_OF_UNSUPPORTED.to_string());
     }
+    if let s::Assertion::Quantified {
+        field: Some(field), ..
+    }
+    | s::Assertion::Derived {
+        field: Some(field), ..
+    } = assertion
+        && s::field_named_by(field)
+    {
+        extra.push(FIELD_NAMED_BY_UNSUPPORTED.to_string());
+    }
     with_problems(lower_assertion_phrase(assertion, scope), extra)
 }
 
@@ -1061,25 +1071,6 @@ fn kept_whose(whose: &[s::Condition], field: Option<&s::FieldOf>) -> Vec<s::Cond
     all
 }
 
-fn keys_on_subject(read: path::Path) -> path::Path {
-    path::Path {
-        steps: read
-            .steps
-            .into_iter()
-            .map(|step| match step {
-                Step::Field(key) if key.start == Start::Subject => {
-                    Step::Field(Box::new(path::Path {
-                        start: path::root(false),
-                        steps: key.steps,
-                    }))
-                }
-                other => other,
-            })
-            .collect(),
-        ..read
-    }
-}
-
 pub fn lower_quantified(
     quantifier: s::Quantifier,
     path: &s::Path,
@@ -1129,7 +1120,7 @@ pub fn lower_quantified(
                 let list_whose = &whose[..whose.len() - written.that.len()];
                 Some(crate::ops::walk::Field {
                     name: s::print_kept(written, path, list_whose, &names),
-                    path: keys_on_subject(read),
+                    path: read,
                     that: written.that.len(),
                 })
             }

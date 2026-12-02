@@ -18,8 +18,8 @@ pub use print::{
     print_term,
 };
 pub use rules::{
-    SUBJECT_MARK, check_problems, check_self_problems, example_for_problems, for_problems,
-    from_problems, from_self_problems, unread_aliases, when_problems,
+    SUBJECT_MARK, check_problems, check_self_problems, example_for_problems, field_named_by,
+    for_problems, from_problems, from_self_problems, unread_aliases, when_problems,
 };
 pub use tree::*;
 
