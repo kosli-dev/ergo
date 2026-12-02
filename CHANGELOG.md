@@ -9,6 +9,10 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 - `every` and `some` run a field in front of a list with a `whose`, as spec 0.9 says ([walk.kept](spec/semantics.md#every-and-some)): `every status of tests whose kind is "unit" is "passed"` checks the `status` of each unit test, and the row's `inputs` show `status of tests whose kind is "unit"`. A `that` between the field and `of` reads both sides of its condition on the field of each kept item. The field is read as the rest of the dot path is: a list along it is walked, like `every commits.sha of prs whose state is "merged" exists`, and a `named by` key in it, like `every m named by $params.k of tests whose kind is "unit" is 1`, is read once, before any item. After `count of`, `sum of` or `distinct` the check is still written wrong, now with `count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line`.
 - A field in front of a list with `of` reads, as spec 0.9 says ([sentence.of.form](spec/syntax.md#a-field-in-front-of-a-list)). `every status of tests is "passed"` is `every tests.status is "passed"`, and with a `whose` after the list, like `every status of tests whose kind is "unit" is "passed"`, the check is written wrong with `a field of the items a whose keeps isn't supported yet: put the list on a for line` until `ergo.rego` runs it.
 
+### Fixed
+
+- A key that starts with a `$`, read on each item of a walk, is the item's key and not a name, as [name.keys](spec/syntax.md#naming-a-path) says. `every tests."$x" is 1` with every test holding `"$x": 1` used to fail as `absent` with `$x is missing`, and now passes, and the message of an item that fails quotes the key, like `item 2 of tests: "$x" is 2`.
+
 ## 0.8.0
 
 ### New
