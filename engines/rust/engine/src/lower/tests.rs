@@ -524,6 +524,42 @@ fn every_distinct_before_a_field_of_the_items_a_whose_keeps_lowers_to_a_distinct
 }
 
 #[test]
+fn a_tally_of_a_field_of_the_items_a_whose_keeps_counts_the_dot_path_of_the_field_over_the_kept_items()
+ {
+    let scope = Scope::new();
+    let counted = |text: &str| -> crate::ops::tally::Counted {
+        let lowered = lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+        let Ok(Check::Tally(tally)) = lowered else {
+            panic!("{text:?}: {:?}", lowered.err());
+        };
+        let crate::ops::tally::Side::Derived(derived) = tally.left else {
+            panic!("{text:?}: no derived left side");
+        };
+        let [crate::ops::tally::Term::Counted(counted)] = derived.terms.as_slice() else {
+            panic!("{text:?}: not one counted term");
+        };
+        counted.clone()
+    };
+    let kept = counted(r#"count of status that is "passed" of tests whose kind is "unit" is 1"#);
+    let dotted = counted(r#"count of tests.status that is "passed" is 1"#);
+    let items = counted(r#"count of tests whose kind is "unit" is 1"#);
+    assert_eq!(kept.path, dotted.path);
+    assert_eq!(kept.whose, dotted.whose);
+    let keep = kept.keep.expect("no items kept");
+    assert_eq!(keep.list, items.path);
+    assert_eq!(keep.whose, items.whose);
+    assert_eq!(
+        keep.name,
+        r#"status that is "passed" of tests whose kind is "unit""#
+    );
+    assert_eq!(dotted.keep, None);
+    let summed = counted(r#"sum of distinct costs.usd of prs whose state is "merged" is 1"#);
+    assert!(summed.distinct);
+    assert_eq!(summed.kind, crate::ops::tally::Kind::Sum);
+    assert_eq!(summed.path, counted("sum of prs.costs.usd is 1").path);
+}
+
+#[test]
 fn a_named_by_in_front_of_a_list_with_a_whose_lowers_to_a_walk() {
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);

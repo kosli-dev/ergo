@@ -63,6 +63,14 @@ pub struct Counted {
     pub path: Path,
     pub distinct: bool,
     pub whose: Vec<Check>,
+    pub keep: Option<Keep>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Keep {
+    pub name: String,
+    pub list: Path,
+    pub whose: Vec<Check>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1101,6 +1109,7 @@ fn lower_counted(
             path,
             distinct: derived.distinct,
             whose,
+            keep: None,
         })
     }))
 }
