@@ -233,44 +233,12 @@ test_a_that_in_front_of_the_list_reads_both_sides_of_its_condition_on_the_field_
 	}
 }
 
-test_a_named_by_key_in_the_field_in_front_of_the_list_is_read_on_the_subject_as_the_dot_path_reads_it if {
-	subj := {"key": "a", "tests": [{"key": "a", "m": {"a": 1}}, {"key": "b", "m": {"a": 1}}]}
-	_kept_row_on(`every m named by key of tests whose m exists is 1`, subj, {}).cause == "satisfied"
-	_kept_row_on(`every tests.m named by key is 1`, subj, {}).cause == "satisfied"
-}
-
-test_a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_once_as_a_whose_says_it if {
-	subj := {"tests": [{"kind": "unit", "m": {"a": 1}}, {"kind": "unit", "m": {"a": 2}}, {"kind": "unit"}]}
-	every params in [{"k": 3}, {}, {"k": null}] {
-		kept := _kept_row_on(`every m named by $params.k of tests whose kind is "unit" is 1`, subj, params)
-		whose := _kept_row_on(`every tests whose m named by $params.k is 1 exists`, subj, params)
-		kept.cause == whose.cause
-		kept.failed == whose.failed
-		kept.other_roots == whose.other_roots
-	}
-}
-
-test_a_key_of_the_field_in_front_of_the_list_that_cant_be_read_names_only_the_items_the_whose_keeps if {
-	subj := {"tests": [{"kind": "unit", "m": {"a": 1}}, {"kind": "unit"}, {"kind": "e2e"}]}
-	r := _kept_row_on(`every m named by $params.k of tests whose kind is "unit" is 1`, subj, {"k": 3})
-	r.cause == "unusable"
-	[f.path | some f in r.failed] == ["tests[1].m"]
-}
-
 test_a_field_in_front_of_the_list_named_like_a_name_on_the_right_is_said_as_the_walked_path if {
 	subj := {"status": "passed", "tests": [{"kind": "unit", "status": "passed"}, {"kind": "unit", "status": "failed"}]}
 	kept := _kept_row_on(`every status of tests whose kind is "unit" is status`, subj, {})
 	dotted := _kept_row_on(`every tests.status is status`, subj, {})
 	[f.msg | some f in kept.fails] == [`item 2 of tests: tests.status is "failed", and status is "passed"`]
 	[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
-}
-
-test_the_field_read_through_a_key_holds_what_was_read_where_it_was_read if {
-	subj := {"tests": [{"kind": "unit", "m": {"a": 1}}, {"kind": "unit", "m": {"a": 2}}, {"kind": "unit"}]}
-	r := _kept_row_on(`every m named by $params.k of tests whose kind is "unit" is 1`, subj, {"k": "a"})
-	r.inputs[0].value == [1, 2, null]
-	r.inputs[0].locations == ["~~/tests/0/m/a", "~~/tests/1/m/a", "~~/tests/2"]
-	[[f.path, f.value, f.locations] | some f in r.failed] == [["tests[1].m.a", 2, ["~~/tests/1/m/a"]], ["tests[2].m.a", null, ["~~/tests/2"]]]
 }
 
 test_the_field_of_an_item_is_read_step_by_step_and_stops_as_a_walk_stops if {

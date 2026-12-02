@@ -404,10 +404,19 @@ _s_unsupported(parsed) := set() if not "assertions" in object.keys(parsed)
 
 _s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_assertion_unsupported(a)} if "assertions" in object.keys(parsed)
 
-_s_assertion_unsupported(a) := _s_kind_unsupported(a) | {"count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line" |
+_s_assertion_unsupported(a) := (_s_kind_unsupported(a) | {"count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line" |
 	some node in _s_kept_places(a)
 	"field_of" in object.keys(node)
 	_s_kept_unrun(a, node)
+}) | {"named by in front of a list with a whose isn't supported yet: put the list on a for line" |
+	some node in _s_kept_places(a)
+	"field_of" in object.keys(node)
+	_s_field_named_by(node)
+}
+
+_s_field_named_by(node) if {
+	walk([node.field_of, object.get(node, "field_of_where", [])], [p, _])
+	p[count(p) - 1] == "named_by"
 }
 
 _s_kept_unrun(a, _) if not _s_quantifier_of(a) in {"every", "some"}
@@ -483,7 +492,7 @@ _s_walk_model(a) := object.union(
 	q != ""
 }
 
-_s_model(a) := object.union(_s_walk_model(_s_kept_items(a)), {"field": {"path": _root_fields(_s_model_path(a.field_of)), "name": concat("", [_s_field_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a)]), "that": count(object.get(a, "field_of_where", []))}}) if {
+_s_model(a) := object.union(_s_walk_model(_s_kept_items(a)), {"field": {"path": _s_model_path(a.field_of), "name": concat("", [_s_field_text(a), _s_path_text(a[_s_quantifier_of(a)], "left"), _s_where_text(a)]), "that": count(object.get(a, "field_of_where", []))}}) if {
 	_s_quantifier_of(a) != ""
 	"field_of" in object.keys(a)
 }
