@@ -250,3 +250,21 @@ test_the_field_of_an_item_is_read_step_by_step_and_stops_as_a_walk_stops if {
 	ergo._walk_field_read({"v": "s"}, ["v", "n"]) == ergo._unusable_mark
 	ergo._walk_field_read({"v": [5]}, ["v", "n"]) == ergo._unusable_mark
 }
+
+_left_out_prs := [{"state": "open", "commits": [{"sha": "bad"}, 3, []]}]
+
+test_a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_path_walks_it if {
+	every c in [
+		[`every commits.sha of prs whose state is "merged" is "ok"`, `every prs.commits.sha is "ok"`, [{"state": "merged", "commits": [{"sha": "ok"}, {"sha": "bad"}]}, {"state": "merged", "commits": [{}, {"sha": null}, {"sha": 3}, null]}]],
+		[`every commits.sha of prs whose state is "merged" is "ok"`, `every prs.commits.sha is "ok"`, [{"state": "merged", "commits": [{"sha": "ok"}]}, {"state": "merged", "commits": []}, {"state": "merged", "commits": null}, {"state": "merged"}, {"state": "merged", "commits": "x"}]],
+		[`some commits.sha of prs whose state is "merged" is "ok"`, `some prs.commits.sha is "ok"`, [{"state": "merged", "commits": [{"sha": "bad"}]}, {"state": "merged", "commits": [{}]}]],
+		[`every commits.sha of prs whose state is "merged" exists`, `every prs.commits.sha exists`, [{"state": "merged", "commits": [{"sha": "a"}, {}, {"sha": null}]}]],
+		[`every costs of prs whose state is "merged" is at least 5`, `every prs.costs is at least 5`, [{"state": "merged", "costs": [7, 1]}, {"state": "merged", "costs": [8]}]],
+	] {
+		kept := _kept_row(c[0], {"prs": array.concat(c[2], _left_out_prs)})
+		dotted := _kept_row(c[1], {"prs": c[2]})
+		kept.cause == dotted.cause
+		kept.failed == dotted.failed
+		[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
+	}
+}
