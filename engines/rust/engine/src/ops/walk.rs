@@ -2143,7 +2143,13 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
 }
 
 fn whose_roots(walk: &Walk, outer: &Ctx, failing: bool) -> Vec<Clause> {
-    let whose: Vec<&Check> = walk.whose.iter().collect();
+    let field = walk.field.as_ref().map(|field| {
+        Check::Present(super::present::Present {
+            path: field.path.clone(),
+            missing: false,
+        })
+    });
+    let whose: Vec<&Check> = walk.whose.iter().chain(field.as_ref()).collect();
     let mut roots = message::side_root_clauses(&whose, outer);
     if failing {
         once(&mut roots, message::root_clauses(&whose, outer));

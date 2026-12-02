@@ -2709,7 +2709,7 @@ fn kept_m_by_params(params: Value) -> Run {
 
 #[test]
 fn a_key_of_the_field_in_front_of_the_list_that_cant_be_read_is_said_before_a_list_that_cant_be_read()
-{
+ {
     let params = json!({"k": 3});
     let input = json!({});
     for tests in [json!({"tests": null}), json!({})] {
