@@ -56,8 +56,7 @@ distinct / every distinct with conditions / copies a condition can't decide fail
 distinct / locations read through the subject and read from the input / a read through the subject lists every copy, and a path from the input lists only the location it names
 field_of / a field in front of a list with whose is read on each item the whose keeps: every with no item kept fails, as every does on a whose that keeps nothing / no test is a smoke test
 field_of / a field in front of a list with whose is read on each item the whose keeps: some with no item kept fails / no test is a smoke test
-field_of / a field in front of a list with whose read through a key in the params: the key is text / each kept test's field is read through the key, where it was read
-field_of / a field in front of a list with whose read through a key in the params: the key isn't text / the key is said once, before the kept test that has no m, and the e2e test isn't read
+field_of / a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is the text the phrase wants, and the unit test's own field isn't
 for / a $params list that a for line reads fails it when the line's whose leaves nothing and an item of the list can't be read / fails, when the whose leaves nothing
 for / a $params list that a for line walks fails it on an empty list when an item of it can't be read / fails, with an empty rows, when an item of it has no name
 for / a $params list that a for line walks fails it on an empty list when an item of it is null / fails, with an empty rows
