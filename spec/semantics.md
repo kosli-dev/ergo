@@ -129,7 +129,7 @@ Follows from:
 
 - [problems.same_path](#which-problems-a-message-says): the key ends the same way in every sentence.
 - [problems.where_said](#which-problems-a-message-says): the input is read from outside the item, so the message says it once.
-- [message.items](#messages): how an item that isn't an object is named on a `for` line.
+- [message.items.not_an_object](#messages): how an item that isn't an object is named on a `for` line.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
@@ -370,7 +370,7 @@ Follows from:
 
 - [problems.item_order](#which-problems-a-message-says): the items come in list order.
 - [row.parts](#what-a-row-shows): the entries of the items give the same names and messages, and their inputs keep their paths with positions.
-- [message.join](#messages): how the parts of several sentences of a `for` line are joined.
+- [message.join.for](#messages): how the parts of several sentences of a `for` line are joined.
 
 <!-- examples: message.items -->
 
