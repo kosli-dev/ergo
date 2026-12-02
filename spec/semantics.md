@@ -422,9 +422,9 @@ Follows from:
 
 <!-- end examples -->
 
-**[message.items.roots]** A root here is a name read from a field of the subject, `$params`, `$input`, an alias, a part or a parent. When a root on the right of the phrase after `every` or `some`, or anywhere in a relative clause, is missing, `null`, or of a type the phrase can't use whatever the item holds, no item can pass. Its problem SHOULD be said once, first, with no item in front, and each item that fails on its own SHOULD be said after it, in list order. Params that aren't an object are a root too, and each item or the list comes after them. When several roots can't be read, each SHOULD be named, whatever its cause, and the list's own problem comes after them.
+**[message.items.roots]** A root here is a name read from a field of the subject, `$params`, `$input`, an alias, a part or a parent. When a root on the right of the phrase after `every` or `some` is missing, `null`, or of a type the phrase can't use whatever the item holds, no item can pass, and its problem SHOULD be said once, first, with no item in front. Each item that fails on its own SHOULD follow, in list order. A root anywhere in a relative clause SHOULD be said the same way, once. Params that aren't an object are a root too, and each item or the list comes after them. When several roots can't be read, each SHOULD be named, whatever its cause, and the list's own problem comes after them.
 
-A root SHOULD be named as the plain check names it: by its whole path as written when it is missing, and a `named by` key that can't be read alone, unless the steps before the key are missing. A root's own positions SHOULD be named as positions of that root. When a root walks a list of its own and an item of that list can't be read, the message SHOULD name that item of the root's list, with no item of the phrase, three at most, as an `every` does, and a problem of the pair stays with the item of the phrase.
+A root SHOULD be named as the plain check names it: by its whole path as written when it is missing, and a `named by` key that can't be read alone, unless the steps before the key are missing. A root's own positions SHOULD be named as its positions. When a root walks a list of its own and an item of that list can't be read, the message SHOULD name that item of the root's list, with no item of the phrase, three at most, as an `every` does. A problem of the pair SHOULD stay with its item.
 
 Follows from:
 
@@ -452,7 +452,9 @@ The root SHOULD be an input of the assertion, once, and each such item an `item`
 Follows from:
 
 - [message.items.roots](#messages): how the root is said.
-- [for.roots](#for), [problems.all_said](#which-problems-a-message-says): the same order on a `for` line.
+- [for.roots](#for): the same order on a `for` line.
+- [tally.whose](#counts-and-sums-in-sentences), [walk.items](#every-and-some): an item the clause can't decide fails, with its own cause.
+- [problems.all_said](#which-problems-a-message-says): the same order, and the row's cause, the worst of the root's and of every such item's, whatever the message leaves out.
 - [row.parts](#what-a-row-shows): what the assertion and an item hold.
 
 Known gaps: [OPEN.md](OPEN.md#left-for-a-later-pr)
@@ -510,7 +512,7 @@ Follows from:
 
 **[message.join]** A check with several sentences SHOULD give the message of each sentence that failed, in the order of its sentences, joined with `; `. In an `any_of`, each option's message SHOULD start with the option's name and `: `, and the sentences that failed in one option are joined with `, and`. Outside a `for` line, the order of the sentences holds even when two of them walk the same list.
 
-A message that is the same as one before it in the row SHOULD be left out, and so should a clause that repeats one before it in a message, or that an earlier sentence of the row already gave. That holds in a check with several sentences, in an `any_of` option, among the sentences of one item on a `for` line, and among the clauses of a `$min_subjects` row, where a clause that [subjects.one_type](#requirements) gives after [subjects.every.same](#requirements) gave it is left out. Each sentence's own entry in `failures` still says its whole message.
+A message that is the same as one before it in the row SHOULD be left out, and so should a clause that repeats one before it in the same message, in any check, one with a single sentence too. A clause that an earlier sentence of the row already gave SHOULD be left out as well, in a check with several sentences, in an `any_of` option, among the sentences of one item on a `for` line, and among the clauses of a `$min_subjects` row, where a clause that [subjects.one_type](#requirements) gives after [subjects.every.same](#requirements) gave it is left out. Each sentence's own entry in `failures` still says its whole message.
 
 Follows from:
 

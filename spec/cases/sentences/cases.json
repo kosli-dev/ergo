@@ -92449,7 +92449,7 @@
       }
     }
   ]}]},
-  {"description": "a name from a root on the right of every that no item can use", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"number": "every xs.n is at least m", "time": "every xs.n is after m", "list": "every xs.n is in m", "params": "every xs.n does not equal $params.q", "params_list": "every xs.n is in $params.q", "text": "every xs.n starts with q", "pair": "every xs.n starts with t"}}}}, "cases": [{"description": "says the name's problem once, with no item, and a problem of the pair stays with its item", "rules": ["sentence.resolve.root", "message.items", "message.cause"], "input": {"prs": [{"id": "p", "m": "zz", "q": 5, "t": "a", "xs": [{"n": 1}, {"n": "ab"}]}]}, "results": [
+  {"description": "a name from a root on the right of every that no item can use", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"number": "every xs.n is at least m", "time": "every xs.n is after m", "list": "every xs.n is in m", "params": "every xs.n does not equal $params.q", "params_list": "every xs.n is in $params.q", "text": "every xs.n starts with q", "pair": "every xs.n starts with t"}}}}, "cases": [{"description": "says the name's problem once, with no item, and a problem of the pair stays with its item", "rules": ["sentence.resolve.root", "message.items", "message.items.roots", "message.cause"], "input": {"prs": [{"id": "p", "m": "zz", "q": 5, "t": "a", "xs": [{"n": 1}, {"n": "ab"}]}]}, "results": [
     {
       "cause": "unusable",
       "check": "list",
