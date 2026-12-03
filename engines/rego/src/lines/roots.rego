@@ -543,6 +543,11 @@ _root_read_state(subj, p) := _key_state(v) if {
 	_from_root(step)
 	v := object.get(_fb({}, step), _fk(step), _absent)
 	not is_string(v)
+} else := _ref_state([_root_key_seg(seg) | some seg in p]) if {
+	_builtin(p)
+	some step in p
+	_field_step(step)
+	_from_root(step)
 } else := "" if {
 	some step in p
 	_field_step(step)
@@ -554,6 +559,10 @@ _root_read_state(subj, p) := _key_state(v) if {
 } else := _ref_state(p) if _builtin(p)
 
 else := _any_read_state(subj, _as_subject_part(p))
+
+_root_key_seg(seg) := _field_step_key({}, seg) if _field_step(seg)
+
+else := _ref_key_seg(seg)
 
 _ref_key_seg(seg) := _ref_read(seg.ref) if _is_ref(seg)
 
