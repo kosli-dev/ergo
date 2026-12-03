@@ -236,3 +236,19 @@ test("the build says which OPA it used and warns when the README tests another o
     "Built Ergo to Wasm with OPA 1.21.2. Warning: the README says we test Ergo with OPA 1.20.2.",
   );
 });
+
+test("the Rego Wasm inside the page compiles a policy with ergo.compile, and the compiled policy gives the same report", async () => {
+  const policy = {
+    ergo_spec: /^_spec := "(v[0-9.]+(?:-dev)?)"/m.exec(readFileSync(join(casesDir, "..", "..", "..", "dist", "ergo.rego"), "utf8"))[1],
+    subjects: { item: { from: "items", identified_by: "id" } },
+    requirements: { r: { subject: "item", checks: { big: "n is at least 2" } } },
+  };
+  const loaded = await opa.loadPolicy(Buffer.from(/wasm: "([^"]+)"/.exec(html)[1], "base64"), undefined, { "time.parse_rfc3339_ns": parseTime });
+  assert.deepEqual(Object.keys(loaded.entrypoints).sort(), ["editor/compile", "editor/report"]);
+  const [{ result: compiled }] = loaded.evaluate({ policy }, "editor/compile");
+  const input = { items: [{ id: "a", n: 1 }, { id: "b", n: 3 }] };
+  const [{ result: fromCompiled }] = loaded.evaluate({ input, policy: compiled, params: {} }, "editor/report");
+  const [{ result: fromPolicy }] = loaded.evaluate({ input, policy, params: {} }, "editor/report");
+  assert.deepEqual(fromCompiled, fromPolicy);
+  assert.equal(fromPolicy.compliant, false);
+});
