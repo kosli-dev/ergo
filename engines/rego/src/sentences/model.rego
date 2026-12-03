@@ -416,7 +416,11 @@ _s_cond_unsupported(c) := _s_derived_unsupported(c) if "terms" in object.keys(c)
 
 _s_cond_unsupported(c) := _s_argument_unsupported(c.phrase) | _s_derived_too_long(c) if not "terms" in object.keys(c)
 
-_s_walk_too_long(a) := {"every and some over more than ten steps aren't supported yet" | count(_walk_steps(_s_model_path(a[_s_quantifier_of(a)]))) > 10}
+_s_walk_too_long(a) := {"every and some over more than ten steps aren't supported yet" | count(_walk_steps(_s_model_path(a[_s_quantifier_of(a)]))) + _s_field_of_steps(a) > 10}
+
+_s_field_of_steps(node) := count(_s_model_path(node.field_of)) if "field_of" in object.keys(node)
+
+else := 0
 
 _s_kind_unsupported(a) := _s_derived_unsupported(a) if "terms" in object.keys(a)
 
@@ -425,7 +429,7 @@ _s_derived_unsupported(a) := (_s_paths_unsupported(a) | {u | some c in object.ge
 _s_derived_too_long(a) := {"every and some over more than ten steps aren't supported yet" |
 	some t in _s_nodes(a)
 	_s_derived_term(t)
-	count(_walk_steps(_s_model_path(object.get(t, "count", object.get(t, "sum", null))))) > 10
+	count(_walk_steps(_s_model_path(object.get(t, "count", object.get(t, "sum", null))))) + _s_field_of_steps(t) > 10
 }
 
 _s_tally_cond_unsupported(c) := ({"a sum of or a plus in the whose of a count of or a sum of isn't supported yet" |
