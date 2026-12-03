@@ -424,7 +424,12 @@ else := 0
 
 _s_kind_unsupported(a) := _s_derived_unsupported(a) if "terms" in object.keys(a)
 
-_s_derived_unsupported(a) := (_s_paths_unsupported(a) | {u | some c in object.get(a, "where", []); some u in _s_tally_cond_unsupported(c)}) | _s_derived_too_long(a)
+_s_derived_unsupported(a) := (_s_paths_unsupported(a) | {u | some c in array.concat(object.get(a, "where", []), _s_field_of_thats(a)); some u in _s_tally_cond_unsupported(c)}) | _s_derived_too_long(a)
+
+_s_field_of_thats(a) := object.get(a.terms[0], "field_of_where", []) if {
+	count(a.terms) == 1
+	is_object(a.terms[0])
+} else := []
 
 _s_derived_too_long(a) := {"every and some over more than ten steps aren't supported yet" |
 	some t in _s_nodes(a)
