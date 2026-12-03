@@ -143,7 +143,8 @@ test("render refuses a policy that isn't an object", () => {
 test("render refuses what the Markdown can't hold, naming the path", () => {
   const cases: [object, string, string][] = [
     [{meta: {}, subjects: {}}, "meta", "the Markdown can't hold meta yet: write this policy in YAML"],
-    [{title: "x"}, "title", "the Markdown has no place for title"],
+    [{title: "x"}, "title", "the Markdown can't hold title yet: write this policy in YAML"],
+    [{tests: {}}, "tests", "the Markdown can't hold tests yet: write this policy in YAML"],
     [{subjects: []}, "subjects", "isn't an object"],
     [{subjects: {s: null}}, "subjects.s", "is null: give it a from"],
     [{subjects: {s: "x"}}, "subjects.s", "isn't an object"],

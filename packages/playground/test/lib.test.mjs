@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, parseJson, reportTables, makeRunner, plural, reportDocument, unroundable } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, parseJson, reportTables, makeRunner, plural, reportDocument, unroundable, keepsRefusedYaml } from "../src/lib.mjs";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
 
@@ -380,4 +380,12 @@ test("a level 2 heading ends the group before it", () => {
   const two = { type: "heading", depth: 2 };
   const after = { type: "paragraph" };
   assert.deepEqual(docGroups([a, two, after]), [{ heading: a, nodes: [a] }, two, after]);
+});
+
+test("the YAML box is not redrawn from the model while an edit of it is refused", () => {
+  assert.equal(keepsRefusedYaml([{ path: "tests", message: "the Markdown can't hold tests yet" }]), true);
+});
+
+test("the YAML box is redrawn from the model when no edit is refused", () => {
+  assert.equal(keepsRefusedYaml([]), false);
 });

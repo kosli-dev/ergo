@@ -186,7 +186,7 @@ export function refusals(policy: unknown): PathProblem[] {
         item(join(key, name), body, key === "subjects" ? "subject" : "requirement");
       }
     } else if (key === "meta") refuse(key, NO_META);
-    else refuse(key, `the Markdown has no place for ${key}`);
+    else refuse(key, `the Markdown can't hold ${key} yet: write this policy in YAML`);
   }
   return out;
 }

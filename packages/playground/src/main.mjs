@@ -11,7 +11,7 @@ import { completionAt } from "./complete.mjs";
 import { makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems } from "./analyse.mjs";
 import { VIEWS, LABELS, noteView, showsLegend, pick, readLayout, layoutText } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, parseJson, makeRunner, parseTime, reportTables, plural, reportDocument, unroundable } from "./lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, parseJson, makeRunner, parseTime, reportTables, plural, reportDocument, unroundable, keepsRefusedYaml } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -182,6 +182,7 @@ const undoYaml = () => {
   yamlUndo.pop();
   src.value = step.before;
   clearTimeout(noteTimer);
+  yamlProblems = [];
   showYamlNotes([], []);
   recompile();
   if (last && shows("yaml")) viewYaml(last);
@@ -406,7 +407,7 @@ const viewDoc = (result, into) => {
 };
 
 const viewYaml = (result) => {
-  if (document.activeElement !== yamlBox) {
+  if (document.activeElement !== yamlBox && !keepsRefusedYaml(yamlProblems)) {
     yamlBox.value = yamlText(result.policy);
     drawYaml();
     yamlProblems = [];
@@ -692,6 +693,7 @@ const recompile = () => {
 let timer = 0;
 src.addEventListener("input", () => {
   drawSource();
+  yamlProblems = [];
   clearTimeout(timer);
   timer = setTimeout(recompile, 150);
 });
@@ -716,7 +718,7 @@ yamlBox.addEventListener("scroll", () => {
 });
 yamlBox.addEventListener("blur", () => {
   if (yamlPending) fromYaml();
-  if (!yamlProblems.length && last && shows("yaml")) viewYaml(last);
+  if (last && shows("yaml")) viewYaml(last);
 });
 src.addEventListener("paste", (e) => {
   if (src.value.trim()) return;
@@ -724,6 +726,7 @@ src.addEventListener("paste", (e) => {
   if (!markdown) return;
   e.preventDefault();
   src.value = markdown;
+  yamlProblems = [];
   recompile();
   flash("Wrote a Markdown document from the pasted YAML.");
 });
@@ -879,6 +882,7 @@ const load = (which) => {
   const edit = savedEdit(storage, which, samples[which].source);
   src.value = edit.text;
   yamlUndo.length = 0;
+  yamlProblems = [];
   if (edit.dropped) flash(`Your saved edit of ${which} was dropped, because the sample changed since you made it.`);
   reportInput = JSON.stringify(samples[which].input, null, 2);
   reportParams = JSON.stringify(samples[which].params, null, 2);
