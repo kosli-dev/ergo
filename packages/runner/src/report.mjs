@@ -1,7 +1,16 @@
 /** Turns an RFC 3339 time into its exact number of nanoseconds, as a raw JSON number. Throws when the browser can't hold such a number exactly. */
 export const parseTime = (v) => {
   if (!JSON.rawJSON) throw new Error("this browser can't hold a time in nanoseconds exactly, so compare_time can't run here");
-  const [, time, fraction = "", zone] = /^(.{19})(?:\.(\d+))?(.*)$/.exec(v);
+  if (v.length < 19 || /[\n\r\u2028\u2029]/.test(v)) throw new TypeError("not a time");
+  const time = v.slice(0, 19);
+  let end = 19;
+  if (v[end] === ".") {
+    end++;
+    while (end < v.length && v[end] >= "0" && v[end] <= "9") end++;
+  }
+  const hasFraction = end > 20;
+  const fraction = hasFraction ? v.slice(20, end) : "";
+  const zone = v.slice(hasFraction ? end : 19);
   return JSON.rawJSON(String(BigInt(Date.parse(time + zone)) / 1000n * 1000000000n + BigInt(fraction.padEnd(9, "0").slice(0, 9))));
 };
 
@@ -22,7 +31,9 @@ const decimal = (text) => {
   if (!m) return null;
   const digits = (m[2] + (m[3] ?? "")).replace(/^0+/, "");
   const exponent = Number(m[4] ?? 0) - (m[3] ?? "").length;
-  const trimmed = digits.replace(/0+$/, "");
+  let last = digits.length;
+  while (last > 0 && digits[last - 1] === "0") last--;
+  const trimmed = digits.slice(0, last);
   if (!trimmed) return "0";
   return `${m[1]}${trimmed}e${exponent + digits.length - trimmed.length}`;
 };
