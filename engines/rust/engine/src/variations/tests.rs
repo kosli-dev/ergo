@@ -8,9 +8,103 @@ fn run(
     input: &Value,
     params: &Value,
 ) -> Result<Vec<Variation>, String> {
+    run_lines(for_line, &[when], input, params)
+}
+
+fn run_lines(
+    for_line: Option<&str>,
+    lines: &[&str],
+    input: &Value,
+    params: &Value,
+) -> Result<Vec<Variation>, String> {
+    run_with_values(for_line, lines, input, params, &json!({}))
+}
+
+fn run_with_values(
+    for_line: Option<&str>,
+    lines: &[&str],
+    input: &Value,
+    params: &Value,
+    values: &Value,
+) -> Result<Vec<Variation>, String> {
     let for_line = for_line.map(|line| parse_example_for(line).unwrap());
-    let when = parse_when(when).unwrap();
-    make(for_line.as_ref(), &when, input, params)
+    let lines: Vec<WhenLine> = lines.iter().map(|line| parse_when(line).unwrap()).collect();
+    make(
+        for_line.as_ref(),
+        &lines,
+        input,
+        params,
+        values.as_object().unwrap(),
+    )
+}
+
+fn said_with_values(
+    for_line: Option<&str>,
+    lines: &[&str],
+    input: Value,
+    values: Value,
+) -> Vec<String> {
+    run_with_values(for_line, lines, &input, &json!({}), &values)
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.changed())
+        .collect()
+}
+
+#[test]
+fn a_named_value_of_any_shape_is_set_or_added_as_written() {
+    let input = json!({"prs": [{"reviews": [{"by": "bob"}]}]});
+    let values = json!({"own": {"by": "ann"}, "nothing": null, "pair": [1, 2]});
+    assert_eq!(
+        said_with_values(
+            Some("every prs as pr"),
+            &["pr.reviews gets the value own"],
+            input.clone(),
+            values.clone()
+        ),
+        [
+            "prs[0].reviews is now [{\"by\": \"ann\"}, {\"by\": \"bob\"}]",
+            "prs[0].reviews is now [{\"by\": \"bob\"}, {\"by\": \"ann\"}]",
+        ]
+    );
+    assert_eq!(
+        said_with_values(
+            None,
+            &[
+                "prs[0].reviews becomes the value nothing",
+                "prs[0].by becomes the value pair"
+            ],
+            json!({"prs": [{"reviews": [], "by": 0}]}),
+            values
+        ),
+        ["prs[0].reviews is now null, and prs[0].by is now [1, 2]"]
+    );
+}
+
+#[test]
+fn a_name_that_is_not_in_tests_values_never_fits() {
+    assert_eq!(
+        run_with_values(
+            None,
+            &["x becomes the value own"],
+            &json!({"x": 1}),
+            &json!({}),
+            &json!({"owner": 2})
+        ),
+        Err("the change doesn't fit the input: no value named own in tests.values".to_string())
+    );
+}
+
+fn lines_said(for_line: Option<&str>, lines: &[&str], input: Value) -> Vec<String> {
+    run_lines(for_line, lines, &input, &json!({}))
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.changed())
+        .collect()
+}
+
+fn lines_refusal(for_line: Option<&str>, lines: &[&str], input: Value) -> String {
+    run_lines(for_line, lines, &input, &json!({})).unwrap_err()
 }
 
 fn inputs(for_line: Option<&str>, when: &str, input: Value) -> Vec<Value> {
@@ -653,7 +747,17 @@ fn more_than_a_hundred_variations_fail_with_the_count() {
 fn counted(for_line: Option<&str>, when: &str, input: &Value) -> Result<String, String> {
     let for_line = for_line.map(|line| parse_example_for(line).unwrap());
     let when = parse_when(when).unwrap();
-    count(for_line.as_ref(), &when, input, &json!({})).map(|count| count.to_string())
+    count(
+        for_line.as_ref(),
+        std::slice::from_ref(&when),
+        &Env {
+            input,
+            params: &json!({}),
+            values: &Map::new(),
+            aliases: Vec::new(),
+        },
+    )
+    .map(|count| count.to_string())
 }
 
 #[test]
@@ -1085,4 +1189,140 @@ fn a_line_separator_in_a_key_is_written_escaped_in_the_path_as_in_a_name() {
             format!("the change doesn't fit the input: p.\"a{written}b\" is missing")
         );
     }
+}
+
+#[test]
+fn several_when_lines_take_one_choice_from_each_line_with_the_first_line_changing_slowest() {
+    let input = json!({"deployments": [
+        {"author": "ann", "environment": "prod", "approvers": ["bob", "cat"]}
+    ]});
+    assert_eq!(
+        lines_said(
+            Some("every deployments as d"),
+            &[
+                "one of d.approvers becomes d.author",
+                "d.environment becomes \"dev\""
+            ],
+            input.clone()
+        ),
+        [
+            "deployments[0].approvers[0] is now \"ann\", and deployments[0].environment is now \"dev\"",
+            "deployments[0].approvers[1] is now \"ann\", and deployments[0].environment is now \"dev\"",
+        ]
+    );
+    assert_eq!(
+        lines_said(
+            None,
+            &["one of xs becomes 0", "one of ys goes missing"],
+            json!({"xs": [1, 2], "ys": [3, 4, 5]})
+        ),
+        [
+            "xs[0] is now 0, and ys[0] is now missing",
+            "xs[0] is now 0, and ys[1] is now missing",
+            "xs[0] is now 0, and ys[2] is now missing",
+            "xs[1] is now 0, and ys[0] is now missing",
+            "xs[1] is now 0, and ys[1] is now missing",
+            "xs[1] is now 0, and ys[2] is now missing",
+        ]
+    );
+}
+
+#[test]
+fn every_when_line_is_read_on_the_input_as_written_and_never_sees_the_change_of_another() {
+    assert_eq!(
+        run_lines(
+            None,
+            &["p becomes \"x\"", "q becomes p"],
+            &json!({"p": "ann", "q": "bob"}),
+            &json!({})
+        )
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.input)
+        .collect::<Vec<_>>(),
+        [json!({"p": "x", "q": "ann"})]
+    );
+}
+
+#[test]
+fn a_place_two_when_lines_change_never_fits() {
+    let input = json!({"deployments": [{"reviews": ["ok"]}]});
+    assert_eq!(
+        lines_refusal(
+            Some("every deployments as d"),
+            &["d.reviews goes missing", "d.reviews gets \"x\""],
+            input.clone()
+        ),
+        "the change doesn't fit the input: deployments[0].reviews is changed more than once in one variation"
+    );
+    assert_eq!(
+        lines_refusal(
+            Some("every deployments as d"),
+            &["d.reviews gets \"x\"", "every d.reviews becomes \"y\""],
+            input
+        ),
+        "the change doesn't fit the input: deployments[0].reviews is changed more than once in one variation"
+    );
+}
+
+#[test]
+fn the_limit_counts_the_variations_of_every_when_line_together() {
+    assert_eq!(
+        lines_refusal(
+            None,
+            &["one of xs becomes 0", "one of ys becomes 0"],
+            json!({"xs": vec![1; 11], "ys": vec![1; 10]})
+        ),
+        "this when makes 110 variations; at most 100"
+    );
+    assert_eq!(
+        run_lines(
+            None,
+            &["one of xs becomes 0", "one of ys becomes 0"],
+            &json!({"xs": vec![1; 10], "ys": vec![1; 10]}),
+            &json!({})
+        )
+        .unwrap()
+        .len(),
+        100
+    );
+}
+
+#[test]
+fn a_later_when_line_that_reads_an_alias_is_read_for_each_item_of_the_for_line() {
+    assert_eq!(
+        lines_refusal(
+            Some("every ds as d"),
+            &["one of d.xs becomes 1", "d.y becomes d.v"],
+            json!({"ds": [{"xs": [0], "y": 0, "v": 1}, {"xs": [0], "y": 0}]})
+        ),
+        "the change doesn't fit the input: ds[1].v is missing"
+    );
+}
+
+#[test]
+fn when_lines_that_together_leave_every_variation_equal_to_the_input_fail() {
+    assert_eq!(
+        lines_refusal(
+            None,
+            &["p becomes 1", "q becomes 2"],
+            json!({"p": 1, "q": 2})
+        ),
+        NOTHING
+    );
+}
+
+#[test]
+fn a_gets_after_an_earlier_item_of_its_list_goes_missing_shows_the_list_it_added_to() {
+    assert_eq!(
+        lines_said(
+            None,
+            &["first of xs goes missing", "xs[2].list gets 9"],
+            json!({"xs": [{"list": [0]}, {"list": [1]}, {"list": [2]}]})
+        ),
+        [
+            "xs[0] is now missing, and xs[2].list is now [9, 2]",
+            "xs[0] is now missing, and xs[2].list is now [2, 9]",
+        ]
+    );
 }

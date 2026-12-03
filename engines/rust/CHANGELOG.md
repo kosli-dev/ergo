@@ -18,10 +18,13 @@ Each release names the version of the spec it follows. The spec's own changes ar
 ### Changed
 
 - A `fails` line of an example's outcome can name the row's cause, like `deployment d1 fails approver_set with cause absent`, before any `because`, as spec 0.9 says ([outcome.lines](../../spec/syntax.md#examples)). `ergo test` refuses `with cause` after `passes` and a word that isn't a cause, and its `the report says` lines name the cause of a failed row, like `the report says deployment d1 fails not_by_author with cause value because ...`, where they named none before. `ergo report --format outcome` doesn't print it. `CheckLine` in `ergo-policy-engine` has a new public `cause` field.
+- An example's `when` can be a list of lines, which change the input together, as spec 0.9 says ([when.variations](../../spec/semantics.md#examples)). `ergo test` and `ergo test --engine rego` make every combination of the lines' choices, with the first line changing slowest. A `when` that is neither a line nor a non-empty list of lines is refused with `when isn't a line or a list of lines`, where it said `when isn't text` before, an empty list with `when lists no lines`, and a line of a list that isn't text, or is written wrong, is named by its number, like `when line 2 isn't text`. `unread_aliases` in `ergo-policy-sentences` takes every `when` line of the example, as a slice.
+- A `when` line can write `the value` and a name after `becomes` or `gets`, which reads the value of that name in the policy's `tests.values`, as spec 0.9 says ([when.value](../../spec/syntax.md#examples)). `ergo test` refuses a name that isn't there, like `no value named author_aproval in tests.values`, a `tests.values` that isn't an object, and a name in it that a line can't write. `WhenValue` in `ergo-policy-sentences` has a new variant, `Named`, which `parse_when` gives for `the value <name>`, and `when_problems` says `params can't name a value` for a name that can't be an alias.
 
 ### Upgrading
 
 - In code that builds a `CheckLine` of `ergo-policy-engine` by hand, add its new `cause` field, `None` for a line with no `with cause`. Check anything that matches the `the report says` text of `ergo test`: it now names the cause of a failed row.
+- Pass `unread_aliases` of `ergo-policy-sentences` a slice of `when` lines, like `&[when]` for one, and match `WhenValue::Named` wherever code matches every `WhenValue`.
 
 ## 0.6.0
 

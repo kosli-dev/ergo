@@ -51,6 +51,12 @@ impl Parser {
                 .into_iter()
                 .map(|(path, j)| (WhenValue::Path(path), j)),
         );
+        if let Some(j) = self.lead(i, "the value") {
+            match self.bare_key(j) {
+                Some((name, end)) => out.push((WhenValue::Named(name), end)),
+                None => self.expect(j, "a name"),
+            }
+        }
         out
     }
 

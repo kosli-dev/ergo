@@ -5,5 +5,5 @@ export const GRAMMAR_WORDS = new Set([
   "every", "exist", "exists", "false", "first", "followed", "from", "gets", "goes", "hours", "if", "ignoring", "in", "is", "item", "its", "last",
   "least", "less", "list", "location", "match", "matches", "member", "minutes", "missing", "more", "most", "named", "non-empty", "none",
   "not", "null", "number", "object", "of", "on", "one", "or", "plus", "position", "seconds", "some", "sorted", "spaces",
-  "start", "starts", "string", "sum", "surrounding", "than", "that", "to", "true", "value", "weeks", "whose", "with", "within",
+  "start", "starts", "string", "sum", "surrounding", "than", "that", "the", "to", "true", "value", "weeks", "whose", "with", "within",
 ]);

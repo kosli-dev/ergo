@@ -751,3 +751,236 @@ fn a_line_for_a_check_ergo_adds_agrees_only_with_its_rows_cause() {
         row("absent")
     ));
 }
+
+fn read_when(fields: Value) -> Result<Vec<Example>, String> {
+    let mut example = json!({
+        "name": "a",
+        "input": {"deployments": [
+            {"id": "d1", "author": "ann", "env": "prod", "approvers": ["bob", "cat"]}
+        ]},
+        "outcome": ["compliant"]
+    });
+    for (key, value) in fields.as_object().unwrap() {
+        example[key] = value.clone();
+    }
+    read(&cli_policy(json!([example])), false)
+}
+
+fn changes_of(fields: Value) -> Vec<String> {
+    read_when(fields).unwrap()[0]
+        .variations
+        .clone()
+        .unwrap()
+        .unwrap()
+        .iter()
+        .map(Variation::changed)
+        .collect()
+}
+
+#[test]
+fn an_example_can_have_a_list_of_when_lines_that_change_its_input_together() {
+    assert_eq!(
+        changes_of(json!({
+            "for": "every deployments as d",
+            "when": ["one of d.approvers becomes d.author", "d.env becomes \"dev\""]
+        })),
+        [
+            "deployments[0].approvers[0] is now \"ann\", and deployments[0].env is now \"dev\"",
+            "deployments[0].approvers[1] is now \"ann\", and deployments[0].env is now \"dev\"",
+        ]
+    );
+    assert_eq!(
+        changes_of(json!({"when": ["deployments[0].env becomes \"dev\""]})),
+        ["deployments[0].env is now \"dev\""]
+    );
+}
+
+#[test]
+fn a_when_that_is_not_a_line_or_a_list_of_lines_is_refused() {
+    for when in [
+        json!(5),
+        json!(null),
+        json!({"line": "x goes missing"}),
+        json!(true),
+    ] {
+        assert_eq!(
+            read_when(json!({"when": when})),
+            Err("example a: when isn't a line or a list of lines".to_string()),
+            "{when}"
+        );
+    }
+    assert_eq!(
+        read_when(json!({"when": []})),
+        Err("example a: when lists no lines".to_string())
+    );
+    assert_eq!(
+        read_when(json!({"when": ["deployments goes missing", null]})),
+        Err("example a: when line 2 isn't text".to_string())
+    );
+    assert_eq!(
+        read_when(json!({"when": [["deployments goes missing"]]})),
+        Err("example a: when line 1 isn't text".to_string())
+    );
+}
+
+#[test]
+fn every_when_line_of_a_list_written_wrong_is_named_by_its_number() {
+    assert_eq!(
+        read_when(json!({"when": [
+            "deployments goes missing",
+            "some deployments.env becomes 1",
+            "$params.x goes missing"
+        ]})),
+        Err("example a: when line 2: in a when line, write one of instead of some; when line 3: a when line changes the input, never $params".to_string())
+    );
+    assert_eq!(
+        read_when(json!({"when": "$params.x goes missing"})),
+        Err("example a: when: a when line changes the input, never $params".to_string())
+    );
+}
+
+#[test]
+fn an_alias_of_the_for_line_that_no_when_line_reads_is_refused() {
+    assert_eq!(
+        read_when(json!({
+            "for": "every deployments as d",
+            "when": ["deployments[0].env becomes 1", "deployments[0].id becomes 2"]
+        })),
+        Err("example a: for: nothing reads the alias d".to_string())
+    );
+    assert_eq!(
+        changes_of(json!({
+            "for": "every deployments as d",
+            "when": ["deployments[0].id becomes 2", "d.env becomes 1"]
+        })),
+        ["deployments[0].id is now 2, and deployments[0].env is now 1"]
+    );
+}
+
+fn read_with_values(values: Value, when: Value) -> Result<Vec<Example>, String> {
+    let mut policy = cli_policy(json!([{
+        "name": "a",
+        "input": {"deployments": [{"id": "d1", "author": "ann", "approvers": ["bob"]}]},
+        "for": "every deployments as d",
+        "when": when,
+        "outcome": ["compliant"]
+    }]));
+    policy["tests"]["values"] = values;
+    read(&policy, false)
+}
+
+fn changed_with_values(values: Value, when: Value) -> Vec<String> {
+    read_with_values(values, when).unwrap()[0]
+        .variations
+        .clone()
+        .unwrap()
+        .unwrap()
+        .iter()
+        .map(Variation::changed)
+        .collect()
+}
+
+#[test]
+fn tests_values_are_shared_by_every_example_and_each_line_can_name_its_own() {
+    let values = json!({
+        "own": {"login": "ann"},
+        "other": "zed",
+        "unused": [1, 2]
+    });
+    assert_eq!(
+        changed_with_values(
+            values.clone(),
+            json!([
+                "d.approvers gets the value own",
+                "d.author becomes the value other"
+            ])
+        ),
+        [
+            "deployments[0].approvers is now [{\"login\": \"ann\"}, \"bob\"], and deployments[0].author is now \"zed\"",
+            "deployments[0].approvers is now [\"bob\", {\"login\": \"ann\"}], and deployments[0].author is now \"zed\"",
+        ]
+    );
+    assert_eq!(
+        changed_with_values(values, json!("d.author becomes the value other")),
+        ["deployments[0].author is now \"zed\""]
+    );
+}
+
+#[test]
+fn a_name_that_is_not_in_tests_values_is_refused() {
+    assert_eq!(
+        read_with_values(
+            json!({"author_approval": {"state": "APPROVED"}}),
+            json!(["d.approvers gets the value author_aproval", "d.author becomes the value nobody"])
+        ),
+        Err("example a: no value named author_aproval in tests.values; no value named nobody in tests.values".to_string())
+    );
+    let mut policy = cli_policy(json!([{
+        "name": "a",
+        "input": {"xs": [1]},
+        "when": "xs gets the value single",
+        "outcome": ["compliant"]
+    }]));
+    assert_eq!(
+        read(&policy, false).map(|_| ()),
+        Err("example a: no value named single in tests.values".to_string())
+    );
+    policy["tests"]["values"] = json!({"single": 1});
+    assert!(read(&policy, false).is_ok());
+}
+
+#[test]
+fn a_name_that_cannot_name_a_value_is_not_also_said_to_be_missing() {
+    for name in ["params", "input", "every"] {
+        let Err(message) = read_with_values(
+            json!({"own": 1}),
+            json!([format!("d.environment becomes the value {name}")]),
+        ) else {
+            panic!("{name} was accepted");
+        };
+        assert_eq!(
+            message,
+            format!("example a: when line 1: {name} can't name a value")
+        );
+    }
+}
+
+#[test]
+fn tests_values_that_are_not_an_object_are_refused() {
+    for values in [json!([]), json!(null), json!("own"), json!(1)] {
+        assert_eq!(
+            read_with_values(values.clone(), json!("d.author becomes \"zed\"")).map(|_| ()),
+            Err("tests.values isn't an object".to_string()),
+            "{values}"
+        );
+    }
+}
+
+#[test]
+fn a_name_in_tests_values_that_a_when_line_cannot_write_is_refused() {
+    for (name, quoted) in [
+        ("author approval", "\"author approval\""),
+        ("params", "\"params\""),
+        ("input", "\"input\""),
+        ("every", "\"every\""),
+        ("1st", "\"1st\""),
+        ("", "\"\""),
+        (" own", "\" own\""),
+        ("a.b", "\"a.b\""),
+    ] {
+        assert_eq!(
+            read_with_values(json!({name: 1}), json!("d.author becomes \"zed\"")).map(|_| ()),
+            Err(format!(
+                "tests.values: {quoted} can't name a value: a name is a bare word, not params, input or a word of the grammar"
+            )),
+            "{name}"
+        );
+    }
+    assert!(
+        read_with_values(
+            json!({"_v-2": 1, "the": 2, "value": 3}),
+            json!("d.author becomes \"zed\"")
+        )
+        .is_ok()
+    );
+}

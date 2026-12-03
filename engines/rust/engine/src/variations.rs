@@ -5,7 +5,7 @@ use ergo_policy_sentences::{
     Choices, ExampleForItem, ExampleForLine, Path, Position, Reference, Start, Step,
     Value as Written, WhenLine, WhenValue,
 };
-use serde_json::Value;
+use serde_json::{Map, Value};
 use std::fmt;
 
 /// One input that an example's `when` line makes from the input as written.
@@ -20,6 +20,12 @@ pub struct Variation {
 impl Variation {
     /// What changed, as each place and its new value, built from [Variation::edits], like `deployments[0].approvers is now ["ann", "bob"]`. A `gets` change shows the list after the value was added: every item when it has 5 or fewer, and otherwise the added item between its neighbours, with the items before and after them as a count, like `[2 items, "dan", "ann", "eve", "fay"]`, or as the item itself when there is only one.
     pub fn changed(&self) -> String {
+        let removed: Vec<&[PathStep]> = self
+            .edits
+            .iter()
+            .filter(|edit| matches!(edit, Edit::GoesMissing { .. }))
+            .map(Edit::place)
+            .collect();
         let said: Vec<String> = self
             .edits
             .iter()
@@ -29,7 +35,7 @@ impl Variation {
                     Edit::GoesMissing { .. } => "missing".to_string(),
                     Edit::Gets {
                         path, index, value, ..
-                    } => match found(&self.input, path) {
+                    } => match found(&self.input, &moved(path, &removed)) {
                         Some(list) => window(list, *index),
                         None => return format!("{} gets {}", name(path, false), print(value)),
                     },
@@ -39,6 +45,26 @@ impl Variation {
             .collect();
         said.join(", and ")
     }
+}
+
+fn moved(path: &[PathStep], removed: &[&[PathStep]]) -> Vec<PathStep> {
+    path.iter()
+        .enumerate()
+        .map(|(at, step)| match step {
+            PathStep::Index(index) => PathStep::Index(
+                index
+                    - removed
+                        .iter()
+                        .filter(|place| {
+                            place.len() == at + 1
+                                && place[..at] == path[..at]
+                                && matches!(place[at], PathStep::Index(gone) if gone < *index)
+                        })
+                        .count(),
+            ),
+            key => key.clone(),
+        })
+        .collect()
 }
 
 const WHOLE: usize = 5;
@@ -185,6 +211,7 @@ fn name(place: &[PathStep], params: bool) -> String {
 struct Env<'a> {
     input: &'a Value,
     params: &'a Value,
+    values: &'a Map<String, Value>,
     aliases: Vec<(&'a str, Spot<'a>)>,
 }
 
@@ -309,6 +336,11 @@ impl<'a> Env<'a> {
     fn found(&self, value: &WhenValue) -> Result<Option<&'a Value>, String> {
         match value {
             WhenValue::Value(_) => Ok(None),
+            WhenValue::Named(name) => self
+                .values
+                .get(name)
+                .map(Some)
+                .ok_or_else(|| format!("no value named {name} in tests.values")),
             WhenValue::Path(path) => match self.plain(path)? {
                 spot if spot.value.is_null() => Err(spot.not("a value")),
                 spot => Ok(Some(spot.value)),
@@ -655,9 +687,13 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
     }))
 }
 
-fn node<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Result<Node, String> {
+fn node<'a>(items: &'a [ExampleForItem], when: &[WhenLine], env: &Env<'a>) -> Result<Node, String> {
     let Some((item, rest)) = items.split_first() else {
-        return change(when, env);
+        return Ok(Node::All(
+            when.iter()
+                .map(|line| change(line, env))
+                .collect::<Result<_, _>>()?,
+        ));
     };
     match item {
         ExampleForItem::Walk {
@@ -826,18 +862,27 @@ fn when_value(when: &WhenLine) -> Option<&WhenValue> {
     }
 }
 
-fn alike(alias: &str, rest: &[ExampleForItem], when: &WhenLine) -> bool {
+fn alike(alias: &str, rest: &[ExampleForItem], when: &[WhenLine]) -> bool {
     let later = rest.iter().map(item_parts);
     !later.clone().any(|(path, _)| reads(path, alias))
-        && !reads(when_path(when), alias)
-        && when_value(when).is_none_or(|value| {
-            !reads_value(value, alias) || !later.clone().any(|(_, inner)| reads_value(value, inner))
+        && when.iter().all(|line| {
+            !reads(when_path(line), alias)
+                && when_value(line).is_none_or(|value| {
+                    !reads_value(value, alias)
+                        || !later.clone().any(|(_, inner)| reads_value(value, inner))
+                })
         })
 }
 
-fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Result<Count, String> {
+fn size<'a>(
+    items: &'a [ExampleForItem],
+    when: &[WhenLine],
+    env: &Env<'a>,
+) -> Result<Count, String> {
     let Some((item, rest)) = items.split_first() else {
-        return leaf(when, env);
+        return when.iter().try_fold(Count::of(1), |total, line| {
+            Ok(total.times(&leaf(line, env)?))
+        });
     };
     match item {
         ExampleForItem::Walk {
@@ -849,8 +894,12 @@ fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Resu
             let spots = env.walk(path, *member, false)?;
             if let (Some((first, others)), true) = (spots.split_first(), alike(alias, rest, when)) {
                 let inside = size(rest, when, &env.bound(alias, first.clone()))?;
-                if let Some(value) = when_value(when).filter(|value| reads_value(value, alias)) {
-                    for spot in others {
+                for spot in others {
+                    for value in when
+                        .iter()
+                        .filter_map(when_value)
+                        .filter(|value| reads_value(value, alias))
+                    {
                         env.bound(alias, spot.clone()).found(value)?;
                     }
                 }
@@ -884,41 +933,33 @@ fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Resu
     }
 }
 
-fn count(
-    for_line: Option<&ExampleForLine>,
-    when: &WhenLine,
-    input: &Value,
-    params: &Value,
-) -> Result<Count, String> {
-    let env = Env {
-        input,
-        params,
-        aliases: Vec::new(),
-    };
+fn count(for_line: Option<&ExampleForLine>, when: &[WhenLine], env: &Env) -> Result<Count, String> {
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();
-    size(items, when, &env)
+    size(items, when, env)
 }
 
 pub fn make(
     for_line: Option<&ExampleForLine>,
-    when: &WhenLine,
+    when: &[WhenLine],
     input: &Value,
     params: &Value,
+    values: &Map<String, Value>,
 ) -> Result<Vec<Variation>, String> {
     let fit = |problem: String| format!("the change doesn't fit the input: {problem}");
-    let count = count(for_line, when, input, params).map_err(fit)?;
+    let env = Env {
+        input,
+        params,
+        values,
+        aliases: Vec::new(),
+    };
+    let count = count(for_line, when, &env).map_err(fit)?;
     if count.over(MOST) {
         return Err(format!(
             "this when makes {count} variations; at most {MOST}"
         ));
     }
-    let env = Env {
-        input,
-        params,
-        aliases: Vec::new(),
-    };
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();

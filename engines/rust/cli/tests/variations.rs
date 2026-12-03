@@ -152,6 +152,53 @@ fn the_outcome_is_checked_on_each_variation_and_not_on_the_input_as_written() {
 }
 
 #[test]
+fn a_named_value_and_several_when_lines_change_the_input_of_every_variation() {
+    let policy = json!({
+        "ergo_spec": ergo_policy_engine::SPEC,
+        "subjects": {"pull request": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {"peer_reviewed": {"subject": "pull request", "checks": {"peer": {
+            "for": "some reviews as review",
+            "assert": ["review.state is \"APPROVED\"", "review.author.login does not equal author.login"]
+        }}}},
+        "tests": {
+            "inputs": {"approved_by_bob": {"pull_requests": [{
+                "number": 101,
+                "author": {"login": "ann"},
+                "reviews": [{"author": {"login": "bob"}, "state": "APPROVED"}]
+            }]}},
+            "values": {
+                "author_approval": {"author": {"login": "ann"}, "state": "APPROVED"},
+                "author_comment": {"author": {"login": "ann"}, "state": "COMMENTED"}
+            },
+            "examples": [
+                {
+                    "name": "an approval by the author beside one by someone else still passes",
+                    "input": "approved_by_bob",
+                    "for": "every pull_requests as pr",
+                    "when": "pr.reviews gets the value author_approval",
+                    "outcome": [{"peer_reviewed": ["pull request 101 passes peer"]}]
+                },
+                {
+                    "name": "a comment by the author in place of bob's approval fails",
+                    "input": "approved_by_bob",
+                    "for": "every pull_requests as pr",
+                    "when": ["first of pr.reviews becomes the value author_comment", "pr.number becomes 102"],
+                    "outcome": [{"peer_reviewed": ["pull request 102 fails peer"]}]
+                }
+            ]
+        }
+    });
+    let (text, code) = examples::run(&policy, false).unwrap();
+    assert_eq!(
+        (text.as_str(), code),
+        (
+            "passed: an approval by the author beside one by someone else still passes\npassed: a comment by the author in place of bob's approval fails\n2 examples: 2 passed, 0 failed\n",
+            0
+        )
+    );
+}
+
+#[test]
 fn an_outcome_that_holds_only_on_the_input_as_written_fails_the_example() {
     let policy = policy(
         "some",
