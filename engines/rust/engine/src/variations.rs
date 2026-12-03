@@ -336,7 +336,11 @@ impl<'a> Env<'a> {
     fn found(&self, value: &WhenValue) -> Result<Option<&'a Value>, String> {
         match value {
             WhenValue::Value(_) => Ok(None),
-            WhenValue::Named(name) => Err(format!("no value named {name} in tests.values")),
+            WhenValue::Named(name) => self
+                .values
+                .get(name)
+                .map(Some)
+                .ok_or_else(|| format!("no value named {name} in tests.values")),
             WhenValue::Path(path) => match self.plain(path)? {
                 spot if spot.value.is_null() => Err(spot.not("a value")),
                 spot => Ok(Some(spot.value)),
