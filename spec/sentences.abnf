@@ -53,11 +53,12 @@ identified-by     = "its" WS ("location" / "position" / "value") / plain-path
 
 ; An example's when: line says how its input changes, and an example's for:
 ; line names the items it changes. Their paths start at the input, and the
-; words a check takes that they refuse are in syntax.md.
+; words a check takes that they refuse are in syntax.md. "the value" and a
+; name read a value of tests.values, so an object or a list has a name there.
 when-line         = [change-word WS [member-of]] path WS ("becomes" WS when-value / "goes" WS "missing")
                   / path WS "gets" WS when-value
 change-word       = "every" / "one" WS "of"
-when-value        = value / right-path
+when-value        = value / "the" WS "value" WS alias / right-path
 example-for-line  = example-for-item ["," WS example-for-item]
 example-for-item  = change-word WS [member-of] path WS "as" WS alias
                   / position WS "of" WS plain-path WS "as" WS alias

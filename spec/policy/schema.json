@@ -59,6 +59,19 @@
         "inputs": {
           "description": "Named inputs. An example whose input is text runs on the input of that name, whole.",
           "type": "object"
+        },
+        "values": {
+          "description": "Named values, each any value. A when line writes the value and a name where its value goes, like pr.reviews gets the value author_approval. A name is a bare word, not params, input or a word of the grammar.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "not": {
+              "enum": [
+                "params",
+                "input"
+              ]
+            }
+          }
         }
       },
       "additionalProperties": false
@@ -100,8 +113,19 @@
           "description": "The items the when line changes, each with an alias, like every deployments as d."
         },
         "when": {
-          "type": "string",
-          "description": "How the input changes, like every d.approvers becomes d.author."
+          "description": "How the input changes, like every d.approvers becomes d.author, or a list of such lines, which change it together.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
         },
         "outcome": {
           "type": "array",
