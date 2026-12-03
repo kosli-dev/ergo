@@ -892,7 +892,7 @@ _unrooted_text(c, ms) := object.union(c, {"text": ""}) if c.text in {m.text | so
 
 else := c
 
-_rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some x in said}), "failed": [], "root_msgs": _walk_key_root_clauses(check, subj, r)}) if {
+_rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some x in said}), "failed": r.failed, "root_msgs": _walk_key_beside_list(check, subj, r)}) if {
 	r.cause in _not_failing_causes
 	said := _walk_key_said(check, r)
 	said != []
@@ -910,6 +910,10 @@ _rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some
 	not r.cause in _not_failing_causes
 	said := _root_said_kept(check, subj)
 } else := r
+
+_walk_key_beside_list(check, subj, r) := _with_roots(_walk_parts(check, subj, r, r), _walk_key_root_clauses(check, subj, r)) if r.cause == "value"
+
+else := _walk_key_root_clauses(check, subj, r)
 
 _rooted_cause_said(_, _, r, flaw) if r.cause in {"satisfied", "value", flaw}
 

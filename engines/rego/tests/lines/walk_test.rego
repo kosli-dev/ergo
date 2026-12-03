@@ -132,13 +132,13 @@ test_an_every_or_some_reads_an_alias_key_of_its_whose_before_any_item_so_an_empt
 		[{"k": 3}, "unusable", "x is {\"k\": 3}, which isn't text"],
 		[null, "null", "x is null"],
 	] {
-		every check in [
-			{"op": "every", "path": ["es"], "if_any": true, "whose": whose, "check": {"op": "present", "path": ["x"]}},
-			{"op": "some", "path": ["es"], "if_any": false, "whose": whose, "check": {"op": "present", "path": ["x"]}},
+		every pair in [
+			[{"op": "every", "path": ["es"], "if_any": true, "whose": whose, "check": {"op": "present", "path": ["x"]}}, [c[2]]],
+			[{"op": "some", "path": ["es"], "if_any": false, "whose": whose, "check": {"op": "present", "path": ["x"]}}, [c[2], "es is []"]],
 		] {
-			r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "x": c[0]}}
+			r := ergo._walk_row(pair[0], subj) with input as {"ergo/names": {"ergo/subject": subj, "x": c[0]}}
 			r.cause == c[1]
-			[m.text | some m in r.root_msgs] == [c[2]]
+			[m.text | some m in r.root_msgs] == pair[1]
 		}
 	}
 }
