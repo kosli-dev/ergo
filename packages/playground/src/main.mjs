@@ -4,7 +4,7 @@ import * as rustGlue from "ergo-policy-wasm";
 import * as sentencesGlue from "ergo-policy-sentences-wasm";
 import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, report as runReport, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems } from "@kosli/ergo-runner";
 import { highlightMarkdown, highlightYaml } from "./highlight.mjs";
-import { EMPTY, fromMarkdown, fromYaml, pastedPolicy, loadKept, sampleNames } from "./twoway.mjs";
+import { EMPTY, fromMarkdown, fromYaml, pastedPolicy, loadKept, sampleNames, blocksYaml } from "./twoway.mjs";
 import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
 import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable } from "./layout.mjs";
@@ -662,6 +662,7 @@ const goto = (line) => {
   }
 };
 
+let oldMarkdown = null;
 const refresh = () => {
   if (src.value !== kept.markdown) src.value = kept.markdown;
   let result;
@@ -672,7 +673,7 @@ const refresh = () => {
   }
   render(result);
   const edited = kept.yaml !== sampleYaml;
-  const saved = saveEdit(storage, current, samples[current].source, edited ? kept.yaml : null);
+  const saved = saveEdit(storage, current, samples[current].source, edited ? kept.yaml : null, blocksYaml(oldMarkdown));
   $("s-edited").textContent = !edited ? "" : saved ? "your edited version" : "your edited version (not saved)";
   $("s-edited").title = edited && !saved ? "This browser won't let the page save your edit, so a reload gives the sample back." : "";
   $("s-edited").classList.toggle("unsaved", edited && !saved);
@@ -867,7 +868,9 @@ const load = (which) => {
   for (const [name, b] of Object.entries(buttons)) b.setAttribute("aria-pressed", String(name === which));
   const source = samples[which].source;
   sampleYaml = fromMarkdown(EMPTY, source).yaml;
-  const loaded = loadKept(which, source, savedEdit(storage, which, source), markdown);
+  const edit = savedEdit(storage, which, source);
+  oldMarkdown = edit.old;
+  const loaded = loadKept(which, source, edit, markdown);
   kept = loaded.kept;
   yamlBox.value = kept.yaml;
   drawYaml();

@@ -34,7 +34,7 @@ const dropOthers = (storage, name, keep) => {
   return stale.length > 0;
 };
 
-/** Reads the edit saved for the example `name` from `storage`. Returns `{text, shape, edited, dropped}`: the saved text, or `shipped` when there is none; `"yaml"` or `"markdown"`, the language of the text; whether the text was edited; and whether edits saved for an older shipped text were removed. An edit saved as Markdown, before the page kept YAML, comes back as Markdown until a YAML edit is saved for the same shipped text. Never throws: when the storage fails, it gives `shipped`. */
+/** Reads the edit saved for the example `name` from `storage`. Returns `{text, shape, edited, dropped, old}`: the saved text, or `shipped` when there is none; `"yaml"` or `"markdown"`, the language of the text; whether the text was edited; whether edits saved for an older shipped text were removed; and the edit saved as Markdown, or `null`. An edit saved as Markdown, before the page kept YAML, comes back as Markdown until a YAML edit is saved for the same shipped text. Never throws: when the storage fails, it gives `shipped`. */
 export const savedEdit = (storage, name, shipped) =>
   attempt(
     () => {
@@ -42,24 +42,21 @@ export const savedEdit = (storage, name, shipped) =>
       const markdown = editKey(name, shipped);
       const dropped = dropOthers(storage, name, [yaml, markdown]);
       const text = storage.getItem(yaml);
-      if (text !== null) {
-        storage.removeItem(markdown);
-        return { text, shape: "yaml", edited: true, dropped };
-      }
       const old = storage.getItem(markdown);
-      return { text: old ?? shipped, shape: "markdown", edited: old !== null, dropped };
+      if (text !== null) return { text, shape: "yaml", edited: true, dropped, old };
+      return { text: old ?? shipped, shape: "markdown", edited: old !== null, dropped, old };
     },
-    { text: shipped, shape: "markdown", edited: false, dropped: false },
+    { text: shipped, shape: "markdown", edited: false, dropped: false, old: null },
   );
 
-/** Saves the YAML `yaml` as the edit of the example `name`, and removes an edit of it saved as Markdown. `null` means the policy is the sample's, and removes the YAML edit. Returns `true` when saved, or `false` when the storage failed (and the saved YAML edit is removed). */
-export const saveEdit = (storage, name, shipped, yaml) => {
+/** Saves the YAML `yaml` as the edit of the example `name`, and removes an edit of it saved as Markdown unless `keepOld` is true, as it is while that Markdown has problems and can't become YAML. `null` means the policy is the sample's, and removes the YAML edit. Returns `true` when saved, or `false` when the storage failed (and the saved YAML edit is removed). */
+export const saveEdit = (storage, name, shipped, yaml, keepOld = false) => {
   const key = yamlKey(name, shipped);
   const saved = attempt(() => {
     if (yaml === null) storage.removeItem(key);
     else {
       storage.setItem(key, yaml);
-      storage.removeItem(editKey(name, shipped));
+      if (!keepOld) storage.removeItem(editKey(name, shipped));
     }
     return true;
   }, false);
