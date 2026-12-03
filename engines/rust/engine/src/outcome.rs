@@ -75,6 +75,8 @@ pub struct CheckLine {
     pub passes: bool,
     /// The check's name.
     pub check: String,
+    /// The cause after `with cause`, if the line has one.
+    pub cause: Option<String>,
     /// The message after `because`, if the line has one.
     pub because: Option<String>,
     /// The type and id of each subject the line names after `in`, parent first.
@@ -197,6 +199,7 @@ fn read_with_id(
         id: Some(id.clone()),
         passes,
         check: check.to_string(),
+        cause: None,
         because: because.map(str::to_string),
         parents: parents.clone(),
     };
@@ -267,6 +270,7 @@ fn read_without_id(
         id: None,
         passes,
         check: check.to_string(),
+        cause: None,
         because,
         parents,
     })
@@ -386,6 +390,7 @@ fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<Check
         id: (!added).then(|| id.clone()),
         passes: passed,
         check: check.to_string(),
+        cause: None,
         because: row["message"]
             .as_str()
             .filter(|message| !passed && !message.is_empty())
@@ -538,6 +543,7 @@ pub(crate) fn same_line(a: &CheckLine, b: &CheckLine) -> bool {
         && same_ids(a.id.as_ref(), b.id.as_ref())
         && a.passes == b.passes
         && a.check == b.check
+        && a.cause == b.cause
         && a.because == b.because
         && a.parents.len() == b.parents.len()
         && a.parents
