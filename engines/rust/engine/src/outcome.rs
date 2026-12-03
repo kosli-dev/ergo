@@ -64,7 +64,7 @@ pub fn read_id(text: &str) -> Option<(Value, &str)> {
     (end > 0).then(|| (word_value(&text[..end]), &text[end..]))
 }
 
-/// A check line, read: `<subject> <id> passes <check>`, or `fails <check>` with an optional `because <message>`.
+/// A check line, read: `<subject> <id> passes <check>`, or `fails <check>`, which may carry `with cause <cause>` before the optional `because <message>`.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct CheckLine {
     /// The subject's name, as the policy writes it.
@@ -75,6 +75,8 @@ pub struct CheckLine {
     pub passes: bool,
     /// The check's name.
     pub check: String,
+    /// The cause after `with cause`, if the line has one.
+    pub cause: Option<String>,
     /// The message after `because`, if the line has one.
     pub because: Option<String>,
     /// The type and id of each subject the line names after `in`, parent first.
@@ -159,19 +161,61 @@ fn verb(rest: &str) -> Option<(bool, &str)> {
     }
 }
 
+const CAUSES: [&str; 6] = [
+    "not_an_object",
+    "ambiguous",
+    "unusable",
+    "absent",
+    "null",
+    "value",
+];
+
+type Named<'a> = (&'a str, Option<String>, Option<String>);
+
+fn cause_named(said: &str) -> Result<(String, Option<String>), Option<String>> {
+    let (word, because) = match said.split_once(" because ") {
+        Some((word, because)) => (word, Some(because.to_string())),
+        None => (said, None),
+    };
+    if CAUSES.contains(&word) {
+        Ok((word.to_string(), because))
+    } else {
+        Err(Some(
+            "it names no cause after with cause: write not_an_object, ambiguous, unusable, absent, null or value".to_string(),
+        ))
+    }
+}
+
 fn check_named<'a>(
     rest: &str,
     passes: bool,
     checks: &[&'a str],
-) -> Option<(&'a str, Option<String>)> {
-    longest_first(checks).into_iter().find_map(|check| {
-        if rest == check {
-            Some((check, None))
-        } else {
-            let because = rest.strip_prefix(check)?.strip_prefix(" because ")?;
-            (!passes).then(|| (check, Some(because.to_string())))
+) -> Result<Named<'a>, Option<String>> {
+    for check in longest_first(checks) {
+        let Some(after) = rest.strip_prefix(check) else {
+            continue;
+        };
+        if after.is_empty() {
+            return Ok((check, None, None));
         }
-    })
+        if after == " with cause" || after.starts_with(" with cause ") {
+            if passes {
+                return Err(Some(
+                    "a line that passes has no cause, so with cause goes only after fails"
+                        .to_string(),
+                ));
+            }
+            let said = after.strip_prefix(" with cause ").unwrap_or_default();
+            let (cause, because) = cause_named(said)?;
+            return Ok((check, Some(cause), because));
+        }
+        if let Some(because) = after.strip_prefix(" because ")
+            && !passes
+        {
+            return Ok((check, None, Some(because.to_string())));
+        }
+    }
+    Err(None)
 }
 
 fn names_applies(rest: &str) -> bool {
@@ -197,6 +241,7 @@ fn read_with_id(
         id: Some(id.clone()),
         passes,
         check: check.to_string(),
+        cause: None,
         because: because.map(str::to_string),
         parents: parents.clone(),
     };
@@ -226,10 +271,12 @@ fn read_with_id(
     if names_applies(rest) {
         return Err(SCOPE_WORDS.to_string());
     }
-    let Some((check, because)) = check_named(rest, passes, checks) else {
-        return Err(format!("it names no check of {requirement}"));
-    };
-    Ok(line(passes, check, because.as_deref()))
+    let (check, cause, because) = check_named(rest, passes, checks)
+        .map_err(|why| why.unwrap_or_else(|| format!("it names no check of {requirement}")))?;
+    Ok(CheckLine {
+        cause,
+        ..line(passes, check, because.as_deref())
+    })
 }
 
 fn read_without_id(
@@ -259,14 +306,14 @@ fn read_without_id(
     if names_applies(rest) {
         return Err(SCOPE_WORDS.to_string());
     }
-    let Some((check, because)) = check_named(rest, passes, &ADDED) else {
-        return Err("it names no check Ergo adds".to_string());
-    };
+    let (check, cause, because) = check_named(rest, passes, &ADDED)
+        .map_err(|why| why.unwrap_or_else(|| "it names no check Ergo adds".to_string()))?;
     Ok(CheckLine {
         subject: subject.to_string(),
         id: None,
         passes,
         check: check.to_string(),
+        cause,
         because,
         parents,
     })
@@ -386,6 +433,7 @@ fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<Check
         id: (!added).then(|| id.clone()),
         passes: passed,
         check: check.to_string(),
+        cause: None,
         because: row["message"]
             .as_str()
             .filter(|message| !passed && !message.is_empty())
@@ -509,13 +557,18 @@ fn write(line: &CheckLine, own: &str, quoted: bool, positions: &Positions) -> St
         &json_quoted,
     );
     let check = &line.check;
+    let cause = line
+        .cause
+        .as_ref()
+        .map(|cause| format!(" with cause {cause}"))
+        .unwrap_or_default();
     let said = match (check == APPLIES, line.passes, &line.because) {
         (true, true, _) => "is in scope".to_string(),
         (true, false, Some(message)) => format!("is out of scope because {message}"),
         (true, false, None) => "is out of scope".to_string(),
         (false, true, _) => format!("passes {check}"),
-        (false, false, Some(message)) => format!("fails {check} because {message}"),
-        (false, false, None) => format!("fails {check}"),
+        (false, false, Some(message)) => format!("fails {check}{cause} because {message}"),
+        (false, false, None) => format!("fails {check}{cause}"),
     };
     if who.is_empty() {
         said
@@ -538,6 +591,7 @@ pub(crate) fn same_line(a: &CheckLine, b: &CheckLine) -> bool {
         && same_ids(a.id.as_ref(), b.id.as_ref())
         && a.passes == b.passes
         && a.check == b.check
+        && a.cause == b.cause
         && a.because == b.because
         && a.parents.len() == b.parents.len()
         && a.parents
@@ -561,10 +615,21 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
     )))
 }
 
-/// The line for any report row, even one `--format outcome` leaves out, like a subject in scope: the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
+/// The line for any report row, even one `--format outcome` leaves out, like a subject in scope, the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
 pub(crate) fn said(row: &Value, policy: &Value) -> Result<String, String> {
+    said_line(row, policy, true)
+}
+
+fn said_line(row: &Value, policy: &Value, with_cause: bool) -> Result<String, String> {
     let positions = crate::ids_by_position(policy);
-    let line = row_parts(row, policy, &positions)?;
+    let parts = row_parts(row, policy, &positions)?;
+    let line = CheckLine {
+        cause: row["cause"]
+            .as_str()
+            .filter(|_| with_cause && !parts.passes && parts.check != APPLIES)
+            .map(str::to_string),
+        ..parts
+    };
     Ok(read_back(row, policy, &line, &positions)
         .unwrap_or_else(|_| write(&line, own_subject(row, policy), false, &positions)))
 }
@@ -605,11 +670,23 @@ fn read_back(
         because: None,
         ..line.clone()
     };
+    let without_cause = CheckLine {
+        cause: None,
+        ..line.clone()
+    };
+    let without_both = CheckLine {
+        cause: None,
+        ..without_because.clone()
+    };
     for (want, quoted) in [
         (line, false),
         (line, true),
         (&without_because, false),
         (&without_because, true),
+        (&without_cause, false),
+        (&without_cause, true),
+        (&without_both, false),
+        (&without_both, true),
     ] {
         let text = write(want, own, quoted, positions);
         let read = read_check_line(&text, requirement, own, &subjects, &checks, positions);
@@ -821,7 +898,7 @@ fn items(
             {
                 continue;
             }
-            if let (true, Ok(text)) = (strict, said(row, policy)) {
+            if let (true, Ok(text)) = (strict, said_line(row, policy, false)) {
                 let twin = said_before
                     .iter()
                     .find(|(other, said)| *said != text && same_row_of(other, row));

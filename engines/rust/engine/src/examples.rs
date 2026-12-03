@@ -234,6 +234,7 @@ struct Line {
     id: Option<Value>,
     passes: bool,
     check: String,
+    cause: Option<String>,
     because: Option<String>,
     parents: Vec<(String, Value)>,
 }
@@ -277,6 +278,7 @@ fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, Stri
         id: line.id,
         passes: line.passes,
         check: line.check,
+        cause: line.cause,
         because: line.because,
         parents: line.parents,
     })
@@ -358,6 +360,10 @@ fn agrees(row: &Value, line: &Line) -> bool {
     let out_of_scope = line.check == "$applies" && !line.passes;
     (row["passed"] == true) == line.passes
         && (!out_of_scope || row["cause"] == "value")
+        && line
+            .cause
+            .as_ref()
+            .is_none_or(|cause| row["cause"] == cause.as_str())
         && line
             .because
             .as_ref()

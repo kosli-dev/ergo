@@ -113,7 +113,7 @@ fn on_a_terminal() -> Terminal {
 
 fn broke(item: usize) -> String {
     format!(
-        "    the report says deployment d1 fails not_by_author because item {item} of approvers: approver is \"ann\", and author is \"ann\""
+        "    the report says deployment d1 fails not_by_author with cause value because item {item} of approvers: approver is \"ann\", and author is \"ann\""
     )
 }
 
@@ -206,8 +206,8 @@ fn a_variation_names_every_row_it_broke_once_and_the_row_under_a_status_line_tha
         "  the outcome doesn't agree on 1 of 1 variation".to_string(),
         "  deployments[0].approver is now \"ann\", and deployments[1].approver is now \"ann\""
             .to_string(),
-        format!("    the report says deployment d1 fails c {ann}"),
-        format!("    the report says deployment d2 fails c {ann}"),
+        format!("    the report says deployment d1 fails c with cause value {ann}"),
+        format!("    the report says deployment d2 fails c with cause value {ann}"),
         "  expected:".to_string(),
         "    - four_eyes:".to_string(),
         "        - deployment d1 passes c".to_string(),

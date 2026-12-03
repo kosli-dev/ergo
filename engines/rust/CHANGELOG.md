@@ -2,7 +2,7 @@
 
 Each release names the version of the spec it follows. The spec's own changes are in [spec/CHANGELOG.md](../../spec/CHANGELOG.md), and those of `ergo.rego` in [CHANGELOG.md](../../CHANGELOG.md).
 
-## 0.6.1 (not released yet)
+## 0.7.0 (not released yet)
 
 ### New
 
@@ -13,6 +13,15 @@ Each release names the version of the spec it follows. The spec's own changes ar
 - `every` and `some` run a field in front of a list with a `whose`, as spec 0.9 says ([walk.kept](../../spec/semantics.md#every-and-some)). `Walk` in `ergo-policy-engine` has a `field`, whose `that` counts the conditions read on the field, and `ergo-policy-sentences` has `print_kept`. A `that` between the field and `of` reads both sides of its condition on the field of each kept item. The field is read as the rest of the dot path is: a list along it is walked, like `every commits.sha of prs whose state is "merged" exists`, and a `named by` key in it, like `every m named by $params.k of tests whose kind is "unit" is 1`, is read once, before any item.
 - A field in front of a list with `of` reads, as spec 0.9 says ([sentence.of.form](../../spec/syntax.md#a-field-in-front-of-a-list)). In `ergo-policy-sentences`, `Assertion::Quantified` and `Assertion::Derived` have a `field`, a `FieldOf` with the field's path and its `that` conditions, set when a `whose` follows the list, and `every status of tests is "passed"` reads as `every tests.status is "passed"`. The engine writes a check with a `field` wrong, with `a field of the items a whose keeps isn't supported yet: put the list on a for line`, until it runs it.
 - A position in front of a field of a list with a `whose`, like `first of status of tests whose kind is "unit" is "passed"`, is written wrong, with `a pick goes on a for line, like "for: first of items whose ok is true as x"`, as spec 0.9 says ([sentence.of.pick](../../spec/syntax.md#a-field-in-front-of-a-list)). In `ergo-policy-sentences` it reads as an `Assertion::Quantified` whose `field` path has the position, and only when it is the whole check. It used to say `doesn't parse`.
+
+
+### Changed
+
+- A `fails` line of an example's outcome can name the row's cause, like `deployment d1 fails approver_set with cause absent`, before any `because`, as spec 0.9 says ([outcome.lines](../../spec/syntax.md#examples)). `ergo test` refuses `with cause` after `passes` and a word that isn't a cause, and its `the report says` lines name the cause of a failed row, like `the report says deployment d1 fails not_by_author with cause value because ...`, where they named none before. `ergo report --format outcome` doesn't print it. `CheckLine` in `ergo-policy-engine` has a new public `cause` field.
+
+### Upgrading
+
+- In code that builds a `CheckLine` of `ergo-policy-engine` by hand, add its new `cause` field, `None` for a line with no `with cause`. Check anything that matches the `the report says` text of `ergo test`: it now names the cause of a failed row.
 
 ## 0.6.0
 

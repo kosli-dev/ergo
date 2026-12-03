@@ -141,8 +141,8 @@ fn a_variation_that_breaks_two_rows_names_both_and_says_each_row_once() {
             &[both]
         ),
         [[
-            "the report says deployment d1 fails c because approver is \"ann\", and author is \"ann\"",
-            "the report says deployment d2 fails c because approver is \"ann\", and author is \"ann\"",
+            "the report says deployment d1 fails c with cause value because approver is \"ann\", and author is \"ann\"",
+            "the report says deployment d2 fails c with cause value because approver is \"ann\", and author is \"ann\"",
         ]]
     );
 }
@@ -392,7 +392,7 @@ fn the_text_of_vary_examples_is_the_same_plain_most_some_3_strict_false() {
             r#"failed: approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   deployments[1].approver is now "cat"
     no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
   deployments[2].approver is now "eve"
@@ -420,7 +420,7 @@ fn the_text_of_vary_examples_is_the_same_failed_most_some_3_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   ✗ deployments[1].approver is now "cat"
     no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
   ✗ deployments[2].approver is now "eve"
@@ -448,7 +448,7 @@ fn the_text_of_vary_examples_is_the_same_all_most_some_3_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   ✗ deployments[1].approver is now "cat"
     no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
   ✗ deployments[2].approver is now "eve"
@@ -478,7 +478,7 @@ fn the_text_of_vary_examples_is_the_same_all_most_some_1_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   and 3 more
   expected:
     - approved:
@@ -504,7 +504,7 @@ fn the_text_of_vary_examples_is_the_same_failed_most_some_1_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   and 3 more
   expected:
     - approved:
@@ -528,7 +528,7 @@ fn the_text_of_vary_examples_is_the_same_all_most_none_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   ✗ deployments[1].approver is now "cat"
     no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
   ✗ deployments[2].approver is now "eve"
@@ -693,11 +693,61 @@ fn the_data_of_an_example_with_a_when_line_keeps_every_variation_and_no_cap() {
     assert_eq!(
         variations[0].problems,
         [
-            "the report says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\""
+            "the report says deployment d1 fails not_self_approved with cause value because approver is \"ann\", and author is \"ann\""
         ]
     );
     assert!(first.actual.is_empty());
     let second = &found.examples[1];
     assert!(second.passed);
     assert!(second.variations.as_ref().unwrap()[0].passed);
+}
+
+fn agrees_with(text: &str, row: Value) -> bool {
+    let line = read_line(text, "four_eyes", &two_deployments_policy()).unwrap();
+    agrees(&row, &line)
+}
+
+#[test]
+fn a_line_with_a_cause_agrees_only_with_a_failed_row_of_that_cause() {
+    let row = |cause: Value| json!({"passed": false, "cause": cause, "message": "m"});
+    let line = "deployment d1 fails c with cause absent";
+    assert!(agrees_with(line, row(json!("absent"))));
+    assert!(!agrees_with(line, row(json!("value"))));
+    assert!(!agrees_with(line, row(json!(null))));
+    assert!(!agrees_with(line, row(json!(["absent"]))));
+    assert!(!agrees_with(line, json!({"passed": false, "message": "m"})));
+    assert!(!agrees_with(
+        line,
+        json!({"passed": true, "cause": "absent", "message": "m"})
+    ));
+}
+
+#[test]
+fn a_line_with_a_cause_and_a_message_agrees_only_when_both_are_the_rows() {
+    let row = json!({"passed": false, "cause": "absent", "message": "m"});
+    assert!(agrees_with(
+        "deployment d1 fails c with cause absent because m",
+        row.clone()
+    ));
+    assert!(!agrees_with(
+        "deployment d1 fails c with cause absent because n",
+        row.clone()
+    ));
+    assert!(!agrees_with(
+        "deployment d1 fails c with cause value because m",
+        row
+    ));
+}
+
+#[test]
+fn a_line_for_a_check_ergo_adds_agrees_only_with_its_rows_cause() {
+    let row = |cause: &str| json!({"passed": false, "cause": cause, "message": "m"});
+    assert!(agrees_with(
+        "fails $min_subjects with cause value",
+        row("value")
+    ));
+    assert!(!agrees_with(
+        "fails $min_subjects with cause value",
+        row("absent")
+    ));
 }

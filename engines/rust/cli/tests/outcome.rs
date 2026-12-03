@@ -574,6 +574,7 @@ fn a_check_line_names_the_longest_subject_and_the_longest_check_that_fit() {
             id: Some(id),
             passes,
             check: check.to_string(),
+            cause: None,
             because: because.map(str::to_string),
             parents: Vec::new(),
         })
@@ -877,6 +878,7 @@ fn check_line(
         id,
         passes,
         check: check.to_string(),
+        cause: None,
         because: because.map(str::to_string),
         parents: parents
             .iter()
