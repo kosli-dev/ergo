@@ -1536,6 +1536,10 @@ fn a_key_written_twice_under_tests_is_named_with_its_place() {
         Err("the key a is written twice in tests.params".to_string())
     );
     assert_eq!(
+        examples::repeated(&[path(&["tests", "values", "own"])]),
+        Err("the key own is written twice in tests.values".to_string())
+    );
+    assert_eq!(
         examples::repeated(&[path(&["tests"])]),
         Err("the key tests is written twice".to_string())
     );

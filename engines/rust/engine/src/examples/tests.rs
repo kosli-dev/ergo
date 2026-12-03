@@ -918,14 +918,14 @@ fn a_name_that_is_not_in_tests_values_is_refused() {
     let mut policy = cli_policy(json!([{
         "name": "a",
         "input": {"xs": [1]},
-        "when": "xs gets the value one",
+        "when": "xs gets the value single",
         "outcome": ["compliant"]
     }]));
     assert_eq!(
         read(&policy, false).map(|_| ()),
-        Err("example a: no value named one in tests.values".to_string())
+        Err("example a: no value named single in tests.values".to_string())
     );
-    policy["tests"]["values"] = json!({"one": 1});
+    policy["tests"]["values"] = json!({"single": 1});
     assert!(read(&policy, false).is_ok());
 }
 
