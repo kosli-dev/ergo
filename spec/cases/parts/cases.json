@@ -2915,7 +2915,7 @@
     "cases": [
       {
         "description": "prints no dot, because the refused name isn't cov",
-        "rules": ["name.dot", "names.edge"],
+        "rules": ["name.dot", "names.edge", "names.edge.both"],
         "input": {"rounds": [{"id": "r1", "cov": 1, "items": [{"id": "i1", "cov": 1}]}]},
         "expressions": {"r": {"$applies": "cov is 1", "c": "cov is 1", "d": "count of cov is 1"}},
         "status": {"r": "not_met"},
