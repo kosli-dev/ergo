@@ -105,6 +105,22 @@ test_a_named_by_key_that_isnt_a_name_adds_nothing_before_the_items if {
 	}
 }
 
+_subject_key_step := {"named_by_field": "\u0003pr\u0003key"}
+
+_counts_keyed_by_subject := [
+	{"count_of": ["tests"], "text": "count of tests whose m named by pr.key is 1", "whose": [{"op": "equals", "path": ["m", _subject_key_step], "value": 1}]},
+	{"count_of": ["tests"], "text": "count of tests whose v equals m named by pr.key", "whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", _subject_key_step]}]},
+]
+
+test_a_count_fails_on_a_subject_key_of_its_whose_that_is_missing_null_or_not_text_even_when_the_list_is_empty if {
+	every side in _counts_keyed_by_subject {
+		every pair in [[{}, {"absent"}], [{"key": null}, {"null"}], [{"key": 3}, {"unusable"}], [{"key": "a"}, set()]] {
+			pr := object.union({"tests": []}, pair[0])
+			ergo._tally(pr, side).states == pair[1] with input as {"ergo/names": {"ergo/subject": pr}}
+		}
+	}
+}
+
 test_a_count_fails_as_value_on_an_empty_list_on_the_right_of_its_whose_whatever_the_items if {
 	every sentence in [
 		"count of xs whose v is in $params.cs.name is 0",
