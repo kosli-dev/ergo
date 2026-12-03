@@ -216,5 +216,11 @@ fn an_outcome_that_cannot_be_shown_yet_says_why_and_bad_json_is_named() {
             .unwrap_err()
             .starts_with("the policy isn't valid JSON: ")
     );
-    assert!(outcome_text("{}", &policy).is_err());
+    let wrong = policy.replace("a non-empty string", "a non empty string");
+    let report = report_text("{}", &wrong, "{}").unwrap();
+    assert!(
+        outcome_text(&report, &wrong)
+            .unwrap_err()
+            .contains("written wrong")
+    );
 }
