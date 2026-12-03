@@ -625,6 +625,15 @@ test_a_tally_on_a_for_line_reads_a_subject_key_of_its_whose_once_before_any_item
 	}
 }
 
+test_a_root_from_params_or_input_read_through_a_subject_key_that_is_text_reads_the_value_the_key_names if {
+	every start in ["$$params", "$$input"] {
+		p := [start, "m", {"named_by_field": "\u0003pr\u0003key"}]
+		every pair in [[{"key": "b"}, "absent"], [{"key": "n"}, "null"], [{"key": "a"}, "value"]] {
+			ergo._root_read_state(pair[0], p) == pair[1] with input as {"ergo/names": {"ergo/subject": pair[0]}} with data.ergo_params as {"m": {"a": 1, "n": null}} with data.ergo_document as {"m": {"a": 1, "n": null}}
+		}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
