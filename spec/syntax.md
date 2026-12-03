@@ -312,6 +312,8 @@ The map is the only way to write `subjects`.
 
 **[sentence.of.words]** A field named like a word that takes `of`, which are `count`, `sum`, `first`, `last` and `member`, is written with a dot in front: `every .count of tests whose kind is "unit" is at least 1` reads each test's `count`. Without the dot, the word of the language wins, so `count of tests whose kind is "unit" is at least 1` counts the unit tests and `every member of xs` walks the members of `xs`, as they did before this form. The field is a path, so [sentence.words](#words-a-field-cant-be-called) holds for its first key too, with a `whose` after the list or without one: a field called `seconds` is written `.seconds`.
 
+**[sentence.of.steps]** The list and the field of a `<field> of <list> whose <conditions>` take ten steps together, as [sentence.walk.steps](#every-some-and-whose) counts them, and an eleventh is written wrong, after `every`, `some`, `count of`, `sum of` and `distinct`.
+
 **[sentence.of.kept]** With a `whose` after the list, after `every` or `some`, the `whose` and every `and whose` keep the list's items as they do in `every <list> whose <conditions>`, a `that` between the field and `of` keeps them by the field's value, and the assertion is read on the field of each item they keep: `every status of tests whose kind is "unit" is "passed"` says that every unit test passed. [walk.kept](semantics.md#every-and-some) says how it is checked.
 
 ## Derived values

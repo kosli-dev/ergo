@@ -22143,7 +22143,8 @@
           "tally.count",
           "tally.inputs",
           "walk.kept",
-          "location.each"
+          "location.each",
+          "tally.field"
         ]
       },
       {
@@ -22266,7 +22267,8 @@
           "tally.count",
           "tally.inputs",
           "walk.kept",
-          "location.each"
+          "location.each",
+          "tally.field"
         ]
       },
       {
@@ -22358,7 +22360,8 @@
           "tally.count",
           "tally.inputs",
           "walk.kept",
-          "location.each"
+          "location.each",
+          "tally.field"
         ]
       },
       {
@@ -22443,7 +22446,8 @@
           "tally.count",
           "tally.inputs",
           "walk.kept",
-          "location.each"
+          "location.each",
+          "tally.field"
         ]
       },
       {
@@ -22579,7 +22583,8 @@
           "tally.fail",
           "sentence.derived.fail",
           "message.items",
-          "row.parts"
+          "row.parts",
+          "tally.field"
         ]
       },
       {
@@ -22677,7 +22682,8 @@
           "tally.count",
           "tally.inputs",
           "walk.kept",
-          "location.each"
+          "location.each",
+          "tally.field"
         ]
       },
       {
@@ -22792,7 +22798,8 @@
           "tally.count",
           "tally.inputs",
           "walk.kept",
-          "location.each"
+          "location.each",
+          "tally.field"
         ]
       }
     ]
@@ -26352,7 +26359,8 @@
           "tally.fail",
           "sentence.derived.fail",
           "message.items",
-          "row.parts"
+          "row.parts",
+          "tally.field"
         ]
       },
       {
@@ -26452,7 +26460,8 @@
           "tally.fail",
           "sentence.derived.fail",
           "message.items",
-          "row.parts"
+          "row.parts",
+          "tally.field"
         ]
       },
       {
@@ -26552,7 +26561,8 @@
           "tally.fail",
           "sentence.derived.fail",
           "message.items",
-          "row.parts"
+          "row.parts",
+          "tally.field"
         ]
       },
       {
@@ -26652,7 +26662,8 @@
           "tally.fail",
           "sentence.derived.fail",
           "message.items",
-          "row.parts"
+          "row.parts",
+          "tally.field"
         ]
       }
     ]
@@ -30739,7 +30750,8 @@
         "rules": [
           "sentence.walk.steps",
           "sentence.of.form",
-          "written_wrong.row"
+          "written_wrong.row",
+          "sentence.of.steps"
         ],
         "input": {
           "builds": [
