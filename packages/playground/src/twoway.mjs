@@ -64,8 +64,9 @@ const compiled = (text) => {
   }
 };
 
-/** Takes the Markdown `text` typed in the Markdown view. When it compiles to a policy that differs from the kept one, the YAML is written again from it. Returns what the page keeps next, in the shape of `EMPTY`. */
+/** Takes the Markdown `text` typed in the Markdown view. When it compiles to a policy that differs from the kept one, the YAML is written again from it. While `unsaid` isn't empty, editing the Markdown is off, so it changes nothing. Returns what the page keeps next, in the shape of `EMPTY`. */
 export const fromMarkdown = (kept, text) => {
+  if (kept.unsaid.length) return kept;
   const result = compiled(text);
   if (!result.policy) return { ...kept, markdown: text };
   if (kept.policy && same(normalise(kept.policy), normalise(result.policy))) return { ...kept, markdown: text };
