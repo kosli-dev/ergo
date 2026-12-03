@@ -374,11 +374,17 @@ _tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _
 
 _whose_alias_or_parent_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _alias_or_parent_keys_unread(c)}
 
-_alias_or_parent_keys_unread(c) := [[name, v] |
+_alias_or_parent_keys_unread(c) := array.concat([[name, v] |
 	some name in sort({step.named_by | walk(c, [_, step]); _name_step(step)})
 	v := input["ergo/names"][name]
 	not is_string(v)
-]
+], [[_fk_text(step), v] |
+	some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
+	subject := _fb({}, step)
+	is_object(subject)
+	v := object.get(subject, _fk(step), _absent)
+	not is_string(v)
+])
 
 _present_on_focus(c) if {
 	c.op == "present"
