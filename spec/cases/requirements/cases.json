@@ -3991,7 +3991,7 @@
       },
       {
         "description": "fails for each subject without an id, and two of them don't repeat",
-        "rules": ["unique_ids", "subjects.id"],
+        "rules": ["unique_ids", "subjects.id", "subjects.id.none", "unique_ids.fails"],
         "input": {"t": [{"x": 1}, {"x": 2}]},
         "requirements": {"s": {"status": "not_met"}},
         "results": [
@@ -8857,7 +8857,7 @@
     "cases": [
       {
         "description": "is written wrong, with the problem under the part's alias",
-        "rules": ["names.dollar", "names.empty.part"],
+        "rules": ["names.dollar"],
         "input": {"xs": [{"id": "a", "x": 1, "ys": [1, 2], "$x": {"k": 1}}], "$s": [{"id": "b"}]},
         "status": {"r": "not_met"},
         "results": [
@@ -8901,7 +8901,7 @@
     "cases": [
       {
         "description": "is written wrong, because the line doesn't parse",
-        "rules": ["names.dollar", "sentence.for.line", "names.edge.for"],
+        "rules": ["names.dollar", "sentence.for.line"],
         "input": {"xs": [{"id": "a", "x": 1, "ys": [1, 2], "$x": {"k": 1}}], "$s": [{"id": "b"}]},
         "status": {"r": "not_met"},
         "results": [
@@ -10611,7 +10611,7 @@
     "cases": [
       {
         "description": "is written wrong, because the line doesn't parse",
-        "rules": ["names.edge", "sentence.for.line"],
+        "rules": ["names.edge", "sentence.for.line", "names.edge.for"],
         "input": {"xs": [{"id": "a", "x": 1, "ys": [1]}]},
         "status": {"r": "not_met"},
         "results": [
@@ -10898,7 +10898,7 @@
     "cases": [
       {
         "description": "is written wrong, with the problem under the part's alias",
-        "rules": ["names.empty"],
+        "rules": ["names.empty", "names.empty.part"],
         "input": {"xs": [{"id": "a", "x": 1, "ys": [1, 2]}]},
         "status": {"r": "not_met"},
         "results": [
@@ -10942,7 +10942,7 @@
     "cases": [
       {
         "description": "is written wrong, with the problem under the part's alias",
-        "rules": ["names.empty"],
+        "rules": ["names.empty", "names.empty.part"],
         "input": {"xs": [{"id": "a", "x": 1, "ys": [1, 2]}]},
         "status": {"r": "not_met"},
         "results": [
@@ -16306,7 +16306,7 @@
       },
       {
         "description": "fails for each commit without an id, one missing and one null",
-        "rules": ["unique_ids.ancestors", "unique_ids", "unique_ids.snapshots"],
+        "rules": ["unique_ids.ancestors", "unique_ids"],
         "input": {"commits": [{"pull_requests": [{"approved_by": "bob", "number": 7}]}, {"pull_requests": [{"approved_by": "ann", "number": 8}], "sha": null}]},
         "requirements": {"reviewed": {"causes": [{"cause": "absent", "rows": 1}], "status": "not_met"}},
         "results": [
@@ -17568,7 +17568,8 @@
         ],
         "rules": [
           "unique_ids",
-          "subjects.chain.count"
+          "subjects.chain.count",
+          "unique_ids.snapshots"
         ]
       }
     ]

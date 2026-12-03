@@ -8759,7 +8759,7 @@
     "cases": [
       {
         "description": "it reads, in a check and in the from line",
-        "rules": ["sentence.distinct.place", "subjects.chain", "subjects.chain.in"],
+        "rules": ["sentence.distinct.place", "subjects.chain"],
         "input": {"rs": [{"gs": [{"hs": [{"k": 5}, {"k": 5}]}], "name": "a", "ok": [5]}]},
         "results": [
           {

@@ -1039,7 +1039,7 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[subjects.from.names.dot]** A dot in front of the first name isn't a name, so `.deployments` is one name, like `deployments`. A position, like an index in square brackets or `first of`, isn't one either, because it picks one item.
 
-**[subjects.from.names.count]** So `deployments` is one name, and `$input.deployments`, `build.tests`, `build named by $params.k` and `builds[0].tests` are two.
+**[subjects.from.names.count]** The path `deployments` has one name, and `$input.deployments`, `build.tests`, `build named by $params.k` and `builds[0].tests` have two.
 
 **[subjects.from.list]** A `from` line with more than one name and no `every` meets a list when a name along it, or the value it starts at when that is `$input` or another subject, holds a list and isn't followed by a position, or when it ends at a list. Then it gives no subjects, and `$min_subjects` fails as `unusable`, even with `min_subjects: 0`, with a message that names the list and the fix: `trails is a list: write every trails.r.prs to read each item`. When the list is the parent subject itself, it fails as `not_an_object`, as [subjects.chain.not_an_object](#requirements) says, with the same message, like `batch is a list: write every batch.owner to read each item`. The data decides whether a value is a list, so the line isn't written wrong. A list read through a position, like `builds[0].tests[0]`, isn't met.
 
@@ -1131,7 +1131,7 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[subjects.chain.levels.read]** A check reads any ancestor, and its parts, by the ancestor's name, like `artifact.name`, `"pull request".title` or `artifact.pr_attestation.approvers`, and a part's alias can't be the name of any ancestor.
 
-**[subjects.chain.levels.narrow]** A subject that narrows another is at the level of the subject it narrows, so narrowing doesn't count as a level. A child of a subject that narrows a child subject is at the third level of its chain, and its rows carry the narrowing subject, by its own name, and its parent under `in`.
+**[subjects.chain.levels.narrow]** A subject that narrows another is at the level of the subject it narrows, so narrowing doesn't count as a level. A child of a subject that narrows a child subject is at the third level of its chain, and its rows carry the narrowing subject, by its own name, and the parent of the subject it narrows under `in`.
 
 **[subjects.chain.levels.limit]** Each level is written out in Rego, which can't recurse, so a fourth subject is written wrong, with `a chain of more than three subjects isn't supported yet`.
 
@@ -1215,7 +1215,7 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[subjects.id]** A subject definition's `identified_by` is a path inside each subject, or `its location`, `its position` or `its value` ([ids.forms](#ids)), except for a subject listed by `named by each of` ([subjects.keyed.id](#requirements)).
 
-**[subjects.id.start]** An `identified_by` that starts at `$input` or `$params`, like `$input.x`, is written wrong, with `identified_by is a path, like "id" or "build.number", or its location, its position or its value`.
+**[subjects.id.start]** An `identified_by` that starts at `$input` or `$params`, like `$input.x`, is written wrong, with `identified_by is a path, like "id" or "build.number", or its location, its position or its value`. This doesn't apply to a subject listed by `named by each of`, which can't have an `identified_by` at all ([subjects.keyed.id](#requirements)).
 
 **[subjects.id.value]** The value of a path is the subject's id, or `null` when the path doesn't end `found`, so a subject that isn't an object has no id, because a path read on it ends `not_an_object` ([path.not_an_object](#reading-a-path)). The forms give their own id ([ids.forms](#ids)).
 
@@ -1265,7 +1265,7 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[unique_ids.ancestors.unreadable]** An ancestor whose `from` can't be read gets a row with no ids, which passes, and like an ancestor whose conditions can't be decided, the levels below it get none.
 
-**[unique_ids.ancestors.some]** So two parents with the same id fail a requirement on their child subjects, under `some` too, even though `$unique_ids` counts the child subjects of both under one `in`.
+**[unique_ids.ancestors.some]** Two parents with the same id fail a requirement on their child subjects, under `some` too, even though `$unique_ids` counts the child subjects of both under one `in`.
 
 **[unique_ids.ancestors.none]** A requirement on a subject that has no parent has no `$unique_ancestor_ids` row, and its `checks` has no entry for it.
 
@@ -1283,7 +1283,7 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[names.edge.problem]** The problem is `a name can't start or end with a space or an invisible character`, listed where [names.dollar] lists its own, and for an `any_of` option as `option <name>: a name can't start or end with a space or an invisible character`.
 
-**[names.edge.both]** A name with both problems lists both, sorted by their text, so the one about spaces comes first. For a part it comes in place of `invalid alias`, as the problem about `$` does.
+**[names.edge.both]** A name with both problems lists both, sorted by their text, so the one about spaces comes first. For a part, these problems come in place of `invalid alias`, as the problem about `$` does.
 
 **[names.edge.inside]** Spaces inside a name, like `x y`, are fine, and so is a full-width `＄x`, which doesn't start with `$`.
 
@@ -1291,7 +1291,7 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[names.empty]** An empty name is written wrong, with `a name can't be empty`, for the name of a requirement, a check, an `any_of` option and a part, listed where [names.dollar](#requirements) lists its own, and for an `any_of` option as `option : a name can't be empty`.
 
-**[names.empty.part]** For a part it comes in place of `invalid alias`.
+**[names.empty.part]** For a part, `a name can't be empty` comes in place of `invalid alias`.
 
 **[names.empty.subject]** A subject with an empty name can't be named by a requirement, because a requirement whose `subject` is an empty string is written wrong with `empty or not a string` under `subject`, so such a subject is never read and adds no problem of its own, as a subject starting with `$` that no requirement names adds none.
 

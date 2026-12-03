@@ -5770,7 +5770,7 @@
     "cases": [
       {
         "description": "fails min_subjects as null, as its walk breaks on the input",
-        "rules": ["subjects.every.broken", "subjects.every.broken.position"],
+        "rules": ["subjects.every.broken", "subjects.every.broken.input"],
         "input": null,
         "status": {
           "s": "not_met"
@@ -8341,10 +8341,7 @@
           "subjects.sentence",
           "subjects.keyed.list_before",
           "subjects.failed_items",
-          "subjects.failed_items.entry",
-          "subjects.failed_items.empty",
-          "subjects.failed_items.root",
-          "subjects.failed_items.nested"
+          "subjects.failed_items.empty"
         ],
         "input": {
           "scans": [
@@ -8861,7 +8858,8 @@
         "rules": [
           "report.subjects",
           "written_wrong.row",
-          "subjects.chain"
+          "subjects.chain",
+          "subjects.chain.written_wrong"
         ],
         "input": {
           "things": [
@@ -9524,7 +9522,8 @@
         "rules": [
           "subjects.keyed.id",
           "subjects.sentence",
-          "unique_ids.keyed"
+          "unique_ids.keyed",
+          "subjects.sentence.keys"
         ],
         "input": {
           "suites": {
@@ -15706,7 +15705,7 @@
     "cases": [
       {
         "description": "keeps the subjects that pass the parent's conditions and its own, parent's first in the expression",
-        "rules": ["sentence.subject.narrow", "subjects.sentence", "sentence.phrase.is", "scope.filters", "subjects.sentence.narrow"],
+        "rules": ["sentence.subject.narrow", "subjects.sentence", "sentence.phrase.is", "scope.filters", "subjects.sentence.narrow", "subjects.sentence.whose"],
         "input": {
           "defects": [
             {
@@ -25576,7 +25575,7 @@
       },
       {
         "description": "fails min_subjects when the input is an empty list",
-        "rules": ["subjects.from", "path.not_an_object"],
+        "rules": ["subjects.from", "path.not_an_object", "subjects.every.broken.position"],
         "input": [],
         "status": {
           "r": "not_met"
@@ -38649,7 +38648,7 @@
     "cases": [
       {
         "description": "fail min_subjects as unusable even with min_subjects 0, name the first value of each type, and are still listed and checked",
-        "rules": ["subjects.one_type", "subjects.failed_items"],
+        "rules": ["subjects.one_type", "subjects.failed_items", "subjects.failed_items.entry"],
         "input": {"tags": ["a", {"x": 1}], "builds": [{"version": "1.0"}, {"version": {"v": 1}}], "nums": [1, 1.5]},
         "compliant": false,
         "results": [
@@ -42224,7 +42223,7 @@
     "cases": [
       {
         "description": "names both items in full",
-        "rules": ["subjects.every.same"],
+        "rules": ["subjects.every.same", "subjects.failed_items.nested"],
         "input": {"xs": [{"ys": [{"tags": ["a"]}]}, {"ys": [{"tags": "c"}]}]},
         "compliant": false,
         "results": [
@@ -44026,7 +44025,9 @@
       {
         "description": "fails min_subjects as unusable and names the input as the list",
         "rules": [
-          "subjects.keyed.list_before"
+          "subjects.keyed.list_before",
+          "subjects.failed_items.root",
+          "subjects.sentence.path"
         ],
         "input": [
           {

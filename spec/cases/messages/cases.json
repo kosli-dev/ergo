@@ -14429,7 +14429,7 @@
       },
       {
         "description": "makes an item that is a number one subject, whose check fails as not_an_object",
-        "rules": ["message.cause", "message.from", "subjects.sentence", "subjects.sentence.whose"],
+        "rules": ["message.cause", "message.from", "subjects.sentence"],
         "input": {"things": [{"x": 1}, 3]},
         "results": [
           {
@@ -15089,7 +15089,7 @@
     "cases": [
       {
         "description": "names the first key that is missing",
-        "rules": ["message.cause", "message.from", "subjects.sentence", "subjects.sentence.path", "subjects.sentence.keys"],
+        "rules": ["message.cause", "message.from", "subjects.sentence"],
         "input": {"things": [{"id": "a", "ws": [{"id": "b"}]}]},
         "results": [
           {
