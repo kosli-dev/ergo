@@ -570,9 +570,59 @@ struct Tried {
     shown: BTreeSet<(String, String, bool)>,
 }
 
-fn listed(tried: &[Tried], style: Option<&Style>, most: Option<usize>) -> Vec<String> {
+/// What one variation of an example's input found.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct VariationResult {
+    /// What changed in the input, like `deployments[0].approver is now "ann"`.
+    pub changed: String,
+    /// Each way the report differs from the outcome on this variation, empty when it agrees.
+    pub problems: Vec<String>,
+    /// Whether the outcome agrees with the report on this variation.
+    pub passed: bool,
+}
+
+/// What one example found.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct ExampleResult {
+    /// The example's name.
+    pub name: String,
+    /// Whether the example passed.
+    pub passed: bool,
+    /// Each way the report differs from the outcome, or why the example's change failed. Empty when it passed.
+    pub problems: Vec<String>,
+    /// The outcome as written. Empty when the outcome couldn't be read.
+    pub expected: Vec<Item>,
+    /// The report's lines for the part the outcome covers. Empty for an example with a `when` line.
+    pub actual: Vec<Item>,
+    /// Every variation of an example with a `when` line, in the order they are made, whether or not it agrees. `None` without a `when` line, and when its change failed.
+    pub variations: Option<Vec<VariationResult>>,
+}
+
+/// How many examples ran and how they came out.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct Summary {
+    /// How many examples the policy has.
+    pub examples: usize,
+    /// How many passed.
+    pub passed: usize,
+    /// How many failed.
+    pub failed: usize,
+}
+
+/// What checking the examples of a policy found, before any text is made from it.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct Results {
+    /// One entry for each example, in the policy's order.
+    pub examples: Vec<ExampleResult>,
+    /// Each check that no passed example shows failing or passing, like `no example shows approver_set of approved failing`.
+    pub warnings: Vec<String>,
+    /// The counts.
+    pub summary: Summary,
+}
+
+fn listed(tried: &[VariationResult], style: Option<&Style>, most: Option<usize>) -> Vec<String> {
     let every = style.is_some_and(|style| style.show == Show::All);
-    let picked: Vec<&Tried> = tried
+    let picked: Vec<&VariationResult> = tried
         .iter()
         .filter(|one| every || !one.problems.is_empty())
         .collect();
@@ -666,17 +716,9 @@ pub fn results(
     )
 }
 
-/// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `warning:`, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
-pub fn results_styled(
-    policy: &Value,
-    examples: &[Example],
-    reports: &[Value],
-    strict: bool,
-    style: Option<&Style>,
-    most: Option<usize>,
-) -> (String, u8) {
-    let mut text = String::new();
-    let mut failed = 0;
+/// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
+pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results {
+    let mut found = Vec::new();
     let mut shown = BTreeSet::new();
     let mut reports = reports.iter();
     for example in examples {
@@ -701,12 +743,70 @@ pub fn results_styled(
                 (checked, Some(tried))
             }
         };
-        let lines: Vec<String> = tried
+        let passed = checked.problems.is_empty();
+        if passed {
+            shown.extend(checked.shown);
+        }
+        found.push(ExampleResult {
+            name: example.name.clone(),
+            passed,
+            problems: checked.problems,
+            expected: checked.expected,
+            actual: checked.actual,
+            variations: tried.map(|tried| {
+                tried
+                    .into_iter()
+                    .map(|one| VariationResult {
+                        passed: one.problems.is_empty(),
+                        changed: one.changed,
+                        problems: one.problems,
+                    })
+                    .collect()
+            }),
+        });
+    }
+    let mut warnings = Vec::new();
+    let requirements = policy["requirements"].as_object().into_iter().flatten();
+    for (requirement, entry) in requirements.filter(|(name, _)| !name.starts_with('$')) {
+        let checks = entry["checks"].as_object().into_iter().flatten();
+        for (check, _) in checks.filter(|(name, _)| !name.starts_with('$')) {
+            for (passes, words) in [(false, "failing"), (true, "passing")] {
+                if !shown.contains(&(requirement.clone(), check.clone(), passes)) {
+                    warnings.push(format!("no example shows {check} of {requirement} {words}"));
+                }
+            }
+        }
+    }
+    let failed = found.iter().filter(|one| !one.passed).count();
+    Results {
+        summary: Summary {
+            examples: found.len(),
+            passed: found.len() - failed,
+            failed,
+        },
+        examples: found,
+        warnings,
+    }
+}
+
+/// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `warning:`, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
+pub fn results_styled(
+    policy: &Value,
+    examples: &[Example],
+    reports: &[Value],
+    strict: bool,
+    style: Option<&Style>,
+    most: Option<usize>,
+) -> (String, u8) {
+    let found = data(policy, examples, reports);
+    let mut text = String::new();
+    for example in &found.examples {
+        let lines: Vec<String> = example
+            .variations
             .as_deref()
             .map(|tried| listed(tried, style, most))
             .unwrap_or_default();
-        if checked.problems.is_empty() {
-            shown.extend(checked.shown);
+        if example.passed {
             match style {
                 None => text.push_str(&format!("passed: {}\n", example.name)),
                 Some(style) if style.show == Show::All => {
@@ -719,12 +819,11 @@ pub fn results_styled(
             }
             continue;
         }
-        failed += 1;
         match style {
             None => text.push_str(&format!("failed: {}\n", example.name)),
             Some(style) => text.push_str(&format!("{}\n", style.line(Mark::Fail, &example.name))),
         }
-        for problem in &checked.problems {
+        for problem in &example.problems {
             match style {
                 None => text.push_str(&format!("  {problem}\n")),
                 Some(_) => text.push_str(&format!("  {}\n", escape(problem))),
@@ -733,39 +832,29 @@ pub fn results_styled(
         lines
             .iter()
             .for_each(|line| text.push_str(&format!("{line}\n")));
-        if !checked.expected.is_empty() {
+        if !example.expected.is_empty() {
             text.push_str("  expected:\n");
-            text.push_str(&shown_block(&checked.expected, style));
-            if tried.is_none() {
+            text.push_str(&shown_block(&example.expected, style));
+            if example.variations.is_none() {
                 text.push_str("  actual:\n");
-                text.push_str(&shown_block(&checked.actual, style));
+                text.push_str(&shown_block(&example.actual, style));
             }
         }
     }
-    let mut warnings = 0;
-    let requirements = policy["requirements"].as_object().into_iter().flatten();
-    for (requirement, entry) in requirements.filter(|(name, _)| !name.starts_with('$')) {
-        let checks = entry["checks"].as_object().into_iter().flatten();
-        for (check, _) in checks.filter(|(name, _)| !name.starts_with('$')) {
-            for (passes, words) in [(false, "failing"), (true, "passing")] {
-                if !shown.contains(&(requirement.clone(), check.clone(), passes)) {
-                    warnings += 1;
-                    let warning = format!("no example shows {check} of {requirement} {words}");
-                    match style {
-                        None => text.push_str(&format!("warning: {warning}\n")),
-                        Some(style) => {
-                            text.push_str(&format!("{}\n", style.line(Mark::Warn, &warning)));
-                        }
-                    }
-                }
+    for warning in &found.warnings {
+        match style {
+            None => text.push_str(&format!("warning: {warning}\n")),
+            Some(style) => {
+                text.push_str(&format!("{}\n", style.line(Mark::Warn, warning)));
             }
         }
     }
     let summary = format!(
-        "{} example{}: {} passed, {failed} failed",
-        examples.len(),
-        if examples.len() == 1 { "" } else { "s" },
-        examples.len() - failed
+        "{} example{}: {} passed, {} failed",
+        found.summary.examples,
+        if found.summary.examples == 1 { "" } else { "s" },
+        found.summary.passed,
+        found.summary.failed
     );
     match style {
         None => text.push_str(&format!("{summary}\n")),
@@ -776,7 +865,7 @@ pub fn results_styled(
             text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
         }
     }
-    let code = if failed > 0 || (strict && warnings > 0) {
+    let code = if found.summary.failed > 0 || (strict && !found.warnings.is_empty()) {
         1
     } else {
         0

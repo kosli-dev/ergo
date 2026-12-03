@@ -1,14 +1,14 @@
 use super::*;
 
-fn tried(changed: &str, problems: &[&str]) -> Tried {
-    Tried {
+fn tried(changed: &str, problems: &[&str]) -> VariationResult {
+    VariationResult {
         changed: changed.to_string(),
         problems: problems.iter().map(|problem| problem.to_string()).collect(),
-        shown: BTreeSet::new(),
+        passed: problems.is_empty(),
     }
 }
 
-fn five() -> Vec<Tried> {
+fn five() -> Vec<VariationResult> {
     vec![
         tried("xs is now 1", &["the report says a"]),
         tried("xs is now 2", &[]),
@@ -692,7 +692,9 @@ fn the_data_of_an_example_with_a_when_line_keeps_every_variation_and_no_cap() {
     assert!(!variations[0].passed);
     assert_eq!(
         variations[0].problems,
-        ["the report says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\""]
+        [
+            "the report says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\""
+        ]
     );
     assert!(first.actual.is_empty());
     let second = &found.examples[1];
