@@ -1,5 +1,6 @@
 import { parseDocument } from "yaml";
 import { compile, apply, render, normalise } from "@kosli/ergo-markdown";
+import { yamlText } from "./lib.mjs";
 
 const same = (a, b) => {
   if (a === b) return true;
@@ -50,6 +51,32 @@ export const editFromYaml = (source, text) => {
     if (current.policy && same(normalise(current.policy), normalise(read.policy))) return { markdown: source, changes: [], problems: [] };
     return apply(source, read.policy);
   });
+};
+
+/** What the page keeps before any policy is loaded: `yaml` is the text the page saves and runs, `policy` the policy read from it, `problems` why the YAML isn't a policy, `markdown` the Markdown view of it, and `unsaid` why the Markdown can't show it. */
+export const EMPTY = { yaml: "", policy: null, problems: [], markdown: "", unsaid: [] };
+
+const compiled = (text) => {
+  try {
+    return compile(text);
+  } catch {
+    return { policy: null };
+  }
+};
+
+/** Takes the Markdown `text` typed in the Markdown view. When it compiles to a policy that differs from the kept one, the YAML is written again from it. Returns what the page keeps next, in the shape of `EMPTY`. */
+export const fromMarkdown = (kept, text) => {
+  const result = compiled(text);
+  if (!result.policy) return { ...kept, markdown: text };
+  if (kept.policy && same(normalise(kept.policy), normalise(result.policy))) return { ...kept, markdown: text };
+  return { yaml: yamlText(result.policy), policy: result.policy, problems: [], markdown: text, unsaid: [] };
+};
+
+/** Takes the YAML `text` typed in the YAML view. Returns what the page keeps next, in the shape of `EMPTY`. */
+export const fromYaml = (kept, text) => {
+  const out = editFromYaml(kept.markdown, text);
+  if (out.markdown === null) return kept;
+  return { ...kept, yaml: text, policy: readYaml(text).policy, markdown: out.markdown };
 };
 
 /** Turns pasted YAML into Markdown. Returns `null` unless the text is a policy (it has `ergo_spec`) that can be written as Markdown. */
