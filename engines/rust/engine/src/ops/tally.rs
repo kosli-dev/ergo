@@ -1308,8 +1308,10 @@ fn lower_counted(
         if let Err(found) = scope.left_path(&written) {
             problems.extend(found);
         }
+        let dotted = matches!(field.path.start, s::Start::Field { dot: true, .. });
         let read = match item.left_path(&written) {
             Ok(read) if read.start == path::Start::Subject => Some(read),
+            Ok(read) if dotted && read.start == path::Start::Own => Some(read),
             Ok(_) => {
                 problems.push(format!(
                     "{}{}",
