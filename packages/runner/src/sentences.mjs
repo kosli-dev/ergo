@@ -1,4 +1,4 @@
-import { GRAMMAR_WORDS } from "./highlight.mjs";
+import { GRAMMAR_WORDS } from "./grammar.mjs";
 
 const WORDS = new Set([...GRAMMAR_WORDS, "any"]);
 

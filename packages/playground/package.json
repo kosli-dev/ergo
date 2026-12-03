@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@kosli/ergo-markdown": "workspace:*",
+    "@kosli/ergo-runner": "workspace:*",
     "yaml": "2.9.1"
   },
   "devDependencies": {

@@ -1,17 +1,15 @@
 import { compile, parse } from "@kosli/ergo-markdown";
 import opa from "@open-policy-agent/opa-wasm";
-import { initSync, report as rustReport } from "ergo-policy-wasm";
-import { initSync as initSentences, parseCheck, parseFor, parseFrom, checkProblems, forProblems, fromProblems } from "ergo-policy-sentences-wasm";
-import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, makeRustRunner, stopOnPanic, timed, loadEngine } from "./engines.mjs";
+import * as rustGlue from "ergo-policy-wasm";
+import * as sentencesGlue from "ergo-policy-sentences-wasm";
+import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, report as runReport, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems } from "@kosli/ergo-runner";
 import { highlightMarkdown, highlightYaml } from "./highlight.mjs";
 import { editFromYaml, markdownFromPaste } from "./twoway.mjs";
-import { makeParser } from "./sentences.mjs";
-import { markdownSentences, yamlSentences, blockKindAt } from "./locate.mjs";
+import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
-import { makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems } from "./analyse.mjs";
 import { VIEWS, LABELS, noteView, showsLegend, pick, readLayout, layoutText } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, parseJson, makeRunner, parseTime, reportTables, plural, reportDocument, unroundable, keepsRefusedYaml } from "./lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, keepsRefusedYaml } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -27,8 +25,6 @@ const hl = $("hl");
 let current = Object.keys(samples)[0];
 let last = null;
 let syncing = false;
-const runners = {};
-const runnerErrors = {};
 let reportInput = "";
 let reportParams = "";
 
@@ -64,16 +60,16 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-const sentenceParser = (() => {
-  try {
-    initSentences({ module: decode(sentencesWasm) });
-    return makeParser({ parseCheck, parseFor, parseFrom, checkProblems, forProblems, fromProblems });
-  } catch {
-    return null;
-  }
-})();
+const engines = loadEngines(
+  { opaWasm: decode(wasm), rustWasm: decode(rustWasm), sentencesWasm: decode(sentencesWasm) },
+  { opa, rust: rustGlue, sentences: sentencesGlue },
+  () => {
+    if (shows("report") && last) render(last);
+  },
+);
+const { runners, timers, errors: runnerErrors } = engines;
+const sentenceParser = engines.parser;
 const markdownAnalyser = makeAnalyser(sentenceParser, "code");
-const yamlAnalyser = makeAnalyser(sentenceParser, "plain");
 let markdownEntries = null;
 let yamlEntries = null;
 let markdownSubjects = [];
@@ -133,9 +129,9 @@ yamlSentenceNotes.hidden = true;
 yamlPane.append(yamlSentenceNotes);
 
 const drawYaml = () => {
-  const located = yamlSentences(yamlBox.value);
-  yamlSubjects = located.subjects;
-  yamlEntries = yamlAnalyser(located);
+  const read = sentences(sentenceParser, yamlBox.value);
+  yamlSubjects = read.subjects;
+  yamlEntries = read.entries;
   paint(yamlHl, decorateLines(highlightYaml(yamlBox.value), yamlBox.value, yamlEntries));
   const found = sentenceProblems(yamlEntries);
   yamlSentenceNotes.hidden = found.length === 0;
@@ -475,7 +471,7 @@ const showReport = (out, result) => {
   if (!params.ok) return out.append(el("p", "notice", params.message));
   let report;
   try {
-    report = runners[engine](reportInput, result.policy, reportParams);
+    report = runReport(runners[engine], { policy: result.policy, inputText: reportInput, paramsText: reportParams });
   } catch (e) {
     return out.append(el("p", "notice", e.stopped ? e.message : engineMessage(engine, "run", e.message)));
   }
@@ -491,7 +487,7 @@ const showReport = (out, result) => {
       ),
     );
   }
-  for (const t of reportTables(report)) out.append(table(t));
+  for (const t of tables(report)) out.append(table(t));
   const raw = el("details");
   raw.append(el("summary", null, "The full report as JSON"), el("pre", null, JSON.stringify(report, null, 2)));
   out.append(raw);
@@ -913,31 +909,5 @@ copy.addEventListener("click", async () => {
     b.textContent = copyLabel;
   }, 1400);
 });
-
-const timers = {};
-const loaded = (name, timer, run) => {
-  timers[name] = timer;
-  loadEngine(runners, name, run);
-  if (shows("report") && last) render(last);
-};
-const failed = (name, e) => {
-  runnerErrors[name] = engineMessage(name, "failed", e.message);
-  if (shows("report") && last) render(last);
-};
-opa.loadPolicy(decode(wasm), undefined, { "time.parse_rfc3339_ns": parseTime }).then(
-  (policy) => {
-    const evaluate = timed((doc) => policy.evaluate(doc));
-    const run = makeRunner(evaluate);
-    loaded("opa", evaluate, (inputText, policyValue, paramsText) => run(reportDocument(inputText, policyValue, paramsText)));
-  },
-  (e) => failed("opa", e),
-);
-try {
-  initSync({ module: decode(rustWasm) });
-  const report = timed(rustReport);
-  loaded("rust", report, stopOnPanic("rust", makeRustRunner(report)));
-} catch (e) {
-  failed("rust", e);
-}
 
 load(current);
