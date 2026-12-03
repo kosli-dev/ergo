@@ -5,6 +5,7 @@ SEED = 231
 GENERATED = {"check": 2500, "for-line": 300, "from-line": 300}
 RUST_ONLY = {"when-line": 300, "example-for-line": 300}
 MUTATIONS_PER_SAMPLE = 1
+UNGENERATED = {"pick-kept"}
 RULES = {"check": "_sentence", "for-line": "_for_line", "from-line": "_from_line"}
 
 NON_SYNTAX = [
@@ -138,7 +139,7 @@ class Generator:
         if kind == "Concatenation":
             return sum(self.cost(p) for p in node.parsers)
         if kind == "Alternation":
-            return min(self.cost(p) for p in node.parsers)
+            return min(self.cost(p) for p in self.generated(node.parsers))
         if kind == "Repetition":
             return node.repeat.min * self.cost(node.element)
         if kind == "Option":
@@ -148,6 +149,9 @@ class Generator:
             self.costs[name] = 10**9
             self.costs[name] = self.cost(node.definition)
         return self.costs[name]
+
+    def generated(self, parsers):
+        return [p for p in parsers if (getattr(p, "name", None) or "").casefold() not in UNGENERATED] or parsers
 
     def char(self, low, high):
         pool = [c for c in ASCII_POOL if low <= ord(c) <= high]
@@ -164,11 +168,11 @@ class Generator:
         if kind == "Concatenation":
             return "".join(self.gen(p, depth) for p in node.parsers)
         if kind == "Alternation":
-            parsers = node.parsers
+            parsers = self.generated(node.parsers)
             if depth > self.limit:
                 best = min(self.cost(p) for p in parsers)
                 parsers = [p for p in parsers if self.cost(p) == best]
-            return self.gen(self.rng.choice(parsers), depth)
+            return self.gen(parsers[0] if len(parsers) == 1 else self.rng.choice(parsers), depth)
         if kind == "Repetition":
             low, high = node.repeat.min, node.repeat.max
             count = low
