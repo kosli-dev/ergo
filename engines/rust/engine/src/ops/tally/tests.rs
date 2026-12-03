@@ -2633,6 +2633,20 @@ fn a_whose_that_reads_no_hidden_alias_does_not_make_its_count_read_one() {
 }
 
 #[test]
+fn a_whose_of_the_items_a_field_is_kept_from_that_reads_a_hidden_alias_makes_its_tally_read_it() {
+    let scope = Scope::new().with_for_alias("g");
+    for sentence in [
+        "count of m of rs whose v is g is 1",
+        "sum of m of rs whose v is g.v is 1",
+        "count of distinct m of rs whose v is g is 1",
+    ] {
+        let check = lowered_in(&scope, sentence);
+        assert!(reads_derived(derived_left(&check), &["g"]), "{sentence}");
+        assert!(!reads_derived(derived_left(&check), &["h"]), "{sentence}");
+    }
+}
+
+#[test]
 fn a_whose_that_reads_a_hidden_alias_makes_its_count_read_it() {
     let scope = Scope::new().with_for_alias("g");
     let check = lowered_in(&scope, "count of rs whose n is count of g is 1");
