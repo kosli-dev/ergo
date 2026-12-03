@@ -18,11 +18,19 @@ fn example_for_failure(line: &str) -> Vec<String> {
 }
 
 fn unread(for_line: &str, when: &str) -> Vec<String> {
+    unread_in_lines(for_line, &[when])
+}
+
+fn unread_in_lines(for_line: &str, lines: &[&str]) -> Vec<String> {
     let line = example_for(for_line);
-    match parse_when(when) {
-        Ok(read) => unread_aliases(&line, &read),
-        Err(errors) => panic!("{when:?} did not parse: {errors:?}"),
-    }
+    let lines: Vec<WhenLine> = lines
+        .iter()
+        .map(|when| match parse_when(when) {
+            Ok(read) => read,
+            Err(errors) => panic!("{when:?} did not parse: {errors:?}"),
+        })
+        .collect();
+    unread_aliases(&line, &lines)
 }
 
 #[test]
@@ -264,6 +272,28 @@ fn an_alias_nothing_reads_is_named() {
     );
     assert_eq!(
         unread("every deployments as d", "every .d.approvers becomes 1"),
+        ["nothing reads the alias d"]
+    );
+}
+
+#[test]
+fn an_alias_any_when_line_reads_is_read_and_one_no_line_reads_is_named() {
+    assert!(
+        unread_in_lines(
+            "every deployments as d, one of d.reviews as r",
+            &["x becomes 1", "r.state becomes \"ok\""]
+        )
+        .is_empty()
+    );
+    assert!(
+        unread_in_lines(
+            "every deployments as d",
+            &["x becomes 1", "y becomes d.author"]
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        unread_in_lines("every deployments as d", &["x becomes 1", "y goes missing"]),
         ["nothing reads the alias d"]
     );
 }
