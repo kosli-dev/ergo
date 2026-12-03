@@ -12327,6 +12327,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is \"unit\" is 1",
+        "count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is \"unit\" is 1",
+        "every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 whose kind is \"unit\" is 1",
+        "sum of m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
         "sum of .seconds of tests whose kind is \"unit\" is at most 15",
         "sum of .seconds of tests whose kind is \"unit\" is at most 15",
         &[],
