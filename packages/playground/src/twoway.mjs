@@ -91,3 +91,13 @@ export const markdownFromPaste = (text) => {
 
 /** The names of the samples the page lists, from `samples` (each `{source}`, in Markdown): all of them when `markdown` is true, else only those whose Markdown compiles to a policy, so each has YAML to show. */
 export const sampleNames = (samples, markdown) => Object.keys(samples).filter((name) => markdown || compiled(samples[name].source).policy);
+
+/** What the page keeps when it loads the sample `name`, whose Markdown is `source`, with `edit` as `savedEdit` read it. A YAML edit is kept as typed. A Markdown edit, saved before the page kept YAML, is turned into YAML when it compiles, and otherwise stays in the Markdown view next to the sample's YAML. `markdown` says whether the Markdown tabs are on. Returns `{kept, note}`, where `note` is a line to show once, or `null`. */
+export const loadKept = (name, source, edit, markdown) => {
+  const sample = fromMarkdown(EMPTY, source);
+  const kept = edit.shape === "yaml" ? fromYaml(sample, edit.text) : fromMarkdown(sample, edit.text);
+  if (edit.dropped) return { kept, note: `Your saved edit of ${name} was dropped, because the sample changed since you made it.` };
+  if (edit.shape === "yaml" || compiled(edit.text).policy) return { kept, note: null };
+  const where = markdown ? "Fix it in the Markdown tab." : "Add ?markdown to the address to fix it in the Markdown tab.";
+  return { kept, note: `Your edit of ${name}, saved as Markdown, has problems, so it can't become YAML. ${where}` };
+};

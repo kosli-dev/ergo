@@ -135,3 +135,9 @@ test("an edit dropped because the sample changed is said once", () => {
   assert.deepEqual(kept, bakeryKept);
   assert.equal(note, "Your saved edit of bakery was dropped, because the sample changed since you made it.");
 });
+
+test("a saved edit still loads when an older one of the same sample was dropped", () => {
+  const { kept, note } = loadKept("bakery", bakery, { text: withTests, shape: "yaml", edited: true, dropped: true }, false);
+  assert.equal(kept.yaml, withTests);
+  assert.match(note, /was dropped/);
+});
