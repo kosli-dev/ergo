@@ -120673,6 +120673,181 @@
     ]
   },
   {
+    "description": "an earlier line's alias of the wrong type, after is in in a count's whose or on the right of a sum's that, in a sentence under a second for line over an empty list, fails the check",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "in": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "count of zw whose k is in y.rv is at most x.n"
+            },
+            "sum": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "sum of zw.k that is at most y.rv is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable with the item of ys in front when y.rv is text, though xs is empty",
+        "rules": [
+          "for.roots",
+          "tally.walk"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "ys": [
+                {
+                  "rv": "s"
+                }
+              ],
+              "xs": [],
+              "zw": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "in",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/in/assert"
+                ],
+                "message": "item 1 of ys: y.rv is \"s\", which isn't a list",
+                "name": "count of zw whose k is in y.rv is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "rv": "s"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0",
+                  "/ts/0/zw/1"
+                ],
+                "name": "zw[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 1
+                  },
+                  {
+                    "k": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.rv is \"s\", which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "item 1 of ys: y.rv is \"s\", which isn't a number",
+                "name": "sum of zw.k that is at most y.rv is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "rv": "s"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k",
+                  "/ts/0/zw/1/k"
+                ],
+                "name": "zw[].k",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.rv is \"s\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's or sum's that which decides each item, or reads the line's alias, in a sentence under a for line over an empty list with if any, passes",
     "policy": {
       "ergo_spec": "{{spec}}",
