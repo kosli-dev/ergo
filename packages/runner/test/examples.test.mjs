@@ -213,11 +213,11 @@ test("results the checker gives in a shape the page can't read are an error, nev
   assert.throws(() => examples({ prepare: () => () => ({}), checker: { runs: () => null, results: () => null } }, policy), (e) => e.kind === "checker");
 });
 
-test("a Rust engine with no example functions can't run examples, and says what is missing", () => {
+test("a Rust engine with no example functions can't run examples, and says it is too old", () => {
   const checker = makeChecker({ report: () => "null" });
   const tester = { prepare: () => () => ({}), checker };
-  assert.throws(() => examples(tester, policyOf("approvals")), (e) => e.kind === "checker" && e.message === "The Rust engine in this page can't run examples: it has no exampleRuns, exampleResults or outcome.");
-  assert.throws(() => outcome(checker, {}, {}), (e) => e.kind === "checker" && /has no exampleRuns/.test(e.message));
+  assert.throws(() => examples(tester, policyOf("approvals")), (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run examples.");
+  assert.throws(() => outcome(checker, {}, {}), (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run examples.");
 });
 
 test("with no Rust engine, the examples can't be read or checked on either engine", () => {

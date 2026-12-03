@@ -3,8 +3,6 @@ import { unroundable } from "./report.mjs";
 
 const FUNCTIONS = ["exampleRuns", "exampleResults", "outcome"];
 
-const orList = (names) => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
-
 const error = (kind, message) => Object.assign(new Error(message), { kind });
 
 const messageOf = (e) => (typeof e?.message === "string" ? e.message : String(e));
@@ -35,7 +33,7 @@ export const makeChecker = (glue, guard = (fn) => fn) => {
 
 const usable = (checker) => {
   if (!checker) throw error("checker", "The Rust engine didn't load, and it reads and checks the examples for both engines.");
-  if (checker.missing) throw error("checker", `The Rust engine in this page can't run examples: it has no ${orList(checker.missing)}.`);
+  if (checker.missing) throw error("checker", "This page's Rust engine is too old to run examples.");
   return checker;
 };
 
@@ -62,13 +60,7 @@ const HAS_TESTS = ["tests", "examples", "example_params"];
 
 const DECIMAL = /^[-+]?(\d|\.\d)[\d.]*([eE][-+]?\d+)?$/;
 
-const wholeDiffers = (source, value) => {
-  try {
-    return BigInt(source) !== BigInt(value);
-  } catch {
-    return false;
-  }
-};
+const wholeDiffers = (source, value) => BigInt(source) !== BigInt(value);
 
 const roundedNumbers = (yamlText) => {
   const doc = parseDocument(yamlText);
