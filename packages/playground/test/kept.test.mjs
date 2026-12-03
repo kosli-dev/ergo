@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { compile } from "@kosli/ergo-markdown";
-import { EMPTY, fromMarkdown, fromYaml } from "../src/twoway.mjs";
+import { EMPTY, fromMarkdown, fromYaml, sampleNames } from "../src/twoway.mjs";
 import { yamlText } from "../src/lib.mjs";
 import { readSample } from "../build.mjs";
 
@@ -92,4 +92,10 @@ test("a YAML edit replaces Markdown that has problems with a new document", () =
   const kept = fromYaml(broken, bakeryYaml);
   assert.deepEqual(kept.unsaid, []);
   assert.ok(compile(kept.markdown).policy);
+});
+
+test("a sample whose Markdown has problems, which has no YAML, is listed only with ?markdown", () => {
+  const samples = { bakery: readSample("baking"), "mistyped fields": readSample("mistyped-fields") };
+  assert.deepEqual(sampleNames(samples, false), ["bakery"]);
+  assert.deepEqual(sampleNames(samples, true), ["bakery", "mistyped fields"]);
 });
