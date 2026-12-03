@@ -625,7 +625,7 @@ test_a_tally_on_a_for_line_reads_a_subject_key_of_its_whose_once_before_any_item
 	}
 }
 
-test_a_subject_key_after_the_line_alias_in_a_whose_is_left_to_each_item_of_the_line_as_for_roots_says if {
+test_a_subject_key_after_the_line_alias_in_a_whose_is_still_read_per_item_until_it_is_fixed if {
 	check := _subject_written({"for": "every xs as x", "assert": "count of tests whose v equals x named by k is 1"})
 	ergo._for_subject_keys_said(check) == [] with input as {"ergo/names": {"ergo/subject": {"xs": [{"n": 1}], "tests": []}}}
 }
