@@ -1348,6 +1348,12 @@ fn a_pick_beside_no_whose_no_field_or_item_0_keeps_its_old_reading() {
         one("a whose goes after every, some, count of or sum of")
     );
     assert_eq!(problems(r#"first of tests.status is "passed""#), none());
+    for line in [
+        r#"first of status of tests whose kind is "unit" is "passed" and every y is 1"#,
+        r#"every y is 1 and last of status of tests whose kind is "unit" is "passed""#,
+    ] {
+        assert_eq!(check_failure(line), one("doesn't parse"), "{line:?}");
+    }
     assert_eq!(
         check_failure(r#"item 0 of status of tests whose kind is "unit" is "passed""#),
         one("doesn't parse")

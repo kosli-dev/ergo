@@ -261,7 +261,22 @@ impl Parser {
     }
 
     pub(crate) fn read_check(&self) -> Option<(Check, Notes)> {
-        self.whole(self.assertions(0)).map(|chain| {
+        let alone = |chain: &Chain<Noted<Assertion>>| {
+            let items = chain_items(chain);
+            items.len() == 1
+                || !items.iter().any(|(assertion, _)| {
+                    matches!(
+                        assertion,
+                        Assertion::Quantified { field: Some(field), .. } if field.path.position.is_some()
+                    )
+                })
+        };
+        let reads = self
+            .assertions(0)
+            .into_iter()
+            .filter(|(chain, _)| alone(chain))
+            .collect();
+        self.whole(reads).map(|chain| {
             let (assertions, notes) = flatten(&chain);
             (Check { assertions }, notes)
         })
