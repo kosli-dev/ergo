@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { initSync, report, sentenceProblems } from "./pkg/ergo_policy_wasm.js";
+import { exampleResults, exampleRuns, initSync, outcome, report, sentenceProblems } from "./pkg/ergo_policy_wasm.js";
 
 initSync({ module: readFileSync(new URL("./pkg/ergo_policy_wasm_bg.wasm", import.meta.url)) });
 
@@ -32,5 +32,30 @@ const problems = JSON.parse(
 );
 if (problems.length !== 1 || problems[0].place !== "/requirements/r/checks/c" || problems[0].column !== 18) {
   throw new Error(`unexpected sentence problems: ${JSON.stringify(problems)}`);
+}
+const withExample = {
+  ...policy,
+  tests: {
+    examples: [
+      {
+        name: "n is 1",
+        input: { items: [{ id: "a", n: 2 }] },
+        outcome: [{ r: ["item a fails ok because n is 2"] }],
+      },
+    ],
+  },
+};
+const runs = JSON.parse(exampleRuns(JSON.stringify(withExample)));
+if (runs.length !== 1 || runs[0].name !== "n is 1" || runs[0].when !== null) {
+  throw new Error(`unexpected example runs: ${JSON.stringify(runs)}`);
+}
+const runReport = report(JSON.stringify(runs[0].input), JSON.stringify(withExample), JSON.stringify(runs[0].params));
+const found = JSON.parse(exampleResults(JSON.stringify(withExample), JSON.stringify([JSON.parse(runReport)])));
+if (found.summary.examples !== 1 || found.summary.failed !== 0) {
+  throw new Error(`unexpected example results: ${JSON.stringify(found)}`);
+}
+const lines = outcome(runReport, JSON.stringify(withExample));
+if (!lines.startsWith("- not compliant\n")) {
+  throw new Error(`unexpected outcome: ${lines}`);
 }
 console.log(`ergo-policy-wasm built a report with ${built.engine.name}`);
