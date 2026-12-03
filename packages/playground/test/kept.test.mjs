@@ -16,3 +16,22 @@ test("a YAML policy with a check's when field is kept as typed, and run", () => 
   assert.equal(kept.yaml, yaml);
   assert.ok(Object.values(kept.policy.requirements).some((r) => Object.values(r.checks).some((c) => c.when === 'every allergens becomes "nuts"')));
 });
+
+const withTests = `${bakeryYaml}tests:
+  examples:
+    - name: a nut-free batch passes
+      input:
+        batches:
+          - {id: b1, allergens: [], bake: {temp_c: 180, minutes: 30}}
+      outcome:
+        - cake_batch:
+            - batch b1 passes nut_free
+`;
+
+test("a policy with tests is kept, and no Markdown edit rewrites its YAML while the Markdown can't say it", () => {
+  const kept = fromYaml(bakeryKept, withTests);
+  assert.equal(kept.yaml, withTests);
+  assert.deepEqual(kept.unsaid.map((p) => p.path), ["tests"]);
+  assert.equal(kept.markdown, bakery);
+  assert.equal(fromMarkdown(kept, bakery.replace("175", "170")), kept);
+});
