@@ -825,6 +825,9 @@ impl Walk {
 
     fn field_of(&mut self, field: &Option<FieldOf>) {
         let Some(field) = field else { return };
+        if field.path.position.is_some() {
+            self.out.insert(PICK_PLACE.to_string());
+        }
         self.path(&field.path);
         for condition in &field.that {
             self.condition(condition);
@@ -1073,6 +1076,9 @@ fn phrase_list_path(phrase: &Phrase) -> Option<&Path> {
         _ => None,
     }
 }
+
+pub(crate) const PICK_PLACE: &str =
+    r#"a pick goes on a for line, like "for: first of items whose ok is true as x""#;
 
 pub(crate) const THAT_OF: &str =
     "a that in front of the list can't have of on its right side: put the list on a for line";

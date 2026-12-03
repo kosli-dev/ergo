@@ -1333,7 +1333,7 @@ fn a_pick_in_front_of_a_field_of_a_list_with_a_whose_is_written_wrong() {
         r#"last of detail.status of tests whose kind is "unit" is "passed""#,
         r#"last of "status" of tests whose kind is "unit" is "passed""#,
     ] {
-        assert_eq!(check_failure(line), one(PICK_PLACE), "{line:?}");
+        assert_eq!(problems(line), one(PICK_PLACE), "{line:?}");
     }
 }
 
@@ -1347,7 +1347,7 @@ fn a_pick_beside_no_whose_no_field_or_item_0_keeps_its_old_reading() {
         check_failure(r#"first of tests whose kind is "unit" exists"#),
         one("a whose goes after every, some, count of or sum of")
     );
-    assert_eq!(problems(r#"first of status of tests is "passed""#), none());
+    assert_eq!(problems(r#"first of tests.status is "passed""#), none());
     assert_eq!(
         check_failure(r#"item 0 of status of tests whose kind is "unit" is "passed""#),
         one("doesn't parse")
