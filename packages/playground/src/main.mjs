@@ -4,12 +4,12 @@ import * as rustGlue from "ergo-policy-wasm";
 import * as sentencesGlue from "ergo-policy-sentences-wasm";
 import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, report as runReport, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems } from "@kosli/ergo-runner";
 import { highlightMarkdown, highlightYaml } from "./highlight.mjs";
-import { editFromYaml, markdownFromPaste } from "./twoway.mjs";
+import { EMPTY, fromMarkdown, fromYaml, pastedPolicy, loadKept, sampleNames, blocksYaml } from "./twoway.mjs";
 import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
-import { VIEWS, LABELS, noteView, showsLegend, pick, readLayout, layoutText } from "./layout.mjs";
+import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, keepsRefusedYaml } from "./lib.mjs";
+import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -22,8 +22,12 @@ const diags = $("diags");
 const bands = $("bands");
 const hl = $("hl");
 
-let current = Object.keys(samples)[0];
+const markdown = markdownOn(window.location.search);
+const listed = sampleNames(samples, markdown);
+let current = listed[0];
 let last = null;
+let kept = EMPTY;
+let sampleYaml = "";
 let syncing = false;
 let reportInput = "";
 let reportParams = "";
@@ -49,7 +53,7 @@ const recall = (key) => {
     return null;
   }
 };
-let layout = readLayout(recall("layout"));
+let layout = readLayout(recall("layout"), markdown);
 let engine = readEngine(recall("engine"));
 const shows = (view) => layout.left === view || layout.right === view;
 
@@ -118,11 +122,8 @@ const yamlPane = (() => {
   pane.append(field, yamlNotes);
   return pane;
 })();
-let yamlProblems = [];
 let yamlPending = false;
-let noteTimer = 0;
 let flashing = false;
-const yamlUndo = [];
 
 const yamlSentenceNotes = el("div", "diags");
 yamlSentenceNotes.hidden = true;
@@ -146,58 +147,42 @@ const drawYaml = () => {
   yamlHl.style.transform = `translate(${-yamlBox.scrollLeft}px, ${-yamlBox.scrollTop}px)`;
 };
 
-const showYamlNotes = (problems, changes) => {
-  yamlNotes.hidden = !problems.length && !changes.length;
+const showYamlNotes = () => {
+  const problems = kept.policy || kept.problems.length ? kept.problems : [{ path: "Policy", message: "The Markdown has problems, so there is no YAML for it yet. They're listed at the bottom of the page." }];
+  yamlNotes.hidden = problems.length === 0;
   yamlNotes.replaceChildren(
     ...problems.map((p) => {
       const row = el("div", "diag");
       row.append(el("span", "where", p.path), el("span", null, p.message));
       return row;
     }),
-    ...changes.map((c) => {
-      const row = el("div", "diag done");
-      row.append(el("span", "where", "changed"), el("span", null, c));
-      return row;
-    }),
-    ...(changes.length && yamlUndo.length
-      ? [
-          (() => {
-            const b = el("button", "ghost undo", "Undo the YAML change");
-            b.title = "Put the Markdown back as it was before this change (Ctrl+Z or ⌘Z in the Markdown does the same)";
-            b.addEventListener("click", undoYaml);
-            return b;
-          })(),
-        ]
-      : []),
   );
 };
 
-const undoYaml = () => {
-  const step = yamlUndo[yamlUndo.length - 1];
-  if (!step || src.value !== step.after) return false;
-  yamlUndo.pop();
-  src.value = step.before;
-  clearTimeout(noteTimer);
-  yamlProblems = [];
-  showYamlNotes([], []);
-  recompile();
-  if (last && shows("yaml")) viewYaml(last);
-  return true;
+const mdNotes = el("div", "diags");
+mdNotes.hidden = true;
+const mdPane = el("div", "yamlpane");
+
+const showMarkdownNotes = () => {
+  src.readOnly = kept.unsaid.length > 0;
+  mdNotes.hidden = !src.readOnly;
+  const head = el("div", "diag");
+  head.append(el("span", "where", "Markdown"), el("span", null, "The Markdown can't show this policy, so you can't edit it here, and it shows the last policy it could. Edit the YAML instead."));
+  mdNotes.replaceChildren(
+    head,
+    ...kept.unsaid.map((p) => {
+      const row = el("div", "diag");
+      row.append(el("span", "where", p.path || "policy"), el("span", null, p.message));
+      return row;
+    }),
+  );
 };
 
-const fromYaml = () => {
+const fromYamlBox = () => {
   clearTimeout(yamlTimer);
   yamlPending = false;
-  const out = editFromYaml(src.value, yamlBox.value);
-  yamlProblems = out.problems;
-  clearTimeout(noteTimer);
-  if (out.markdown === null) return showYamlNotes(out.problems, []);
-  if (out.markdown !== src.value) {
-    yamlUndo.push({ before: src.value, after: out.markdown });
-    src.value = out.markdown;
-    recompile();
-  }
-  showYamlNotes([], out.changes);
+  kept = fromYaml(kept, yamlBox.value);
+  refresh();
 };
 
 const flash = (text) => {
@@ -245,10 +230,13 @@ const sentenceLines = (sentences, into) => {
   for (const s of sentences) into.append(el("div", "expr", s));
 };
 
-const viewPolicy = (result, into) => {
-  const sheet = policySheet(result.policy);
+const noPolicy = (what) =>
+  kept.problems.length ? `The YAML isn't a policy yet, so ${what}. Its problems are listed under it.` : `The Markdown has problems, so ${what}. They're listed at the bottom of the page.`;
+
+const viewPolicy = (into) => {
+  const sheet = policySheet(kept.policy);
   if (!sheet) {
-    into.replaceChildren(el("p", "empty", "The policy has problems, so there is nothing to show yet. The problems are listed at the bottom of the page."));
+    into.replaceChildren(el("p", "empty", noPolicy("there is nothing to show yet")));
     return;
   }
   const spec = el("div", "spec");
@@ -402,15 +390,12 @@ const viewDoc = (result, into) => {
   into.replaceChildren(doc.children.length ? doc : el("p", "empty", "Nothing to show yet."));
 };
 
-const viewYaml = (result) => {
-  if (document.activeElement !== yamlBox && !keepsRefusedYaml(yamlProblems)) {
-    yamlBox.value = yamlText(result.policy);
+const viewYaml = () => {
+  if (document.activeElement !== yamlBox && yamlBox.value !== kept.yaml) {
+    yamlBox.value = kept.yaml;
     drawYaml();
-    yamlProblems = [];
-    clearTimeout(noteTimer);
-    const undoable = yamlUndo.length && yamlUndo[yamlUndo.length - 1].after === src.value;
-    if (!undoable) showYamlNotes(result.policy ? [] : [{ path: "Policy", message: "The policy has problems, so there is no YAML for it yet. They're listed at the bottom of the page." }], []);
   }
+  showYamlNotes();
 };
 
 const table = (t) => {
@@ -460,18 +445,18 @@ const table = (t) => {
   return wrap;
 };
 
-const showReport = (out, result) => {
+const showReport = (out) => {
   out.replaceChildren();
   if (runnerErrors[engine]) return out.append(el("p", "notice", runnerErrors[engine]));
   if (!runners[engine]) return out.append(el("p", "notice info", engineMessage(engine, "loading")));
-  if (!result.policy) return out.append(el("p", "notice", "The policy has problems, so it can't run yet. The problems are listed at the bottom of the page."));
+  if (!kept.policy) return out.append(el("p", "notice", noPolicy("it can't run yet")));
   const input = parseJson(reportInput, "input");
   if (!input.ok) return out.append(el("p", "notice", input.message));
   const params = parseJson(reportParams, "params");
   if (!params.ok) return out.append(el("p", "notice", params.message));
   let report;
   try {
-    report = runReport(runners[engine], { policy: result.policy, inputText: reportInput, paramsText: reportParams });
+    report = runReport(runners[engine], { policy: kept.policy, inputText: reportInput, paramsText: reportParams });
   } catch (e) {
     return out.append(el("p", "notice", e.stopped ? e.message : engineMessage(engine, "run", e.message)));
   }
@@ -493,7 +478,7 @@ const showReport = (out, result) => {
   out.append(raw);
 };
 
-const viewReport = (result, into) => {
+const viewReport = (into) => {
   const run = el("div", "run");
   const engineLabel = el("label", null, "Engine");
   const engineBox = el("select");
@@ -523,32 +508,35 @@ const viewReport = (result, into) => {
     reportInput = inputBox.value;
     reportParams = paramsBox.value;
     clearTimeout(timer);
-    timer = setTimeout(() => showReport(out, last), 200);
+    timer = setTimeout(() => showReport(out), 200);
   };
   engineBox.addEventListener("change", () => {
     engine = readEngine(engineBox.value);
     remember("engine", engine);
-    showReport(out, last);
+    showReport(out);
   });
   inputBox.addEventListener("input", again);
   paramsBox.addEventListener("input", again);
   run.append(engineLabel, inputLabel, paramsLabel, out);
   into.replaceChildren(run);
-  showReport(out, result);
+  showReport(out);
 };
 
 const NOTES = {
-  markdown: "Write the policy as a document.",
+  markdown: "Write the policy as a document. The YAML follows it while the Markdown can say the policy.",
   blocks: "Each block sits next to the lines it came from.",
   policy: "The policy as Ergo reads it, in plain words.",
   doc: "A coloured edge marks text that Ergo acts on.",
-  yaml: "Edit the YAML and the Markdown follows a second after you stop typing, or straight away with Ctrl+Enter (⌘Enter). Paste a YAML policy into an empty document to start from it.",
+  yaml: markdown
+    ? "Edit the policy here. The report and the Markdown follow a moment after you stop typing, or straight away with Ctrl+Enter (⌘Enter)."
+    : "Edit the policy here. The report follows a moment after you stop typing, or straight away with Ctrl+Enter (⌘Enter).",
   report: "Runs the policy on the input in your browser.",
 };
 
 const noteText = () => NOTES[noteView(layout)];
 
 const mdView = $("mdview");
+mdPane.append(mdView, mdNotes);
 const cursor = $("cursor");
 const copy = $("copy");
 const copyLabel = copy.textContent;
@@ -557,7 +545,7 @@ const panes = Object.fromEntries(
     const root = $("pane-" + side);
     const tabs = {};
     const list = root.querySelector(".tablist");
-    for (const view of VIEWS) {
+    for (const view of pickable(markdown)) {
       const b = el("button", "tab", LABELS[view]);
       b.addEventListener("click", () => choose(side, view));
       tabs[view] = b;
@@ -585,7 +573,7 @@ const drawPane = (side, result) => {
   const view = layout[side];
   for (const [name, b] of Object.entries(pane.tabs)) b.setAttribute("aria-selected", String(name === view));
   if (view === "markdown") {
-    place(pane.body, mdView);
+    place(pane.body, mdPane);
     place(pane.tools, cursor);
     gutter.scrollTop = src.scrollTop;
     follow();
@@ -594,15 +582,15 @@ const drawPane = (side, result) => {
   if (view === "yaml") {
     place(pane.body, yamlPane);
     place(pane.tools, copy);
-    viewYaml(result);
+    viewYaml();
     return;
   }
   pane.tools.replaceChildren();
   place(pane.body, pane.panel);
   if (view === "blocks") viewBlocks(result, pane.panel);
-  else if (view === "policy") viewPolicy(result, pane.panel);
+  else if (view === "policy") viewPolicy(pane.panel);
   else if (view === "doc") viewDoc(result, pane.panel);
-  else viewReport(result, pane.panel);
+  else viewReport(pane.panel);
 };
 
 const choose = (side, view) => {
@@ -622,7 +610,7 @@ const render = (result) => {
     for (let i = b.startLine; i <= b.endLine && i <= lines.length; i++) kinds[i - 1] = kindClass(b.kind);
   }
   const written = sentenceProblems(markdownEntries);
-  const problems = [...result.problems, ...written].sort((a, b) => a.line - b.line);
+  const problems = markdown ? [...result.problems, ...written].sort((a, b) => a.line - b.line) : [];
   const badLines = new Set(problems.map((p) => p.line));
   gutter.replaceChildren(
     ...lines.map((_, i) => el("div", "gline" + (kinds[i] ? " k-" + kinds[i] : "") + (badLines.has(i + 1) ? " bad" : ""), String(i + 1))),
@@ -637,10 +625,12 @@ const render = (result) => {
         return band;
       }),
   );
-  $("n-req").textContent = plural(result.blocks.filter((b) => b.kind === "requirement").length, "requirement");
-  $("n-chk").textContent = plural(result.blocks.filter((b) => b.kind === "check").length, "check");
-  $("n-diag-wrap").textContent = plural(problems.length, "problem");
-  $("n-diag-wrap").classList.toggle("bad", problems.length > 0);
+  const counts = policyCounts(kept.policy);
+  const found = markdown ? problems.length : kept.problems.length + sentenceProblems(yamlEntries).length;
+  $("n-req").textContent = plural(counts.requirements, "requirement");
+  $("n-chk").textContent = plural(counts.checks, "check");
+  $("n-diag-wrap").textContent = plural(found, "problem");
+  $("n-diag-wrap").classList.toggle("bad", found > 0);
 
   diags.hidden = problems.length === 0;
   diags.replaceChildren(
@@ -652,6 +642,7 @@ const render = (result) => {
     }),
   );
 
+  showMarkdownNotes();
   if (!flashing) $("note").textContent = noteText();
   $("legend").classList.toggle("bare", !showsLegend(layout));
   drawPane("left", result);
@@ -671,16 +662,18 @@ const goto = (line) => {
   }
 };
 
-const recompile = () => {
+let oldMarkdown = null;
+const refresh = () => {
+  if (src.value !== kept.markdown) src.value = kept.markdown;
   let result;
   try {
-    result = compile(src.value);
+    result = compile(kept.markdown);
   } catch (e) {
     result = { policy: null, blocks: [], problems: [{ line: 1, message: "Ergo couldn't read this document. " + (e?.message ?? e) }] };
   }
   render(result);
-  const saved = saveEdit(storage, current, samples[current].source, src.value);
-  const edited = src.value !== samples[current].source;
+  const edited = kept.yaml !== sampleYaml;
+  const saved = saveEdit(storage, current, samples[current].source, edited ? kept.yaml : null, blocksYaml(oldMarkdown));
   $("s-edited").textContent = !edited ? "" : saved ? "your edited version" : "your edited version (not saved)";
   $("s-edited").title = edited && !saved ? "This browser won't let the page save your edit, so a reload gives the sample back." : "";
   $("s-edited").classList.toggle("unsaved", edited && !saved);
@@ -689,42 +682,40 @@ const recompile = () => {
 let timer = 0;
 src.addEventListener("input", () => {
   drawSource();
-  yamlProblems = [];
   clearTimeout(timer);
-  timer = setTimeout(recompile, 150);
+  timer = setTimeout(() => {
+    kept = fromMarkdown(kept, src.value);
+    refresh();
+  }, 150);
 });
 let yamlTimer = 0;
 yamlBox.addEventListener("input", () => {
   drawYaml();
   yamlPending = true;
   clearTimeout(yamlTimer);
-  yamlTimer = setTimeout(fromYaml, 1000);
+  yamlTimer = setTimeout(fromYamlBox, 300);
 });
 yamlBox.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
     e.preventDefault();
-    fromYaml();
+    fromYamlBox();
   }
-});
-src.addEventListener("keydown", (e) => {
-  if (e.key.toLowerCase() === "z" && (e.metaKey || e.ctrlKey) && !e.shiftKey && undoYaml()) e.preventDefault();
 });
 yamlBox.addEventListener("scroll", () => {
   yamlHl.style.transform = `translate(${-yamlBox.scrollLeft}px, ${-yamlBox.scrollTop}px)`;
 });
 yamlBox.addEventListener("blur", () => {
-  if (yamlPending) fromYaml();
-  if (last && shows("yaml")) viewYaml(last);
+  if (yamlPending) fromYamlBox();
+  if (shows("yaml")) viewYaml();
 });
 src.addEventListener("paste", (e) => {
   if (src.value.trim()) return;
-  const markdown = markdownFromPaste(e.clipboardData?.getData("text/plain") ?? "");
-  if (!markdown) return;
+  const text = pastedPolicy(e.clipboardData?.getData("text/plain") ?? "");
+  if (!text) return;
   e.preventDefault();
-  src.value = markdown;
-  yamlProblems = [];
-  recompile();
-  flash("Wrote a Markdown document from the pasted YAML.");
+  kept = fromYaml(kept, text);
+  refresh();
+  flash("Took the pasted YAML as the policy.");
 });
 src.addEventListener("scroll", () => {
   if (syncing) return;
@@ -875,17 +866,22 @@ const buttons = {};
 const load = (which) => {
   current = which;
   for (const [name, b] of Object.entries(buttons)) b.setAttribute("aria-pressed", String(name === which));
-  const edit = savedEdit(storage, which, samples[which].source);
-  src.value = edit.text;
-  yamlUndo.length = 0;
-  yamlProblems = [];
-  if (edit.dropped) flash(`Your saved edit of ${which} was dropped, because the sample changed since you made it.`);
+  const source = samples[which].source;
+  sampleYaml = fromMarkdown(EMPTY, source).yaml;
+  const edit = savedEdit(storage, which, source);
+  oldMarkdown = edit.old;
+  const loaded = loadKept(which, source, edit, markdown);
+  kept = loaded.kept;
+  yamlBox.value = kept.yaml;
+  drawYaml();
+  if (loaded.note) flash(loaded.note);
   reportInput = JSON.stringify(samples[which].input, null, 2);
   reportParams = JSON.stringify(samples[which].params, null, 2);
+  src.value = kept.markdown;
   src.scrollTop = 0;
-  recompile();
+  refresh();
 };
-for (const name of Object.keys(samples)) {
+for (const name of listed) {
   const b = el("button", null, name);
   b.setAttribute("aria-pressed", "false");
   b.addEventListener("click", () => load(name));
@@ -900,7 +896,7 @@ $("s-reset").addEventListener("click", () => {
 copy.addEventListener("click", async () => {
   const b = copy;
   try {
-    await navigator.clipboard.writeText(yamlText(last?.policy));
+    await navigator.clipboard.writeText(kept.yaml);
     b.textContent = "Copied";
   } catch {
     b.textContent = "Blocked";
