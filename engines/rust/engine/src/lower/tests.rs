@@ -416,6 +416,34 @@ fn a_walk_of_ten_steps_reads_and_one_of_eleven_is_written_wrong() {
 }
 
 #[test]
+fn a_field_in_front_of_a_list_with_a_whose_counts_the_steps_of_the_list_and_the_field_together() {
+    let scope = Scope::new();
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+    let too_long = Some(vec![
+        "every and some over more than ten steps aren't supported yet".to_string(),
+    ]);
+    for text in [
+        r#"count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"sum of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"count of distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"count of m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 whose kind is "unit" is 1"#,
+        r#"every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"some k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"every m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 whose kind is "unit" is 1"#,
+    ] {
+        assert_eq!(lower(text).err(), too_long, "{text:?}");
+    }
+    for text in [
+        r#"count of k1.k2.k3.k4.k5.k6.k7.k8.k9 of tests whose kind is "unit" is 1"#,
+        r#"every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9 of tests whose kind is "unit" is 1"#,
+        r#"some m of k1.k2.k3.k4.k5.k6.k7.k8.k9 whose kind is "unit" is 1"#,
+    ] {
+        assert!(lower(text).is_ok(), "{text:?}: {:?}", lower(text).err());
+    }
+}
+
+#[test]
 fn an_alias_is_a_step_and_a_part_counts_its_own_path_in_place_of_its_alias() {
     let alias = path::Path {
         start: Start::Alias("z".into()),
