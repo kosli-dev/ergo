@@ -383,3 +383,7 @@ test_a_pick_in_front_of_a_field_beside_another_assertion_still_doesnt_parse if {
 	ergo._sentence(`first of status of tests whose kind is "unit" is "passed" and every y is 1`) == {"problems": ["doesn't parse"]}
 	ergo._sentence(`every y is 1 and last of status of tests whose kind is "unit" is "passed"`) == {"problems": ["doesn't parse"]}
 }
+
+test_a_pick_in_front_of_a_field_says_an_unknown_name_too if {
+	ergo._sentence(`first of status of tests whose kind is $nope is "passed"`) == {"problems": [_pick_place, "unknown name $nope"]}
+}
