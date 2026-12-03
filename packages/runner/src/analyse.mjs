@@ -144,7 +144,7 @@ export const decorate = (tokens, entries) => {
 /** The entries of one line, with the lines counted from 1. */
 export const entriesOnLine = (entries, line) => (entries ?? []).filter((e) => e.line === line);
 
-/** Applies `decorate` to every line. `tokenLines` is one list of pieces per line and `text` the document. A line whose pieces don't join back to its text is left as it is. With `entries` `null`, which is what `makeAnalyser`'s function gives without a parser, every line is left as it is. */
+/** Applies `decorate` to every line. `tokenLines` is one list of pieces per line and `text` the whole text. A line whose pieces don't join back to its text is left as it is. With `entries` `null`, which is what `makeAnalyser`'s function gives without a parser, every line is left as it is. */
 export const decorateLines = (tokenLines, text, entries) => {
   if (!entries) return tokenLines;
   const lines = text.split("\n");

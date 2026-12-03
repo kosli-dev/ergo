@@ -50,6 +50,9 @@ importers:
       '@kosli/ergo-markdown':
         specifier: workspace:*
         version: link:../markdown
+      '@kosli/ergo-runner':
+        specifier: workspace:*
+        version: link:../runner
       yaml:
         specifier: 2.9.1
         version: 2.9.1
