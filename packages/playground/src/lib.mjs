@@ -261,5 +261,5 @@ export const reportTables = (report) => {
   });
 };
 
-/** Says whether the YAML box must keep what the user typed: true while the problems of the last YAML edit are not empty, because a refused edit never reached the model and a redraw would throw it away. */
+/** Says whether the YAML box must keep what the user typed: true while the problems of the last YAML edit are not empty. */
 export const keepsRefusedYaml = (problems) => problems.length > 0;
