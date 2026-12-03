@@ -50,4 +50,4 @@ export const showsLegend = (layout) => [layout.left, layout.right].some((v) => v
 export const markdownOn = (search) => new URLSearchParams(search).has("markdown");
 
 /** The views the pickers list: every view when `markdown` is true, else every view but those in `MARKDOWN_VIEWS`. */
-export const tabs = (markdown) => (markdown ? VIEWS : VIEWS.filter((v) => !MARKDOWN_VIEWS.includes(v)));
+export const pickable = (markdown) => (markdown ? VIEWS : VIEWS.filter((v) => !MARKDOWN_VIEWS.includes(v)));

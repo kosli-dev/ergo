@@ -7,7 +7,7 @@ import { highlightMarkdown, highlightYaml } from "./highlight.mjs";
 import { EMPTY, fromMarkdown, fromYaml, pastedPolicy, loadKept, sampleNames } from "./twoway.mjs";
 import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
-import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, tabs } from "./layout.mjs";
+import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
 import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts } from "./lib.mjs";
 
@@ -545,7 +545,7 @@ const panes = Object.fromEntries(
     const root = $("pane-" + side);
     const tabs = {};
     const list = root.querySelector(".tablist");
-    for (const view of tabs(markdown)) {
+    for (const view of pickable(markdown)) {
       const b = el("button", "tab", LABELS[view]);
       b.addEventListener("click", () => choose(side, view));
       tabs[view] = b;
