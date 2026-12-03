@@ -974,6 +974,9 @@ _p_item_side(f, side, pc, mode) := _p_item_path(side, pc) if {
 	f == "right"
 	mode == "i"
 	is_object(side)
+} else := _p_subject_key(_p_path(side, pc, mode), pc) if {
+	mode == "i"
+	is_array(side)
 } else := _p_side(side, pc, mode)
 
 _p_item_path(path, pc) := _p_subject_key(_p_path(_p_own_named(path), pc, "o"), pc) if {
@@ -1051,5 +1054,7 @@ _p_cond_flat(c, pc, mode) := object.union(c, {f: _p_cond_side(f, c[f], pc, mode)
 
 _p_cond_side(f, side, pc, mode) := _p_item_path(side, pc) if {
 	f == "right"
+	mode == "i"
+} else := _p_subject_key(_p_path(side, pc, mode), pc) if {
 	mode == "i"
 } else := _p_path(side, pc, mode)
