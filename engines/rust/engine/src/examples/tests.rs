@@ -161,3 +161,453 @@ fn a_variation_that_breaks_a_status_line_also_names_the_row_with_its_message() {
         ]]
     );
 }
+
+fn cli_policy(examples: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"approved": {"subject": "deployment", "checks": {
+            "approver_set": "approver is a non-empty string",
+            "not_self_approved": "approver does not equal author"
+        }}},
+        "tests": {"examples": examples}
+    })
+}
+
+fn pass_examples() -> Value {
+    json!([
+        {
+            "name": "a deployment needs an approver",
+            "input": {"deployments": [{"id": "d1", "author": "ann"}, {"id": "d2", "author": "ann", "approver": "bob"}]},
+            "outcome": [{"approved": [
+                "deployment d1 fails approver_set because approver is missing",
+                "deployment d2 passes approver_set"
+            ]}]
+        },
+        {
+            "name": "nobody approves their own deployment",
+            "input": {"deployments": [{"id": "d1", "author": "ann", "approver": "bob"}, {"id": "d2", "author": "cat", "approver": "cat"}]},
+            "outcome": [{"approved": [
+                "deployment d1 passes not_self_approved",
+                "deployment d2 fails not_self_approved"
+            ]}]
+        }
+    ])
+}
+
+fn fail_examples() -> Value {
+    json!([
+        {
+            "name": "a deployment needs an approver",
+            "input": {"deployments": [{"id": "d1", "author": "ann"}, {"id": "d2", "author": "ann", "approver": ""}]},
+            "outcome": [{"approved": ["deployment d1 fails approver_set because approver is missing"]}]
+        },
+        pass_examples()[1].clone()
+    ])
+}
+
+fn vary_examples() -> Value {
+    json!([
+        {
+            "name": "approval by someone else holds",
+            "input": {"deployments": [
+                {"id": "d1", "author": "ann", "approver": "bob"},
+                {"id": "d2", "author": "cat", "approver": "dan"},
+                {"id": "d3", "author": "eve", "approver": "fay"},
+                {"id": "d4", "author": "gus", "approver": "hal"}
+            ]},
+            "for": "one of deployments as d",
+            "when": "d.approver becomes d.author",
+            "outcome": [{"approved": ["deployment d1 passes not_self_approved"]}]
+        },
+        {
+            "name": "an approver that stays holds",
+            "input": {"deployments": [{"id": "d1", "author": "ann", "approver": "bob"}]},
+            "for": "one of deployments as d",
+            "when": "d.author becomes \"zed\"",
+            "outcome": [{"approved": ["deployment d1 passes not_self_approved"]}]
+        }
+    ])
+}
+
+fn text_of(
+    policy: &Value,
+    strict: bool,
+    style: Option<&Style>,
+    most: Option<usize>,
+) -> (String, u8) {
+    let examples = read(policy, true).unwrap();
+    let reports: Vec<Value> = runs(&examples)
+        .iter()
+        .map(|e| crate::report(&e.input, policy, &e.params))
+        .collect();
+    results_styled(policy, &examples, &reports, strict, style, most)
+}
+
+#[test]
+fn the_text_of_pass_examples_is_the_same_plain_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(&cli_policy(pass_examples()), false, None, Some(3)),
+        (
+            r#"passed: a deployment needs an approver
+passed: nobody approves their own deployment
+2 examples: 2 passed, 0 failed
+"#
+            .to_string(),
+            0
+        )
+    );
+}
+
+#[test]
+fn the_text_of_pass_examples_is_the_same_failed_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(
+            &cli_policy(pass_examples()),
+            false,
+            Some(&style(Show::Failed)),
+            Some(3)
+        ),
+        (
+            r#"∴ 2 examples: 2 passed, 0 failed
+"#
+            .to_string(),
+            0
+        )
+    );
+}
+
+#[test]
+fn the_text_of_pass_examples_is_the_same_all_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(
+            &cli_policy(pass_examples()),
+            false,
+            Some(&style(Show::All)),
+            Some(3)
+        ),
+        (
+            r#"✓ a deployment needs an approver
+✓ nobody approves their own deployment
+
+∴ 2 examples: 2 passed, 0 failed
+"#
+            .to_string(),
+            0
+        )
+    );
+}
+
+#[test]
+fn the_text_of_fail_examples_is_the_same_plain_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(&cli_policy(fail_examples()), false, None, Some(3)),
+        (
+            r#"failed: a deployment needs an approver
+  no line says deployment d2 fails approver_set because approver is ""
+  expected:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+  actual:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+        - deployment d2 fails approver_set because approver is ""
+passed: nobody approves their own deployment
+warning: no example shows approver_set of approved failing
+warning: no example shows approver_set of approved passing
+2 examples: 1 passed, 1 failed
+"#
+            .to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_fail_examples_is_the_same_failed_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(
+            &cli_policy(fail_examples()),
+            false,
+            Some(&style(Show::Failed)),
+            Some(3)
+        ),
+        (
+            r#"✗ a deployment needs an approver
+  no line says deployment d2 fails approver_set because approver is ""
+  expected:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+  actual:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+        - deployment d2 fails approver_set because approver is ""
+⚠ no example shows approver_set of approved failing
+⚠ no example shows approver_set of approved passing
+
+∴ 2 examples: 1 passed, 1 failed
+"#
+            .to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_fail_examples_is_the_same_all_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(
+            &cli_policy(fail_examples()),
+            false,
+            Some(&style(Show::All)),
+            Some(3)
+        ),
+        (
+            r#"✗ a deployment needs an approver
+  no line says deployment d2 fails approver_set because approver is ""
+  expected:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+  actual:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+        - deployment d2 fails approver_set because approver is ""
+✓ nobody approves their own deployment
+⚠ no example shows approver_set of approved failing
+⚠ no example shows approver_set of approved passing
+
+∴ 2 examples: 1 passed, 1 failed
+"#
+            .to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_vary_examples_is_the_same_plain_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(&cli_policy(vary_examples()), false, None, Some(3)),
+        (
+            r#"failed: approval by someone else holds
+  the outcome doesn't agree on 4 of 4 variations
+  deployments[0].approver is now "ann"
+    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+  deployments[1].approver is now "cat"
+    no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
+  deployments[2].approver is now "eve"
+    no line says deployment d3 fails not_self_approved because approver is "eve", and author is "eve"
+  and 1 more
+  expected:
+    - approved:
+        - deployment d1 passes not_self_approved
+passed: an approver that stays holds
+warning: no example shows approver_set of approved failing
+warning: no example shows approver_set of approved passing
+warning: no example shows not_self_approved of approved failing
+2 examples: 1 passed, 1 failed
+"#.to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_vary_examples_is_the_same_failed_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::Failed)), Some(3)),
+        (
+            r#"✗ approval by someone else holds
+  the outcome doesn't agree on 4 of 4 variations
+  ✗ deployments[0].approver is now "ann"
+    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+  ✗ deployments[1].approver is now "cat"
+    no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
+  ✗ deployments[2].approver is now "eve"
+    no line says deployment d3 fails not_self_approved because approver is "eve", and author is "eve"
+  and 1 more
+  expected:
+    - approved:
+        - deployment d1 passes not_self_approved
+⚠ no example shows approver_set of approved failing
+⚠ no example shows approver_set of approved passing
+⚠ no example shows not_self_approved of approved failing
+
+∴ 2 examples: 1 passed, 1 failed
+"#.to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_vary_examples_is_the_same_all_most_some_3_strict_false() {
+    assert_eq!(
+        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::All)), Some(3)),
+        (
+            r#"✗ approval by someone else holds
+  the outcome doesn't agree on 4 of 4 variations
+  ✗ deployments[0].approver is now "ann"
+    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+  ✗ deployments[1].approver is now "cat"
+    no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
+  ✗ deployments[2].approver is now "eve"
+    no line says deployment d3 fails not_self_approved because approver is "eve", and author is "eve"
+  and 1 more
+  expected:
+    - approved:
+        - deployment d1 passes not_self_approved
+✓ an approver that stays holds
+  ✓ deployments[0].author is now "zed"
+⚠ no example shows approver_set of approved failing
+⚠ no example shows approver_set of approved passing
+⚠ no example shows not_self_approved of approved failing
+
+∴ 2 examples: 1 passed, 1 failed
+"#.to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_vary_examples_is_the_same_all_most_some_1_strict_false() {
+    assert_eq!(
+        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::All)), Some(1)),
+        (
+            r#"✗ approval by someone else holds
+  the outcome doesn't agree on 4 of 4 variations
+  ✗ deployments[0].approver is now "ann"
+    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+  and 3 more
+  expected:
+    - approved:
+        - deployment d1 passes not_self_approved
+✓ an approver that stays holds
+  ✓ deployments[0].author is now "zed"
+⚠ no example shows approver_set of approved failing
+⚠ no example shows approver_set of approved passing
+⚠ no example shows not_self_approved of approved failing
+
+∴ 2 examples: 1 passed, 1 failed
+"#.to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_vary_examples_is_the_same_failed_most_some_1_strict_false() {
+    assert_eq!(
+        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::Failed)), Some(1)),
+        (
+            r#"✗ approval by someone else holds
+  the outcome doesn't agree on 4 of 4 variations
+  ✗ deployments[0].approver is now "ann"
+    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+  and 3 more
+  expected:
+    - approved:
+        - deployment d1 passes not_self_approved
+⚠ no example shows approver_set of approved failing
+⚠ no example shows approver_set of approved passing
+⚠ no example shows not_self_approved of approved failing
+
+∴ 2 examples: 1 passed, 1 failed
+"#.to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_vary_examples_is_the_same_all_most_none_strict_false() {
+    assert_eq!(
+        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::All)), None),
+        (
+            r#"✗ approval by someone else holds
+  the outcome doesn't agree on 4 of 4 variations
+  ✗ deployments[0].approver is now "ann"
+    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+  ✗ deployments[1].approver is now "cat"
+    no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
+  ✗ deployments[2].approver is now "eve"
+    no line says deployment d3 fails not_self_approved because approver is "eve", and author is "eve"
+  ✗ deployments[3].approver is now "gus"
+    no line says deployment d4 fails not_self_approved because approver is "gus", and author is "gus"
+  expected:
+    - approved:
+        - deployment d1 passes not_self_approved
+✓ an approver that stays holds
+  ✓ deployments[0].author is now "zed"
+⚠ no example shows approver_set of approved failing
+⚠ no example shows approver_set of approved passing
+⚠ no example shows not_self_approved of approved failing
+
+∴ 2 examples: 1 passed, 1 failed
+"#.to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_fail_examples_is_the_same_plain_most_some_3_strict_true() {
+    assert_eq!(
+        text_of(&cli_policy(fail_examples()), true, None, Some(3)),
+        (
+            r#"failed: a deployment needs an approver
+  no line says deployment d2 fails approver_set because approver is ""
+  expected:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+  actual:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+        - deployment d2 fails approver_set because approver is ""
+passed: nobody approves their own deployment
+warning: no example shows approver_set of approved failing
+warning: no example shows approver_set of approved passing
+2 examples: 1 passed, 1 failed
+"#
+            .to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn the_text_of_pass_examples_is_the_same_plain_most_some_3_strict_true() {
+    assert_eq!(
+        text_of(&cli_policy(pass_examples()), true, None, Some(3)),
+        (
+            r#"passed: a deployment needs an approver
+passed: nobody approves their own deployment
+2 examples: 2 passed, 0 failed
+"#
+            .to_string(),
+            0
+        )
+    );
+}
+
+#[test]
+fn the_text_of_pass_examples_is_the_same_all_most_some_3_strict_true() {
+    assert_eq!(
+        text_of(
+            &cli_policy(pass_examples()),
+            true,
+            Some(&style(Show::All)),
+            Some(3)
+        ),
+        (
+            r#"✓ a deployment needs an approver
+✓ nobody approves their own deployment
+
+∴ 2 examples: 2 passed, 0 failed
+"#
+            .to_string(),
+            0
+        )
+    );
+}
