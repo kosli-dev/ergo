@@ -33,14 +33,16 @@ export const loadEngines = ({ opaWasm, rustWasm, sentencesWasm }, { opa, rust, s
     } catch (e) {
       failed("rust", e);
     }
+    let policy;
     try {
-      const policy = await opa.loadPolicy(opaWasm, undefined, { "time.parse_rfc3339_ns": parseTime });
-      const evaluate = timed((doc) => policy.evaluate(doc));
-      const run = makeRunner(evaluate);
-      loaded("opa", evaluate, (inputText, policyValue, paramsText) => run(reportDocument(inputText, policyValue, paramsText)));
+      policy = await opa.loadPolicy(opaWasm, undefined, { "time.parse_rfc3339_ns": parseTime });
     } catch (e) {
       failed("opa", e);
+      return;
     }
+    const evaluate = timed((doc) => policy.evaluate(doc));
+    const run = makeRunner(evaluate);
+    loaded("opa", evaluate, (inputText, policyValue, paramsText) => run(reportDocument(inputText, policyValue, paramsText)));
   })();
   return engines;
 };
