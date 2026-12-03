@@ -45,3 +45,9 @@ export const noteView = (layout) => [layout.left, layout.right].find((v) => v ==
 
 /** Says whether the colour legend is worth showing: some open pane shows Markdown or Blocks, the views that colour lines the way it says. */
 export const showsLegend = (layout) => [layout.left, layout.right].some((v) => v === "markdown" || v === "blocks");
+
+/** Says whether the page shows the Markdown tabs: true when the query string `search`, like `location.search`, has `markdown`. */
+export const markdownOn = (search) => new URLSearchParams(search).has("markdown");
+
+/** The views the pickers list: every view when `markdown` is true, else every view but those in `MARKDOWN_VIEWS`. */
+export const tabs = (markdown) => (markdown ? VIEWS : VIEWS.filter((v) => !MARKDOWN_VIEWS.includes(v)));
