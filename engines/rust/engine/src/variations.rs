@@ -20,6 +20,12 @@ pub struct Variation {
 impl Variation {
     /// What changed, as each place and its new value, built from [Variation::edits], like `deployments[0].approvers is now ["ann", "bob"]`. A `gets` change shows the list after the value was added: every item when it has 5 or fewer, and otherwise the added item between its neighbours, with the items before and after them as a count, like `[2 items, "dan", "ann", "eve", "fay"]`, or as the item itself when there is only one.
     pub fn changed(&self) -> String {
+        let removed: Vec<&[PathStep]> = self
+            .edits
+            .iter()
+            .filter(|edit| matches!(edit, Edit::GoesMissing { .. }))
+            .map(Edit::place)
+            .collect();
         let said: Vec<String> = self
             .edits
             .iter()
@@ -29,7 +35,7 @@ impl Variation {
                     Edit::GoesMissing { .. } => "missing".to_string(),
                     Edit::Gets {
                         path, index, value, ..
-                    } => match found(&self.input, path) {
+                    } => match found(&self.input, &moved(path, &removed)) {
                         Some(list) => window(list, *index),
                         None => return format!("{} gets {}", name(path, false), print(value)),
                     },
@@ -39,6 +45,26 @@ impl Variation {
             .collect();
         said.join(", and ")
     }
+}
+
+fn moved(path: &[PathStep], removed: &[&[PathStep]]) -> Vec<PathStep> {
+    path.iter()
+        .enumerate()
+        .map(|(at, step)| match step {
+            PathStep::Index(index) => PathStep::Index(
+                index
+                    - removed
+                        .iter()
+                        .filter(|place| {
+                            place.len() == at + 1
+                                && place[..at] == path[..at]
+                                && matches!(place[at], PathStep::Index(gone) if gone < *index)
+                        })
+                        .count(),
+            ),
+            key => key.clone(),
+        })
+        .collect()
 }
 
 const WHOLE: usize = 5;
