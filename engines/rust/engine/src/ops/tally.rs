@@ -201,9 +201,8 @@ fn reads_derived(derived: &Derived, hidden: &[&str]) -> bool {
         }
         Term::Counted(counted) => {
             reads_hidden_path(&counted.path, hidden)
-                || counted
-                    .whose
-                    .iter()
+                || all_whose(counted)
+                    .into_iter()
                     .any(|check| check_reads_hidden(check, hidden))
         }
         Term::Number(_) => false,
@@ -752,7 +751,7 @@ fn counted_walk<'a>(
     )
 }
 
-fn all_whose(counted: &Counted) -> Vec<&Check> {
+pub(crate) fn all_whose(counted: &Counted) -> Vec<&Check> {
     counted
         .keep
         .iter()
