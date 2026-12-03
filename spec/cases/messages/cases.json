@@ -14327,7 +14327,7 @@
     "cases": [
       {
         "description": "says which item of the list is missing",
-        "rules": ["message.cause", "message.from", "subjects.sentence"],
+        "rules": ["message.cause", "message.from", "subjects.sentence", "subjects.sentence.position"],
         "input": {"things": [{"x": 1}]},
         "results": [
           {
