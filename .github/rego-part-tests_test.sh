@@ -40,7 +40,7 @@ if PART=1 PARTS=5 .github/rego-part-tests.sh "$dir/out" "$dir/no-tests" >/dev/nu
 fi
 
 PART=1 PARTS=5 .github/rego-part-tests.sh "$dir/out" "$dir/recording"
-grep -q '^\^(data\.' "$dir/pattern" || { echo "the pattern is $(cat "$dir/pattern")"; exit 1; }
+grep -qF '^(data\.' "$dir/pattern" || { echo "the pattern is $(cat "$dir/pattern")"; exit 1; }
 
 if PART=1 PARTS=5 .github/rego-part-tests.sh "$dir/out" "$dir/test-fails" >/dev/null 2>&1; then
   echo "a failing opa test went unnoticed"

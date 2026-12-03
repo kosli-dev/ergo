@@ -115,6 +115,8 @@ jobs:
           .github/release-version-check_test.sh
       - name: Check the compiled-policy tests run in batches
         run: .github/compiled-tests_test.sh
+      - name: Check the tests-rego step fails when it can't build its test pattern
+        run: .github/rego-part-tests_test.sh
       - name: Check the property check
         run: .github/property-check_test.sh
       - name: Lint for likely bugs
@@ -164,10 +166,7 @@ jobs:
         shell: bash
         run: |
           .github/build-ergo.sh
-          if ! opa test engines/rego dist spec:spec examples:examples --ignore src --timeout 240s --coverage -r "$(.github/tests.sh | .github/test-pattern.sh)" > "$RUNNER_TEMP/coverage.json"; then
-            cat "$RUNNER_TEMP/coverage.json"
-            exit 1
-          fi
+          .github/rego-part-tests.sh "$RUNNER_TEMP/coverage.json"
           jq -e '.files["dist/ergo.rego"]' "$RUNNER_TEMP/coverage.json" > /dev/null
           jq -r '.files | to_entries[] | .key as $f | .value.not_covered[]? | range(.start.row; .end.row + 1) | "\($f):\(.)"' "$RUNNER_TEMP/coverage.json" | .github/build-ergo.sh where | sort -u > "$RUNNER_TEMP/not-covered-$PART.txt"
       - uses: actions/upload-artifact@v7
