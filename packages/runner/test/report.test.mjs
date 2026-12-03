@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseJson, reportTables, makeRunner, reportDocument, unroundable } from "../src/index.mjs";
+import { parseJson, reportTables, makeRunner, reportDocument, unroundable, parseTime } from "../src/index.mjs";
 
 test("JSON that does not parse is reported with what it was", () => {
   const out = parseJson("{", "input");
@@ -130,4 +130,37 @@ test("a subject's $applies row and its check rows share one row, whatever order 
       ['"1"', ["$applies", "ok"], true],
     ],
   );
+});
+
+const timeOf = (v) => {
+  try {
+    return JSON.stringify(parseTime(v));
+  } catch (e) {
+    return `${e.name}`;
+  }
+};
+
+test("parseTime reads zones, fractions of any length and refuses what the regex refused", () => {
+  assert.equal(timeOf("2024-01-02T03:04:05Z"), "1704164645000000000");
+  assert.equal(timeOf("2024-01-02T03:04:05.5Z"), "1704164645500000000");
+  assert.equal(timeOf("2024-01-02T03:04:05.1234567899999Z"), "1704164645123456789");
+  assert.equal(timeOf("2024-01-02T03:04:05.123+02:00"), "1704157445123000000");
+  assert.equal(timeOf("2024-01-02T03:04:05.Z"), "RangeError");
+  assert.equal(timeOf("2024-01-02T03:04:05"), `${BigInt(Date.parse("2024-01-02T03:04:05")) * 1000000n}`);
+  assert.equal(timeOf("2024-01-02T03:04:05." + "0".repeat(5000) + "Z"), "1704164645000000000");
+  assert.equal(timeOf("short"), "TypeError");
+  assert.equal(timeOf(""), "TypeError");
+  assert.equal(timeOf("2024-01-02T03:04:05\nZ"), "TypeError");
+  assert.equal(timeOf("2024-01-02\nT03:04:05Z"), "TypeError");
+  assert.equal(timeOf("2024-01-02T03:04:05Z\n"), "TypeError");
+  assert.equal(timeOf("2024-01-02T03:04:05 Z"), "TypeError");
+});
+
+test("unroundable trims trailing zeros of long runs and keeps what they mean", () => {
+  const z = (n) => "0".repeat(n);
+  assert.deepEqual(
+    unroundable(`{"a": 1${z(30)}, "b": 0.${z(40)}1, "c": 0.${z(40)}, "d": 1.5${z(30)}, "e": 12345678901234567890${z(30)}, "f": 1.${z(20)}1}`),
+    [`12345678901234567890${z(30)}`, `1.${z(20)}1`],
+  );
+  assert.deepEqual(unroundable(`{"a": 0.0, "b": 100e-2, "c": 1${z(5000)}e-5000}`), []);
 });
