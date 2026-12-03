@@ -72,6 +72,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of tests whose m named by pr.key is 1 is 0",
+        "count of tests whose m named by pr.key is 1 is 0",
+        &[],
+        &[],
+    ),
+    (
         "every e of tests whose kind is \"unit\" is \"passed\"",
         "every e of tests whose kind is \"unit\" is \"passed\"",
         &[],
@@ -467,6 +473,22 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "count of zw whose k is at most y.rv is at most x.n",
         &[],
         &[],
+    ),
+    (
+        "count of zw whose k is in y.rv is at most x.n",
+        "count of zw whose k is in y.rv is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zw.k that is at most y.rv is at most x.n",
+        "sum of zw.k that is at most y.rv is at most x.n",
+        &[
+            "that y.rv: sum of adds up numbers, which have no fields, so y.rv can't be read from one: to read the subject's y.rv, write \u{1}.y.rv",
+        ],
+        &[
+            "that y.rv: sum of adds up numbers, which have no fields, so y.rv can't be read from one: to read the subject's y.rv, write \u{1}.y.rv",
+        ],
     ),
     (
         "count of zw.k that exists is at most x.n",
