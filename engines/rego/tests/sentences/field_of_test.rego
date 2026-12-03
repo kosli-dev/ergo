@@ -209,6 +209,26 @@ test_a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_no
 	ergo._s_self_problems(ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`).assertions) == set()
 }
 
+test_a_sum_of_a_field_in_front_of_a_list_is_written_wrong_as_the_dot_path_when_its_that_reads_a_name_against_the_number if {
+	every pair in [
+		[`sum of m that is not n of tests whose kind is "unit" is 1`, `sum of tests.m that is not n is 1`],
+		[`sum of m that is not n named by key of tests whose kind is "unit" is 1`, `sum of tests.m that is not n named by key is 1`],
+		[`sum of distinct m that is at least lo of tests whose kind is "unit" is 1`, `sum of distinct tests.m that is at least lo is 1`],
+	] {
+		ergo._s_self_problems(ergo._sentence(pair[1]).assertions) != set()
+		ergo._s_self_problems(ergo._sentence(pair[0]).assertions) == ergo._s_self_problems(ergo._sentence(pair[1]).assertions)
+	}
+	every text in [
+		`sum of m that is not 2 of tests whose kind is "unit" is 1`,
+		`sum of m that is at least $params.lo of tests whose kind is "unit" is 1`,
+		`sum of m of tests whose kind is k is 1`,
+		`count of m that is not n of tests whose kind is "unit" is 1`,
+	] {
+		ergo._s_self_problems(ergo._sentence(text).assertions) == set()
+	}
+	ergo._s_line_self(`sum of m that is not t.n of tests whose kind is "unit" is 1`, ergo._s_names({"t"}, set())) == set()
+}
+
 test_the_gate_that_runs_a_check_lets_a_field_of_the_items_a_whose_keeps_run_in_a_tally_and_after_distinct if {
 	every text in [
 		`every status of tests is "passed"`,

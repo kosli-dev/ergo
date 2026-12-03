@@ -785,6 +785,42 @@ fn a_sum_whose_whose_reads_a_name_against_the_focus_names_the_first_one() {
 }
 
 #[test]
+fn a_sum_of_a_field_in_front_of_a_list_is_written_wrong_as_the_dot_path_when_its_that_reads_a_name_against_the_number() {
+    for (field, dotted) in [
+        (
+            "sum of m that is not n of tests whose kind is \"unit\" is 1",
+            "sum of tests.m that is not n is 1",
+        ),
+        (
+            "sum of m that is not n named by key of tests whose kind is \"unit\" is 1",
+            "sum of tests.m that is not n named by key is 1",
+        ),
+        (
+            "sum of distinct m that is at least lo of tests whose kind is \"unit\" is 1",
+            "sum of distinct tests.m that is at least lo is 1",
+        ),
+    ] {
+        assert_ne!(problems(dotted), none(), "{dotted}");
+        assert_eq!(problems(field), problems(dotted), "{field}");
+    }
+    for fine in [
+        "sum of m that is not 2 of tests whose kind is \"unit\" is 1",
+        "sum of m that is at least $params.lo of tests whose kind is \"unit\" is 1",
+        "sum of m of tests whose kind is k is 1",
+        "count of m that is not n of tests whose kind is \"unit\" is 1",
+    ] {
+        assert_eq!(problems(fine), none(), "{fine}");
+    }
+    assert_eq!(
+        problems_with(
+            "sum of m that is not t.n of tests whose kind is \"unit\" is 1",
+            &["t"]
+        ),
+        none()
+    );
+}
+
+#[test]
 fn a_for_item_whose_is_compared_with_the_aliases_before_it() {
     let message = one(
         "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
