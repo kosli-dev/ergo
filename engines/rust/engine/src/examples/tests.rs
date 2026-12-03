@@ -930,6 +930,19 @@ fn a_name_that_is_not_in_tests_values_is_refused() {
 }
 
 #[test]
+fn a_name_that_cannot_name_a_value_is_not_also_said_to_be_missing() {
+    for name in ["params", "input", "every"] {
+        let Err(message) = read_with_values(
+            json!({"own": 1}),
+            json!([format!("d.environment becomes the value {name}")]),
+        ) else {
+            panic!("{name} was accepted");
+        };
+        assert_eq!(message, format!("example a: when line 1: {name} can't name a value"));
+    }
+}
+
+#[test]
 fn tests_values_that_are_not_an_object_are_refused() {
     for values in [json!([]), json!(null), json!("own"), json!(1)] {
         assert_eq!(
