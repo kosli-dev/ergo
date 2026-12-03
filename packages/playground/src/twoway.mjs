@@ -97,7 +97,7 @@ export const loadKept = (name, source, edit, markdown) => {
   const sample = fromMarkdown(EMPTY, source);
   const kept = edit.shape === "yaml" ? fromYaml(sample, edit.text) : fromMarkdown(sample, edit.text);
   if (edit.dropped) return { kept, note: `Your saved edit of ${name} was dropped, because the sample changed since you made it.` };
-  if (edit.shape === "yaml" || compiled(edit.text).policy) return { kept, note: null };
+  if (edit.shape === "yaml" || !edit.edited || compiled(edit.text).policy) return { kept, note: null };
   const where = markdown ? "Fix it in the Markdown tab." : "Add ?markdown to the address to fix it in the Markdown tab.";
   return { kept, note: `Your edit of ${name}, saved as Markdown, has problems, so it can't become YAML. ${where}` };
 };
