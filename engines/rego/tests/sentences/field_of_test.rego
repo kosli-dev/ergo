@@ -378,3 +378,8 @@ test_item_0_in_front_of_a_field_of_a_list_with_a_whose_still_doesnt_parse if {
 test_a_pick_after_a_field_with_nothing_after_the_list_still_doesnt_parse if {
 	ergo._sentence(`first of status of tests whose kind is "unit"`) == {"problems": ["doesn't parse"]}
 }
+
+test_a_pick_in_front_of_a_field_beside_another_assertion_still_doesnt_parse if {
+	ergo._sentence(`first of status of tests whose kind is "unit" is "passed" and every y is 1`) == {"problems": ["doesn't parse"]}
+	ergo._sentence(`every y is 1 and last of status of tests whose kind is "unit" is "passed"`) == {"problems": ["doesn't parse"]}
+}

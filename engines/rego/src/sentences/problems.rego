@@ -452,12 +452,12 @@ _s_problems(text, pat) := [concat("", ["unclosed quote at column ", _json_text(c
 	regex.match(`(?: named +by +|\[)\$(?:params|input)(?:[^.A-Za-z0-9_]|$)`, text)
 } else := [concat("", ["nothing after the path at column ", _json_text(count(text) + 1), `: expected a phrase, like "is" or "exists"`])] if {
 	regex.match(pat.quantified_path, text)
+} else := sort(((_s_sentence_problems({"assertions": [pick]}, pat) | _s_text_names(text)) | {_s_pick_place})) if {
+	pick := _s_pick_field_in(text, pat)
 } else := [_s_bare_and] if {
 	_s_bare_and_in(text, pat)
 } else := [_s_distinct_misplaced] if {
 	_s_distinct_misplaced_in(text, pat)
-} else := sort(_s_sentence_problems({"assertions": [pick]}, pat) | {_s_pick_place}) if {
-	pick := _s_pick_field_in(text, pat)
 } else := ["doesn't parse"]
 
 _s_pick_place := `a pick goes on a for line, like "for: first of items whose ok is true as x"`
