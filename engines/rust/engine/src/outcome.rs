@@ -64,7 +64,7 @@ pub fn read_id(text: &str) -> Option<(Value, &str)> {
     (end > 0).then(|| (word_value(&text[..end]), &text[end..]))
 }
 
-/// A check line, read: `<subject> <id> passes <check>`, or `fails <check>` with an optional `because <message>`.
+/// A check line, read: `<subject> <id> passes <check>`, or `fails <check>`, which may carry `with cause <cause>` before the optional `because <message>`.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct CheckLine {
     /// The subject's name, as the policy writes it.
@@ -615,7 +615,7 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
     )))
 }
 
-/// The line for any report row, even one `--format outcome` leaves out, like a subject in scope, with the cause of a failed check row after `with cause`: the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
+/// The line for any report row, even one `--format outcome` leaves out, like a subject in scope, the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
 pub(crate) fn said(row: &Value, policy: &Value) -> Result<String, String> {
     said_line(row, policy, true)
 }
