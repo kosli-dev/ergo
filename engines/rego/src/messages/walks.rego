@@ -600,6 +600,7 @@ else := _side_paths(side)
 
 _m_tally(subj, side) := [[s, concat("", [_path_name(path), " is ", _m_state_word(s)])]] if {
 	path := side[_basic_form(side)]
+	not side.kept
 	not _walk_keys({"path": path}, subj)
 	s := _walk_read_state(subj, path)
 	s in _no_value_states
@@ -607,6 +608,7 @@ _m_tally(subj, side) := [[s, concat("", [_path_name(path), " is ", _m_state_word
 
 _m_tally(subj, side) := [["unusable", c] | some c in _m_parent_clause(subj, {"op": "present", "path": path}, _input_name(path)); not _m_walk_through_list(subj, path)] if {
 	path := side[_basic_form(side)]
+	not side.kept
 	not _walk_keys({"path": path}, subj)
 	_walk_read_state(subj, path) == "unusable"
 }
