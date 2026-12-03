@@ -339,3 +339,42 @@ test_a_plus_in_the_that_of_a_tally_of_a_field_in_front_of_a_list_is_not_supporte
 	}
 	ergo._s_unsupported(ergo._sentence(`count of m that is days elapsed from x to y of tests whose kind is "unit" is 1`)) == set()
 }
+
+_pick_place := `a pick goes on a for line, like "for: first of items whose ok is true as x"`
+
+test_a_pick_in_front_of_a_field_of_a_list_with_a_whose_is_written_wrong_for_each_pick_word if {
+	every pick in ["first of", "last of", "item 2 of", "item 12 of", "item 2 from last of"] {
+		ergo._sentence(concat(" ", [pick, `status of tests whose kind is "unit" is "passed"`])) == {"problems": [_pick_place]}
+	}
+}
+
+test_a_pick_in_front_of_a_field_with_that_and_whose_dots_or_quotes_is_written_wrong if {
+	every text in [
+		`first of status that is "passed" of tests whose kind is "unit" is "passed"`,
+		`first of status of tests whose kind is "unit" and whose cost is at least 1 is "passed"`,
+		`last of detail.status of tests whose kind is "unit" is "passed"`,
+		`last of "status" of tests whose kind is "unit" is "passed"`,
+	] {
+		ergo._sentence(text) == {"problems": [_pick_place]}
+	}
+}
+
+test_a_pick_in_front_of_a_field_keeps_the_problems_the_rest_of_the_sentence_has if {
+	ergo._sentence(`first of status of tests whose kind is "unit" is not null`) == {"problems": [`"is not null" is written "exists"`, _pick_place]}
+}
+
+test_a_pick_with_no_whose_after_the_list_still_doesnt_parse if {
+	ergo._sentence(`first of status of tests is "passed"`) == {"problems": ["doesn't parse"]}
+}
+
+test_a_pick_of_a_list_with_a_whose_and_no_field_still_says_where_the_whose_goes if {
+	ergo._sentence(`first of tests whose kind is "unit" exists`) == {"problems": ["a whose goes after every, some, count of or sum of"]}
+}
+
+test_item_0_in_front_of_a_field_of_a_list_with_a_whose_still_doesnt_parse if {
+	ergo._sentence(`item 0 of status of tests whose kind is "unit" is "passed"`) == {"problems": ["doesn't parse"]}
+}
+
+test_a_pick_after_a_field_with_nothing_after_the_list_still_doesnt_parse if {
+	ergo._sentence(`first of status of tests whose kind is "unit"`) == {"problems": ["doesn't parse"]}
+}
