@@ -274,7 +274,7 @@ _for_said_parts(check, subj) := {"all": line, "said": said} if {
 }
 
 _for_sentence_parts(subj, one) := {
-	"count": [x | some c in _walk_count_conds(one); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")],
+	"count": array.concat(_for_subject_keys_said(one), [x | some c in _walk_count_conds(one); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")]),
 	"nested": _for_conds_said(subj, _for_nested_conds(one)),
 	"conds": [x | some c in _for_sentence_conds(one); some x in array.concat(_m_cond_root_said(subj, c), _m_walked_root_said(c))],
 }

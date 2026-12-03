@@ -380,14 +380,16 @@ _root_keys_unread(c) := array.concat(
 		v := input["ergo/names"][name]
 		not is_string(v)
 	],
-	[[_fk_text(step), v] |
-		some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
-		subject := _fb({}, step)
-		is_object(subject)
-		v := object.get(subject, _fk(step), _absent)
-		not is_string(v)
-	],
+	_subject_keys_unread(c),
 )
+
+_subject_keys_unread(c) := [[_fk_text(step), v] |
+	some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
+	subject := _fb({}, step)
+	is_object(subject)
+	v := object.get(subject, _fk(step), _absent)
+	not is_string(v)
+]
 
 _present_on_focus(c) if {
 	c.op == "present"
