@@ -54,9 +54,9 @@ const buildWasm = () => {
     copyFileSync(join(root, "dist", "ergo.rego"), join(dir, "src", "ergo.rego"));
     writeFileSync(
       join(dir, "src", "editor.rego"),
-      "package editor\n\nimport data.ergo\n\nreport := ergo.report(input.input, input.policy, input.params)\n",
+      "package editor\n\nimport data.ergo\n\nreport := ergo.report(input.input, input.policy, input.params)\n\ncompile := ergo.compile(input.policy)\n",
     );
-    execFileSync("opa", ["build", "-t", "wasm", "-e", "editor/report", "-o", join(dir, "bundle.tar.gz"), join(dir, "src")], { stdio: "inherit" });
+    execFileSync("opa", ["build", "-t", "wasm", "-e", "editor/report", "-e", "editor/compile", "-o", join(dir, "bundle.tar.gz"), join(dir, "src")], { stdio: "inherit" });
     execFileSync("tar", ["-xzf", join(dir, "bundle.tar.gz"), "-C", dir, "/policy.wasm"], { stdio: "ignore" });
     return readFileSync(join(dir, "policy.wasm")).toString("base64");
   } finally {

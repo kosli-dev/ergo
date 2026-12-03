@@ -1,0 +1,20 @@
+ergo_spec: "{{spec}}"
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  four_eyes:
+    subject: deployment
+    checks:
+      not_by_author:
+        for: every approvers as approver
+        assert: approver does not equal author
+
+tests:
+  examples:
+    - name: quoted
+      input: {deployments: [{id: d1, author: ann, approvers: [ann]}]}
+      outcome:
+        - four_eyes:
+            - deployment d1 passes not_by_author

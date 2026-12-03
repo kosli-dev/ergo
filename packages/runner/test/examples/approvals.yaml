@@ -1,0 +1,33 @@
+ergo_spec: "{{spec}}"
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks:
+      approver_set: approver is a non-empty string
+      not_self_approved: approver does not equal author
+
+tests:
+  examples:
+    - name: a deployment needs an approver
+      input:
+        deployments:
+          - {id: d1, author: ann}
+          - {id: d2, author: ann, approver: bob}
+      outcome:
+        - approved:
+            - deployment d1 fails approver_set because approver is missing
+            - deployment d2 passes approver_set
+
+    - name: nobody approves their own deployment
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+          - {id: d2, author: cat, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 passes not_self_approved
+            - deployment d2 fails not_self_approved
