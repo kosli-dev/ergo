@@ -157,6 +157,34 @@ impl Parser {
                 }
             }
         }
+        for (position, j) in self.after_position(i) {
+            for (mut field, k) in self.field_of(j) {
+                field.path.position = Some(position.clone());
+                for (path, m) in self.plain_path(k, Side::Left) {
+                    for (whose, w) in self.whose_opt(m) {
+                        if whose.is_none() {
+                            continue;
+                        }
+                        let Some(p) = self.ws(w) else { continue };
+                        for (phrase, end) in self.phrase(p, false) {
+                            let assertion = Assertion::Quantified {
+                                quantifier: Quantifier::Every,
+                                path: path.clone(),
+                                options: ListOptions {
+                                    distinct: false,
+                                    member: false,
+                                    if_any: false,
+                                },
+                                whose: chain_items(&whose),
+                                field: Some(field.clone()),
+                                phrase,
+                            };
+                            out.push(((assertion, Vec::new()), end));
+                        }
+                    }
+                }
+            }
+        }
         for (path, j) in self.path_left(i) {
             let mut starts = vec![(j, Vec::new())];
             if self.lenient {
@@ -233,7 +261,22 @@ impl Parser {
     }
 
     pub(crate) fn read_check(&self) -> Option<(Check, Notes)> {
-        self.whole(self.assertions(0)).map(|chain| {
+        let alone = |chain: &Chain<Noted<Assertion>>| {
+            let items = chain_items(chain);
+            items.len() == 1
+                || !items.iter().any(|(assertion, _)| {
+                    matches!(
+                        assertion,
+                        Assertion::Quantified { field: Some(field), .. } if field.path.position.is_some()
+                    )
+                })
+        };
+        let reads = self
+            .assertions(0)
+            .into_iter()
+            .filter(|(chain, _)| alone(chain))
+            .collect();
+        self.whole(reads).map(|chain| {
             let (assertions, notes) = flatten(&chain);
             (Check { assertions }, notes)
         })
