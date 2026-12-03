@@ -366,8 +366,9 @@ test("examples refuse a number the page would round in tests, on both engines, a
   };
   refuses(bigExample, "9007199254740993");
   refuses(bigExample.replace("9007199254740993", "1e400"), "1e400");
-  refuses(`${bigExample}  values:\n    big: 0.1000000000000000055511151231257827\n`, "0.1000000000000000055511151231257827");
-  refuses(`${bigExample}  params: {a: 12345678901234567890}\n`, "12345678901234567890");
+  const exact = bigExample.replace("9007199254740993", "1.5e2");
+  refuses(`${exact}  values:\n    big: 0.1000000000000000055511151231257827\n`, "0.1000000000000000055511151231257827");
+  refuses(`${exact}  params: {a: 12345678901234567890}\n`, "12345678901234567890");
   refuses(bigExample.replace("9007199254740993", ".inf"), ".inf");
   refuses(bigExample.replace("9007199254740993", "0xFFFFFFFFFFFFFFFFF"), "0xFFFFFFFFFFFFFFFFF");
   refuses(bigExample.replace("n: 9007199254740993", "9007199254740993: 1"), "9007199254740993");

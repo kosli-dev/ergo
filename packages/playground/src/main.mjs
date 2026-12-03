@@ -623,7 +623,7 @@ const examplesFound = () => {
   const key = `${engine}\n${kept.yaml}`;
   if (ranExamples.key === key) return ranExamples;
   try {
-    ranExamples = { key, found: runExamples(testers[engine], kept.policy), message: null };
+    ranExamples = { key, found: runExamples(testers[engine], kept.policy, kept.yaml), message: null };
   } catch (e) {
     ranExamples = { key, found: null, message: e.stopped || e.kind !== "engine" ? e.message : engineMessage(engine, "run", e.message) };
   }

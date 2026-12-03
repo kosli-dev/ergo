@@ -1,4 +1,4 @@
-import { isMap, isSeq, parse, parseDocument, stringify } from "yaml";
+import { isMap, isScalar, isSeq, parse, parseDocument, stringify, visit } from "yaml";
 import { unroundable } from "./report.mjs";
 
 const FUNCTIONS = ["exampleRuns", "exampleResults", "outcome"];
@@ -60,16 +60,50 @@ const engineOf = (reports) => {
 
 const HAS_TESTS = ["tests", "examples", "example_params"];
 
+const DECIMAL = /^[-+]?(\d|\.\d)[\d.]*([eE][-+]?\d+)?$/;
+
+const wholeDiffers = (source, value) => {
+  try {
+    return BigInt(source) !== BigInt(value);
+  } catch {
+    return false;
+  }
+};
+
+const roundedNumbers = (yamlText) => {
+  const doc = parseDocument(yamlText);
+  if (doc.errors.length || !isMap(doc.contents)) return [];
+  const found = [];
+  for (const key of HAS_TESTS) {
+    const node = doc.contents.get(key, true);
+    if (node === undefined) continue;
+    visit(node, {
+      Scalar(_, one) {
+        if (!isScalar(one) || typeof one.value !== "number" || typeof one.source !== "string") return;
+        const { value, source } = one;
+        if (!Number.isFinite(value)) found.push(source);
+        else if (DECIMAL.test(source)) found.push(...unroundable(source.replace(/^([-+]?)\./, "$10.").replace(/^\+/, "")));
+        else if (Number.isInteger(value) && wholeDiffers(source, value)) found.push(source);
+      },
+    });
+  }
+  return [...new Set(found)];
+};
+
 /**
  * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, and `checker` comes from `makeChecker`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
  *
  * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, warnings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, and `summary` is `{examples, passed, failed}`.
  *
+ * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this throws an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
+ *
  * Throws an error whose `kind` says what went wrong: `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
  */
-export const examples = (tester, policy) => {
+export const examples = (tester, policy, source) => {
   if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
   const checker = usable(tester.checker);
+  const rounded = typeof source === "string" ? roundedNumbers(source) : [];
+  if (rounded.length) throw error("written", `The page would round ${rounded.join(", ")}, so the examples wouldn't hold the numbers as written.`);
   const policyText = JSON.stringify(policy);
   const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText));
   if (!Array.isArray(runs)) throw unreadable();
