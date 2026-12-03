@@ -38,3 +38,13 @@ test("an engine that fails to load is named in errors and the other still loads"
   assert.match(engines.errors.opa, /^The Rego engine didn't load: /);
   assert.deepEqual(engines.runners, {});
 });
+
+test("an onChange that throws after the Rego engine loaded does not make it an error", async () => {
+  let changes = 0;
+  const engines = loadEngines(wasm, glue, () => {
+    if (++changes === 2) throw new Error("render failed");
+  });
+  await engines.ready.catch(() => {});
+  assert.equal(engines.errors.opa, undefined);
+  assert.equal(typeof engines.runners.opa, "function");
+});
