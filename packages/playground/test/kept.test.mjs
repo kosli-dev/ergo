@@ -141,3 +141,8 @@ test("a saved edit still loads when an older one of the same sample was dropped"
   assert.equal(kept.yaml, withTests);
   assert.match(note, /was dropped/);
 });
+
+test("a sample whose Markdown has problems loads with no note when it wasn't edited", () => {
+  const { source } = readSample("mistyped-fields");
+  assert.deepEqual(loadKept("mistyped fields", source, { text: source, shape: "markdown", edited: false, dropped: false }, true), { kept: { ...EMPTY, markdown: source }, note: null });
+});
