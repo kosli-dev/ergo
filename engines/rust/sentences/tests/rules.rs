@@ -785,7 +785,8 @@ fn a_sum_whose_whose_reads_a_name_against_the_focus_names_the_first_one() {
 }
 
 #[test]
-fn a_sum_of_a_field_in_front_of_a_list_is_written_wrong_as_the_dot_path_when_its_that_reads_a_name_against_the_number() {
+fn a_sum_of_a_field_in_front_of_a_list_is_written_wrong_as_the_dot_path_when_its_that_reads_a_name_against_the_number()
+ {
     for (field, dotted) in [
         (
             "sum of m that is not n of tests whose kind is \"unit\" is 1",
