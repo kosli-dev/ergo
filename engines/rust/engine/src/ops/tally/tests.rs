@@ -2647,7 +2647,8 @@ fn a_whose_of_the_items_a_field_is_kept_from_that_reads_a_hidden_alias_makes_its
 }
 
 #[test]
-fn a_field_with_a_dot_in_front_of_a_tally_list_reads_the_items_own_field_and_not_the_alias_of_its_name() {
+fn a_field_with_a_dot_in_front_of_a_tally_list_reads_the_items_own_field_and_not_the_alias_of_its_name()
+ {
     let input = json!({"things": [{"id": "t", "envs": ["passed"], "tests": [
         {"kind": "unit", "d": 1, "s": {"x": 1}},
         {"kind": "unit", "d": 2, "s": {"x": 2}},
@@ -2664,7 +2665,10 @@ fn a_field_with_a_dot_in_front_of_a_tally_list_reads_the_items_own_field_and_not
     for (name, sentence) in [
         ("d", "count of .d of tests whose kind is \"unit\" is 2"),
         ("d", "sum of .d of tests whose kind is \"unit\" is 3"),
-        ("d", "count of distinct .d of tests whose kind is \"unit\" is 2"),
+        (
+            "d",
+            "count of distinct .d of tests whose kind is \"unit\" is 2",
+        ),
         ("s", "sum of .s.x of tests whose kind is \"unit\" is 3"),
     ] {
         let scope = Scope::new().with_for_alias(name);
