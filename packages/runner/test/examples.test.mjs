@@ -349,3 +349,32 @@ test("Add as example refuses what it can't add without changing the YAML, and sa
   refused("{}", { outcomeText: "a: [" }, "The outcome lines aren't a list, so they can't be an example.");
   refused("{}", { outcomeText: "a: 1\n" }, "The outcome lines aren't a list, so they can't be an example.");
 });
+
+const roundedPolicy = (tests) => `checks: {limit: n is at most limit}\ntests:\n${tests}`;
+const bigExample = "  examples:\n    - name: one over the limit passes\n      input: {items: [{id: a, n: 9007199254740993, limit: 9007199254740992}]}\n      outcome: [{small: [item a passes limit]}]\n";
+
+test("examples refuse a number the page would round in tests, on both engines, and never pass the example", () => {
+  const refuses = (tests, shown) => {
+    const text = roundedPolicy(tests);
+    for (const name of ["opa", "rust"]) {
+      assert.throws(
+        () => examples(engines.testers[name], parseYaml(text), text),
+        (e) => e.kind === "written" && e.message === `The page would round ${shown}, so the examples wouldn't hold the numbers as written.`,
+        name,
+      );
+    }
+  };
+  refuses(bigExample, "9007199254740993");
+  refuses(bigExample.replace("9007199254740993", "1e400"), "1e400");
+  refuses(`${bigExample}  values:\n    big: 0.1000000000000000055511151231257827\n`, "0.1000000000000000055511151231257827");
+  refuses(`${bigExample}  params: {a: 12345678901234567890}\n`, "12345678901234567890");
+  refuses(bigExample.replace("9007199254740993", ".inf"), ".inf");
+  refuses(bigExample.replace("9007199254740993", "0xFFFFFFFFFFFFFFFFF"), "0xFFFFFFFFFFFFFFFFF");
+  refuses(bigExample.replace("n: 9007199254740993", "9007199254740993: 1"), "9007199254740993");
+});
+
+test("examples accept numbers a JavaScript number holds exactly, and numbers outside tests", () => {
+  const ok = bigExample.replace("9007199254740993", "1.5e2");
+  const text = `${roundedPolicy(ok)}other: 9007199254740993\n`;
+  for (const name of ["opa", "rust"]) assert.equal(examples(engines.testers[name], parseYaml(text), text).examples.length, 1, name);
+});
