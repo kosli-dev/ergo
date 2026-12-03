@@ -253,19 +253,28 @@ _basic_inputs(subj, side) := _tally_inputs(subj, side, r) if {
 }
 
 _tally_inputs(subj, side, t) := array.concat(
-	[
-		{"name": side.text, "value": object.get(t, "value", null), "locations": t.locations, "ergo/worked": true},
-		_tally_list_input(t),
-	],
+	array.concat(
+		[
+			{"name": side.text, "value": object.get(t, "value", null), "locations": t.locations, "ergo/worked": true},
+			_tally_list_input(t),
+		],
+		[_tally_list_input(t.listed) | _ = t.listed],
+	),
 	_merged_inputs(array.concat(
-		_conds_named_inputs(subj, object.get(side, "whose", [])),
-		_input_ref_inputs(object.get(side, "whose", [])),
+		_conds_named_inputs(subj, _tally_all_whose(side)),
+		_input_ref_inputs(_tally_all_whose(side)),
 	)),
 )
 
+_tally_all_whose(side) := array.concat(object.get(side, ["kept", "whose"], []), object.get(side, "whose", []))
+
 _tally_list_input(t) := {"name": t.list, "value": t.values, "locations": t.locations, "ergo/outcome": t["ergo/outcome"]} if _ = t["ergo/outcome"]
 
-else := {"name": t.list, "value": t.values, "locations": t.locations}
+else := {"name": t.list, "value": t.values, "locations": t.locations} if _ = t.list
+
+else := {"name": t.name, "value": t.values, "locations": t.locations, "ergo/outcome": t["ergo/outcome"]} if _ = t["ergo/outcome"]
+
+else := {"name": t.name, "value": t.values, "locations": t.locations}
 
 _basic_inputs(subj, side) := [_number_input(side.text, _first_or_null([x | x := _basic_value(subj, side)]), [from, to]), from, to] if {
 	_basic_form(side) == "elapsed"
@@ -294,8 +303,18 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	not _walk_keys({"path": path}, subj)
 	st := _tally_list_state(subj, path)
 } else := r if {
+	lw := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)
+	lw.walked == set()
+	stop := _walk_stop(lw)
+	kside := {"count_of": side.kept.path, "whose": side.kept.whose}
+	states := (({x.cause | some x in lw.fails} | {x.cause | some x in stop}) | {fl | some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}) | _tally_keep_states(subj, kside, lw)
+	r := {"states": states, "list": side.kept.name, "values": [], "locations": [], "listed": object.union({"name": _walk_name(side.kept.path, lw.walked), "values": [], "locations": []}, _tally_stop_outcome(subj, side.kept.path, stop))}
+} else := r if {
 	f := _basic_form(side)
-	w := _walk(_walk_start({"path": side[f]}, subj), _walk_keys(_tally_walked(side, side[f]), subj), true)
+	kw := [x | side.kept; x := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)]
+	kj := [_tally_keep(side.kept, x) | some x in kw]
+	count(kj) == count(kw)
+	w := _walk(object.union(_walk_start({"path": side[f]}, subj), {"keep": [j.n, j.ks] | some j in kj}), _walk_keys(_tally_walked(side, side[f]), subj), true)
 	flaws := [_cond_flaw(c) | some c in side.whose]
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
 	judged := [_tally_judge(side, e, flaws, w, long) | some e in w.items]
@@ -306,9 +325,37 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	judged_states := {c | some j in judged; some c in j.states}
 	flaw_states := {fl | some fl in flaws; fl != ""}
 	root_flaw_states := {fl | some c in _marked_whose(side.whose); fl := _root_read_flaw(subj, c); fl != ""}
-	states := ((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | root_flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)
-	r := object.union(object.union({"states": states, "list": _walk_name(side[f], w.walked), "values": [_walk_value(e.v, e, w) | some e in w.items], "locations": _walk_locations(w)}, _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop))
+	kept_states := {s | some j in kj; some s in j.states} | {fl | side.kept; some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}
+	keep_states := {s | some lw in kw; some s in _tally_keep_states(subj, {"count_of": side.kept.path, "whose": side.kept.whose}, lw)}
+	states := ((((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | root_flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)) | kept_states) | keep_states
+	locations := _walk_locations(w)
+	shown := [i | some i, _ in w.items; _tally_shown(side, judged[i])]
+	listed := {"listed": {"name": _walk_name(side.kept.path, lw.walked), "values": [_walk_value(e.v, e, lw) | some e in lw.items], "locations": _walk_locations(lw)} | some lw in kw}
+	r := object.union(object.union(object.union({"states": states, "list": _tally_list_name(side, _walk_name(side[f], w.walked)), "values": [_walk_value(w.items[i].v, w.items[i], w) | some i in shown], "locations": [locations[i] | some i in shown]}, _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop)), listed)
 }
+
+_tally_shown(side, _) if not side.kept
+
+_tally_shown(side, j) if {
+	side.kept
+	j.read
+}
+
+_tally_list_name(side, name) := side.kept.name if side.kept
+
+else := name
+
+_tally_keep(kept, lw) := {"n": max(lw.walked), "ks": ks, "states": states} if {
+	lw.walked != set()
+	kside := {"whose": kept.whose}
+	flaws := [_cond_flaw(c) | some c in kept.whose]
+	long := _long_text(json.marshal([e.iv | some e in lw.items]))
+	judged := [_tally_judge(kside, e, flaws, lw, long) | some e in lw.items]
+	ks := {e.i | some i, e in lw.items; judged[i].kept; judged[i].states == set()}
+	states := ({c | some j in judged; some c in j.states} | {fl | some fl in flaws; fl != ""}) | ({x.cause | some x in lw.fails} | {x.cause | some x in _walk_stop(lw)})
+}
+
+_tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _tally_keyed_root_states(subj, kside, lw.items)) | _whose_alias_or_parent_key_states(kside)
 
 _whose_alias_or_parent_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _alias_or_parent_keys_unread(c)}
 

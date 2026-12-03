@@ -104,8 +104,6 @@ test_a_sum_of_terms_that_starts_with_a_number_prints_with_no_field_in_front_of_a
 
 _that_of := "a that in front of the list can't have of on its right side: put the list on a for line"
 
-_field_of_unsupported := "count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line"
-
 test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 	every text in [
 		`every status that is first of build.allowed of tests whose kind is "unit" is "passed"`,
@@ -144,14 +142,10 @@ test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wron
 	ergo._sentence(`every "count" of tests is 1`) == ergo._sentence(`every tests.count is 1`)
 }
 
-test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_distinct if {
+test_a_field_of_the_items_a_whose_keeps_runs_in_a_tally_after_distinct_and_after_every_or_some if {
 	every text in [
 		`sum of cost of tests whose kind is "unit" is at most 15`,
 		`count of distinct status of tests whose kind is "unit" is 2`,
-	] {
-		ergo._s_unsupported(ergo._sentence(text)) == {_field_of_unsupported}
-	}
-	every text in [
 		`every status of tests whose kind is "unit" is "passed"`,
 		`some status that is not "x" of tests whose kind is "unit" is "passed"`,
 		`every status of tests is "passed"`,
@@ -160,7 +154,7 @@ test_a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after
 	}
 }
 
-test_a_named_by_in_front_of_a_list_with_a_whose_runs_and_sum_of_stays_part_c if {
+test_a_named_by_in_front_of_a_list_with_a_whose_runs if {
 	every text in [
 		`every m named by key of tests whose kind is "unit" is 1`,
 		`some m named by $params.k of tests whose kind is "unit" is 1`,
@@ -173,7 +167,7 @@ test_a_named_by_in_front_of_a_list_with_a_whose_runs_and_sum_of_stays_part_c if 
 	] {
 		ergo._s_unsupported(ergo._sentence(text)) == set()
 	}
-	ergo._s_unsupported(ergo._sentence(`sum of m named by key of tests whose kind is "unit" is 1`)) == {_field_of_unsupported}
+	ergo._s_unsupported(ergo._sentence(`sum of m named by key of tests whose kind is "unit" is 1`)) == set()
 }
 
 test_a_field_in_front_of_a_list_is_what_the_walk_checks_on_each_item_the_whose_keeps if {
@@ -215,13 +209,14 @@ test_a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_no
 	ergo._s_self_problems(ergo._sentence(`sum of cost of tests whose kind is "unit" is at most 15`).assertions) == set()
 }
 
-test_the_gate_that_runs_a_check_refuses_a_field_of_the_items_a_whose_keeps_in_a_tally_or_after_distinct if {
-	every text in [`count of distinct status of tests whose kind is "unit" is 2`] {
-		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == {_field_of_unsupported}
-		ergo._s_check([text], {}, set(), set())["$sentence"] == [_field_of_unsupported]
-		ergo._s_check_for([text], "every builds as b", {}, set(), set())["$sentence"] == [_field_of_unsupported]
-	}
-	every text in [`every status of tests is "passed"`, `every status of tests whose kind is "unit" is "passed"`] {
+test_the_gate_that_runs_a_check_lets_a_field_of_the_items_a_whose_keeps_run_in_a_tally_and_after_distinct if {
+	every text in [
+		`every status of tests is "passed"`,
+		`every status of tests whose kind is "unit" is "passed"`,
+		`count of distinct status of tests whose kind is "unit" is 2`,
+		`sum of n that is at least 2 of tests whose kind is "unit" is 2`,
+		`every distinct status of tests whose kind is "unit" is "passed"`,
+	] {
 		ergo._s_assertion_unsupported(ergo._sentence(text).assertions[0]) == set()
 		not "$sentence" in object.keys(ergo._s_check([text], {}, set(), set()))
 		not "$sentence" in object.keys(ergo._s_check_for([text], "every builds as b", {}, set(), set()))
@@ -278,4 +273,16 @@ test_a_tally_of_a_field_of_the_items_a_whose_keeps_counts_the_dot_path_of_the_fi
 	summed.distinct == true
 	summed.sum_of == ergo._s_leaf_model(ergo._sentence("sum of prs.costs.usd is 1").assertions[0]).left.sum_of
 	ergo._s_assertion_unsupported(ergo._sentence(`count of status of tests whose kind is "unit" is 2`).assertions[0]) == set()
+}
+
+test_a_quoted_field_that_starts_with_a_dollar_in_front_of_a_list_is_a_key_after_the_list_in_a_tally_as_in_the_dot_path if {
+	every pair in [
+		[`count of "$m" named by $params.k of tests whose kind is "unit" is 1`, `count of tests."$m" named by $params.k is 1`],
+		[`sum of "$c".sha of prs whose state is "merged" is 1`, `sum of prs."$c".sha is 1`],
+		[`count of ."$c" of prs whose state is "merged" is 1`, `count of prs."$c" is 1`],
+	] {
+		kept := ergo._s_leaf_model(ergo._sentence(pair[0]).assertions[0]).left
+		dotted := ergo._s_leaf_model(ergo._sentence(pair[1]).assertions[0]).left
+		kept[ergo._basic_form(kept)] == dotted[ergo._basic_form(dotted)]
+	}
 }

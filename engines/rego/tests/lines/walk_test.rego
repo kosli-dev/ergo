@@ -362,3 +362,12 @@ test_the_entry_of_the_kept_fields_holds_the_field_of_each_kept_item_when_the_fie
 	r.inputs[0].name == `"$x" of tests whose kind is "unit"`
 	r.inputs[0].value == [1, 1]
 }
+
+test_a_quoted_field_that_starts_with_a_dollar_fails_on_a_key_that_cant_be_read_as_a_bare_field_does if {
+	every key in [null, 3] {
+		subj := {"key": key, "tests": [{"kind": "unit", "$m": {"a": 1}, "m": {"a": 1}}]}
+		quoted := _kept_row_on(`every "$m" named by key of tests whose kind is "unit" is 1`, subj, {})
+		bare := _kept_row_on(`every m named by key of tests whose kind is "unit" is 1`, subj, {})
+		quoted.cause == bare.cause
+	}
+}

@@ -586,6 +586,11 @@ _tally_own_read(i, c, _, _) if {
 	_walked_path_read({"name": _m_aliased(i.name)}, _m_aliased(_input_name(p)))
 }
 
+_tally_own_read(i, c, _, _) if {
+	some side in _m_tally_parts(c)
+	i.name == side.kept.name
+}
+
 _tally_own_read(i, c, _, items) if {
 	items != []
 	some side in _m_tally_parts(c)

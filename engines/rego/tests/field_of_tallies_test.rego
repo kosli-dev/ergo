@@ -82,8 +82,12 @@ _ft_cause_free(_, value, _, t, key) if {
 	startswith(t[0], "every_distinct")
 	value != {"v": "a"}
 	startswith(key, "$")
-	endswith(t[1], "dotted")
+	_ft_twin_listed(t[1])
 }
+
+_ft_twin_listed(twin) if endswith(twin, "dotted")
+
+_ft_twin_listed("line")
 
 _ft_unlike(a, b, free) if {
 	count(a) != 1

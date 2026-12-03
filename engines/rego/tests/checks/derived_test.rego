@@ -251,8 +251,12 @@ test_an_exists_condition_on_the_value_counted_does_not_leave_out_an_item_the_pat
 	ergo._tally({"xs": [{"a": {"v": 1}}, {"a": "s"}]}, side).states == {"unusable"}
 }
 
-_kept_tally(text, subj) := t if {
-	t := ergo._tally(subj, ergo._m_tally_parts(ergo._s_written_check(text))[0]) with data.ergo_params as {}
+_kept_side(text) := ergo._m_tally_parts(ergo._s_written_check(text))[0]
+
+_kept_tally(text, subj) := _side_tally(_kept_side(text), subj)
+
+_side_tally(side, subj) := t if {
+	t := ergo._tally(subj, side) with data.ergo_params as {}
 }
 
 test_a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_the_dot_path_reads_them if {
@@ -265,6 +269,8 @@ test_a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_
 		[`count of status that is not "x" of tests whose kind is "unit" is 1`, `count of units.status that is not "x" is 1`],
 		[`sum of n that is at least 2 of tests whose kind is "unit" is 2`, "sum of units.n that is at least 2 is 2"],
 	] {
+		kept_side := _kept_side(pair[0])
+		dotted_side := _kept_side(pair[1])
 		every units in [
 			[],
 			[{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "x", "n": 2}],
@@ -275,8 +281,8 @@ test_a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_
 			[{"kind": "unit", "status": [], "n": true}],
 		] {
 			subj := {"tests": array.concat(units, others), "units": units}
-			kept := _kept_tally(pair[0], subj)
-			dotted := _kept_tally(pair[1], subj)
+			kept := _side_tally(kept_side, subj)
+			dotted := _side_tally(dotted_side, subj)
 			kept.states == dotted.states
 			object.get(kept, "value", null) == object.get(dotted, "value", null)
 		}
