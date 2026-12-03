@@ -557,13 +557,18 @@ fn write(line: &CheckLine, own: &str, quoted: bool, positions: &Positions) -> St
         &json_quoted,
     );
     let check = &line.check;
+    let cause = line
+        .cause
+        .as_ref()
+        .map(|cause| format!(" with cause {cause}"))
+        .unwrap_or_default();
     let said = match (check == APPLIES, line.passes, &line.because) {
         (true, true, _) => "is in scope".to_string(),
         (true, false, Some(message)) => format!("is out of scope because {message}"),
         (true, false, None) => "is out of scope".to_string(),
         (false, true, _) => format!("passes {check}"),
-        (false, false, Some(message)) => format!("fails {check} because {message}"),
-        (false, false, None) => format!("fails {check}"),
+        (false, false, Some(message)) => format!("fails {check}{cause} because {message}"),
+        (false, false, None) => format!("fails {check}{cause}"),
     };
     if who.is_empty() {
         said
@@ -610,10 +615,21 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
     )))
 }
 
-/// The line for any report row, even one `--format outcome` leaves out, like a subject in scope: the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
+/// The line for any report row, even one `--format outcome` leaves out, like a subject in scope, with the cause of a failed check row after `with cause`: the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
 pub(crate) fn said(row: &Value, policy: &Value) -> Result<String, String> {
+    said_line(row, policy, true)
+}
+
+fn said_line(row: &Value, policy: &Value, with_cause: bool) -> Result<String, String> {
     let positions = crate::ids_by_position(policy);
-    let line = row_parts(row, policy, &positions)?;
+    let parts = row_parts(row, policy, &positions)?;
+    let line = CheckLine {
+        cause: row["cause"]
+            .as_str()
+            .filter(|_| with_cause && !parts.passes && parts.check != APPLIES)
+            .map(str::to_string),
+        ..parts
+    };
     Ok(read_back(row, policy, &line, &positions)
         .unwrap_or_else(|_| write(&line, own_subject(row, policy), false, &positions)))
 }
@@ -654,11 +670,23 @@ fn read_back(
         because: None,
         ..line.clone()
     };
+    let without_cause = CheckLine {
+        cause: None,
+        ..line.clone()
+    };
+    let without_both = CheckLine {
+        cause: None,
+        ..without_because.clone()
+    };
     for (want, quoted) in [
         (line, false),
         (line, true),
         (&without_because, false),
         (&without_because, true),
+        (&without_cause, false),
+        (&without_cause, true),
+        (&without_both, false),
+        (&without_both, true),
     ] {
         let text = write(want, own, quoted, positions);
         let read = read_check_line(&text, requirement, own, &subjects, &checks, positions);
@@ -870,7 +898,7 @@ fn items(
             {
                 continue;
             }
-            if let (true, Ok(text)) = (strict, said(row, policy)) {
+            if let (true, Ok(text)) = (strict, said_line(row, policy, false)) {
                 let twin = said_before
                     .iter()
                     .find(|(other, said)| *said != text && same_row_of(other, row));

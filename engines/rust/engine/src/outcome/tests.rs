@@ -473,11 +473,11 @@ fn what_the_report_says_names_no_cause_for_a_row_whose_cause_is_missing_or_not_t
 }
 
 #[test]
-fn what_the_report_says_names_a_cause_it_does_not_know_as_the_report_gives_it() {
+fn what_the_report_says_leaves_out_a_cause_no_line_can_name_so_the_line_reads_back() {
     let policy = policy_with_checks(json!({"c": "x exists"}));
     assert_eq!(
         said(&failed_row("c", json!("newer"), "m"), &policy),
-        Ok("t d1 fails c with cause newer because m".to_string())
+        Ok("t d1 fails c because m".to_string())
     );
 }
 
@@ -498,5 +498,22 @@ fn what_the_report_says_leaves_out_the_cause_when_a_longer_check_name_would_take
             &policy
         ),
         Ok("t d1 fails c with cause value with cause absent because m".to_string())
+    );
+}
+
+#[test]
+fn two_rows_of_one_check_and_subject_that_differ_only_in_their_cause_still_have_an_outcome() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    let report = json!({
+        "compliant": false,
+        "requirements": {"r": {"status": "not_met"}},
+        "results": [
+            failed_row("c", json!("absent"), "m"),
+            failed_row("c", json!("value"), "m")
+        ]
+    });
+    assert_eq!(
+        of(&report, &policy).map(|items| yaml(&items)),
+        Ok("- not compliant\n- r is not met:\n    - t d1 fails c because m\n    - t d1 fails c because m\n".to_string())
     );
 }

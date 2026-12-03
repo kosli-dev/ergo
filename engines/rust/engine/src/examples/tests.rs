@@ -141,8 +141,8 @@ fn a_variation_that_breaks_two_rows_names_both_and_says_each_row_once() {
             &[both]
         ),
         [[
-            "the report says deployment d1 fails c because approver is \"ann\", and author is \"ann\"",
-            "the report says deployment d2 fails c because approver is \"ann\", and author is \"ann\"",
+            "the report says deployment d1 fails c with cause value because approver is \"ann\", and author is \"ann\"",
+            "the report says deployment d2 fails c with cause value because approver is \"ann\", and author is \"ann\"",
         ]]
     );
 }
@@ -392,7 +392,7 @@ fn the_text_of_vary_examples_is_the_same_plain_most_some_3_strict_false() {
             r#"failed: approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   deployments[1].approver is now "cat"
     no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
   deployments[2].approver is now "eve"
@@ -420,7 +420,7 @@ fn the_text_of_vary_examples_is_the_same_failed_most_some_3_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   ✗ deployments[1].approver is now "cat"
     no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
   ✗ deployments[2].approver is now "eve"
@@ -448,7 +448,7 @@ fn the_text_of_vary_examples_is_the_same_all_most_some_3_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   ✗ deployments[1].approver is now "cat"
     no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
   ✗ deployments[2].approver is now "eve"
@@ -478,7 +478,7 @@ fn the_text_of_vary_examples_is_the_same_all_most_some_1_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   and 3 more
   expected:
     - approved:
@@ -504,7 +504,7 @@ fn the_text_of_vary_examples_is_the_same_failed_most_some_1_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   and 3 more
   expected:
     - approved:
@@ -528,7 +528,7 @@ fn the_text_of_vary_examples_is_the_same_all_most_none_strict_false() {
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
   ✗ deployments[0].approver is now "ann"
-    the report says deployment d1 fails not_self_approved because approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_self_approved with cause value because approver is "ann", and author is "ann"
   ✗ deployments[1].approver is now "cat"
     no line says deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
   ✗ deployments[2].approver is now "eve"
@@ -693,7 +693,7 @@ fn the_data_of_an_example_with_a_when_line_keeps_every_variation_and_no_cap() {
     assert_eq!(
         variations[0].problems,
         [
-            "the report says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\""
+            "the report says deployment d1 fails not_self_approved with cause value because approver is \"ann\", and author is \"ann\""
         ]
     );
     assert!(first.actual.is_empty());
