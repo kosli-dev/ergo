@@ -625,6 +625,11 @@ test_a_tally_on_a_for_line_reads_a_subject_key_of_its_whose_once_before_any_item
 	}
 }
 
+test_a_subject_key_after_the_line_alias_in_a_whose_is_left_to_each_item_of_the_line_as_for_roots_says if {
+	check := _subject_written({"for": "every xs as x", "assert": "count of tests whose v equals x named by k is 1"})
+	ergo._for_subject_keys_said(check) == [] with input as {"ergo/names": {"ergo/subject": {"xs": [{"n": 1}], "tests": []}}}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
