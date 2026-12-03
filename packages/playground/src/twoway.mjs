@@ -72,11 +72,13 @@ export const fromMarkdown = (kept, text) => {
   return { yaml: yamlText(result.policy), policy: result.policy, problems: [], markdown: text, unsaid: [] };
 };
 
-/** Takes the YAML `text` typed in the YAML view. Returns what the page keeps next, in the shape of `EMPTY`. */
+/** Takes the YAML `text` typed in the YAML view. The page always keeps the text. When the Markdown can say the policy, the Markdown view is changed to match it; when it can't, the Markdown stays as it was and `unsaid` says why. Returns what the page keeps next, in the shape of `EMPTY`. */
 export const fromYaml = (kept, text) => {
-  const out = editFromYaml(kept.markdown, text);
-  if (out.markdown === null) return kept;
-  return { ...kept, yaml: text, policy: readYaml(text).policy, markdown: out.markdown };
+  const read = readYaml(text);
+  if (!read.policy) return { yaml: text, policy: null, problems: read.problems, markdown: kept.markdown, unsaid: read.problems };
+  const out = editFromYaml(compiled(kept.markdown).policy ? kept.markdown : "", text);
+  if (out.markdown === null) return { yaml: text, policy: read.policy, problems: [], markdown: kept.markdown, unsaid: out.problems };
+  return { yaml: text, policy: read.policy, problems: [], markdown: out.markdown, unsaid: [] };
 };
 
 /** Turns pasted YAML into Markdown. Returns `null` unless the text is a policy (it has `ergo_spec`) that can be written as Markdown. */
