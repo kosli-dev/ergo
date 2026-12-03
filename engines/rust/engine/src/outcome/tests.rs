@@ -255,3 +255,128 @@ fn a_written_position_reads_back_as_the_same_parts() {
         assert_eq!(read_position(&text), Some((parts, "")), "{text}");
     }
 }
+
+type Read = Result<(bool, String, Option<String>, Option<String>), String>;
+
+fn read_with_checks(text: &str, checks: &[&str]) -> Read {
+    read_check_line(text, "r", "t", &["t"], checks, &Positions::new())
+        .map(|line| (line.passes, line.check, line.cause, line.because))
+}
+
+fn fails(check: &str, cause: Option<&str>, because: Option<&str>) -> Read {
+    Ok((
+        false,
+        check.to_string(),
+        cause.map(str::to_string),
+        because.map(str::to_string),
+    ))
+}
+
+#[test]
+fn a_fails_line_reads_each_cause_after_with_cause_and_the_message_after_it() {
+    for cause in [
+        "not_an_object",
+        "ambiguous",
+        "unusable",
+        "absent",
+        "null",
+        "value",
+    ] {
+        assert_eq!(
+            read_with_checks(&format!("t 1 fails c with cause {cause}"), &["c"]),
+            fails("c", Some(cause), None)
+        );
+    }
+    assert_eq!(
+        read_with_checks(
+            "t 1 fails c with cause absent because approver is missing",
+            &["c"]
+        ),
+        fails("c", Some("absent"), Some("approver is missing"))
+    );
+}
+
+#[test]
+fn a_line_for_a_check_ergo_adds_reads_its_cause_too() {
+    assert_eq!(
+        read_with_checks("fails $min_subjects with cause value", &["c"]),
+        fails("$min_subjects", Some("value"), None)
+    );
+    assert_eq!(
+        read_with_checks(
+            "fails $min_subjects with cause value because in-scope t count is 0",
+            &["c"]
+        ),
+        fails(
+            "$min_subjects",
+            Some("value"),
+            Some("in-scope t count is 0")
+        )
+    );
+}
+
+#[test]
+fn a_check_name_holding_with_cause_is_read_like_one_holding_because_so_the_longest_check_that_fits_wins()
+ {
+    let checks = ["c", "c with cause value"];
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause value", &checks),
+        fails("c with cause value", None, None)
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause value with cause absent", &checks),
+        fails("c with cause value", Some("absent"), None)
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause value because m", &checks),
+        fails("c with cause value", None, Some("m"))
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause absent", &checks),
+        fails("c", Some("absent"), None)
+    );
+    assert_eq!(
+        read_with_checks("t 1 passes c with cause value", &checks),
+        Ok((true, "c with cause value".to_string(), None, None))
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause value", &["c", "c with"]),
+        fails("c", Some("value"), None)
+    );
+}
+
+#[test]
+fn a_passes_line_with_a_cause_is_refused() {
+    for text in [
+        "t 1 passes c with cause value",
+        "t 1 passes c with cause absent because m",
+        "passes $min_subjects with cause value",
+    ] {
+        assert_eq!(
+            read_with_checks(text, &["c"]),
+            Err("a line that passes has no cause, so with cause goes only after fails".to_string()),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_word_after_with_cause_that_is_not_a_failure_cause_is_refused() {
+    for text in [
+        "t 1 fails c with cause bogus",
+        "t 1 fails c with cause satisfied",
+        "t 1 fails c with cause Absent",
+        "t 1 fails c with cause absent value",
+        "t 1 fails c with cause \"absent\"",
+        "t 1 fails c with cause ",
+        "t 1 fails c with cause",
+        "t 1 fails c with cause because m",
+        "fails $min_subjects with cause bogus",
+    ] {
+        assert_eq!(
+            read_with_checks(text, &["c"]),
+            Err("it names no cause after with cause: write not_an_object, ambiguous, unusable, absent, null or value".to_string()),
+            "{text}"
+        );
+    }
+}
