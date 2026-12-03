@@ -1322,6 +1322,14 @@ const PICK_PLACE: &str =
     r#"a pick goes on a for line, like "for: first of items whose ok is true as x""#;
 
 #[test]
+fn a_pick_in_front_of_a_field_says_an_unknown_name_too() {
+    assert_eq!(
+        problems(r#"first of status of tests whose kind is $nope is "passed""#),
+        vec![PICK_PLACE.to_string(), "unknown name $nope".to_string()]
+    );
+}
+
+#[test]
 fn a_pick_in_front_of_a_field_of_a_list_with_a_whose_is_written_wrong() {
     for line in [
         r#"first of status of tests whose kind is "unit" is "passed""#,
