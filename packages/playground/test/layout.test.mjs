@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_LAYOUT, LABELS, VIEWS, noteView, showsLegend, pick, readLayout, layoutText } from "../src/layout.mjs";
+import { DEFAULT_LAYOUT, LABELS, VIEWS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, tabs } from "../src/layout.mjs";
 
 test("the page starts with the YAML on the left and the report on the right", () => {
   assert.deepEqual(DEFAULT_LAYOUT, { left: "yaml", right: "report" });
@@ -94,4 +94,16 @@ test("with ?markdown, a pane saved on the Markdown, Blocks or Document tab opens
   ]) {
     assert.deepEqual(readLayout(layoutText(layout), true), layout);
   }
+});
+
+test("the Markdown tabs are on only when the URL has ?markdown", () => {
+  assert.equal(markdownOn("?markdown"), true);
+  assert.equal(markdownOn("?engine=rust&markdown"), true);
+  assert.equal(markdownOn(""), false);
+  assert.equal(markdownOn("?markdowns"), false);
+});
+
+test("the pickers list the Markdown, Blocks and Document tabs only with ?markdown", () => {
+  assert.deepEqual(tabs(false), ["yaml", "report", "policy"]);
+  assert.deepEqual(tabs(true), VIEWS);
 });
