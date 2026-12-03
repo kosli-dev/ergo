@@ -607,6 +607,24 @@ test_an_item_a_count_that_cant_decide_is_said_once_when_the_walk_to_its_value_al
 	}
 }
 
+_subject_written(check) := json.unmarshal(replace(json.marshal(ergo._s_written_check(check)), `{"named_by_field":"k"}`, `{"named_by_field":"\u0003pr\u0003key"}`))
+
+test_a_tally_on_a_for_line_reads_a_subject_key_of_its_whose_once_before_any_item_whatever_the_list if {
+	every line in ["every xs as x", "every xs, if any, as x"] {
+		every xs in [[], [{"n": 1}]] {
+			every pair in [[{}, ["pr.key is missing"], "absent"], [{"key": null}, ["pr.key is null"], "null"], [{"key": 3}, ["pr.key is 3, which isn't text"], "unusable"], [{"key": "a"}, [], ""]] {
+				read := object.union({"xs": xs, "tests": []}, pair[0])
+				names := {"ergo/names": {"ergo/subject": read, "$at": {"names": {}}}}
+				every assert in ["count of tests whose m named by k is 1 is at most x.n", "count of tests whose v equals m named by k is at most x.n"] {
+					check := _subject_written({"for": line, "assert": assert})
+					ergo._walk_root_msgs(check, read) == pair[1] with input as names
+					ergo._walk_root_flaw(check, read) == pair[2] with input as names
+				}
+			}
+		}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
