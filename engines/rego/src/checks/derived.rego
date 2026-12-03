@@ -320,21 +320,21 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	kside := {"count_of": side.kept.path, "whose": side.kept.whose}
 	states := (({x.cause | some x in lw.fails} | {x.cause | some x in stop}) | {fl | some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}) | _tally_keep_states(subj, kside, lw)
 	r := {"states": states, "list": side.kept.name, "values": [], "locations": [], "listed": object.union({"name": _walk_name(side.kept.path, lw.walked), "values": [], "locations": []}, _tally_stop_outcome(subj, side.kept.path, stop))}
-} else := t.r if {
+} else := _tally_read(subj, side, f, w, set()) if {
 	not side.kept
 	f := _basic_form(side)
 	w := _walk(_walk_start({"path": side[f]}, subj), _walk_keys(_tally_walked(side, side[f]), subj), true)
-	t := _tally_read(subj, side, f, w, set())
 } else := r if {
 	f := _basic_form(side)
 	lw := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)
 	k := _tally_keep(side.kept, lw)
 	w := _walk(object.union(_walk_start({"path": side[f]}, subj), {"keep": [k.n, k.ks]}), _walk_keys(_tally_walked(side, side[f]), subj), true)
 	kept_states := k.states | {fl | some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}
-	t := _tally_read(subj, side, f, w, kept_states | _tally_keep_states(subj, {"count_of": side.kept.path, "whose": side.kept.whose}, lw))
+	flaws := [_cond_flaw(c) | some c in side.whose]
+	long := _long_text(json.marshal([e.iv | some e in w.items]))
+	shown := [i | some i, e in w.items; _tally_judge(side, e, flaws, w, long).read]
 	locations := _walk_locations(w)
-	shown := [i | some i, _ in w.items; t.judged[i].read]
-	r := object.union(t.r, {
+	r := object.union(_tally_read(subj, side, f, w, kept_states | _tally_keep_states(subj, {"count_of": side.kept.path, "whose": side.kept.whose}, lw)), {
 		"list": side.kept.name,
 		"values": [_walk_value(w.items[i].v, w.items[i], w) | some i in shown],
 		"locations": [locations[i] | some i in shown],
@@ -342,7 +342,7 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	})
 }
 
-_tally_read(subj, side, f, w, extra) := {"r": r, "judged": judged} if {
+_tally_read(subj, side, f, w, extra) := r if {
 	flaws := [_cond_flaw(c) | some c in side.whose]
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
 	judged := [_tally_judge(side, e, flaws, w, long) | some e in w.items]
