@@ -456,7 +456,18 @@ _s_problems(text, pat) := [concat("", ["unclosed quote at column ", _json_text(c
 	_s_bare_and_in(text, pat)
 } else := [_s_distinct_misplaced] if {
 	_s_distinct_misplaced_in(text, pat)
+} else := sort(_s_sentence_problems({"assertions": [pick]}, pat) | {_s_pick_place}) if {
+	pick := _s_pick_field_in(text, pat)
 } else := ["doesn't parse"]
+
+_s_pick_place := `a pick goes on a for line, like "for: first of items whose ok is true as x"`
+
+_s_pick_field_in(text, pat) := a if {
+	m := regex.find_all_string_submatch_n(`^(?:first|last|item +[1-9][0-9]*(?: +from +last)?) +of +(\S.*)$`, text, 1)[0]
+	a := _s_assertion_of(concat(" ", ["every", m[1]]), pat)
+	"field_of" in object.keys(a)
+	"where" in object.keys(a)
+}
 
 _s_distinct_misplaced := "distinct goes after every, some, count of or sum of"
 
