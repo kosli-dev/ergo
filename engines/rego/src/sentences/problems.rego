@@ -462,7 +462,14 @@ _s_problems(text, pat) := [concat("", ["unclosed quote at column ", _json_text(c
 
 _s_pick_place := `a pick goes on a for line, like "for: first of items whose ok is true as x"`
 
+_s_pick_start(text) if startswith(text, "first ")
+
+_s_pick_start(text) if startswith(text, "last ")
+
+_s_pick_start(text) if startswith(text, "item ")
+
 _s_pick_field_in(text, pat) := a if {
+	_s_pick_start(text)
 	m := regex.find_all_string_submatch_n(`^(?:first|last|item +[1-9][0-9]*(?: +from +last)?) +of +(\S.*)$`, text, 1)[0]
 	a := _s_assertion_of(concat(" ", ["every", m[1]]), pat)
 	"field_of" in object.keys(a)
