@@ -13676,8 +13676,14 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["ignoring is a word of the grammar: write .ignoring"],
     ),
     ("first of status of tests is \"passed\"", &["doesn't parse"]),
-    ("item 0 of status of tests whose kind is \"unit\" is \"passed\"", &["doesn't parse"]),
-    ("first of tests whose kind is \"unit\" exists", &["a whose goes after every, some, count of or sum of"]),
+    (
+        "item 0 of status of tests whose kind is \"unit\" is \"passed\"",
+        &["doesn't parse"],
+    ),
+    (
+        "first of tests whose kind is \"unit\" exists",
+        &["a whose goes after every, some, count of or sum of"],
+    ),
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -13695,51 +13701,35 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "first of status of tests whose kind is \"unit\" is \"passed\"",
-        &[
-            "a pick goes on a for line, like \"for: first of items whose ok is true as x\"",
-        ],
+        &["a pick goes on a for line, like \"for: first of items whose ok is true as x\""],
     ),
     (
         "last of status of tests whose kind is \"unit\" is \"passed\"",
-        &[
-            "a pick goes on a for line, like \"for: first of items whose ok is true as x\"",
-        ],
+        &["a pick goes on a for line, like \"for: first of items whose ok is true as x\""],
     ),
     (
         "item 2 of status of tests whose kind is \"unit\" is \"passed\"",
-        &[
-            "a pick goes on a for line, like \"for: first of items whose ok is true as x\"",
-        ],
+        &["a pick goes on a for line, like \"for: first of items whose ok is true as x\""],
     ),
     (
         "item 2 from last of status of tests whose kind is \"unit\" is \"passed\"",
-        &[
-            "a pick goes on a for line, like \"for: first of items whose ok is true as x\"",
-        ],
+        &["a pick goes on a for line, like \"for: first of items whose ok is true as x\""],
     ),
     (
         "first of status that is \"passed\" of tests whose kind is \"unit\" is \"passed\"",
-        &[
-            "a pick goes on a for line, like \"for: first of items whose ok is true as x\"",
-        ],
+        &["a pick goes on a for line, like \"for: first of items whose ok is true as x\""],
     ),
     (
         "first of status of tests whose kind is \"unit\" and whose cost is at least 1 is \"passed\"",
-        &[
-            "a pick goes on a for line, like \"for: first of items whose ok is true as x\"",
-        ],
+        &["a pick goes on a for line, like \"for: first of items whose ok is true as x\""],
     ),
     (
         "last of detail.status of tests whose kind is \"unit\" is \"passed\"",
-        &[
-            "a pick goes on a for line, like \"for: first of items whose ok is true as x\"",
-        ],
+        &["a pick goes on a for line, like \"for: first of items whose ok is true as x\""],
     ),
     (
         "last of \"status\" of tests whose kind is \"unit\" is \"passed\"",
-        &[
-            "a pick goes on a for line, like \"for: first of items whose ok is true as x\"",
-        ],
+        &["a pick goes on a for line, like \"for: first of items whose ok is true as x\""],
     ),
     (
         "every distinct member of xs is 1",
