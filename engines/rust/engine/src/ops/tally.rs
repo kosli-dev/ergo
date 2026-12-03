@@ -1277,7 +1277,7 @@ fn lower_counted(
     let mut problems = Vec::new();
     let path = match scope.counted_path(&derived.path) {
         Ok(path) => {
-            problems.extend(crate::lower::walk_too_long(&path));
+            problems.extend(crate::lower::walk_too_long_before(&path, field));
             Some(crate::lower::with_members(path, derived.member))
         }
         Err(found) => {

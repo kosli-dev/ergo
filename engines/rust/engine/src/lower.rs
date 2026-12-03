@@ -1018,7 +1018,15 @@ pub fn with_members(mut path: path::Path, member: bool) -> path::Path {
 }
 
 pub fn walk_too_long(path: &path::Path) -> Option<String> {
-    (walk_steps(path) > MOST_WALK_STEPS)
+    walk_too_long_before(path, None)
+}
+
+pub(crate) fn walk_too_long_before(
+    path: &path::Path,
+    field: Option<&s::FieldOf>,
+) -> Option<String> {
+    let field_steps = field.map_or(0, |field| 1 + field.path.steps.len());
+    (walk_steps(path) + field_steps > MOST_WALK_STEPS)
         .then(|| "every and some over more than ten steps aren't supported yet".to_string())
 }
 
@@ -1069,7 +1077,7 @@ pub fn lower_quantified(
     problems.extend(joined_problems(phrase));
     let walk_path = match scope.left_path(path) {
         Ok(found) => {
-            problems.extend(walk_too_long(&found));
+            problems.extend(walk_too_long_before(&found, field));
             Some(with_members(found, member))
         }
         Err(found) => {
