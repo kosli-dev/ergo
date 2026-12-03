@@ -851,12 +851,13 @@ pub enum WhenLine {
     },
 }
 
-/// The `when-value` rule: a value as the right side of a check reads it.
+/// The `when-value` rule: a value as the right side of a check reads it, or a value of `tests.values` named after `the value`.
 ///
 /// ```text
 /// "ann"
 /// null
 /// d.author
+/// the value author_approval
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -865,6 +866,8 @@ pub enum WhenValue {
     Value(Value),
     /// A path, read on the input as written.
     Path(Path),
+    /// `the value <name>`: the value of that name in the policy's `tests.values`.
+    Named(String),
 }
 
 /// The `example-for-line` rule: the items an example's `when` line changes, each with an alias.
