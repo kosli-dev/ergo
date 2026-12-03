@@ -2647,6 +2647,49 @@ fn a_whose_of_the_items_a_field_is_kept_from_that_reads_a_hidden_alias_makes_its
 }
 
 #[test]
+fn a_field_with_a_dot_in_front_of_a_tally_list_reads_the_items_own_field_and_not_the_alias_of_its_name() {
+    let input = json!({"things": [{"id": "t", "envs": ["passed"], "tests": [
+        {"kind": "unit", "d": 1, "s": {"x": 1}},
+        {"kind": "unit", "d": 2, "s": {"x": 2}},
+        {"kind": "e2e", "d": 3},
+    ]}]});
+    let alias = Located {
+        value: &input["things"][0]["envs"][0],
+        location: Location::input_root()
+            .key("things")
+            .index(0)
+            .key("envs")
+            .index(0),
+    };
+    for (name, sentence) in [
+        ("d", "count of .d of tests whose kind is \"unit\" is 2"),
+        ("d", "sum of .d of tests whose kind is \"unit\" is 3"),
+        ("d", "count of distinct .d of tests whose kind is \"unit\" is 2"),
+        ("s", "sum of .s.x of tests whose kind is \"unit\" is 3"),
+    ] {
+        let scope = Scope::new().with_for_alias(name);
+        assert_eq!(
+            verdict_in(&scope, sentence, &input, &[(name, alias.clone())]).cause,
+            Cause::Satisfied,
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn a_bare_field_in_front_of_a_tally_list_named_like_a_for_alias_is_still_refused() {
+    let tree = s::parse_check("count of d of tests whose kind is \"unit\" is 2").unwrap();
+    let scope = Scope::new().with_for_alias("d");
+    let refused = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap_err();
+    assert!(
+        refused
+            .iter()
+            .any(|p| p.ends_with(crate::lower::UNSUPPORTED_SUFFIX)),
+        "{refused:?}"
+    );
+}
+
+#[test]
 fn a_whose_that_reads_a_hidden_alias_makes_its_count_read_it() {
     let scope = Scope::new().with_for_alias("g");
     let check = lowered_in(&scope, "count of rs whose n is count of g is 1");
