@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
-import { loadEngines, examples, testLines, testText, outcome, addExample, makeChecker, report } from "../src/index.mjs";
+import { loadEngines, examples, testLines, testText, outcome, outcomeYaml, addExample, makeChecker, report } from "../src/index.mjs";
 import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec } from "./support.mjs";
 
 const wasm = { opaWasm, rustWasm, sentencesWasm };
@@ -254,7 +254,36 @@ test("the outcome lines of a report are those of ergo report --format outcome, f
 });
 
 test("a report the outcome can't show yet is an error with the reason", () => {
-  assert.throws(() => outcome(engines.checker, { results: "x" }, policyOf("approvals")), (e) => e.kind === "outcome" && e.message.length > 0);
+  const policy = {
+    ergo_spec: spec,
+    subjects: { deployment: { from: 'deployments whose environment is "prod"', identified_by: "id" } },
+    requirements: { approved: { subject: "deployment", checks: { approver_set: "approver is a non-empty string" } } },
+  };
+  const made = report(engines.runners.rust, { policy, inputText: '{"deployments": [{"id": "d5", "approver": "bob"}]}', paramsText: "{}" });
+  assert.throws(
+    () => outcome(engines.checker, made, policy),
+    (e) => e.kind === "outcome" && e.message === "lines for an $applies row that failed with absent, not value, aren't supported yet, as for deployment d5 in approved",
+  );
+});
+
+test("a Rego engine built without ergo.compile can't run examples, and still builds reports", async () => {
+  const withoutCompile = {
+    loadPolicy: async (...args) => {
+      const loaded = await opa.loadPolicy(...args);
+      loaded.entrypoints = Object.fromEntries(Object.entries(loaded.entrypoints).filter(([name]) => !name.endsWith("/compile")));
+      return loaded;
+    },
+  };
+  const built = loadEngines(wasm, { ...glue, opa: withoutCompile });
+  await built.ready;
+  assert.throws(() => examples(built.testers.opa, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "this page's Rego engine was built without ergo.compile, which runs the examples");
+  const { tests, ...policy } = policyOf("approvals");
+  assert.ok(tests);
+  assert.equal(report(built.runners.opa, { policy, inputText: deployments, paramsText: "{}" }).compliant, false);
+});
+
+test("a line with a control character is written with escapes in double quotes, as ergo test writes it", () => {
+  assert.equal(outcomeYaml(["a\tb", 'say "\\" and \u0007 and \u2028', { "it's: x": ["plain"] }]), `- "a\\tb"\n- "say \\"\\\\\\" and \\u0007 and \\u2028"\n- 'it''s: x':\n    - plain\n`);
 });
 
 test("the lines name the engine given when no report said which one", () => {
@@ -301,6 +330,8 @@ test("Add as example makes tests.examples when the policy has no tests, and pick
   assert.equal(addExample(taken, { inputText: "{}", paramsText: "{}", outcomeText: "- compliant\n" }).name, "example 4");
   const empty = addExample(`${plain}tests:\n  params: {}\n`, { inputText: "{}", paramsText: "{}", outcomeText: "- compliant\n" });
   assert.deepEqual(parseYaml(empty.yaml).tests, { params: {}, examples: [{ name: "example 1", input: {}, outcome: ["compliant"] }] });
+  const blank = addExample("", { inputText: "{}", paramsText: "{}", outcomeText: "- compliant\n" });
+  assert.deepEqual(parseYaml(blank.yaml), { tests: { examples: [{ name: "example 1", input: {}, outcome: ["compliant"] }] } });
 });
 
 test("Add as example refuses what it can't add without changing the YAML, and says why", () => {

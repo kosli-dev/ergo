@@ -1,0 +1,222 @@
+import { isMap, isSeq, parse, parseDocument, stringify } from "yaml";
+import { unroundable } from "./report.mjs";
+
+const FUNCTIONS = ["exampleRuns", "exampleResults", "outcome"];
+
+const orList = (names) => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
+
+const error = (kind, message) => Object.assign(new Error(message), { kind });
+
+const messageOf = (e) => (typeof e?.message === "string" ? e.message : String(e));
+
+const attempt = (kind, prefix, fn) => {
+  try {
+    return fn();
+  } catch (e) {
+    if (e?.stopped) throw e;
+    throw error(kind, prefix + messageOf(e));
+  }
+};
+
+/**
+ * Wraps the functions of the Rust Wasm glue (`ergo-policy-wasm`) that read and check examples: `exampleRuns`, `exampleResults` and `outcome`. `guard` wraps each call, like the one `stopOnPanic` uses for reports, so a panic in one stops them all.
+ *
+ * Returns `{runs, results, outcome}`, or `{missing}` with the names the glue lacks, for a Rust engine built before it had them.
+ */
+export const makeChecker = (glue, guard = (fn) => fn) => {
+  const missing = FUNCTIONS.filter((name) => typeof glue[name] !== "function");
+  if (missing.length) return { missing };
+  return {
+    runs: guard((policyText) => JSON.parse(glue.exampleRuns(policyText))),
+    results: guard((policyText, reportsText) => JSON.parse(glue.exampleResults(policyText, reportsText))),
+    outcome: guard((reportText, policyText) => glue.outcome(reportText, policyText)),
+  };
+};
+
+const usable = (checker) => {
+  if (!checker) throw error("checker", "The Rust engine didn't load, and it reads and checks the examples for both engines.");
+  if (checker.missing) throw error("checker", `The Rust engine in this page can't run examples: it has no ${orList(checker.missing)}.`);
+  return checker;
+};
+
+const count = (n) => Number.isInteger(n) && n >= 0;
+
+const readable = (found) =>
+  Array.isArray(found?.examples) &&
+  found.examples.every((one) => typeof one?.name === "string" && typeof one.passed === "boolean") &&
+  Array.isArray(found.warnings) &&
+  count(found.summary?.examples) &&
+  count(found.summary.passed) &&
+  count(found.summary.failed) &&
+  found.summary.examples === found.examples.length &&
+  found.summary.failed === found.examples.filter((one) => !one.passed).length;
+
+const unreadable = () => error("checker", "The Rust engine gave results for the examples that this page can't read, so none of them counts as passed.");
+
+const engineOf = (reports) => {
+  const engine = reports.find((one) => typeof one?.engine?.name === "string")?.engine;
+  return engine ? { name: engine.name, version: typeof engine.version === "string" ? engine.version : null } : null;
+};
+
+const HAS_TESTS = ["tests", "examples", "example_params"];
+
+/**
+ * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, and `checker` comes from `makeChecker`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
+ *
+ * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, warnings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, and `summary` is `{examples, passed, failed}`.
+ *
+ * Throws an error whose `kind` says what went wrong: `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
+ */
+export const examples = (tester, policy) => {
+  if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
+  const checker = usable(tester.checker);
+  const policyText = JSON.stringify(policy);
+  const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText));
+  if (!Array.isArray(runs)) throw unreadable();
+  const reports = attempt("engine", "", () => {
+    const run = runs.length ? tester.prepare(policy) : null;
+    return runs.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
+  });
+  const found = attempt("written", "The examples are written wrong: ", () => checker.results(policyText, JSON.stringify(reports)));
+  if (!readable(found)) throw unreadable();
+  return { engine: engineOf(reports), examples: found.examples, warnings: found.warnings, summary: found.summary };
+};
+
+/**
+ * Writes the outcome of `report` for `policy`, both as objects, as the YAML lines `ergo report --format outcome` prints, with the Rust engine's `checker` from `makeChecker`. Throws an error of kind `"outcome"` with the reason when a row can't be shown yet, and of kind `"checker"` when the Rust engine isn't there.
+ */
+export const outcome = (checker, report, policy) => {
+  const usableChecker = usable(checker);
+  return attempt("outcome", "", () => usableChecker.outcome(JSON.stringify(report), JSON.stringify(policy)));
+};
+
+const escaped = (c) => /[\u0000-\u001f\u007f-\u009f\u2028\u2029\ufeff\ufffe\uffff]/.test(c);
+
+const ESCAPES = { '"': '\\"', "\\": "\\\\", "\t": "\\t", "\n": "\\n" };
+
+const doubleQuoted = (text) =>
+  `"${[...text].map((c) => ESCAPES[c] ?? (escaped(c) ? `\\u${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}` : c)).join("")}"`;
+
+const scalar = (text) => {
+  if ([...text].some(escaped)) return doubleQuoted(text);
+  const plain = stringify([text], { lineWidth: 0 }) === `- ${text}\n` && stringify({ [text]: 0 }, { lineWidth: 0 }) === `${text}: 0\n`;
+  return plain ? text : `'${text.replace(/'/g, "''")}'`;
+};
+
+/**
+ * Writes outcome items, a list of lines and `{heading: [lines]}`, as the YAML lines `ergo test` shows under `expected:` and `actual:`, quoting a line only when YAML would read it otherwise.
+ *
+ * @example
+ * outcomeYaml(["not compliant", {approved: ["deployment d1 passes approver_set"]}])
+ * // "- not compliant\n- approved:\n    - deployment d1 passes approver_set\n"
+ */
+export const outcomeYaml = (items) =>
+  items
+    .map((item) => {
+      if (typeof item === "string") return `- ${scalar(item)}\n`;
+      const [[heading, lines]] = Object.entries(item);
+      return `- ${scalar(heading)}:\n${lines.map((line) => `    - ${scalar(line)}\n`).join("")}`;
+    })
+    .join("");
+
+const VARIATIONS_SHOWN = 3;
+
+const line = (depth, mark, text) => ({ depth, mark, text });
+
+const block = (items) =>
+  outcomeYaml(items)
+    .split("\n")
+    .filter(Boolean)
+    .map((text) => line(2, null, text));
+
+const variationLines = (variations, all) => {
+  const picked = all ? variations : variations.filter((one) => one.passed !== true);
+  const most = all ? picked.length : VARIATIONS_SHOWN;
+  const lines = picked.slice(0, most).flatMap((one) => [line(1, one.passed === true ? "pass" : "fail", one.changed), ...one.problems.map((problem) => line(2, null, problem))]);
+  if (picked.length > most) lines.push(line(1, null, `and ${picked.length - most} more`));
+  return lines;
+};
+
+/**
+ * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"warn"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked.
+ */
+export const testLines = (found, { all = false, engine = "" } = {}) => {
+  const lines = [];
+  const named = found.engine ? [found.engine.name, found.engine.version].filter((part) => typeof part === "string").join(" ") : engine;
+  if (named) lines.push(line(0, null, `engine: ${named}`));
+  for (const one of found.examples) {
+    lines.push(line(0, one.passed ? "pass" : "fail", one.name));
+    if (!one.passed) lines.push(...one.problems.map((problem) => line(1, null, problem)));
+    lines.push(...variationLines(one.variations ?? [], all));
+    if (one.passed || !one.expected.length) continue;
+    lines.push(line(1, null, "expected:"), ...block(one.expected));
+    if (!one.variations) lines.push(line(1, null, "actual:"), ...block(one.actual));
+  }
+  lines.push(...found.warnings.map((warning) => line(0, "warn", warning)));
+  const { examples: total, passed, failed } = found.summary;
+  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed`));
+  return lines;
+};
+
+/** The sign `testText` writes before a line of each mark, as `ergo test` does on a terminal. */
+export const MARKS = { pass: "✓", fail: "✗", warn: "⚠", therefore: "∴" };
+
+/** Writes the lines of `testLines` as text, two spaces for each level, with the sign of each mark and an empty line before the summary. */
+export const testText = (lines) =>
+  lines
+    .map((one, i) => `${one.mark === "therefore" && i > 0 ? "\n" : ""}${"  ".repeat(one.depth)}${one.mark ? `${MARKS[one.mark]} ` : ""}${one.text}\n`)
+    .join("");
+
+const refuse = (message) => ({ ok: false, message });
+
+const json = (text) => {
+  try {
+    return { ok: true, value: JSON.parse(text) };
+  } catch {
+    return { ok: false };
+  }
+};
+
+const outcomeItems = (text) => {
+  try {
+    const items = parse(text);
+    return Array.isArray(items) ? items : null;
+  } catch {
+    return null;
+  }
+};
+
+const isEmptyObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0;
+
+/**
+ * Appends an example to `tests.examples` in a policy written as YAML, `yamlText`, and keeps the rest of the text as it was written: the input and the params, given as JSON texts, with the params left out when they are `{}`, every outcome line, given as the YAML text `outcome` gives, and a name like `example 3` that no other example has.
+ *
+ * Returns `{ok: true, yaml, name}`, or `{ok: false, message}` with why it can't, such as YAML that doesn't parse, `tests` or `tests.examples` of the wrong type, or an input with a number the page would round.
+ */
+export const addExample = (yamlText, { inputText, paramsText, outcomeText }) => {
+  const doc = parseDocument(yamlText);
+  if (doc.errors.length) return refuse("The YAML has problems, so the example can't be added to it.");
+  if (doc.contents !== null && !isMap(doc.contents)) return refuse("The YAML isn't a policy, so the example can't be added to it.");
+  const tests = doc.get("tests", true);
+  if (tests !== undefined && !isMap(tests)) return refuse("tests isn't an object, so the example can't be added to it.");
+  const list = tests?.get("examples", true);
+  if (list !== undefined && !isSeq(list)) return refuse("tests.examples isn't a list, so the example can't be added to it.");
+  const input = json(inputText);
+  if (!input.ok) return refuse("The input isn't valid JSON, so it can't be an example.");
+  const params = json(paramsText);
+  if (!params.ok) return refuse("The params aren't valid JSON, so they can't be an example.");
+  const rounded = [...unroundable(inputText), ...unroundable(paramsText)];
+  if (rounded.length) return refuse(`The page would round ${rounded.join(", ")}, so the example wouldn't hold the input as written.`);
+  const items = outcomeItems(outcomeText);
+  if (!items) return refuse("The outcome lines aren't a list, so they can't be an example.");
+  const names = new Set((list?.items ?? []).map((item) => (isMap(item) ? item.get("name") : undefined)));
+  let n = (list?.items.length ?? 0) + 1;
+  while (names.has(`example ${n}`)) n++;
+  const name = `example ${n}`;
+  const example = { name, input: input.value, ...(isEmptyObject(params.value) ? {} : { params: params.value }), outcome: items };
+  if (list) list.add(doc.createNode(example));
+  else if (tests) tests.set("examples", doc.createNode([example]));
+  else if (doc.contents) doc.set("tests", doc.createNode({ examples: [example] }));
+  else doc.contents = doc.createNode({ tests: { examples: [example] } });
+  return { ok: true, yaml: doc.toString({ lineWidth: 0, flowCollectionPadding: false }), name };
+};
