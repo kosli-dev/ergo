@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { compile } from "@kosli/ergo-markdown";
-import { EMPTY, fromMarkdown, fromYaml, sampleNames } from "../src/twoway.mjs";
+import { EMPTY, fromMarkdown, fromYaml, sampleNames, loadKept } from "../src/twoway.mjs";
 import { yamlText } from "../src/lib.mjs";
 import { readSample } from "../build.mjs";
 
@@ -98,4 +98,40 @@ test("a sample whose Markdown has problems, which has no YAML, is listed only wi
   const samples = { bakery: readSample("baking"), "mistyped fields": readSample("mistyped-fields") };
   assert.deepEqual(sampleNames(samples, false), ["bakery"]);
   assert.deepEqual(sampleNames(samples, true), ["bakery", "mistyped fields"]);
+});
+
+const unedited = { text: bakery, shape: "markdown", edited: false, dropped: false };
+
+test("a sample with no saved edit loads as its YAML", () => {
+  assert.deepEqual(loadKept("bakery", bakery, unedited, false), { kept: bakeryKept, note: null });
+});
+
+test("a saved YAML edit loads as typed, even one the Markdown can't say", () => {
+  const { kept, note } = loadKept("bakery", bakery, { text: withTests, shape: "yaml", edited: true, dropped: false }, false);
+  assert.equal(kept.yaml, withTests);
+  assert.equal(note, null);
+});
+
+test("an edit saved as Markdown before the page kept YAML loads as the YAML of its policy", () => {
+  const old = bakery.replace("is between 175 and 200", "is between 170 and 200");
+  const { kept, note } = loadKept("bakery", bakery, { text: old, shape: "markdown", edited: true, dropped: false }, false);
+  assert.match(kept.yaml, /is between 170 and 200/);
+  assert.equal(kept.markdown, old);
+  assert.equal(note, null);
+});
+
+test("an edit saved as Markdown with problems loads the sample's YAML, keeps the Markdown and says where to fix it", () => {
+  const old = bakery.replace("- **nut_free**:", "- nut_free:");
+  const edit = { text: old, shape: "markdown", edited: true, dropped: false };
+  const hidden = loadKept("bakery", bakery, edit, false);
+  assert.equal(hidden.kept.yaml, bakeryYaml);
+  assert.equal(hidden.kept.markdown, old);
+  assert.equal(hidden.note, "Your edit of bakery, saved as Markdown, has problems, so it can't become YAML. Add ?markdown to the address to fix it in the Markdown tab.");
+  assert.equal(loadKept("bakery", bakery, edit, true).note, "Your edit of bakery, saved as Markdown, has problems, so it can't become YAML. Fix it in the Markdown tab.");
+});
+
+test("an edit dropped because the sample changed is said once", () => {
+  const { kept, note } = loadKept("bakery", bakery, { ...unedited, dropped: true }, false);
+  assert.deepEqual(kept, bakeryKept);
+  assert.equal(note, "Your saved edit of bakery was dropped, because the sample changed since you made it.");
 });
