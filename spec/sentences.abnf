@@ -10,6 +10,10 @@
 ; A check is one assertion, or several joined with "and". Under assert:,
 ; a YAML list holds one assertion per item and means the same.
 check             = assertion *(WS "and" WS assertion)
+                  / pick-kept
+; Written wrong, and only when it is the whole sentence: a position in front
+; of a field of a list with a whose.
+pick-kept         = position WS "of" WS field-of plain-path WS whose WS phrase
 
 assertion         = plain / quantified / derived-assertion / elapsed-assertion / kept
 plain             = path WS phrase
