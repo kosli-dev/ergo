@@ -5,7 +5,7 @@
     "cases": [
       {
         "description": "picks the member whose field has the value, whatever its key, in key order",
-        "rules": ["subjects.every.member", "sentence.subject.member", "added.text"],
+        "rules": ["subjects.every.member", "sentence.subject.member", "added.text", "subjects.every.member.item", "subjects.every.member.child", "subjects.every.member.expression"],
         "expressions": {"approved": {"$min_subjects": "count(matching(every member of record.evidence)) >= 1", "$unique_ids": "count(missing(ids(every member of record.evidence))) + count(repeated(ids(every member of record.evidence))) == 0"}},
         "input": {"records": [{"id": "r1", "evidence": {"sign-off": {"kind": "approval", "status": "COMPLETE"}, "build-7": {"kind": "scan", "status": "DONE"}}}]},
         "compliant": true,
@@ -751,7 +751,7 @@
     "cases": [
       {
         "description": "fails min_subjects as unusable, names every place that broke, and still checks the members it read",
-        "rules": ["subjects.every.member.not_an_object", "subjects.every.member", "added.text"],
+        "rules": ["subjects.every.member.not_an_object", "subjects.every.member", "added.text", "subjects.every.member.not_an_object.message", "subjects.every.member.not_an_object.others"],
         "expressions": {"done": {"$min_subjects": "every member of records.evidence can be read", "$unique_ids": "count(missing(ids(every member of records.evidence))) + count(repeated(ids(every member of records.evidence))) == 0"}},
         "input": {"records": [{"evidence": {"a": {"status": 1}}}, {"evidence": [{"status": 2}]}, {"evidence": "x"}, {}, {"evidence": null}, {"evidence": {}}]},
         "compliant": false,
@@ -1170,7 +1170,7 @@
       },
       {
         "description": "a list at the end isn't read, and a read that stops before the end fails as every does",
-        "rules": ["subjects.every.member.not_an_object", "subjects.every.member"],
+        "rules": ["subjects.every.member.not_an_object", "subjects.every.member", "subjects.every.member.broken"],
         "input": {"evidence": [{"status": 1}], "p": null},
         "compliant": false,
         "results": [

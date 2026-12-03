@@ -5,7 +5,7 @@
     "cases": [
       {
         "description": "exact copies make one subject, and its rows list the location of every copy",
-        "rules": ["subjects.distinct", "walk.distinct", "sentence.distinct"],
+        "rules": ["subjects.distinct", "walk.distinct", "sentence.distinct", "subjects.distinct.locations", "subjects.distinct.copies"],
         "input": {"sbom": {"components": [{"name": "click", "version": "8.1"}, {"name": "jinja2", "version": "3.1"}, {"name": "click", "version": "8.1"}]}},
         "results": [
           {
@@ -345,7 +345,7 @@
       },
       {
         "description": "a missing list fails $min_subjects as absent",
-        "rules": ["subjects.every.broken"],
+        "rules": ["subjects.every.broken", "subjects.every.broken.list"],
         "input": {"sbom": {}},
         "results": [
           {
@@ -554,7 +554,7 @@
     "cases": [
       {
         "description": "a location that isn't under the first copy is listed once",
-        "rules": ["subjects.distinct"],
+        "rules": ["subjects.distinct", "subjects.distinct.input"],
         "input": {"banned": "0.1", "sbom": {"components": [{"name": "a", "version": "1"}, {"name": "a", "version": "1"}]}},
         "results": [
           {
@@ -594,7 +594,7 @@
     "cases": [
       {
         "description": "its rows list the location under every copy of the grandparent",
-        "rules": ["subjects.distinct", "subjects.chain.levels"],
+        "rules": ["subjects.distinct", "subjects.chain.levels", "subjects.chain.nested"],
         "input": {"sbom": {"components": [{"licenses": [{"id": "MIT", "terms": [{"ok": false, "t": "x"}]}], "name": "a"}, {"licenses": [{"id": "MIT", "terms": [{"ok": false, "t": "x"}]}], "name": "a"}]}},
         "results": [
           {
@@ -942,7 +942,7 @@
     "cases": [
       {
         "description": "the child's rows list the location under every copy of the parent",
-        "rules": ["subjects.distinct", "subjects.chain"],
+        "rules": ["subjects.distinct", "subjects.chain", "subjects.chain.parent"],
         "input": {"sbom": {"components": [{"licenses": [{"id": "MIT", "notes": ["bad"], "ok": false}], "name": "a"}, {"licenses": [{"id": "MIT", "notes": ["bad"], "ok": false}], "name": "a"}]}},
         "results": [
           {
@@ -1090,7 +1090,7 @@
     "cases": [
       {
         "description": "it takes the subjects without copies, and its expressions say every distinct",
-        "rules": ["subjects.distinct", "subjects.every_narrowed"],
+        "rules": ["subjects.distinct", "subjects.every_narrowed", "subjects.distinct.expression"],
         "input": {"sbom": {"components": [{"name": "a", "type": "library", "version": "1"}, {"name": "a", "type": "library", "version": "1"}]}},
         "results": [
           {
@@ -9373,7 +9373,7 @@
     "cases": [
       {
         "description": "lists the place of a repeated pull request id in every copy of its artifact",
-        "rules": ["unique_ids.ancestors", "subjects.distinct"],
+        "rules": ["unique_ids.ancestors", "subjects.distinct", "unique_ids.ancestors.levels", "unique_ids.ancestors.row"],
         "input": {"builds": [{"artifacts": [{"pull_requests": [{"commits": [{"sha": "c1", "signed": true}], "number": 7}, {"commits": [{"sha": "c2", "signed": true}], "number": 7}], "sha": "x1"}]}, {"artifacts": [{"pull_requests": [{"commits": [{"sha": "c1", "signed": true}], "number": 7}, {"commits": [{"sha": "c2", "signed": true}], "number": 7}], "sha": "x1"}]}]},
         "requirements": {"signed": {"causes": [{"cause": "value", "rows": 1}], "status": "not_met"}},
         "results": [

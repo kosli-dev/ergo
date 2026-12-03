@@ -5770,7 +5770,7 @@
     "cases": [
       {
         "description": "fails min_subjects as null, as its walk breaks on the input",
-        "rules": ["subjects.every.broken"],
+        "rules": ["subjects.every.broken", "subjects.every.broken.input"],
         "input": null,
         "status": {
           "s": "not_met"
@@ -6773,7 +6773,7 @@
     "cases": [
       {
         "description": "makes each listed key a subject, identified by its key, and a key the object doesn't have is still a subject",
-        "rules": ["subjects.sentence", "sentence.subject.from", "sentence.path.keys"],
+        "rules": ["subjects.sentence", "sentence.subject.from", "sentence.path.keys", "subjects.from.keys"],
         "input": {
           "scans": {
             "sast": {
@@ -6970,7 +6970,8 @@
         "description": "fails min_subjects as absent when the object is missing, and still makes a subject of each key, so the requirement can't be met",
         "rules": [
           "subjects.sentence",
-          "subjects.from"
+          "subjects.from",
+          "subjects.sentence.keys.path"
         ],
         "input": {},
         "status": {
@@ -8339,7 +8340,8 @@
           "message.value",
           "subjects.sentence",
           "subjects.keyed.list_before",
-          "subjects.failed_items"
+          "subjects.failed_items",
+          "subjects.failed_items.empty"
         ],
         "input": {
           "scans": [
@@ -8856,7 +8858,8 @@
         "rules": [
           "report.subjects",
           "written_wrong.row",
-          "subjects.chain"
+          "subjects.chain",
+          "subjects.chain.written_wrong"
         ],
         "input": {
           "things": [
@@ -9518,7 +9521,9 @@
         "description": "takes its key as its id",
         "rules": [
           "subjects.keyed.id",
-          "subjects.sentence"
+          "subjects.sentence",
+          "unique_ids.keyed",
+          "subjects.sentence.keys"
         ],
         "input": {
           "suites": {
@@ -13560,7 +13565,7 @@
     "cases": [
       {
         "description": "is written wrong",
-        "rules": ["subjects.chain.levels"],
+        "rules": ["subjects.chain.levels", "subjects.chain.levels.limit"],
         "input": {
           "artifacts": []
         },
@@ -15700,7 +15705,7 @@
     "cases": [
       {
         "description": "keeps the subjects that pass the parent's conditions and its own, parent's first in the expression",
-        "rules": ["sentence.subject.narrow", "subjects.sentence", "sentence.phrase.is", "scope.filters"],
+        "rules": ["sentence.subject.narrow", "subjects.sentence", "sentence.phrase.is", "scope.filters", "subjects.sentence.narrow", "subjects.sentence.whose"],
         "input": {
           "defects": [
             {
@@ -18147,7 +18152,7 @@
     "cases": [
       {
         "description": "lead to a loop, named after from, and the requirement finds no subjects",
-        "rules": ["subjects.sentence", "sentence.subject.narrow", "written_wrong.row", "report.subjects"],
+        "rules": ["subjects.sentence", "sentence.subject.narrow", "written_wrong.row", "report.subjects", "subjects.sentence.loop"],
         "input": {
           "x": [
             {
@@ -18249,7 +18254,10 @@
         "rules": [
           "report.subjects",
           "subjects.narrow.id",
-          "subjects.chain"
+          "subjects.chain",
+          "subjects.chain.narrow",
+          "subjects.chain.narrow.count",
+          "subjects.chain.loop"
         ],
         "input": {
           "things": [
@@ -19868,7 +19876,7 @@
     "cases": [
       {
         "description": "is written wrong under from, saying the name isn't a subject name",
-        "rules": ["subjects.sentence", "report.subjects"],
+        "rules": ["subjects.sentence", "report.subjects", "subjects.sentence.blank"],
         "input": {
           "things": [
             {
@@ -23706,7 +23714,8 @@
         "description": "fails min_subjects as not_an_object when the parent is null, even with min_subjects 0",
         "rules": [
           "subjects.chain.not_an_object",
-          "subjects.chain.count"
+          "subjects.chain.count",
+          "subjects.chain.not_an_object.field"
         ],
         "input": {
           "artifacts": [
@@ -23968,7 +23977,8 @@
         "description": "fails min_subjects as unusable when the parent is a string, because a position reads it as a list",
         "rules": [
           "subjects.chain.not_an_object",
-          "path.not_an_object"
+          "path.not_an_object",
+          "subjects.chain.not_an_object.position"
         ],
         "input": {
           "artifacts": [
@@ -24837,7 +24847,7 @@
     "cases": [
       {
         "description": "reads the position of a parent that is there and fails min_subjects as absent for a parent the object lacks",
-        "rules": ["subjects.sentence", "subjects.chain.not_an_object", "path.not_an_object"],
+        "rules": ["subjects.sentence", "subjects.chain.not_an_object", "path.not_an_object", "subjects.chain.not_an_object.keys"],
         "input": {
           "m": {
             "a": [
@@ -25565,7 +25575,7 @@
       },
       {
         "description": "fails min_subjects when the input is an empty list",
-        "rules": ["subjects.from", "path.not_an_object"],
+        "rules": ["subjects.from", "path.not_an_object", "subjects.every.broken.position"],
         "input": [],
         "status": {
           "r": "not_met"
@@ -26272,7 +26282,8 @@
         "description": "fails min_subjects as not_an_object under a parent that is a string or null, with every ancestor under in",
         "rules": [
           "subjects.chain.not_an_object",
-          "subjects.chain.levels"
+          "subjects.chain.levels",
+          "subjects.chain.not_an_object.below"
         ],
         "input": {
           "trail": {
@@ -27577,7 +27588,7 @@
     "cases": [
       {
         "description": "is the third level, with the id of every ancestor under in, and counts per open job",
-        "rules": ["subjects.chain.levels"],
+        "rules": ["subjects.chain.levels", "subjects.chain.levels.narrow"],
         "input": {
           "records": [
             {
@@ -27908,7 +27919,8 @@
         "rules": [
           "subjects.sentence",
           "subjects.chain",
-          "subjects.chain.levels"
+          "subjects.chain.levels",
+          "subjects.chain.dot"
         ],
         "input": {
           "artifacts": [
@@ -32281,7 +32293,9 @@
         "rules": [
           "subjects.sentence",
           "path.ref_step",
-          "value.ref"
+          "value.ref",
+          "subjects.sentence.keys.list",
+          "subjects.sentence.keys.order"
         ],
         "input": {
           "scans": {
@@ -33815,7 +33829,9 @@
       {
         "description": "is written wrong, and nothing is read from the parent's list",
         "rules": [
-          "subjects.keyed.list"
+          "subjects.keyed.list",
+          "subjects.keyed.list.start",
+          "subjects.keyed.list.well_formed"
         ],
         "input": {
           "things": [
@@ -38309,7 +38325,7 @@
     "cases": [
       {
         "description": "still fails min_subjects as unusable",
-        "rules": ["subjects.from.value"],
+        "rules": ["subjects.from.value", "subjects.from.value.input"],
         "input": "1.2.0",
         "compliant": false,
         "results": [
@@ -38632,7 +38648,7 @@
     "cases": [
       {
         "description": "fail min_subjects as unusable even with min_subjects 0, name the first value of each type, and are still listed and checked",
-        "rules": ["subjects.one_type", "subjects.failed_items"],
+        "rules": ["subjects.one_type", "subjects.failed_items", "subjects.failed_items.entry"],
         "input": {"tags": ["a", {"x": 1}], "builds": [{"version": "1.0"}, {"version": {"v": 1}}], "nums": [1, 1.5]},
         "compliant": false,
         "results": [
@@ -39660,7 +39676,7 @@
       },
       {
         "description": "fails min_subjects on the row of a parent whose list is missing, null or not a list",
-        "rules": ["subjects.every.child", "subjects.every.broken"],
+        "rules": ["subjects.every.child", "subjects.every.broken", "subjects.every.broken.child"],
         "input": {"deployments": [{"id": "d1"}, {"id": "d2", "monitors": null}, {"id": "d3", "monitors": "x"}, {"id": "d4", "monitors": {"id": "m4"}}]},
         "compliant": false,
         "results": [
@@ -40613,7 +40629,7 @@
     "cases": [
       {
         "description": "is one subject, every doesn't read into it, and a parent that is a list is read with every",
-        "rules": ["subjects.every.lists", "subjects.every.child", "subjects.from.list", "subjects.every.subject_name"],
+        "rules": ["subjects.every.lists", "subjects.every.child", "subjects.from.list", "subjects.every.subject_name", "subjects.every.lists.levels"],
         "input": {"batches": [[{"owner": {"name": "ann"}}, {"owner": {"name": "bob"}}], [{"owner": {"name": "cy"}}]]},
         "compliant": false,
         "results": [
@@ -41184,7 +41200,7 @@
     "cases": [
       {
         "description": "fails min_subjects as unusable, and its values are still listed and checked",
-        "rules": ["subjects.every.same", "subjects.failed_items"],
+        "rules": ["subjects.every.same", "subjects.failed_items", "subjects.every.same.subjects"],
         "input": {"builds": [{"tags": ["a", "b"]}, {"tags": "c"}]},
         "compliant": false,
         "results": [
@@ -42207,7 +42223,7 @@
     "cases": [
       {
         "description": "names both items in full",
-        "rules": ["subjects.every.same"],
+        "rules": ["subjects.every.same", "subjects.failed_items.nested"],
         "input": {"xs": [{"ys": [{"tags": ["a"]}]}, {"ys": [{"tags": "c"}]}]},
         "compliant": false,
         "results": [
@@ -42684,7 +42700,8 @@
         "description": "fails min_subjects as unusable, names the value where the read stopped as a check does, and lists each place",
         "rules": [
           "subjects.every.lists",
-          "subjects.every.broken"
+          "subjects.every.broken",
+          "subjects.every.lists.text"
         ],
         "input": {
           "builds": [
@@ -43661,7 +43678,8 @@
           "subjects.every.same",
           "subjects.failed_items",
           "message.from",
-          "message.join"
+          "message.join",
+          "subjects.failed_items.once"
         ],
         "input": {
           "builds": [
@@ -43862,7 +43880,7 @@
     "cases": [
       {
         "description": "has one entry, whose message joins its two clauses with ; in the order the row says them",
-        "rules": ["subjects.failed_items", "subjects.every.broken", "message.join", "row.parts"],
+        "rules": ["subjects.failed_items", "subjects.every.broken", "message.join", "row.parts", "subjects.every.broken.failures"],
         "input": {"p0": [{"p1": [{"p2": [{"status": "ok"}]}]}, {"p1": 3}]},
         "results": [
           {
@@ -44007,7 +44025,9 @@
       {
         "description": "fails min_subjects as unusable and names the input as the list",
         "rules": [
-          "subjects.keyed.list_before"
+          "subjects.keyed.list_before",
+          "subjects.failed_items.root",
+          "subjects.sentence.path"
         ],
         "input": [
           {
@@ -44841,7 +44861,7 @@
     "cases": [
       {
         "description": "lists the keys unread in $refs, where it listed what it read from each item",
-        "rules": ["subjects.keyed.list"],
+        "rules": ["subjects.keyed.list", "subjects.keyed.list.refs"],
         "input": {"m": {"x": {"v": 1}}, "a": [{"k": "x"}]},
         "results": [
           {
@@ -47034,7 +47054,7 @@
     "cases": [
       {
         "description": "is written wrong, because an id is a path inside each subject",
-        "rules": ["subjects.id"],
+        "rules": ["subjects.id", "subjects.id.start"],
         "input": {"ds": [{"ok": true}], "x": 1},
         "requirements": {"r": {"status": "not_met"}},
         "results": [

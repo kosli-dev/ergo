@@ -1508,7 +1508,8 @@
           "ids.forms",
           "subjects.chain",
           "ids.unique",
-          "subjects.chain.count"
+          "subjects.chain.count",
+          "subjects.chain.in"
         ],
         "input": {
           "prs": [
@@ -1830,7 +1831,8 @@
         "description": "has the empty pointer as its id, which is an id",
         "rules": [
           "ids.forms",
-          "unique_ids"
+          "unique_ids",
+          "unique_ids.not_item"
         ],
         "input": {
           "ok": true
@@ -2117,7 +2119,9 @@
         "description": "is written wrong, because the line has two names and no every",
         "rules": [
           "sentence.id.forms",
-          "subjects.from.names"
+          "subjects.from.names",
+          "subjects.from.names.dot",
+          "subjects.from.names.count"
         ],
         "input": {
           "arts": [
@@ -3026,7 +3030,9 @@
         "description": "gives each text its own value as its id, so a repeated value fails $unique_ids",
         "rules": [
           "ids.forms",
-          "unique_ids"
+          "unique_ids",
+          "unique_ids.input",
+          "unique_ids.message"
         ],
         "input": {
           "licenses": [
@@ -3310,7 +3316,9 @@
         "description": "gives no id to an object or a list, which fail $unique_ids as unusable, or to null, which fails as null",
         "rules": [
           "ids.forms",
-          "unique_ids"
+          "unique_ids",
+          "unique_ids.cause",
+          "unique_ids.message.shapes"
         ],
         "input": {
           "licenses": [
@@ -3788,7 +3796,8 @@
         "description": "keep in the read of the id the object that can't be an id",
         "rules": [
           "ids.forms",
-          "unique_ids"
+          "unique_ids",
+          "unique_ids.inside"
         ],
         "input": {
           "xs": [
@@ -4868,7 +4877,8 @@
           "subjects.id",
           "unique_ids",
           "path.not_an_object",
-          "subjects.not_an_object"
+          "subjects.not_an_object",
+          "subjects.id.value"
         ],
         "input": {
           "ds": [

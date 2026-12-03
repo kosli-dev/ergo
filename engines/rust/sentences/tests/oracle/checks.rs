@@ -5310,6 +5310,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("\"x y\".pa.k is 1", "\"x y\".pa.k is 1", &[], &[]),
     (".\"x y\".k is 3", "\"x y\".k is 3", &[], &[]),
     ("\" y\" is 1", "\" y\" is 1", &[], &[]),
+    ("\"\" is 1", "\"\" is 1", &[], &[]),
     (
         "count of l is not 3 within 1",
         "count of l is not 3 within 1",
@@ -18015,6 +18016,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
         &["an item starts with \"every\", \"some\" or a position, like \"last of\""],
     ),
     ("every ys as $y", &["doesn't parse"]),
+    ("every ys as \"\"", &["doesn't parse"]),
     (
         "every ys as \" y\"",
         &["an item ends with \"as\" and a name, like \"every pull_requests as pr\""],
