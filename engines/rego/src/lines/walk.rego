@@ -62,7 +62,7 @@ _walk_read_row(check, subj) := _key_listed({"cause": state, "inputs": _merged_in
 	not _walk_keys({"path": p}, subj)
 }
 
-_walk_read_path(check) := array.concat(check.path, check.field.path) if check.field
+_walk_read_path(check) := array.concat(check.path, _s_steps_after(check.field.path)) if check.field
 
 else := check.path
 
@@ -81,12 +81,16 @@ _walk_read_row(check, subj) := {"cause": cause, "inputs": inputs, "failed": fail
 
 _walk_row_inputs(check, subj, listed, _, _) := array.concat(_walk_inputs(check, listed), _walk_side_inputs(subj, check)) if not check.field
 
-_walk_row_inputs(check, subj, listed, w, judged) := array.concat(array.concat(_walk_inputs(check, listed), _walk_side_inputs(subj, check)), _walk_field_inputs(check, w, judged)) if check.field
+_walk_row_inputs(check, subj, listed, w, judged) := array.concat(array.concat(_walk_inputs(check, listed), _walk_side_inputs(subj, check)), _walk_field_inputs(check, w, _walk_copies_kept(check, w, judged))) if check.field
+
+_walk_copies_kept(check, w, _) := _walk_judged(object.remove(check, ["distinct"]), w) if object.get(check, "distinct", false) == true
+
+_walk_copies_kept(check, _, judged) := judged if object.get(check, "distinct", false) != true
 
 _walk_along(check, subj, listed) := {"w": w, "judged": _walk_judged(check, w)} if {
 	check.field
 	n := max(listed.walked)
-	j := _walk_judged(check, listed)
+	j := _walk_judged(object.remove(check, ["distinct"]), listed)
 	ks := {e.i | some k, e in listed.items; j[k].kept; j[k].decided}
 	found := _walk_kept(_walk_start(check, subj), _walk_keys({"path": _walk_read_path(check)}, subj), check.if_any == true, n, ks)
 	w := object.union(found, {"items": [x | some e in listed.items; some x in _walk_along_items(e, ks, found)]})
@@ -161,7 +165,7 @@ _walk_judged(check, w) := [_walk_judge(check, w, e, long) | some e in w.items] i
 
 else := [_walk_copied(j, i, w, copies) | some i, j in judged; not i in copies.dropped] if {
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
-	judged := [object.union(_walk_judge(check, w, e, long), {"decided": _walk_decided(check, e)}) | some e in w.items]
+	judged := [object.union({"decided": _walk_decided(check, e)}, _walk_judge(check, w, e, long)) | some e in w.items]
 	vs := [e.v | some e in w.items]
 	keys := _exact_keys(vs, json.marshal(vs))
 	copies := _copies_of([[keys[i], i] | some i, j in judged; j.kept; j.decided; not _walk_marked(w.items[i].v)])
@@ -255,7 +259,24 @@ _walk_keys(check, subj) := _walk_member_keys(check, ks) if {
 	ks := _keys_in(subj, check.path)
 }
 
-_tally_walk(subj, side) := _walk(_walk_start({"path": p}, subj), _walk_keys(_tally_walked(side, p), subj), true) if p := side[_basic_form(side)]
+_tally_walk(subj, side) := _walk(_walk_start({"path": p}, subj), _walk_keys(_tally_walked(side, p), subj), true) if {
+	p := side[_basic_form(side)]
+	not side.kept
+}
+
+_tally_walk(subj, side) := w if {
+	side.kept
+	p := side[_basic_form(side)]
+	lw := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)
+	k := _tally_keep(side.kept, lw)
+	w := _walk(object.union(_walk_start({"path": p}, subj), {"keep": [k.n, k.ks]}), _walk_keys(_tally_walked(side, p), subj), true)
+}
+
+_tally_walk(subj, side) := lw if {
+	side.kept
+	lw := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)
+	lw.walked == set()
+}
 
 _walk_member_keys(check, ks) := array.concat(ks, [_fm_mark]) if check.member == true
 
@@ -293,7 +314,9 @@ _walk_root(path) := [path[0]] if _named(path)
 
 _walk_root(path) := [] if not _named(path)
 
-_walk(start, keys, if_any) := _member_walk(start, keys, if_any) if {
+_walk(start, keys, if_any) := _walk_kept(object.remove(start, ["keep"]), keys, if_any, start.keep[0], start.keep[1]) if {
+	start.keep
+} else := _member_walk(start, keys, if_any) if {
 	keys[count(keys) - 1] == _fm_mark
 } else := _walk_kept(start, keys, if_any, -1, set())
 

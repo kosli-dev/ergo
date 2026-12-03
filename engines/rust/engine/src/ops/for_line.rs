@@ -4595,7 +4595,7 @@ fn nested_whose(check: &Check, counts_only: bool) -> Vec<&Check> {
                     .terms
                     .iter()
                     .flat_map(|term| match term {
-                        Term::Counted(counted) => counted.whose.iter().collect::<Vec<_>>(),
+                        Term::Counted(counted) => super::tally::all_whose(counted),
                         _ => Vec::new(),
                     })
                     .collect::<Vec<_>>(),

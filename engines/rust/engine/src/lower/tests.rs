@@ -416,6 +416,34 @@ fn a_walk_of_ten_steps_reads_and_one_of_eleven_is_written_wrong() {
 }
 
 #[test]
+fn a_field_in_front_of_a_list_with_a_whose_counts_the_steps_of_the_list_and_the_field_together() {
+    let scope = Scope::new();
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+    let too_long = Some(vec![
+        "every and some over more than ten steps aren't supported yet".to_string(),
+    ]);
+    for text in [
+        r#"count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"sum of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"count of distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"count of m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 whose kind is "unit" is 1"#,
+        r#"every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"some k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,
+        r#"every m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 whose kind is "unit" is 1"#,
+    ] {
+        assert_eq!(lower(text).err(), too_long, "{text:?}");
+    }
+    for text in [
+        r#"count of k1.k2.k3.k4.k5.k6.k7.k8.k9 of tests whose kind is "unit" is 1"#,
+        r#"every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9 of tests whose kind is "unit" is 1"#,
+        r#"some m of k1.k2.k3.k4.k5.k6.k7.k8.k9 whose kind is "unit" is 1"#,
+    ] {
+        assert!(lower(text).is_ok(), "{text:?}: {:?}", lower(text).err());
+    }
+}
+
+#[test]
 fn an_alias_is_a_step_and_a_part_counts_its_own_path_in_place_of_its_alias() {
     let alias = path::Path {
         start: Start::Alias("z".into()),
@@ -486,24 +514,72 @@ fn member_of_ends_the_walked_path_with_its_members_and_is_not_one_of_the_ten_ste
 }
 
 #[test]
-fn a_field_of_the_items_a_whose_keeps_is_not_supported_yet_in_a_tally_or_after_distinct() {
+fn a_field_of_the_items_a_whose_keeps_lowers_in_a_tally_after_distinct_and_after_every_or_some() {
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
-    let unsupported = vec![FIELD_OF_UNSUPPORTED.to_string()];
     for text in [
         r#"sum of cost of tests whose kind is "unit" is at most 15"#,
         r#"count of distinct status of tests whose kind is "unit" is 2"#,
-        r#"every distinct status of tests whose kind is "unit" is "passed""#,
-    ] {
-        assert_eq!(lower(text).err(), Some(unsupported.clone()), "{text:?}");
-    }
-    for text in [
         r#"every status of tests whose kind is "unit" is "passed""#,
         r#"some status that is not "x" of tests whose kind is "unit" is "passed""#,
         r#"every status of tests is "passed""#,
     ] {
-        assert!(lower(text).is_ok(), "{text:?}");
+        assert!(lower(text).is_ok(), "{text:?}: {:?}", lower(text).err());
     }
+}
+
+#[test]
+fn every_distinct_before_a_field_of_the_items_a_whose_keeps_lowers_to_a_distinct_walk_of_the_field()
+{
+    let scope = Scope::new();
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+    for text in [
+        r#"every distinct status of tests whose kind is "unit" is "passed""#,
+        r#"every distinct status that is not "x" of tests whose kind is "unit", if any, is "passed""#,
+        r#"some distinct commits.sha of prs whose state is "merged" is "ok""#,
+    ] {
+        let Ok(Check::Walk(walk)) = lower(text) else {
+            panic!("{text:?}: {:?}", lower(text).err());
+        };
+        assert!(walk.distinct, "{text:?}");
+        assert!(walk.field.is_some(), "{text:?}");
+    }
+}
+
+#[test]
+fn a_tally_of_a_field_of_the_items_a_whose_keeps_counts_the_dot_path_of_the_field_over_the_kept_items()
+ {
+    let scope = Scope::new();
+    let counted = |text: &str| -> crate::ops::tally::Counted {
+        let lowered = lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+        let Ok(Check::Tally(tally)) = lowered else {
+            panic!("{text:?}: {:?}", lowered.err());
+        };
+        let crate::ops::tally::Side::Derived(derived) = tally.left else {
+            panic!("{text:?}: no derived left side");
+        };
+        let [crate::ops::tally::Term::Counted(counted)] = derived.terms.as_slice() else {
+            panic!("{text:?}: not one counted term");
+        };
+        counted.clone()
+    };
+    let kept = counted(r#"count of status that is "passed" of tests whose kind is "unit" is 1"#);
+    let dotted = counted(r#"count of tests.status that is "passed" is 1"#);
+    let items = counted(r#"count of tests whose kind is "unit" is 1"#);
+    assert_eq!(kept.path, dotted.path);
+    assert_eq!(kept.whose, dotted.whose);
+    let keep = kept.keep.expect("no items kept");
+    assert_eq!(keep.list, items.path);
+    assert_eq!(keep.whose, items.whose);
+    assert_eq!(
+        keep.name,
+        r#"status that is "passed" of tests whose kind is "unit""#
+    );
+    assert_eq!(dotted.keep, None);
+    let summed = counted(r#"sum of distinct costs.usd of prs whose state is "merged" is 1"#);
+    assert!(summed.distinct);
+    assert_eq!(summed.kind, crate::ops::tally::Kind::Sum);
+    assert_eq!(summed.path, counted("sum of prs.costs.usd is 1").path);
 }
 
 #[test]
@@ -526,10 +602,10 @@ fn a_named_by_in_front_of_a_list_with_a_whose_lowers_to_a_walk() {
             lower(text).err()
         );
     }
-    assert_eq!(
-        lower(r#"sum of m named by key of tests whose kind is "unit" is 1"#).err(),
-        Some(vec![FIELD_OF_UNSUPPORTED.to_string()])
-    );
+    assert!(matches!(
+        lower(r#"sum of m named by key of tests whose kind is "unit" is 1"#),
+        Ok(Check::Tally(_))
+    ));
 }
 
 #[test]
@@ -614,10 +690,7 @@ fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too
                 .collect();
         assert_eq!(
             problems,
-            BTreeSet::from([
-                AFTER_QUANTIFIER.to_string(),
-                FIELD_OF_UNSUPPORTED.to_string()
-            ]),
+            BTreeSet::from([AFTER_QUANTIFIER.to_string()]),
             "{text:?}"
         );
     }

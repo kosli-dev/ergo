@@ -17,6 +17,9 @@ known_differences := {
 	"field_of / a field in front of a list with whose and a list along the field, named like a for alias, is the alias, which shadows the field of the same name / the alias holds the sha the phrase wants, and the commit of the kept pull request does not",
 	"field_of / a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is the text the phrase wants, and the unit test's own field isn't",
 	"field_of / a field with a dot in front of a list with whose and a list along the field, named like a for alias, reads the field and not the alias / the commit of the kept pull request is ok, and the alias holds a sha that is not",
+	"field_of / a tally of a field in front of a list with a whose reads a for line's alias in the whose once for each of the line's items, as the tally of the items does / the alias is the kind of one test, so each tally passes, and the row shows the line's list and the list the whose walks",
+	"field_of / a tally of a field in front of a list with a whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is read on each of the two unit tests, so the count is two and the check passes",
+	"field_of / a tally of a field with a dot in front of a list with a whose, named like a for alias, reads the field of each kept item and not the alias / the field of the two unit tests is counted and added up, and the alias holds text",
 	"for / a count of or sum of whose whose or that can't decide an item, over a root read through a named by key, a parent or an earlier line's alias, in a sentence under a for line, reads the root once, before any item / fails on an empty list with if any and says the items each count can't decide once, as it says them alone",
 	"for / a count of or sum of whose whose or that can't decide an item, over a root read through a named by key, a parent or an earlier line's alias, in a sentence under a for line, reads the root once, before any item / with two items, says the items each count can't decide once, with no item of the line in front",
 	"for / a count's or sum's that which decides each item, or reads the line's alias, in a sentence under a for line over an empty list with if any, passes / passes when an item has no k, which exists leaves out, and when the that reads the line's alias, since no item of the line runs it",
@@ -208,9 +211,32 @@ test_the_equals_cases_pass if {
 	_compiled_differences("equals") == set()
 }
 
-test_the_field_of_cases_pass if {
-	_topic_failures("field_of") == _known_in("field_of")
-	_compiled_differences("field_of") == set()
+test_the_field_of_cases_pass_part_1_of_6 if _case_part_passes("field_of", 0, 6)
+
+test_the_field_of_cases_pass_part_2_of_6 if _case_part_passes("field_of", 1, 6)
+
+test_the_field_of_cases_pass_part_3_of_6 if _case_part_passes("field_of", 2, 6)
+
+test_the_field_of_cases_pass_part_4_of_6 if _case_part_passes("field_of", 3, 6)
+
+test_the_field_of_cases_pass_part_5_of_6 if _case_part_passes("field_of", 4, 6)
+
+test_the_field_of_cases_pass_part_6_of_6 if _case_part_passes("field_of", 5, 6)
+
+test_the_field_of_cases_pass_compiled_part_1_of_6 if _differences_compiled("field_of", _case_part("field_of", 0, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_2_of_6 if _differences_compiled("field_of", _case_part("field_of", 1, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_3_of_6 if _differences_compiled("field_of", _case_part("field_of", 2, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_4_of_6 if _differences_compiled("field_of", _case_part("field_of", 3, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_5_of_6 if _differences_compiled("field_of", _case_part("field_of", 4, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_6_of_6 if _differences_compiled("field_of", _case_part("field_of", 5, 6)) == set()
+
+test_the_field_of_parts_hold_every_field_of_case if {
+	sum([count(g.cases) | some i in numbers.range(0, 5); some g in _case_part("field_of", i, 6)]) == sum([count(g.cases) | some g in _topic_cases("field_of")])
 }
 
 test_the_in_cases_pass_part_1_of_4 if _part_passes("in", 0, 4)
