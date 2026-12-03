@@ -8,9 +8,30 @@ fn run(
     input: &Value,
     params: &Value,
 ) -> Result<Vec<Variation>, String> {
+    run_lines(for_line, &[when], input, params)
+}
+
+fn run_lines(
+    for_line: Option<&str>,
+    lines: &[&str],
+    input: &Value,
+    params: &Value,
+) -> Result<Vec<Variation>, String> {
     let for_line = for_line.map(|line| parse_example_for(line).unwrap());
-    let when = parse_when(when).unwrap();
-    make(for_line.as_ref(), &when, input, params)
+    let lines: Vec<WhenLine> = lines.iter().map(|line| parse_when(line).unwrap()).collect();
+    make(for_line.as_ref(), &lines, input, params)
+}
+
+fn lines_said(for_line: Option<&str>, lines: &[&str], input: Value) -> Vec<String> {
+    run_lines(for_line, lines, &input, &json!({}))
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.changed())
+        .collect()
+}
+
+fn lines_refusal(for_line: Option<&str>, lines: &[&str], input: Value) -> String {
+    run_lines(for_line, lines, &input, &json!({})).unwrap_err()
 }
 
 fn inputs(for_line: Option<&str>, when: &str, input: Value) -> Vec<Value> {
@@ -1085,4 +1106,40 @@ fn a_line_separator_in_a_key_is_written_escaped_in_the_path_as_in_a_name() {
             format!("the change doesn't fit the input: p.\"a{written}b\" is missing")
         );
     }
+}
+
+#[test]
+fn several_when_lines_take_one_choice_from_each_line_with_the_first_line_changing_slowest() {
+    let input = json!({"deployments": [
+        {"author": "ann", "environment": "prod", "approvers": ["bob", "cat"]}
+    ]});
+    assert_eq!(
+        lines_said(
+            Some("every deployments as d"),
+            &[
+                "one of d.approvers becomes d.author",
+                "d.environment becomes \"dev\""
+            ],
+            input.clone()
+        ),
+        [
+            "deployments[0].approvers[0] is now \"ann\", and deployments[0].environment is now \"dev\"",
+            "deployments[0].approvers[1] is now \"ann\", and deployments[0].environment is now \"dev\"",
+        ]
+    );
+    assert_eq!(
+        lines_said(
+            None,
+            &["one of xs becomes 0", "one of ys goes missing"],
+            json!({"xs": [1, 2], "ys": [3, 4, 5]})
+        ),
+        [
+            "xs[0] is now 0, and ys[0] is now missing",
+            "xs[0] is now 0, and ys[1] is now missing",
+            "xs[0] is now 0, and ys[2] is now missing",
+            "xs[1] is now 0, and ys[0] is now missing",
+            "xs[1] is now 0, and ys[1] is now missing",
+            "xs[1] is now 0, and ys[2] is now missing",
+        ]
+    );
 }

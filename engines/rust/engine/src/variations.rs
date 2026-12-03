@@ -903,10 +903,13 @@ fn count(
 
 pub fn make(
     for_line: Option<&ExampleForLine>,
-    when: &WhenLine,
+    lines: &[WhenLine],
     input: &Value,
     params: &Value,
 ) -> Result<Vec<Variation>, String> {
+    let Some(when) = lines.first() else {
+        return Err(NOTHING.to_string());
+    };
     let fit = |problem: String| format!("the change doesn't fit the input: {problem}");
     let count = count(for_line, when, input, params).map_err(fit)?;
     if count.over(MOST) {
