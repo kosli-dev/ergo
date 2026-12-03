@@ -78,3 +78,20 @@ test("the legend hides when no pane colours lines the way it says, as the policy
   assert.equal(showsLegend({ left: "policy", right: "doc" }), false);
   assert.equal(showsLegend({ left: "yaml", right: "policy" }), false);
 });
+
+test("without ?markdown, a pane saved on the Markdown, Blocks or Document tab opens on YAML, or on the Report when the other pane shows YAML", () => {
+  assert.deepEqual(readLayout('{"left":"markdown","right":"report"}', false), { left: "yaml", right: "report" });
+  assert.deepEqual(readLayout('{"left":"policy","right":"blocks"}', false), { left: "policy", right: "yaml" });
+  assert.deepEqual(readLayout('{"left":"yaml","right":"doc"}', false), { left: "yaml", right: "report" });
+  assert.deepEqual(readLayout('{"left":"doc","right":"blocks"}', false), { left: "yaml", right: "report" });
+});
+
+test("with ?markdown, a pane saved on the Markdown, Blocks or Document tab opens as saved", () => {
+  for (const layout of [
+    { left: "markdown", right: "report" },
+    { left: "policy", right: "blocks" },
+    { left: "doc", right: "blocks" },
+  ]) {
+    assert.deepEqual(readLayout(layoutText(layout), true), layout);
+  }
+});
