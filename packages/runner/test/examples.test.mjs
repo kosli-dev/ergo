@@ -35,7 +35,7 @@ test("the two examples of CLI.md's policy pass on both engines, as ergo test say
 });
 
 test("the results name the engine first, from its report", () => {
-  assert.match(textOf("opa", policyOf("approvals")), new RegExp(`^engine: ergo-rego ${regoVersion.replace(/\./g, "\\.")}\n`));
+  assert.ok(textOf("opa", policyOf("approvals")).startsWith(`engine: ergo-rego ${regoVersion}\n`));
   assert.match(textOf("rust", policyOf("approvals")), /^engine: ergo-rust \S+\n/);
   assert.deepEqual(examples(engines.testers.opa, policyOf("approvals")).engine, { name: "ergo-rego", version: regoVersion });
 });
