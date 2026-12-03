@@ -1,6 +1,6 @@
 # Ergo
 
-[![FINOS - Incubating](https://cdn.jsdelivr.net/gh/finos/contrib-toolbox@8ba70da9a3103e791391156355096721089c751a/images/badge-incubating.svg)](https://community.finos.org/docs/governance/lifecycle-stages/incubating)
+[![FINOS - Labs](https://cdn.jsdelivr.net/gh/finos/contrib-toolbox@8ba70da9a3103e791391156355096721089c751a/images/badge-labs.svg)](https://community.finos.org/docs/governance/lifecycle-stages/labs/)
 
 Ergo checks that your deployments, pull requests or expenses follow rules written as plain sentences, like `approved_by is a non-empty string`, and gives back a report that says what it checked, what it found and why each check passed or failed. Whoever owns a rule can write it, and whoever has to trust the result can read the report without knowing how it was computed.
 
@@ -270,26 +270,11 @@ An example keeps only the lines it is about. The warnings say that no example co
 
 Install an engine and run the policy: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). The [reference](REFERENCE.md) covers every field, operator and cause, including the ones this example doesn't use.
 
-## Roadmap
-
-Planned work is tracked as [milestones](https://github.com/finos/ergo/milestones), and what changed in each release is in [`CHANGELOG.md`](https://github.com/finos/ergo/blob/main/CHANGELOG.md).
-
 ## Contributing
 
-Questions, bugs and feature requests: open an [issue](https://github.com/finos/ergo/issues). Security problems go privately, as [`SECURITY.md`](https://github.com/finos/ergo/blob/main/SECURITY.md) says.
+Questions, bugs and feature requests go in [issues](https://github.com/finos-labs/ergo/issues), and security problems go privately, as [`SECURITY.md`](https://github.com/finos-labs/ergo/blob/main/SECURITY.md) says.
 
-To submit a contribution:
-
-1. Fork the repository (<https://github.com/finos/ergo/fork>).
-2. Create a branch (`git checkout -b feature/my-change`).
-3. Read the [contribution guidelines](https://github.com/finos/ergo/blob/main/CONTRIBUTING.md) and the [Community Code of Conduct](https://community.finos.org/docs/governance/code-of-conduct).
-4. Commit with a DCO sign-off (`git commit -s -m "Add my change"`).
-5. Push the branch (`git push origin feature/my-change`).
-6. Open a pull request.
-
-Pull requests must follow this repository's contribution policy. FINOS projects use **DCO** sign-off (`Signed-off-by`) and may also use a **CLA** via [EasyCLA](https://community.finos.org/docs/governance/Software-Projects/easycla). Read [FINOS Contribution Requirements](https://community.finos.org/docs/governance/Software-Projects/contribution-compliance-requirements) and the [Technical Charter](https://github.com/finos/ergo/blob/main/technical-charter.pdf) linked from [CONTRIBUTING.md](https://github.com/finos/ergo/blob/main/CONTRIBUTING.md) before contributing.
-
-Questions about CLA, DCO, or EasyCLA: email [help@finos.org](mailto:help@finos.org).
+Every commit needs a [DCO](https://developercertificate.org/) sign-off: commit with `git commit -s`. [`CONTRIBUTING.md`](https://github.com/finos-labs/ergo/blob/main/CONTRIBUTING.md) explains how to work on Ergo and open a pull request.
 
 ## License
 

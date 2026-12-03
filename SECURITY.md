@@ -16,7 +16,7 @@ If you find a problem in an older release, check the latest one first.
 
 ## Reporting a Vulnerability
 
-- **GitHub Security Reports:** In order for the vulnerability reports to reach maintainers as soon as possible, the preferred way is to use the ["Report a vulnerability"](https://github.com/finos/ergo/security) button under our "Security and quality" tab. This creates a private communication channel between you and the maintainers.
+- **GitHub Security Reports:** In order for the vulnerability reports to reach maintainers as soon as possible, the preferred way is to use the ["Report a vulnerability"](https://github.com/finos-labs/ergo/security) button under our "Security and quality" tab. This creates a private communication channel between you and the maintainers.
 - **Email:** If you are unable to or have strong reasons not to use the GitHub Security vulnerability reporting feature, please email the maintainers directly and CC: [security@finos.org](mailto:security@finos.org) with a description of the vulnerability, along with relevant details (Impact, Patches, Workarounds, References and Screenshots).
 
 When you report, say what the problem is, give the smallest policy and input that show it, and say what you think it lets someone do. A check that passes when it should fail counts, so include it too.

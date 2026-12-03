@@ -8,6 +8,8 @@ For information about maintainer responsibilities and resources, see the [FINOS 
 
 | GitHub Username | Name | Organization | Email (Optional) |
 |----------------|------|--------------|-------|
+| [@jbpros](https://github.com/jbpros) | Julien Biezemans | Kosli | julien@kosli.com |
+| [@meekrosoft](https://github.com/meekrosoft) | Mike Long | Kosli | mike@kosli.com |
 
 ## Updating this file
 
