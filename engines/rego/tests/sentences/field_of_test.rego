@@ -328,3 +328,14 @@ test_a_field_in_front_of_a_list_with_a_whose_counts_the_steps_of_the_list_and_th
 		ergo._s_unsupported(ergo._sentence(text)) == set()
 	}
 }
+
+test_a_plus_in_the_that_of_a_tally_of_a_field_in_front_of_a_list_is_not_supported_yet_as_in_the_dot_path if {
+	every pair in [
+		[`count of m that is n plus 1 of tests whose kind is "unit" is 1`, `count of tests.m that is n plus 1 is 1`],
+		[`sum of m that is $params.q plus 1 of tests whose kind is "unit" is 1`, `sum of tests.m that is $params.q plus 1 is 1`],
+	] {
+		ergo._s_unsupported(ergo._sentence(pair[0])) == {"a sum of or a plus in the whose of a count of or a sum of isn't supported yet"}
+		ergo._s_unsupported(ergo._sentence(pair[0])) == ergo._s_unsupported(ergo._sentence(pair[1]))
+	}
+	ergo._s_unsupported(ergo._sentence(`count of m that is days elapsed from x to y of tests whose kind is "unit" is 1`)) == set()
+}
