@@ -568,3 +568,11 @@ walks / two whose keys from $params, the second one not text, beside an item tha
 walks / whose under every / fails as value with no failed items when whose leaves no items
 walks / whose under some / fails as value with no failed items when whose keeps nothing
 walks / with params that aren't an object, an every, a some or a for item on an empty list still names the named by key it reads from $input / the key is a number
+field_of / a first of in front of a field of a list with a whose is written wrong and points to the for line / first of in front of the field
+field_of / a last of in front of a field of a list with a whose is written wrong and points to the for line / last of in front of the field
+field_of / a item 2 of in front of a field of a list with a whose is written wrong and points to the for line / item 2 of in front of the field
+field_of / a item 2 from last of in front of a field of a list with a whose is written wrong and points to the for line / item 2 from last of in front of the field
+field_of / a pick in front of a field with a that between the field and of is written wrong and points to the for line / with a that between the field and of
+field_of / a pick in front of a field of a list with a whose and an and whose is written wrong and points to the for line / with an and whose
+field_of / a pick in front of a field with a dot of a list with a whose is written wrong and points to the for line / with a dotted field
+field_of / a pick in front of a quoted field of a list with a whose is written wrong and points to the for line / with a quoted field
