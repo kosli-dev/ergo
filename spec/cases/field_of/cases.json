@@ -3646,7 +3646,7 @@
       {
         "description": "the key is text",
         "rules": [
-          "sentence.of.unsupported"
+          "sentence.path.subject.step"
         ],
         "input": {
           "builds": [
