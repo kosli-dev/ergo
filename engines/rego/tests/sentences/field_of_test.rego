@@ -306,3 +306,25 @@ test_a_quoted_field_that_starts_with_a_dollar_in_front_of_a_list_is_a_key_after_
 		kept[ergo._basic_form(kept)] == dotted[ergo._basic_form(dotted)]
 	}
 }
+
+test_a_field_in_front_of_a_list_with_a_whose_counts_the_steps_of_the_list_and_the_field_together if {
+	every text in [
+		`count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1`,
+		`sum of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1`,
+		`count of distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1`,
+		`count of m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 whose kind is "unit" is 1`,
+		`every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1`,
+		`every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1`,
+		`some k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1`,
+		`every m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 whose kind is "unit" is 1`,
+	] {
+		ergo._s_unsupported(ergo._sentence(text)) == {"every and some over more than ten steps aren't supported yet"}
+	}
+	every text in [
+		`count of k1.k2.k3.k4.k5.k6.k7.k8.k9 of tests whose kind is "unit" is 1`,
+		`every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9 of tests whose kind is "unit" is 1`,
+		`some m of k1.k2.k3.k4.k5.k6.k7.k8.k9 whose kind is "unit" is 1`,
+	] {
+		ergo._s_unsupported(ergo._sentence(text)) == set()
+	}
+}
