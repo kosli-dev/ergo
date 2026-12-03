@@ -320,10 +320,12 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	kside := {"count_of": side.kept.path, "whose": side.kept.whose}
 	states := (({x.cause | some x in lw.fails} | {x.cause | some x in stop}) | {fl | some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}) | _tally_keep_states(subj, kside, lw)
 	r := {"states": states, "list": side.kept.name, "values": [], "locations": [], "listed": object.union({"name": _walk_name(side.kept.path, lw.walked), "values": [], "locations": []}, _tally_stop_outcome(subj, side.kept.path, stop))}
-} else := _tally_read(subj, side, f, w, set()) if {
+} else := _tally_read(subj, side, f, w, roots, seen) if {
 	not side.kept
 	f := _basic_form(side)
 	w := _walk(_walk_start({"path": side[f]}, subj), _walk_keys(_tally_walked(side, side[f]), subj), true)
+	roots := {fl | some c in _marked_whose(side.whose); fl := _root_read_flaw(subj, c); fl != ""}
+	seen := {"list": _walk_name(side[f], w.walked), "values": [_walk_value(e.v, e, w) | some e in w.items], "locations": _walk_locations(w)}
 } else := r if {
 	f := _basic_form(side)
 	lw := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)
@@ -334,7 +336,9 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
 	shown := [i | some i, e in w.items; _tally_judge(side, e, flaws, w, long).read]
 	locations := _walk_locations(w)
-	r := object.union(_tally_read(subj, side, f, w, kept_states | _tally_keep_states(subj, {"count_of": side.kept.path, "whose": side.kept.whose}, lw)), {
+	roots := {fl | some c in _marked_whose(side.whose); fl := _root_read_flaw(subj, c); fl != ""}
+	seen := {"list": _walk_name(side[f], w.walked), "values": [_walk_value(e.v, e, w) | some e in w.items], "locations": locations}
+	r := object.union(_tally_read(subj, side, f, w, ((kept_states | roots) | _tally_keep_states(subj, {"count_of": side.kept.path, "whose": side.kept.whose}, lw)), seen), {
 		"list": side.kept.name,
 		"values": [_walk_value(w.items[i].v, w.items[i], w) | some i in shown],
 		"locations": [locations[i] | some i in shown],
@@ -342,7 +346,7 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	})
 }
 
-_tally_read(subj, side, f, w, extra) := r if {
+_tally_read(subj, side, f, w, extra, seen) := r if {
 	flaws := [_cond_flaw(c) | some c in side.whose]
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
 	judged := [_tally_judge(side, e, flaws, w, long) | some e in w.items]
@@ -352,9 +356,8 @@ _tally_read(subj, side, f, w, extra) := r if {
 	walk_states := {x.cause | some x in w.fails} | {x.cause | some x in stop}
 	judged_states := {c | some j in judged; some c in j.states}
 	flaw_states := {fl | some fl in flaws; fl != ""}
-	root_flaw_states := {fl | some c in _marked_whose(side.whose); fl := _root_read_flaw(subj, c); fl != ""}
-	states := (((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | root_flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)) | extra
-	r := object.union(object.union({"states": states, "list": _walk_name(side[f], w.walked), "values": [_walk_value(e.v, e, w) | some e in w.items], "locations": _walk_locations(w)}, _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop))
+	states := ((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)) | extra
+	r := object.union(object.union(object.union({"states": states}, seen), _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop))
 }
 
 _tally_keep(kept, lw) := {"n": max(lw.walked), "ks": ks, "states": states} if {

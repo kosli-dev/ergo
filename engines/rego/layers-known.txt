@@ -252,10 +252,6 @@ _tally_inputs -> _conds_named_inputs
 _tally_keyed_root_states -> _m_tally_keyed_base
 _tally_mark -> _walk_marked
 _tally_number_states -> _walk_marked
-_tally_read -> _root_read_flaw
-_tally_read -> _walk_locations
-_tally_read -> _walk_name
-_tally_read -> _walk_value
 _tally_root_fault -> _m_isnt
 _tally_step -> _m_isnt
 _tally_step -> _m_state_word
