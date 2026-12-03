@@ -12508,6 +12508,30 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of .d of tests whose kind is \"unit\" is 2",
+        "count of d of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of d of tests whose kind is \"unit\" is 2",
+        "count of d of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct .d of tests whose kind is \"unit\" is 2",
+        "count of distinct d of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of .d of tests whose kind is \"unit\" is 3",
+        "sum of d of tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -17513,6 +17537,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("every reviews as r", "every reviews as r", &[], &[]),
+    ("every envs as d", "every envs as d", &[], &[]),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
