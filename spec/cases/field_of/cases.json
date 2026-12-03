@@ -31345,5 +31345,301 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a tally of a field with a dot in front of a list with a whose, named like a for alias, reads the field of each kept item and not the alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of .d of tests whose kind is \"unit\" is 2"
+            }
+          }
+        },
+        "a_distinct": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of distinct .d of tests whose kind is \"unit\" is 2"
+            }
+          }
+        },
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of .d of tests whose kind is \"unit\" is 3"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the field of the two unit tests is counted and added up, and the alias holds text",
+        "rules": [
+          "sentence.for.alias",
+          "sentence.of.words",
+          "tally.field",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "passed"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "unit",
+                  "d": 2
+                },
+                {
+                  "kind": "e2e",
+                  "d": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "d": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "d": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_distinct",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "d": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a tally of a field in front of a list with a whose, named like a for alias, is the alias, which shadows a field with the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of d of tests whose kind is \"unit\" is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is read on each of the two unit tests, so the count is two and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "passed"
+              ],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "passed"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
