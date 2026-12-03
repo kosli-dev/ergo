@@ -225,7 +225,10 @@ fn changes(name: &str, map: &serde_json::Map<String, Value>) -> Result<Changes, 
     if problems.is_empty()
         && let (Some(for_line), Some(when)) = (&for_line, &when)
     {
-        problems.extend(prefixed("for", unread_aliases(for_line, when)));
+        problems.extend(prefixed(
+            "for",
+            unread_aliases(for_line, std::slice::from_ref(when)),
+        ));
     }
     match when {
         Some(when) if problems.is_empty() => Ok(Some((for_line, when))),

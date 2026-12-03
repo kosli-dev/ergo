@@ -243,7 +243,7 @@ fn when_paths(line: &WhenLine) -> Vec<&Path> {
     paths
 }
 
-/// Names each alias of an example's `for` line that neither a later item nor the `when` line reads, like `nothing reads the alias d`.
+/// Names each alias of an example's `for` line that neither a later item nor any of the example's `when` lines reads, like `nothing reads the alias d`.
 ///
 /// A path reads an alias when it starts with it, bare, or names a key with it after `named by` or in brackets. A path that starts with a dot, like `.d`, reads the field.
 ///
@@ -252,10 +252,10 @@ fn when_paths(line: &WhenLine) -> Vec<&Path> {
 ///
 /// let line = parse_example_for("every deployments as d").unwrap();
 /// let when = parse_when("every deployments.approvers becomes null").unwrap();
-/// assert_eq!(unread_aliases(&line, &when), ["nothing reads the alias d"]);
+/// assert_eq!(unread_aliases(&line, &[when]), ["nothing reads the alias d"]);
 /// ```
-pub fn unread_aliases(line: &ExampleForLine, when: &WhenLine) -> Vec<String> {
-    let in_when = when_paths(when);
+pub fn unread_aliases(line: &ExampleForLine, when: &[WhenLine]) -> Vec<String> {
+    let in_when: Vec<&Path> = when.iter().flat_map(when_paths).collect();
     line.items
         .iter()
         .enumerate()
