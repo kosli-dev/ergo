@@ -938,7 +938,10 @@ fn a_name_that_cannot_name_a_value_is_not_also_said_to_be_missing() {
         ) else {
             panic!("{name} was accepted");
         };
-        assert_eq!(message, format!("example a: when line 1: {name} can't name a value"));
+        assert_eq!(
+            message,
+            format!("example a: when line 1: {name} can't name a value")
+        );
     }
 }
 
