@@ -61,6 +61,16 @@ importers:
         specifier: 0.28.2
         version: 0.28.2
 
+  runner:
+    dependencies:
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
+    devDependencies:
+      '@open-policy-agent/opa-wasm':
+        specifier: 1.10.0
+        version: 1.10.0
+
 packages:
 
   '@esbuild/aix-ppc64@0.28.2':
