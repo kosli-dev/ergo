@@ -225,6 +225,19 @@ textarea:focus { outline:none; }
 .edited { font-size:.72rem; color:var(--muted); white-space:nowrap; }
 .edited.unsaved { color:var(--bad); }
 .run pre { margin:0; font-family:var(--mono); font-size:.72rem; overflow:auto; max-height:24rem; }
+.run label.check { flex-direction:row; align-items:center; gap:.4rem; }
+.switch { display:flex; gap:1px; width:fit-content; background:var(--hairline); border:1px solid var(--hairline); border-radius:3px; overflow:hidden; }
+.switch button { background:var(--surface); border:0; padding:.3rem .8rem; font-size:.76rem; color:var(--muted); }
+.switch button[aria-pressed="true"] { background:var(--check); color:var(--surface); font-weight:600; }
+.buttons { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+.buttons .notice { flex:1; min-width:12rem; }
+.run pre.lines { max-height:none; white-space:pre; }
+.lines.tests { font-family:var(--mono); font-size:.72rem; line-height:1.5; overflow-x:auto; }
+.lines.tests div { white-space:pre-wrap; overflow-wrap:anywhere; text-indent:-2ch; margin-left:2ch; }
+.lines.tests .m-therefore { margin-top:1em; font-weight:600; }
+.m-pass .mark { color:var(--good); }
+.m-fail .mark { color:var(--bad); }
+.m-warn .mark { color:var(--other); }
 .notice { flex:none; padding:.45rem 1.1rem; font-size:.78rem; background:var(--other-wash); color:var(--ink);
   border-bottom:1px solid var(--hairline); }
 </style>

@@ -1,8 +1,8 @@
 /** The views the playground can show, in the order the pickers list them. */
-export const VIEWS = ["yaml", "report", "policy", "markdown", "blocks", "doc"];
+export const VIEWS = ["yaml", "report", "examples", "policy", "markdown", "blocks", "doc"];
 
 /** The name each view shows. */
-export const LABELS = { yaml: "YAML", report: "Report", policy: "Policy", markdown: "Markdown (experimental)", blocks: "Blocks", doc: "Document" };
+export const LABELS = { yaml: "YAML", report: "Report", examples: "Examples", policy: "Policy", markdown: "Markdown (experimental)", blocks: "Blocks", doc: "Document" };
 
 /** The views shown when nothing else was chosen: YAML on the left and the Report on the right. */
 export const DEFAULT_LAYOUT = { left: "yaml", right: "report" };
@@ -51,3 +51,9 @@ export const markdownOn = (search) => new URLSearchParams(search).has("markdown"
 
 /** The views the pickers list: every view when `markdown` is true, else every view but those in `MARKDOWN_VIEWS`. */
 export const pickable = (markdown) => (markdown ? VIEWS : VIEWS.filter((v) => !MARKDOWN_VIEWS.includes(v)));
+
+/** What the Report view can show under its boxes: the tables, or the outcome lines that `ergo report --format outcome` prints. */
+export const REPORT_SHOWS = ["tables", "outcome"];
+
+/** Reads what the Report view shows from its saved text. Anything that isn't one of `REPORT_SHOWS` gives the tables. */
+export const readReportShow = (text) => (REPORT_SHOWS.includes(text) ? text : "tables");

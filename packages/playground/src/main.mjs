@@ -2,12 +2,12 @@ import { compile, parse } from "@kosli/ergo-markdown";
 import opa from "@open-policy-agent/opa-wasm";
 import * as rustGlue from "ergo-policy-wasm";
 import * as sentencesGlue from "ergo-policy-sentences-wasm";
-import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, report as runReport, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems } from "@kosli/ergo-runner";
+import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, report as runReport, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems, examples as runExamples, testLines, MARKS, outcome as outcomeOf, addExample } from "@kosli/ergo-runner";
 import { highlightMarkdown, highlightYaml } from "./highlight.mjs";
 import { EMPTY, fromMarkdown, fromYaml, pastedPolicy, loadKept, sampleNames, blocksYaml } from "./twoway.mjs";
 import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
-import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable } from "./layout.mjs";
+import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable, readReportShow } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
 import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts } from "./lib.mjs";
 
@@ -55,6 +55,8 @@ const recall = (key) => {
 };
 let layout = readLayout(recall("layout"), markdown);
 let engine = readEngine(recall("engine"));
+let reportShow = readReportShow(recall("report-show"));
+let allVariations = false;
 const shows = (view) => layout.left === view || layout.right === view;
 
 const el = (tag, cls, text) => {
@@ -68,10 +70,10 @@ const engines = loadEngines(
   { opaWasm: decode(wasm), rustWasm: decode(rustWasm), sentencesWasm: decode(sentencesWasm) },
   { opa, rust: rustGlue, sentences: sentencesGlue },
   () => {
-    if (shows("report") && last) render(last);
+    if ((shows("report") || shows("examples")) && last) render(last);
   },
 );
-const { runners, timers, errors: runnerErrors } = engines;
+const { runners, testers, timers, errors: runnerErrors } = engines;
 const sentenceParser = engines.parser;
 const markdownAnalyser = makeAnalyser(sentenceParser, "code");
 let markdownEntries = null;
@@ -445,22 +447,91 @@ const table = (t) => {
   return wrap;
 };
 
-const showReport = (out) => {
-  out.replaceChildren();
-  if (runnerErrors[engine]) return out.append(el("p", "notice", runnerErrors[engine]));
-  if (!runners[engine]) return out.append(el("p", "notice info", engineMessage(engine, "loading")));
-  if (!kept.policy) return out.append(el("p", "notice", noPolicy("it can't run yet")));
+const currentReport = () => {
+  if (runnerErrors[engine]) return { message: runnerErrors[engine] };
+  if (!runners[engine]) return { message: engineMessage(engine, "loading"), info: true };
+  if (!kept.policy) return { message: noPolicy("it can't run yet") };
   const input = parseJson(reportInput, "input");
-  if (!input.ok) return out.append(el("p", "notice", input.message));
+  if (!input.ok) return { message: input.message };
   const params = parseJson(reportParams, "params");
-  if (!params.ok) return out.append(el("p", "notice", params.message));
+  if (!params.ok) return { message: params.message };
   let report;
   try {
     report = runReport(runners[engine], { policy: kept.policy, inputText: reportInput, paramsText: reportParams });
   } catch (e) {
-    return out.append(el("p", "notice", e.stopped ? e.message : engineMessage(engine, "run", e.message)));
+    return { message: e.stopped ? e.message : engineMessage(engine, "run", e.message) };
   }
-  if (report === null) return out.append(el("p", "notice", "Ergo gave no report for this policy and input."));
+  if (report === null) return { message: "Ergo gave no report for this policy and input." };
+  return { report };
+};
+
+const outcomeText = (report) => {
+  try {
+    return { text: outcomeOf(engines.checker, report, kept.policy) };
+  } catch (e) {
+    return { message: e.stopped || e.kind === "checker" ? e.message : `The outcome lines can't show this report yet: ${e.message}` };
+  }
+};
+
+const ADD_LABEL = "Add as example";
+
+const addAsExample = (button) => {
+  if (yamlPending) fromYamlBox();
+  const made = currentReport();
+  const lines = made.report ? outcomeText(made.report) : made;
+  const added = lines.text === undefined ? { ok: false, message: lines.message } : addExample(kept.yaml, { inputText: reportInput, paramsText: reportParams, outcomeText: lines.text });
+  if (!added.ok) {
+    flash(added.message);
+    return;
+  }
+  kept = fromYaml(kept, added.yaml);
+  yamlBox.value = kept.yaml;
+  drawYaml();
+  refresh();
+  flash(`Added "${added.name}" to tests.examples in the YAML, with every outcome line. Keep the lines it is about.`);
+  button.textContent = "Added";
+  setTimeout(() => {
+    button.textContent = ADD_LABEL;
+  }, 1400);
+};
+
+const addButton = () => {
+  const b = el("button", "ghost", ADD_LABEL);
+  b.title = "Add the Report's input and params, and every outcome line, as a new example in the YAML";
+  b.addEventListener("click", () => addAsExample(b));
+  return b;
+};
+
+const copyButton = (text) => {
+  const b = el("button", "ghost", "Copy");
+  b.title = "Copy the outcome lines";
+  b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      b.textContent = "Copied";
+    } catch {
+      b.textContent = "Blocked";
+    }
+    setTimeout(() => {
+      b.textContent = "Copy";
+    }, 1400);
+  });
+  return b;
+};
+
+const showOutcome = (out, report) => {
+  const lines = outcomeText(report);
+  if (lines.text === undefined) return out.append(el("p", "notice", lines.message));
+  const tools = el("div", "buttons");
+  tools.append(copyButton(lines.text), addButton());
+  out.append(tools, el("pre", "lines", lines.text));
+};
+
+const showReport = (out) => {
+  out.replaceChildren();
+  const made = currentReport();
+  if (!made.report) return out.append(el("p", made.info ? "notice info" : "notice", made.message));
+  const { report } = made;
   out.append(el("p", "notice info", [report.compliant ? "Every requirement is met." : "At least one requirement is not met.", engineNote(report, timers[engine]?.ms)].filter(Boolean).join(" ")));
   const rounded = [...new Set([...unroundable(reportInput), ...unroundable(reportParams)])];
   if (rounded.length) {
@@ -472,14 +543,14 @@ const showReport = (out) => {
       ),
     );
   }
+  if (reportShow === "outcome") return showOutcome(out, report);
   for (const t of tables(report)) out.append(table(t));
   const raw = el("details");
   raw.append(el("summary", null, "The full report as JSON"), el("pre", null, JSON.stringify(report, null, 2)));
   out.append(raw);
 };
 
-const viewReport = (into) => {
-  const run = el("div", "run");
+const enginePicker = () => {
   const engineLabel = el("label", null, "Engine");
   const engineBox = el("select");
   for (const e of ENGINES) {
@@ -489,6 +560,18 @@ const viewReport = (into) => {
   }
   engineBox.value = engine;
   engineLabel.append(engineBox);
+  engineBox.addEventListener("change", () => {
+    engine = readEngine(engineBox.value);
+    remember("engine", engine);
+    if (last) render(last);
+  });
+  return engineLabel;
+};
+
+const SHOW_LABELS = { tables: "Tables", outcome: "Outcome lines" };
+
+const viewReport = (into) => {
+  const run = el("div", "run");
   const inputLabel = el("label", null, "Input");
   const inputBox = el("textarea");
   inputBox.value = reportInput;
@@ -510,16 +593,73 @@ const viewReport = (into) => {
     clearTimeout(timer);
     timer = setTimeout(() => showReport(out), 200);
   };
-  engineBox.addEventListener("change", () => {
-    engine = readEngine(engineBox.value);
-    remember("engine", engine);
-    showReport(out);
-  });
+  const switcher = el("div", "switch");
+  switcher.setAttribute("role", "group");
+  switcher.setAttribute("aria-label", "Show the report as");
+  for (const [show, label] of Object.entries(SHOW_LABELS)) {
+    const b = el("button", null, label);
+    b.setAttribute("aria-pressed", String(show === reportShow));
+    b.addEventListener("click", () => {
+      reportShow = show;
+      remember("report-show", show);
+      for (const other of switcher.children) other.setAttribute("aria-pressed", String(other === b));
+      showReport(out);
+    });
+    switcher.append(b);
+  }
   inputBox.addEventListener("input", again);
   paramsBox.addEventListener("input", again);
-  run.append(engineLabel, inputLabel, paramsLabel, out);
+  run.append(enginePicker(), inputLabel, paramsLabel, switcher, out);
   into.replaceChildren(run);
   showReport(out);
+};
+
+let ranExamples = { key: null, found: null, message: null };
+
+const examplesFound = () => {
+  if (runnerErrors[engine]) return { message: runnerErrors[engine] };
+  if (!testers[engine]) return { message: engineMessage(engine, "loading"), info: true };
+  if (!kept.policy) return { message: noPolicy("its examples can't run yet") };
+  const key = `${engine}\n${kept.yaml}`;
+  if (ranExamples.key === key) return ranExamples;
+  try {
+    ranExamples = { key, found: runExamples(testers[engine], kept.policy), message: null };
+  } catch (e) {
+    ranExamples = { key, found: null, message: e.stopped || e.kind !== "engine" ? e.message : engineMessage(engine, "run", e.message) };
+  }
+  return ranExamples;
+};
+
+const viewExamples = (into) => {
+  const run = el("div", "run");
+  const allLabel = el("label", "check");
+  const allBox = el("input");
+  allBox.type = "checkbox";
+  allBox.checked = allVariations;
+  allBox.addEventListener("change", () => {
+    allVariations = allBox.checked;
+    viewExamples(into);
+  });
+  allLabel.append(allBox, document.createTextNode("Show every variation"));
+  run.append(enginePicker(), allLabel);
+  const ran = examplesFound();
+  if (ran.message) run.append(el("p", ran.info ? "notice info" : "notice", ran.message));
+  else if (ran.found === null) {
+    const none = el("div", "buttons");
+    none.append(el("p", "notice info", "This policy has no examples yet. Add as example adds the Report's input and params, and every outcome line, under tests.examples."), addButton());
+    run.append(none);
+  } else {
+    const out = el("div", "lines tests");
+    for (const line of testLines(ran.found, { all: allVariations, engine: ENGINE_LABELS[engine] })) {
+      const row = el("div", line.mark ? "m-" + line.mark : null);
+      row.style.paddingLeft = line.depth * 2 + "ch";
+      if (line.mark) row.append(el("span", "mark", MARKS[line.mark] + " "));
+      row.append(document.createTextNode(line.text));
+      out.append(row);
+    }
+    run.append(out);
+  }
+  into.replaceChildren(run);
 };
 
 const NOTES = {
@@ -531,6 +671,7 @@ const NOTES = {
     ? "Edit the policy here. The report and the Markdown follow a moment after you stop typing, or straight away with Ctrl+Enter (⌘Enter)."
     : "Edit the policy here. The report follows a moment after you stop typing, or straight away with Ctrl+Enter (⌘Enter).",
   report: "Runs the policy on the input in your browser.",
+  examples: "Runs the policy's examples on the engine you pick, as ergo test does, again each time the YAML changes.",
 };
 
 const noteText = () => NOTES[noteView(layout)];
@@ -590,6 +731,7 @@ const drawPane = (side, result) => {
   if (view === "blocks") viewBlocks(result, pane.panel);
   else if (view === "policy") viewPolicy(pane.panel);
   else if (view === "doc") viewDoc(result, pane.panel);
+  else if (view === "examples") viewExamples(pane.panel);
   else viewReport(pane.panel);
 };
 
