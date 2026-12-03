@@ -380,3 +380,123 @@ fn a_word_after_with_cause_that_is_not_a_failure_cause_is_refused() {
         );
     }
 }
+
+fn policy_with_checks(checks: Value) -> Value {
+    json!({
+        "subjects": {"t": {"from": "ts", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "t", "checks": checks}}
+    })
+}
+
+fn failed_row(check: &str, cause: Value, message: &str) -> Value {
+    json!({
+        "requirement": "r",
+        "check": check,
+        "passed": false,
+        "cause": cause,
+        "message": message,
+        "subject": {"type": "t", "id": "d1"}
+    })
+}
+
+#[test]
+fn what_the_report_says_names_the_cause_of_a_failed_row_before_because() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    assert_eq!(
+        said(&failed_row("c", json!("absent"), "x is missing"), &policy),
+        Ok("t d1 fails c with cause absent because x is missing".to_string())
+    );
+    assert_eq!(
+        said(&failed_row("c", json!("value"), ""), &policy),
+        Ok("t d1 fails c with cause value".to_string())
+    );
+    let min_subjects = json!({
+        "requirement": "r",
+        "check": "$min_subjects",
+        "passed": false,
+        "cause": "value",
+        "message": "in-scope t count is 0",
+        "subject": {"type": "t", "id": null}
+    });
+    assert_eq!(
+        said(&min_subjects, &policy),
+        Ok("fails $min_subjects with cause value because in-scope t count is 0".to_string())
+    );
+}
+
+#[test]
+fn the_outcome_of_a_report_names_no_cause() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    let row = failed_row("c", json!("absent"), "x is missing");
+    assert_eq!(
+        row_line(&row, &policy),
+        Ok(Some("t d1 fails c because x is missing".to_string()))
+    );
+    assert_eq!(
+        line_for(&row, &policy),
+        Ok(Some("t d1 fails c because x is missing".to_string()))
+    );
+}
+
+#[test]
+fn what_the_report_says_names_no_cause_for_a_passed_row_or_a_subject_out_of_scope() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    let mut passed = failed_row("c", json!("satisfied"), "");
+    passed["passed"] = json!(true);
+    assert_eq!(said(&passed, &policy), Ok("t d1 passes c".to_string()));
+    assert_eq!(
+        said(
+            &failed_row("$applies", json!("value"), "env is \"dev\""),
+            &policy
+        ),
+        Ok("t d1 is out of scope because env is \"dev\"".to_string())
+    );
+}
+
+#[test]
+fn what_the_report_says_names_no_cause_for_a_row_whose_cause_is_missing_or_not_text() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    let mut missing = failed_row("c", json!(null), "m");
+    missing.as_object_mut().unwrap().remove("cause");
+    for row in [
+        missing,
+        failed_row("c", json!(null), "m"),
+        failed_row("c", json!(1), "m"),
+        failed_row("c", json!(["absent"]), "m"),
+    ] {
+        assert_eq!(
+            said(&row, &policy),
+            Ok("t d1 fails c because m".to_string()),
+            "{row}"
+        );
+    }
+}
+
+#[test]
+fn what_the_report_says_names_a_cause_it_does_not_know_as_the_report_gives_it() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    assert_eq!(
+        said(&failed_row("c", json!("newer"), "m"), &policy),
+        Ok("t d1 fails c with cause newer because m".to_string())
+    );
+}
+
+#[test]
+fn what_the_report_says_leaves_out_the_cause_when_a_longer_check_name_would_take_it() {
+    let policy = policy_with_checks(json!({"c": "x exists", "c with cause value": "y exists"}));
+    assert_eq!(
+        said(&failed_row("c", json!("value"), "m"), &policy),
+        Ok("t d1 fails c because m".to_string())
+    );
+    assert_eq!(
+        said(&failed_row("c", json!("absent"), "m"), &policy),
+        Ok("t d1 fails c with cause absent because m".to_string())
+    );
+    assert_eq!(
+        said(
+            &failed_row("c with cause value", json!("absent"), "m"),
+            &policy
+        ),
+        Ok("t d1 fails c with cause value with cause absent because m".to_string())
+    );
+}
