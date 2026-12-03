@@ -1318,6 +1318,46 @@ fn a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong() {
     }
 }
 
+const PICK_PLACE: &str =
+    r#"a pick goes on a for line, like "for: first of items whose ok is true as x""#;
+
+#[test]
+fn a_pick_in_front_of_a_field_of_a_list_with_a_whose_is_written_wrong() {
+    for line in [
+        r#"first of status of tests whose kind is "unit" is "passed""#,
+        r#"last of status of tests whose kind is "unit" is "passed""#,
+        r#"item 2 of status of tests whose kind is "unit" is "passed""#,
+        r#"item 2 from last of status of tests whose kind is "unit" is "passed""#,
+        r#"first of status that is "passed" of tests whose kind is "unit" is "passed""#,
+        r#"first of status of tests whose kind is "unit" and whose cost is at least 1 is "passed""#,
+        r#"last of detail.status of tests whose kind is "unit" is "passed""#,
+        r#"last of "status" of tests whose kind is "unit" is "passed""#,
+    ] {
+        assert_eq!(check_failure(line), one(PICK_PLACE), "{line:?}");
+    }
+}
+
+#[test]
+fn a_pick_beside_no_whose_no_field_or_item_0_keeps_its_old_reading() {
+    assert_eq!(
+        check_failure(r#"first of status of tests is "passed""#),
+        one("doesn't parse")
+    );
+    assert_eq!(
+        check_failure(r#"first of tests whose kind is "unit" exists"#),
+        one("a whose goes after every, some, count of or sum of")
+    );
+    assert_eq!(problems(r#"first of status of tests is "passed""#), none());
+    assert_eq!(
+        check_failure(r#"item 0 of status of tests whose kind is "unit" is "passed""#),
+        one("doesn't parse")
+    );
+    assert_eq!(
+        check_failure(r#"first of status of tests whose kind is "unit" is"#),
+        one("doesn't parse")
+    );
+}
+
 #[test]
 fn a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong() {
     assert_eq!(
