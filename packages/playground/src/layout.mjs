@@ -15,11 +15,22 @@ export const pick = (layout, side, view) => {
   return { ...layout, [side]: view };
 };
 
-/** Reads a layout from its JSON text. Anything that isn't two different views gives `DEFAULT_LAYOUT`. */
-export const readLayout = (text) => {
+/** The views that show the Markdown, and that the page hides unless its URL has `?markdown`. */
+export const MARKDOWN_VIEWS = ["markdown", "blocks", "doc"];
+
+const shown = (layout, markdown) => {
+  if (markdown) return layout;
+  const hidden = (view) => MARKDOWN_VIEWS.includes(view);
+  const left = hidden(layout.left) ? (layout.right === "yaml" ? "report" : "yaml") : layout.left;
+  const right = hidden(layout.right) ? (left === "yaml" ? "report" : "yaml") : layout.right;
+  return { left, right };
+};
+
+/** Reads a layout from its JSON text. Anything that isn't two different views gives `DEFAULT_LAYOUT`. When `markdown` is false, a pane saved on a view in `MARKDOWN_VIEWS` opens on YAML, or on the Report when the other pane shows YAML. */
+export const readLayout = (text, markdown = true) => {
   try {
     const { left, right } = JSON.parse(text);
-    if (VIEWS.includes(left) && VIEWS.includes(right) && left !== right) return { left, right };
+    if (VIEWS.includes(left) && VIEWS.includes(right) && left !== right) return shown({ left, right }, markdown);
   } catch {
     return DEFAULT_LAYOUT;
   }
