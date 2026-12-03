@@ -611,3 +611,91 @@ fn the_text_of_pass_examples_is_the_same_all_most_some_3_strict_true() {
         )
     );
 }
+
+fn data_of(policy: &Value) -> Results {
+    let examples = read(policy, true).unwrap();
+    let reports: Vec<Value> = runs(&examples)
+        .iter()
+        .map(|e| crate::report(&e.input, policy, &e.params))
+        .collect();
+    data(policy, &examples, &reports)
+}
+
+#[test]
+fn the_data_of_a_failed_example_has_its_problems_and_the_lines_expected_and_found() {
+    let found = data_of(&cli_policy(fail_examples()));
+    assert_eq!(found.examples.len(), 2);
+    let first = &found.examples[0];
+    assert_eq!(first.name, "a deployment needs an approver");
+    assert!(!first.passed);
+    assert_eq!(
+        first.problems,
+        ["no line says deployment d2 fails approver_set because approver is \"\""]
+    );
+    assert_eq!(
+        first.expected,
+        [Item::Group(
+            "approved".to_string(),
+            vec!["deployment d1 fails approver_set because approver is missing".to_string()]
+        )]
+    );
+    assert_eq!(
+        first.actual,
+        [Item::Group(
+            "approved".to_string(),
+            vec![
+                "deployment d1 fails approver_set because approver is missing".to_string(),
+                "deployment d2 fails approver_set because approver is \"\"".to_string()
+            ]
+        )]
+    );
+    assert!(first.variations.is_none());
+    assert!(found.examples[1].passed);
+    assert!(found.examples[1].problems.is_empty());
+}
+
+#[test]
+fn the_data_has_the_warnings_and_a_summary_without_any_text_of_the_run() {
+    let found = data_of(&cli_policy(fail_examples()));
+    assert_eq!(
+        found.warnings,
+        [
+            "no example shows approver_set of approved failing",
+            "no example shows approver_set of approved passing"
+        ]
+    );
+    assert_eq!(
+        found.summary,
+        Summary {
+            examples: 2,
+            passed: 1,
+            failed: 1
+        }
+    );
+}
+
+#[test]
+fn the_data_of_an_example_with_a_when_line_keeps_every_variation_and_no_cap() {
+    let found = data_of(&cli_policy(vary_examples()));
+    let first = &found.examples[0];
+    assert!(!first.passed);
+    assert_eq!(
+        first.problems,
+        ["the outcome doesn't agree on 4 of 4 variations"]
+    );
+    let variations = first.variations.as_ref().unwrap();
+    assert_eq!(variations.len(), 4);
+    assert_eq!(
+        variations[0].changed,
+        "deployments[0].approver is now \"ann\""
+    );
+    assert!(!variations[0].passed);
+    assert_eq!(
+        variations[0].problems,
+        ["the report says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\""]
+    );
+    assert!(first.actual.is_empty());
+    let second = &found.examples[1];
+    assert!(second.passed);
+    assert!(second.variations.as_ref().unwrap()[0].passed);
+}
