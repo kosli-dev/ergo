@@ -1,0 +1,19 @@
+{
+  "name": "@kosli/ergo-runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs Ergo policies and reads their sentences, with no page and no DOM",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=100 'test/**/*.test.mjs'"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@open-policy-agent/opa-wasm": "1.10.0"
+  }
+}

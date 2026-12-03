@@ -7,7 +7,8 @@ import { dirname, join } from "node:path";
 import { compile, parse } from "@kosli/ergo-markdown";
 import opa from "@open-policy-agent/opa-wasm";
 import { parse as parseYaml } from "yaml";
-import { layoutRows, policySheet, makeRunner, parseTime, reportTables, yamlText, reportDocument } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText } from "../src/lib.mjs";
+import { makeRunner, parseTime, reportTables, reportDocument, makeRustRunner } from "@kosli/ergo-runner";
 import { sampleCases, readSample, opaVersionNote, sentencesGlue } from "../build.mjs";
 import { VIEWS, LABELS } from "../src/layout.mjs";
 
@@ -15,7 +16,6 @@ const withoutMessages = (report) => ({
   ...report,
   results: report.results.map(({ message, ...row }) => row),
 });
-import { makeRustRunner } from "../src/engines.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "..", "dist", "playground.html");

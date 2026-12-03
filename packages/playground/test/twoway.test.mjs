@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { compile, normalise } from "@kosli/ergo-markdown";
-import { editFromYaml, markdownFromPaste, readYaml } from "../src/twoway.mjs";
+import { editFromYaml, pastedPolicy, readYaml } from "../src/twoway.mjs";
 import { yamlText } from "../src/lib.mjs";
 import { readSample } from "../build.mjs";
 
@@ -69,13 +69,12 @@ test("YAML typed next to an empty document writes a new document", () => {
   assert.deepEqual(normalise(compile(out.markdown).policy), normalise(compile(bakery).policy));
 });
 
-test("pasting a YAML policy gives a Markdown document for it", () => {
-  const markdown = markdownFromPaste(bakeryYaml);
-  assert.deepEqual(normalise(compile(markdown).policy), normalise(compile(bakery).policy));
+test("pasting a YAML policy into an empty Markdown view gives the policy, even one the Markdown can't say", () => {
+  assert.equal(pastedPolicy(bakeryYaml), bakeryYaml);
+  assert.equal(pastedPolicy(bakeryYaml + "meta: 1\n"), bakeryYaml + "meta: 1\n");
 });
 
 test("pasting something that isn't a YAML policy gives nothing", () => {
-  assert.equal(markdownFromPaste("# A heading\n\nSome words."), null);
-  assert.equal(markdownFromPaste("subjects: {}\n"), null);
-  assert.equal(markdownFromPaste(bakeryYaml + "meta: 1\n"), null);
+  assert.equal(pastedPolicy("# A heading\n\nSome words."), null);
+  assert.equal(pastedPolicy("subjects: {}\n"), null);
 });

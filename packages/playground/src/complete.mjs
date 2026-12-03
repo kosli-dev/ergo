@@ -1,5 +1,5 @@
 import { GRAMMAR_WORDS } from "./highlight.mjs";
-import { lastKeyOfText } from "./sentences.mjs";
+import { lastKeyOfText } from "@kosli/ergo-runner";
 
 const WORDS = [...new Set([...GRAMMAR_WORDS, "any"])].sort();
 

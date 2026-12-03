@@ -117,8 +117,6 @@ textarea:focus { outline:none; }
 .diag { display:grid; grid-template-columns:4.5rem 1fr; gap:.7rem; width:100%; text-align:left; padding:.4rem .9rem;
   border:0; border-top:1px solid var(--hairline); background:var(--bad-wash); font-size:.76rem; color:var(--muted); }
 .diag:first-child { border-top:0; }
-.diag.done { background:var(--good-wash); }
-.diag.done .where { color:var(--good); }
 .yamlpane { flex:1; min-height:0; display:flex; flex-direction:column; }
 .yamlpane .field { flex:1; min-height:0; }
 .diag .where { font-family:var(--mono); font-size:.7rem; font-weight:600; color:var(--bad); }
@@ -226,7 +224,6 @@ textarea:focus { outline:none; }
 .run .status { font-family:var(--mono); font-size:.7rem; color:var(--muted); margin-left:.5rem; }
 .edited { font-size:.72rem; color:var(--muted); white-space:nowrap; }
 .edited.unsaved { color:var(--bad); }
-.diags .undo { align-self:flex-start; margin:.35rem .75rem; }
 .run pre { margin:0; font-family:var(--mono); font-size:.72rem; overflow:auto; max-height:24rem; }
 .notice { flex:none; padding:.45rem 1.1rem; font-size:.78rem; background:var(--other-wash); color:var(--ink);
   border-bottom:1px solid var(--hairline); }

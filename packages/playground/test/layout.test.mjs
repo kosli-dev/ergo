@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_LAYOUT, LABELS, VIEWS, noteView, showsLegend, pick, readLayout, layoutText } from "../src/layout.mjs";
+import { DEFAULT_LAYOUT, LABELS, VIEWS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable } from "../src/layout.mjs";
 
 test("the page starts with the YAML on the left and the report on the right", () => {
   assert.deepEqual(DEFAULT_LAYOUT, { left: "yaml", right: "report" });
@@ -77,4 +77,33 @@ test("the legend hides when no pane colours lines the way it says, as the policy
   assert.equal(showsLegend({ left: "report", right: "yaml" }), false);
   assert.equal(showsLegend({ left: "policy", right: "doc" }), false);
   assert.equal(showsLegend({ left: "yaml", right: "policy" }), false);
+});
+
+test("without ?markdown, a pane saved on the Markdown, Blocks or Document tab opens on YAML, or on the Report when the other pane shows YAML", () => {
+  assert.deepEqual(readLayout('{"left":"markdown","right":"report"}', false), { left: "yaml", right: "report" });
+  assert.deepEqual(readLayout('{"left":"policy","right":"blocks"}', false), { left: "policy", right: "yaml" });
+  assert.deepEqual(readLayout('{"left":"yaml","right":"doc"}', false), { left: "yaml", right: "report" });
+  assert.deepEqual(readLayout('{"left":"doc","right":"blocks"}', false), { left: "yaml", right: "report" });
+});
+
+test("with ?markdown, a pane saved on the Markdown, Blocks or Document tab opens as saved", () => {
+  for (const layout of [
+    { left: "markdown", right: "report" },
+    { left: "policy", right: "blocks" },
+    { left: "doc", right: "blocks" },
+  ]) {
+    assert.deepEqual(readLayout(layoutText(layout), true), layout);
+  }
+});
+
+test("the Markdown tabs are on only when the URL has ?markdown", () => {
+  assert.equal(markdownOn("?markdown"), true);
+  assert.equal(markdownOn("?engine=rust&markdown"), true);
+  assert.equal(markdownOn(""), false);
+  assert.equal(markdownOn("?markdowns"), false);
+});
+
+test("the pickers list the Markdown, Blocks and Document tabs only with ?markdown", () => {
+  assert.deepEqual(pickable(false), ["yaml", "report", "policy"]);
+  assert.deepEqual(pickable(true), VIEWS);
 });
