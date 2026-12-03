@@ -209,9 +209,32 @@ test_the_equals_cases_pass if {
 	_compiled_differences("equals") == set()
 }
 
-test_the_field_of_cases_pass if {
-	_topic_failures("field_of") == _known_in("field_of")
-	_compiled_differences("field_of") == set()
+test_the_field_of_cases_pass_part_1_of_6 if _case_part_passes("field_of", 0, 6)
+
+test_the_field_of_cases_pass_part_2_of_6 if _case_part_passes("field_of", 1, 6)
+
+test_the_field_of_cases_pass_part_3_of_6 if _case_part_passes("field_of", 2, 6)
+
+test_the_field_of_cases_pass_part_4_of_6 if _case_part_passes("field_of", 3, 6)
+
+test_the_field_of_cases_pass_part_5_of_6 if _case_part_passes("field_of", 4, 6)
+
+test_the_field_of_cases_pass_part_6_of_6 if _case_part_passes("field_of", 5, 6)
+
+test_the_field_of_cases_pass_compiled_part_1_of_6 if _differences_compiled("field_of", _case_part("field_of", 0, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_2_of_6 if _differences_compiled("field_of", _case_part("field_of", 1, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_3_of_6 if _differences_compiled("field_of", _case_part("field_of", 2, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_4_of_6 if _differences_compiled("field_of", _case_part("field_of", 3, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_5_of_6 if _differences_compiled("field_of", _case_part("field_of", 4, 6)) == set()
+
+test_the_field_of_cases_pass_compiled_part_6_of_6 if _differences_compiled("field_of", _case_part("field_of", 5, 6)) == set()
+
+test_the_field_of_parts_hold_every_field_of_case if {
+	sum([count(g.cases) | some i in numbers.range(0, 5); some g in _case_part("field_of", i, 6)]) == sum([count(g.cases) | some g in _topic_cases("field_of")])
 }
 
 test_the_in_cases_pass_part_1_of_4 if _part_passes("in", 0, 4)

@@ -156,6 +156,10 @@ Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 32 }), load(ergoDi
     ['count of tests whose kind is "unit" is 2', true],
     ['every .count of tests whose kind is "unit", if any, is at least 1', true],
     ['every tests.status is one of "passed", "failed" and n is 2', true],
+    ['count of status of tests whose kind is "unit" is 2', true],
+    ['sum of cost of tests whose kind is "unit" is 10', true],
+    ['count of distinct status of tests whose kind is "unit" is 2', true],
+    ['every distinct status of tests whose kind is "unit" is "passed"', false],
     ['some cost of tests whose kind is "e2e" is at least 5', true],
   ];
   const mixedChecks = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [`c${i}`, mixedKinds[i % mixedKinds.length][0]]));

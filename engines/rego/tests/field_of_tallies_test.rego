@@ -388,6 +388,8 @@ test_a_count_or_sum_of_distinct_of_a_list_along_a_quoted_dollar_field_in_front_o
 
 test_every_distinct_of_a_list_along_a_quoted_dollar_field_in_front_of_a_list_with_a_whose_has_the_verdict_and_cause_of_the_dot_path if _ft_along_agrees("every", `"$c"`, "$c")
 
+test_a_tally_row_missing_on_the_field_side_is_a_difference_even_when_the_cause_is_free if _ft_unlike([], [[true, "satisfied"]], true)
+
 test_a_tally_twin_row_missing_is_a_difference_even_when_the_cause_is_free if _ft_unlike([[true, "satisfied"]], [], true)
 
 test_tally_twin_rows_with_other_verdicts_are_a_difference_even_when_the_cause_is_free if _ft_unlike([[true, "satisfied"]], [[false, "value"]], true)
