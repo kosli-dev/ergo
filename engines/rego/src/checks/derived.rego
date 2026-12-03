@@ -328,22 +328,19 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	kept_states := {s | some j in kj; some s in j.states} | {fl | side.kept; some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}
 	keep_states := {s | some lw in kw; some s in _tally_keep_states(subj, {"count_of": side.kept.path, "whose": side.kept.whose}, lw)}
 	states := ((((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | root_flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)) | kept_states) | keep_states
-	locations := _walk_locations(w)
-	shown := [i | some i, _ in w.items; _tally_shown(side, judged[i])]
-	listed := {"listed": {"name": _walk_name(side.kept.path, lw.walked), "values": [_walk_value(e.v, e, lw) | some e in lw.items], "locations": _walk_locations(lw)} | some lw in kw}
-	r := object.union(object.union(object.union({"states": states, "list": _tally_list_name(side, _walk_name(side[f], w.walked)), "values": [_walk_value(w.items[i].v, w.items[i], w) | some i in shown], "locations": [locations[i] | some i in shown]}, _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop)), listed)
+	view := {k: v |
+		some lw in kw
+		locations := _walk_locations(w)
+		shown := [i | some i, _ in w.items; judged[i].read]
+		some [k, v] in [
+			["list", side.kept.name],
+			["values", [_walk_value(w.items[i].v, w.items[i], w) | some i in shown]],
+			["locations", [locations[i] | some i in shown]],
+			["listed", {"name": _walk_name(side.kept.path, lw.walked), "values": [_walk_value(e.v, e, lw) | some e in lw.items], "locations": _walk_locations(lw)}],
+		]
+	}
+	r := object.union(object.union(object.union({"states": states, "list": _walk_name(side[f], w.walked), "values": [_walk_value(e.v, e, w) | some e in w.items], "locations": _walk_locations(w)}, _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop)), view)
 }
-
-_tally_shown(side, _) if not side.kept
-
-_tally_shown(side, j) if {
-	side.kept
-	j.read
-}
-
-_tally_list_name(side, name) := side.kept.name if side.kept
-
-else := name
 
 _tally_keep(kept, lw) := {"n": max(lw.walked), "ks": ks, "states": states} if {
 	lw.walked != set()
