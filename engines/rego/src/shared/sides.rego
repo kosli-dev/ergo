@@ -35,6 +35,17 @@ _basic_form(side) := f if {
 }
 
 _basic_form(side) := f if {
+	is_object(side.kept)
+	object.get(side, "distinct", true) == true
+	some f in _tally_forms
+	object.keys(side) - {"distinct"} == {f, "whose", "text", "kept"}
+	is_array(side[f])
+	is_array(side.whose)
+	is_string(side.text)
+	is_object(side.kept)
+}
+
+_basic_form(side) := f if {
 	is_object(side)
 	side.member == true
 	some f in _tally_forms

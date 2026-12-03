@@ -404,15 +404,7 @@ _s_unsupported(parsed) := set() if not "assertions" in object.keys(parsed)
 
 _s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_assertion_unsupported(a)} if "assertions" in object.keys(parsed)
 
-_s_assertion_unsupported(a) := _s_kind_unsupported(a) | {"count of, sum of and distinct over a field of the items a whose keeps aren't supported yet: put the list on a for line" |
-	some node in _s_kept_places(a)
-	"field_of" in object.keys(node)
-	_s_kept_unrun(a, node)
-}
-
-_s_kept_unrun(a, _) if not _s_quantifier_of(a) in {"every", "some"}
-
-_s_kept_unrun(_, node) if object.get(node, "distinct", false) == true
+_s_assertion_unsupported(a) := _s_kind_unsupported(a)
 
 _s_kind_unsupported(a) := ((((_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | {u | some c in object.get(a, "where", []); some u in _s_cond_unsupported(c)}) | _s_walk_too_long(a)) | _s_derived_too_long(a)) | {"count of, sum of and plus after every or some aren't supported yet" |
 	terms := object.get(a.phrase, "terms", [])
@@ -424,16 +416,25 @@ _s_cond_unsupported(c) := _s_derived_unsupported(c) if "terms" in object.keys(c)
 
 _s_cond_unsupported(c) := _s_argument_unsupported(c.phrase) | _s_derived_too_long(c) if not "terms" in object.keys(c)
 
-_s_walk_too_long(a) := {"every and some over more than ten steps aren't supported yet" | count(_walk_steps(_s_model_path(a[_s_quantifier_of(a)]))) > 10}
+_s_walk_too_long(a) := {"every and some over more than ten steps aren't supported yet" | count(_walk_steps(_s_model_path(a[_s_quantifier_of(a)]))) + _s_field_of_steps(a) > 10}
+
+_s_field_of_steps(node) := count(_s_model_path(node.field_of)) if "field_of" in object.keys(node)
+
+else := 0
 
 _s_kind_unsupported(a) := _s_derived_unsupported(a) if "terms" in object.keys(a)
 
-_s_derived_unsupported(a) := (_s_paths_unsupported(a) | {u | some c in object.get(a, "where", []); some u in _s_tally_cond_unsupported(c)}) | _s_derived_too_long(a)
+_s_derived_unsupported(a) := (_s_paths_unsupported(a) | {u | some c in array.concat(object.get(a, "where", []), _s_field_of_thats(a)); some u in _s_tally_cond_unsupported(c)}) | _s_derived_too_long(a)
+
+_s_field_of_thats(a) := object.get(a.terms[0], "field_of_where", []) if {
+	count(a.terms) == 1
+	is_object(a.terms[0])
+} else := []
 
 _s_derived_too_long(a) := {"every and some over more than ten steps aren't supported yet" |
 	some t in _s_nodes(a)
 	_s_derived_term(t)
-	count(_walk_steps(_s_model_path(object.get(t, "count", object.get(t, "sum", null))))) > 10
+	count(_walk_steps(_s_model_path(object.get(t, "count", object.get(t, "sum", null))))) + _s_field_of_steps(t) > 10
 }
 
 _s_tally_cond_unsupported(c) := ({"a sum of or a plus in the whose of a count of or a sum of isn't supported yet" |
@@ -487,6 +488,11 @@ _s_model(a) := object.union(_s_walk_model(_s_kept_items(a)), {"field": {"path": 
 	_s_quantifier_of(a) != ""
 	"field_of" in object.keys(a)
 }
+
+_s_steps_after(p) := array.concat([p[0].literal], array.slice(p, 1, count(p))) if {
+	is_object(p[0])
+	object.keys(p[0]) == {"literal"}
+} else := p
 
 _s_kept_items(a) := object.union(object.remove(a, ["field_of", "field_of_where", "where"]), {"where": array.concat(object.get(a, "where", []), object.get(a, "field_of_where", []))})
 
@@ -755,6 +761,19 @@ _s_left_side(terms, []) := _s_bare_side(terms)
 _s_left_side(terms, where) := _s_whose_side(terms[0], where) if {
 	where != []
 	count(terms) == 1
+	not "field_of" in object.keys(terms[0])
+}
+
+_s_left_side([t], where) := object.union(_s_list_words_of_node(t), {
+	concat("", [k, "_of"]): array.concat(_s_model_path(t[k]), _s_steps_after(_s_model_path(t.field_of))),
+	"whose": [_s_cond_model(c) | some c in object.get(t, "field_of_where", [])],
+	"kept": {"path": _s_model_path(t[k]), "whose": [_s_cond_model(c) | some c in where], "name": name},
+	"text": concat("", [k, " of ", _s_distinct_text(t), name]),
+}) if {
+	"field_of" in object.keys(t)
+	some k in _term_tally_keys
+	k in object.keys(t)
+	name := concat("", [_s_field_text(t), _s_path_text(t[k], "left"), _s_where_text({"where": where})])
 }
 
 _s_left_side(terms, where) := {"add": array.concat([_s_term_side(t) | some t in array.slice(terms, 0, count(terms) - 1)], [_s_whose_side(terms[count(terms) - 1], where)]), "text": concat("", [_s_terms_text(terms), _s_where_text({"where": where})])} if {

@@ -1028,7 +1028,12 @@ _p_side(side, pc, mode) := _p_side_one(side, pc, mode) if {
 
 _p_side_one(side, pc, mode) := _p_path(side, pc, mode) if is_array(side)
 
-_p_side_one(side, pc, mode) := object.union(_p_tally(side, pc, mode), object.union(_p_side_whose(side, pc, mode), _p_side_where(side, pc, mode))) if is_object(side)
+_p_side_one(side, pc, mode) := object.union(object.union(_p_tally(side, pc, mode), object.union(_p_side_whose(side, pc, mode), _p_side_where(side, pc, mode))), _p_side_kept(side, pc, mode)) if is_object(side)
+
+_p_side_kept(side, pc, mode) := {"kept": object.union(side.kept, {"path": _p_path(side.kept.path, pc, mode), "whose": [_p_cond(c, pc, _p_item_mode(mode)) | some c in side.kept.whose]})} if {
+	is_array(object.get(object.get(side, "kept", {}), "path", null))
+	is_array(object.get(side.kept, "whose", null))
+} else := {}
 
 _p_side_whose(side, pc, mode) := {"whose": [_p_cond(c, pc, _p_item_mode(mode)) | some c in side.whose] | is_array(object.get(side, "whose", null))}
 

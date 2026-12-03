@@ -108,3 +108,16 @@ test_a_form_is_carried_into_the_compiled_subject if {
 	}
 	ergo._s_id_field({"identified_by": {"path": ["id"]}}) == {"identified_by": ["id"]}
 }
+
+_p_build := {"subject": "build", "own": {"build": []}, "ancestors": {}, "part_owners": {}, "subjects": {"build"}}
+
+_p_tally_side(text) := ergo._m_tally_parts(ergo._s_written_check(text))[0]
+
+test_the_whose_of_the_items_a_tally_keeps_a_field_from_reads_the_subjects_name_as_the_whose_of_a_tally_of_the_items_does if {
+	items := ergo._p_side_one(_p_tally_side("count of tests whose kind is build.kind is 1"), _p_build, "s")
+	every text in ["count of m of tests whose kind is build.kind is 1", "sum of m of tests whose kind is build.kind is 2", "count of distinct m of tests whose kind is build.kind is 1"] {
+		kept := ergo._p_side_one(_p_tally_side(text), _p_build, "s")
+		kept.kept.whose == items.whose
+		kept.kept.path == items.count_of
+	}
+}

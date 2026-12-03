@@ -2964,3 +2964,47 @@ fn the_entry_of_the_kept_fields_holds_each_end_of_a_list_along_the_field_in_list
         .expect("no entry for the list");
     assert_eq!(listed.value.as_array().map(Vec::len), Some(4));
 }
+
+#[test]
+fn every_distinct_over_a_field_of_the_kept_items_checks_each_value_of_the_field_once_as_the_dot_path_does()
+ {
+    let left_out = json!([{"state": "open", "sha": "bad"}]);
+    for (kept, dotted, prs) in [
+        (
+            r#"every sha of prs whose state is "merged" is "ok""#,
+            r#"every prs.sha is "ok""#,
+            json!([
+                {"state": "merged", "sha": "ok"},
+                {"state": "merged", "sha": "bad"},
+                {"state": "merged", "sha": "bad"},
+                {"state": "merged", "sha": "ok"},
+                {"state": "merged", "sha": "worse"}
+            ]),
+        ),
+        (
+            r#"every commits.sha of prs whose state is "merged" is "ok""#,
+            r#"every prs.commits.sha is "ok""#,
+            json!([
+                {"state": "merged", "commits": [{"sha": "bad"}, {"sha": "ok"}]},
+                {"state": "merged", "commits": [{"sha": "bad"}, {}]}
+            ]),
+        ),
+    ] {
+        let mut all = prs.as_array().unwrap().clone();
+        all.extend(left_out.as_array().unwrap().iter().cloned());
+        let Check::Walk(mut kept_walk) = lowered(kept) else {
+            panic!("{kept:?} doesn't lower to a walk");
+        };
+        let Check::Walk(mut dotted_walk) = lowered(dotted) else {
+            panic!("{dotted:?} doesn't lower to a walk");
+        };
+        kept_walk.distinct = true;
+        dotted_walk.distinct = true;
+        let kept_row = row(&kept_walk, json!({ "prs": all }));
+        let dotted_row = row(&dotted_walk, json!({ "prs": prs }));
+        assert_eq!(kept_row.verdict.cause, dotted_row.verdict.cause, "{kept}");
+        assert_eq!(kept_row.message, dotted_row.message, "{kept}");
+        assert_eq!(kept_row.failed_items, dotted_row.failed_items, "{kept}");
+        assert_eq!(kept_row.rich, dotted_row.rich, "{kept}");
+    }
+}

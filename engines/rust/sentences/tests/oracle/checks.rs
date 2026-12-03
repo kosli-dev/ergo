@@ -12290,6 +12290,248 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of .count of tests whose kind is \"unit\" is 2",
+        "count of .count of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct status of tests is 2",
+        "count of distinct tests.status is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of status of tests is 2",
+        "count of tests.status is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of status of tests whose kind is \"unit\" and whose ok is true is 1",
+        "count of status of tests whose kind is \"unit\" and whose ok is true is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of status of tests whose kind is \"unit\" is 2",
+        "count of status of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of status that is \"passed\" of tests whose kind is \"unit\" is 1",
+        "count of status that is \"passed\" of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is \"unit\" is 1",
+        "count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is \"unit\" is 1",
+        "every distinct k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 whose kind is \"unit\" is 1",
+        "sum of m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of .seconds of tests whose kind is \"unit\" is at most 15",
+        "sum of .seconds of tests whose kind is \"unit\" is at most 15",
+        &[],
+        &[],
+    ),
+    (
+        "sum of distinct duration of tests whose kind is \"unit\" is 10",
+        "sum of distinct duration of tests whose kind is \"unit\" is 10",
+        &[],
+        &[],
+    ),
+    (
+        "sum of duration of tests is at most 15",
+        "sum of tests.duration is at most 15",
+        &[],
+        &[],
+    ),
+    (
+        "sum of duration of tests whose kind is \"unit\" is at most 15",
+        "sum of duration of tests whose kind is \"unit\" is at most 15",
+        &[],
+        &[],
+    ),
+    (
+        "sum of duration that is at least 5 of tests whose kind is \"unit\" is 6",
+        "sum of duration that is at least 5 of tests whose kind is \"unit\" is 6",
+        &[],
+        &[],
+    ),
+    (
+        "sum of m that is at least lo of tests whose kind is \"unit\" is 1",
+        "sum of m that is at least lo of tests whose kind is \"unit\" is 1",
+        &[
+            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo",
+        ],
+        &[
+            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo",
+        ],
+    ),
+    (
+        "sum of m that is not $params.p named by key of tests whose kind is \"unit\" is 1",
+        "sum of m that does not equal $params.p named by key of tests whose kind is \"unit\" is 1",
+        &[
+            "that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \u{1}.key",
+        ],
+        &[
+            "that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \u{1}.key",
+        ],
+    ),
+    (
+        "count of \"$c\" of tests whose kind is \"unit\" is 2",
+        "count of \"$c\" of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of .first of tests whose kind is \"unit\" is 2",
+        "count of .first of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of .last of tests whose kind is \"unit\" is 2",
+        "count of .last of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of .member of tests whose kind is \"unit\" is 2",
+        "count of member of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of commits.sha of prs whose state is \"merged\" is 3",
+        "count of commits.sha of prs whose state is \"merged\" is 3",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct status that is not \"skipped\" of tests whose kind is \"unit\" is 2",
+        "count of distinct status that is not \"skipped\" of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of \"$c\" of tests whose kind is \"unit\" is at most 15",
+        "sum of \"$c\" of tests whose kind is \"unit\" is at most 15",
+        &[],
+        &[],
+    ),
+    (
+        "sum of .first of tests whose kind is \"unit\" is 3",
+        "sum of .first of tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of .last of tests whose kind is \"unit\" is 3",
+        "sum of .last of tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of .member of tests whose kind is \"unit\" is 3",
+        "sum of member of tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of .sum of tests whose kind is \"unit\" is 3",
+        "sum of .sum of tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of costs.usd of prs whose state is \"merged\" is at most 7",
+        "sum of costs.usd of prs whose state is \"merged\" is at most 7",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct m of tests whose kind is build.kind is 1",
+        "count of distinct m of tests whose kind equals build.kind is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct m of tests whose kind is k is 1",
+        "count of distinct m of tests whose kind equals k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of m of tests whose kind is build.kind is 1",
+        "count of m of tests whose kind equals build.kind is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of m of tests whose kind is k is 1",
+        "count of m of tests whose kind equals k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of m of tests whose kind is r.kind is 1",
+        "count of m of tests whose kind equals r.kind is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of m of tests whose kind is build.kind is 2",
+        "sum of m of tests whose kind equals build.kind is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of m of tests whose kind is k is 2",
+        "sum of m of tests whose kind equals k is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of .d of tests whose kind is \"unit\" is 2",
+        "count of d of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of d of tests whose kind is \"unit\" is 2",
+        "count of d of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct .d of tests whose kind is \"unit\" is 2",
+        "count of distinct d of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of .d of tests whose kind is \"unit\" is 3",
+        "sum of d of tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -17294,6 +17536,8 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every reviews as r", "every reviews as r", &[], &[]),
+    ("every envs as d", "every envs as d", &[], &[]),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[

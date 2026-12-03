@@ -109,6 +109,21 @@ test_a_count_shows_every_item_it_cant_read_whatever_its_cause_but_not_a_root_or_
 
 _keyed_count_side(sentence) := ergo._m_tally_parts(ergo._s_written_check(sentence))[0]
 
+test_a_tally_of_a_field_with_a_key_in_front_of_a_list_that_cant_be_walked_says_one_set_of_clauses_whatever_the_key if {
+	every s in [
+		`count of m named by key of tests whose kind is "unit" is 1`,
+		`sum of m named by key of tests whose kind is "unit" is 1`,
+		`count of distinct m named by key of tests whose kind is "unit" is 1`,
+	] {
+		side := _keyed_count_side(s)
+		every tests in [{}, {"tests": null}, {"tests": "t"}] {
+			every key in [{}, {"key": null}, {"key": 3}, {"key": ["a"]}] {
+				is_array(ergo._m_tally(object.union(tests, key), side))
+			}
+		}
+	}
+}
+
 test_a_count_on_an_empty_list_says_only_the_root_a_key_from_the_item_is_read_in_whatever_the_phrase if {
 	every s in [
 		"count of xs whose v is $input.m named by key is 0",

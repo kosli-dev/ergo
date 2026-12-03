@@ -259,6 +259,27 @@ test_a_list_along_the_field_is_walked_in_each_item_the_whose_keeps_as_the_dot_pa
 	}
 }
 
+test_every_distinct_over_a_field_of_the_kept_items_checks_each_value_of_the_field_once_as_the_dot_path_does if {
+	every c in [
+		[`every distinct sha of prs whose state is "merged" is "ok"`, `every distinct prs.sha is "ok"`, [{"state": "merged", "sha": "ok"}, {"state": "merged", "sha": "bad"}, {"state": "merged", "sha": "bad"}, {"state": "merged", "sha": "ok"}, {"state": "merged", "sha": "worse"}]],
+		[`every distinct commits.sha of prs whose state is "merged" is "ok"`, `every distinct prs.commits.sha is "ok"`, [{"state": "merged", "commits": [{"sha": "bad"}, {"sha": "ok"}]}, {"state": "merged", "commits": [{"sha": "bad"}, {}]}]],
+	] {
+		kept := _kept_row(c[0], {"prs": array.concat(c[2], [{"state": "open", "sha": "bad", "commits": [{"sha": "bad"}]}])})
+		dotted := _kept_row(c[1], {"prs": c[2]})
+		kept.cause != "satisfied"
+		kept.cause == dotted.cause
+		kept.failed == dotted.failed
+		[f.msg | some f in kept.fails] == [f.msg | some f in dotted.fails]
+	}
+}
+
+test_the_entry_of_the_kept_fields_under_every_distinct_holds_each_copy if {
+	subj := {"tests": [{"kind": "unit", "status": "passed"}, {"kind": "e2e", "status": "x"}, {"kind": "unit", "status": "passed"}]}
+	r := _kept_row(`every distinct status of tests whose kind is "unit" is "passed"`, subj)
+	r.inputs[0].value == ["passed", "passed"]
+	r.inputs[0].locations == ["~~/tests/0/status", "~~/tests/2/status"]
+}
+
 test_an_item_the_whose_cant_decide_fails_with_its_cause_when_the_field_walks_a_list if {
 	every c in [
 		[[{"state": "merged", "commits": [{"sha": "ok"}]}, {"commits": [{"sha": "ok"}]}], "absent"],
@@ -340,4 +361,13 @@ test_the_entry_of_the_kept_fields_holds_the_field_of_each_kept_item_when_the_fie
 	r.cause == "satisfied"
 	r.inputs[0].name == `"$x" of tests whose kind is "unit"`
 	r.inputs[0].value == [1, 1]
+}
+
+test_a_quoted_field_that_starts_with_a_dollar_fails_on_a_key_that_cant_be_read_as_a_bare_field_does if {
+	every key in [null, 3] {
+		subj := {"key": key, "tests": [{"kind": "unit", "$m": {"a": 1}, "m": {"a": 1}}]}
+		quoted := _kept_row_on(`every "$m" named by key of tests whose kind is "unit" is 1`, subj, {})
+		bare := _kept_row_on(`every m named by key of tests whose kind is "unit" is 1`, subj, {})
+		quoted.cause == bare.cause
+	}
 }

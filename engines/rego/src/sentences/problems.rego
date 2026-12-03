@@ -280,9 +280,20 @@ _s_sum_whose_problems(assertions) := {concat("", ["whose ", names[0], ": sum of 
 	count(names) > 0
 } | {concat("", ["that ", names[0], ": sum of adds up numbers, which have no fields, so ", names[0], " can't be read from one: to read the subject's ", names[0], ", write ", _s_subject_mark, ".", names[0]]) |
 	some a in assertions
-	_s_sums(a)
-	names := [n | some c in object.get(a, "where", []); _s_that(c); some n in _s_focus_names(c)]
+	some conds in _s_sum_thats(a)
+	names := [n | some c in conds; _s_that(c); some n in _s_focus_names(c)]
 	count(names) > 0
+}
+
+_s_sum_thats(a) := [object.get(a, "where", [])] if _s_sums(a)
+
+else := [object.get(t, "field_of_where", [])] if {
+	terms := object.get(a, "terms", [])
+	count(terms) == 1
+	t := terms[0]
+	is_object(t)
+	"sum" in object.keys(t)
+	"field_of" in object.keys(t)
 }
 
 _s_sums(a) if {
@@ -403,10 +414,17 @@ _s_own_term(t, names) := object.union(t, {f: _s_marked(t[f], names, true) |
 _s_aliased(a, names) := object.union(object.union(a, {k: _s_marked(a[k], names, false) | some k in _path_quantifier_keys; k in object.keys(a)}), object.union(
 	{"phrase": _s_marked_phrase(a.phrase, names)},
 	object.union(
-		{"terms": [_s_marked_term(t, names) | some t in a.terms] | is_array(object.get(a, "terms", null))},
+		{"terms": [_s_marked_kept_term(t, names) | some t in a.terms] | is_array(object.get(a, "terms", null))},
 		{"where": [_s_marked_cond(c, names) | some c in a.where] | is_array(object.get(a, "where", null))},
 	),
 ))
+
+_s_marked_kept_term(t, names) := object.union(_s_marked_term(t, names), {"field_of_where": [_s_marked_cond(c, names) | some c in t.field_of_where]}) if {
+	is_object(t)
+	is_array(object.get(t, "field_of_where", null))
+}
+
+else := _s_marked_term(t, names)
 
 _s_names(aliases, parts) := {"for": aliases, "all": (aliases | parts)}
 

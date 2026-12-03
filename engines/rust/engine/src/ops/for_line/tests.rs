@@ -6037,3 +6037,29 @@ fn a_count_whose_reads_the_part_before_a_key_the_counted_item_holds_once_before_
         );
     }
 }
+
+#[test]
+fn the_whose_of_the_items_a_tally_keeps_a_field_from_is_a_whose_of_the_sentence_as_the_whose_of_a_tally_of_the_items_is()
+ {
+    let scope = crate::lower::Scope::new().with_for_alias("k");
+    let lowered = |text: &str| {
+        crate::lower::lower_assertion(
+            &ergo_policy_sentences::parse_check(text).unwrap().assertions[0],
+            &scope,
+        )
+        .unwrap()
+    };
+    let items = lowered("count of tests whose kind is k is 1");
+    for text in [
+        "count of m of tests whose kind is k is 1",
+        "sum of m of tests whose kind is k is 2",
+        "count of distinct m of tests whose kind is k is 1",
+    ] {
+        let kept = lowered(text);
+        assert_eq!(
+            super::nested_whose(&kept, false),
+            super::nested_whose(&items, false),
+            "{text}"
+        );
+    }
+}

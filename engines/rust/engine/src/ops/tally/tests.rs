@@ -2633,6 +2633,67 @@ fn a_whose_that_reads_no_hidden_alias_does_not_make_its_count_read_one() {
 }
 
 #[test]
+fn a_whose_of_the_items_a_field_is_kept_from_that_reads_a_hidden_alias_makes_its_tally_read_it() {
+    let scope = Scope::new().with_for_alias("g");
+    for sentence in [
+        "count of m of rs whose v is g is 1",
+        "sum of m of rs whose v is g.v is 1",
+        "count of distinct m of rs whose v is g is 1",
+    ] {
+        let check = lowered_in(&scope, sentence);
+        assert!(reads_derived(derived_left(&check), &["g"]), "{sentence}");
+        assert!(!reads_derived(derived_left(&check), &["h"]), "{sentence}");
+    }
+}
+
+#[test]
+fn a_field_with_a_dot_in_front_of_a_tally_list_reads_the_items_own_field_and_not_the_alias_of_its_name()
+ {
+    let input = json!({"things": [{"id": "t", "envs": ["passed"], "tests": [
+        {"kind": "unit", "d": 1, "s": {"x": 1}},
+        {"kind": "unit", "d": 2, "s": {"x": 2}},
+        {"kind": "e2e", "d": 3},
+    ]}]});
+    let alias = Located {
+        value: &input["things"][0]["envs"][0],
+        location: Location::input_root()
+            .key("things")
+            .index(0)
+            .key("envs")
+            .index(0),
+    };
+    for (name, sentence) in [
+        ("d", "count of .d of tests whose kind is \"unit\" is 2"),
+        ("d", "sum of .d of tests whose kind is \"unit\" is 3"),
+        (
+            "d",
+            "count of distinct .d of tests whose kind is \"unit\" is 2",
+        ),
+        ("s", "sum of .s.x of tests whose kind is \"unit\" is 3"),
+    ] {
+        let scope = Scope::new().with_for_alias(name);
+        assert_eq!(
+            verdict_in(&scope, sentence, &input, &[(name, alias.clone())]).cause,
+            Cause::Satisfied,
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn a_bare_field_in_front_of_a_tally_list_named_like_a_for_alias_is_still_refused() {
+    let tree = s::parse_check("count of d of tests whose kind is \"unit\" is 2").unwrap();
+    let scope = Scope::new().with_for_alias("d");
+    let refused = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap_err();
+    assert!(
+        refused
+            .iter()
+            .any(|p| p.ends_with(crate::lower::UNSUPPORTED_SUFFIX)),
+        "{refused:?}"
+    );
+}
+
+#[test]
 fn a_whose_that_reads_a_hidden_alias_makes_its_count_read_it() {
     let scope = Scope::new().with_for_alias("g");
     let check = lowered_in(&scope, "count of rs whose n is count of g is 1");
@@ -3430,4 +3491,108 @@ fn an_exists_condition_on_the_value_counted_does_not_leave_out_an_item_the_path_
         .0,
         Cause::Unusable
     );
+}
+
+fn kept_and_dotted(kept: &str, dotted: &str, units: Value, others: Value) -> (Verdict, Verdict) {
+    let mut tests = units.as_array().unwrap().clone();
+    tests.extend(others.as_array().unwrap().iter().cloned());
+    let subject = json!({"tests": tests, "units": units});
+    (
+        verdict_of(kept, subject.clone()),
+        verdict_of(dotted, subject),
+    )
+}
+
+fn value_of(verdict: &Verdict, name: &str) -> Option<Value> {
+    verdict
+        .inputs
+        .iter()
+        .find(|input| input.name == name)
+        .map(|input| input.value.clone())
+}
+
+#[test]
+fn a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_the_dot_path_reads_them()
+ {
+    let others = json!([
+        {"kind": "e2e", "status": "x", "n": 9},
+        {"kind": "e2e"},
+        {"kind": "e2e", "n": "x", "status": null}
+    ]);
+    for (kept, dotted) in [
+        (
+            r#"count of status of tests whose kind is "unit" is 2"#,
+            "count of units.status is 2",
+        ),
+        (
+            r#"sum of n of tests whose kind is "unit" is 3"#,
+            "sum of units.n is 3",
+        ),
+        (
+            r#"count of distinct status of tests whose kind is "unit" is 2"#,
+            "count of distinct units.status is 2",
+        ),
+        (
+            r#"sum of distinct n of tests whose kind is "unit" is 3"#,
+            "sum of distinct units.n is 3",
+        ),
+        (
+            r#"count of status that is not "x" of tests whose kind is "unit" is 1"#,
+            r#"count of units.status that is not "x" is 1"#,
+        ),
+        (
+            r#"sum of n that is at least 2 of tests whose kind is "unit" is 2"#,
+            "sum of units.n that is at least 2 is 2",
+        ),
+    ] {
+        for units in [
+            json!([]),
+            json!([{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "x", "n": 2}]),
+            json!([{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "a", "n": 1}]),
+            json!([{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit"}]),
+            json!([{"kind": "unit", "status": null, "n": null}]),
+            json!([{"kind": "unit", "status": 3, "n": "x"}]),
+            json!([{"kind": "unit", "status": [], "n": true}]),
+        ] {
+            let (kept_verdict, dotted_verdict) =
+                kept_and_dotted(kept, dotted, units.clone(), others.clone());
+            assert_eq!(kept_verdict.cause, dotted_verdict.cause, "{kept} {units}");
+            let total = kept.rsplit_once(" is ").unwrap().0;
+            let dotted_total = dotted.rsplit_once(" is ").unwrap().0;
+            assert_eq!(
+                value_of(&kept_verdict, total),
+                value_of(&dotted_verdict, dotted_total),
+                "{kept} {units}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_tally_of_a_field_of_the_items_a_whose_keeps_over_a_list_that_is_missing_null_or_not_a_list_fails_as_the_count_of_the_items_does()
+ {
+    for subject in [
+        json!({}),
+        json!({"tests": null}),
+        json!({"tests": "x"}),
+        json!({"tests": {}}),
+        json!({"tests": 3}),
+    ] {
+        for (kept, items) in [
+            (
+                r#"count of status of tests whose kind is "unit" is 2"#,
+                r#"count of tests whose kind is "unit" is 2"#,
+            ),
+            (
+                r#"sum of n of tests whose kind is "unit" is 2"#,
+                r#"count of tests whose kind is "unit" is 2"#,
+            ),
+        ] {
+            assert_eq!(
+                cause(kept, subject.clone()),
+                cause(items, subject.clone()),
+                "{kept} {subject}"
+            );
+        }
+    }
 }

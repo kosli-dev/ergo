@@ -467,3 +467,9 @@ test_the_entry_of_the_kept_fields_belongs_to_the_walk_and_not_to_its_assertion i
 	not ergo._kept_field_input({"name": "tests[]"}, check)
 	not ergo._kept_field_input({"name": `status of tests whose kind is "unit"`}, object.remove(check, ["field"]))
 }
+
+test_the_entry_of_the_kept_values_of_a_tally_is_read_by_the_tally_and_not_an_input_of_its_assertion if {
+	c := ergo._s_written_check(`count of status of tests whose kind is "unit" is 2`)
+	ergo._tally_own_read({"name": `status of tests whose kind is "unit"`, "value": ["a"]}, c, set(), [])
+	not ergo._tally_own_read({"name": `count of status of tests whose kind is "unit"`, "value": 1}, c, set(), [])
+}

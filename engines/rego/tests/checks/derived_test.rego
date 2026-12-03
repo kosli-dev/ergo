@@ -250,3 +250,49 @@ test_an_exists_condition_on_the_value_counted_does_not_leave_out_an_item_the_pat
 	side := ergo._m_tally_parts(ergo._s_written_check("count of xs.a.v that exists is 1"))[0]
 	ergo._tally({"xs": [{"a": {"v": 1}}, {"a": "s"}]}, side).states == {"unusable"}
 }
+
+_kept_side(text) := ergo._m_tally_parts(ergo._s_written_check(text))[0]
+
+_kept_tally(text, subj) := _side_tally(_kept_side(text), subj)
+
+_side_tally(side, subj) := t if {
+	t := ergo._tally(subj, side) with data.ergo_params as {}
+}
+
+test_a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_the_dot_path_reads_them if {
+	others := [{"kind": "e2e", "status": "x", "n": 9}, {"kind": "e2e"}, {"kind": "e2e", "n": "x", "status": null}]
+	every pair in [
+		[`count of status of tests whose kind is "unit" is 2`, "count of units.status is 2"],
+		[`sum of n of tests whose kind is "unit" is 3`, "sum of units.n is 3"],
+		[`count of distinct status of tests whose kind is "unit" is 2`, "count of distinct units.status is 2"],
+		[`sum of distinct n of tests whose kind is "unit" is 3`, "sum of distinct units.n is 3"],
+		[`count of status that is not "x" of tests whose kind is "unit" is 1`, `count of units.status that is not "x" is 1`],
+		[`sum of n that is at least 2 of tests whose kind is "unit" is 2`, "sum of units.n that is at least 2 is 2"],
+	] {
+		kept_side := _kept_side(pair[0])
+		dotted_side := _kept_side(pair[1])
+		every unit_tests in [
+			[],
+			[{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "x", "n": 2}],
+			[{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "a", "n": 1}],
+			[{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit"}],
+			[{"kind": "unit", "status": null, "n": null}],
+			[{"kind": "unit", "status": 3, "n": "x"}],
+			[{"kind": "unit", "status": [], "n": true}],
+		] {
+			subj := {"tests": array.concat(unit_tests, others), "units": unit_tests}
+			kept := _side_tally(kept_side, subj)
+			dotted := _side_tally(dotted_side, subj)
+			kept.states == dotted.states
+			object.get(kept, "value", null) == object.get(dotted, "value", null)
+		}
+	}
+}
+
+test_a_tally_of_a_field_of_the_items_a_whose_keeps_over_a_list_that_is_missing_null_or_not_a_list_fails_as_the_count_of_the_items_does if {
+	every subj in [{}, {"tests": null}, {"tests": "x"}, {"tests": {}}, {"tests": 3}] {
+		items := _kept_tally(`count of tests whose kind is "unit" is 2`, subj).states
+		_kept_tally(`count of status of tests whose kind is "unit" is 2`, subj).states == items
+		_kept_tally(`sum of n of tests whose kind is "unit" is 2`, subj).states == items
+	}
+}
