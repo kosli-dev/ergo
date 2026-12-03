@@ -104,6 +104,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of tests whose $params.m named by pr.key is 1 is 0",
+        "count of tests whose $params.m named by pr.key is 1 is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose v equals x.m named by pr.key is 0",
+        "count of tests whose v equals x.m named by pr.key is 0",
+        &[],
+        &[],
+    ),
+    (
         "every e of tests whose kind is \"unit\" is \"passed\"",
         "every e of tests whose kind is \"unit\" is \"passed\"",
         &[],
