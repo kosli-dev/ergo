@@ -253,6 +253,17 @@ _basic_inputs(subj, side) := _tally_inputs(subj, side, r) if {
 }
 
 _tally_inputs(subj, side, t) := array.concat(
+	[
+		{"name": side.text, "value": object.get(t, "value", null), "locations": t.locations, "ergo/worked": true},
+		_tally_list_input(t),
+	],
+	_merged_inputs(array.concat(
+		_conds_named_inputs(subj, object.get(side, "whose", [])),
+		_input_ref_inputs(object.get(side, "whose", [])),
+	)),
+) if not side.kept
+
+else := array.concat(
 	array.concat(
 		[
 			{"name": side.text, "value": object.get(t, "value", null), "locations": t.locations, "ergo/worked": true},
@@ -261,12 +272,12 @@ _tally_inputs(subj, side, t) := array.concat(
 		[_tally_list_input(t.listed) | _ = t.listed],
 	),
 	_merged_inputs(array.concat(
-		_conds_named_inputs(subj, _tally_all_whose(side)),
-		_input_ref_inputs(_tally_all_whose(side)),
+		_conds_named_inputs(subj, whose),
+		_input_ref_inputs(whose),
 	)),
-)
-
-_tally_all_whose(side) := array.concat(object.get(side, ["kept", "whose"], []), object.get(side, "whose", []))
+) if {
+	whose := array.concat(side.kept.whose, side.whose)
+}
 
 _tally_list_input(t) := {"name": t.list, "value": t.values, "locations": t.locations, "ergo/outcome": t["ergo/outcome"]} if _ = t["ergo/outcome"]
 
@@ -309,12 +320,29 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	kside := {"count_of": side.kept.path, "whose": side.kept.whose}
 	states := (({x.cause | some x in lw.fails} | {x.cause | some x in stop}) | {fl | some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}) | _tally_keep_states(subj, kside, lw)
 	r := {"states": states, "list": side.kept.name, "values": [], "locations": [], "listed": object.union({"name": _walk_name(side.kept.path, lw.walked), "values": [], "locations": []}, _tally_stop_outcome(subj, side.kept.path, stop))}
+} else := t.r if {
+	not side.kept
+	f := _basic_form(side)
+	w := _walk(_walk_start({"path": side[f]}, subj), _walk_keys(_tally_walked(side, side[f]), subj), true)
+	t := _tally_read(subj, side, f, w, set())
 } else := r if {
 	f := _basic_form(side)
-	kw := [x | side.kept; x := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)]
-	kj := [_tally_keep(side.kept, x) | some x in kw]
-	count(kj) == count(kw)
-	w := _walk(object.union(_walk_start({"path": side[f]}, subj), {"keep": [j.n, j.ks] | some j in kj}), _walk_keys(_tally_walked(side, side[f]), subj), true)
+	lw := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)
+	k := _tally_keep(side.kept, lw)
+	w := _walk(object.union(_walk_start({"path": side[f]}, subj), {"keep": [k.n, k.ks]}), _walk_keys(_tally_walked(side, side[f]), subj), true)
+	kept_states := k.states | {fl | some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}
+	t := _tally_read(subj, side, f, w, kept_states | _tally_keep_states(subj, {"count_of": side.kept.path, "whose": side.kept.whose}, lw))
+	locations := _walk_locations(w)
+	shown := [i | some i, _ in w.items; t.judged[i].read]
+	r := object.union(t.r, {
+		"list": side.kept.name,
+		"values": [_walk_value(w.items[i].v, w.items[i], w) | some i in shown],
+		"locations": [locations[i] | some i in shown],
+		"listed": {"name": _walk_name(side.kept.path, lw.walked), "values": [_walk_value(e.v, e, lw) | some e in lw.items], "locations": _walk_locations(lw)},
+	})
+}
+
+_tally_read(subj, side, f, w, extra) := {"r": r, "judged": judged} if {
 	flaws := [_cond_flaw(c) | some c in side.whose]
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
 	judged := [_tally_judge(side, e, flaws, w, long) | some e in w.items]
@@ -325,21 +353,8 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	judged_states := {c | some j in judged; some c in j.states}
 	flaw_states := {fl | some fl in flaws; fl != ""}
 	root_flaw_states := {fl | some c in _marked_whose(side.whose); fl := _root_read_flaw(subj, c); fl != ""}
-	kept_states := {s | some j in kj; some s in j.states} | {fl | side.kept; some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}
-	keep_states := {s | some lw in kw; some s in _tally_keep_states(subj, {"count_of": side.kept.path, "whose": side.kept.whose}, lw)}
-	states := ((((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | root_flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)) | kept_states) | keep_states
-	view := {k: v |
-		some lw in kw
-		locations := _walk_locations(w)
-		shown := [i | some i, _ in w.items; judged[i].read]
-		some [k, v] in [
-			["list", side.kept.name],
-			["values", [_walk_value(w.items[i].v, w.items[i], w) | some i in shown]],
-			["locations", [locations[i] | some i in shown]],
-			["listed", {"name": _walk_name(side.kept.path, lw.walked), "values": [_walk_value(e.v, e, lw) | some e in lw.items], "locations": _walk_locations(lw)}],
-		]
-	}
-	r := object.union(object.union(object.union({"states": states, "list": _walk_name(side[f], w.walked), "values": [_walk_value(e.v, e, w) | some e in w.items], "locations": _walk_locations(w)}, _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop)), view)
+	states := (((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | root_flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)) | extra
+	r := object.union(object.union({"states": states, "list": _walk_name(side[f], w.walked), "values": [_walk_value(e.v, e, w) | some e in w.items], "locations": _walk_locations(w)}, _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop))
 }
 
 _tally_keep(kept, lw) := {"n": max(lw.walked), "ks": ks, "states": states} if {
