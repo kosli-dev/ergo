@@ -588,7 +588,7 @@ _tally_own_read(i, c, _, _) if {
 
 _tally_own_read(i, c, _, _) if {
 	contains(i.name, " of ")
-	some side in _m_tally_parts(c)
+	some side in _m_sides(c)
 	i.name == side.kept.name
 }
 
