@@ -88,3 +88,6 @@ export const markdownFromPaste = (text) => {
   if (!read.policy || !Object.hasOwn(read.policy, "ergo_spec")) return null;
   return attempt(() => render(read.policy)).markdown;
 };
+
+/** The names of the samples the page lists, from `samples` (each `{source}`, in Markdown): all of them when `markdown` is true, else only those whose Markdown compiles to a policy, so each has YAML to show. */
+export const sampleNames = (samples, markdown) => Object.keys(samples).filter((name) => markdown || compiled(samples[name].source).policy);
