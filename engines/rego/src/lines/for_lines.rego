@@ -288,13 +288,13 @@ _for_unbound(check, names) := object.union(object.remove(names, aliases), {"$at"
 	at := object.get(names, "$at", {})
 }
 
-_for_second_roots(check, subj) := [{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_aliased(m) | some m in said]} |
+_for_second_roots(check, subj) := _once([{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_aliased(m) | some m in said]} |
 	count(check.items) == 2
 	item := check.items[0]
 	w := _for_walk(item, subj, _for_names)
 	outer := _walk_root_msgs(check, subj)
 	whose := _marked_whose(object.get(check.items[1], "whose", []))
-	conds := array.concat(whose, _for_sentence_conds(check))
+	conds := array.concat(whose, array.concat(_for_sentence_conds(check), _for_nested_conds(check)))
 	some e in w.items
 	wh := _for_whose(item, e, _for_names)
 	wh.undecided == []
@@ -309,7 +309,7 @@ _for_second_roots(check, subj) := [{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_ali
 	said := array.concat([k[1] | some k in keys], _second_root_texts(subj, c, root)) with input as {"ergo/names": names}
 	ms := [_m_under(_m_for_item_name(check, e.i), _m_aliased(m)) | some m in said; not m in outer]
 	ms != []
-]
+])
 
 _for_second_keys_said(check, subj, c, true) := [_name_key_said(k) |
 	some k in _alias_or_parent_keys_unread(c)
