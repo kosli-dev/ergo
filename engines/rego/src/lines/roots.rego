@@ -423,14 +423,14 @@ _key_root_texts(c) := array.concat(
 		v := _ref_read(p)
 		not is_string(v)
 	],
-	[_key_isnt_text(x[0], x[1]) | some x in _alias_or_parent_keys_unread(c); not x[1] in {null, _absent}],
+	[_key_isnt_text(x[0], x[1]) | some x in _root_keys_unread(c); not x[1] in {null, _absent}],
 )
 
 _key_isnt_text(name, v) := _m_isnt(name, v, "text")
 
 _key_root_said(c) := array.concat(
 	[["unusable", t] | some t in _key_root_texts(c)],
-	[_name_key_said(x) | some x in _alias_or_parent_keys_unread(c); x[1] in {null, _absent}],
+	[_name_key_said(x) | some x in _root_keys_unread(c); x[1] in {null, _absent}],
 )
 
 _name_key_said([n, null]) := ["null", concat("", [n, " is null"])]

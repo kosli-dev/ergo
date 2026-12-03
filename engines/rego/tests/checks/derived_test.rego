@@ -91,7 +91,7 @@ _count_keyed_by_name(name) := {"count_of": ["es"], "text": concat("", ["count of
 test_a_count_fails_on_a_parents_name_used_as_a_key_of_its_whose_even_when_the_list_is_empty_and_no_for_line_reads_it if {
 	pr := {"cms": [{"es": [], "id": "c1"}], "id": "p"}
 	side := _count_keyed_by_name("pr")
-	ergo._alias_or_parent_keys_unread(side.whose[0]) == [["pr", pr]] with input as {"ergo/names": {"pr": pr}}
+	ergo._root_keys_unread(side.whose[0]) == [["pr", pr]] with input as {"ergo/names": {"pr": pr}}
 	ergo._tally({"es": []}, side).states == {"unusable"} with input as {"ergo/names": {"pr": pr}}
 }
 
@@ -100,7 +100,7 @@ test_a_named_by_key_that_isnt_a_name_adds_nothing_before_the_items if {
 		_count_keyed_by_name("k"),
 		{"count_of": ["es"], "text": "count of es whose zz equals m named by k", "whose": [{"op": "compare", "cmp": "eq", "left": ["zz"], "right": ["m", {"named_by_field": "k"}]}]},
 	] {
-		ergo._alias_or_parent_keys_unread(side.whose[0]) == [] with input as {"ergo/names": {"x": 3}}
+		ergo._root_keys_unread(side.whose[0]) == [] with input as {"ergo/names": {"x": 3}}
 		ergo._tally({"es": []}, side).states == set() with input as {"ergo/names": {"x": 3}}
 	}
 }

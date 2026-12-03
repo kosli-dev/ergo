@@ -312,7 +312,7 @@ _for_second_roots(check, subj) := _once([{"i": e.i, "fl": fl, "ms": ms, "raw": [
 ])
 
 _for_second_keys_said(check, subj, c, true) := [_name_key_said(k) |
-	some k in _alias_or_parent_keys_unread(c)
+	some k in _root_keys_unread(c)
 	k[0] == check.items[0].as
 	not _for_second_has_items(check, subj)
 ]

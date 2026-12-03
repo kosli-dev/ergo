@@ -356,7 +356,7 @@ _tally_read(subj, side, f, w, extra, seen) := r if {
 	walk_states := {x.cause | some x in w.fails} | {x.cause | some x in stop}
 	judged_states := {c | some j in judged; some c in j.states}
 	flaw_states := {fl | some fl in flaws; fl != ""}
-	states := ((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)) | extra
+	states := ((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_root_key_states(side)) | extra
 	r := object.union(object.union(object.union({"states": states}, seen), _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop))
 }
 
@@ -370,21 +370,24 @@ _tally_keep(kept, lw) := {"n": max(lw.walked), "ks": ks, "states": states} if {
 	states := ({c | some j in judged; some c in j.states} | {fl | some fl in flaws; fl != ""}) | ({x.cause | some x in lw.fails} | {x.cause | some x in _walk_stop(lw)})
 }
 
-_tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _tally_keyed_root_states(subj, kside, lw.items)) | _whose_alias_or_parent_key_states(kside)
+_tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _tally_keyed_root_states(subj, kside, lw.items)) | _whose_root_key_states(kside)
 
-_whose_alias_or_parent_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _alias_or_parent_keys_unread(c)}
+_whose_root_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _root_keys_unread(c)}
 
-_alias_or_parent_keys_unread(c) := array.concat([[name, v] |
-	some name in sort({step.named_by | walk(c, [_, step]); _name_step(step)})
-	v := input["ergo/names"][name]
-	not is_string(v)
-], [[_fk_text(step), v] |
-	some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
-	subject := _fb({}, step)
-	is_object(subject)
-	v := object.get(subject, _fk(step), _absent)
-	not is_string(v)
-])
+_root_keys_unread(c) := array.concat(
+	[[name, v] |
+		some name in sort({step.named_by | walk(c, [_, step]); _name_step(step)})
+		v := input["ergo/names"][name]
+		not is_string(v)
+	],
+	[[_fk_text(step), v] |
+		some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
+		subject := _fb({}, step)
+		is_object(subject)
+		v := object.get(subject, _fk(step), _absent)
+		not is_string(v)
+	],
+)
 
 _present_on_focus(c) if {
 	c.op == "present"
