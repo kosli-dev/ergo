@@ -113,6 +113,19 @@ _p_build := {"subject": "build", "own": {"build": []}, "ancestors": {}, "part_ow
 
 _p_tally_side(text) := ergo._m_tally_parts(ergo._s_written_check(text))[0]
 
+test_a_named_by_key_from_the_subject_on_the_left_of_a_whose_reads_the_subject if {
+	keyed := ["m", {"named_by_field": "\u0003build\u0003key"}]
+	ergo._p_leaf({"op": "equals", "path": ["m", {"named_by_field": "build"}, "key"], "value": 1}, _p_build, "i").path == keyed
+	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "build"}, "key"], "right": ["v"]}, _p_build, "i").left == keyed
+	ergo._p_cond({"op": "present", "path": ["m", {"named_by_field": "build"}, "key", "z"]}, _p_build, "i").path == array.concat(keyed, ["z"])
+}
+
+test_a_named_by_key_that_is_the_items_own_field_on_the_left_of_a_whose_stays_the_items if {
+	own := ["m", {"named_by_field": "key"}]
+	ergo._p_leaf({"op": "equals", "path": own, "value": 1}, _p_build, "i").path == own
+	ergo._p_cond({"op": "present", "path": ["build", "x", {"named_by_field": "key"}]}, _p_build, "i").path == ["build", "x", {"named_by_field": "key"}]
+}
+
 test_the_whose_of_the_items_a_tally_keeps_a_field_from_reads_the_subjects_name_as_the_whose_of_a_tally_of_the_items_does if {
 	items := ergo._p_side_one(_p_tally_side("count of tests whose kind is build.kind is 1"), _p_build, "s")
 	every text in ["count of m of tests whose kind is build.kind is 1", "sum of m of tests whose kind is build.kind is 2", "count of distinct m of tests whose kind is build.kind is 1"] {
