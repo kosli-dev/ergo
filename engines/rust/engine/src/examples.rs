@@ -287,7 +287,7 @@ fn changes(
     for unknown in when
         .iter()
         .filter_map(named)
-        .filter(|value| !values.contains_key(*value))
+        .filter(|value| !values.contains_key(*value) && nameable(value))
     {
         let problem = format!("no value named {unknown} in tests.values");
         if !problems.contains(&problem) {
