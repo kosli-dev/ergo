@@ -426,6 +426,7 @@
       {
         "description": "text over 60 characters keeps its first 60",
         "rules": ["message.print"],
+        "shown": ["message.print"],
         "input": {"things": [{"id": "t1", "x": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaébcd"}]},
         "results": [
           {
@@ -526,6 +527,7 @@
       {
         "description": "a list over 3 items shows 3 and how many more",
         "rules": ["message.print"],
+        "shown": ["message.print"],
         "input": {"things": [{"id": "t1", "x": ["a", "b", "c", "d", "e"]}]},
         "results": [
           {
@@ -1003,6 +1005,7 @@
       {
         "description": "each failed item is named, counted from 1",
         "rules": ["message.items"],
+        "shown": ["message.items"],
         "input": {"things": [{"id": "t1", "tests": [{"ok": true}, {"ok": false}, {}]}]},
         "results": [
           {
@@ -1268,6 +1271,7 @@
       {
         "description": "each failed sentence says what it found",
         "rules": ["message.join"],
+        "shown": ["message.join"],
         "input": {"things": [{"id": "t1", "x": 2}]},
         "results": [
           {
@@ -1352,6 +1356,7 @@
       {
         "description": "each option's message starts with its name",
         "rules": ["message.join"],
+        "shown": ["message.join"],
         "input": {"things": [{"id": "t1", "x": 2}]},
         "results": [
           {
@@ -1516,6 +1521,7 @@
       {
         "description": "a whose that leaves no item prints the list",
         "rules": ["message.empty"],
+        "shown": ["message.empty"],
         "input": {"things": [{"id": "t1", "commits": [{"signed": false}]}]},
         "results": [
           {
@@ -1571,6 +1577,7 @@
       {
         "description": "an empty list prints as empty",
         "rules": ["message.empty"],
+        "shown": ["message.empty"],
         "input": {"things": [{"id": "t1", "commits": []}]},
         "results": [
           {
@@ -1620,6 +1627,7 @@
       {
         "description": "a list in a list names both items",
         "rules": ["message.items"],
+        "shown": ["message.items"],
         "input": {"things": [{"id": "t1", "commits": [{"reviews": [{"ok": true}, {"ok": false}]}]}]},
         "results": [
           {
@@ -2801,6 +2809,7 @@
       {
         "description": "U+2028 is written as \\u2028 inside the quotes",
         "rules": ["message.print"],
+        "shown": ["message.print"],
         "input": {"things": [{"id": "t", "x": "a b"}]},
         "results": [
           {
@@ -2856,7 +2865,7 @@
     "cases": [
       {
         "description": "an item that failed two sentences is named once, with , and between them",
-        "rules": ["message.join", "message.items"],
+        "rules": ["message.join", "message.items", "message.join.for"],
         "input": {"things": [{"id": "t", "prs": [{"approvers": [{"state": "APPROVED", "username": "bob"}], "author": "ann"}, {"approvers": [{"state": "COMMENTED", "username": "bob"}], "author": "bob"}]}]},
         "results": [
           {
@@ -5004,7 +5013,8 @@
     "cases": [
       {
         "description": "the sentence that doesn't walk gets its own part",
-        "rules": ["message.join"],
+        "rules": ["message.join", "message.join.for"],
+        "shown": ["message.join.for"],
         "input": {"things": [{"id": "t", "cs": [{"a": 2, "reviews": [{"ok": true}, {"ok": false}]}]}]},
         "results": [
           {
@@ -5371,7 +5381,8 @@
     "cases": [
       {
         "description": "the sentence joins the first part only",
-        "rules": ["message.join"],
+        "rules": ["message.join", "message.join.for"],
+        "shown": ["message.join.for"],
         "input": {"things": [{"id": "t", "prs": [{"author": "a", "approvers": [{"state": "X"}, {"state": "Y"}]}]}]},
         "results": [
           {
@@ -7030,7 +7041,8 @@
     "cases": [
       {
         "description": "an item that isn't an object is named with its value",
-        "rules": ["message.items"],
+        "rules": ["message.items", "message.items.not_an_object"],
+        "shown": ["message.items.not_an_object"],
         "input": {"things": [{"id": "t", "commits": [null, {"signed": true}, 5]}]},
         "results": [
           {
@@ -7147,7 +7159,8 @@
     "cases": [
       {
         "description": "an item that isn't an object is named with its value",
-        "rules": ["message.items"],
+        "rules": ["message.items", "message.items.tally"],
+        "shown": ["message.items.tally"],
         "input": {"things": [{"id": "t", "commits": [{"kind": "code", "n": 2}, "s", null]}]},
         "results": [
           {
@@ -8593,6 +8606,7 @@
       {
         "description": "both inner lists are named it, as no step sits between the positions",
         "rules": ["message.items", "path.field_step"],
+        "shown": ["message.items"],
         "input": {"things": [{"id": "t", "x": [[[1]]], "zz": "a"}]},
         "results": [
           {
@@ -11931,6 +11945,7 @@
       {
         "description": "the item is named once",
         "rules": ["message.join", "message.items"],
+        "shown": ["message.join"],
         "input": {"things": [{"id": "t1", "xs": [{"k": 5}]}]},
         "results": [
           {
@@ -13714,7 +13729,7 @@
     "cases": [
       {
         "description": "the parts follow the items, not the sentences",
-        "rules": ["message.join"],
+        "rules": ["message.join", "message.join.for"],
         "input": {"things": [{"id": "t1", "ws": [{"items": [{"k": 2, "m": 1}, {"k": 1}]}, {"items": {}}]}]},
         "results": [
           {
@@ -13942,7 +13957,7 @@
     "cases": [
       {
         "description": "the parts follow the items, not the sentences",
-        "rules": ["message.join"],
+        "rules": ["message.join", "message.join.for"],
         "input": {"things": [{"id": "t1", "ws": [{"items": [{"k": 2, "m": 1}, {"k": 1}]}, {"items": {}}]}]},
         "results": [
           {
@@ -16323,7 +16338,8 @@
     "cases": [
       {
         "description": "an empty list is not said to be anything",
-        "rules": ["message.items", "walk.flaws"],
+        "rules": ["message.items", "walk.flaws", "message.items.roots"],
+        "shown": ["message.items.roots"],
         "input": {"prs": [{"id": "p", "xs": []}]},
         "results": [
           {
@@ -16796,7 +16812,7 @@
     "cases": [
       {
         "description": "names every root that failed, worst cause first and then by name",
-        "rules": ["message.items"],
+        "rules": ["message.items", "message.items.roots", "message.items.order"],
         "input": {"prs": [{"id": "p0", "q": 3, "xs": [{"aa": 1, "b": "s"}, {}]}]},
         "results": [
           {
@@ -18893,7 +18909,7 @@
     "cases": [
       {
         "description": "names both, worst cause first and then by name, on a list with items",
-        "rules": ["message.items", "tally.walk", "walk.flaws"],
+        "rules": ["message.items", "tally.walk", "walk.flaws", "message.items.order"],
         "input": {"prs": [{"id": "p0", "l": 3, "xs": [{"v": 1, "w": 1}, {}]}]},
         "results": [
           {
@@ -40429,8 +40445,10 @@
         "rules": [
           "problems.all_said",
           "message.items",
-          "row.parts"
+          "row.parts",
+          "message.items.clause"
         ],
+        "shown": ["message.items.clause"],
         "input": {
           "ts": [
             {
@@ -44517,8 +44535,10 @@
           "rules": [
             "problems.all_said",
             "problems.item_order",
-            "message.items"
+            "message.items",
+            "message.items.tally"
           ],
+          "shown": ["message.items.tally"],
           "input": {
             "things": [
               {

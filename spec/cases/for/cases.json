@@ -92,6 +92,7 @@
           "sentence.for.assert",
           "sentence.phrase.is"
         ],
+        "shown": ["message.alias"],
         "input": {
           "releases": [
             {
@@ -3182,6 +3183,7 @@
           "for.inputs",
           "sentence.phrase.is"
         ],
+        "shown": ["message.alias"],
         "input": {
           "releases": [
             {
@@ -10414,6 +10416,7 @@
           "for.walk",
           "for.failed_items"
         ],
+        "shown": ["message.alias"],
         "input": {
           "releases": [
             {
@@ -41482,7 +41485,8 @@
     "cases": [
       {
         "description": "the message names thing, never the subject",
-        "rules": ["for.flaws", "message.items"],
+        "rules": ["for.flaws", "message.items", "message.items.not_an_object"],
+        "shown": ["message.items.not_an_object"],
         "input": {"xs": [3]},
         "results": [
           {

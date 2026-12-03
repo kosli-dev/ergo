@@ -120,6 +120,23 @@ class RuleExamplesTest(unittest.TestCase):
         self.assertNotIn("every xs as x", before)
         self.assertNotIn("from: $input", before)
 
+    def test_a_subject_with_parts_shows_its_has_line_under_a_rule_about_lines(self):
+        policy = {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "id", "has": {"pl": "c", "q": {"from": "d"}}}}, "requirements": {"r": {"subject": "t", "checks": {"c": "pl is 1"}}}}
+        about = {**CASES[0], "policy": policy, "cases": [{**CASES[0]["cases"][0], "rules": ["for.each"], "shown": ["for.each"]}]}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[about])
+            self.assertEqual(run(directory), (0, ""))
+            self.assertIn('`from: ts`<br>`identified_by: id`<br>`has: {pl: c, q: {"from": "d"}}`<br>`pl is 1`', read(directory))
+
+    def test_a_line_separator_in_the_input_is_written_as_an_escape(self):
+        shown = {**CASES[0]["cases"][0], "input": {"ts": [{"id": "t1", "x": "a\u2028b\u2029c\u0085d"}]}}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, cases=[{**CASES[0], "cases": [shown]}])
+            self.assertEqual(run(directory), (0, ""))
+            text = read(directory)
+        self.assertIn('"x": "a\\u2028b\\u2029c\\u0085d"', text)
+        self.assertFalse(any(c in text for c in "\u2028\u2029\u0085"))
+
     def test_under_a_rule_about_inputs_the_result_shows_the_row_inputs_in_order(self):
         row = {**CASES[0]["cases"][0]["results"][0], "inputs": [{"name": "x"}, {"name": "x named by p"}, {"name": "p"}]}
         semantics = SEMANTICS + "\n**[a.inputs]** Fourth rule.\n"

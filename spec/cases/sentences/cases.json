@@ -90118,7 +90118,7 @@
       }
     }
   ]}]},
-  {"description": "sorted by on a for item whose path goes past the list", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": {"for": "last of xs.meta sorted by t as x", "assert": "x.v is 1"}}}}}, "cases": [{"description": "reads t on each meta, so a meta without t fails as absent even when its item has t", "rules": ["sentence.resolve.focus", "for.pick", "message.items"], "input": {"prs": [{"id": "p", "xs": [{"meta": {"t": 2, "v": 1}}, {"meta": {"v": 9}, "t": 1}]}]}, "results": [
+  {"description": "sorted by on a for item whose path goes past the list", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": {"for": "last of xs.meta sorted by t as x", "assert": "x.v is 1"}}}}}, "cases": [{"description": "reads t on each meta, so a meta without t fails as absent even when its item has t", "rules": ["sentence.resolve.focus", "for.pick", "message.items", "message.items.not_an_object"], "shown": ["message.items.not_an_object"], "input": {"prs": [{"id": "p", "xs": [{"meta": {"t": 2, "v": 1}}, {"meta": {"v": 9}, "t": 1}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
@@ -91620,7 +91620,7 @@
     }
   ]}]},
   {"description": "a count whose focus is missing for one item and null for another", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of approvers.username whose state is \"APPROVED\" is 1"}}}}, "cases": [{"description": "names every item that failed, whatever its cause", "rules": ["message.items", "tally.whose", "sentence.resolve.focus"], "input": {"prs": [{"id": "p", "approvers": [{"state": "APPROVED"}, {"username": null}]}]}, "results": [{"cause": "not_an_object", "check": "c", "failures": [{"cause": "not_an_object", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/approvers/0"], "name": "approvers[0].username", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/prs/0/approvers/0"], "message": "username is missing", "name": "item 1 of approvers", "value": {"state": "APPROVED"}}, {"cause": "not_an_object", "failures": [], "inputs": [{"locations": ["/prs/0/approvers/1/username"], "name": "approvers[1].username.state", "outcome": "not_an_object", "value": null}], "kind": "item", "locations": ["/prs/0/approvers/1"], "message": "username is null, which isn't an object", "name": "item 2 of approvers", "value": {"username": null}}], "inputs": [{"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "count of approvers.username whose state is \"APPROVED\"", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c"], "message": "", "name": "count of approvers.username whose state is \"APPROVED\" is 1"}], "inputs": [{"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "count of approvers.username whose state is \"APPROVED\"", "value": null}, {"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "approvers[].username", "outcome": "usable", "value": [null, null]}], "message": "item 1 of approvers: username is missing; item 2 of approvers: username is null, which isn't an object", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
-  {"description": "a whose that reads only the params, after a path that goes past the list", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.b whose $params.z is 1 exists"}}}}, "cases": [{"description": "names each item without the rest of the path, since the whose doesn't read the focus", "rules": ["message.items", "walk.items"], "input": {"prs": [{"id": "p", "xs": [{"b": {"k": 1}}, {"b": null}, {}, null, {"b": 3}]}]}, "results": [
+  {"description": "a whose that reads only the params, after a path that goes past the list", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.b whose $params.z is 1 exists"}}}}, "cases": [{"description": "names each item without the rest of the path, since the whose doesn't read the focus", "rules": ["message.items", "walk.items", "message.items.not_an_object"], "input": {"prs": [{"id": "p", "xs": [{"b": {"k": 1}}, {"b": null}, {}, null, {"b": 3}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
@@ -92449,7 +92449,7 @@
       }
     }
   ]}]},
-  {"description": "a name from a root on the right of every that no item can use", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"number": "every xs.n is at least m", "time": "every xs.n is after m", "list": "every xs.n is in m", "params": "every xs.n does not equal $params.q", "params_list": "every xs.n is in $params.q", "text": "every xs.n starts with q", "pair": "every xs.n starts with t"}}}}, "cases": [{"description": "says the name's problem once, with no item, and a problem of the pair stays with its item", "rules": ["sentence.resolve.root", "message.items", "message.cause"], "input": {"prs": [{"id": "p", "m": "zz", "q": 5, "t": "a", "xs": [{"n": 1}, {"n": "ab"}]}]}, "results": [
+  {"description": "a name from a root on the right of every that no item can use", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"number": "every xs.n is at least m", "time": "every xs.n is after m", "list": "every xs.n is in m", "params": "every xs.n does not equal $params.q", "params_list": "every xs.n is in $params.q", "text": "every xs.n starts with q", "pair": "every xs.n starts with t"}}}}, "cases": [{"description": "says the name's problem once, with no item, and a problem of the pair stays with its item", "rules": ["sentence.resolve.root", "message.items", "message.items.roots", "message.cause"], "input": {"prs": [{"id": "p", "m": "zz", "q": 5, "t": "a", "xs": [{"n": 1}, {"n": "ab"}]}]}, "results": [
     {
       "cause": "unusable",
       "check": "list",
@@ -92844,7 +92844,7 @@
       }
     }
   ]}], "params": {}},
-  {"description": "a name on the right spelled like the item's field", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"same": "every conditions.type equals type", "other": "every approvers.username does not equal author"}}}}, "cases": [{"description": "writes the item's path in full when the sentence also reads a name spelled the same", "rules": ["message.items", "sentence.resolve.root"], "input": {"prs": [{"id": "p", "type": "a", "author": "ann", "conditions": [{"type": "a"}, {"type": "b"}], "approvers": [{"username": "bob"}, {"username": "ann"}]}]}, "results": [
+  {"description": "a name on the right spelled like the item's field", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"same": "every conditions.type equals type", "other": "every approvers.username does not equal author"}}}}, "cases": [{"description": "writes the item's path in full when the sentence also reads a name spelled the same", "rules": ["message.items", "sentence.resolve.root", "message.items.order"], "input": {"prs": [{"id": "p", "type": "a", "author": "ann", "conditions": [{"type": "a"}, {"type": "b"}], "approvers": [{"username": "bob"}, {"username": "ann"}]}]}, "results": [
     {
       "cause": "value",
       "check": "other",
@@ -96184,7 +96184,7 @@
       }
     }
   ]}]},
-  {"description": "a list of the params on the right of every, with an item that isn't an object", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.n is in $params.envs.name"}}}}, "params": {"envs": [{"name": "a"}, null]}, "cases": [{"description": "says once which item of the params isn't an object, with no item of the subject", "rules": ["walk.right", "walk.right.fail", "message.items"], "input": {"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}, "results": [
+  {"description": "a list of the params on the right of every, with an item that isn't an object", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.n is in $params.envs.name"}}}}, "params": {"envs": [{"name": "a"}, null]}, "cases": [{"description": "says once which item of the params isn't an object, with no item of the subject", "rules": ["walk.right", "walk.right.fail", "message.items", "message.items.roots"], "shown": ["message.items.roots"], "input": {"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}, "results": [
     {
       "cause": "unusable",
       "check": "c",
@@ -102904,7 +102904,7 @@
       }
     }
   ]}]},
-  {"description": "a part that is missing on the right of every, after named by", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id", "has": {"pl": "c"}}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.v equals pl named by k"}}}}, "cases": [{"description": "names the whole path, as the plain check does", "rules": ["path.field_step", "message.items"], "input": {"prs": [{"id": "p", "k": "z", "xs": [{"v": 5}]}]}, "results": [
+  {"description": "a part that is missing on the right of every, after named by", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id", "has": {"pl": "c"}}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.v equals pl named by k"}}}}, "cases": [{"description": "names the whole path, as the plain check does", "rules": ["path.field_step", "message.items", "message.items.roots"], "shown": ["message.items.roots"], "input": {"prs": [{"id": "p", "k": "z", "xs": [{"v": 5}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
@@ -102983,7 +102983,7 @@
       }
     }
   ]}]},
-  {"description": "a second for item whose whose takes its key from the subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": {"for": "every xs as x, every x.ys whose v equals pr named by pr.k as y", "assert": "y exists"}, "dep": {"for": "every xs as x, every x.ys whose v is x.k as y", "assert": "y exists"}}}}}, "cases": [{"description": "names pr.k alone, and keeps the first item when the name depends on it", "rules": ["sentence.path.subject.step", "message.items"], "input": {"prs": [{"id": "p", "xs": [{"ys": [{"v": 1}]}]}]}, "results": [
+  {"description": "a second for item whose whose takes its key from the subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": {"for": "every xs as x, every x.ys whose v equals pr named by pr.k as y", "assert": "y exists"}, "dep": {"for": "every xs as x, every x.ys whose v is x.k as y", "assert": "y exists"}}}}}, "cases": [{"description": "names pr.k alone, and keeps the first item when the name depends on it", "rules": ["sentence.path.subject.step", "message.items", "message.items.roots"], "input": {"prs": [{"id": "p", "xs": [{"ys": [{"v": 1}]}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",

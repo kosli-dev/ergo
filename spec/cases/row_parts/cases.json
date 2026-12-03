@@ -5,7 +5,7 @@
     "cases": [
       {
         "description": "an item whose value is null and one whose value is missing are both said",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "message.items.tally"],
         "input": {"things": [{"id": "t", "xs": [{"v": null, "k": 1}, {"k": "z"}, {"v": 2, "k": 1}]}]},
         "results": [
           {
@@ -11070,7 +11070,7 @@
     "cases": [
       {
         "description": "the root isn't a number, and items whose value is missing, null or not a number",
-        "rules": ["message.items", "row.parts", "problems.all_said", "problems.item_order", "problems.where_said", "tally.whose"],
+        "rules": ["message.items", "row.parts", "problems.all_said", "problems.item_order", "problems.where_said", "tally.whose", "message.items.clause"],
         "input": {"things": [{"id": "t", "xs": [{"v": 1}, {}, {"v": null}, {"v": "z"}]}], "min": "s"},
         "results": [
           {
@@ -13813,7 +13813,7 @@
     "cases": [
       {
         "description": "two sentences that walk the same inner list say its items in list order on a for line, and in the order of the sentences outside one",
-        "rules": ["message.join", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs"],
+        "rules": ["message.join", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs", "message.join.for"],
         "input": {"things": [{"id": "t", "xs": [{"ys": [{"n": 1, "m": 2}, {"m": 1}]}, {"ys": [{"n": null, "m": 1}]}]}]},
         "results": [
           {
@@ -14722,7 +14722,7 @@
     "cases": [
       {
         "description": "the items of the first sentence's list come first, even when an item of the second list sits at an earlier position",
-        "rules": ["message.join", "message.items", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs"],
+        "rules": ["message.join", "message.items", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs", "message.join.for"],
         "input": {"things": [{"id": "t", "xs": [{"ys": [{"n": 1}, {"n": 2}, {"n": 3}], "zs": [{"n": 4}]}, {"ys": [{"n": 1}], "zs": [{}]}]}]},
         "results": [
           {
@@ -15306,7 +15306,8 @@
     "cases": [
       {
         "description": "the root is null, one item has no key and one has a null key",
-        "rules": ["row.parts", "tally.whose", "message.items", "problems.where_said", "problems.all_said"],
+        "rules": ["row.parts", "tally.whose", "message.items", "problems.where_said", "problems.all_said", "message.items.clause"],
+        "shown": ["message.items.clause"],
         "input": {"m": null, "things": [{"id": "a", "xs": [{"v": 1, "key": "a"}, {"v": 1}, {"v": 1, "key": null}]}]},
         "results": [
           {
