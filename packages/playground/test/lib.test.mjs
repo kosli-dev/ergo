@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, keepsRefusedYaml } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts } from "../src/lib.mjs";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
 
@@ -251,10 +251,13 @@ test("a level 2 heading ends the group before it", () => {
   assert.deepEqual(docGroups([a, two, after]), [{ heading: a, nodes: [a] }, two, after]);
 });
 
-test("the YAML box is not redrawn from the model while an edit of it is refused", () => {
-  assert.equal(keepsRefusedYaml([{ path: "tests", message: "the Markdown can't hold tests yet" }]), true);
+test("the counts at the top are the requirements and checks of the policy", () => {
+  const policy = { requirements: { a: { checks: { x: "x is 1", y: "y is 1" } }, b: {}, c: { checks: { z: "z is 1" } } } };
+  assert.deepEqual(policyCounts(policy), { requirements: 3, checks: 3 });
 });
 
-test("the YAML box is redrawn from the model when no edit is refused", () => {
-  assert.equal(keepsRefusedYaml([]), false);
+test("a policy that isn't read, or has odd requirements, counts nothing it can't see", () => {
+  assert.deepEqual(policyCounts(null), { requirements: 0, checks: 0 });
+  assert.deepEqual(policyCounts({ requirements: "x" }), { requirements: 0, checks: 0 });
+  assert.deepEqual(policyCounts({ requirements: { a: null, b: { checks: [1] } } }), { requirements: 2, checks: 0 });
 });
