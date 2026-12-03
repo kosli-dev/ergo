@@ -30864,5 +30864,474 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a tally of a field in front of a list with a whose reads a for line's alias in the whose once for each of the line's items, as the tally of the items does",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every kinds as k",
+              "assert": "count of m of tests whose kind is k is 1"
+            }
+          }
+        },
+        "a_distinct": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every kinds as k",
+              "assert": "count of distinct m of tests whose kind is k is 1"
+            }
+          }
+        },
+        "a_review": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every reviews as r",
+              "assert": "count of m of tests whose kind is r.kind is 1"
+            }
+          }
+        },
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every kinds as k",
+              "assert": "sum of m of tests whose kind is k is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is the kind of one test, so each tally passes, and the row shows the line's list and the list the whose walks",
+        "rules": [
+          "sentence.for.alias",
+          "tally.whose",
+          "walk.kept",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "kind": "unit",
+              "kinds": [
+                "unit"
+              ],
+              "reviews": [
+                {
+                  "kind": "unit"
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": 2
+                },
+                {
+                  "kind": "e2e",
+                  "m": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/kinds/0"
+                ],
+                "name": "kinds[]",
+                "value": [
+                  "unit"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "m": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "m": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/kinds/0"
+                ],
+                "name": "kinds[]",
+                "value": [
+                  "unit"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "m": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "m": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_distinct",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/reviews/0"
+                ],
+                "name": "reviews[]",
+                "value": [
+                  {
+                    "kind": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "m": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "m": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_review",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/kinds/0"
+                ],
+                "name": "kinds[]",
+                "value": [
+                  "unit"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "m": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "m": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a tally of a field in front of a list with a whose reads the subject's own name in the whose once, before any item, as the tally of the items does",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "b_count": {
+          "subject": "build",
+          "checks": {
+            "c": "count of m of tests whose kind is build.kind is 1"
+          }
+        },
+        "b_distinct": {
+          "subject": "build",
+          "checks": {
+            "c": "count of distinct m of tests whose kind is build.kind is 1"
+          }
+        },
+        "b_sum": {
+          "subject": "build",
+          "checks": {
+            "c": "sum of m of tests whose kind is build.kind is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the subject's kind is the kind of one test, so each tally passes and shows the kept value and the subject's kind",
+        "rules": [
+          "tally.whose",
+          "sentence.resolve.root",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "kind": "unit",
+              "kinds": [
+                "unit"
+              ],
+              "reviews": [
+                {
+                  "kind": "unit"
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "m": 2
+                },
+                {
+                  "kind": "e2e",
+                  "m": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/m"
+                ],
+                "name": "count of m of tests whose kind equals build.kind",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/m"
+                ],
+                "name": "m of tests whose kind equals build.kind",
+                "value": [
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "m": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "m": 3
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/kind"
+                ],
+                "name": "build.kind",
+                "value": "unit"
+              }
+            ],
+            "passed": true,
+            "requirement": "b_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/m"
+                ],
+                "name": "count of distinct m of tests whose kind equals build.kind",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/m"
+                ],
+                "name": "m of tests whose kind equals build.kind",
+                "value": [
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "m": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "m": 3
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/kind"
+                ],
+                "name": "build.kind",
+                "value": "unit"
+              }
+            ],
+            "passed": true,
+            "requirement": "b_distinct",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/m"
+                ],
+                "name": "sum of m of tests whose kind equals build.kind",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/m"
+                ],
+                "name": "m of tests whose kind equals build.kind",
+                "value": [
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "m": 2
+                  },
+                  {
+                    "kind": "e2e",
+                    "m": 3
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/kind"
+                ],
+                "name": "build.kind",
+                "value": "unit"
+              }
+            ],
+            "passed": true,
+            "requirement": "b_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
