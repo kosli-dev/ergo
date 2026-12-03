@@ -71,6 +71,45 @@ fn an_outcome_that_says_what_the_report_says_has_no_problem() {
 }
 
 #[test]
+fn a_line_with_a_cause_agrees_when_the_row_has_that_cause_with_or_without_its_message() {
+    assert_eq!(
+        problems(json!([{"approved": [
+            "deployment d1 fails approver_set with cause absent",
+            "deployment d2 fails approver_set with cause value because approver is \"\""
+        ]}])),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn a_line_with_another_cause_names_the_cause_the_report_says() {
+    assert_eq!(
+        problems(json!([{"approved": [
+            "deployment d1 fails approver_set with cause value",
+            "deployment d2 fails approver_set with cause absent"
+        ]}])),
+        vec![
+            "the report says deployment d1 fails approver_set with cause absent because approver is missing",
+            "the report says deployment d2 fails approver_set with cause value because approver is \"\"",
+        ]
+    );
+}
+
+#[test]
+fn a_line_with_a_cause_that_passes_or_names_no_cause_cannot_be_read() {
+    assert_eq!(
+        problems(json!([{"approved": [
+            "deployment d1 passes approver_set with cause absent",
+            "deployment d2 fails approver_set with cause empty"
+        ]}])),
+        vec![
+            "can't read the line 'deployment d1 passes approver_set with cause absent': a line that passes has no cause, so with cause goes only after fails",
+            "can't read the line 'deployment d2 fails approver_set with cause empty': it names no cause after with cause: write not_an_object, ambiguous, unusable, absent, null or value",
+        ]
+    );
+}
+
+#[test]
 fn a_line_that_disagrees_with_its_row_names_what_the_report_says() {
     assert_eq!(
         problems(json!([
@@ -630,7 +669,9 @@ fn a_line_that_disagrees_with_a_row_no_line_reads_back_as_is_still_a_problem() {
     for outcome in failing {
         let got = colliding_problems(false, outcome.clone());
         assert!(
-            got.contains(&"the report says t 7 fails c with cause value because ok is false".to_string()),
+            got.contains(
+                &"the report says t 7 fails c with cause value because ok is false".to_string()
+            ),
             "{outcome}: {got:?}"
         );
     }
