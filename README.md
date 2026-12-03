@@ -272,9 +272,7 @@ Install an engine and run the policy: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.
 
 ## Contributing
 
-Questions, bugs and feature requests go in [issues](https://github.com/finos-labs/ergo/issues), and security problems go privately, as [`SECURITY.md`](https://github.com/finos-labs/ergo/blob/main/SECURITY.md) says.
-
-Every commit needs a [DCO](https://developercertificate.org/) sign-off: commit with `git commit -s`. [`CONTRIBUTING.md`](https://github.com/finos-labs/ergo/blob/main/CONTRIBUTING.md) explains how to work on Ergo and open a pull request.
+Please see [`CONTRIBUTING.md`](https://github.com/finos-labs/ergo/blob/main/CONTRIBUTING.md) for information on contributing to Ergo. 
 
 ## License
 
