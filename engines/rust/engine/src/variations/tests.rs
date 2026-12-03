@@ -674,7 +674,13 @@ fn more_than_a_hundred_variations_fail_with_the_count() {
 fn counted(for_line: Option<&str>, when: &str, input: &Value) -> Result<String, String> {
     let for_line = for_line.map(|line| parse_example_for(line).unwrap());
     let when = parse_when(when).unwrap();
-    count(for_line.as_ref(), &when, input, &json!({})).map(|count| count.to_string())
+    count(
+        for_line.as_ref(),
+        std::slice::from_ref(&when),
+        input,
+        &json!({}),
+    )
+    .map(|count| count.to_string())
 }
 
 #[test]
