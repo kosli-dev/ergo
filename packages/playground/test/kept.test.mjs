@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { compile } from "@kosli/ergo-markdown";
-import { EMPTY, fromMarkdown, fromYaml, sampleNames, loadKept } from "../src/twoway.mjs";
+import { EMPTY, fromMarkdown, fromYaml, sampleNames, loadKept, blocksYaml } from "../src/twoway.mjs";
 import { yamlText } from "../src/lib.mjs";
 import { readSample } from "../build.mjs";
 
@@ -145,4 +145,17 @@ test("a saved edit still loads when an older one of the same sample was dropped"
 test("a sample whose Markdown has problems loads with no note when it wasn't edited", () => {
   const { source } = readSample("mistyped-fields");
   assert.deepEqual(loadKept("mistyped fields", source, { text: source, shape: "markdown", edited: false, dropped: false }, true), { kept: { ...EMPTY, markdown: source }, note: null });
+});
+
+test("the note about an old Markdown edit with problems is not shown once a YAML edit is saved", () => {
+  const old = bakery.replace("- **nut_free**:", "- nut_free:");
+  const { kept, note } = loadKept("bakery", bakery, { text: withTests, shape: "yaml", edited: true, dropped: false, old }, false);
+  assert.equal(kept.yaml, withTests);
+  assert.equal(note, null);
+});
+
+test("an old Markdown edit blocks YAML only when it has problems", () => {
+  assert.equal(blocksYaml(bakery.replace("- **nut_free**:", "- nut_free:")), true);
+  assert.equal(blocksYaml(bakery), false);
+  assert.equal(blocksYaml(null), false);
 });

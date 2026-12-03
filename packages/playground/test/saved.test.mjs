@@ -100,6 +100,13 @@ test("an edit saved as Markdown before the page kept YAML comes back as Markdown
   for (let i = 0; i < 2; i++) assert.deepEqual(savedEdit(storage, "bakery", "shipped"), { text: "old markdown", shape: "markdown", edited: true, dropped: false });
 });
 
+test("saving YAML keeps an old Markdown edit that is told to stay, and loading it says so", () => {
+  const storage = memory({ [editKey("bakery", "shipped")]: "old markdown" });
+  saveEdit(storage, "bakery", "shipped", "its yaml", true);
+  assert.deepEqual(savedEdit(storage, "bakery", "shipped"), { text: "its yaml", shape: "yaml", edited: true, dropped: false, old: "old markdown" });
+  assert.deepEqual([...storage.map.keys()].sort(), [editKey("bakery", "shipped"), yamlKey("bakery", "shipped")].sort());
+});
+
 test("once the YAML of an old Markdown edit is saved, the Markdown edit is removed", () => {
   const storage = memory({ [editKey("bakery", "shipped")]: "old markdown" });
   saveEdit(storage, "bakery", "shipped", "its yaml");
