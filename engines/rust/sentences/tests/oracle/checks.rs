@@ -12357,6 +12357,26 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "sum of m that is at least lo of tests whose kind is \"unit\" is 1",
+        "sum of m that is at least lo of tests whose kind is \"unit\" is 1",
+        &[
+            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo",
+        ],
+        &[
+            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo",
+        ],
+    ),
+    (
+        "sum of m that is not $params.p named by key of tests whose kind is \"unit\" is 1",
+        "sum of m that does not equal $params.p named by key of tests whose kind is \"unit\" is 1",
+        &[
+            "that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \u{1}.key",
+        ],
+        &[
+            "that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \u{1}.key",
+        ],
+    ),
+    (
         "count of \"$c\" of tests whose kind is \"unit\" is 2",
         "count of \"$c\" of tests whose kind is \"unit\" is 2",
         &[],

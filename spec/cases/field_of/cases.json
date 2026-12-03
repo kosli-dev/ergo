@@ -30578,5 +30578,125 @@
         ]
       }
     ]
-  }
+  },
+{
+  "description": "a sum of a field in front of a list with a whose, whose that reads a name against the number, is written wrong as the dot path is",
+  "policy": {
+    "ergo_spec": "{{spec}}",
+    "subjects": {
+      "build": {
+        "from": "builds",
+        "identified_by": "id"
+      }
+    },
+    "requirements": {
+      "least": {
+        "subject": "build",
+        "min_subjects": 0,
+        "checks": {
+          "c": "sum of m that is at least lo of tests whose kind is \"unit\" is 1"
+        }
+      },
+      "keyed": {
+        "subject": "build",
+        "min_subjects": 0,
+        "checks": {
+          "c": "sum of m that is not $params.p named by key of tests whose kind is \"unit\" is 1"
+        }
+      }
+    }
+  },
+  "params": {
+    "p": {
+      "a": 2
+    }
+  },
+  "cases": [
+    {
+      "description": "says to read the subject's field by name, and names a named by key the same way",
+      "rules": [
+        "sentence.derived.sum",
+        "sentence.of.form",
+        "written_wrong.row"
+      ],
+      "input": {
+        "builds": [
+          {
+            "id": "b1",
+            "lo": 1,
+            "key": "a",
+            "tests": [
+              {
+                "kind": "unit",
+                "m": 1
+              }
+            ]
+          }
+        ]
+      },
+      "results": [
+        {
+          "cause": "value",
+          "check": "$well_formed",
+          "inputs": [
+            {
+              "locations": [],
+              "name": "count(checks)",
+              "value": 1
+            },
+            {
+              "locations": [],
+              "name": "require",
+              "value": "every"
+            },
+            {
+              "locations": [],
+              "name": "checks.c",
+              "value": [
+                "that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write build.key"
+              ]
+            }
+          ],
+          "message": "checks.c: that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write build.key",
+          "passed": false,
+          "requirement": "keyed",
+          "subject": {
+            "id": null,
+            "type": "build"
+          }
+        },
+        {
+          "cause": "value",
+          "check": "$well_formed",
+          "inputs": [
+            {
+              "locations": [],
+              "name": "count(checks)",
+              "value": 1
+            },
+            {
+              "locations": [],
+              "name": "require",
+              "value": "every"
+            },
+            {
+              "locations": [],
+              "name": "checks.c",
+              "value": [
+                "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write build.lo"
+              ]
+            }
+          ],
+          "message": "checks.c: that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write build.lo",
+          "passed": false,
+          "requirement": "least",
+          "subject": {
+            "id": null,
+            "type": "build"
+          }
+        }
+      ]
+    }
+  ]
+}
 ]
