@@ -161,19 +161,61 @@ fn verb(rest: &str) -> Option<(bool, &str)> {
     }
 }
 
+const CAUSES: [&str; 6] = [
+    "not_an_object",
+    "ambiguous",
+    "unusable",
+    "absent",
+    "null",
+    "value",
+];
+
+type Named<'a> = (&'a str, Option<String>, Option<String>);
+
+fn cause_named(said: &str) -> Result<(String, Option<String>), Option<String>> {
+    let (word, because) = match said.split_once(" because ") {
+        Some((word, because)) => (word, Some(because.to_string())),
+        None => (said, None),
+    };
+    if CAUSES.contains(&word) {
+        Ok((word.to_string(), because))
+    } else {
+        Err(Some(
+            "it names no cause after with cause: write not_an_object, ambiguous, unusable, absent, null or value".to_string(),
+        ))
+    }
+}
+
 fn check_named<'a>(
     rest: &str,
     passes: bool,
     checks: &[&'a str],
-) -> Option<(&'a str, Option<String>)> {
-    longest_first(checks).into_iter().find_map(|check| {
-        if rest == check {
-            Some((check, None))
-        } else {
-            let because = rest.strip_prefix(check)?.strip_prefix(" because ")?;
-            (!passes).then(|| (check, Some(because.to_string())))
+) -> Result<Named<'a>, Option<String>> {
+    for check in longest_first(checks) {
+        let Some(after) = rest.strip_prefix(check) else {
+            continue;
+        };
+        if after.is_empty() {
+            return Ok((check, None, None));
         }
-    })
+        if after == " with cause" || after.starts_with(" with cause ") {
+            if passes {
+                return Err(Some(
+                    "a line that passes has no cause, so with cause goes only after fails"
+                        .to_string(),
+                ));
+            }
+            let said = after.strip_prefix(" with cause ").unwrap_or_default();
+            let (cause, because) = cause_named(said)?;
+            return Ok((check, Some(cause), because));
+        }
+        if let Some(because) = after.strip_prefix(" because ")
+            && !passes
+        {
+            return Ok((check, None, Some(because.to_string())));
+        }
+    }
+    Err(None)
 }
 
 fn names_applies(rest: &str) -> bool {
@@ -229,10 +271,12 @@ fn read_with_id(
     if names_applies(rest) {
         return Err(SCOPE_WORDS.to_string());
     }
-    let Some((check, because)) = check_named(rest, passes, checks) else {
-        return Err(format!("it names no check of {requirement}"));
-    };
-    Ok(line(passes, check, because.as_deref()))
+    let (check, cause, because) = check_named(rest, passes, checks)
+        .map_err(|why| why.unwrap_or_else(|| format!("it names no check of {requirement}")))?;
+    Ok(CheckLine {
+        cause,
+        ..line(passes, check, because.as_deref())
+    })
 }
 
 fn read_without_id(
@@ -262,15 +306,14 @@ fn read_without_id(
     if names_applies(rest) {
         return Err(SCOPE_WORDS.to_string());
     }
-    let Some((check, because)) = check_named(rest, passes, &ADDED) else {
-        return Err("it names no check Ergo adds".to_string());
-    };
+    let (check, cause, because) = check_named(rest, passes, &ADDED)
+        .map_err(|why| why.unwrap_or_else(|| "it names no check Ergo adds".to_string()))?;
     Ok(CheckLine {
         subject: subject.to_string(),
         id: None,
         passes,
         check: check.to_string(),
-        cause: None,
+        cause,
         because,
         parents,
     })
