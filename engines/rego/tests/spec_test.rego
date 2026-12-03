@@ -42,6 +42,7 @@ known_differences := {
 	"row_parts / a count whose reads a null root through a key the item holds says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key",
 	"row_parts / a count whose reads a null root through a key the item holds, and a field after the key, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key",
 	"sentences / a for alias on the right of a whose, with an alias that is null, text or an object / fails closed for each thing, and never reads the items' own field instead",
+	"sentences / a root from $params read through a named by key from the subject is read once, before any item, so a key it doesn't have fails the check on an empty list too / fails as absent for a count, a sum, a count that and an every that, when the key is text the root doesn't have and tests is empty",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))
