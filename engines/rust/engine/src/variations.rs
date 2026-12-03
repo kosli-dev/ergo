@@ -5,7 +5,7 @@ use ergo_policy_sentences::{
     Choices, ExampleForItem, ExampleForLine, Path, Position, Reference, Start, Step,
     Value as Written, WhenLine, WhenValue,
 };
-use serde_json::Value;
+use serde_json::{Map, Value};
 use std::fmt;
 
 /// One input that an example's `when` line makes from the input as written.
@@ -211,6 +211,7 @@ fn name(place: &[PathStep], params: bool) -> String {
 struct Env<'a> {
     input: &'a Value,
     params: &'a Value,
+    values: &'a Map<String, Value>,
     aliases: Vec<(&'a str, Spot<'a>)>,
 }
 
@@ -928,21 +929,11 @@ fn size<'a>(
     }
 }
 
-fn count(
-    for_line: Option<&ExampleForLine>,
-    when: &[WhenLine],
-    input: &Value,
-    params: &Value,
-) -> Result<Count, String> {
-    let env = Env {
-        input,
-        params,
-        aliases: Vec::new(),
-    };
+fn count(for_line: Option<&ExampleForLine>, when: &[WhenLine], env: &Env) -> Result<Count, String> {
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();
-    size(items, when, &env)
+    size(items, when, env)
 }
 
 pub fn make(
@@ -950,19 +941,21 @@ pub fn make(
     when: &[WhenLine],
     input: &Value,
     params: &Value,
+    values: &Map<String, Value>,
 ) -> Result<Vec<Variation>, String> {
     let fit = |problem: String| format!("the change doesn't fit the input: {problem}");
-    let count = count(for_line, when, input, params).map_err(fit)?;
+    let env = Env {
+        input,
+        params,
+        values,
+        aliases: Vec::new(),
+    };
+    let count = count(for_line, when, &env).map_err(fit)?;
     if count.over(MOST) {
         return Err(format!(
             "this when makes {count} variations; at most {MOST}"
         ));
     }
-    let env = Env {
-        input,
-        params,
-        aliases: Vec::new(),
-    };
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();

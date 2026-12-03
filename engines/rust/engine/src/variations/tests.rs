@@ -17,9 +17,82 @@ fn run_lines(
     input: &Value,
     params: &Value,
 ) -> Result<Vec<Variation>, String> {
+    run_with_values(for_line, lines, input, params, &json!({}))
+}
+
+fn run_with_values(
+    for_line: Option<&str>,
+    lines: &[&str],
+    input: &Value,
+    params: &Value,
+    values: &Value,
+) -> Result<Vec<Variation>, String> {
     let for_line = for_line.map(|line| parse_example_for(line).unwrap());
     let lines: Vec<WhenLine> = lines.iter().map(|line| parse_when(line).unwrap()).collect();
-    make(for_line.as_ref(), &lines, input, params)
+    make(
+        for_line.as_ref(),
+        &lines,
+        input,
+        params,
+        values.as_object().unwrap(),
+    )
+}
+
+fn said_with_values(
+    for_line: Option<&str>,
+    lines: &[&str],
+    input: Value,
+    values: Value,
+) -> Vec<String> {
+    run_with_values(for_line, lines, &input, &json!({}), &values)
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.changed())
+        .collect()
+}
+
+#[test]
+fn a_named_value_of_any_shape_is_set_or_added_as_written() {
+    let input = json!({"prs": [{"reviews": [{"by": "bob"}]}]});
+    let values = json!({"own": {"by": "ann"}, "nothing": null, "pair": [1, 2]});
+    assert_eq!(
+        said_with_values(
+            Some("every prs as pr"),
+            &["pr.reviews gets the value own"],
+            input.clone(),
+            values.clone()
+        ),
+        [
+            "prs[0].reviews is now [{\"by\": \"ann\"}, {\"by\": \"bob\"}]",
+            "prs[0].reviews is now [{\"by\": \"bob\"}, {\"by\": \"ann\"}]",
+        ]
+    );
+    assert_eq!(
+        said_with_values(
+            None,
+            &[
+                "prs[0].reviews becomes the value nothing",
+                "prs[0].by becomes the value pair"
+            ],
+            json!({"prs": [{"reviews": [], "by": 0}]}),
+            values
+        ),
+        ["prs[0].reviews is now null, and prs[0].by is now [1, 2]"]
+    );
+}
+
+#[test]
+fn a_name_that_is_not_in_tests_values_never_fits() {
+    assert_eq!(
+        run_with_values(
+            None,
+            &["x becomes the value own"],
+            &json!({"x": 1}),
+            &json!({}),
+            &json!({"owner": 2})
+        ),
+        Err("the change doesn't fit the input: no value named own in tests.values".to_string())
+    );
 }
 
 fn lines_said(for_line: Option<&str>, lines: &[&str], input: Value) -> Vec<String> {
@@ -677,8 +750,12 @@ fn counted(for_line: Option<&str>, when: &str, input: &Value) -> Result<String, 
     count(
         for_line.as_ref(),
         std::slice::from_ref(&when),
-        input,
-        &json!({}),
+        &Env {
+            input,
+            params: &json!({}),
+            values: &Map::new(),
+            aliases: Vec::new(),
+        },
     )
     .map(|count| count.to_string())
 }

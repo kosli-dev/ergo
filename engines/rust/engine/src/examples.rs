@@ -156,7 +156,13 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         };
         let params = map.get("params").unwrap_or(&shared);
         let variations = changes(&name, map)?.map(|(for_line, when)| {
-            crate::variations::make(for_line.as_ref(), &when, input, params)
+            crate::variations::make(
+                for_line.as_ref(),
+                &when,
+                input,
+                params,
+                &serde_json::Map::new(),
+            )
         });
         examples.push(Example {
             name,
