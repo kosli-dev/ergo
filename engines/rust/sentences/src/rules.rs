@@ -157,6 +157,9 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
     match value {
         Some(WhenValue::Value(value)) => walk.value(value),
         Some(WhenValue::Path(path)) => walk.path(path),
+        Some(WhenValue::Named(name)) if bad_name(name) => {
+            walk.out.insert(format!("{name} can't name a value"));
+        }
         Some(WhenValue::Named(_)) | None => {}
     }
     walk.finish()
