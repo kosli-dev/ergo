@@ -271,7 +271,7 @@ test_a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_
 	] {
 		kept_side := _kept_side(pair[0])
 		dotted_side := _kept_side(pair[1])
-		every units in [
+		every unit_tests in [
 			[],
 			[{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "x", "n": 2}],
 			[{"kind": "unit", "status": "a", "n": 1}, {"kind": "unit", "status": "a", "n": 1}],
@@ -280,7 +280,7 @@ test_a_tally_of_a_field_of_the_items_a_whose_keeps_reads_only_the_kept_items_as_
 			[{"kind": "unit", "status": 3, "n": "x"}],
 			[{"kind": "unit", "status": [], "n": true}],
 		] {
-			subj := {"tests": array.concat(units, others), "units": units}
+			subj := {"tests": array.concat(unit_tests, others), "units": unit_tests}
 			kept := _side_tally(kept_side, subj)
 			dotted := _side_tally(dotted_side, subj)
 			kept.states == dotted.states
