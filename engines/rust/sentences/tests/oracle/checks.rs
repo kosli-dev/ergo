@@ -12466,6 +12466,48 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of distinct m of tests whose kind is build.kind is 1",
+        "count of distinct m of tests whose kind equals build.kind is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct m of tests whose kind is k is 1",
+        "count of distinct m of tests whose kind equals k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of m of tests whose kind is build.kind is 1",
+        "count of m of tests whose kind equals build.kind is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of m of tests whose kind is k is 1",
+        "count of m of tests whose kind equals k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of m of tests whose kind is r.kind is 1",
+        "count of m of tests whose kind equals r.kind is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of m of tests whose kind is build.kind is 2",
+        "sum of m of tests whose kind equals build.kind is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of m of tests whose kind is k is 2",
+        "sum of m of tests whose kind equals k is 2",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -17470,6 +17512,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every reviews as r", "every reviews as r", &[], &[]),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
