@@ -154,5 +154,10 @@ export const docGroups = (nodes) => {
   return out;
 };
 
-/** Says whether the YAML box must keep what the user typed: true while the problems of the last YAML edit are not empty. */
-export const keepsRefusedYaml = (problems) => problems.length > 0;
+const entries = (value) => (value && typeof value === "object" && !Array.isArray(value) ? Object.values(value) : []);
+
+/** Counts the requirements of a policy and the checks under them, for the top of the page. Counts nothing where the policy has no object to count in. */
+export const policyCounts = (policy) => {
+  const requirements = entries(policy?.requirements);
+  return { requirements: requirements.length, checks: requirements.reduce((n, r) => n + entries(r?.checks).length, 0) };
+};

@@ -82,12 +82,8 @@ export const fromYaml = (kept, text) => {
   return { yaml: text, policy: read.policy, problems: [], markdown: out.markdown, unsaid: [] };
 };
 
-/** Turns pasted YAML into Markdown. Returns `null` unless the text is a policy (it has `ergo_spec`) that can be written as Markdown. */
-export const markdownFromPaste = (text) => {
-  const read = readYaml(text);
-  if (!read.policy || !Object.hasOwn(read.policy, "ergo_spec")) return null;
-  return attempt(() => render(read.policy)).markdown;
-};
+/** Says whether text pasted into an empty Markdown view is a YAML policy (it has `ergo_spec`). Returns the text when it is, or `null`. */
+export const pastedPolicy = (text) => (Object.hasOwn(readYaml(text).policy ?? {}, "ergo_spec") ? text : null);
 
 /** The names of the samples the page lists, from `samples` (each `{source}`, in Markdown): all of them when `markdown` is true, else only those whose Markdown compiles to a policy, so each has YAML to show. */
 export const sampleNames = (samples, markdown) => Object.keys(samples).filter((name) => markdown || compiled(samples[name].source).policy);
