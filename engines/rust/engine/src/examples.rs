@@ -156,12 +156,7 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         };
         let params = map.get("params").unwrap_or(&shared);
         let variations = changes(&name, map)?.map(|(for_line, when)| {
-            crate::variations::make(
-                for_line.as_ref(),
-                std::slice::from_ref(&when),
-                input,
-                params,
-            )
+            crate::variations::make(for_line.as_ref(), &when, input, params)
         });
         examples.push(Example {
             name,
@@ -185,21 +180,41 @@ fn messages(errors: Vec<SyntaxError>) -> Vec<String> {
     errors.into_iter().map(|error| error.message).collect()
 }
 
-type Changes = Option<(Option<ExampleForLine>, WhenLine)>;
+type Changes = Option<(Option<ExampleForLine>, Vec<WhenLine>)>;
+
+fn when_texts<'a>(name: &str, when: &'a Value) -> Result<Vec<(String, &'a str)>, String> {
+    match when {
+        Value::String(line) => Ok(vec![("when".to_string(), line.as_str())]),
+        Value::Array(lines) if lines.is_empty() => {
+            Err(format!("example {name}: when lists no lines"))
+        }
+        Value::Array(lines) => lines
+            .iter()
+            .enumerate()
+            .map(|(n, line)| match line {
+                Value::String(line) => Ok((format!("when line {}", n + 1), line.as_str())),
+                _ => Err(format!("example {name}: when line {} isn't text", n + 1)),
+            })
+            .collect(),
+        _ => Err(format!(
+            "example {name}: when isn't a line or a list of lines"
+        )),
+    }
+}
 
 fn changes(name: &str, map: &serde_json::Map<String, Value>) -> Result<Changes, String> {
-    let text = |key: &str| match map.get(key) {
-        None => Ok(None),
-        Some(Value::String(line)) => Ok(Some(line.as_str())),
-        Some(_) => Err(format!("example {name}: {key} isn't text")),
+    let for_text = match map.get("for") {
+        None => None,
+        Some(Value::String(line)) => Some(line.as_str()),
+        Some(_) => return Err(format!("example {name}: for isn't text")),
     };
-    let for_text = text("for")?;
-    let Some(when_text) = text("when")? else {
+    let Some(when) = map.get("when") else {
         return match for_text {
             Some(_) => Err(format!("example {name} has for but no when")),
             None => Ok(None),
         };
     };
+    let when_texts = when_texts(name, when)?;
     let mut problems = Vec::new();
     let for_line = match for_text.map(parse_example_for) {
         None => None,
@@ -212,27 +227,25 @@ fn changes(name: &str, map: &serde_json::Map<String, Value>) -> Result<Changes, 
             None
         }
     };
-    let when = match parse_when(when_text) {
-        Ok(line) => {
-            problems.extend(prefixed("when", when_problems(&line)));
-            Some(line)
+    let mut when = Vec::new();
+    for (place, text) in when_texts {
+        match parse_when(text) {
+            Ok(line) => {
+                problems.extend(prefixed(&place, when_problems(&line)));
+                when.push(line);
+            }
+            Err(errors) => problems.extend(prefixed(&place, messages(errors))),
         }
-        Err(errors) => {
-            problems.extend(prefixed("when", messages(errors)));
-            None
-        }
-    };
-    if problems.is_empty()
-        && let (Some(for_line), Some(when)) = (&for_line, &when)
-    {
-        problems.extend(prefixed(
-            "for",
-            unread_aliases(for_line, std::slice::from_ref(when)),
-        ));
     }
-    match when {
-        Some(when) if problems.is_empty() => Ok(Some((for_line, when))),
-        _ => Err(format!("example {name}: {}", problems.join("; "))),
+    if problems.is_empty()
+        && let Some(for_line) = &for_line
+    {
+        problems.extend(prefixed("for", unread_aliases(for_line, &when)));
+    }
+    if problems.is_empty() {
+        Ok(Some((for_line, when)))
+    } else {
+        Err(format!("example {name}: {}", problems.join("; ")))
     }
 }
 

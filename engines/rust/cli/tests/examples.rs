@@ -554,11 +554,11 @@ fn an_example_with_a_for_line_and_no_when_line_is_refused() {
 fn a_for_or_when_line_that_is_not_text_is_refused() {
     assert_eq!(
         read_with(json!({"when": 5})),
-        Err("example a: when isn't text".to_string())
+        Err("example a: when isn't a line or a list of lines".to_string())
     );
     assert_eq!(
         read_with(json!({"when": null})),
-        Err("example a: when isn't text".to_string())
+        Err("example a: when isn't a line or a list of lines".to_string())
     );
     assert_eq!(
         read_with(json!({"for": ["every xs as x"], "when": "x goes missing"})),
@@ -1392,7 +1392,10 @@ fn an_example_with_for_or_when_is_refused_with_the_reason_whatever_its_input_is(
             json!({"for": "every deployments as d"}),
             "example e has for but no when",
         ),
-        (json!({"when": null}), "example e: when isn't text"),
+        (
+            json!({"when": null}),
+            "example e: when isn't a line or a list of lines",
+        ),
     ] {
         let mut policy = policy();
         let mut e = example("e");
