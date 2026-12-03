@@ -466,7 +466,7 @@ _s_pick_start(text) if startswith(text, "first ")
 
 _s_pick_start(text) if startswith(text, "last ")
 
-_s_pick_start(text) if startswith(text, "item ")
+_s_pick_start(text) if substring(text, 0, 5) == "item "
 
 _s_pick_field_in(text, pat) := a if {
 	_s_pick_start(text)
