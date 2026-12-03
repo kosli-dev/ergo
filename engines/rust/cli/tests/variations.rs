@@ -165,7 +165,7 @@ fn an_outcome_that_holds_only_on_the_input_as_written_fails_the_example() {
     assert_eq!(
         examples::run(&policy, false),
         Ok((
-            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\nwarning: no example shows not_by_author of four_eyes failing\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 0 passed, 1 failed\n".to_string(),
+            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\nwarning: no example shows not_by_author of four_eyes failing\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 0 passed, 1 failed\n".to_string(),
             1
         ))
     );
@@ -190,7 +190,7 @@ fn an_example_fails_when_any_variation_disagrees_and_counts_them_all() {
             "failed: one more approver is fine",
             "  the outcome doesn't agree on 4 of 4 variations",
             "  deployments[0].approvers is now [\"ann\", \"ann\", \"bob\", \"cat\"]",
-            "    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"",
+            "    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"",
         ]
     );
     assert_eq!(text.lines().nth(8), Some("  and 1 more"));
@@ -217,7 +217,7 @@ fn only_the_variations_that_disagree_are_named() {
             "failed: one approver may be anyone",
             "  the outcome doesn't agree on 1 of 2 variations",
             "  deployments[0].approvers[0] is now \"bob\"",
-            "    the report says deployment d1 fails not_by_author because item 2 of approvers: approver is \"cat\", and author is \"cat\"",
+            "    the report says deployment d1 fails not_by_author with cause value because item 2 of approvers: approver is \"cat\", and author is \"cat\"",
             "  expected:",
         ]
     );

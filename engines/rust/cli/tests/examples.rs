@@ -86,7 +86,7 @@ fn a_line_that_disagrees_with_its_row_names_what_the_report_says() {
         vec![
             "the report says not compliant",
             "the report says reviewed is met",
-            "the report says deployment d1 fails approver_set because approver is missing",
+            "the report says deployment d1 fails approver_set with cause absent because approver is missing",
             "the report says deployment d1 passes has approvals",
             "the report has no row for deployment d9 and has approvals in approved",
             "no line says pull \"request 7\" fails peer_approved because approved is false",
@@ -377,7 +377,7 @@ fn a_line_must_agree_with_every_row_that_shares_its_check_and_subject() {
         )
         .problems,
         vec![
-            "the report says deployment d1 fails approver_set because approver is missing",
+            "the report says deployment d1 fails approver_set with cause absent because approver is missing",
             "no line says deployment d1 fails approver_set because approver is missing",
         ]
     );
@@ -630,7 +630,7 @@ fn a_line_that_disagrees_with_a_row_no_line_reads_back_as_is_still_a_problem() {
     for outcome in failing {
         let got = colliding_problems(false, outcome.clone());
         assert!(
-            got.contains(&"the report says t 7 fails c because ok is false".to_string()),
+            got.contains(&"the report says t 7 fails c with cause value because ok is false".to_string()),
             "{outcome}: {got:?}"
         );
     }
@@ -936,7 +936,7 @@ fn a_line_for_a_child_subject_must_agree_with_every_row_that_shares_its_check_an
     assert_eq!(
         artifact_problems(twins.clone(), "artifact web in deployment 7 passes c"),
         vec![
-            "the report says artifact web in deployment 7 fails c because x is 2",
+            "the report says artifact web in deployment 7 fails c with cause value because x is 2",
             "no line says artifact web in deployment 7 fails c because x is 2",
         ]
     );
