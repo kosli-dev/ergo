@@ -1412,32 +1412,58 @@ fn goes_in_reverse_order_never_fits_a_place_that_is_not_a_list() {
 }
 
 #[test]
-fn goes_in_reverse_order_never_fits_a_list_that_reverses_into_itself() {
-    for (input, list) in [
-        (json!({"xs": []}), "[]"),
-        (json!({"xs": [1]}), "[1]"),
-        (json!({"xs": [1, 2, 1]}), "[1, 2, 1]"),
-        (json!({"xs": [1, 1.0]}), "[1, 1]"),
-        (
-            json!({"xs": [{"a": 1}, {"a": 1}]}),
-            "[{\"a\": 1}, {\"a\": 1}]",
-        ),
+fn a_list_that_is_the_same_in_reverse_order_goes_in_reverse_order_and_changes_nothing() {
+    for input in [
+        json!({"xs": []}),
+        json!({"xs": [1]}),
+        json!({"xs": [1, 2, 1]}),
+        json!({"xs": [1, 1.0]}),
+        json!({"xs": [{"a": 1}, {"a": 1}]}),
     ] {
         assert_eq!(
             refusal(None, "xs goes in reverse order", input.clone()),
-            format!(
-                "the change doesn't fit the input: xs is {list}, which is the same in reverse order"
-            ),
+            NOTHING,
             "{input}"
         );
     }
     assert_eq!(
+        inputs(
+            Some("every prs as pr"),
+            "pr.commits goes in reverse order",
+            json!({"prs": [{"commits": ["a", "b"]}, {"commits": ["c"]}]})
+        ),
+        [json!({"prs": [{"commits": ["b", "a"]}, {"commits": ["c"]}]})]
+    );
+    assert_eq!(
         refusal(
             Some("every prs as pr"),
             "pr.commits goes in reverse order",
-            json!({"prs": [{"commits": [1, 2]}, {"commits": [3]}]})
+            json!({"prs": [{"commits": ["c"]}]})
         ),
-        "the change doesn't fit the input: prs[1].commits is [3], which is the same in reverse order"
+        NOTHING
+    );
+    assert_eq!(
+        counted(None, "xs goes in reverse order", &json!({"xs": [1]})),
+        Ok("1".to_string())
+    );
+}
+
+#[test]
+fn a_list_is_judged_after_every_change_of_the_variation_so_a_change_inside_it_can_make_its_reversal_count()
+ {
+    let a = json!({"sha": "a", "verified": true});
+    let b = json!({"sha": "b", "verified": true});
+    let changed_a = json!({"sha": "a", "verified": false});
+    assert_eq!(
+        lines_inputs(
+            Some("every pull_requests as pr, last of pr.commits as c"),
+            &[
+                "c.verified becomes false",
+                "pr.commits goes in reverse order"
+            ],
+            json!({"pull_requests": [{"commits": [&a, &b, &a]}]})
+        ),
+        [json!({"pull_requests": [{"commits": [&changed_a, &b, &a]}]})]
     );
 }
 
