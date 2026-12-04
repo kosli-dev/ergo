@@ -411,7 +411,7 @@ fn engine_rego_runs_a_list_in_reverse_order_and_a_field_that_appears_as_the_rust
     assert_eq!(
         rust,
         (
-            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing doesn't fit\n  the change doesn't fit the input: pull_requests is [an object with 2 keys], which is the same in reverse order\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\nwarning: no example shows signed of signed failing\n4 examples: 1 passed, 3 failed\n".to_string(),
+            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n      item 2 of commits is {\"sha\": \"b\", \"verified\": true}\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing doesn't fit\n  the change doesn't fit the input: pull_requests is [an object with 2 keys], which is the same in reverse order\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\nwarning: no example shows signed of signed failing\n4 examples: 1 passed, 3 failed\n".to_string(),
             1
         )
     );

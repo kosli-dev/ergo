@@ -127,6 +127,7 @@ fn a_line_that_disagrees_with_its_row_names_what_the_report_says() {
             "the report says reviewed is met",
             "the report says deployment d1 fails approver_set with cause absent because approver is missing",
             "the report says deployment d1 passes has approvals",
+            "  approvals is 1",
             "the report has no row for deployment d9 and has approvals in approved",
             "no line says pull \"request 7\" fails peer_approved because approved is false",
         ]
@@ -417,7 +418,6 @@ fn a_line_must_agree_with_every_row_that_shares_its_check_and_subject() {
         .problems,
         vec![
             "the report says deployment d1 fails approver_set with cause absent because approver is missing",
-            "no line says deployment d1 fails approver_set because approver is missing",
         ]
     );
     assert_eq!(
@@ -427,7 +427,10 @@ fn a_line_must_agree_with_every_row_that_shares_its_check_and_subject() {
             &policy()
         )
         .problems,
-        vec!["the report says deployment d1 passes approver_set"]
+        vec![
+            "the report says deployment d1 passes approver_set",
+            "  approver is \"ann\""
+        ]
     );
 }
 
@@ -803,6 +806,7 @@ fn a_line_for_a_child_subject_matches_the_row_with_its_id_and_the_ids_of_its_par
         ]}])),
         vec![
             "the report says artifact web in release r2 passes passed",
+            "  status is \"passed\"",
             "the report has no row for artifact web in release r9 and passed in tested",
             "no line says artifact web in release r1 fails passed because status is \"failed\"",
         ]
@@ -978,12 +982,14 @@ fn a_line_for_a_child_subject_must_agree_with_every_row_that_shares_its_check_an
         artifact_problems(twins.clone(), "artifact web in deployment 7 passes c"),
         vec![
             "the report says artifact web in deployment 7 fails c with cause value because x is 2",
-            "no line says artifact web in deployment 7 fails c because x is 2",
         ]
     );
     assert_eq!(
         artifact_problems(twins, "artifact web in deployment 7 fails c"),
-        vec!["the report says artifact web in deployment 7 passes c"]
+        vec![
+            "the report says artifact web in deployment 7 passes c",
+            "  x is 1"
+        ]
     );
 }
 
@@ -1068,10 +1074,6 @@ fn a_scope_line_agrees_with_the_applies_row_of_its_subject() {
             "the report says deployment d3 is out of scope because env is \"dev\"",
         ),
         (
-            "deployment d1 is out of scope",
-            "the report says deployment d1 is in scope",
-        ),
-        (
             "deployment d9 is in scope",
             "the report has no row for deployment d9 and $applies in approved",
         ),
@@ -1079,6 +1081,16 @@ fn a_scope_line_agrees_with_the_applies_row_of_its_subject() {
         let problems = scoped_problems(two_deployments.clone(), json!([{"approved": [line]}]));
         assert_eq!(problems, vec![problem.to_string()], "{line}");
     }
+    assert_eq!(
+        scoped_problems(
+            two_deployments,
+            json!([{"approved": ["deployment d1 is out of scope"]}])
+        ),
+        vec![
+            "the report says deployment d1 is in scope",
+            "  env is \"prod\""
+        ]
+    );
 }
 
 #[test]

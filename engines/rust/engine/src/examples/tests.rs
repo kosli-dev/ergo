@@ -1322,7 +1322,9 @@ fn a_failed_row_under_a_passes_line_says_no_more_than_its_message() {
             json!([{"four_eyes": ["deployment d1 passes c"]}]),
             one_deployment(json!({"approver": "ann"}))
         ),
-        ["the report says deployment d1 fails c with cause value because approver is \"ann\", and author is \"ann\""]
+        [
+            "the report says deployment d1 fails c with cause value because approver is \"ann\", and author is \"ann\""
+        ]
     );
 }
 
