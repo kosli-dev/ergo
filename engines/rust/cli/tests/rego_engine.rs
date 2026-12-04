@@ -804,7 +804,7 @@ fn engine_rego_fails_closed_when_opa_is_missing_fails_or_prints_no_reports() {
         (fake_opa("opa-silent", "exit 0\n"), not_reports.clone()),
         (
             fake_opa("opa-junk", "echo '[1, 2]'\n"),
-            not_reports.replace(" examples,", " examples: report 1 isn't an object,"),
+            not_reports.replace(" runs,", " runs: report 1 isn't an object,"),
         ),
     ];
     for (opa, message) in cases {
