@@ -1256,12 +1256,15 @@ fn a_place_two_when_lines_change_never_fits() {
         "the change doesn't fit the input: deployments[0].reviews is changed more than once in one variation"
     );
     assert_eq!(
-        lines_refusal(
+        lines_inputs(
             Some("every deployments as d"),
             &["d.reviews gets \"x\"", "every d.reviews becomes \"y\""],
             input
         ),
-        "the change doesn't fit the input: deployments[0].reviews is changed more than once in one variation"
+        [
+            json!({"deployments": [{"reviews": ["x", "y"]}]}),
+            json!({"deployments": [{"reviews": ["y", "x"]}]})
+        ]
     );
 }
 
