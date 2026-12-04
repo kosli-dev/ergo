@@ -1326,3 +1326,131 @@ fn a_gets_after_an_earlier_item_of_its_list_goes_missing_shows_the_list_it_added
         ]
     );
 }
+
+#[test]
+fn goes_in_reverse_order_makes_one_variation_with_the_items_of_the_list_in_reverse_order() {
+    assert_eq!(
+        inputs(
+            None,
+            "xs goes in reverse order",
+            json!({"xs": [1, 2, 3], "y": 1})
+        ),
+        [json!({"xs": [3, 2, 1], "y": 1})]
+    );
+    assert_eq!(
+        inputs(
+            Some("every prs as pr"),
+            "pr.commits goes in reverse order",
+            json!({"prs": [{"commits": [1, 2]}, {"commits": [3, 4]}]})
+        ),
+        [json!({"prs": [{"commits": [2, 1]}, {"commits": [4, 3]}]})]
+    );
+    assert_eq!(
+        inputs(
+            Some("one of prs as pr"),
+            "pr.commits goes in reverse order",
+            json!({"prs": [{"commits": [1, 2]}, {"commits": [3, 4]}]})
+        ),
+        [
+            json!({"prs": [{"commits": [2, 1]}, {"commits": [3, 4]}]}),
+            json!({"prs": [{"commits": [1, 2]}, {"commits": [4, 3]}]})
+        ]
+    );
+    assert_eq!(
+        inputs(
+            None,
+            "first of xs goes in reverse order",
+            json!({"xs": [[1, 2], [3, 4]]})
+        ),
+        [json!({"xs": [[2, 1], [3, 4]]})]
+    );
+}
+
+#[test]
+fn goes_in_reverse_order_is_said_as_the_list_now_in_reverse_order() {
+    assert_eq!(
+        said(
+            Some("every prs as pr"),
+            "pr.commits goes in reverse order",
+            json!({"prs": [{"commits": [1, 2]}]})
+        ),
+        ["prs[0].commits is now in reverse order"]
+    );
+    assert_eq!(
+        edits(None, "xs goes in reverse order", json!({"xs": [1, 2]})),
+        [vec![Edit::GoesInReverseOrder {
+            path: vec![key("xs")]
+        }]]
+    );
+}
+
+#[test]
+fn goes_in_reverse_order_never_fits_a_place_that_is_not_a_list() {
+    for (input, message) in [
+        (json!({"xs": 1}), "xs is 1, which isn't a list"),
+        (
+            json!({"xs": {"a": 1, "b": 2}}),
+            "xs is {\"a\": 1, \"b\": 2}, which isn't a list",
+        ),
+        (json!({"xs": "ab"}), "xs is \"ab\", which isn't a list"),
+        (json!({"xs": null}), "xs is null"),
+        (json!({"ys": [1, 2]}), "xs is missing"),
+    ] {
+        assert_eq!(
+            refusal(None, "xs goes in reverse order", input.clone()),
+            format!("the change doesn't fit the input: {message}"),
+            "{input}"
+        );
+    }
+    assert_eq!(
+        refusal(None, "p.xs goes in reverse order", json!({"p": null})),
+        "the change doesn't fit the input: p is null"
+    );
+}
+
+#[test]
+fn goes_in_reverse_order_never_fits_a_list_that_reverses_into_itself() {
+    for (input, list) in [
+        (json!({"xs": []}), "[]"),
+        (json!({"xs": [1]}), "[1]"),
+        (json!({"xs": [1, 2, 1]}), "[1, 2, 1]"),
+        (json!({"xs": [1, 1.0]}), "[1, 1.0]"),
+        (json!({"xs": [{"a": 1}, {"a": 1}]}), "[{\"a\": 1}, {\"a\": 1}]"),
+    ] {
+        assert_eq!(
+            refusal(None, "xs goes in reverse order", input.clone()),
+            format!(
+                "the change doesn't fit the input: xs is {list}, which is the same in reverse order"
+            ),
+            "{input}"
+        );
+    }
+    assert_eq!(
+        refusal(
+            Some("every prs as pr"),
+            "pr.commits goes in reverse order",
+            json!({"prs": [{"commits": [1, 2]}, {"commits": [3]}]})
+        ),
+        "the change doesn't fit the input: prs[1].commits is [3], which is the same in reverse order"
+    );
+}
+
+#[test]
+fn goes_in_reverse_order_counts_one_variation_for_the_limit() {
+    assert_eq!(
+        counted(
+            Some("one of prs as pr"),
+            "pr.commits goes in reverse order",
+            &json!({"prs": vec![json!({"commits": [1, 2]}); 7]})
+        ),
+        Ok("7".to_string())
+    );
+    assert_eq!(
+        lines_refusal(
+            None,
+            &["one of xs becomes 0", "ys goes in reverse order"],
+            json!({"xs": vec![1; 101], "ys": [1, 2]})
+        ),
+        "this when makes 101 variations; at most 100"
+    );
+}

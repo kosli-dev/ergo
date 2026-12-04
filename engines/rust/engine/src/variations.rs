@@ -33,6 +33,7 @@ impl Variation {
                 let now = match edit {
                     Edit::Becomes { value, .. } => print(value),
                     Edit::GoesMissing { .. } => "missing".to_string(),
+                    Edit::GoesInReverseOrder { .. } => String::new(),
                     Edit::Gets {
                         path, index, value, ..
                     } => match found(&self.input, &moved(path, &removed)) {
@@ -126,6 +127,11 @@ pub enum Edit {
         index: usize,
         /// The value added.
         value: Value,
+    },
+    /// `goes in reverse order`: the items of the list at `path` are put in reverse order.
+    GoesInReverseOrder {
+        /// Where the list is.
+        path: Vec<PathStep>,
     },
 }
 
@@ -422,9 +428,10 @@ fn picked(position: &Position, list: &str, count: usize) -> Result<usize, String
 impl Edit {
     fn place(&self) -> &[PathStep] {
         match self {
-            Edit::Becomes { path, .. } | Edit::GoesMissing { path } | Edit::Gets { path, .. } => {
-                path
-            }
+            Edit::Becomes { path, .. }
+            | Edit::GoesMissing { path }
+            | Edit::Gets { path, .. }
+            | Edit::GoesInReverseOrder { path } => path,
         }
     }
 }
@@ -766,6 +773,7 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
                 .ok_or_else(lost)?
                 .insert(*index, value.clone()),
             Edit::GoesMissing { path } => removed.push(path),
+            Edit::GoesInReverseOrder { .. } => return Err(lost()),
         }
     }
     removed.sort();
