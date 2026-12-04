@@ -59,7 +59,7 @@ fn opa_output_is_read_as_one_report_per_example_or_refused() {
         assert_eq!(
             opa::reports(printed, count),
             Err(format!(
-                "opa printed something that isn't a report for each of the {count} examples"
+                "opa printed something that isn't a report for each of the {count} runs"
             )),
             "{printed} {count}"
         );
@@ -89,7 +89,7 @@ fn opa_output_that_is_not_a_report_says_what_is_wrong_with_it() {
         assert_eq!(
             opa::reports(printed, 1),
             Err(format!(
-                "opa printed something that isn't a report for each of the 1 examples: {reason}"
+                "opa printed something that isn't a report for each of the 1 runs: {reason}"
             )),
             "{printed}"
         );
@@ -701,6 +701,56 @@ fn fake_opa(name: &str, script: &str) -> std::ffi::OsString {
 }
 
 #[cfg(unix)]
+#[test]
+fn engine_rego_names_opa_when_it_fails_on_a_report_with_a_part_left_out() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file(
+        "parts-opa-fails",
+        "policy.yaml",
+        r#"ergo_spec: {{spec}}
+subjects:
+  d: {from: ds, identified_by: id}
+requirements:
+  r:
+    subject: d
+    checks:
+      c:
+        assert: [x is true, y is true]
+tests:
+  examples:
+    - name: both hold
+      input: {ds: [{id: 1, x: true, y: true}]}
+      outcome: [{r: ["d 1 passes c"]}]
+    - name: x fails
+      input: {ds: [{id: 2, x: false, y: true}]}
+      outcome: [{r: ["d 2 fails c"]}]
+"#,
+    );
+    let count = file("parts-opa-fails", "count", "");
+    let opa = fake_opa(
+        "parts-opa-fails",
+        &format!(
+            "if [ -s {count} ]; then echo 'opa broke on the third round' >&2; exit 1; fi\necho ran > {count}\nexec opa \"$@\"\n"
+        ),
+    );
+    let outcome = run_in(
+        &args(&["test", "--engine", "rego", "--vary", "none", &policy]),
+        &with_opa(&ergo_rego, opa),
+    );
+    match outcome {
+        Err(Failure::Engine(problem)) => {
+            assert!(
+                problem.contains("opa broke on the third round"),
+                "{problem}"
+            )
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[cfg(unix)]
 fn with_opa(ergo_rego: &str, opa: std::ffi::OsString) -> Environment {
     Environment {
         ergo_rego: Some(ergo_rego.to_string()),
@@ -735,7 +785,7 @@ fn engine_rego_fails_closed_when_opa_is_missing_fails_or_prints_no_reports() {
     let ergo_rego = file("opa-wrong", "ergo.rego", "package ergo\n");
     let missing = ergo_rego.replace("ergo.rego", "no-opa");
     let not_reports = format!(
-        "opa printed something that isn't a report for each of the 2 examples, with ergo.rego at {ergo_rego}"
+        "opa printed something that isn't a report for each of the 2 runs, with ergo.rego at {ergo_rego}"
     );
     let cases = [
         (
@@ -754,7 +804,7 @@ fn engine_rego_fails_closed_when_opa_is_missing_fails_or_prints_no_reports() {
         (fake_opa("opa-silent", "exit 0\n"), not_reports.clone()),
         (
             fake_opa("opa-junk", "echo '[1, 2]'\n"),
-            not_reports.replace(" examples,", " examples: report 1 isn't an object,"),
+            not_reports.replace(" runs,", " runs: report 1 isn't an object,"),
         ),
     ];
     for (opa, message) in cases {

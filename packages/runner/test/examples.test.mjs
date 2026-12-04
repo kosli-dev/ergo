@@ -210,7 +210,7 @@ test("a run that gives no report fails its example", () => {
 
 test("results the checker gives in a shape the page can't read are an error, never a pass", () => {
   const runs = () => [{ name: "a", when: null, input: {}, params: {} }];
-  const tester = (results) => ({ prepare: () => () => ({}), checker: { runs, results } });
+  const tester = (results) => ({ prepare: () => () => ({}), checker: { runs, partRuns: () => [], results } });
   const policy = { tests: {} };
   for (const results of [
     () => null,
@@ -227,6 +227,7 @@ test("results the checker gives in a shape the page can't read are an error, nev
     assert.throws(() => examples(tester(results), policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
   }
   assert.throws(() => examples({ prepare: () => () => ({}), checker: { runs: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker");
+  assert.throws(() => examples({ prepare: () => () => ({}), checker: { runs, partRuns: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
 });
 
 test("a Rust engine with no example functions can't run examples, and says it is too old", () => {

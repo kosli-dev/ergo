@@ -1840,3 +1840,436 @@ fn run_data(policy: &Value, vary: Vary) -> Results {
     reports.extend(build(crate::vary::runs(policy, &examples, vary, &reports)));
     data(policy, &examples, vary, &reports)
 }
+
+fn reviewed_policy(examples: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pull_request": {"from": "pull_requests", "identified_by": "id"}},
+        "requirements": {"four_eyes": {"subject": "pull_request", "checks": {
+            "reviewed": {"any_of": {
+                "authors": "authors_known is true",
+                "approvers": "approvers_known is true"
+            }}
+        }}},
+        "tests": {"examples": examples}
+    })
+}
+
+fn pull_request(name: &str, id: u32, authors: bool, approvers: bool, passes: bool) -> Value {
+    json!({
+        "name": name,
+        "input": {"pull_requests": [{"id": id, "authors_known": authors, "approvers_known": approvers}]},
+        "outcome": [{"four_eyes": [format!("pull_request {id} {} reviewed", if passes { "passes" } else { "fails" })]}]
+    })
+}
+
+fn every_report(policy: &Value, examples: &[Example], vary: Vary) -> Vec<Value> {
+    let build = |runs: Vec<Example>| -> Vec<Value> {
+        runs.iter()
+            .map(|e| crate::report(&e.input, policy, &e.params))
+            .collect()
+    };
+    let mut first = runs(examples);
+    first.extend(crate::vary::inputs(examples, vary));
+    let mut reports = build(first);
+    let second = crate::vary::runs(policy, examples, vary, &reports);
+    reports.extend(build(second));
+    let third = part_runs(policy, examples, &reports);
+    reports.extend(
+        third
+            .iter()
+            .map(|one| crate::report(&one.run.input, &one.policy, &one.run.params)),
+    );
+    reports
+}
+
+fn alone(policy: &Value) -> Vec<String> {
+    let examples = read(policy, true).unwrap();
+    let reports = every_report(policy, &examples, Vary::None);
+    let found = data(policy, &examples, Vary::None, &reports);
+    assert_eq!(found.summary.failed, 0, "{:?}", found.examples);
+    found
+        .missing
+        .into_iter()
+        .filter(|line| line.ends_with(" alone"))
+        .collect()
+}
+
+#[test]
+fn an_option_that_no_example_shows_holding_alone_is_listed_as_missing() {
+    let policy = reviewed_policy(json!([
+        pull_request("both hold", 7, true, true, true),
+        pull_request("neither holds", 9, false, false, false)
+    ]));
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows option approvers of reviewed of four_eyes passing alone",
+            "no example shows option authors of reviewed of four_eyes passing alone"
+        ]
+    );
+}
+
+#[test]
+fn an_example_where_only_one_option_holds_shows_that_option_deciding_the_row() {
+    let policy = reviewed_policy(json!([
+        pull_request("both hold", 7, true, true, true),
+        pull_request("neither holds", 9, false, false, false),
+        pull_request("only the authors hold", 7, true, false, true),
+        pull_request("only the approvers hold", 8, false, true, true)
+    ]));
+    assert_eq!(alone(&policy), Vec::<String>::new());
+}
+
+fn signed_policy(check: Value, examples: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"commit": {"from": "commits", "identified_by": "id"}},
+        "requirements": {"trusted": {"subject": "commit", "checks": {"signed": check}}},
+        "tests": {"examples": examples}
+    })
+}
+
+fn commit(name: &str, signed: bool, verified: bool) -> Value {
+    let passes = if signed && verified {
+        "passes"
+    } else {
+        "fails"
+    };
+    json!({
+        "name": name,
+        "input": {"commits": [{"id": "c1", "signed": signed, "verified": verified}]},
+        "outcome": [{"trusted": [format!("commit c1 {passes} signed")]}]
+    })
+}
+
+#[test]
+fn a_sentence_of_an_assert_list_that_never_fails_alone_is_listed_as_missing() {
+    let policy = signed_policy(
+        json!({"assert": ["signed is true", "verified is true"]}),
+        json!([
+            commit("both hold", true, true),
+            commit("neither holds", false, false),
+            commit("only the signature is missing", false, true)
+        ]),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec!["no example shows sentence 2 of signed of trusted failing alone"]
+    );
+}
+
+#[test]
+fn sentences_joined_with_and_are_counted_like_an_assert_list() {
+    let policy = signed_policy(
+        json!("signed is true and verified is true"),
+        json!([
+            commit("both hold", true, true),
+            commit("only the verification is missing", true, false)
+        ]),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec!["no example shows sentence 1 of signed of trusted failing alone"]
+    );
+}
+
+#[test]
+fn a_part_whose_report_with_it_left_out_cannot_be_read_is_listed_as_missing() {
+    let policy = reviewed_policy(json!([
+        pull_request("only the authors hold", 7, true, false, true),
+        pull_request("only the approvers hold", 8, false, true, true)
+    ]));
+    let examples = read(&policy, true).unwrap();
+    let mut reports = every_report(&policy, &examples, Vary::None);
+    let ran = runs(&examples).len();
+    let written_wrong = crate::report(&json!({}), &json!({"requirements": 1}), &json!({}));
+    assert_eq!(reports.len(), ran + 4);
+    reports[ran] = Value::Null;
+    reports[ran + 1] = written_wrong;
+    reports[ran + 2].as_object_mut().unwrap().remove("results");
+    let found = data(&policy, &examples, Vary::None, &reports);
+    assert_eq!(
+        found.missing,
+        vec![
+            "no example shows reviewed of four_eyes failing",
+            "no example shows option approvers of reviewed of four_eyes passing alone",
+            "no example shows option authors of reviewed of four_eyes passing alone"
+        ]
+    );
+}
+
+#[test]
+fn no_report_is_built_with_a_part_left_out_while_an_example_fails() {
+    let mut wrong = commit("neither holds", false, false);
+    wrong["outcome"] = json!([{"trusted": ["commit c1 passes signed"]}]);
+    let policy = signed_policy(
+        json!({"assert": ["signed is true", "verified is true"]}),
+        json!([commit("both hold", true, true), wrong]),
+    );
+    let examples = read(&policy, true).unwrap();
+    let first: Vec<Value> = runs(&examples)
+        .iter()
+        .map(|e| crate::report(&e.input, &policy, &e.params))
+        .collect();
+    assert_eq!(part_runs(&policy, &examples, &first), Vec::new());
+}
+
+#[test]
+fn a_part_that_decides_the_row_in_only_one_variation_is_shown() {
+    let policy = signed_policy(
+        json!({"assert": ["signed is true", "verified is true"]}),
+        json!([
+            commit("both hold", true, true),
+            {
+                "name": "a commit without a signature fails",
+                "input": {"commits": [
+                    {"id": "c1", "signed": false, "verified": true},
+                    {"id": "c2", "signed": false, "verified": "no"}
+                ]},
+                "for": "one of commits as c",
+                "when": "c.verified becomes false",
+                "outcome": [{"trusted": ["commit c1 fails signed", "commit c2 fails signed"]}]
+            },
+            {
+                "name": "an unverified commit fails",
+                "input": {"commits": [{"id": "c1", "signed": false, "verified": false}]},
+                "for": "one of commits as c",
+                "when": ["c.signed becomes true"],
+                "outcome": [{"trusted": ["commit c1 fails signed"]}]
+            }
+        ]),
+    );
+    assert_eq!(alone(&policy), Vec::<String>::new());
+}
+
+#[test]
+fn a_part_that_cannot_be_left_out_is_listed_while_the_parts_that_are_shown_are_not() {
+    let policy = reviewed_policy(json!([
+        pull_request("only the authors hold", 7, true, false, true),
+        pull_request("only the approvers hold", 8, false, true, true)
+    ]));
+    let examples = read(&policy, true).unwrap();
+    let reports = every_report(&policy, &examples, Vary::None);
+    let ran = runs(&examples).len();
+    let mut found = parts(&policy);
+    let cannot = Part {
+        name: "sentence 1".to_string(),
+        alone: "failing",
+        policy: None,
+        ..found[0].clone()
+    };
+    found.push(cannot.clone());
+    let left = unshown(
+        found,
+        &part_runs(&policy, &examples, &reports[..ran]),
+        &reports[ran..],
+    );
+    assert_eq!(left, vec![cannot]);
+}
+
+fn two_flags(check: Value, examples: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"d": {"from": "ds", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "d", "checks": {"c": check}}},
+        "tests": {"examples": examples}
+    })
+}
+
+#[test]
+fn an_option_is_not_shown_by_a_because_that_changes_while_the_row_still_fails() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pull_request": {"from": "pull_requests", "identified_by": "id"}},
+        "requirements": {"four_eyes": {"subject": "pull_request", "checks": {
+            "reviewed": {"any_of": {
+                "authors": "every authors is a non-empty string",
+                "approvers": "count of approvers is at least 1"
+            }}
+        }}},
+        "tests": {"examples": [
+            {
+                "name": "both hold",
+                "input": {"pull_requests": [{"id": 7, "authors": ["ann"], "approvers": ["bob"]}]},
+                "outcome": [{"four_eyes": ["pull_request 7 passes reviewed"]}]
+            },
+            {
+                "name": "neither holds",
+                "input": {"pull_requests": [{"id": 8, "authors": [""], "approvers": []}]},
+                "outcome": [{"four_eyes": ["pull_request 8 fails reviewed because approvers: count of approvers is 0; authors: item 1 of authors is \"\""]}]
+            }
+        ]}
+    });
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows option approvers of reviewed of four_eyes passing alone",
+            "no example shows option authors of reviewed of four_eyes passing alone"
+        ]
+    );
+}
+
+fn one_each(check: Value, ok: Value, a: Value, b: Value) -> Value {
+    let row = |id: u32, fields: Value| {
+        let mut row = fields;
+        row["id"] = json!(id);
+        json!({"ds": [row]})
+    };
+    two_flags(
+        check,
+        json!([
+            {"name": "ok", "input": row(1, ok), "outcome": [{"r": ["d 1 passes c"]}]},
+            {"name": "a", "input": row(2, a), "outcome": [{"r": ["d 2 fails c"]}]},
+            {"name": "b", "input": row(3, b), "outcome": [{"r": ["d 3 fails c"]}]}
+        ]),
+    )
+}
+
+#[test]
+fn a_sentence_with_a_name_that_prints_back_differently_is_left_out_of_its_line() {
+    let shapes = [
+        (
+            r#"x is true and ."a.b" is true"#,
+            json!({"x": true, "a.b": true}),
+            json!({"x": false, "a.b": true}),
+            json!({"x": true, "a.b": false}),
+        ),
+        (
+            r#".it is "q" and y is true"#,
+            json!({"it": "q", "y": true}),
+            json!({"it": "p", "y": true}),
+            json!({"it": "q", "y": false}),
+        ),
+        (
+            ".is is 1 and y is true",
+            json!({"is": 1, "y": true}),
+            json!({"is": 2, "y": true}),
+            json!({"is": 1, "y": false}),
+        ),
+        (
+            r#"."pull request" is 1 and y is true"#,
+            json!({"pull request": 1, "y": true}),
+            json!({"pull request": 2, "y": true}),
+            json!({"pull request": 1, "y": false}),
+        ),
+        (
+            "x is .it and y is true",
+            json!({"x": 1, "it": 1, "y": true}),
+            json!({"x": 1, "it": 2, "y": true}),
+            json!({"x": 1, "it": 1, "y": false}),
+        ),
+        (
+            r#"."it" is "a; b" and y is true"#,
+            json!({"it": "a; b", "y": true}),
+            json!({"it": "p", "y": true}),
+            json!({"it": "a; b", "y": false}),
+        ),
+    ];
+    for (check, ok, a, b) in shapes {
+        let policy = one_each(json!(check), ok, a, b);
+        assert_eq!(alone(&policy), Vec::<String>::new(), "{check}");
+    }
+}
+
+#[test]
+fn a_sentence_inside_an_option_with_a_name_that_prints_back_differently_is_left_out_of_its_line() {
+    let policy = one_each(
+        json!({"any_of": {"o1": ".it is 1 and y is true", "o2": "z is true"}}),
+        json!({"it": 1, "y": true, "z": false}),
+        json!({"it": 2, "y": true, "z": false}),
+        json!({"it": 1, "y": false, "z": false}),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec!["no example shows option o2 of c of r passing alone"]
+    );
+}
+
+#[test]
+fn each_sentence_of_an_option_that_no_example_shows_failing_alone_is_listed_by_its_option() {
+    let policy = one_each(
+        json!({"any_of": {"o1": "x is true and y is true", "o2": "z is true"}}),
+        json!({"x": true, "y": true, "z": false}),
+        json!({"x": false, "y": false, "z": false}),
+        json!({"x": false, "y": false, "z": false}),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows option o2 of c of r passing alone",
+            "no example shows sentence 1 of option o1 of c of r failing alone",
+            "no example shows sentence 2 of option o1 of c of r failing alone"
+        ]
+    );
+}
+
+#[test]
+fn an_any_of_with_one_option_and_a_check_with_one_sentence_list_no_part() {
+    for check in [
+        json!({"any_of": {"o1": "x is true"}}),
+        json!("x is true"),
+        json!({"assert": ["x is true"]}),
+    ] {
+        let policy = one_each(
+            check.clone(),
+            json!({"x": true}),
+            json!({"x": false}),
+            json!({"x": false}),
+        );
+        assert_eq!(alone(&policy), Vec::<String>::new(), "{check}");
+    }
+}
+
+#[test]
+fn a_part_is_shown_by_a_covered_row_that_fails_with_no_line_naming_it() {
+    let policy = reviewed_policy(json!([
+        {
+            "name": "one line, and two pull requests each on one option",
+            "input": {"pull_requests": [
+                {"id": 7, "authors_known": false, "approvers_known": false},
+                {"id": 9, "authors_known": true, "approvers_known": false},
+                {"id": 10, "authors_known": false, "approvers_known": true}
+            ]},
+            "outcome": [{"four_eyes": ["pull_request 7 fails reviewed"]}]
+        },
+        pull_request("both hold", 1, true, true, true)
+    ]));
+    assert_eq!(alone(&policy), Vec::<String>::new());
+}
+
+#[test]
+fn a_sentence_is_not_shown_by_a_because_that_changes_while_the_row_still_fails() {
+    let policy = two_flags(
+        json!({"assert": ["x is true", "y is true"]}),
+        json!([
+            {"name": "both hold", "input": {"ds": [{"id": 1, "x": true, "y": true}]}, "outcome": [{"r": ["d 1 passes c"]}]},
+            {"name": "both fail", "input": {"ds": [{"id": 2, "x": false, "y": false}]}, "outcome": [{"r": ["d 2 fails c because x is false; y is false"]}]}
+        ]),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows sentence 1 of c of r failing alone",
+            "no example shows sentence 2 of c of r failing alone"
+        ]
+    );
+}
+
+#[test]
+fn a_sentence_is_not_shown_by_a_cause_that_changes_while_the_row_still_fails() {
+    let policy = two_flags(
+        json!({"assert": ["x is true", "y is true"]}),
+        json!([
+            {"name": "both hold", "input": {"ds": [{"id": 1, "x": true, "y": true}]}, "outcome": [{"r": ["d 1 passes c"]}]},
+            {"name": "both fail", "input": {"ds": [{"id": 2, "x": false, "y": null}]}, "outcome": [{"r": ["d 2 fails c with cause null"]}]}
+        ]),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows sentence 1 of c of r failing alone",
+            "no example shows sentence 2 of c of r failing alone"
+        ]
+    );
+}

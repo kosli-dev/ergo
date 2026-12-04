@@ -289,15 +289,17 @@ fn test(
     let examples = examples::read(&policy, ergo_rego.is_none()).map_err(written_wrong)?;
     let mut runs = examples::runs(&examples);
     runs.extend(vary::inputs(&examples, options.vary));
-    let build = |runs: &[examples::Example]| -> Result<Vec<serde_json::Value>, Failure> {
+    let build_on = |policy: &serde_json::Value,
+                    runs: &[examples::Example]|
+     -> Result<Vec<serde_json::Value>, Failure> {
         let Some(ergo_rego) = &ergo_rego else {
             return Ok(runs
                 .iter()
-                .map(|e| ergo_policy_engine::report(&e.input, &policy, &e.params))
+                .map(|e| ergo_policy_engine::report(&e.input, policy, &e.params))
                 .collect());
         };
         let opa = environment.opa.as_deref().unwrap_or(OsStr::new("opa"));
-        let reports = opa::run(opa, ergo_rego, &policy, runs).map_err(Failure::Engine)?;
+        let reports = opa::run(opa, ergo_rego, policy, runs).map_err(Failure::Engine)?;
         if let Some(problem) = reports.iter().find_map(opa::unsupported_spec) {
             return Err(Failure::Engine(format!(
                 "the ergo.rego at {ergo_rego} refuses {}: {problem}",
@@ -306,10 +308,16 @@ fn test(
         }
         Ok(reports)
     };
+    let build = |runs: &[examples::Example]| build_on(&policy, runs);
     let mut reports = build(&runs)?;
     let second = vary::runs(&policy, &examples, options.vary, &reports);
     if !second.is_empty() {
         reports.extend(build(&second)?);
+    }
+    let third = examples::part_runs(&policy, &examples, &reports);
+    for group in third.chunk_by(|one, other| one.part == other.part) {
+        let runs: Vec<examples::Example> = group.iter().map(|one| one.run.clone()).collect();
+        reports.extend(build_on(&group[0].policy, &runs)?);
     }
     let engine = match &ergo_rego {
         None => String::new(),

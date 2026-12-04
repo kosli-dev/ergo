@@ -38,6 +38,8 @@ pub struct Checked {
     pub actual: Vec<Item>,
     /// Each check a check line shows, as requirement, check and whether the line says it passes.
     pub shown: BTreeSet<(String, String, bool)>,
+    /// Each check a check line names whose row is missing or doesn't agree on whether it passed, and each check with a covered row that fails with no line naming it, as requirement and check.
+    pub disagreed: BTreeSet<(String, String)>,
     /// The part of the report the outcome's lines cover.
     pub region: Region,
 }
@@ -717,6 +719,15 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
             ));
         }
         let mut agreed = !matching.is_empty();
+        if matching.is_empty()
+            || matching
+                .iter()
+                .any(|row| (row["passed"] == true) != line.passes)
+        {
+            checked
+                .disagreed
+                .insert((line.requirement.clone(), line.check.clone()));
+        }
         for row in matching {
             if !agrees(row, line) {
                 agreed = false;
@@ -742,6 +753,9 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
         match outcome::line_for(row, policy) {
             Err(reason) => problems.push(format!("can't check this yet: {reason}")),
             Ok(Some(line)) if !lines.iter().any(|l| !l.passes && same_row(row, l)) => {
+                checked
+                    .disagreed
+                    .insert((requirement.to_string(), check.to_string()));
                 problems.push(format!("no line says {line}"))
             }
             Ok(_) => {}
@@ -939,6 +953,269 @@ fn varied(
     (checked, tried)
 }
 
+/// One option of an `any_of`, or one sentence of a check with two or more, that [outcome.parts] asks an example to show deciding its row.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct Part {
+    /// The requirement the check is in.
+    pub requirement: String,
+    /// The check.
+    pub check: String,
+    /// What the part is, like `option authors`, `sentence 2` or `sentence 1 of option authors`.
+    pub name: String,
+    /// `passing` for an option, which decides the row by holding alone, and `failing` for a sentence, which decides it by failing alone.
+    pub alone: &'static str,
+    /// The policy with the part left out, or `None` when it can't be made, so the part can't be shown.
+    pub policy: Option<Value>,
+}
+
+impl Part {
+    /// The line `ergo test` lists after `missing: `, like `no example shows option authors of reviewed of four_eyes passing alone`.
+    pub fn said(&self) -> String {
+        format!(
+            "no example shows {} of {} of {} {} alone",
+            self.name, self.check, self.requirement, self.alone
+        )
+    }
+}
+
+/// A report to build in the third round: an example's input, or one of its variations, on the policy with [Part] `part` of [parts] left out.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct PartRun {
+    /// The index of the part in [parts].
+    pub part: usize,
+    /// The policy with the part left out.
+    pub policy: Value,
+    /// The run, as [runs] gives it.
+    pub run: Example,
+}
+
+/// Each option of an `any_of` with two or more, and each sentence of a check, or of an option, with two or more, in the order of the requirements and their checks, with the policy that leaves it out.
+pub fn parts(policy: &Value) -> Vec<Part> {
+    let mut found = Vec::new();
+    let requirements = policy["requirements"].as_object().into_iter().flatten();
+    for (requirement, entry) in requirements.filter(|(name, _)| !name.starts_with('$')) {
+        let checks = entry["checks"].as_object().into_iter().flatten();
+        for (check, written) in checks.filter(|(name, _)| !name.starts_with('$')) {
+            let part = |name: String, alone, policy| Part {
+                requirement: requirement.clone(),
+                check: check.clone(),
+                name,
+                alone,
+                policy,
+            };
+            let left_with = |replace: &dyn Fn(&mut Value)| {
+                let mut left = policy.clone();
+                replace(&mut left["requirements"][requirement]["checks"][check]);
+                left
+            };
+            if let Some(options) = written["any_of"].as_object() {
+                if options.len() > 1 {
+                    for option in options.keys() {
+                        let left = left_with(&|check| {
+                            if let Some(map) = check["any_of"].as_object_mut() {
+                                map.remove(option);
+                            }
+                        });
+                        found.push(part(format!("option {option}"), "passing", Some(left)));
+                    }
+                }
+                for (option, lines) in options {
+                    for n in 0..sentences(lines) {
+                        let left = without(lines, n)
+                            .map(|kept| left_with(&|check| check["any_of"][option] = kept.clone()));
+                        let name = format!("sentence {} of option {option}", n + 1);
+                        found.push(part(name, "failing", left));
+                    }
+                }
+                continue;
+            }
+            let lines = match written {
+                Value::Object(_) => &written["assert"],
+                _ => written,
+            };
+            for n in 0..sentences(lines) {
+                let left = without(lines, n).map(|kept| {
+                    left_with(&|check| match check {
+                        Value::Object(map) => {
+                            map.insert("assert".to_string(), kept.clone());
+                        }
+                        other => *other = kept.clone(),
+                    })
+                });
+                found.push(part(format!("sentence {}", n + 1), "failing", left));
+            }
+        }
+    }
+    found
+}
+
+fn line_texts(lines: &Value) -> Option<Vec<&str>> {
+    match lines {
+        Value::String(text) => Some(vec![text.as_str()]),
+        Value::Array(list) => list.iter().map(Value::as_str).collect(),
+        _ => None,
+    }
+}
+
+fn assertions_in(text: &str) -> usize {
+    ergo_policy_sentences::parse_check(text).map_or(1, |check| check.assertions.len())
+}
+
+fn sentences(lines: &Value) -> usize {
+    let count: usize = line_texts(lines)
+        .unwrap_or_default()
+        .into_iter()
+        .map(assertions_in)
+        .sum();
+    if count > 1 { count } else { 0 }
+}
+
+fn joints(text: &str) -> Vec<usize> {
+    let bytes = text.as_bytes();
+    text.match_indices("and")
+        .map(|(at, _)| at)
+        .filter(|&at| {
+            at > 0
+                && bytes[at - 1].is_ascii_whitespace()
+                && bytes.get(at + 3).is_some_and(u8::is_ascii_whitespace)
+        })
+        .collect()
+}
+
+fn pieces<'a>(text: &'a str, check: &ergo_policy_sentences::Check) -> Option<Vec<&'a str>> {
+    let ends: Vec<usize> = joints(text).into_iter().chain([text.len()]).collect();
+    let mut found = Vec::new();
+    let mut start = 0;
+    for assertion in &check.assertions {
+        let alone = ergo_policy_sentences::Check {
+            assertions: vec![assertion.clone()],
+        };
+        let end = ends.iter().copied().find(|&end| {
+            end > start
+                && ergo_policy_sentences::parse_check(text[start..end].trim()).ok()
+                    == Some(alone.clone())
+        })?;
+        found.push(text[start..end].trim());
+        start = end + 3;
+    }
+    (start >= text.len()).then_some(found)
+}
+
+fn without(lines: &Value, n: usize) -> Option<Value> {
+    let texts = line_texts(lines)?;
+    let mut kept = Vec::new();
+    let mut before = 0;
+    for text in texts {
+        let count = assertions_in(text);
+        if n < before || n >= before + count {
+            kept.push(text.to_string());
+        } else if count > 1 {
+            let mut check = ergo_policy_sentences::parse_check(text).ok()?;
+            let mut said = pieces(text, &check)?;
+            check.assertions.remove(n - before);
+            said.remove(n - before);
+            let left = said.join(" and ");
+            if ergo_policy_sentences::parse_check(&left).ok()? != check {
+                return None;
+            }
+            kept.push(left);
+        }
+        before += count;
+    }
+    Some(match lines {
+        Value::String(_) => Value::String(kept.concat()),
+        _ => Value::Array(kept.into_iter().map(Value::String).collect()),
+    })
+}
+
+/// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
+pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<PartRun> {
+    if examples
+        .iter()
+        .any(|example| matches!(example.variations, Some(Err(_))))
+    {
+        return Vec::new();
+    }
+    let mut lined: Vec<(Example, BTreeSet<(String, String)>)> = Vec::new();
+    let reports = first.iter().chain(std::iter::repeat(&Value::Null));
+    for (run, report) in runs(examples).into_iter().zip(reports) {
+        let given = Some((&run.input, &run.params));
+        let checked = checking(&run.outcome, report, policy, given);
+        if !checked.problems.is_empty() {
+            return Vec::new();
+        }
+        let checks = checked.shown.into_iter().map(|(r, c, _)| (r, c)).collect();
+        lined.push((run, checks));
+    }
+    let mut out = Vec::new();
+    for (index, part) in parts(policy).into_iter().enumerate() {
+        let Some(left) = part.policy else {
+            continue;
+        };
+        let check = (part.requirement, part.check);
+        for (run, checks) in &lined {
+            if checks.contains(&check) {
+                out.push(PartRun {
+                    part: index,
+                    policy: left.clone(),
+                    run: run.clone(),
+                });
+            }
+        }
+    }
+    out
+}
+
+fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
+    if !report["results"].is_array() || !report["requirements"].is_object() {
+        return false;
+    }
+    let given = Some((&run.run.input, &run.run.params));
+    checking(&run.run.outcome, report, &run.policy, given)
+        .disagreed
+        .contains(&(part.requirement.clone(), part.check.clone()))
+}
+
+fn undecided(
+    policy: &Value,
+    examples: &[Example],
+    first: &[Value],
+    reports: &[Value],
+) -> Vec<Part> {
+    unshown(parts(policy), &part_runs(policy, examples, first), reports)
+}
+
+fn unshown(parts: Vec<Part>, ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
+    let mut decided = BTreeSet::new();
+    for (run, report) in ran
+        .iter()
+        .zip(reports.iter().chain(std::iter::repeat(&Value::Null)))
+    {
+        if decides(run, &parts[run.part], report) {
+            decided.insert(run.part);
+        }
+    }
+    parts
+        .into_iter()
+        .enumerate()
+        .filter(|(index, _)| !decided.contains(index))
+        .map(|(_, part)| part)
+        .collect()
+}
+
+fn third_round<'a>(
+    policy: &Value,
+    examples: &[Example],
+    vary: Vary,
+    reports: &'a [Value],
+) -> (&'a [Value], &'a [Value]) {
+    let ran = runs(examples).len().min(reports.len());
+    let written = (ran + crate::vary::inputs(examples, vary).len()).min(reports.len());
+    let second = crate::vary::runs(policy, examples, vary, &reports[..written]).len();
+    let end = (written + second).min(reports.len());
+    (&reports[..ran], &reports[end..])
+}
+
 /// Runs every example of a policy with the Rust engine, and with `vary` each input again on its changes, and gives what [results] gives. Gives why the examples are written wrong when they are.
 pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     let examples = read(policy, true)?;
@@ -952,6 +1229,12 @@ pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     let mut reports = build(first);
     let second = crate::vary::runs(policy, &examples, vary, &reports);
     reports.extend(build(second));
+    let third = part_runs(policy, &examples, &reports);
+    reports.extend(
+        third
+            .iter()
+            .map(|one| crate::report(&one.run.input, &one.policy, &one.run.params)),
+    );
     Ok(results_styled(
         policy,
         &examples,
@@ -1027,6 +1310,13 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
     }
     let failed = found.iter().filter(|one| !one.passed).count();
     let mut missing = Vec::new();
+    let undecided = match failed {
+        0 => {
+            let (first, third) = third_round(policy, examples, vary, every);
+            undecided(policy, examples, first, third)
+        }
+        _ => Vec::new(),
+    };
     let requirements = policy["requirements"].as_object().into_iter().flatten();
     for (requirement, entry) in
         requirements.filter(|(name, _)| failed == 0 && !name.starts_with('$'))
@@ -1038,6 +1328,12 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
                     missing.push(format!("no example shows {check} of {requirement} {words}"));
                 }
             }
+            missing.extend(
+                undecided
+                    .iter()
+                    .filter(|part| &part.requirement == requirement && &part.check == check)
+                    .map(Part::said),
+            );
         }
     }
     let findings = match failed {
