@@ -1,0 +1,113 @@
+use ergo_policy_engine::SPEC;
+use ergo_policy_wasm::{example_results_text, example_runs_text, example_second_runs_text, report_text};
+use serde_json::{Value, json};
+
+fn vary_policy() -> String {
+    json!({
+        "ergo_spec": SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {"approved": {"subject": "pr", "checks": {"two": "count of approvers is 2"}}},
+        "tests": {
+            "inputs": {"two_approvers": {"pull_requests": [{"number": 7, "approvers": ["ann", "bob"]}]}},
+            "examples": [{
+                "name": "two approvers are enough",
+                "input": "two_approvers",
+                "outcome": [{"approved": ["pr 7 passes two"]}]
+            }]
+        }
+    })
+    .to_string()
+}
+
+fn parsed(text: Result<String, String>) -> Value {
+    serde_json::from_str(&text.unwrap()).unwrap()
+}
+
+fn build(policy: &str, runs: &Value) -> Vec<Value> {
+    runs.as_array()
+        .unwrap()
+        .iter()
+        .map(|run| {
+            let text = report_text(&run["input"].to_string(), policy, &run["params"].to_string())
+                .unwrap();
+            serde_json::from_str(&text).unwrap()
+        })
+        .collect()
+}
+
+#[test]
+fn a_vary_adds_each_input_as_written_to_the_first_runs() {
+    let policy = vary_policy();
+    let none = parsed(example_runs_text(&policy, "none"));
+    assert_eq!(none.as_array().unwrap().len(), 1);
+    let read = parsed(example_runs_text(&policy, "read"));
+    assert_eq!(read.as_array().unwrap().len(), 2);
+    assert_eq!(read[1]["when"], Value::Null);
+    assert_eq!(read[1]["input"], read[0]["input"]);
+}
+
+#[test]
+fn a_vary_that_is_not_none_read_or_all_is_named_in_the_message() {
+    let policy = vary_policy();
+    assert_eq!(
+        example_runs_text(&policy, "some").unwrap_err(),
+        "vary must be none, read or all"
+    );
+}
+
+#[test]
+fn the_second_runs_are_the_inputs_changed_once_and_none_without_a_vary() {
+    let policy = vary_policy();
+    let first = build(&policy, &parsed(example_runs_text(&policy, "read")));
+    let first = Value::Array(first).to_string();
+    let none = parsed(example_second_runs_text(&policy, "none", &first));
+    assert_eq!(none, json!([]));
+    let second = parsed(example_second_runs_text(&policy, "read", &first));
+    let whens: Vec<&str> = second
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|run| run["when"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        whens,
+        [
+            "pull_requests[0].approvers gets a copy of its last item at the end",
+            "pull_requests[0].approvers gets a copy of its first item at the start"
+        ]
+    );
+}
+
+#[test]
+fn the_results_of_both_rounds_list_a_finding_for_a_check_that_ignores_a_changed_input() {
+    let policy = vary_policy();
+    let mut reports = build(&policy, &parsed(example_runs_text(&policy, "read")));
+    let first = Value::Array(reports.clone()).to_string();
+    let second = parsed(example_second_runs_text(&policy, "read", &first));
+    reports.extend(build(&policy, &second));
+    let results = parsed(example_results_text(
+        &policy,
+        &Value::Array(reports).to_string(),
+        "read",
+    ));
+    assert_eq!(
+        results["findings"],
+        json!([{
+            "text": "on input two_approvers, pr 7 passes two of approved, but fails it",
+            "changes": [
+                "when pull_requests[0].approvers gets a copy of its last item at the end",
+                "when pull_requests[0].approvers gets a copy of its first item at the start"
+            ]
+        }])
+    );
+    assert_eq!(results["summary"]["findings"], 1);
+}
+
+#[test]
+fn without_a_vary_the_results_have_no_findings() {
+    let policy = vary_policy();
+    let reports = Value::Array(build(&policy, &parsed(example_runs_text(&policy, "none"))));
+    let results = parsed(example_results_text(&policy, &reports.to_string(), "none"));
+    assert_eq!(results["findings"], json!([]));
+    assert_eq!(results["summary"]["findings"], 0);
+}
