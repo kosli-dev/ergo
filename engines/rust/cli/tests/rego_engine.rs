@@ -701,6 +701,53 @@ fn fake_opa(name: &str, script: &str) -> std::ffi::OsString {
 }
 
 #[cfg(unix)]
+#[test]
+fn engine_rego_names_opa_when_it_fails_on_a_report_with_a_part_left_out() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file(
+        "parts-opa-fails",
+        "policy.yaml",
+        r#"ergo_spec: {{spec}}
+subjects:
+  d: {from: ds, identified_by: id}
+requirements:
+  r:
+    subject: d
+    checks:
+      c:
+        assert: [x is true, y is true]
+tests:
+  examples:
+    - name: both hold
+      input: {ds: [{id: 1, x: true, y: true}]}
+      outcome: [{r: ["d 1 passes c"]}]
+    - name: x fails
+      input: {ds: [{id: 2, x: false, y: true}]}
+      outcome: [{r: ["d 2 fails c"]}]
+"#,
+    );
+    let count = file("parts-opa-fails", "count", "");
+    let opa = fake_opa(
+        "parts-opa-fails",
+        &format!(
+            "if [ -s {count} ]; then echo 'opa broke on the third round' >&2; exit 1; fi\necho ran > {count}\nexec opa \"$@\"\n"
+        ),
+    );
+    let outcome = run_in(
+        &args(&["test", "--engine", "rego", "--vary", "none", &policy]),
+        &with_opa(&ergo_rego, opa),
+    );
+    match outcome {
+        Err(Failure::Engine(problem)) => {
+            assert!(problem.contains("opa broke on the third round"), "{problem}")
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[cfg(unix)]
 fn with_opa(ergo_rego: &str, opa: std::ffi::OsString) -> Environment {
     Environment {
         ergo_rego: Some(ergo_rego.to_string()),
