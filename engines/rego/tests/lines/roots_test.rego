@@ -889,3 +889,27 @@ test_a_whose_root_read_through_a_named_by_key_that_is_an_earlier_line_alias_hold
 	names := ergo._bound(outer, "y", {"n": 5}, "/ys/0")
 	ergo._root_read_flaw(subj, cond) == "" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1, 2]}}
 }
+
+test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_a_key_the_params_lack_is_absent if {
+	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is in $params.m named by x is at most 5"})
+	subj := {"xs": ["c"], "zw": [{"k": 1}]}
+	cond := ergo._marked_whose(check.checks[0].left.whose)[0]
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", "c", "/xs/0")
+	ergo._root_read_flaw(subj, cond) == "absent" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1]}}
+}
+
+test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_text_is_null_when_the_params_hold_null_there if {
+	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is in $params.m named by x is at most 5"})
+	subj := {"xs": ["a"], "zw": [{"k": 1}]}
+	cond := ergo._marked_whose(check.checks[0].left.whose)[0]
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", "a", "/xs/0")
+	ergo._root_read_flaw(subj, cond) == "null" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": null}}
+}
+
+test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_a_number_stays_unusable if {
+	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is in $params.m named by x is at most 5"})
+	subj := {"xs": [3], "zw": [{"k": 1}]}
+	cond := ergo._marked_whose(check.checks[0].left.whose)[0]
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", 3, "/xs/0")
+	ergo._root_read_flaw(subj, cond) == "unusable" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1]}}
+}
