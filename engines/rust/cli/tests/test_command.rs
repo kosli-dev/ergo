@@ -250,6 +250,7 @@ fn test_shows_a_failed_example_with_its_lines_next_to_the_report_and_exits_one()
         Ok(Outcome::PrintAndFail(
             "failed: a deployment needs an approver
   the report says deployment d2 passes approver_set
+    approver is \"bob\"
   expected:
     - approved:
         - deployment d1 fails approver_set because approver is missing

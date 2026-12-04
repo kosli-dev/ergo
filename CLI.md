@@ -535,6 +535,61 @@ warning: no example shows approver_set of approved passing
 2 examples: 1 passed, 1 failed
 ```
 
+When an expected line says `fails` and the row passed, the report's line has no message to show, so `ergo test` adds a line under it with what the row read, named as the report names it and written as a failed row's message writes its values, in the order of the row's `inputs`, with `is missing` for a field the row found missing. An `is out of scope` line on an in-scope row gets it too. With `d2` set to `approver: cat` and `author: ann`, and `deployment d2 fails not_self_approved` expected, it prints:
+
+<!-- ergo-run: cli-test-read role=file path=read.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.8
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks:
+      approver_set: approver is a non-empty string
+      not_self_approved: approver does not equal author
+
+tests:
+  examples:
+    - name: nobody approves their own deployment
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: ann}
+          - {id: d2, author: ann, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 fails not_self_approved
+            - deployment d2 fails not_self_approved
+```
+
+<!-- ergo-run: cli-test-read role=command run=`code=0; ergo test read.yaml || code=$?; test $code -eq 1` -->
+
+<!-- ergo-run: cli-test-read role=output -->
+
+```
+failed: nobody approves their own deployment
+  the report says deployment d2 passes not_self_approved
+    approver is "cat", and author is "ann"
+  expected:
+    - approved:
+        - deployment d1 fails not_self_approved
+        - deployment d2 fails not_self_approved
+  actual:
+    - approved:
+        - deployment d1 fails not_self_approved
+        - deployment d2 passes not_self_approved
+warning: no example shows approver_set of approved failing
+warning: no example shows approver_set of approved passing
+warning: no example shows not_self_approved of approved failing
+warning: no example shows not_self_approved of approved passing
+1 example: 0 passed, 1 failed
+```
+
+A row with no `inputs` gets no extra line, and a row that failed under a `passes` line already says its values after `because`. Under a `when` variation the line sits one level below the `the report says` line. In the `actual:` block, the lines stay outcome lines.
+
 A policy with a sentence that doesn't parse fails its examples, and `ergo test` shows a `hint:` line under it, as [`--format pretty`](#a-view-for-a-terminal) does. With `approver_set: approver is a non empty string` and one example, `ergo test` prints:
 
 ```
@@ -564,6 +619,7 @@ watching policy.yaml, Ctrl-C to stop
 
 failed: a deployment needs an approver
   the report says deployment d2 passes approver_set
+    approver is "bob"
   expected:
     - approved:
         - deployment d1 fails approver_set because approver is missing
