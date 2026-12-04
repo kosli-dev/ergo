@@ -1,5 +1,7 @@
 use ergo_policy_engine::SPEC;
-use ergo_policy_wasm::{example_part_runs_text, example_results_text, example_runs_text, report_text};
+use ergo_policy_wasm::{
+    example_part_runs_text, example_results_text, example_runs_text, report_text,
+};
 use serde_json::{Value, json};
 
 fn pull_request(name: &str, id: u32, authors: bool, approvers: bool) -> Value {
@@ -144,5 +146,37 @@ fn a_part_report_that_is_left_out_lists_its_part_as_missing() {
     assert_eq!(
         found["missing"],
         json!(["no example shows option authors of reviewed of four_eyes passing alone"])
+    );
+}
+
+#[test]
+fn a_part_run_of_a_variation_says_what_the_variation_changed() {
+    let policy = reviewed_policy(json!([{
+        "name": "approvers alone",
+        "input": {"pull_requests": [{"id": 7, "authors_known": true, "approvers_known": true}]},
+        "for": "one of pull_requests as p",
+        "when": "p.authors_known becomes false",
+        "outcome": [{"four_eyes": ["pull_request 7 passes reviewed"]}]
+    }]));
+    let first = build(&parsed(example_runs_text(&policy, "none")), |_| {
+        policy.clone()
+    });
+    let parts = parsed(example_part_runs_text(
+        &policy,
+        "none",
+        &Value::Array(first).to_string(),
+    ));
+    let whens: Vec<&Value> = parts
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|run| &run["when"])
+        .collect();
+    assert_eq!(
+        whens,
+        [
+            &json!("pull_requests[0].authors_known is now false"),
+            &json!("pull_requests[0].authors_known is now false")
+        ]
     );
 }
