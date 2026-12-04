@@ -151,6 +151,24 @@ fn a_location_inside_an_item_counts_as_pointing_at_the_item() {
 }
 
 #[test]
+fn read_reorders_a_list_when_one_row_reads_some_of_its_items_though_another_reads_them_all() {
+    let input = json!({"xs": [{"v": 1}, {"v": 2}], "other": 1});
+    let report = json!({"results": [
+        {"inputs": [{"name": "every", "locations": ["/xs/0/v", "/xs/1/v"]}]},
+        {"inputs": [{"name": "first", "locations": ["/xs/0/v"]}]}
+    ]});
+    let kinds = picked_kinds(&input, &report, Vary::Read);
+    assert_eq!(
+        kinds[..3],
+        xs(&[
+            Kind::Rotated(1),
+            Kind::LastCopiedAtEnd,
+            Kind::FirstCopiedAtStart
+        ])
+    );
+}
+
+#[test]
 fn read_changes_nothing_that_no_location_points_at() {
     let input = json!({"xs": ["a", "b"], "o": {"k": 1}});
     assert!(picked_kinds(&input, &read_at(&[]), Vary::Read).is_empty());
