@@ -989,7 +989,19 @@ _for_inner_raw(check, subj, names, w) := {"passed": false, "cause": "not_an_obje
 	res := _for_inner_result(check, subj, names, judged, fails, cause)
 }
 
-_for_inner_result(check, subj, names, judged, fails, cause) := _for_lines(_for_without(check, check.items[1].as), subj, names) if {
+_for_inner_result(check, subj, names, judged, fails, cause) := {"passed": false, "cause": _worst_of({l.cause | some l in lines}), "lines": lines} if {
+	cause == "satisfied"
+	check.items[1].if_any == true
+	every j in judged {
+		j.kept == false
+	}
+	lines := [{"assertion": check.assertions[i], "cause": _worst_of({x[0] | some x in keys}), "inputs": [], "msg": [x[1] | some x in keys]} |
+		some i, c in check.checks
+		keys := _for_later_keys_said(object.union(check, {"checks": [c]})) with input as {"ergo/names": names}
+		keys != []
+	]
+	lines != []
+} else := _for_lines(_for_without(check, check.items[1].as), subj, names) if {
 	cause == "satisfied"
 	check.items[1].if_any == true
 	every j in judged {
