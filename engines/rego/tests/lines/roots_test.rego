@@ -40,6 +40,18 @@ test_a_root_a_whose_cant_read_stands_in_for_a_value_so_each_item_is_still_read i
 	ergo._root_stand_in(listed) == {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["v"]}
 }
 
+test_a_root_read_through_a_subject_key_stands_in_for_a_value_so_each_item_is_still_read if {
+	every root in [["$$params", "m", _subject_key_step], ["$$input", "m", _subject_key_step]] {
+		ergo._root_stand_in({"op": "compare", "cmp": "eq", "left": ["v"], "right": root}) == {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["v"]}
+		ergo._root_stand_in({"op": "compare", "cmp": "gte", "left": ["v"], "right": root}) == {"op": "compare", "cmp": "gte", "left": ["v"], "right": {"literal": 0}}
+	}
+}
+
+test_a_root_read_through_a_key_the_item_holds_has_no_stand_in_because_each_item_reads_its_own_root if {
+	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["$$params", "m", {"named_by_field": "k"}]}
+	ergo._root_stand_in(c) == c
+}
+
 test_a_root_list_after_is_in_ignoring_case_stands_in_for_text_so_an_item_whose_own_value_isnt_text_is_still_named if {
 	listed := {"op": "in", "path": ["v"], "values": {"ref": ["$$params[]", "l"]}, "ignoring": "case"}
 	ergo._root_stand_in(listed) == {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["v"], "ignoring": "case"}
