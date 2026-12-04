@@ -175,7 +175,7 @@ Empty standard input is read as an empty file is: it is an error for `json`, and
 
 ### A view for a terminal
 
-**Experimental, from 0.5.0.** `ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of the [next section](#test-a-policy-with-examples-experimental) in `policy.yaml`, and the `deployments.json` of that section, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy policy.yaml --input deployments.json` prints:
+**Experimental, from 0.5.0.** `ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of [step 5 of the next section](#5-cover-a-policy-you-already-have) in `policy.yaml`, and the `deployments.json` of that step, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy policy.yaml --input deployments.json` prints:
 
 <!-- ergo-run: cli-pretty role=command run=`ergo report --format pretty --policy policy.yaml --input deployments.json` -->
 
@@ -371,7 +371,7 @@ passed: someone else approves
 
 ### 4. Add an example with a `when` line
 
-A `when` line changes the input of the example, and the outcome must hold on the changed input. This one gives `d1` the approver `d1` has as author, so it must fail:
+A `when` line changes the input of the example, and the outcome must hold on the changed input. This one makes the approver of `d1` the same person as its author, so the outcome says it fails. `for: every deployments as d` writes the example once for each deployment, and the `when` line changes that deployment:
 
 <!-- ergo-run: cli-first-when role=file path=policy.yaml normalise=ergo_spec -->
 
@@ -422,11 +422,11 @@ passed: self approval with a when
 2 examples: 2 passed, 0 failed
 ```
 
-The rest of this page shows what `ergo test` prints for other cases. [The reference](REFERENCE.md#examples) has the form of every line.
+Step 5 and the sections after it show what `ergo test` prints for a policy that already exists, and for examples that fail. [The reference](REFERENCE.md#examples) has the form of every line.
 
 ### 5. Cover a policy you already have
 
-When the policy exists and has no examples, run it on an input and paste what it prints. `ergo report --format outcome` prints a report as outcome lines in YAML, so you write an example by running the policy on its input and pasting what it prints under `outcome:`. A pasted `because` pins the exact wording of the message, so a change of wording fails the example. Write `with cause` in its place to pin only the reason. With the policy below in `policy.yaml`, and `deployments.json` holding:
+When the policy exists and has no examples, run it on an input and paste what it prints under `outcome:`. `ergo report --format outcome` prints a report as outcome lines in YAML. A pasted `because` pins the exact wording of the message, so a change of wording fails the example. Write `with cause` in its place to pin only the reason. With the policy below in `policy.yaml`, and `deployments.json` holding:
 
 <!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test role=file path=deployments.json -->
 
