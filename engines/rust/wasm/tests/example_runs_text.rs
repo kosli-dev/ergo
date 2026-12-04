@@ -129,7 +129,7 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
     let results = parsed(example_results_text(&policy, &reports));
     assert_eq!(
         results["summary"],
-        json!({"examples": 2, "passed": 1, "failed": 1})
+        json!({"examples": 2, "passed": 1, "failed": 1, "missing": 0})
     );
     assert_eq!(
         results["examples"][0]["name"],
@@ -154,7 +154,27 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
         second["variations"][0]["changed"],
         "deployments[0].approver is now \"ann\""
     );
-    assert_eq!(results["warnings"], json!([]));
+    assert_eq!(results["missing"], json!([]));
+    assert!(results.get("warnings").is_none(), "{results}");
+}
+
+#[test]
+fn when_every_example_passed_the_results_list_each_check_no_example_shows_as_missing() {
+    let policy = policy_with(json!([plain()]));
+    let runs = parsed(example_runs_text(&policy));
+    let results = parsed(example_results_text(&policy, &reports_for(&policy, &runs)));
+    assert_eq!(
+        results["missing"],
+        json!([
+            "no example shows approver_set of approved passing",
+            "no example shows not_self_approved of approved failing",
+            "no example shows not_self_approved of approved passing"
+        ])
+    );
+    assert_eq!(
+        results["summary"],
+        json!({"examples": 1, "passed": 1, "failed": 0, "missing": 3})
+    );
 }
 
 #[test]
