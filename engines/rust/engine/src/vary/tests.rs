@@ -795,3 +795,31 @@ fn the_rows_of_a_subject_named_by_its_key_are_matched_by_its_place() {
     };
     assert!(found_on(&policy, &input, &copied).is_empty());
 }
+
+#[test]
+fn an_object_whose_members_are_subjects_identified_by_a_field_gets_no_copied_member() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {
+            "ev": {"from": "every member of record.evidence", "identified_by": "id"},
+            "key": {"from": "every member of record.keys"}
+        },
+        "requirements": {}
+    });
+    let input = json!({"record": {
+        "evidence": {"approval": {"id": "e1"}, "review": {"id": "e2"}},
+        "keys": {"a": {"bits": 4096}}
+    }});
+    let base = Base {
+        on: String::new(),
+        input: &input,
+        params: &json!({}),
+        report: &json!({"results": []}),
+        within: None,
+    };
+    let lists: Vec<String> = subject_lists(&policy, &base)
+        .iter()
+        .map(|place| crate::variations::name(place, false))
+        .collect();
+    assert_eq!(lists, vec!["record.evidence"]);
+}
