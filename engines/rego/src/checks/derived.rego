@@ -464,10 +464,20 @@ _keyed_focus_value(e) := e.iv if e.r == []
 
 else := e.v if not e.v in {_absent, _unusable_mark}
 
-_keyed_key_state(item, p) := _key_state(object.get(item, _fk(p[count(p) - 1]), _absent)) if {
+_keyed_key_state(item, p) := _key_state(object.get(item, _fk(_keyed_item_step(p)), _absent)) if {
 	is_object(item)
-	not is_string(object.get(item, _fk(p[count(p) - 1]), null))
+	not is_string(object.get(item, _fk(_keyed_item_step(p)), null))
 } else := "satisfied"
+
+_keyed_item_at(p) := min({i |
+	some i, step in p
+	i > 1
+	_field_step(step)
+	not _from_root(step)
+	_fk(step) == step.named_by_field
+})
+
+_keyed_item_step(p) := p[_keyed_item_at(p)]
 
 _tally_walked(side, p) := {"path": p, "member": true} if side.member == true
 
