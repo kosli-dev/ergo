@@ -242,18 +242,256 @@ pub struct Finding {
 }
 
 /// What a report is built for in the first round besides [crate::examples::runs]: each input the examples use as written, with its params, once, those of examples with a `when` line too. Nothing with [Vary::None].
-pub fn inputs(_examples: &[Example], _vary: Vary) -> Vec<Example> {
-    Vec::new()
+pub fn inputs(examples: &[Example], vary: Vary) -> Vec<Example> {
+    written(examples, vary)
+        .into_iter()
+        .map(|example| Example {
+            name: example.name.clone(),
+            input: example.input.clone(),
+            params: example.params.clone(),
+            outcome: Value::Null,
+            variations: None,
+        })
+        .collect()
+}
+
+fn written(examples: &[Example], vary: Vary) -> Vec<&Example> {
+    let mut out: Vec<&Example> = Vec::new();
+    if vary == Vary::None {
+        return out;
+    }
+    for example in examples {
+        if !out
+            .iter()
+            .any(|one| one.input == example.input && one.params == example.params)
+        {
+            out.push(example);
+        }
+    }
+    out
+}
+
+struct Base<'a> {
+    on: String,
+    input: &'a Value,
+    params: &'a Value,
+    report: &'a Value,
+    within: Option<Vec<Vec<PathStep>>>,
+}
+
+fn named_input<'a>(policy: &'a Value, example: &str) -> Option<&'a str> {
+    policy["tests"]["examples"]
+        .as_array()?
+        .iter()
+        .find(|one| one["name"] == example)?["input"]
+        .as_str()
+}
+
+fn bases<'a>(policy: &'a Value, examples: &'a [Example], vary: Vary, first: &'a [Value]) -> Vec<Base<'a>> {
+    let ran = crate::examples::runs(examples).len();
+    let mut out = Vec::new();
+    for (example, report) in written(examples, vary).into_iter().zip(&first[ran.min(first.len())..]) {
+        let on = match named_input(policy, &example.name) {
+            Some(name) => format!("input {name}"),
+            None => format!("the input of example {}", example.name),
+        };
+        out.push(Base {
+            on,
+            input: &example.input,
+            params: &example.params,
+            report,
+            within: None,
+        });
+    }
+    let mut reports = first.iter();
+    for example in examples {
+        match &example.variations {
+            None => {
+                reports.next();
+            }
+            Some(Err(_)) => {}
+            Some(Ok(variations)) => {
+                for variation in variations {
+                    let Some(report) = reports.next() else {
+                        return out;
+                    };
+                    let within = (vary == Vary::Read).then(|| {
+                        variation
+                            .edits
+                            .iter()
+                            .map(|edit| {
+                                crate::variations::now(&variation.input, &variation.edits, edit.place())
+                            })
+                            .collect()
+                    });
+                    out.push(Base {
+                        on: format!(
+                            "the variation of example {} where {}",
+                            example.name,
+                            variation.changed()
+                        ),
+                        input: &variation.input,
+                        params: &example.params,
+                        report,
+                        within,
+                    });
+                }
+            }
+        }
+    }
+    out
+}
+
+fn steps_in(input: &Value, location: &str) -> Option<Vec<PathStep>> {
+    let mut at = input;
+    let mut steps = Vec::new();
+    for token in tokens(location)? {
+        let step = match at {
+            Value::Array(items) => {
+                let index = index_of(&token)?;
+                at = items.get(index)?;
+                PathStep::Index(index)
+            }
+            Value::Object(fields) => {
+                at = fields.get(&token)?;
+                PathStep::Key(token)
+            }
+            _ => return None,
+        };
+        steps.push(step);
+    }
+    Some(steps)
+}
+
+fn subject_lists(policy: &Value, base: &Base) -> BTreeSet<Vec<PathStep>> {
+    let by_place = crate::ids_by_place(policy);
+    let mut out = BTreeSet::new();
+    for row in rows(base.report).iter().filter(|row| row["check"] == "$min_subjects") {
+        let subject = &policy["requirements"][row["requirement"].as_str().unwrap_or_default()]["subject"];
+        if subject.as_str().is_some_and(|name| by_place.contains(name)) {
+            continue;
+        }
+        let entry = row["inputs"].as_array().and_then(|inputs| inputs.first());
+        for location in entry
+            .and_then(|entry| entry["locations"].as_array())
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            if let Some(mut steps) = steps_in(base.input, location)
+                && matches!(steps.pop(), Some(PathStep::Index(_)))
+            {
+                out.insert(steps);
+            }
+        }
+    }
+    out
+}
+
+fn plan<'a>(policy: &'a Value, examples: &'a [Example], vary: Vary, first: &'a [Value]) -> Vec<(Base<'a>, Vec<Change>)> {
+    if vary == Vary::None || crate::examples::data(policy, examples, first).summary.failed > 0 {
+        return Vec::new();
+    }
+    bases(policy, examples, vary, first)
+        .into_iter()
+        .map(|base| {
+            let skip = subject_lists(policy, &base);
+            let changes = picked(base.input, base.report, vary, base.within.as_deref(), &skip);
+            (base, changes)
+        })
+        .collect()
 }
 
 /// What a report is built for in the second round, from `first`, the reports of the first round: those of [crate::examples::runs] followed by those of [inputs]. Each run is an input changed once. Nothing with [Vary::None], or while an example fails.
-pub fn runs(_policy: &Value, _examples: &[Example], _vary: Vary, _first: &[Value]) -> Vec<Example> {
-    Vec::new()
+pub fn runs(policy: &Value, examples: &[Example], vary: Vary, first: &[Value]) -> Vec<Example> {
+    plan(policy, examples, vary, first)
+        .into_iter()
+        .flat_map(|(base, changes)| {
+            changes.into_iter().map(move |change| Example {
+                name: base.on.clone(),
+                input: change.made(base.input),
+                params: base.params.clone(),
+                outcome: Value::Null,
+                variations: None,
+            })
+        })
+        .collect()
 }
 
 /// The findings, from `reports`: those of the first round, then those of [runs]. Empty with [Vary::None], or while an example fails.
-pub fn findings(_policy: &Value, _examples: &[Example], _vary: Vary, _reports: &[Value]) -> Vec<Finding> {
-    Vec::new()
+pub fn findings(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value]) -> Vec<Finding> {
+    let ran = crate::examples::runs(examples).len() + written(examples, vary).len();
+    let first = &reports[..ran.min(reports.len())];
+    let mut second = reports[first.len()..].iter();
+    let mut out: Vec<Finding> = Vec::new();
+    for (base, changes) in plan(policy, examples, vary, first) {
+        let mut mine: Vec<Finding> = Vec::new();
+        for change in changes {
+            let changed = second.next().unwrap_or(&Value::Null);
+            for one in found(base.report, changed, &change, policy) {
+                let text = format!("on {}, {}", base.on, said(&one, policy));
+                let said = change.said();
+                match mine.iter_mut().find(|finding| finding.text == text) {
+                    Some(finding) if finding.changes.contains(&said) => {}
+                    Some(finding) => finding.changes.push(said),
+                    None => mine.push(Finding {
+                        text,
+                        changes: vec![said],
+                    }),
+                }
+            }
+        }
+        out.extend(mine);
+    }
+    out
+}
+
+fn verb(row: &Value) -> &'static str {
+    if row["passed"] == true {
+        "passes"
+    } else {
+        "fails"
+    }
+}
+
+fn cause_words(row: &Value, named: bool) -> String {
+    match named {
+        true => format!(" with cause {}", row["cause"].as_str().unwrap_or("none")),
+        false => String::new(),
+    }
+}
+
+fn said(found: &Found, policy: &Value) -> String {
+    let check_of = |row: &Value| {
+        format!(
+            "{} of {}",
+            row["check"].as_str().unwrap_or_default(),
+            row["requirement"].as_str().unwrap_or_default()
+        )
+    };
+    let subject = |row: &Value| crate::outcome::row_subject_words(row, policy);
+    match found {
+        Found::Verdict(was, now) => {
+            let causes = was["passed"] != true && now["passed"] != true;
+            format!(
+                "{} {} {}{}, but {} it{}",
+                subject(was),
+                verb(was),
+                check_of(was),
+                cause_words(was, causes),
+                verb(now),
+                cause_words(now, causes)
+            )
+        }
+        Found::Items(was) => format!("{} fails {}, but on other items", subject(was), check_of(was)),
+        Found::New(now) => format!("{} has no row for {}, but fails it", subject(now), check_of(now)),
+        Found::Gone(was) => format!(
+            "{} {} {}, but has no row for it",
+            subject(was),
+            verb(was),
+            check_of(was)
+        ),
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -391,6 +629,28 @@ fn escaped(token: &str) -> String {
 }
 
 impl Change {
+    /// What the change does, with the place named as a path from the input, like `when deployments goes in reverse order` or `when the first 2 items of deployments move to the end`.
+    pub fn said(&self) -> String {
+        let place = crate::variations::name(&self.place, false);
+        match &self.kind {
+            Kind::Rotated(1) => format!("when the first item of {place} moves to the end"),
+            Kind::Rotated(by) => format!("when the first {by} items of {place} move to the end"),
+            Kind::Reversed => format!("when {place} goes in reverse order"),
+            Kind::LastCopiedAtEnd => format!("when {place} gets a copy of its last item at the end"),
+            Kind::FirstCopiedAtStart => {
+                format!("when {place} gets a copy of its first item at the start")
+            }
+            Kind::FieldCopied { key, copy } => {
+                let at = |field: &str| {
+                    let mut steps = self.place.clone();
+                    steps.push(PathStep::Key(field.to_string()));
+                    crate::variations::name(&steps, false)
+                };
+                format!("when {} appears as a copy of {}", at(copy), at(key))
+            }
+        }
+    }
+
     /// Where a location of the changed input came from in the input before the change, like `/xs/0` for `/xs/1` when `xs` was turned by one item. Any other location stays as it is.
     pub fn back(&self, location: &str) -> String {
         let Some(mut steps) = tokens(location) else {

@@ -71,7 +71,7 @@ fn reversed(edits: &[Edit], list: &[PathStep]) -> bool {
         .any(|edit| matches!(edit, Edit::GoesInReverseOrder { path } if path[..] == *list))
 }
 
-fn now(input: &Value, edits: &[Edit], place: &[PathStep]) -> Vec<PathStep> {
+pub(crate) fn now(input: &Value, edits: &[Edit], place: &[PathStep]) -> Vec<PathStep> {
     let mut out = Vec::new();
     for (at, step) in place.iter().enumerate() {
         let list = &place[..at];
@@ -506,7 +506,7 @@ fn picked(position: &Position, list: &str, count: usize) -> Result<usize, String
 }
 
 impl Edit {
-    fn place(&self) -> &[PathStep] {
+    pub(crate) fn place(&self) -> &[PathStep] {
         match self {
             Edit::Becomes { path, .. }
             | Edit::GoesMissing { path }

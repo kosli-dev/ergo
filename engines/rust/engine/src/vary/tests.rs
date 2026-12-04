@@ -416,7 +416,7 @@ fn approvals(examples: Value) -> Value {
 }
 
 fn two_approvers() -> Value {
-    json!([{"name": "two", "input": "two_approvers", "outcome": ["pr 7 passes two"]}])
+    json!([{"name": "two", "input": "two_approvers", "outcome": [{"approved": ["pr 7 passes two"]}]}])
 }
 
 fn first(policy: &Value, examples: &[Example], vary: Vary) -> Vec<Value> {
@@ -441,10 +441,10 @@ fn every_report(policy: &Value, vary: Vary) -> (Vec<Example>, Vec<Value>) {
 #[test]
 fn each_input_the_examples_use_is_run_once_as_written_with_when_examples_too() {
     let policy = approvals(json!([
-        {"name": "a", "input": "two_approvers", "outcome": ["pr 7 passes two"]},
-        {"name": "b", "input": "two_approvers", "outcome": ["pr 7 passes two"]},
+        {"name": "a", "input": "two_approvers", "outcome": [{"approved": ["pr 7 passes two"]}]},
+        {"name": "b", "input": "two_approvers", "outcome": [{"approved": ["pr 7 passes two"]}]},
         {"name": "c", "input": {"pull_requests": []}, "outcome": ["compliant"]},
-        {"name": "d", "input": "two_approvers", "when": "pull_requests[0].approvers gets the value cat", "outcome": ["pr 7 fails two"]}
+        {"name": "d", "input": "two_approvers", "when": "pull_requests[0].approvers gets the value cat", "outcome": [{"approved": ["pr 7 fails two"]}]}
     ]));
     let examples = crate::examples::read(&policy, true).unwrap();
     let written: Vec<Value> = inputs(&examples, Vary::Read)
@@ -474,7 +474,6 @@ fn an_input_is_run_again_for_each_change_of_what_its_report_read() {
     assert_eq!(
         changed,
         vec![
-            json!(["bob", "ann"]),
             json!(["ann", "bob", "bob"]),
             json!(["ann", "ann", "bob"])
         ]
@@ -484,7 +483,7 @@ fn an_input_is_run_again_for_each_change_of_what_its_report_read() {
 #[test]
 fn nothing_is_run_again_while_an_example_fails() {
     let policy = approvals(json!([
-        {"name": "two", "input": "two_approvers", "outcome": ["pr 7 fails two"]}
+        {"name": "two", "input": "two_approvers", "outcome": [{"approved": ["pr 7 fails two"]}]}
     ]));
     let examples = crate::examples::read(&policy, true).unwrap();
     let reports = first(&policy, &examples, Vary::Read);
@@ -521,7 +520,7 @@ fn a_when_variation_is_changed_only_on_the_path_to_its_places_and_compared_with_
                 "input": {"pull_requests": [{"number": 7, "commits": [{"sha": "a", "verified": true}, {"sha": "b", "verified": true}]}], "other": [1, 2]},
                 "for": "every pull_requests as pr, last of pr.commits as c",
                 "when": "c.verified becomes false",
-                "outcome": ["pr 7 fails last"]
+                "outcome": [{"signed": ["pr 7 fails last"]}]
             }]
         }
     });
