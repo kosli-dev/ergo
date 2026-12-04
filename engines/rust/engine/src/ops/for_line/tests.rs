@@ -6086,3 +6086,68 @@ fn a_sentence_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of
         assert!(super::reads_alias(&lowered(text), "x"), "{text}");
     }
 }
+
+fn faults_before_any_item(
+    for_line: &str,
+    sentence: &str,
+    subject: Value,
+    params: Value,
+) -> Vec<(crate::cause::Cause, String)> {
+    let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+    let parsed = ergo_policy_sentences::parse_check(sentence)
+        .unwrap()
+        .assertions;
+    let checked = super::lower_for(
+        &line,
+        &parsed,
+        &["p".to_string()],
+        &crate::lower::Scope::new(),
+    )
+    .unwrap();
+    let crate::ops::Check::For(line) = checked else {
+        panic!("not a for line");
+    };
+    let input = json!({"things": [subject], "m": null});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &input["things"][0],
+            location: crate::path::Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: std::collections::BTreeMap::new(),
+    };
+    let forms = super::root_forms(&line.sentences[0].check);
+    let mut found: Vec<(crate::cause::Cause, String)> =
+        crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, &ctx));
+    for clause in crate::ops::reading_walked_roots(|| {
+        super::sentence_roots_listed(&line.sentences[0].check, &ctx)
+    }) {
+        found.push((clause.cause, clause.text));
+    }
+    found
+}
+
+#[test]
+fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_before_any_item() {
+    for sentence in [
+        "count of zw whose k is in $params.m named by x is at most x.n",
+        "count of zw whose k is in $input.m named by x is at most x.n",
+        "count of zw whose k is in $params.m named by x is at most 5",
+        "count of zw.k that is in $params.m named by x is at most 5",
+        "count of tests whose $params.m named by x.k exists is 0",
+    ] {
+        assert_eq!(
+            faults_before_any_item(
+                "every xs, if any, as x",
+                sentence,
+                json!({"xs": [], "zw": [{"k": 1}], "tests": []}),
+                json!({}),
+            ),
+            vec![],
+            "{sentence}"
+        );
+    }
+}
