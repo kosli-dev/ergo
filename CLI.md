@@ -535,7 +535,7 @@ warning: no example shows approver_set of approved passing
 2 examples: 1 passed, 1 failed
 ```
 
-When an expected line says `fails` and the row passed, the report's line has no message to show, so `ergo test` adds a line under it with what the row read, named as the report names it and written as a failed row's message writes its values, in the order of the row's `inputs`. With `d2` set to `approver: cat` and `author: ann`, and `deployment d2 fails not_self_approved` expected, it prints:
+When an expected line says `fails` and the row passed, the report's line has no message to show, so `ergo test` adds a line under it with what the row read, named as the report names it and written as a failed row's message writes its values, in the order of the row's `inputs`, with `is missing` for a field the row found missing. An `is out of scope` line on an in-scope row gets it too. With `d2` set to `approver: cat` and `author: ann`, and `deployment d2 fails not_self_approved` expected, it prints:
 
 <!-- ergo-run: cli-test-read role=file path=read.yaml normalise=ergo_spec -->
 
