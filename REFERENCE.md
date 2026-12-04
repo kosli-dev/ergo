@@ -263,6 +263,17 @@ Every line is read on the input as written, so the second line never sees the ch
 
 `ergo test` shows it as `pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now in reverse order`, and a field that appears as `pull_requests[0].approved_at is now added as "2026-01-01"`. The limit of 100 counts the variations of all the lines together. The `for` line's aliases can be read in any line, and an alias that no line reads is still refused. `ergo test` refuses an empty list and a line that isn't text, and names a line of a list by its number, like `when line 2: unknown name $foo`.
 
+A line is made under each item of the last `for` item whose alias it reads, in its path or its value, and once for the whole example when it reads none. With two pull requests, the lines below change the last commit of each and put `pull_requests` in reverse order once, in one variation:
+
+```yaml
+      for: every pull_requests as pr, last of pr.commits as c
+      when:
+        - c.verified becomes false
+        - pull_requests goes in reverse order
+```
+
+`ergo test` shows it as `pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests is now in reverse order`: the changes under the `for` line first, then those of the lines that read none of its aliases. In the same way, `pr.commits goes in reverse order` under `for: every pull_requests as pr, every pr.commits as c` reverses the commits of each pull request once. A line whose value reads an alias, like `deployments[0].x becomes d.author` under `for: every deployments as d`, is made under each deployment, so with two deployments or more it changes its place more than once and doesn't fit.
+
 An object or a list can't be written in a line. Give it a name under `tests.values`, which every example shares, and write `the value` and the name where the value goes. With `peer_reviewed`, whose check `peer` is `review.state is "APPROVED"` and `review.author.login does not equal author.login` under `for: some reviews as review`, on each `pull request` identified by `number`:
 
 ```yaml
