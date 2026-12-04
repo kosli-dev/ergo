@@ -21,6 +21,19 @@ fn the_commands_list_has_report_and_violations_each_on_its_own_line() {
 }
 
 #[test]
+fn help_says_what_test_watch_does() {
+    let text = help(Some("en_US.UTF-8"));
+    assert!(
+        text.contains("ergo test <policy file> [--strict] [--watch]"),
+        "{text}"
+    );
+    assert!(
+        text.contains("test --watch runs the examples again each time a file it read changes"),
+        "{text}"
+    );
+}
+
+#[test]
 fn the_first_line_of_help_has_the_therefore_sign_in_a_utf8_locale() {
     let text = help(Some("en_US.UTF-8"));
     assert!(
