@@ -392,6 +392,15 @@ fn acknowledging(policy: &Value, examples: &[Example], base: &Base) -> Vec<Ack> 
                 .filter_map(made_by)
                 .map(|(sort, place)| (sort, place.to_vec()))
                 .collect(),
+            Some((example, variation)) if std::ptr::eq(other, example) => variation
+                .edits
+                .iter()
+                .filter_map(made_by)
+                .map(|(sort, place)| {
+                    let place = crate::variations::now(&variation.input, &variation.edits, place);
+                    (sort, place)
+                })
+                .collect(),
             Some((example, variation))
                 if other.input == example.input
                     && other.params == example.params
