@@ -830,30 +830,46 @@ fn picked_spot<'a>(position: &Position, path: &Path, env: &Env<'a>) -> Result<Sp
     Ok(reached[index].clone())
 }
 
+fn made(mut nodes: Vec<Node>, here: &[usize], lines: &[Placed], env: &Env) -> Result<Node, String> {
+    for at in here {
+        nodes.push(change(lines[*at].1, env)?);
+    }
+    Ok(Node::All(nodes))
+}
+
 fn node<'a>(
     items: &'a [ExampleForItem],
     at: usize,
+    carried: &[usize],
     lines: &[Placed],
     env: &Env<'a>,
 ) -> Result<Node, String> {
-    let mut nodes = Vec::new();
+    let here: Vec<usize> = (0..lines.len())
+        .filter(|index| carried.contains(index) || lines[*index].0 == at)
+        .collect();
     match items.get(at) {
-        None => {}
+        None => made(Vec::new(), &here, lines, env),
         Some(ExampleForItem::Walk {
             choices,
             member,
             path,
             alias,
         }) => {
-            let inside = env
-                .walk(path, *member, false)?
+            let spots = env.walk(path, *member, false)?;
+            let once = matches!(choices, Choices::OneOf) || spots.len() == 1;
+            let (inner, outer): (&[usize], &[usize]) = match once {
+                true => (&here, &[]),
+                false => (&[], &here),
+            };
+            let inside = spots
                 .into_iter()
-                .map(|spot| node(items, at + 1, lines, &env.bound(alias, spot)))
+                .map(|spot| node(items, at + 1, inner, lines, &env.bound(alias, spot)))
                 .collect::<Result<_, _>>()?;
-            nodes.push(match choices {
+            let walked = match choices {
                 Choices::Every => Node::All(inside),
                 Choices::OneOf => Node::Any(inside),
-            });
+            };
+            made(vec![walked], outer, lines, env)
         }
         Some(ExampleForItem::Pick {
             position,
@@ -861,13 +877,9 @@ fn node<'a>(
             alias,
         }) => {
             let spot = picked_spot(position, path, env)?;
-            nodes.push(node(items, at + 1, lines, &env.bound(alias, spot))?);
+            node(items, at + 1, &here, lines, &env.bound(alias, spot))
         }
     }
-    for line in made_at(lines, at) {
-        nodes.push(change(line, env)?);
-    }
-    Ok(Node::All(nodes))
 }
 
 fn at<'a>(value: &'a mut Value, place: &[PathStep]) -> Option<&'a mut Value> {
@@ -1183,7 +1195,7 @@ pub fn make(
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();
-    let node = node(items, 0, &placed(items, when), &env).map_err(fit)?;
+    let node = node(items, 0, &[], &placed(items, when), &env).map_err(fit)?;
     let made: Vec<Variation> = node
         .choices()
         .iter()
