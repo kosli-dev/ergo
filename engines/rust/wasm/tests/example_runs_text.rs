@@ -1,7 +1,5 @@
 use ergo_policy_engine::SPEC;
-use ergo_policy_wasm::{
-    example_results_text, example_runs_text, example_second_runs_text, outcome_text, report_text,
-};
+use ergo_policy_wasm::{example_results_text, example_runs_text, outcome_text, report_text};
 use serde_json::{Value, json};
 
 fn policy_with(examples: Value) -> String {
