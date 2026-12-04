@@ -422,16 +422,43 @@ fn steps_in(input: &Value, location: &str) -> Option<Vec<PathStep>> {
     Some(steps)
 }
 
+fn members_by_field(policy: &Value) -> BTreeSet<String> {
+    use crate::reading::{Id, Source};
+    let read = crate::policy::Policy::read(policy);
+    let reading = crate::reading::Reading::of(&read);
+    reading
+        .infos
+        .keys()
+        .filter(|name| {
+            reading.lowered(name).is_some_and(|lowered| {
+                matches!(lowered.id, Some(Id::Path(_) | Id::Value))
+                    && matches!(
+                        lowered.source,
+                        Source::Root { member: true, .. } | Source::Child { member: true, .. }
+                    )
+            })
+        })
+        .cloned()
+        .collect()
+}
+
 fn subject_lists(policy: &Value, base: &Base) -> BTreeSet<Vec<PathStep>> {
     let by_place = crate::ids_by_place(policy);
+    let by_field = members_by_field(policy);
     crate::subjects::placed(policy, base.input, base.params)
         .into_iter()
         .filter(|one| !by_place.contains(&one.subject))
         .flat_map(|one| {
             let steps = steps_in(base.input, &one.location).unwrap_or_default();
             let from = steps_in(base.input, &one.base).map_or(0, |steps| steps.len());
+            let members = by_field
+                .contains(&one.subject)
+                .then(|| steps.len().checked_sub(1))
+                .flatten()
+                .filter(|at| matches!(steps[*at], PathStep::Key(_)));
             (from..steps.len())
                 .filter(|at| matches!(steps[*at], PathStep::Index(_)))
+                .chain(members)
                 .map(|at| steps[..at].to_vec())
                 .collect::<Vec<_>>()
         })
