@@ -808,6 +808,50 @@ fn the_rows_of_a_subject_named_by_its_key_are_matched_by_its_place() {
 }
 
 #[test]
+fn rows_that_share_an_id_are_compared_as_a_set_not_by_their_order() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "every pull_requests", "identified_by": "number"}},
+        "requirements": {"r": {"subject": "pr", "checks": {"ok": "ok is true"}}}
+    });
+    let input = json!({"pull_requests": [
+        {"number": 7},
+        {"number": 7, "ok": false},
+        {"number": 8, "ok": true}
+    ]});
+    assert!(found_on(&policy, &input, &on(&["pull_requests"], 3, Kind::Rotated(1))).is_empty());
+    assert!(found_on(&policy, &input, &on(&["pull_requests"], 3, Kind::Reversed)).is_empty());
+}
+
+#[test]
+fn a_row_that_shares_an_id_and_moves_is_still_a_finding() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "every pull_requests", "identified_by": "number"}},
+        "requirements": {"r": {"subject": "pr", "checks": {"ok": "ok is true"}}}
+    });
+    let input = json!({"pull_requests": [
+        {"number": 7},
+        {"number": 7, "ok": false},
+        {"number": 8, "ok": true}
+    ]});
+    let changed = json!({"pull_requests": [
+        {"number": 7, "ok": true},
+        {"number": 7, "ok": false},
+        {"number": 8, "ok": true}
+    ]});
+    assert_eq!(
+        found_between(
+            &policy,
+            &input,
+            &changed,
+            &on(&["pull_requests"], 3, Kind::Rotated(1))
+        ),
+        vec!["pr 7 fails ok of r, but passes it"]
+    );
+}
+
+#[test]
 fn an_object_whose_members_are_subjects_identified_by_a_field_gets_no_copied_member() {
     let policy = json!({
         "ergo_spec": crate::SPEC,
