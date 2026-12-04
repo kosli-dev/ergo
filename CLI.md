@@ -894,6 +894,64 @@ finding: on input one_approver, pr 8 fails two of approved, but passes it
 
 The check counts approvers, so one more approver breaks the first example and fixes the second: the author meant `count of approvers is at least 2`. Each change is said once under the row it moved. `--vary` finds only what the inputs show, so with every commit verified it can't show that a check depends on the order of the commits.
 
+`--vary read` and `--vary all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort. A tie fails the check with cause `ambiguous`, on purpose. With this policy in `tie.yaml`:
+
+<!-- ergo-run: cli-vary-tie role=file path=tie.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9-dev
+subjects:
+  rel:
+    from: every rels
+    identified_by: id
+requirements:
+  r:
+    subject: rel
+    checks:
+      c:
+        for: first of xs sorted by rel as x
+        assert: x.id is "b"
+tests:
+  inputs:
+    b_first:
+      rels:
+        - id: s1
+          xs: [{id: a, rel: 3}, {id: b, rel: 1}]
+    a_first:
+      rels:
+        - id: s2
+          xs: [{id: a, rel: 1}, {id: b, rel: 3}]
+  examples:
+    - name: b sorts first
+      input: b_first
+      outcome:
+        - r:
+            - rel s1 passes c
+    - name: a sorts first
+      input: a_first
+      outcome:
+        - r:
+            - rel s2 fails c
+```
+
+`ergo test --vary read tie.yaml` turns `xs` and finds nothing. `ergo test --vary all tie.yaml` also copies the item the `for` line picks, so two items tie on `rel`, and it exits 1 and prints:
+
+<!-- ergo-run: cli-vary-tie role=command run=`code=; ergo test --vary read tie.yaml >/dev/null && code=0 && { ergo test --vary all tie.yaml || code=$?; }; test "$code" = 1` -->
+
+<!-- ergo-run: cli-vary-tie role=output -->
+
+```
+passed: b sorts first
+passed: a sorts first
+finding: on input b_first, rel s1 passes c of r, but fails it
+  when rels[0].xs gets a copy of its last item at the end
+finding: on input a_first, rel s2 fails c of r with cause value, but fails it with cause ambiguous
+  when rels[0].xs gets a copy of its first item at the start
+2 examples: 2 passed, 0 failed, 2 findings
+```
+
+Anything else `--vary all` finds that `--vary read` doesn't is a bug: please report it.
+
 ### Run the examples on `ergo.rego`
 
 **Experimental, from 0.5.0.** `ergo test` builds each example's report with the Rust engine. A policy that runs on `ergo.rego` can be tested on it instead, with `--engine rego`, so a difference between the two engines shows up as a failing example. It needs [`opa`](https://www.openpolicyagent.org/docs/#1-download-opa) and a copy of `ergo.rego`, like the one you use in production. Only where the reports come from changes: the lines, the missing checks and the exit codes stay the same. With `ergo.rego` and `policy.yaml`, the policy with two examples above, in the current folder, `ergo test --engine rego --ergo-rego ergo.rego policy.yaml` prints:
