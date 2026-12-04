@@ -241,6 +241,15 @@ The report must stay byte-identical for the same policy and input, whatever orde
   5. A version number in a message is a hint and never a check, like the pinned release in the `curl` line of the message for a missing `ergo.rego`.
 - Don't cut a message as text. Today messages are built from finished text and then split again on `; `, `, and ` and `item `, which is why a quoted `; ` or a name that looks like an item gives a wrong reading (#694 moves messages to parts). `.github/message-cuts.sh` counts those cuts in `engines/rust/engine/src` and `engines/rego/src`, per named pattern and per file. CI runs `.github/message-cuts.sh --against origin/main` on pull requests, which counts the same cuts in the base branch's tree and fails when any pattern, or the total, is higher in your tree, and prints the lines you added. Your own net change decides, so two pull requests that each remove a cut never conflict. When a cut is truly needed, list its pattern name in `.github/message-cuts.allow` (empty by default) and say why in the pull request. `.github/message-cuts_test.sh` tests it.
 
+## Leave it better than you found it
+
+A change that touches code listed in a clean-up issue does that clean-up for what it touched, so the work is spread over the useful changes and never needs a stretch of its own. Today that means two issues. When a change touches a function that still cuts finished message text (#694), it builds that message from clauses. When it touches a file, function or area that the Epic #644 lists, it does that task for it.
+
+- The clean-up is its own commit, before the failing test of the change, with no change in behaviour: every report stays byte-identical and the spec cases pass before and after.
+- If converting what the change touches is more than a few dozen lines, leave it and say so in the pull request.
+- Say what the pull request left behind, like `cuts: Rust 27 to 25, Rego 82 to 80`, and tick the box in #644 for a task it did. `.github/message-cuts.sh --against origin/main` already fails a pull request that adds a cut.
+- Measure Wasm memory for anything that runs on every row, as for any change.
+
 ## Spec rules
 
 - Ergo must be easy to reimplement outside Rego. Prefer rules that a TypeScript or Python version can follow to the same report over OPA behaviour.
