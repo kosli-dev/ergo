@@ -47,6 +47,19 @@ test_a_root_read_through_a_subject_key_stands_in_for_a_value_so_each_item_is_sti
 	}
 }
 
+test_a_walk_whose_root_is_read_through_a_subject_key_says_the_root_once_and_then_each_item_it_cant_read if {
+	pr := {"key": "b", "tests": [{"v": 1}, {}]}
+	every row in [[["$$input", "m", _subject_key_step], "$input.m named by pr.key is missing"], [["$$params", "m", _subject_key_step], "$params.m named by pr.key is missing"]] {
+		[root, said] := row
+		whose := {"op": "every", "path": ["tests"], "check": {"op": "present", "path": ["x"]}, "if_any": false, "whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": root}]}
+		that := {"op": "every", "path": ["tests", "v"], "check": {"op": "present", "path": ["x"]}, "if_any": true, "whose": [{"op": "compare", "cmp": "eq", "left": [], "right": root}]}
+		every check in [whose, that] {
+			r := ergo._walk_row(check, pr) with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_document as {"m": {"a": 1}} with data.ergo_params as {"m": {"a": 1}}
+			[x.text | some x in r.root_msgs] == [said, "item 2 of tests: v is missing"]
+		}
+	}
+}
+
 test_a_root_read_through_a_key_the_item_holds_has_no_stand_in_because_each_item_reads_its_own_root if {
 	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["$$params", "m", {"named_by_field": "k"}]}
 	ergo._root_stand_in(c) == c
