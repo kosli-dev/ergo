@@ -409,6 +409,39 @@ In the `actual:` block, a failed row that an expected `fails` line names is writ
 
 The last lines warn about each check that no example shows failing, or none shows passing, counting only the examples that passed. `--strict` makes a warning fail the run, for CI. `ergo test` exits 0 when every example passed, 1 when one failed or, with `--strict`, when there's a warning, and 2 when the policy file can't be read or its examples are written wrong, like two examples with the same name, a field under `tests` it doesn't know, an `input` written as text that names no input in `tests.inputs`, a `when` line that names no value in `tests.values` after `the value`, like `no value named author_aproval in tests.values`, a name in `tests.values` that a line can't write, `examples` or `example_params` still at the top level of the policy (they are `tests.examples` and `tests.params` now), no examples at all, where the Rust engine also names each top-level field it doesn't take, like `test` written in place of `tests`, and `--engine rego` doesn't, or an outcome that is empty, isn't a list, or has a heading with no status and no lines. It reads an example's `when`, a line or a list of lines, and its `for` line ([REFERENCE.md](REFERENCE.md#examples)) and exits 2 for a `when` that is not a line or a list of lines, and for an empty list, like `example a: when lists no lines`, and for a line that isn't text, doesn't read or is written wrong, with its message after `when: `, `when line 2: ` for a line of a list, or `for: `, like `example a: when: in a when line, write one of instead of some`, for a `for` line with no `when` line, and for a `for` line alias that nothing reads, like `example a: for: nothing reads the alias d`. An example with a `when` line runs once for each variation of its input that its lines make, and never on the input as written. It passes when its outcome agrees on every one of them. When it doesn't, the example fails with how many variations disagree, like `the outcome doesn't agree on 2 of 3 variations`, then the variations that broke it, in the order they are made, each on its own line as what changed, like `deployments[0].approvers is now ["ann", "bob", "cat"]`, where a list over 5 items after a `gets` shows the added item between its neighbours and counts the others, like `[2 items, "dan", "ann", "eve", "fay"]`, a list put in reverse order as `pull_requests[0].commits is now in reverse order`, after every other change of its variation, and a field that appears as `pull_requests[0].approved_at is now added as "2026-01-01"`, with each thing that didn't agree on a line under it, like `the report says deployment d1 fails not_by_author with cause value because ...` or `no line says deployment d2 fails has_ticket because ticket is missing`, and last the example's expected lines ([REFERENCE.md](REFERENCE.md#examples) shows one). It lists the first three, and `and N more` counts the others that broke it. [`--max-count`](#run-a-policy) says how many, like `--max-count 10` or `--max-count all`. What the report says names the row's cause after `with cause`, and an outcome line can name it too, like `deployment d1 fails not_by_author with cause value`, which `ergo report --format outcome` doesn't print. In an example with a `when` line, name the cause and leave out `because`: the message usually changes from one variation to the next, and a `because` must match it whole on each. The variations that agree aren't listed, but on a terminal `--show all` lists every variation of every example, marked `✓` or `✗` in the order they are made, and `--max-count` caps those too, with `and N more` counting the rest. Piped, the output lists only the variations that broke an example, whatever `--show` says. An example whose change doesn't fit its input, changes nothing, or makes more than 100 variations fails with that message, like `the change doesn't fit the input: deployments[0].aprovers is missing`, and the run exits 1, not 2, because that depends on the input. With `--engine rego`, every variation's report comes from `ergo.rego`, in the same single run of `opa`. When every example fails on its change, no report is built, so the `engine:` line isn't printed. It also refuses a YAML policy file that writes a key twice in the same mapping anywhere inside `tests`, like two `outcome` keys in one example, because the second would replace the first and the example would lose its lines without a word. A JSON policy file isn't checked for that yet, and neither is a mapping that writes a key twice outside `tests` and that an alias brings into it. `ergo report --format outcome` exits 2 for a report it can't show yet, and with `--fail` it exits 3 for a policy written wrong, as it does without `--format`.
 
+`ergo test policy.yaml --watch` runs every example, and again each time a file it read changes: the policy file it was given and, with `--engine rego`, the `ergo.rego` file. It keeps going until you press Ctrl-C, and has no exit code of its own while it runs. On a terminal it clears the screen before each run, and piped it prints an empty line between runs. Each run ends with a line that names the files, like `watching policy.yaml, Ctrl-C to stop`, or `watching policy.yaml and ergo.rego, Ctrl-C to stop`. A file that doesn't read, like a YAML file saved half way, prints the error `ergo test` prints without `--watch` and the watch goes on, so the next save is read as usual. A run starts a fraction of a second after the save. It reads the policy again on every run, so a file that goes missing for a moment, as it does when an editor saves by replacing it, only costs one error line. A policy on standard input can't be watched, so `--watch` with `-` exits 2 with `--watch can't watch the policy on standard input`, and `--watch` is refused with `report` and `violations`. A watch never exits by itself, so `.github/docs-run.sh` can't run it and this output is from a real run, piped, with the `policy.yaml` above. The file was saved three times after the start: with `deployment d2 passes approver_set` written `fails`, with only the text `tests: [`, and as it was at first.
+
+```
+passed: a deployment needs an approver
+passed: nobody approves their own deployment
+2 examples: 2 passed, 0 failed
+watching policy.yaml, Ctrl-C to stop
+
+failed: a deployment needs an approver
+  the report says deployment d2 passes approver_set
+  expected:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+        - deployment d2 fails approver_set
+  actual:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+        - deployment d2 passes approver_set
+passed: nobody approves their own deployment
+warning: no example shows approver_set of approved failing
+warning: no example shows approver_set of approved passing
+2 examples: 1 passed, 1 failed
+watching policy.yaml, Ctrl-C to stop
+
+ergo: the policy file policy.yaml isn't valid YAML: while parsing a node, did not find expected node content at byte 8 line 2 column 1
+watching policy.yaml, Ctrl-C to stop
+
+passed: a deployment needs an approver
+passed: nobody approves their own deployment
+2 examples: 2 passed, 0 failed
+watching policy.yaml, Ctrl-C to stop
+```
+
 A child subject's line names its parent after its id, with `in`, every time, and a grandchild's names its grandparent after that. With this policy in `artifacts.yaml`:
 
 <!-- ergo-run: cli-artifacts-outcome,cli-artifacts-test role=file path=artifacts.yaml normalise=ergo_spec -->

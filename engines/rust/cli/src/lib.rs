@@ -7,6 +7,7 @@ pub mod opa;
 pub mod output;
 pub mod pretty;
 pub mod version;
+pub mod watch;
 
 use args::{Command, Engine, Format, Parsed, StdinFormat};
 use ergo_policy_engine::examples;
@@ -111,7 +112,7 @@ Usage: ergo <command> --policy <file> --input <file> [--params <file>] [--compac
        ergo report|violations ... --policy|--input|--params - --stdin-format json|yaml
        ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]
        ergo report --format pretty ... [--show failed|all] [--color auto|always|never]
-       ergo test <policy file> [--strict] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
+       ergo test <policy file> [--strict] [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
        ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]
 
 Commands:
@@ -130,6 +131,12 @@ The output is pretty-printed with sorted keys; --compact prints one line.
 Experimental: --format outcome prints the report as outcome lines in YAML,
 ready to paste into an example. test --strict also fails when no example
 shows a check failing, or none shows it passing.
+
+test --watch runs the examples again each time a file it read changes: the
+policy and, with --engine rego, the ergo.rego file. It clears a terminal before
+each run, prints an empty line between runs when piped, names the files it
+watches, keeps going after a file that doesn't read, and stops with Ctrl-C. It
+can't watch a policy read from standard input.
 
 Under a failed example with a when line, test lists the variations that
 broke it, the first 3, then \"and N more\". With --show all on a terminal it
@@ -307,6 +314,30 @@ fn test(
         0 => Outcome::Print(text),
         code => Outcome::PrintAndFail(text, code),
     })
+}
+
+/// The options of `ergo test --watch` when `arguments` ask for it, and `None` for any other command line, including a wrong one. [run_with] ignores `--watch` and runs the examples once, so a caller that wants the watch asks here first and then calls [watch_with].
+pub fn watching(arguments: &[String]) -> Option<args::TestOptions> {
+    match args::parse(arguments) {
+        Ok(Parsed::Test(options)) if options.watch => Some(options),
+        _ => None,
+    }
+}
+
+/// Runs the examples of `options`, prints each run to `out` and its failures to `err`, and runs them again each time `wait` returns `true`. It reads the policy again on every run, so a save is read as it is.
+pub fn watch_with(
+    options: args::TestOptions,
+    environment: &Environment,
+    terminal: &Terminal,
+    out: &mut dyn std::io::Write,
+    err: &mut dyn std::io::Write,
+    wait: &mut dyn FnMut() -> bool,
+) -> std::io::Result<()> {
+    let files = watch::files(&options, environment);
+    let mut run = || match test(options.clone(), environment, terminal)? {
+        Outcome::Print(text) | Outcome::PrintAndFail(text, _) => Ok(text),
+    };
+    watch::forever(&files, terminal.stdout, &mut run, out, err, wait)
 }
 
 /// Runs the tool for the given arguments, without the program name, with the environment variables in `environment`, and as if stdout were not a terminal, with no `NO_COLOR` and no locale.
