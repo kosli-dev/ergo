@@ -1460,12 +1460,7 @@ fn read_with(check: &str, input: Value, params: Value, id: &str) -> Vec<String> 
 }
 
 fn read_on(check: &str, deployment: Value) -> Vec<String> {
-    read_with(
-        check,
-        json!({"deployments": [deployment]}),
-        json!({}),
-        "d1",
-    )
+    read_with(check, json!({"deployments": [deployment]}), json!({}), "d1")
 }
 
 fn passes_and_read(read: &str) -> Vec<String> {
@@ -1641,8 +1636,7 @@ fn a_location_that_does_not_reach_into_the_input_says_the_value_as_the_report_gi
 }
 
 #[test]
-fn a_location_that_stops_at_a_value_that_holds_no_field_says_the_value_as_the_report_gives_it()
-{
+fn a_location_that_stops_at_a_value_that_holds_no_field_says_the_value_as_the_report_gives_it() {
     let row = json!({"passed": true, "inputs": [
         {"name": "p.q", "value": null, "locations": ["/deployments/0/p"]}
     ]});

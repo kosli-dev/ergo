@@ -466,63 +466,42 @@ fn agrees(row: &Value, line: &Line) -> bool {
             .is_none_or(|because| row["message"] == because.as_str())
 }
 
-fn last_step(name: &str) -> String {
-    if let Some(rest) = name.strip_prefix("item ")
-        && let Some(number) = rest.split(' ').next()
-        && rest[number.len()..].starts_with(" of ")
-        && let Ok(number) = number.parse::<usize>()
-    {
-        return number.saturating_sub(1).to_string();
+type Given<'a> = Option<(&'a Value, &'a Value)>;
+
+fn reached<'a>(location: &str, (input, params): (&'a Value, &'a Value)) -> Option<&'a Value> {
+    match location.strip_prefix("$params:") {
+        Some(inside) => params.pointer(inside),
+        None => input.pointer(location),
     }
-    let mut start = 0;
-    let mut quoted = false;
-    for (at, character) in name.char_indices() {
-        match character {
-            '"' => quoted = !quoted,
-            '.' if !quoted => start = at + 1,
-            _ => {}
-        }
-    }
-    let step = name[start..].trim_end_matches("[]");
-    step.strip_prefix('"')
-        .and_then(|inner| inner.strip_suffix('"'))
-        .unwrap_or(step)
-        .to_string()
 }
 
-fn stops_before_its_field(input: &Value, name: &str) -> bool {
-    let step = last_step(name);
-    let locations: Vec<&str> = input["locations"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .collect();
-    input["value"].is_null()
+fn stops_before_its_field(entry: &Value, given: Given) -> bool {
+    let (Some(given), Some(locations)) = (given, entry["locations"].as_array()) else {
+        return false;
+    };
+    entry["value"].is_null()
         && !locations.is_empty()
-        && !locations.iter().any(|location| {
+        && locations.iter().all(|location| {
             location
-                .rsplit('/')
-                .next()
-                .is_some_and(|last| last.replace("~1", "/").replace("~0", "~") == step)
+                .as_str()
+                .and_then(|location| reached(location, given))
+                .is_some_and(|value| value.is_object() || value.is_array())
         })
 }
 
-type Given<'a> = Option<(&'a Value, &'a Value)>;
-
-fn what_it_read(row: &Value, _given: Given) -> Option<String> {
+fn what_it_read(row: &Value, given: Given) -> Option<String> {
     let read: Vec<String> = row["inputs"]
         .as_array()
         .into_iter()
         .flatten()
-        .filter_map(|input| {
-            let name = input["name"].as_str()?;
-            input.get("value")?;
+        .filter_map(|entry| {
+            let name = entry["name"].as_str()?;
+            entry.get("value")?;
             Some(crate::ops::message::one_line(
-                &if stops_before_its_field(input, name) {
+                &if stops_before_its_field(entry, given) {
                     format!("{name} is missing")
                 } else {
-                    crate::ops::message::is(name, &input["value"])
+                    crate::ops::message::is(name, &entry["value"])
                 },
             ))
         })
