@@ -656,6 +656,46 @@ pub fn line_for(row: &Value, policy: &Value) -> Result<Option<String>, String> {
     .map(Some)
 }
 
+fn line_in_form(
+    row: &Value,
+    policy: &Value,
+    forms: &[(String, CheckLine)],
+) -> Result<Option<String>, String> {
+    if left_out(row) {
+        return Ok(None);
+    }
+    let positions = crate::ids_by_position(policy);
+    let parts = row_parts(row, policy, &positions)?;
+    let requirement = row["requirement"].as_str().unwrap_or_default();
+    let form = forms.iter().find(|(name, line)| {
+        name == requirement
+            && !line.passes
+            && !parts.passes
+            && parts.check != APPLIES
+            && line.subject == parts.subject
+            && same_ids(line.id.as_ref(), parts.id.as_ref())
+            && line.check == parts.check
+            && line.parents.len() == parts.parents.len()
+            && line
+                .parents
+                .iter()
+                .zip(&parts.parents)
+                .all(|((x, i), (y, j))| x == y && same_id(i, j))
+    });
+    let Some((_, form)) = form else {
+        return read_back(row, policy, &parts, &positions).map(Some);
+    };
+    let line = CheckLine {
+        cause: form
+            .cause
+            .as_ref()
+            .and_then(|_| row["cause"].as_str().map(str::to_string)),
+        because: form.because.as_ref().and(parts.because.clone()),
+        ..parts
+    };
+    read_back(row, policy, &line, &positions).map(Some)
+}
+
 fn read_back(
     row: &Value,
     policy: &Value,
@@ -785,6 +825,10 @@ pub struct Region {
     pub requirements: BTreeSet<String>,
     /// Checks, as requirement and check, as a check line covers one.
     pub checks: BTreeSet<(String, String)>,
+    /// Requirements whose every row is shown, as a group of lines, because a heading names a check the requirement lacks, like a typo in a check name. A line that is unreadable for another reason adds none.
+    pub listed: BTreeSet<String>,
+    /// The failing lines an example expects, as requirement and line: a failed row they name is written in the form of its line, with `with cause` and `because` only when the line has them.
+    pub forms: Vec<(String, CheckLine)>,
 }
 
 /// The whole outcome of a report made from `policy`, as `ergo report --format outcome` prints it, or why a row can't be shown yet.
@@ -885,9 +929,11 @@ fn items(
     let requirements = report["requirements"].as_object().into_iter().flatten();
     for (name, entry) in requirements {
         let whole = region.compliant || region.requirements.contains(name);
-        let covers =
-            |check: &str| whole || region.checks.contains(&(name.clone(), check.to_string()));
-        if !whole && !region.checks.iter().any(|(r, _)| r == name) {
+        let listed = region.listed.contains(name);
+        let covers = |check: &str| {
+            whole || listed || region.checks.contains(&(name.clone(), check.to_string()))
+        };
+        if !whole && !listed && !region.checks.iter().any(|(r, _)| r == name) {
             continue;
         }
         let mut lines = Vec::new();
@@ -918,7 +964,7 @@ fn items(
                 }
                 said_before.push((row, text));
             }
-            match line_for(row, policy) {
+            match line_in_form(row, policy, &region.forms) {
                 Ok(Some(line)) => lines.push(line),
                 Ok(None) => {}
                 Err(problem) if strict => return Err(problem),
