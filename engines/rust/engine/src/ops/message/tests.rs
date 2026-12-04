@@ -471,8 +471,14 @@ fn root_clauses_say_a_key_from_the_subject_that_cant_be_read_after_exists_too() 
     for (subject, said) in [
         (json!({"tests": []}), "pr.key is missing"),
         (json!({"key": null, "tests": []}), "pr.key is null"),
-        (json!({"key": {}, "tests": []}), "pr.key is {}, which isn't text"),
-        (json!({"key": 3, "tests": []}), "pr.key is 3, which isn't text"),
+        (
+            json!({"key": {}, "tests": []}),
+            "pr.key is {}, which isn't text",
+        ),
+        (
+            json!({"key": 3, "tests": []}),
+            "pr.key is 3, which isn't text",
+        ),
     ] {
         assert_eq!(
             root_clauses_in(
