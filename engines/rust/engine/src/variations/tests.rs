@@ -1454,3 +1454,143 @@ fn goes_in_reverse_order_counts_one_variation_for_the_limit() {
         "this when makes 101 variations; at most 100"
     );
 }
+
+#[test]
+fn appears_as_adds_a_field_that_is_not_there_with_the_value_read_as_after_becomes() {
+    assert_eq!(
+        inputs(None, "p.b appears as 1", json!({"p": {"a": 0}})),
+        [json!({"p": {"a": 0, "b": 1}})]
+    );
+    assert_eq!(
+        inputs(None, "p.b appears as null", json!({"p": {}})),
+        [json!({"p": {"b": null}})]
+    );
+    assert_eq!(
+        inputs(None, "p.b appears as p.a", json!({"p": {"a": "x"}})),
+        [json!({"p": {"a": "x", "b": "x"}})]
+    );
+    assert_eq!(
+        inputs(
+            Some("every prs as pr"),
+            "pr.approved_at appears as \"2026-01-01\"",
+            json!({"prs": [{"id": 1}, {"id": 2}]})
+        ),
+        [json!({"prs": [
+            {"id": 1, "approved_at": "2026-01-01"},
+            {"id": 2, "approved_at": "2026-01-01"}
+        ]})]
+    );
+    assert_eq!(
+        inputs(None, "b appears as 1", json!({"a": 0})),
+        [json!({"a": 0, "b": 1})]
+    );
+    assert_eq!(
+        said_with_values(
+            None,
+            &["p.review appears as the value own"],
+            json!({"p": {}}),
+            json!({"own": {"by": "ann"}})
+        ),
+        ["p.review is now added as {\"by\": \"ann\"}"]
+    );
+}
+
+#[test]
+fn appears_as_is_said_as_the_field_now_added_as_its_value() {
+    assert_eq!(
+        said(None, "p.\"b c\" appears as \"x\"", json!({"p": {}})),
+        ["p.\"b c\" is now added as \"x\""]
+    );
+    assert_eq!(
+        edits(None, "p.b appears as 1", json!({"p": {}})),
+        [vec![Edit::AppearsAs {
+            path: vec![key("p"), key("b")],
+            value: json!(1)
+        }]]
+    );
+}
+
+#[test]
+fn appears_as_never_fits_a_field_that_is_already_there() {
+    for input in [
+        json!({"p": {"b": 1}}),
+        json!({"p": {"b": null}}),
+        json!({"p": {"b": {}}}),
+    ] {
+        assert_eq!(
+            refusal(None, "p.b appears as 2", input.clone()),
+            "the change doesn't fit the input: p.b is already there",
+            "{input}"
+        );
+    }
+    assert_eq!(
+        refusal(Some("every xs as x"), "x appears as 2", json!({"xs": [{}]})),
+        "the change doesn't fit the input: xs[0] is already there"
+    );
+}
+
+#[test]
+fn appears_as_never_fits_a_place_that_is_not_in_an_object() {
+    for (when, input, message) in [
+        ("p.b appears as 1", json!({"p": 1}), "p is 1, which isn't an object"),
+        ("p.b appears as 1", json!({"p": [1]}), "p is [1], which isn't an object"),
+        ("p.b appears as 1", json!({"p": "ab"}), "p is \"ab\", which isn't an object"),
+        ("p.b appears as 1", json!({"p": null}), "p is null"),
+        ("p.b appears as 1", json!({"q": {}}), "p is missing"),
+        ("p.b.c appears as 1", json!({"p": {}}), "p.b is missing"),
+        ("b appears as 1", json!([1]), "$input is [1], which isn't an object"),
+        ("xs[1] appears as 1", json!({"xs": [0]}), "xs is [0], which isn't an object"),
+        ("p[0] appears as 1", json!({"p": {}}), "p is {}, which isn't a list"),
+        (
+            "first of xs appears as 1",
+            json!({"xs": [0]}),
+            "xs is [0], which isn't an object",
+        ),
+        ("first of xs appears as 1", json!({"xs": {}}), "xs is {}, which isn't a list"),
+        ("first of xs appears as 1", json!({"xs": null}), "xs is null"),
+    ] {
+        assert_eq!(
+            refusal(None, when, input.clone()),
+            format!("the change doesn't fit the input: {message}"),
+            "{when} on {input}"
+        );
+    }
+}
+
+#[test]
+fn appears_as_never_fits_a_value_that_does_not_fit() {
+    assert_eq!(
+        refusal(None, "p.b appears as p.a", json!({"p": {"a": null}})),
+        "the change doesn't fit the input: p.a is null"
+    );
+    assert_eq!(
+        refusal(None, "p.b appears as p.c", json!({"p": {"a": 1}})),
+        "the change doesn't fit the input: p.c is missing"
+    );
+    assert_eq!(
+        run_with_values(
+            None,
+            &["p.b appears as the value own"],
+            &json!({"p": {}}),
+            &json!({}),
+            &json!({})
+        ),
+        Err("the change doesn't fit the input: no value named own in tests.values".to_string())
+    );
+}
+
+#[test]
+fn appears_as_counts_one_variation_for_the_limit() {
+    assert_eq!(
+        counted(
+            Some("one of prs as pr"),
+            "pr.b appears as 1",
+            &json!({"prs": vec![json!({}); 7]})
+        ),
+        Ok("7".to_string())
+    );
+    assert_eq!(
+        counted(None, "p.b appears as 1", &json!({"p": {"b": 1}})),
+        Err("p.b is already there".to_string())
+    );
+}

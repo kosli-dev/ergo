@@ -34,6 +34,7 @@ impl Variation {
                     Edit::Becomes { value, .. } => print(value),
                     Edit::GoesMissing { .. } => "missing".to_string(),
                     Edit::GoesInReverseOrder { .. } => "in reverse order".to_string(),
+                    Edit::AppearsAs { .. } => String::new(),
                     Edit::Gets {
                         path, index, value, ..
                     } => match found(&self.input, &moved(path, &removed)) {
@@ -132,6 +133,13 @@ pub enum Edit {
     GoesInReverseOrder {
         /// Where the list is.
         path: Vec<PathStep>,
+    },
+    /// `appears as`: the field at `path`, which isn't in the input as written, is added with `value`.
+    AppearsAs {
+        /// Where the field is added.
+        path: Vec<PathStep>,
+        /// The value of the field.
+        value: Value,
     },
 }
 
@@ -447,7 +455,8 @@ impl Edit {
             Edit::Becomes { path, .. }
             | Edit::GoesMissing { path }
             | Edit::Gets { path, .. }
-            | Edit::GoesInReverseOrder { path } => path,
+            | Edit::GoesInReverseOrder { path }
+            | Edit::AppearsAs { path, .. } => path,
         }
     }
 }
@@ -797,6 +806,7 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
                 .insert(*index, value.clone()),
             Edit::GoesMissing { path } => removed.push(path),
             Edit::GoesInReverseOrder { path } => reversed.push(path),
+            Edit::AppearsAs { .. } => return Err(lost()),
         }
     }
     removed.sort();
