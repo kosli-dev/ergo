@@ -122148,5 +122148,307 @@
         ]
       }
     ]
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as unusable with the item of ys in front when y is 3, though the whose of xs leaves no item",
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "v": 2
+                }
+              ],
+              "ys": [
+                3
+              ],
+              "zw": [
+                {
+                  "k": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "earlier",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/earlier/assert"
+                ],
+                "message": "item 1 of ys: y is 3, which isn't text",
+                "name": "count of zw.k that is in $params.m named by y named by x is at most 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k"
+                ],
+                "name": "zw[].k",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": [
+          "for.pass",
+          "for.if_any",
+          "for.roots"
+        ]
+      },
+      {
+        "description": "fails as null with the item of ys in front when y is null, though the whose of xs leaves no item",
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "v": 2
+                }
+              ],
+              "ys": [
+                null
+              ],
+              "zw": [
+                {
+                  "k": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "earlier",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/earlier/assert"
+                ],
+                "message": "item 1 of ys: y is null",
+                "name": "count of zw.k that is in $params.m named by y named by x is at most 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k"
+                ],
+                "name": "zw[].k",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": [
+          "for.pass",
+          "for.if_any",
+          "for.roots"
+        ]
+      },
+      {
+        "description": "fails as unusable with the item of ys in front when y is an object, though the whose of xs leaves no item",
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "v": 2
+                }
+              ],
+              "ys": [
+                {
+                  "o": 1
+                }
+              ],
+              "zw": [
+                {
+                  "k": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "earlier",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/earlier/assert"
+                ],
+                "message": "item 1 of ys: y is {\"o\": 1}, which isn't text",
+                "name": "count of zw.k that is in $params.m named by y named by x is at most 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "o": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zw/0/k"
+                ],
+                "name": "zw[].k",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y is {\"o\": 1}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": [
+          "for.pass",
+          "for.if_any",
+          "for.roots"
+        ]
+      }
+    ],
+    "description": "an earlier line's alias read as a named by key that isn't text, under a second for line with if any whose whose leaves no item, fails the check, as with no item in the list",
+    "params": {
+      "m": {
+        "a": {
+          "a": [
+            1
+          ]
+        }
+      }
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "earlier": {
+              "assert": "count of zw.k that is in $params.m named by y named by x is at most 5",
+              "for": "every ys as y, every xs whose v is 1, if any, as x"
+            }
+          },
+          "subject": "t"
+        }
+      },
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      }
+    }
   }
 ]
