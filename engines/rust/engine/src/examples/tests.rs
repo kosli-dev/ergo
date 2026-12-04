@@ -984,3 +984,245 @@ fn a_name_in_tests_values_that_a_when_line_cannot_write_is_refused() {
         .is_ok()
     );
 }
+
+fn empty_checks_policy() -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"approved": {"subject": "deployment", "checks": {}}}
+    })
+}
+
+fn checked_on(policy: &Value, outcome: Value) -> Checked {
+    let report = crate::report(&json!({"deployments": []}), policy, &json!({}));
+    check(&outcome, &report, policy)
+}
+
+#[test]
+fn a_policy_written_wrong_still_says_which_check_line_names_no_check() {
+    let checked = checked_on(
+        &empty_checks_policy(),
+        json!([{"approved": [
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved"
+        ]}]),
+    );
+    assert_eq!(
+        checked.problems,
+        [
+            "the policy is written wrong: approved: checks: empty",
+            "can't read the line 'deployment d1 passes not_self_approved': it names no check of approved",
+            "can't read the line 'deployment d2 fails not_self_approved': it names no check of approved",
+        ]
+    );
+}
+
+#[test]
+fn a_policy_written_wrong_still_says_which_heading_names_no_requirement() {
+    let checked = checked_on(
+        &empty_checks_policy(),
+        json!([{"released": ["deployment d1 passes c"]}]),
+    );
+    assert_eq!(
+        checked.problems,
+        [
+            "the policy is written wrong: approved: checks: empty",
+            "no requirement is called released",
+        ]
+    );
+}
+
+#[test]
+fn an_example_with_a_when_line_says_once_that_the_policy_is_written_wrong() {
+    let policy = empty_checks_policy();
+    let inputs = [json!({"deployments": []}), json!({"deployments": [1]})];
+    let variations: Vec<Variation> = inputs
+        .iter()
+        .map(|input| Variation {
+            input: input.clone(),
+            edits: Vec::new(),
+        })
+        .collect();
+    let reports: Vec<Value> = inputs
+        .iter()
+        .map(|input| crate::report(input, &policy, &json!({})))
+        .collect();
+    let example = Example {
+        name: "e".to_string(),
+        input: json!({}),
+        params: json!({}),
+        outcome: json!([{"approved": ["deployment d1 fails c"]}]),
+        variations: Some(Ok(variations.clone())),
+    };
+    let (checked, tried) = varied(&example, &variations, &mut reports.iter(), &policy);
+    assert_eq!(
+        checked.problems,
+        [
+            "the policy is written wrong: approved: checks: empty",
+            "can't read the line 'deployment d1 fails c': it names no check of approved",
+        ]
+    );
+    assert!(tried.is_empty());
+}
+
+#[test]
+fn an_example_after_a_when_example_of_a_policy_written_wrong_gets_its_own_report() {
+    let policy = empty_checks_policy();
+    let inputs = [json!({"deployments": []}), json!({"deployments": [1]})];
+    let variations: Vec<Variation> = inputs
+        .iter()
+        .map(|input| Variation {
+            input: input.clone(),
+            edits: Vec::new(),
+        })
+        .collect();
+    let mut reports: Vec<Value> = inputs
+        .iter()
+        .map(|input| crate::report(input, &policy, &json!({})))
+        .collect();
+    let next = json!({"marker": "report of the next example"});
+    reports.push(next.clone());
+    let example = Example {
+        name: "e".to_string(),
+        input: json!({}),
+        params: json!({}),
+        outcome: json!([{"approved": ["deployment d1 fails c"]}]),
+        variations: Some(Ok(variations.clone())),
+    };
+    let mut stream = reports.iter();
+    varied(&example, &variations, &mut stream, &policy);
+    assert_eq!(stream.next(), Some(&next));
+}
+
+fn actual_on(outcome: Value) -> Vec<Item> {
+    let policy = cli_policy(json!([]));
+    let input = json!({"deployments": [
+        {"id": "d1", "author": "ann", "approver": "bob"},
+        {"id": "d2", "author": "cat", "approver": "cat"}
+    ]});
+    let report = crate::report(&input, &policy, &json!({}));
+    check(&outcome, &report, &policy).actual
+}
+
+fn approved(lines: &[&str]) -> Vec<Item> {
+    vec![Item::Group(
+        "approved".to_string(),
+        lines.iter().map(|line| line.to_string()).collect(),
+    )]
+}
+
+#[test]
+fn an_actual_line_for_an_expected_cause_shows_the_cause_and_no_message() {
+    assert_eq!(
+        actual_on(json!([{"approved": [
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved with cause absent"
+        ]}])),
+        approved(&[
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved with cause value"
+        ])
+    );
+}
+
+#[test]
+fn an_actual_line_for_an_expected_failure_with_neither_shows_neither() {
+    assert_eq!(
+        actual_on(json!([{"approved": ["deployment d2 fails not_self_approved"]}])),
+        approved(&[
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved"
+        ])
+    );
+}
+
+#[test]
+fn an_actual_line_for_an_expected_cause_and_message_shows_both() {
+    assert_eq!(
+        actual_on(json!([{"approved": [
+            "deployment d2 fails not_self_approved with cause absent because nope"
+        ]}])),
+        approved(&[
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved with cause value because approver is \"cat\", and author is \"cat\""
+        ])
+    );
+}
+
+#[test]
+fn an_actual_line_for_an_expected_pass_keeps_the_report_form_of_the_failed_row() {
+    assert_eq!(
+        actual_on(json!([{"approved": ["deployment d2 passes not_self_approved"]}])),
+        approved(&[
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\""
+        ])
+    );
+}
+
+#[test]
+fn a_heading_that_names_a_check_the_requirement_lacks_shows_every_row_of_it() {
+    assert_eq!(
+        actual_on(json!([{"approved": [
+            "deployment d1 passes not_self_aproved",
+            "deployment d2 fails not_self_aproved with cause value"
+        ]}])),
+        approved(&[
+            "deployment d1 passes approver_set",
+            "deployment d1 passes not_self_approved",
+            "deployment d2 passes approver_set",
+            "deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\""
+        ])
+    );
+}
+
+fn lines_of(items: &[Item]) -> Vec<String> {
+    items
+        .iter()
+        .flat_map(|item| match item {
+            Item::Line(text) => vec![text.clone()],
+            Item::Group(_, lines) => lines.clone(),
+        })
+        .collect()
+}
+
+fn lists_every_check(outcome: Value) -> bool {
+    lines_of(&actual_on(outcome))
+        .iter()
+        .any(|line| line.contains("approver_set"))
+}
+
+#[test]
+fn a_passes_line_with_a_cause_does_not_list_the_whole_requirement() {
+    assert!(!lists_every_check(json!([{"approved": [
+        "deployment d1 passes not_self_approved with cause value"
+    ]}])));
+}
+
+#[test]
+fn an_unknown_cause_word_does_not_list_the_whole_requirement() {
+    assert!(!lists_every_check(json!([{"approved": [
+        "deployment d2 fails not_self_approved with cause nope"
+    ]}])));
+}
+
+#[test]
+fn a_mistyped_subject_does_not_list_the_whole_requirement() {
+    assert!(!lists_every_check(json!([{"approved": [
+        "deploymnt d2 fails not_self_approved"
+    ]}])));
+}
+
+#[test]
+fn a_line_that_names_a_check_ergo_adds_does_not_list_the_whole_requirement() {
+    assert!(!lists_every_check(json!([{"approved": [
+        "deployment fails $min_subjects"
+    ]}])));
+}
+
+#[test]
+fn a_typo_in_a_check_name_lists_the_whole_requirement() {
+    assert!(lists_every_check(json!([{"approved": [
+        "deployment d2 fails not_self_aproved"
+    ]}])));
+}
