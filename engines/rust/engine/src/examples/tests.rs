@@ -2085,6 +2085,83 @@ fn an_option_is_not_shown_by_a_because_that_changes_while_the_row_still_fails() 
     );
 }
 
+fn one_each(check: Value, ok: Value, a: Value, b: Value) -> Value {
+    let row = |id: u32, fields: Value| {
+        let mut row = fields;
+        row["id"] = json!(id);
+        json!({"ds": [row]})
+    };
+    two_flags(
+        check,
+        json!([
+            {"name": "ok", "input": row(1, ok), "outcome": [{"r": ["d 1 passes c"]}]},
+            {"name": "a", "input": row(2, a), "outcome": [{"r": ["d 2 fails c"]}]},
+            {"name": "b", "input": row(3, b), "outcome": [{"r": ["d 3 fails c"]}]}
+        ]),
+    )
+}
+
+#[test]
+fn a_sentence_with_a_name_that_prints_back_differently_is_left_out_of_its_line() {
+    let shapes = [
+        (
+            r#"x is true and ."a.b" is true"#,
+            json!({"x": true, "a.b": true}),
+            json!({"x": false, "a.b": true}),
+            json!({"x": true, "a.b": false}),
+        ),
+        (
+            r#".it is "q" and y is true"#,
+            json!({"it": "q", "y": true}),
+            json!({"it": "p", "y": true}),
+            json!({"it": "q", "y": false}),
+        ),
+        (
+            ".is is 1 and y is true",
+            json!({"is": 1, "y": true}),
+            json!({"is": 2, "y": true}),
+            json!({"is": 1, "y": false}),
+        ),
+        (
+            r#"."pull request" is 1 and y is true"#,
+            json!({"pull request": 1, "y": true}),
+            json!({"pull request": 2, "y": true}),
+            json!({"pull request": 1, "y": false}),
+        ),
+        (
+            "x is .it and y is true",
+            json!({"x": 1, "it": 1, "y": true}),
+            json!({"x": 1, "it": 2, "y": true}),
+            json!({"x": 1, "it": 1, "y": false}),
+        ),
+        (
+            r#"."it" is "a; b" and y is true"#,
+            json!({"it": "a; b", "y": true}),
+            json!({"it": "p", "y": true}),
+            json!({"it": "a; b", "y": false}),
+        ),
+    ];
+    for (check, ok, a, b) in shapes {
+        let policy = one_each(json!(check), ok, a, b);
+        assert_eq!(alone(&policy), Vec::<String>::new(), "{check}");
+    }
+}
+
+#[test]
+fn a_sentence_inside_an_option_with_a_name_that_prints_back_differently_is_left_out_of_its_line()
+{
+    let policy = one_each(
+        json!({"any_of": {"o1": ".it is 1 and y is true", "o2": "z is true"}}),
+        json!({"it": 1, "y": true, "z": false}),
+        json!({"it": 2, "y": true, "z": false}),
+        json!({"it": 1, "y": false, "z": false}),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec!["no example shows option o2 of c of r passing alone"]
+    );
+}
+
 #[test]
 fn a_part_is_shown_by_a_covered_row_that_fails_with_no_line_naming_it() {
     let policy = reviewed_policy(json!([
