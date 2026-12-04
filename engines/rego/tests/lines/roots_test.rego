@@ -710,7 +710,7 @@ test_a_subject_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item_
 				read := object.union({"xs": xs, "tests": []}, pair[0])
 				every assert in ["count of tests whose v equals x named by k is 1", "count of tests whose v equals x.m named by k is 0", "some tests whose v equals x.m named by k exists", "every tests whose v equals x.m named by k, if any, exists"] {
 					check := _subject_written({"for": line, "assert": assert})
-					ergo._for_subject_keys_said(check) == pair[1] with input as {"ergo/names": {"ergo/subject": read}}
+					ergo._for_root_keys_said(check) == pair[1] with input as {"ergo/names": {"ergo/subject": read}}
 				}
 			}
 		}
@@ -722,8 +722,8 @@ test_a_parents_name_as_a_key_after_the_line_alias_in_a_whose_is_read_once_before
 	every line in ["every xs as x", "every xs, if any, as x"] {
 		every assert in ["count of tests whose v equals x.m named by art is 0", "some tests whose v equals x.m named by art exists"] {
 			check := json.unmarshal(replace(json.marshal(ergo._s_written_check({"for": line, "assert": assert})), `{"named_by_field":"art"}`, `{"named_by":"art"}`))
-			ergo._for_subject_keys_said(check) == [["unusable", `art is {"id": "a"}, which isn't text`]] with input as {"ergo/names": {"art": art, "ergo/subject": {"xs": [], "tests": []}}}
-			ergo._for_subject_keys_said(check) == [] with input as {"ergo/names": {"art": "a", "ergo/subject": {"xs": [], "tests": []}}}
+			ergo._for_root_keys_said(check) == [["unusable", `art is {"id": "a"}, which isn't text`]] with input as {"ergo/names": {"art": art, "ergo/subject": {"xs": [], "tests": []}}}
+			ergo._for_root_keys_said(check) == [] with input as {"ergo/names": {"art": "a", "ergo/subject": {"xs": [], "tests": []}}}
 		}
 	}
 }
