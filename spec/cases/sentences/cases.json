@@ -87965,6 +87965,263 @@
     ]
   },
   {
+    "description": "a named by key from the subject that isn't text, on the left of a whose with exists, is read before any item, so it fails the check on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "chain": "count of tests whose $params.m named by pr.key named by pr.j exists is 0",
+            "count": "count of tests whose $params.m named by pr.key exists is 0",
+            "for_whose": {
+              "assert": "t.v is 1",
+              "for": "every tests whose $params.m named by pr.key exists, if any, as t"
+            }
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": {
+          "b": 1
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable naming the key, for a count, a chain of two keys and a for line with if any, when the key holds an object and tests is empty",
+        "rules": [
+          "tally.whose",
+          "for.roots",
+          "sentence.path.subject.step"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "j": "b",
+              "key": {},
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "chain",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose $params.m named by pr.key named by pr.j exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.key named by pr.j",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/j"
+                    ],
+                    "name": "j",
+                    "outcome": "usable",
+                    "value": "b"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": {}
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/chain"
+                ],
+                "message": "pr.key is {}, which isn't text",
+                "name": "count of tests whose $params.m named by pr.key named by pr.j exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose $params.m named by pr.key named by pr.j exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.key named by pr.j",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/j"
+                ],
+                "name": "j",
+                "outcome": "usable",
+                "value": "b"
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": {}
+              }
+            ],
+            "message": "pr.key is {}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose $params.m named by pr.key exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.key",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": {}
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "pr.key is {}, which isn't text",
+                "name": "count of tests whose $params.m named by pr.key exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose $params.m named by pr.key exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.key",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": {}
+              }
+            ],
+            "message": "pr.key is {}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "for_whose",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "pr.key is {}, which isn't text",
+                "name": "tests"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "pr.key is {}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a named by key from the subject in a whose is read before any item, so it fails on an empty list too",
     "policy": {
       "ergo_spec": "{{spec}}",
