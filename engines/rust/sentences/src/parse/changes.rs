@@ -167,7 +167,8 @@ impl Parser {
                         for (if_any, n) in self.if_any_opt(s) {
                             for (line, end) in self.change(n, choices, member, &path) {
                                 let mut refused = words.clone();
-                                if let (Some(_), Some(message)) = (choices, takes_no_choices(&line)) {
+                                if let (Some(_), Some(message)) = (choices, takes_no_choices(&line))
+                                {
                                     if path.position.is_some() {
                                         refused.push(crate::rules::WHEN_POSITION);
                                     }

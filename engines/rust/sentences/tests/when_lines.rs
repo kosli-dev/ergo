@@ -256,10 +256,7 @@ fn every_or_one_of_before_the_new_forms_is_refused_with_a_message_that_says_wher
 
 #[test]
 fn the_new_forms_change_the_input_never_params_and_never_the_whole_of_it() {
-    for line in [
-        "$params.xs goes in reverse order",
-        "$params.x appears as 1",
-    ] {
+    for line in ["$params.xs goes in reverse order", "$params.x appears as 1"] {
         assert_eq!(
             when_problems(&when(line)),
             ["a when line changes the input, never $params"],

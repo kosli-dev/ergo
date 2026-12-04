@@ -776,7 +776,10 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
         WhenLine::AppearsAs { path, value } => {
             let value = env.value(value)?;
             let place = env.absent(path)?;
-            return Ok(Node::Leaf(vec![vec![Edit::AppearsAs { path: place, value }]]));
+            return Ok(Node::Leaf(vec![vec![Edit::AppearsAs {
+                path: place,
+                value,
+            }]]));
         }
     };
     let edit = |spot: &Spot| edit(set.as_ref(), spot);

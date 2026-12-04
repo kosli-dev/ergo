@@ -1415,7 +1415,10 @@ fn goes_in_reverse_order_never_fits_a_list_that_reverses_into_itself() {
         (json!({"xs": [1]}), "[1]"),
         (json!({"xs": [1, 2, 1]}), "[1, 2, 1]"),
         (json!({"xs": [1, 1.0]}), "[1, 1]"),
-        (json!({"xs": [{"a": 1}, {"a": 1}]}), "[{\"a\": 1}, {\"a\": 1}]"),
+        (
+            json!({"xs": [{"a": 1}, {"a": 1}]}),
+            "[{\"a\": 1}, {\"a\": 1}]",
+        ),
     ] {
         assert_eq!(
             refusal(None, "xs goes in reverse order", input.clone()),
@@ -1532,22 +1535,54 @@ fn appears_as_never_fits_a_field_that_is_already_there() {
 #[test]
 fn appears_as_never_fits_a_place_that_is_not_in_an_object() {
     for (when, input, message) in [
-        ("p.b appears as 1", json!({"p": 1}), "p is 1, which isn't an object"),
-        ("p.b appears as 1", json!({"p": [1]}), "p is [1], which isn't an object"),
-        ("p.b appears as 1", json!({"p": "ab"}), "p is \"ab\", which isn't an object"),
+        (
+            "p.b appears as 1",
+            json!({"p": 1}),
+            "p is 1, which isn't an object",
+        ),
+        (
+            "p.b appears as 1",
+            json!({"p": [1]}),
+            "p is [1], which isn't an object",
+        ),
+        (
+            "p.b appears as 1",
+            json!({"p": "ab"}),
+            "p is \"ab\", which isn't an object",
+        ),
         ("p.b appears as 1", json!({"p": null}), "p is null"),
         ("p.b appears as 1", json!({"q": {}}), "p is missing"),
         ("p.b.c appears as 1", json!({"p": {}}), "p.b is missing"),
-        ("b appears as 1", json!([1]), "$input is [1], which isn't an object"),
-        ("xs[1] appears as 1", json!({"xs": [0]}), "xs is [0], which isn't an object"),
-        ("p[0] appears as 1", json!({"p": {}}), "p is {}, which isn't a list"),
+        (
+            "b appears as 1",
+            json!([1]),
+            "$input is [1], which isn't an object",
+        ),
+        (
+            "xs[1] appears as 1",
+            json!({"xs": [0]}),
+            "xs is [0], which isn't an object",
+        ),
+        (
+            "p[0] appears as 1",
+            json!({"p": {}}),
+            "p is {}, which isn't a list",
+        ),
         (
             "first of xs appears as 1",
             json!({"xs": [0]}),
             "xs is [0], which isn't an object",
         ),
-        ("first of xs appears as 1", json!({"xs": {}}), "xs is {}, which isn't a list"),
-        ("first of xs appears as 1", json!({"xs": null}), "xs is null"),
+        (
+            "first of xs appears as 1",
+            json!({"xs": {}}),
+            "xs is {}, which isn't a list",
+        ),
+        (
+            "first of xs appears as 1",
+            json!({"xs": null}),
+            "xs is null",
+        ),
     ] {
         assert_eq!(
             refusal(None, when, input.clone()),
@@ -1601,7 +1636,10 @@ fn a_list_goes_in_reverse_order_after_the_changes_inside_it() {
         {"sha": "a", "verified": true},
         {"sha": "b", "verified": true}
     ]}]});
-    let lines = ["c.verified becomes false", "pr.commits goes in reverse order"];
+    let lines = [
+        "c.verified becomes false",
+        "pr.commits goes in reverse order",
+    ];
     let for_line = Some("every pull_requests as pr, last of pr.commits as c");
     assert_eq!(
         run_lines(for_line, &lines, &input, &json!({}))
@@ -1616,7 +1654,9 @@ fn a_list_goes_in_reverse_order_after_the_changes_inside_it() {
     );
     assert_eq!(
         lines_said(for_line, &lines, input),
-        ["pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now in reverse order"]
+        [
+            "pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now in reverse order"
+        ]
     );
     assert_eq!(
         run_lines(
@@ -1629,7 +1669,11 @@ fn a_list_goes_in_reverse_order_after_the_changes_inside_it() {
         .into_iter()
         .map(|variation| variation.input)
         .collect::<Vec<_>>(),
-        [json!({"xs": [3, 2]}), json!({"xs": [3, 1]}), json!({"xs": [2, 1]})]
+        [
+            json!({"xs": [3, 2]}),
+            json!({"xs": [3, 1]}),
+            json!({"xs": [2, 1]})
+        ]
     );
 }
 
@@ -1643,7 +1687,11 @@ fn a_list_goes_in_reverse_order_after_the_value_it_gets_is_added_and_is_said_las
             .into_iter()
             .map(|variation| variation.input)
             .collect::<Vec<_>>(),
-        [json!({"xs": [2, 1, 0]}), json!({"xs": [2, 0, 1]}), json!({"xs": [0, 2, 1]})]
+        [
+            json!({"xs": [2, 1, 0]}),
+            json!({"xs": [2, 0, 1]}),
+            json!({"xs": [0, 2, 1]})
+        ]
     );
     assert_eq!(
         lines_said(None, &lines, input),
@@ -1658,7 +1706,10 @@ fn a_list_goes_in_reverse_order_after_the_value_it_gets_is_added_and_is_said_las
 #[test]
 fn a_list_goes_in_reverse_order_where_an_earlier_item_went_missing() {
     let input = json!({"prs": [{"c": [1, 2]}, {"c": [3, 4]}]});
-    let lines = ["first of prs goes missing", "prs[1].c goes in reverse order"];
+    let lines = [
+        "first of prs goes missing",
+        "prs[1].c goes in reverse order",
+    ];
     assert_eq!(
         run_lines(None, &lines, &input, &json!({}))
             .unwrap()

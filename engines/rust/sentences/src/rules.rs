@@ -240,9 +240,7 @@ fn when_paths(line: &WhenLine) -> Vec<&Path> {
         WhenLine::Becomes { path, value, .. }
         | WhenLine::Gets { path, value }
         | WhenLine::AppearsAs { path, value } => (path, Some(value)),
-        WhenLine::GoesMissing { path, .. } | WhenLine::GoesInReverseOrder { path } => {
-            (path, None)
-        }
+        WhenLine::GoesMissing { path, .. } | WhenLine::GoesInReverseOrder { path } => (path, None),
     };
     let mut paths = vec![path];
     if let Some(WhenValue::Path(value)) = value {
