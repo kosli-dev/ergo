@@ -466,16 +466,65 @@ fn agrees(row: &Value, line: &Line) -> bool {
             .is_none_or(|because| row["message"] == because.as_str())
 }
 
-fn disagreement(row: &Value, policy: &Value) -> String {
-    match outcome::said(row, policy) {
-        Ok(line) => format!("the report says {line}"),
-        Err(reason) => format!("can't check this yet: {reason}"),
+type Given<'a> = Option<(&'a Value, &'a Value)>;
+
+fn reached<'a>(location: &str, (input, params): (&'a Value, &'a Value)) -> Option<&'a Value> {
+    match location.strip_prefix("$params:") {
+        Some(inside) => params.pointer(inside),
+        None => input.pointer(location),
     }
 }
 
-/// Checks an outcome against a report made from `policy`, by the matching and coverage rules of the spec, reading its lines with the subject and check names of `policy`.
+fn stops_before_its_field(entry: &Value, given: Given) -> bool {
+    let (Some(given), Some(locations)) = (given, entry["locations"].as_array()) else {
+        return false;
+    };
+    entry["value"].is_null()
+        && !locations.is_empty()
+        && locations.iter().all(|location| {
+            location
+                .as_str()
+                .and_then(|location| reached(location, given))
+                .is_some_and(|value| value.is_object() || value.is_array())
+        })
+}
+
+fn what_it_read(row: &Value, given: Given) -> Option<String> {
+    let read: Vec<String> = row["inputs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry["name"].as_str()?;
+            entry.get("value")?;
+            Some(crate::ops::message::one_line(
+                &if stops_before_its_field(entry, given) {
+                    format!("{name} is missing")
+                } else {
+                    crate::ops::message::is(name, &entry["value"])
+                },
+            ))
+        })
+        .collect();
+    (!read.is_empty()).then(|| read.join(", and "))
+}
+
+fn disagreement(row: &Value, policy: &Value, given: Given) -> Vec<String> {
+    match outcome::said(row, policy) {
+        Ok(line) => {
+            let mut lines = vec![format!("the report says {line}")];
+            if row["passed"] == true {
+                lines.extend(what_it_read(row, given).map(|read| format!("  {read}")));
+            }
+            lines
+        }
+        Err(reason) => vec![format!("can't check this yet: {reason}")],
+    }
+}
+
+/// Checks an outcome against a report made from `policy`, by the matching and coverage rules of the spec, reading its lines with the subject and check names of `policy`. Without the input the report was built from, what a passed row read names each input as `<name> is <value>`, so a missing field reads `is null`; [data] tells a missing field from a `null` with each example's input.
 pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
-    checking(outcome, report, policy, true)
+    checking(outcome, report, policy, None)
 }
 
 fn written_wrong(report: &Value) -> bool {
@@ -525,7 +574,7 @@ fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
     problems
 }
 
-fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Checked {
+fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Checked {
     let mut checked = Checked::default();
     let rows = report["results"]
         .as_array()
@@ -657,7 +706,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
             if !agrees(row, line) {
                 agreed = false;
                 said.push(row);
-                problems.push(disagreement(row, policy));
+                problems.extend(disagreement(row, policy, given));
             }
         }
         if agreed {
@@ -675,7 +724,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
             || region
                 .checks
                 .contains(&(requirement.to_string(), check.to_string()));
-        let again = !repeat && said.iter().any(|one| std::ptr::eq(*one, row));
+        let again = said.iter().any(|one| std::ptr::eq(*one, row));
         if row["passed"] == true || out_of_scope || !covered || again {
             continue;
         }
@@ -689,7 +738,13 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
     }
     checked.actual = outcome::part(report, policy, &region);
     let mut seen = BTreeSet::new();
-    problems.retain(|problem| seen.insert(problem.clone()));
+    let mut kept = true;
+    problems.retain(|problem| {
+        if !problem.starts_with("  ") {
+            kept = seen.insert(problem.clone());
+        }
+        kept
+    });
     checked.problems = problems;
     checked
 }
@@ -829,14 +884,19 @@ fn varied(
     let mut tried = Vec::new();
     let own: Vec<&Value> = reports.by_ref().take(variations.len()).collect();
     if let Some(first) = own.first().filter(|report| written_wrong(report)) {
-        checked.problems = checking(&example.outcome, first, policy, false).problems;
+        checked.problems = checking(&example.outcome, first, policy, None).problems;
         return (checked, tried);
     }
     for (variation, report) in variations
         .iter()
         .zip(own.into_iter().chain(std::iter::repeat(&Value::Null)))
     {
-        let one = checking(&example.outcome, report, policy, false);
+        let one = checking(
+            &example.outcome,
+            report,
+            policy,
+            Some((&variation.input, &example.params)),
+        );
         if checked.expected.is_empty() {
             checked.expected = one.expected;
         }
@@ -896,10 +956,11 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
     for example in examples {
         let (checked, tried) = match &example.variations {
             None => (
-                check(
+                checking(
                     &example.outcome,
                     reports.next().unwrap_or(&Value::Null),
                     policy,
+                    Some((&example.input, &example.params)),
                 ),
                 None,
             ),

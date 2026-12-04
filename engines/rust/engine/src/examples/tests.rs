@@ -1226,3 +1226,472 @@ fn a_typo_in_a_check_name_lists_the_whole_requirement() {
         "deployment d2 fails not_self_aproved"
     ]}])));
 }
+
+fn reading_policy() -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"four_eyes": {"subject": "deployment", "checks": {
+            "c": "approver does not equal author",
+            "has_ticket": "ticket exists",
+            "not_by_author": {"for": "some approvers as approver", "assert": "approver does not equal author"}
+        }}}
+    })
+}
+
+fn plain_problems(outcome: Value, input: Value) -> Vec<String> {
+    let policy = reading_policy();
+    let report = crate::report(&input, &policy, &json!({}));
+    check(&outcome, &report, &policy).problems
+}
+
+fn one_deployment(fields: Value) -> Value {
+    let mut deployment = json!({"id": "d1", "author": "ann", "approver": "bob", "ticket": "t1"});
+    for (key, value) in fields.as_object().into_iter().flatten() {
+        deployment[key] = value.clone();
+    }
+    json!({"deployments": [deployment]})
+}
+
+#[test]
+fn a_passed_row_under_a_fails_line_says_what_it_read_in_the_order_of_its_inputs() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 fails c"]}]),
+            one_deployment(json!({}))
+        ),
+        [
+            "the report says deployment d1 passes c",
+            "  approver is \"bob\", and author is \"ann\""
+        ]
+    );
+}
+
+#[test]
+fn a_passed_row_with_one_input_says_it_without_and() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 fails has_ticket"]}]),
+            one_deployment(json!({}))
+        ),
+        [
+            "the report says deployment d1 passes has_ticket",
+            "  ticket is \"t1\""
+        ]
+    );
+}
+
+#[test]
+fn a_passed_row_without_inputs_says_nothing_more() {
+    let given = Some((&Value::Null, &Value::Null));
+    assert_eq!(what_it_read(&json!({"passed": true}), given), None);
+    assert_eq!(
+        what_it_read(&json!({"passed": true, "inputs": []}), given),
+        None
+    );
+}
+
+#[test]
+fn a_passed_row_with_a_for_line_input_names_it_as_the_report_does_and_counts_the_rest() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 fails not_by_author"]}]),
+            one_deployment(json!({"approvers": ["a", "b", "c", "d", "e", "f", "g"]}))
+        ),
+        [
+            "the report says deployment d1 passes not_by_author",
+            "  approvers[] is [\"a\", \"b\", \"c\", and 4 more], and author is \"ann\""
+        ]
+    );
+}
+
+#[test]
+fn under_a_when_variation_what_a_passed_row_read_sits_one_level_below_the_report_says_line() {
+    assert_eq!(
+        tried_on(
+            json!([{"four_eyes": ["deployment d1 fails c"]}]),
+            &[one_deployment(json!({}))]
+        ),
+        [[
+            "the report says deployment d1 passes c",
+            "  approver is \"bob\", and author is \"ann\""
+        ]]
+    );
+}
+
+#[test]
+fn a_failed_row_under_a_passes_line_says_no_more_than_its_message() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 passes c"]}]),
+            one_deployment(json!({"approver": "ann"}))
+        ),
+        [
+            "the report says deployment d1 fails c with cause value because approver is \"ann\", and author is \"ann\""
+        ]
+    );
+}
+
+#[test]
+fn a_failed_row_that_a_passes_line_names_is_not_named_again_by_no_line_says() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 passes c"]}]),
+            one_deployment(json!({"approver": "ann"}))
+        )
+        .len(),
+        1
+    );
+}
+
+#[test]
+fn two_passed_rows_that_read_the_same_each_keep_their_own_reading() {
+    let input = json!({"deployments": [
+        {"id": "d1", "author": "ann", "approver": "bob"},
+        {"id": "d2", "author": "ann", "approver": "bob"}
+    ]});
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 fails c", "deployment d2 fails c"]}]),
+            input
+        ),
+        [
+            "the report says deployment d1 passes c",
+            "  approver is \"bob\", and author is \"ann\"",
+            "the report says deployment d2 passes c",
+            "  approver is \"bob\", and author is \"ann\""
+        ]
+    );
+}
+
+#[test]
+fn the_actual_lines_of_a_passed_row_stay_outcome_lines_with_nothing_read() {
+    let policy = reading_policy();
+    let input = one_deployment(json!({}));
+    let report = crate::report(&input, &policy, &json!({}));
+    let checked = check(
+        &json!([{"four_eyes": ["deployment d1 fails c"]}]),
+        &report,
+        &policy,
+    );
+    assert_eq!(
+        checked.actual,
+        approved_in_four_eyes(&["deployment d1 passes c"])
+    );
+}
+
+fn approved_in_four_eyes(lines: &[&str]) -> Vec<Item> {
+    vec![Item::Group(
+        "four_eyes".to_string(),
+        lines.iter().map(|line| line.to_string()).collect(),
+    )]
+}
+
+fn absent_ticket_problems(deployment: Value) -> Vec<String> {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"four_eyes": {"subject": "deployment", "checks": {
+            "no_ticket": "ticket does not exist"
+        }}}
+    });
+    let input = json!({"deployments": [deployment]});
+    let report = crate::report(&input, &policy, &json!({}));
+    checking(
+        &json!([{"four_eyes": ["deployment d1 fails no_ticket"]}]),
+        &report,
+        &policy,
+        Some((&input, &json!({}))),
+    )
+    .problems
+}
+
+#[test]
+fn a_passed_row_that_read_a_missing_field_says_it_is_missing() {
+    assert_eq!(
+        absent_ticket_problems(json!({"id": "d1", "author": "ann"})),
+        [
+            "the report says deployment d1 passes no_ticket",
+            "  ticket is missing"
+        ]
+    );
+}
+
+#[test]
+fn a_passed_row_that_read_a_null_says_it_is_null() {
+    assert_eq!(
+        absent_ticket_problems(json!({"id": "d1", "ticket": null})),
+        [
+            "the report says deployment d1 passes no_ticket",
+            "  ticket is null"
+        ]
+    );
+}
+
+#[test]
+fn a_passed_row_that_read_a_missing_and_a_present_field_says_each_as_it_was() {
+    let input = json!({"deployments": [{"author": "ann"}]});
+    assert_eq!(
+        what_it_read(
+            &json!({"passed": true, "inputs": [
+                {"name": "approver", "value": null, "locations": ["/deployments/0"]},
+                {"name": "author", "value": "ann", "locations": ["/deployments/0/author"]}
+            ]}),
+            Some((&input, &json!({})))
+        ),
+        Some("approver is missing, and author is \"ann\"".to_string())
+    );
+}
+
+fn read_with(check: &str, input: Value, params: Value, id: &str) -> Vec<String> {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "deployment", "checks": {"c": check}}}
+    });
+    let report = crate::report(&input, &policy, &params);
+    checking(
+        &json!([{"r": [format!("deployment {id} fails c")]}]),
+        &report,
+        &policy,
+        Some((&input, &params)),
+    )
+    .problems
+}
+
+fn read_on(check: &str, deployment: Value) -> Vec<String> {
+    read_with(check, json!({"deployments": [deployment]}), json!({}), "d1")
+}
+
+fn passes_and_read(read: &str) -> Vec<String> {
+    vec![
+        "the report says deployment d1 passes c".to_string(),
+        format!("  {read}"),
+    ]
+}
+
+#[test]
+fn a_null_read_through_named_by_says_it_is_null() {
+    assert_eq!(
+        read_on(
+            "m named by k is null",
+            json!({"id": "d1", "k": "a", "m": {"a": null}})
+        ),
+        passes_and_read("m named by k is null, and k is \"a\"")
+    );
+}
+
+#[test]
+fn a_null_read_through_a_params_key_says_it_is_null() {
+    assert_eq!(
+        read_with(
+            "m[$params.k] is null",
+            json!({"deployments": [{"id": "d1", "m": {"a": null}}]}),
+            json!({"k": "a"}),
+            "d1"
+        ),
+        passes_and_read("m named by $params.k is null")
+    );
+}
+
+#[test]
+fn a_null_read_through_a_key_with_an_escaped_quote_says_it_is_null() {
+    assert_eq!(
+        read_on(
+            "m.\"a\\\"b\" does not exist",
+            json!({"id": "d1", "m": {"a\"b": null}})
+        ),
+        passes_and_read("m.\"a\\\"b\" is null")
+    );
+}
+
+#[test]
+fn a_missing_field_whose_name_repeats_the_last_key_read_says_it_is_missing() {
+    assert_eq!(
+        read_on(
+            "spec.template.spec does not exist",
+            json!({"id": "d1", "spec": {}})
+        ),
+        passes_and_read("spec.template.spec is missing")
+    );
+}
+
+#[test]
+fn a_missing_field_with_the_name_of_its_parent_says_it_is_missing() {
+    assert_eq!(
+        read_on("p.p does not exist", json!({"id": "d1", "p": {}})),
+        passes_and_read("p.p is missing")
+    );
+}
+
+#[test]
+fn a_missing_field_two_steps_below_a_key_of_its_name_says_it_is_missing() {
+    assert_eq!(
+        read_on("p.q.p does not exist", json!({"id": "d1", "p": {}})),
+        passes_and_read("p.q.p is missing")
+    );
+}
+
+#[test]
+fn a_missing_item_whose_position_matches_the_subject_index_says_it_is_missing() {
+    assert_eq!(
+        read_with(
+            "item 2 of xs does not exist",
+            json!({"deployments": [{"id": "d0"}, {"id": "d1"}]}),
+            json!({}),
+            "d1"
+        ),
+        passes_and_read("item 2 of xs is missing")
+    );
+}
+
+#[test]
+fn a_missing_quoted_number_key_matching_the_subject_index_says_it_is_missing() {
+    assert_eq!(
+        read_on(".\"0\" does not exist", json!({"id": "d1"})),
+        passes_and_read("\"0\" is missing")
+    );
+}
+
+#[test]
+fn a_missing_field_of_a_child_subject_with_the_name_of_its_parent_field_says_it_is_missing() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {
+            "deployment": {"from": "deployments", "identified_by": "id"},
+            "who": {"from": "deployment.approver", "identified_by": "its location"}
+        },
+        "requirements": {"r": {"subject": "who", "checks": {"c": "approver does not exist"}}}
+    });
+    let input = json!({"deployments": [{"id": "d1", "approver": {"name": "bob"}}]});
+    let report = crate::report(&input, &policy, &json!({}));
+    assert_eq!(
+        checking(
+            &json!([{"r": ["who /deployments/0/approver in deployment d1 fails c"]}]),
+            &report,
+            &policy,
+            Some((&input, &json!({}))),
+        )
+        .problems,
+        [
+            "the report says who /deployments/0/approver in deployment d1 passes c",
+            "  approver is missing"
+        ]
+    );
+}
+
+fn read_under_when(when: &str) -> Vec<String> {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "deployment", "checks": {"c": "approver does not exist"}}},
+        "tests": {"examples": [{
+            "name": "e",
+            "input": {"deployments": [{"id": "d1", "approver": "bob"}]},
+            "for": "every deployments as d",
+            "when": when,
+            "outcome": [{"r": ["deployment d1 fails c"]}]
+        }]}
+    });
+    let examples = read(&policy, false).unwrap();
+    let reports: Vec<Value> = runs(&examples)
+        .iter()
+        .map(|run| crate::report(&run.input, &policy, &run.params))
+        .collect();
+    data(&policy, &examples, &reports).examples[0]
+        .variations
+        .clone()
+        .unwrap()
+        .into_iter()
+        .flat_map(|variation| variation.problems)
+        .collect()
+}
+
+#[test]
+fn under_a_when_variation_a_field_that_goes_missing_reads_as_missing() {
+    assert_eq!(
+        read_under_when("d.approver goes missing"),
+        passes_and_read("approver is missing")
+    );
+}
+
+#[test]
+fn under_a_when_variation_a_field_that_becomes_null_reads_as_null() {
+    assert_eq!(
+        read_under_when("d.approver becomes null"),
+        passes_and_read("approver is null")
+    );
+}
+
+#[test]
+fn a_location_that_does_not_reach_into_the_input_says_the_value_as_the_report_gives_it() {
+    let row = json!({"passed": true, "inputs": [
+        {"name": "approver", "value": null, "locations": ["/deployments/3"]}
+    ]});
+    let input = json!({"deployments": [{"id": "d1"}]});
+    assert_eq!(
+        what_it_read(&row, Some((&input, &json!({})))),
+        Some("approver is null".to_string())
+    );
+}
+
+#[test]
+fn a_location_that_stops_at_a_value_that_holds_no_field_says_the_value_as_the_report_gives_it() {
+    let row = json!({"passed": true, "inputs": [
+        {"name": "p.q", "value": null, "locations": ["/deployments/0/p"]}
+    ]});
+    let input = json!({"deployments": [{"id": "d1", "p": "s"}]});
+    assert_eq!(
+        what_it_read(&row, Some((&input, &json!({})))),
+        Some("p.q is null".to_string())
+    );
+}
+
+#[test]
+fn without_the_input_a_passed_row_says_the_value_as_the_report_gives_it() {
+    let row = json!({"passed": true, "inputs": [
+        {"name": "approver", "value": null, "locations": ["/deployments/0"]}
+    ]});
+    assert_eq!(
+        what_it_read(&row, None),
+        Some("approver is null".to_string())
+    );
+}
+
+#[test]
+fn a_params_location_that_stops_before_its_key_says_it_is_missing() {
+    let row = json!({"passed": true, "inputs": [
+        {"name": "$params.k", "value": null, "locations": ["$params:"]}
+    ]});
+    assert_eq!(
+        what_it_read(&row, Some((&json!({}), &json!({})))),
+        Some("$params.k is missing".to_string())
+    );
+}
+
+#[test]
+fn a_params_location_that_reaches_a_null_says_it_is_null() {
+    let row = json!({"passed": true, "inputs": [
+        {"name": "$params.k", "value": null, "locations": ["$params:/k"]}
+    ]});
+    assert_eq!(
+        what_it_read(&row, Some((&json!({}), &json!({"k": null})))),
+        Some("$params.k is null".to_string())
+    );
+}
+
+#[test]
+fn a_name_with_a_line_separator_is_written_escaped_in_what_a_passed_row_read() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "deployment", "checks": {
+            "c": "k.\"a\u{2028}b\" is 1"
+        }}}
+    });
+    let input = json!({"deployments": [{"id": "d1", "k": {"a\u{2028}b": 1}}]});
+    let report = crate::report(&input, &policy, &json!({}));
+    let problems = check(&json!([{"r": ["deployment d1 fails c"]}]), &report, &policy).problems;
+    assert_eq!(problems.len(), 2);
+    assert!(!problems.join("\n").contains('\u{2028}'), "{problems:?}");
+}
