@@ -321,6 +321,7 @@ fn written(examples: &[Example], vary: Vary) -> Vec<&Example> {
 
 struct Base<'a> {
     on: String,
+    then: &'static str,
     input: &'a Value,
     params: &'a Value,
     report: &'a Value,
@@ -353,6 +354,7 @@ fn bases<'a>(
         };
         out.push(Base {
             on,
+            then: ",",
             input: &example.input,
             params: &example.params,
             report,
@@ -390,6 +392,7 @@ fn bases<'a>(
                             example.name,
                             variation.changed()
                         ),
+                        then: ";",
                         input: &variation.input,
                         params: &example.params,
                         report,
@@ -539,7 +542,7 @@ pub fn findings(
                 report: changed,
             };
             for one in found(&was, &now, &change, policy, base.params) {
-                let text = format!("on {}, {}", base.on, said(&one, policy));
+                let text = format!("on {}{} {}", base.on, base.then, said(&one, policy));
                 let said = change.said();
                 match mine.iter_mut().find(|finding| finding.text == text) {
                     Some(finding) if finding.changes.contains(&said) => {}

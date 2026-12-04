@@ -728,6 +728,7 @@ fn a_list_subjects_identified_by_a_field_are_read_from_is_found_from_the_policy_
     ]});
     let base = Base {
         on: String::new(),
+        then: ",",
         input: &input,
         params: &json!({}),
         report: &json!({"results": []}),
@@ -766,6 +767,7 @@ fn every_list_a_from_line_walks_to_subjects_identified_by_a_field_gets_no_copied
     ]});
     let base = Base {
         on: String::new(),
+        then: ",",
         input: &input,
         params: &json!({}),
         report: &json!({"results": []}),
@@ -867,6 +869,7 @@ fn an_object_whose_members_are_subjects_identified_by_a_field_gets_no_copied_mem
     }});
     let base = Base {
         on: String::new(),
+        then: ",",
         input: &input,
         params: &json!({}),
         report: &json!({"results": []}),
