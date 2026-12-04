@@ -508,3 +508,27 @@ test_a_later_line_with_no_item_fails_on_an_earlier_alias_key_that_cant_be_read i
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", "a", "/ys/0")
 	ergo._for_inner_result(check, subj, names, [], [], "satisfied").passed with data.ergo_params as {"m": {"a": {"a": [1]}}}
 }
+
+test_a_sentence_key_from_the_first_lines_alias_is_said_on_the_row_and_not_under_an_item_when_the_second_list_is_empty if {
+	check := ergo._s_written_check({"for": "every ks as k, every xs, if any, as m", "assert": "m.t named by k is 1"})
+	subj := {"ks": [3], "xs": []}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "k", 3, "/ks/0")
+	ergo._for_inner_result(check, subj, names, [], [], "satisfied").passed
+	[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["unusable", ["item 1 of ks: k is 3, which isn't text"]]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
+
+test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+	every line in ["every ys as y, every xs, if any, as x", "every ys as y, every xs as x"] {
+		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
+		every c in [
+			[3, [["unusable", ["item 1 of ys: y is 3, which isn't text"]]]],
+			[null, [["null", ["item 1 of ys: y is null"]]]],
+			[{"o": 1}, [["unusable", [`item 1 of ys: y is {"o": 1}, which isn't text`]]]],
+			["a", []],
+		] {
+			subj := {"ys": [c[0]], "xs": [], "zw": [{"k": 1}]}
+			names := {"ergo/subject": subj, "$at": {"names": {}}}
+			[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
+		}
+	}
+}
