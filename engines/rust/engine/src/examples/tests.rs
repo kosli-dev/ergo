@@ -1067,16 +1067,31 @@ fn an_example_with_a_when_line_says_once_that_the_policy_is_written_wrong() {
 
 #[test]
 fn an_example_after_a_when_example_of_a_policy_written_wrong_gets_its_own_report() {
-    let mut policy = empty_checks_policy();
-    let input = json!({"deployments": [{"id": "d1", "author": "ann"}]});
-    policy["tests"] = json!({"examples": [
-        {"name": "one", "input": input, "when": "deployments[0].author becomes \"bob\"",
-         "outcome": [{"approved": ["deployment d1 fails c"]}]},
-        {"name": "two", "input": input, "outcome": [{"approved": ["deployment d1 fails c"]}]}
-    ]});
-    let found = data_of(&policy);
-    assert_eq!(found.examples[0].problems, found.examples[1].problems);
-    assert!(found.examples[0].variations.as_ref().unwrap().is_empty());
+    let policy = empty_checks_policy();
+    let inputs = [json!({"deployments": []}), json!({"deployments": [1]})];
+    let variations: Vec<Variation> = inputs
+        .iter()
+        .map(|input| Variation {
+            input: input.clone(),
+            edits: Vec::new(),
+        })
+        .collect();
+    let mut reports: Vec<Value> = inputs
+        .iter()
+        .map(|input| crate::report(input, &policy, &json!({})))
+        .collect();
+    let next = json!({"marker": "report of the next example"});
+    reports.push(next.clone());
+    let example = Example {
+        name: "e".to_string(),
+        input: json!({}),
+        params: json!({}),
+        outcome: json!([{"approved": ["deployment d1 fails c"]}]),
+        variations: Some(Ok(variations.clone())),
+    };
+    let mut stream = reports.iter();
+    varied(&example, &variations, &mut stream, &policy);
+    assert_eq!(stream.next(), Some(&next));
 }
 
 fn actual_on(outcome: Value) -> Vec<Item> {
@@ -1159,4 +1174,55 @@ fn a_heading_that_names_a_check_the_requirement_lacks_shows_every_row_of_it() {
             "deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\""
         ])
     );
+}
+
+fn lines_of(items: &[Item]) -> Vec<String> {
+    items
+        .iter()
+        .flat_map(|item| match item {
+            Item::Line(text) => vec![text.clone()],
+            Item::Group(_, lines) => lines.clone(),
+        })
+        .collect()
+}
+
+fn lists_every_check(outcome: Value) -> bool {
+    lines_of(&actual_on(outcome))
+        .iter()
+        .any(|line| line.contains("approver_set"))
+}
+
+#[test]
+fn a_passes_line_with_a_cause_does_not_list_the_whole_requirement() {
+    assert!(!lists_every_check(json!([{"approved": [
+        "deployment d1 passes not_self_approved with cause value"
+    ]}])));
+}
+
+#[test]
+fn an_unknown_cause_word_does_not_list_the_whole_requirement() {
+    assert!(!lists_every_check(json!([{"approved": [
+        "deployment d2 fails not_self_approved with cause nope"
+    ]}])));
+}
+
+#[test]
+fn a_mistyped_subject_does_not_list_the_whole_requirement() {
+    assert!(!lists_every_check(json!([{"approved": [
+        "deploymnt d2 fails not_self_approved"
+    ]}])));
+}
+
+#[test]
+fn a_line_that_names_a_check_ergo_adds_does_not_list_the_whole_requirement() {
+    assert!(!lists_every_check(json!([{"approved": [
+        "deployment fails $min_subjects"
+    ]}])));
+}
+
+#[test]
+fn a_typo_in_a_check_name_lists_the_whole_requirement() {
+    assert!(lists_every_check(json!([{"approved": [
+        "deployment d2 fails not_self_aproved"
+    ]}])));
 }
