@@ -508,7 +508,9 @@ fn stops_before_its_field(input: &Value, name: &str) -> bool {
         })
 }
 
-fn what_it_read(row: &Value) -> Option<String> {
+type Given<'a> = Option<(&'a Value, &'a Value)>;
+
+fn what_it_read(row: &Value, _given: Given) -> Option<String> {
     let read: Vec<String> = row["inputs"]
         .as_array()
         .into_iter()
@@ -528,12 +530,12 @@ fn what_it_read(row: &Value) -> Option<String> {
     (!read.is_empty()).then(|| read.join(", and "))
 }
 
-fn disagreement(row: &Value, policy: &Value) -> Vec<String> {
+fn disagreement(row: &Value, policy: &Value, given: Given) -> Vec<String> {
     match outcome::said(row, policy) {
         Ok(line) => {
             let mut lines = vec![format!("the report says {line}")];
             if row["passed"] == true {
-                lines.extend(what_it_read(row).map(|read| format!("  {read}")));
+                lines.extend(what_it_read(row, given).map(|read| format!("  {read}")));
             }
             lines
         }
@@ -541,9 +543,9 @@ fn disagreement(row: &Value, policy: &Value) -> Vec<String> {
     }
 }
 
-/// Checks an outcome against a report made from `policy`, by the matching and coverage rules of the spec, reading its lines with the subject and check names of `policy`.
+/// Checks an outcome against a report made from `policy`, by the matching and coverage rules of the spec, reading its lines with the subject and check names of `policy`. Without the input the report was built from, what a passed row read names each input as `<name> is <value>`, so a missing field reads `is null`; [data] tells a missing field from a `null` with each example's input.
 pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
-    checking(outcome, report, policy)
+    checking(outcome, report, policy, None)
 }
 
 fn written_wrong(report: &Value) -> bool {
@@ -593,7 +595,7 @@ fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
     problems
 }
 
-fn checking(outcome: &Value, report: &Value, policy: &Value) -> Checked {
+fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Checked {
     let mut checked = Checked::default();
     let rows = report["results"]
         .as_array()
@@ -725,7 +727,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value) -> Checked {
             if !agrees(row, line) {
                 agreed = false;
                 said.push(row);
-                problems.extend(disagreement(row, policy));
+                problems.extend(disagreement(row, policy, given));
             }
         }
         if agreed {
@@ -903,14 +905,19 @@ fn varied(
     let mut tried = Vec::new();
     let own: Vec<&Value> = reports.by_ref().take(variations.len()).collect();
     if let Some(first) = own.first().filter(|report| written_wrong(report)) {
-        checked.problems = checking(&example.outcome, first, policy).problems;
+        checked.problems = checking(&example.outcome, first, policy, None).problems;
         return (checked, tried);
     }
     for (variation, report) in variations
         .iter()
         .zip(own.into_iter().chain(std::iter::repeat(&Value::Null)))
     {
-        let one = checking(&example.outcome, report, policy);
+        let one = checking(
+            &example.outcome,
+            report,
+            policy,
+            Some((&variation.input, &example.params)),
+        );
         if checked.expected.is_empty() {
             checked.expected = one.expected;
         }
@@ -970,10 +977,11 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
     for example in examples {
         let (checked, tried) = match &example.variations {
             None => (
-                check(
+                checking(
                     &example.outcome,
                     reports.next().unwrap_or(&Value::Null),
                     policy,
+                    Some((&example.input, &example.params)),
                 ),
                 None,
             ),
