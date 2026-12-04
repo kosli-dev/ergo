@@ -361,15 +361,20 @@ struct Ack {
     region: Region,
 }
 
-fn one_more_line(policy: &Value, example: &Example, other: &Example) -> bool {
+fn lines_among(policy: &Value, example: &Example, other: &Example) -> Option<bool> {
     let (Some((for_line, when)), Some((other_for, other_when))) = (
         crate::examples::lines(policy, &example.name),
         crate::examples::lines(policy, &other.name),
     ) else {
-        return false;
+        return None;
     };
-    for_line == other_for
-        && other_when.len() == when.len() + 1
+    if for_line != other_for {
+        return None;
+    }
+    if other_when == when {
+        return Some(false);
+    }
+    (other_when.len() == when.len() + 1
         && (0..other_when.len()).any(|left_out| {
             other_when
                 .iter()
@@ -377,7 +382,8 @@ fn one_more_line(policy: &Value, example: &Example, other: &Example) -> bool {
                 .filter(|(at, _)| *at != left_out)
                 .map(|(_, line)| line)
                 .eq(when.iter())
-        })
+        }))
+    .then_some(true)
 }
 
 fn acknowledging(policy: &Value, examples: &[Example], base: &Base) -> Vec<Ack> {
@@ -404,10 +410,11 @@ fn acknowledging(policy: &Value, examples: &[Example], base: &Base) -> Vec<Ack> 
             Some((example, variation))
                 if other.input == example.input
                     && other.params == example.params
-                    && one_more_line(policy, example, other) =>
+                    && lines_among(policy, example, other).is_some() =>
             {
+                let one_more = lines_among(policy, example, other) == Some(true);
                 edits
-                    .filter(|edit| !variation.edits.contains(edit))
+                    .filter(|edit| !one_more || !variation.edits.contains(edit))
                     .filter_map(made_by)
                     .map(|(sort, place)| {
                         let place =
