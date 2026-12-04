@@ -1181,9 +1181,11 @@ fn undecided(
     first: &[Value],
     reports: &[Value],
 ) -> Vec<Part> {
-    let parts = parts(policy);
+    unshown(parts(policy), &part_runs(policy, examples, first), reports)
+}
+
+fn unshown(parts: Vec<Part>, ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
     let mut decided = BTreeSet::new();
-    let ran = part_runs(policy, examples, first);
     for (run, report) in ran
         .iter()
         .zip(reports.iter().chain(std::iter::repeat(&Value::Null)))
