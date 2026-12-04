@@ -4295,7 +4295,7 @@ fn reads_unbound_alias(check: &Check, ctx: &Ctx) -> bool {
     })
 }
 
-fn path_reads_unbound_alias(path: &Path, ctx: &Ctx) -> bool {
+pub(super) fn path_reads_unbound_alias(path: &Path, ctx: &Ctx) -> bool {
     let start = match &path.start {
         Start::Alias(name) => Some(name),
         Start::Part(part) => match &part.base {
