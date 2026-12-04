@@ -120,6 +120,13 @@ test_a_named_by_key_from_the_subject_on_the_left_of_a_whose_reads_the_subject if
 	ergo._p_cond({"op": "present", "path": ["m", {"named_by_field": "build"}, "key", "z"]}, _p_build, "i").path == array.concat(keyed, ["z"])
 }
 
+test_every_named_by_key_from_the_subject_in_a_chain_reads_the_subject_and_never_the_item if {
+	chain := ["m", {"named_by_field": "build"}, "key", {"named_by_field": "build"}, "j", "z"]
+	keyed := ["m", {"named_by_field": "\u0003build\u0003key"}, {"named_by_field": "\u0003build\u0003j"}, "z"]
+	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": chain}, _p_build, "i").right == keyed
+	ergo._p_cond({"op": "present", "path": chain}, _p_build, "i").path == keyed
+}
+
 test_a_named_by_key_that_is_the_items_own_field_on_the_left_of_a_whose_stays_the_items if {
 	own := ["m", {"named_by_field": "key"}]
 	ergo._p_leaf({"op": "equals", "path": own, "value": 1}, _p_build, "i").path == own
