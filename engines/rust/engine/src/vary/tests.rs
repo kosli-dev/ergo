@@ -412,37 +412,6 @@ fn a_row_that_disappears_is_a_finding() {
     );
 }
 
-fn slot_report(passed: &[bool]) -> Value {
-    let mut rows = vec![json!({
-        "requirement": "r",
-        "check": "$min_subjects",
-        "subject": {"type": "slot", "id": null},
-        "passed": true,
-        "cause": "satisfied",
-        "inputs": [{"name": "n", "locations": (0..passed.len()).map(|i| format!("/p/xs/{i}")).collect::<Vec<_>>()}]
-    })];
-    for (n, passed) in passed.iter().enumerate() {
-        let mut one = row(json!(n + 1), *passed, &[]);
-        one["subject"]["type"] = json!("slot");
-        rows.push(one);
-    }
-    report(rows)
-}
-
-#[test]
-fn the_rows_of_a_subject_identified_by_position_are_matched_by_its_place() {
-    let base = slot_report(&[true, false, true]);
-    let turned = slot_report(&[false, true, true]);
-    assert!(kinds(&base, &turned, &on_xs(3, Kind::Rotated(1))).is_empty());
-    let copied = slot_report(&[true, false, true, true]);
-    assert!(kinds(&base, &copied, &on_xs(3, Kind::LastCopiedAtEnd)).is_empty());
-    let broken = slot_report(&[true, true, true]);
-    assert_eq!(
-        kinds(&base, &broken, &on_xs(3, Kind::Rotated(1))),
-        vec!["verdict 2"]
-    );
-}
-
 fn found_on(policy: &Value, input: &Value, change: &Change) -> Vec<String> {
     let params = json!({});
     let base = crate::report(input, policy, &params);
@@ -460,6 +429,42 @@ fn found_on(policy: &Value, input: &Value, change: &Change) -> Vec<String> {
         .iter()
         .map(|one| said(one, policy))
         .collect()
+}
+
+fn found_between(policy: &Value, input: &Value, changed: &Value, change: &Change) -> Vec<String> {
+    let params = json!({});
+    let base = crate::report(input, policy, &params);
+    let report = crate::report(changed, policy, &params);
+    let was = Ran {
+        input,
+        report: &base,
+    };
+    let now = Ran {
+        input: changed,
+        report: &report,
+    };
+    found(&was, &now, change, policy, &params)
+        .iter()
+        .map(|one| said(one, policy))
+        .collect()
+}
+
+#[test]
+fn the_rows_of_a_subject_identified_by_position_are_matched_by_its_place() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"slot": {"from": "every xs", "identified_by": "its position"}},
+        "requirements": {"r": {"subject": "slot", "checks": {"c": "ok is true"}}}
+    });
+    let input = json!({"xs": [{"ok": true}, {"ok": false}, {"ok": true}]});
+    assert!(found_on(&policy, &input, &on(&["xs"], 3, Kind::Rotated(1))).is_empty());
+    assert!(found_on(&policy, &input, &on(&["xs"], 3, Kind::LastCopiedAtEnd)).is_empty());
+    let turned = on(&["xs"], 3, Kind::Rotated(1));
+    let broken = turned.made(&json!({"xs": [{"ok": true}, {"ok": true}, {"ok": true}]}));
+    assert_eq!(
+        found_between(&policy, &input, &broken, &turned),
+        vec!["slot 2 fails c of r, but passes it"]
+    );
 }
 
 fn on(place: &[&str], size: usize, kind: Kind) -> Change {

@@ -2,7 +2,7 @@
 
 use crate::examples::Example;
 use crate::variations::PathStep;
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Which lists and objects `ergo test --vary` changes.
@@ -566,72 +566,63 @@ fn rows(report: &Value) -> &[Value] {
     report["results"].as_array().map_or(&[], Vec::as_slice)
 }
 
-fn subject_of(row: &Value) -> String {
-    serde_json::to_string(&(
-        &row["subject"]["type"],
-        &row["subject"]["id"],
-        &row["subject"]["in"],
-    ))
-    .unwrap_or_default()
+fn place_key(subject: &str, id: &Value, within: &Value) -> String {
+    serde_json::to_string(&(subject, id, within)).unwrap_or_default()
 }
 
-fn places(report: &Value, requirement: &str) -> Option<BTreeMap<String, String>> {
-    let mine = rows(report)
-        .iter()
-        .filter(|row| row["requirement"] == requirement);
-    let mut subjects: Vec<String> = Vec::new();
-    let mut locations: Vec<String> = Vec::new();
-    for row in mine {
-        let check = row["check"].as_str().unwrap_or_default();
-        if check == "$min_subjects" {
-            let entry = row["inputs"].as_array().and_then(|inputs| inputs.first());
-            let at = entry.and_then(|entry| entry["locations"].as_array());
-            locations.extend(
-                at.into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str)
-                    .map(str::to_string),
-            );
-        } else if !check.starts_with('$') {
-            let subject = subject_of(row);
-            if !subjects.contains(&subject) {
-                subjects.push(subject);
-            }
+fn keys(ran: &Ran, policy: &Value, params: &Value, back: &dyn Fn(&str) -> String) -> Vec<String> {
+    let by_place = crate::ids_by_place(policy);
+    let mut at: BTreeMap<String, String> = BTreeMap::new();
+    let mut chains: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    if !by_place.is_empty() {
+        for one in crate::subjects::placed(policy, ran.input, params) {
+            let within = serde_json::to_value(&one.within).unwrap_or_default();
+            at.entry(place_key(&one.subject, &one.id, &within))
+                .or_insert(one.location);
+        }
+        let read = crate::policy::Policy::read(policy);
+        let reading = crate::reading::Reading::of(&read);
+        for name in reading.infos.keys() {
+            chains.insert(name.clone(), crate::subjects::chain_of(&reading, name));
         }
     }
-    (subjects.len() == locations.len()).then(|| subjects.into_iter().zip(locations).collect())
-}
-
-fn keys(report: &Value, policy: &Value, back: &dyn Fn(&str) -> String) -> Vec<String> {
-    let by_place = crate::ids_by_place(policy);
-    let mut found: BTreeMap<String, Option<BTreeMap<String, String>>> = BTreeMap::new();
-    rows(report)
+    let place = |subject: &str, id: &Value, within: &Value| {
+        at.get(&place_key(subject, id, within)).map(|at| back(at))
+    };
+    rows(ran.report)
         .iter()
         .map(|row| {
-            let requirement = row["requirement"].as_str().unwrap_or_default();
             let kind = row["subject"]["type"].as_str().unwrap_or_default();
-            let place = (by_place.contains(kind) && !row["subject"]["id"].is_null())
-                .then(|| {
-                    found
-                        .entry(requirement.to_string())
-                        .or_insert_with(|| places(report, requirement))
-                        .as_ref()
-                        .and_then(|places| places.get(&subject_of(row)))
-                        .map(|at| back(at))
-                })
+            let id = &row["subject"]["id"];
+            let within = &row["subject"]["in"];
+            let mine = (by_place.contains(kind) && !id.is_null())
+                .then(|| place(kind, id, within))
                 .flatten();
-            let who = match place {
-                Some(at) => serde_json::json!({"place": at}),
-                None => serde_json::json!({"id": row["subject"]["id"]}),
+            let (who, under) = match mine {
+                Some(at) => (json!({"place": at}), Value::Null),
+                None => {
+                    let chain = chains.get(kind).map_or(&[][..], Vec::as_slice);
+                    let parent = within
+                        .as_object()
+                        .filter(|_| chain.iter().any(|one| by_place.contains(one)))
+                        .zip(chain.last())
+                        .and_then(|(map, parent)| {
+                            let mut rest = map.clone();
+                            let id = rest.remove(parent)?;
+                            let rest = match rest.is_empty() {
+                                true => Value::Null,
+                                false => Value::Object(rest),
+                            };
+                            place(parent, &id, &rest)
+                        });
+                    (
+                        json!({"id": id}),
+                        parent.map_or_else(|| within.clone(), |at| json!({"place": at})),
+                    )
+                }
             };
-            serde_json::to_string(&(
-                &row["requirement"],
-                &row["check"],
-                &row["subject"]["type"],
-                who,
-                &row["subject"]["in"],
-            ))
-            .unwrap_or_default()
+            serde_json::to_string(&(&row["requirement"], &row["check"], kind, who, under))
+                .unwrap_or_default()
         })
         .collect()
 }
@@ -662,14 +653,14 @@ fn found<'a>(
     now: &Ran<'a>,
     change: &Change,
     policy: &Value,
-    _params: &Value,
+    params: &Value,
 ) -> Vec<Found<'a>> {
     let (base, changed) = (was.report, now.report);
     let same = |at: &str| at.to_string();
     let back = |at: &str| change.back(at);
     let mut before: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
     let mut order: Vec<String> = Vec::new();
-    for (key, row) in keys(base, policy, &same).into_iter().zip(rows(base)) {
+    for (key, row) in keys(was, policy, params, &same).into_iter().zip(rows(base)) {
         if !before.contains_key(&key) {
             order.push(key.clone());
         }
@@ -677,7 +668,10 @@ fn found<'a>(
     }
     let mut after: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
     let mut out = Vec::new();
-    for (key, row) in keys(changed, policy, &back).into_iter().zip(rows(changed)) {
+    for (key, row) in keys(now, policy, params, &back)
+        .into_iter()
+        .zip(rows(changed))
+    {
         let now = after.entry(key.clone()).or_default();
         now.push(row);
         let Some(was) = before
