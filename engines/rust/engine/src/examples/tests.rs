@@ -586,6 +586,59 @@ fn the_text_of_pass_examples_is_the_same_all_most_some_3_strict_true() {
     );
 }
 
+#[test]
+fn every_example_passed_and_a_check_no_example_shows_is_listed_as_missing_and_fails_the_run() {
+    assert_eq!(
+        text_of(&ticket_policy(pass_examples()), false, None, Some(3)),
+        (
+            r#"passed: a deployment needs an approver
+passed: nobody approves their own deployment
+missing: no example shows has_ticket of approved failing
+missing: no example shows has_ticket of approved passing
+2 examples: 2 passed, 0 failed, 2 missing
+"#
+            .to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn on_a_terminal_a_missing_check_gets_the_fail_mark() {
+    for show in [Show::Failed, Show::All] {
+        let (text, code) = text_of(
+            &ticket_policy(pass_examples()),
+            false,
+            Some(&style(show)),
+            Some(3),
+        );
+        assert_eq!(code, 1);
+        assert!(
+            text.ends_with(
+                r#"✗ no example shows has_ticket of approved failing
+✗ no example shows has_ticket of approved passing
+
+∴ 2 examples: 2 passed, 0 failed, 2 missing
+"#
+            ),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_missing_check_fails_the_run_without_any_option() {
+    let examples = read(&ticket_policy(pass_examples()), true).unwrap();
+    let reports: Vec<Value> = runs(&examples)
+        .iter()
+        .map(|e| crate::report(&e.input, &ticket_policy(pass_examples()), &e.params))
+        .collect();
+    assert_eq!(
+        results(&ticket_policy(pass_examples()), &examples, &reports, false).1,
+        1
+    );
+}
+
 fn data_of(policy: &Value) -> Results {
     let examples = read(policy, true).unwrap();
     let reports: Vec<Value> = runs(&examples)
