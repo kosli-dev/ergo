@@ -988,27 +988,121 @@ pub fn parts(policy: &Value) -> Vec<Part> {
     for (requirement, entry) in requirements.filter(|(name, _)| !name.starts_with('$')) {
         let checks = entry["checks"].as_object().into_iter().flatten();
         for (check, written) in checks.filter(|(name, _)| !name.starts_with('$')) {
-            let Some(options) = written["any_of"].as_object().filter(|map| map.len() > 1) else {
-                continue;
+            let part = |name: String, alone, policy| Part {
+                requirement: requirement.clone(),
+                check: check.clone(),
+                name,
+                alone,
+                policy,
             };
-            for option in options.keys() {
+            let left_with = |replace: &dyn Fn(&mut Value)| {
                 let mut left = policy.clone();
-                if let Some(map) =
-                    left["requirements"][requirement]["checks"][check]["any_of"].as_object_mut()
-                {
-                    map.remove(option);
+                replace(&mut left["requirements"][requirement]["checks"][check]);
+                left
+            };
+            if let Some(options) = written["any_of"].as_object() {
+                if options.len() > 1 {
+                    for option in options.keys() {
+                        let left = left_with(&|check| {
+                            if let Some(map) = check["any_of"].as_object_mut() {
+                                map.remove(option);
+                            }
+                        });
+                        found.push(part(format!("option {option}"), "passing", Some(left)));
+                    }
                 }
-                found.push(Part {
-                    requirement: requirement.clone(),
-                    check: check.clone(),
-                    name: format!("option {option}"),
-                    alone: "passing",
-                    policy: Some(left),
+                for (option, lines) in options {
+                    for n in 0..sentences(lines) {
+                        let left = without(lines, n, &[]).map(|kept| {
+                            left_with(&|check| check["any_of"][option] = kept.clone())
+                        });
+                        let name = format!("sentence {} of option {option}", n + 1);
+                        found.push(part(name, "failing", left));
+                    }
+                }
+                continue;
+            }
+            let (lines, aliases) = match written {
+                Value::Object(map) => (&written["assert"], for_aliases(map.get("for"))),
+                _ => (written, Vec::new()),
+            };
+            let aliases: Vec<&str> = aliases.iter().map(String::as_str).collect();
+            for n in 0..sentences(lines) {
+                let left = without(lines, n, &aliases).map(|kept| {
+                    left_with(&|check| match check {
+                        Value::Object(map) => {
+                            map.insert("assert".to_string(), kept.clone());
+                        }
+                        other => *other = kept.clone(),
+                    })
                 });
+                found.push(part(format!("sentence {}", n + 1), "failing", left));
             }
         }
     }
     found
+}
+
+fn line_texts(lines: &Value) -> Option<Vec<&str>> {
+    match lines {
+        Value::String(text) => Some(vec![text.as_str()]),
+        Value::Array(list) => list.iter().map(Value::as_str).collect(),
+        _ => None,
+    }
+}
+
+fn assertions_in(text: &str) -> usize {
+    ergo_policy_sentences::parse_check(text).map_or(1, |check| check.assertions.len())
+}
+
+fn sentences(lines: &Value) -> usize {
+    let count: usize = line_texts(lines)
+        .unwrap_or_default()
+        .into_iter()
+        .map(assertions_in)
+        .sum();
+    if count > 1 { count } else { 0 }
+}
+
+fn for_aliases(line: Option<&Value>) -> Vec<String> {
+    let Some(Ok(tree)) = line
+        .and_then(Value::as_str)
+        .map(ergo_policy_sentences::parse_for)
+    else {
+        return Vec::new();
+    };
+    tree.items
+        .iter()
+        .map(|item| match item {
+            ergo_policy_sentences::ForItem::Walk { alias, .. }
+            | ergo_policy_sentences::ForItem::Pick { alias, .. } => alias.clone(),
+        })
+        .collect()
+}
+
+fn without(lines: &Value, n: usize, aliases: &[&str]) -> Option<Value> {
+    let texts = line_texts(lines)?;
+    let mut kept = Vec::new();
+    let mut before = 0;
+    for text in texts {
+        let count = assertions_in(text);
+        if n < before || n >= before + count {
+            kept.push(text.to_string());
+        } else if count > 1 {
+            let mut check = ergo_policy_sentences::parse_check(text).ok()?;
+            check.assertions.remove(n - before);
+            let printed = ergo_policy_sentences::print_check(&check, aliases);
+            if ergo_policy_sentences::parse_check(&printed).ok()? != check {
+                return None;
+            }
+            kept.push(printed);
+        }
+        before += count;
+    }
+    Some(match lines {
+        Value::String(_) => Value::String(kept.concat()),
+        _ => Value::Array(kept.into_iter().map(Value::String).collect()),
+    })
 }
 
 /// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
