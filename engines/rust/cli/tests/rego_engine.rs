@@ -572,7 +572,7 @@ fn engine_rego_fails_examples_whose_changes_all_fail_without_a_report_from_opa()
     );
     assert_eq!(
         run_in(
-            &args(&["test", "--engine", "rego", &policy]),
+            &args(&["test", "--engine", "rego", "--vary", "none", &policy]),
             &with_rego(&ergo_rego),
         ),
         Ok(Outcome::PrintAndFail(
@@ -759,7 +759,7 @@ fn engine_rego_fails_closed_when_opa_is_missing_fails_or_prints_no_reports() {
     ];
     for (opa, message) in cases {
         let got = run_in(
-            &args(&["test", "--engine", "rego", &policy]),
+            &args(&["test", "--engine", "rego", "--vary", "none", &policy]),
             &with_opa(&ergo_rego, opa),
         );
         assert_eq!(got, Err(Failure::Engine(message.clone())), "{message}");
@@ -782,7 +782,7 @@ fn engine_rego_gives_opa_the_data_in_a_file_it_removes_and_prints_the_engine_it_
         ),
     );
     let (printed, code) = text(run_in(
-        &args(&["test", "--engine", "rego", &policy]),
+        &args(&["test", "--engine", "rego", "--vary", "none", &policy]),
         &with_opa(&ergo_rego, opa),
     ));
     assert!(
@@ -889,7 +889,7 @@ fn test_takes_an_engine_and_the_path_of_ergo_rego() {
                 color: ergo_policy_cli::pretty::Color::Auto,
                 max_count: Some(3),
                 watch: false,
-                vary: ergo_policy_engine::examples::Vary::None,
+                vary: ergo_policy_engine::examples::Vary::Read,
             })),
             "{all:?}"
         );

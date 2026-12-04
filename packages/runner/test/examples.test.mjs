@@ -161,7 +161,7 @@ test("the Rego engine compiles the policy once, then builds one report for each 
   const counted = loadEngines(wasm, { ...glue, opa: wrapped });
   await counted.ready;
   calls.length = 0;
-  examples(counted.testers.opa, policyOf("four_eyes"));
+  examples(counted.testers.opa, policyOf("four_eyes"), undefined, { vary: "none" });
   assert.deepEqual(calls.filter((c) => c.endsWith("/compile")).length, 1);
   assert.deepEqual(calls.filter((c) => c.endsWith("/report")).length, 6);
   assert.equal(calls.length, 7);
@@ -203,7 +203,7 @@ test("an engine that throws while it prepares the policy is an error for the who
 
 test("a run that gives no report fails its example", () => {
   const tester = { prepare: () => () => null, checker: engines.testers.rust.checker };
-  const found = examples(tester, policyOf("approvals"));
+  const found = examples(tester, policyOf("approvals"), undefined, { vary: "none" });
   assert.deepEqual(found.examples.map((e) => e.passed), [false, false]);
   assert.equal(found.engine, null);
 });
@@ -224,9 +224,9 @@ test("results the checker gives in a shape the page can't read are an error, nev
     () => ({ examples: [{ name: "a", passed: true }], missing: ["no example shows c of r failing"], summary: { examples: 1, passed: 1, failed: 0, missing: 0 } }),
     () => ({ examples: [{ name: "a", passed: true }], missing: [7], summary: { examples: 1, passed: 1, failed: 0, missing: 1 } }),
   ]) {
-    assert.throws(() => examples(tester(results), policy), (e) => e.kind === "checker" && /can't read/.test(e.message));
+    assert.throws(() => examples(tester(results), policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
   }
-  assert.throws(() => examples({ prepare: () => () => ({}), checker: { runs: () => null, results: () => null } }, policy), (e) => e.kind === "checker");
+  assert.throws(() => examples({ prepare: () => () => ({}), checker: { runs: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker");
 });
 
 test("a Rust engine with no example functions can't run examples, and says it is too old", () => {

@@ -10,9 +10,9 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Vary {
     /// `none`: no change is run.
-    #[default]
     None,
-    /// `read`: only the lists and objects the reports show were read.
+    /// `read`, the default: only the lists and objects the reports show were read.
+    #[default]
     Read,
     /// `all`: every list and object.
     All,

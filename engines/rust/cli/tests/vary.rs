@@ -123,11 +123,21 @@ fn test_with_vary_read_lists_each_finding_and_exits_1() {
 }
 
 #[test]
-fn test_without_vary_finds_nothing() {
+fn test_without_vary_finds_what_vary_read_finds() {
     let policy = policy_file();
     let path = policy.0.to_string_lossy().into_owned();
     assert_eq!(
         run(&args(&["test", &path])),
+        run(&args(&["test", &path, "--vary", "read"]))
+    );
+}
+
+#[test]
+fn test_with_vary_none_finds_nothing() {
+    let policy = policy_file();
+    let path = policy.0.to_string_lossy().into_owned();
+    assert_eq!(
+        run(&args(&["test", &path, "--vary", "none"])),
         Ok(Outcome::Print(
             "passed: two\npassed: one\n2 examples: 2 passed, 0 failed\n".to_string()
         ))

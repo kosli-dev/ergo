@@ -25,9 +25,9 @@ export const makeChecker = (glue, guard = (fn) => fn) => {
   const missing = FUNCTIONS.filter((name) => typeof glue[name] !== "function");
   if (missing.length) return { missing };
   return {
-    runs: guard((policyText, vary = "none") => JSON.parse(glue.exampleRuns(policyText, vary))),
+    runs: guard((policyText, vary = "read") => JSON.parse(glue.exampleRuns(policyText, vary))),
     secondRuns: typeof glue.exampleSecondRuns === "function" ? guard((policyText, vary, reportsText) => JSON.parse(glue.exampleSecondRuns(policyText, vary, reportsText))) : undefined,
-    results: guard((policyText, reportsText, vary = "none") => JSON.parse(glue.exampleResults(policyText, reportsText, vary))),
+    results: guard((policyText, reportsText, vary = "read") => JSON.parse(glue.exampleResults(policyText, reportsText, vary))),
     outcome: guard((reportText, policyText) => glue.outcome(reportText, policyText)),
   };
 };
@@ -96,13 +96,13 @@ const roundedNumbers = (yamlText) => {
  *
  * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
  *
- * `options.vary` is `"none"`, `"read"` or `"all"`, and `"none"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first.
+ * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first.
  *
  * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this throws an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
  *
  * Throws an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
  */
-export const examples = (tester, policy, source, { vary = "none" } = {}) => {
+export const examples = (tester, policy, source, { vary = "read" } = {}) => {
   if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
   if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
   const checker = usable(tester.checker);

@@ -92,7 +92,7 @@ pub struct TestOptions {
     pub max_count: Option<usize>,
     /// Whether to run the examples again each time a file read changes, from `--watch`.
     pub watch: bool,
-    /// Which lists and objects of each input are changed to look for findings, from `--vary`: [Vary::None] when it isn't given.
+    /// Which lists and objects of each input are changed to look for findings, from `--vary`: [Vary::Read] when it isn't given.
     pub vary: Vary,
 }
 
@@ -196,7 +196,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             })?),
         };
         let vary = match values.get("--vary").map(String::as_str) {
-            None => Vary::None,
+            None => Vary::default(),
             Some(value) => Vary::named(value)
                 .ok_or_else(|| usage("--vary must be none, read or all".to_string()))?,
         };
