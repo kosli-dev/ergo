@@ -20,18 +20,6 @@ pub struct Variation {
 impl Variation {
     /// What changed, as each place and its new value, built from [Variation::edits], like `deployments[0].approvers is now ["ann", "bob"]`. A `gets` change shows the list after the value was added: every item when it has 5 or fewer, and otherwise the added item between its neighbours, with the items before and after them as a count, like `[2 items, "dan", "ann", "eve", "fay"]`, or as the item itself when there is only one.
     pub fn changed(&self) -> String {
-        let removed: Vec<&[PathStep]> = self
-            .edits
-            .iter()
-            .filter(|edit| matches!(edit, Edit::GoesMissing { .. }))
-            .map(Edit::place)
-            .collect();
-        let reversed: Vec<Vec<PathStep>> = self
-            .edits
-            .iter()
-            .filter(|edit| matches!(edit, Edit::GoesInReverseOrder { .. }))
-            .map(|edit| moved(edit.place(), &removed))
-            .collect();
         let said: Vec<String> = self
             .edits
             .iter()
@@ -44,12 +32,12 @@ impl Variation {
                     Edit::Gets {
                         path, index, value, ..
                     } => {
-                        let place = moved(path, &removed);
-                        match found(&self.input, &now(&self.input, &place, &reversed)) {
-                            Some(Value::Array(items)) if reversed.contains(&place) => {
-                                window(&Value::Array(items.iter().rev().cloned().collect()), *index)
+                        let index = index - gone(&self.edits, path, *index);
+                        match found(&self.input, &now(&self.input, &self.edits, path)) {
+                            Some(Value::Array(items)) if reversed(&self.edits, path) => {
+                                window(&Value::Array(items.iter().rev().cloned().collect()), index)
                             }
-                            Some(list) => window(list, *index),
+                            Some(list) => window(list, index),
                             None => {
                                 return format!("{} gets {}", name(path, false), print(value));
                             }
@@ -63,39 +51,54 @@ impl Variation {
     }
 }
 
-fn moved(path: &[PathStep], removed: &[&[PathStep]]) -> Vec<PathStep> {
-    path.iter()
-        .enumerate()
-        .map(|(at, step)| match step {
-            PathStep::Index(index) => PathStep::Index(
-                index
-                    - removed
-                        .iter()
-                        .filter(|place| {
-                            place.len() == at + 1
-                                && place[..at] == path[..at]
-                                && matches!(place[at], PathStep::Index(gone) if gone < *index)
-                        })
-                        .count(),
-            ),
-            key => key.clone(),
+fn gone(edits: &[Edit], list: &[PathStep], index: usize) -> usize {
+    edits
+        .iter()
+        .filter(|edit| match edit {
+            Edit::GoesMissing { path } => {
+                path.len() == list.len() + 1
+                    && path.starts_with(list)
+                    && matches!(path[list.len()], PathStep::Index(at) if at < index)
+            }
+            _ => false,
         })
-        .collect()
+        .count()
 }
 
-fn now(input: &Value, place: &[PathStep], reversed: &[Vec<PathStep>]) -> Vec<PathStep> {
+fn reversed(edits: &[Edit], list: &[PathStep]) -> bool {
+    edits
+        .iter()
+        .any(|edit| matches!(edit, Edit::GoesInReverseOrder { path } if path[..] == *list))
+}
+
+fn now(input: &Value, edits: &[Edit], place: &[PathStep]) -> Vec<PathStep> {
     let mut out = Vec::new();
     for (at, step) in place.iter().enumerate() {
-        let flipped = match step {
-            PathStep::Index(index) if reversed.iter().any(|list| list[..] == place[..at]) => {
-                found(input, &out)
-                    .and_then(Value::as_array)
-                    .and_then(|items| items.len().checked_sub(index + 1))
-                    .map(PathStep::Index)
+        let list = &place[..at];
+        let step = match step {
+            PathStep::Index(index) => {
+                let mut index = index - gone(edits, list, *index);
+                for edit in edits {
+                    if let Edit::Gets {
+                        path, index: added, ..
+                    } = edit
+                        && path[..] == *list
+                        && added - gone(edits, list, *added) <= index
+                    {
+                        index += 1;
+                    }
+                }
+                let flipped = match reversed(edits, list) {
+                    true => found(input, &out)
+                        .and_then(Value::as_array)
+                        .and_then(|items| items.len().checked_sub(index + 1)),
+                    false => Some(index),
+                };
+                flipped.map_or_else(|| step.clone(), PathStep::Index)
             }
-            _ => None,
+            key => key.clone(),
         };
-        out.push(flipped.unwrap_or_else(|| step.clone()));
+        out.push(step);
     }
     out
 }
@@ -352,20 +355,12 @@ impl<'a> Env<'a> {
         }
     }
 
-    fn reversible(&self, path: &Path) -> Result<Spot<'a>, String> {
+    fn list(&self, path: &Path) -> Result<Spot<'a>, String> {
         let list = self.plain(path)?;
-        let Value::Array(items) = list.value else {
-            return Err(list.not("a list"));
-        };
-        let reversed = Value::Array(items.iter().rev().cloned().collect());
-        if reversed == *list.value || equal(&reversed, list.value) != Some(false) {
-            return Err(format!(
-                "{} is {}, which is the same in reverse order",
-                list.name(),
-                print(list.value)
-            ));
+        match list.value {
+            Value::Array(_) => Ok(list),
+            _ => Err(list.not("a list")),
         }
-        Ok(list)
     }
 
     fn absent(&self, path: &Path) -> Result<Vec<PathStep>, String> {
@@ -518,6 +513,15 @@ impl Edit {
             | Edit::Gets { path, .. }
             | Edit::GoesInReverseOrder { path }
             | Edit::AppearsAs { path, .. } => path,
+        }
+    }
+
+    fn turn(&self) -> u8 {
+        match self {
+            Edit::Becomes { .. } | Edit::AppearsAs { .. } => 0,
+            Edit::Gets { .. } => 1,
+            Edit::GoesInReverseOrder { .. } => 2,
+            Edit::GoesMissing { .. } => 3,
         }
     }
 }
@@ -768,7 +772,7 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
             path,
         } => (choices, member, path, None),
         WhenLine::GoesInReverseOrder { path } => {
-            let list = env.reversible(path)?;
+            let list = env.list(path)?;
             return Ok(Node::Leaf(vec![vec![Edit::GoesInReverseOrder {
                 path: list.place,
             }]]));
@@ -848,12 +852,14 @@ fn found<'a>(value: &'a Value, place: &[PathStep]) -> Option<&'a Value> {
 }
 
 fn fits_inside(outer: &Edit, inner: &Edit) -> bool {
-    match (outer, inner) {
-        (Edit::GoesInReverseOrder { .. }, Edit::Gets { .. }) => true,
-        (Edit::Gets { path, .. }, Edit::GoesInReverseOrder { path: inner }) => path == inner,
-        (Edit::GoesInReverseOrder { path }, inner) => path[..] != *inner.place(),
-        _ => false,
+    if outer.place() == inner.place() {
+        return matches!(
+            (outer, inner),
+            (Edit::Gets { .. }, Edit::GoesInReverseOrder { .. })
+                | (Edit::GoesInReverseOrder { .. }, Edit::Gets { .. })
+        );
     }
+    !matches!(outer, Edit::Becomes { .. } | Edit::GoesMissing { .. })
 }
 
 fn changed_twice(choice: &Choice) -> Option<&[PathStep]> {
@@ -884,20 +890,43 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     }
     let lost = || "a place that changes is missing".to_string();
     let mut changed = input.clone();
-    let mut removed: Vec<&[PathStep]> = Vec::new();
-    let mut reversed: Vec<&[PathStep]> = Vec::new();
-    for edit in choice {
+    let mut made: Vec<&Edit> = choice.iter().collect();
+    made.sort_by(|a, b| {
+        b.place()
+            .len()
+            .cmp(&a.place().len())
+            .then(a.turn().cmp(&b.turn()))
+            .then(b.place().cmp(a.place()))
+    });
+    for edit in made {
         match edit {
             Edit::Becomes { path, value } => {
                 *at(&mut changed, path).ok_or_else(lost)? = value.clone()
             }
-            Edit::Gets { path, index, value } => at(&mut changed, path)
+            Edit::Gets { path, index, value } => {
+                let index = index - gone(choice, path, *index);
+                at(&mut changed, path)
+                    .and_then(Value::as_array_mut)
+                    .filter(|list| index <= list.len())
+                    .ok_or_else(lost)?
+                    .insert(index, value.clone())
+            }
+            Edit::GoesMissing { path } => {
+                let (last, parent) = path.split_last().ok_or_else(lost)?;
+                match (last, at(&mut changed, parent).ok_or_else(lost)?) {
+                    (PathStep::Key(key), Value::Object(map)) => {
+                        map.remove(key);
+                    }
+                    (PathStep::Index(index), Value::Array(list)) if *index < list.len() => {
+                        list.remove(*index);
+                    }
+                    _ => return Err(lost()),
+                }
+            }
+            Edit::GoesInReverseOrder { path } => at(&mut changed, path)
                 .and_then(Value::as_array_mut)
-                .filter(|list| *index <= list.len())
                 .ok_or_else(lost)?
-                .insert(*index, value.clone()),
-            Edit::GoesMissing { path } => removed.push(path),
-            Edit::GoesInReverseOrder { path } => reversed.push(path),
+                .reverse(),
             Edit::AppearsAs { path, value } => match path.split_last() {
                 Some((PathStep::Key(key), parent)) => {
                     at(&mut changed, parent)
@@ -908,26 +937,6 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
                 _ => return Err(lost()),
             },
         }
-    }
-    removed.sort();
-    for place in removed.iter().rev() {
-        let (last, parent) = place.split_last().ok_or_else(lost)?;
-        match (last, at(&mut changed, parent).ok_or_else(lost)?) {
-            (PathStep::Key(key), Value::Object(map)) => {
-                map.remove(key);
-            }
-            (PathStep::Index(index), Value::Array(list)) if *index < list.len() => {
-                list.remove(*index);
-            }
-            _ => return Err(lost()),
-        }
-    }
-    reversed.sort_by_key(|place| std::cmp::Reverse(place.len()));
-    for place in reversed {
-        at(&mut changed, &moved(place, &removed))
-            .and_then(Value::as_array_mut)
-            .ok_or_else(lost)?
-            .reverse();
     }
     let (mut edits, last): (Vec<Edit>, Vec<Edit>) = choice
         .iter()
@@ -977,7 +986,7 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
             member,
             path,
         } => reached(choices, *member, path, env),
-        WhenLine::GoesInReverseOrder { path } => env.reversible(path).map(|_| Count::of(1)),
+        WhenLine::GoesInReverseOrder { path } => env.list(path).map(|_| Count::of(1)),
         WhenLine::AppearsAs { path, value } => {
             env.found(value)?;
             env.absent(path).map(|_| Count::of(1))

@@ -175,7 +175,7 @@ Empty standard input is read as an empty file is: it is an error for `json`, and
 
 ### A view for a terminal
 
-**Experimental, from 0.5.0.** `ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of the [next section](#test-a-policy-with-examples-experimental) in `policy.yaml`, and the `deployments.json` of that section, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy policy.yaml --input deployments.json` prints:
+**Experimental, from 0.5.0.** `ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of [step 5 of the next section](#5-cover-a-policy-you-already-have) in `policy.yaml`, and the `deployments.json` of that step, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy policy.yaml --input deployments.json` prints:
 
 <!-- ergo-run: cli-pretty role=command run=`ergo report --format pretty --policy policy.yaml --input deployments.json` -->
 
@@ -273,7 +273,160 @@ The first line of `ergo --help` and of the usage printed for a call with no argu
 
 **Experimental, from 0.5.0.** A policy can carry examples: inputs, each with the outcome its report must have, written in the words the report uses. `ergo test` runs them. The form of an outcome, and what it checks, is in the [reference](REFERENCE.md#examples).
 
-`ergo report --format outcome` prints a report as outcome lines in YAML, so you write an example by running the policy on its input and pasting what it prints under `outcome:`. With the policy below in `policy.yaml`, and `deployments.json` holding:
+A policy is easiest to get right when the examples come first. You write what the report must say, see the examples fail, and then write the checks until they pass. The steps below do that on one input, two deployments: `d1` was approved by someone else, and `d2` by its own author.
+
+The examples are written together. The control owner says the rules and the examples in words, and reads the outcome lines and the `when` lines back to check they say what was meant. The engineer writes the inputs, which are usually machine JSON, and the sentences.
+
+### 1. Write the examples first
+
+Start with the requirement and no checks, and an example whose outcome names the check you want. For a check that fails, write `with cause` and no `because`: you know why it should fail, but not yet the message the check will give.
+
+<!-- ergo-run: cli-first-red role=file path=policy.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.8
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks: {}
+
+tests:
+  examples:
+    - name: someone else approves
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+          - {id: d2, author: cat, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 passes not_self_approved
+            - deployment d2 fails not_self_approved with cause value
+```
+
+### 2. Run `ergo test` and see it fail
+
+With no check in the policy, there is no report to compare. `ergo test` says the policy is written wrong, and for each outcome line it says which requirement or check it can't find:
+
+<!-- ergo-run: cli-first-red role=command run=`code=0; ergo test policy.yaml || code=$?; test $code -eq 1` -->
+
+`ergo test policy.yaml` prints, and exits 1:
+
+<!-- ergo-run: cli-first-red role=output -->
+
+```
+failed: someone else approves
+  the policy is written wrong: approved: checks: empty
+  can't read the line 'deployment d1 passes not_self_approved': it names no check of approved
+  can't read the line 'deployment d2 fails not_self_approved with cause value': it names no check of approved
+1 example: 0 passed, 1 failed
+```
+
+If the policy has no `requirements` at all, the line says `no requirement is called approved`.
+
+### 3. Write the check
+
+Add `not_self_approved: approver does not equal author` and run it again:
+
+<!-- ergo-run: cli-first-green role=file path=policy.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.8
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks:
+      not_self_approved: approver does not equal author
+
+tests:
+  examples:
+    - name: someone else approves
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+          - {id: d2, author: cat, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 passes not_self_approved
+            - deployment d2 fails not_self_approved with cause value
+```
+
+<!-- ergo-run: cli-first-green role=command run=`ergo test policy.yaml` -->
+
+`ergo test policy.yaml` prints, and exits 0:
+
+<!-- ergo-run: cli-first-green role=output -->
+
+```
+passed: someone else approves
+1 example: 1 passed, 0 failed
+```
+
+### 4. Add an example with a `when` line
+
+A `when` line changes the input of the example, and the outcome must hold on the changed input. This one makes the approver of `d1` the same person as its author, so the outcome says it fails. `for: every deployments as d` writes the example once for each deployment, and the `when` line changes that deployment:
+
+<!-- ergo-run: cli-first-when role=file path=policy.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.8
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks:
+      not_self_approved: approver does not equal author
+
+tests:
+  examples:
+    - name: someone else approves
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+          - {id: d2, author: cat, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 passes not_self_approved
+            - deployment d2 fails not_self_approved with cause value
+
+    - name: self approval with a when
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+      for: every deployments as d
+      when: d.approver becomes d.author
+      outcome:
+        - approved:
+            - deployment d1 fails not_self_approved with cause value
+```
+
+<!-- ergo-run: cli-first-when role=command run=`ergo test policy.yaml` -->
+
+`ergo test policy.yaml` prints, and exits 0:
+
+<!-- ergo-run: cli-first-when role=output -->
+
+```
+passed: someone else approves
+passed: self approval with a when
+2 examples: 2 passed, 0 failed
+```
+
+Step 5 and the sections after it show what `ergo test` prints for a policy that already exists, and for examples that fail. [The reference](REFERENCE.md#examples) has the form of every line.
+
+### 5. Cover a policy you already have
+
+When the policy exists and has no examples, run it on an input and paste what it prints under `outcome:`. `ergo report --format outcome` prints a report as outcome lines in YAML. A pasted `because` pins the exact wording of the message, so a change of wording fails the example. Write `with cause` in its place to pin only the reason. With the policy below in `policy.yaml`, and `deployments.json` holding:
 
 <!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test role=file path=deployments.json -->
 
@@ -448,15 +601,7 @@ warning: no example shows approver_set of approved passing
 1 example: 0 passed, 1 failed
 ```
 
-When the policy is written wrong there is no report, so `ergo test` can't compare the outcome with one. It still reads each outcome line against the requirements and checks of the policy and says which ones it can't read. With `checks: {}` for `approved`, and an outcome with the lines `deployment d1 passes not_self_approved` and `deployment d2 fails not_self_approved with cause value`, `ergo test` prints:
-
-```
-failed: someone else approves
-  the policy is written wrong: approved: checks: empty
-  can't read the line 'deployment d1 passes not_self_approved': it names no check of approved
-  can't read the line 'deployment d2 fails not_self_approved with cause value': it names no check of approved
-1 example: 0 passed, 1 failed
-```
+When the policy is written wrong there is no report, so `ergo test` can't compare the outcome with one. It still reads each outcome line against the requirements and checks of the policy and says which ones it can't read, as [step 2](#2-run-ergo-test-and-see-it-fail) shows.
 
 An example with a `when` line says that the policy is written wrong once, and prints nothing for each variation, because no change to the input can fix the policy.
 
