@@ -727,31 +727,58 @@ fn found<'a>(
         before.entry(key).or_default().push(row);
     }
     let mut after: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
-    let mut out = Vec::new();
+    let mut later: Vec<String> = Vec::new();
     for (key, row) in keys(now, policy, params, &back)
         .into_iter()
         .zip(rows(changed))
     {
-        let now = after.entry(key.clone()).or_default();
-        now.push(row);
-        let Some(was) = before
-            .get(&key)
-            .and_then(|was| was.get(now.len() - 1).or(was.last()))
-        else {
-            if row["passed"] != true {
-                out.push(Found::New(row));
-            }
-            continue;
-        };
-        if was["passed"] != row["passed"] || was["cause"] != row["cause"] {
-            out.push(Found::Verdict(was, row));
-        } else if was["passed"] != true && items_of(was, &same) != items_of(row, &back) {
-            out.push(Found::Items(was));
+        if !after.contains_key(&key) {
+            later.push(key.clone());
         }
+        after.entry(key).or_default().push(row);
+    }
+    let sign = |row: &Value, back: &dyn Fn(&str) -> String| {
+        (
+            row["passed"].to_string(),
+            row["cause"].to_string(),
+            items_of(row, back),
+        )
+    };
+    let mut left: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
+    let mut out = Vec::new();
+    for key in later {
+        let was_rows = before.get(&key).map_or(&[][..], Vec::as_slice);
+        let mut unmatched: Vec<&Value> = was_rows.to_vec();
+        let mut moved: Vec<&Value> = Vec::new();
+        for row in &after[&key] {
+            let mine = sign(row, &back);
+            match unmatched.iter().position(|was| sign(was, &same) == mine) {
+                Some(at) => {
+                    unmatched.remove(at);
+                }
+                None => moved.push(row),
+            }
+        }
+        let mut pairs = unmatched.clone().into_iter();
+        for row in moved {
+            let Some(was) = pairs.next().or(was_rows.last().copied()) else {
+                if row["passed"] != true {
+                    out.push(Found::New(row));
+                }
+                continue;
+            };
+            unmatched.retain(|one| !std::ptr::eq(*one, was));
+            if was["passed"] != row["passed"] || was["cause"] != row["cause"] {
+                out.push(Found::Verdict(was, row));
+            } else if was["passed"] != true && items_of(was, &same) != items_of(row, &back) {
+                out.push(Found::Items(was));
+            }
+        }
+        left.insert(key, unmatched);
     }
     for key in order {
-        let now = after.get(&key).map_or(0, Vec::len);
-        out.extend(before[&key].iter().skip(now).map(|row| Found::Gone(row)));
+        let gone = left.get(&key).map_or(&before[&key][..], Vec::as_slice);
+        out.extend(gone.iter().map(|row| Found::Gone(row)));
     }
     out
 }
