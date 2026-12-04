@@ -1,0 +1,31 @@
+ergo_spec: "{{spec}}"
+subjects:
+  pr:
+    from: pull_requests
+    identified_by: number
+requirements:
+  approved:
+    subject: pr
+    checks:
+      two: count of approvers is 2
+tests:
+  inputs:
+    two_approvers:
+      pull_requests:
+        - number: 7
+          approvers: [ann, bob]
+    one_approver:
+      pull_requests:
+        - number: 8
+          approvers: [ann]
+  examples:
+    - name: two approvers are enough
+      input: two_approvers
+      outcome:
+        - approved:
+            - pr 7 passes two
+    - name: one approver is not
+      input: one_approver
+      outcome:
+        - approved:
+            - pr 8 fails two

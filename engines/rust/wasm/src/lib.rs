@@ -27,8 +27,14 @@ fn policy_of(text: &str) -> Result<Value, String> {
     serde_json::from_str(text).map_err(|e| format!("the policy isn't valid JSON: {e}"))
 }
 
-/// Lists what a report is built for to run the examples of `policy`, given as JSON text, as JSON text: one `{"name", "when", "input", "params"}` for each run, in the order of [`ergo_policy_engine::examples::runs`]. `when` is what the variation changed, or `null` for an example without a `when` line. When the examples are written wrong, the message is the one [`ergo_policy_engine::examples::read`] gives.
-pub fn example_runs_text(policy: &str) -> Result<String, String> {
+fn vary_of(text: &str) -> Result<ergo_policy_engine::examples::Vary, String> {
+    ergo_policy_engine::examples::Vary::named(text)
+        .ok_or_else(|| "vary must be none, read or all".to_string())
+}
+
+/// Lists what a report is built for in the first round to run the examples of `policy`, given as JSON text, as JSON text: one `{"name", "when", "input", "params"}` for each run, in the order of [`ergo_policy_engine::examples::runs`], then, with a `vary` of `read` or `all`, one for each input the examples use as written, as [`ergo_policy_engine::vary::inputs`] gives them, with `when` `null`. `when` is what the variation changed, or `null` for an example without a `when` line. `vary` is `none`, `read` or `all`. When the examples are written wrong, the message is the one [`ergo_policy_engine::examples::read`] gives.
+pub fn example_runs_text(policy: &str, vary: &str) -> Result<String, String> {
+    let vary = vary_of(vary)?;
     let policy = policy_of(policy)?;
     let examples = ergo_policy_engine::examples::read(&policy, true)?;
     let mut when = Vec::new();
@@ -41,7 +47,10 @@ pub fn example_runs_text(policy: &str) -> Result<String, String> {
             }
         }
     }
-    let runs: Vec<Value> = ergo_policy_engine::examples::runs(&examples)
+    let mut runs = ergo_policy_engine::examples::runs(&examples);
+    runs.extend(ergo_policy_engine::vary::inputs(&examples, vary));
+    when.resize(runs.len(), Value::Null);
+    let runs: Vec<Value> = runs
         .into_iter()
         .zip(when)
         .map(|(run, when)| {
@@ -54,6 +63,39 @@ pub fn example_runs_text(policy: &str) -> Result<String, String> {
         })
         .collect();
     Ok(Value::Array(runs).to_string())
+}
+
+/// Lists what a report is built for in the second round, as JSON text: the same `{"name", "when", "input", "params"}` for each run of [`ergo_policy_engine::vary::runs`], where `when` is the change made, like `when pull_requests[0].approvers gets a copy of its last item at the end`. `reports` is a JSON list of the reports of the first round, those of [`example_runs_text`] with the same `vary`, and the list is empty for a `vary` of `none` or while an example fails.
+pub fn example_second_runs_text(policy: &str, vary: &str, reports: &str) -> Result<String, String> {
+    let vary = vary_of(vary)?;
+    let policy = policy_of(policy)?;
+    let reports = reports_of(reports)?;
+    let examples = ergo_policy_engine::examples::read(&policy, true)?;
+    let changes = ergo_policy_engine::vary::changes(&policy, &examples, vary, &reports);
+    let runs = ergo_policy_engine::vary::runs(&policy, &examples, vary, &reports);
+    Ok(Value::Array(
+        runs.into_iter()
+            .zip(changes)
+            .map(|(run, change)| {
+                serde_json::json!({
+                    "name": run.name,
+                    "when": change.said(),
+                    "input": run.input,
+                    "params": run.params,
+                })
+            })
+            .collect(),
+    )
+    .to_string())
+}
+
+fn reports_of(text: &str) -> Result<Vec<Value>, String> {
+    let reports = serde_json::from_str::<Value>(text)
+        .map_err(|e| format!("the reports aren't valid JSON: {e}"))?;
+    let Value::Array(reports) = reports else {
+        return Err("the reports aren't a list".to_string());
+    };
+    Ok(reports)
 }
 
 fn items_value(items: &[ergo_policy_engine::outcome::Item]) -> Value {
@@ -76,16 +118,59 @@ fn items_value(items: &[ergo_policy_engine::outcome::Item]) -> Value {
     )
 }
 
-/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of reports in the order of [`example_runs_text`], and returns what each example found as JSON text: `{"examples", "missing", "summary"}`. `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and is filled only when every example passed, and `summary` is `{"examples", "passed", "failed", "missing"}`, with how many of each. Each example is `{"name", "passed", "problems", "expected", "actual", "variations"}`, where `expected` and `actual` are outcomes as the YAML of `ergo report --format outcome` reads them, a list of lines and `{heading: [lines]}`, and `variations` is a list of `{"changed", "problems", "passed"}` or `null`. A report that is missing counts as `null`, so its example fails. When the examples are written wrong, the message is the one [`ergo_policy_engine::examples::read`] gives.
-pub fn example_results_text(policy: &str, reports: &str) -> Result<String, String> {
-    let policy = policy_of(policy)?;
-    let reports = serde_json::from_str::<Value>(reports)
-        .map_err(|e| format!("the reports aren't valid JSON: {e}"))?;
-    let Value::Array(reports) = reports else {
-        return Err("the reports aren't a list".to_string());
+fn word_of(vary: ergo_policy_engine::vary::Vary) -> &'static str {
+    match vary {
+        ergo_policy_engine::vary::Vary::None => "none",
+        ergo_policy_engine::vary::Vary::Read => "read",
+        ergo_policy_engine::vary::Vary::All => "all",
+    }
+}
+
+fn complete(
+    policy: &Value,
+    examples: &[ergo_policy_engine::examples::Example],
+    vary: ergo_policy_engine::vary::Vary,
+    reports: &[Value],
+) -> Result<(), String> {
+    if vary == ergo_policy_engine::vary::Vary::None {
+        return Ok(());
+    }
+    let short = |needs: usize| {
+        format!(
+            "reports hold {} runs, but vary {} needs {needs}",
+            reports.len(),
+            word_of(vary)
+        )
     };
+    let ran = ergo_policy_engine::examples::runs(examples).len();
+    let written = ergo_policy_engine::vary::inputs(examples, vary);
+    let first = ran + written.len();
+    if reports.len() < first {
+        return Err(short(first));
+    }
+    for (example, report) in written.iter().zip(&reports[ran..first]) {
+        if !report.is_object() {
+            return Err(format!(
+                "the report of the input as written of example {} is missing",
+                example.name
+            ));
+        }
+    }
+    let second = ergo_policy_engine::vary::runs(policy, examples, vary, &reports[..first]).len();
+    if reports.len() < first + second {
+        return Err(short(first + second));
+    }
+    Ok(())
+}
+
+/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of reports in the order of [`example_runs_text`] followed by those of [`example_second_runs_text`], and returns what each example found as JSON text: `{"examples", "missing", "findings", "summary"}`. `findings` lists each row a change of `vary` moved, as `{"text", "changes"}`, filled only when every example passed, and is empty for a `vary` of `none`. `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and is filled only when every example passed, and `summary` is `{"examples", "passed", "failed", "missing", "findings"}`, with how many of each. Each example is `{"name", "passed", "problems", "expected", "actual", "variations"}`, where `expected` and `actual` are outcomes as the YAML of `ergo report --format outcome` reads them, a list of lines and `{heading: [lines]}`, and `variations` is a list of `{"changed", "problems", "passed"}` or `null`. A report that is missing counts as `null`, so its example fails, but with a `vary` of `read` or `all` the call fails when `reports` holds fewer runs than both rounds need, like `reports hold 1 runs, but vary read needs 2`, or the report of an input as written isn't an object. When the examples are written wrong, the message is the one [`ergo_policy_engine::examples::read`] gives.
+pub fn example_results_text(policy: &str, reports: &str, vary: &str) -> Result<String, String> {
+    let vary = vary_of(vary)?;
+    let policy = policy_of(policy)?;
+    let reports = reports_of(reports)?;
     let examples = ergo_policy_engine::examples::read(&policy, true)?;
-    let found = ergo_policy_engine::examples::data(&policy, &examples, &reports);
+    complete(&policy, &examples, vary, &reports)?;
+    let found = ergo_policy_engine::examples::data(&policy, &examples, vary, &reports);
     let listed: Vec<Value> = found
         .examples
         .iter()
@@ -112,11 +197,16 @@ pub fn example_results_text(policy: &str, reports: &str) -> Result<String, Strin
     Ok(serde_json::json!({
         "examples": listed,
         "missing": found.missing,
+        "findings": found.findings.iter().map(|one| serde_json::json!({
+            "text": one.text,
+            "changes": one.changes,
+        })).collect::<Vec<Value>>(),
         "summary": {
             "examples": found.summary.examples,
             "passed": found.summary.passed,
             "failed": found.summary.failed,
             "missing": found.summary.missing,
+            "findings": found.summary.findings,
         },
     })
     .to_string())
@@ -164,24 +254,49 @@ pub fn sentence_problems(
     sentence_problems_text(&policy).map_err(|message| JsError::new(&message).into())
 }
 
-/// Lists the runs to build a report for, to run the examples of `policy`, given as JSON text, and returns them as JSON text: one `{"name", "when", "input", "params"}` for each, in order, where `when` is what the variation changed or `null`. Throws a `TypeError` when `policy` isn't a string, and an `Error` when it isn't valid JSON or its examples are written wrong, with the message of the examples' reader, and the module stays usable.
+fn vary_option(value: JsValue) -> Result<String, JsValue> {
+    if value.is_undefined() {
+        return Ok("none".to_string());
+    }
+    string(value, "vary")
+}
+
+/// Lists the runs to build a report for in the first round, to run the examples of `policy`, given as JSON text, and returns them as JSON text: one `{"name", "when", "input", "params"}` for each, in order, where `when` is what the variation changed or `null`. `vary` is `"none"`, `"read"` or `"all"` and `"none"` when left out. With `"read"` or `"all"`, each input the examples use as written has one more run, with `when` `null`, after the others. Throws a `TypeError` when `policy` isn't a string or `vary` is neither a string nor left out, and an `Error` when `policy` isn't valid JSON, `vary` isn't one of the three words or its examples are written wrong, with the message of the examples' reader, and the module stays usable.
 #[wasm_bindgen(js_name = exampleRuns)]
 pub fn example_runs(
     #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,
+    #[wasm_bindgen(unchecked_param_type = "string | undefined")] vary: JsValue,
 ) -> Result<String, JsValue> {
     let policy = string(policy, "policy")?;
-    example_runs_text(&policy).map_err(|message| JsError::new(&message).into())
+    let vary = vary_option(vary)?;
+    example_runs_text(&policy, &vary).map_err(|message| JsError::new(&message).into())
 }
 
-/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of the reports built for the runs of `exampleRuns`, and returns what each example found as JSON text: `{"examples", "missing", "summary"}`, where `missing` lists each check no example shows failing or passing, filled only when every example passed, and `summary` counts the examples, those that passed and failed, and the missing checks. A report that is missing counts as `null`, so its example fails. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `reports` isn't a list or the examples are written wrong, and the module stays usable.
+/// Lists the runs to build a report for in the second round of a `vary` of `"read"` or `"all"`, and returns them as JSON text, like `exampleRuns`, with `when` the change made. `reports` is a JSON list of the reports built for the runs of `exampleRuns` with the same `vary`. The list is empty for `"none"`. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `vary` isn't one of the three words or `reports` isn't a list or the examples are written wrong, and the module stays usable.
+#[wasm_bindgen(js_name = exampleSecondRuns)]
+pub fn example_second_runs(
+    #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,
+    #[wasm_bindgen(unchecked_param_type = "string")] vary: JsValue,
+    #[wasm_bindgen(unchecked_param_type = "string")] reports: JsValue,
+) -> Result<String, JsValue> {
+    let policy = string(policy, "policy")?;
+    let vary = string(vary, "vary")?;
+    let reports = string(reports, "reports")?;
+    example_second_runs_text(&policy, &vary, &reports)
+        .map_err(|message| JsError::new(&message).into())
+}
+
+/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of the reports built for the runs of `exampleRuns` followed by those of `exampleSecondRuns`, and returns what each example found as JSON text: `{"examples", "missing", "findings", "summary"}`, where `missing` lists each check no example shows failing or passing, filled only when every example passed, `findings` lists each row a change of `vary` moved, as `{"text", "changes"}`, filled only when every example passed, and `summary` counts the examples, those that passed and failed, the missing checks and the findings. `vary` is `"none"`, `"read"` or `"all"` and `"none"` when left out. A report that is missing counts as `null`, so its example fails. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `reports` isn't a list or the examples are written wrong, and the module stays usable.
 #[wasm_bindgen(js_name = exampleResults)]
 pub fn example_results(
     #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,
     #[wasm_bindgen(unchecked_param_type = "string")] reports: JsValue,
+    #[wasm_bindgen(unchecked_param_type = "string | undefined")] vary: JsValue,
 ) -> Result<String, JsValue> {
     let policy = string(policy, "policy")?;
     let reports = string(reports, "reports")?;
-    example_results_text(&policy, &reports).map_err(|message| JsError::new(&message).into())
+    let vary = vary_option(vary)?;
+    example_results_text(&policy, &reports, &vary).map_err(|message| JsError::new(&message).into())
 }
 
 /// Writes the outcome of `report`, given as JSON text, as the YAML lines `ergo report --format outcome` prints for `policy`, given as JSON text. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON or a row can't be shown yet, with the reason.

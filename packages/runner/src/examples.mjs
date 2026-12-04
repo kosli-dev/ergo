@@ -19,14 +19,15 @@ const attempt = (kind, prefix, fn) => {
 /**
  * Wraps the functions of the Rust Wasm glue (`ergo-policy-wasm`) that read and check examples: `exampleRuns`, `exampleResults` and `outcome`. `guard` wraps each call, like the one `stopOnPanic` uses for reports, so a panic in one stops them all.
  *
- * Returns `{runs, results, outcome}`, or `{missing}` with the names the glue lacks, for a Rust engine built before it had them.
+ * Returns `{runs, secondRuns, results, outcome}`, where `secondRuns` is `undefined` for a glue built before `vary`, or `{missing}` with the names the glue lacks, for a Rust engine built before it had them.
  */
 export const makeChecker = (glue, guard = (fn) => fn) => {
   const missing = FUNCTIONS.filter((name) => typeof glue[name] !== "function");
   if (missing.length) return { missing };
   return {
-    runs: guard((policyText) => JSON.parse(glue.exampleRuns(policyText))),
-    results: guard((policyText, reportsText) => JSON.parse(glue.exampleResults(policyText, reportsText))),
+    runs: guard((policyText, vary = "none") => JSON.parse(glue.exampleRuns(policyText, vary))),
+    secondRuns: typeof glue.exampleSecondRuns === "function" ? guard((policyText, vary, reportsText) => JSON.parse(glue.exampleSecondRuns(policyText, vary, reportsText))) : undefined,
+    results: guard((policyText, reportsText, vary = "none") => JSON.parse(glue.exampleResults(policyText, reportsText, vary))),
     outcome: guard((reportText, policyText) => glue.outcome(reportText, policyText)),
   };
 };
@@ -49,8 +50,13 @@ const readable = (found) =>
   count(found.summary.failed) &&
   count(found.summary.missing) &&
   found.summary.missing === found.missing.length &&
+  (found.findings === undefined || (Array.isArray(found.findings) && found.findings.every(finding) && found.summary.findings === found.findings.length)) &&
   found.summary.examples === found.examples.length &&
   found.summary.failed === found.examples.filter((one) => !one.passed).length;
+
+const finding = (one) => typeof one?.text === "string" && Array.isArray(one.changes) && one.changes.every((change) => typeof change === "string");
+
+const VARIES = ["none", "read", "all"];
 
 const unreadable = () => error("checker", "The Rust engine gave results for the examples that this page can't read, so none of them counts as passed.");
 
@@ -88,27 +94,41 @@ const roundedNumbers = (yamlText) => {
 /**
  * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, and `checker` comes from `makeChecker`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
  *
- * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, missing, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, only when every example passed, and `summary` is `{examples, passed, failed, missing}`. A missing check fails the run, as an example that failed does.
+ * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
+ *
+ * `options.vary` is `"none"`, `"read"` or `"all"`, and `"none"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first.
  *
  * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this throws an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
  *
- * Throws an error whose `kind` says what went wrong: `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
+ * Throws an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
  */
-export const examples = (tester, policy, source) => {
+export const examples = (tester, policy, source, { vary = "none" } = {}) => {
+  if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
   if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
   const checker = usable(tester.checker);
+  if (vary !== "none" && !checker.secondRuns) throw error("checker", "This page's Rust engine is too old to run the changes of vary.");
   const rounded = typeof source === "string" ? roundedNumbers(source) : [];
   if (rounded.length) throw error("written", `The page would round ${rounded.join(", ")}, so the examples wouldn't hold the numbers as written.`);
   const policyText = JSON.stringify(policy);
-  const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText));
+  const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText, vary));
   if (!Array.isArray(runs)) throw unreadable();
-  const reports = attempt("engine", "", () => {
-    const run = runs.length ? tester.prepare(policy) : null;
-    return runs.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
-  });
-  const found = attempt("written", "The examples are written wrong: ", () => checker.results(policyText, JSON.stringify(reports)));
+  let run = null;
+  const build = (list) =>
+    attempt("engine", "", () => {
+      if (list.length) run ??= tester.prepare(policy);
+      return list.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
+    });
+  const reports = build(runs);
+  if (vary !== "none") {
+    const second = attempt("written", "The examples are written wrong: ", () => checker.secondRuns(policyText, vary, JSON.stringify(reports)));
+    if (!Array.isArray(second)) throw unreadable();
+    reports.push(...build(second));
+  }
+  const found = attempt("written", "The examples are written wrong: ", () => checker.results(policyText, JSON.stringify(reports), vary));
   if (!readable(found)) throw unreadable();
-  return { engine: engineOf(reports), examples: found.examples, missing: found.missing, summary: found.summary };
+  if (vary !== "none" && found.findings === undefined) throw error("checker", "This page's Rust engine is too old to report the findings of vary.");
+  const findings = found.findings ?? [];
+  return { engine: engineOf(reports), examples: found.examples, missing: found.missing, findings, summary: { ...found.summary, findings: findings.length } };
 };
 
 /**
@@ -167,7 +187,7 @@ const variationLines = (variations, all) => {
 };
 
 /**
- * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. Each missing check has the mark `"fail"`, and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 missing`, when there are any.
+ * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. Each missing check has the mark `"fail"`, and so has each finding, with its changes one level below, and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 missing, 1 finding`, when there are any.
  */
 export const testLines = (found, { all = false, engine = "" } = {}) => {
   const lines = [];
@@ -182,8 +202,9 @@ export const testLines = (found, { all = false, engine = "" } = {}) => {
     if (!one.variations) lines.push(line(1, null, "actual:"), ...block(one.actual));
   }
   lines.push(...found.missing.map((one) => line(0, "fail", one)));
-  const { examples: total, passed, failed, missing } = found.summary;
-  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed${missing ? `, ${missing} missing` : ""}`));
+  for (const one of found.findings ?? []) lines.push(line(0, "fail", one.text), ...one.changes.map((change) => line(1, null, change)));
+  const { examples: total, passed, failed, missing, findings = 0 } = found.summary;
+  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed${missing ? `, ${missing} missing` : ""}${findings ? `, ${findings} finding${findings === 1 ? "" : "s"}` : ""}`));
   return lines;
 };
 

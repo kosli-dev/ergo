@@ -889,6 +889,7 @@ fn test_takes_an_engine_and_the_path_of_ergo_rego() {
                 color: ergo_policy_cli::pretty::Color::Auto,
                 max_count: Some(3),
                 watch: false,
+                vary: ergo_policy_engine::examples::Vary::None,
             })),
             "{all:?}"
         );
