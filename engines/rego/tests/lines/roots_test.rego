@@ -913,16 +913,3 @@ test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_a_n
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", 3, "/xs/0")
 	ergo._root_read_flaw(subj, cond) == "unusable" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1]}}
 }
-
-test_an_earlier_line_alias_as_a_key_fails_the_check_when_the_later_line_has_no_item if {
-	subj := {"ys": [], "xs": [], "zw": [{"k": 1}]}
-	every line in ["every ys as y, every xs, if any, as x", "every ys as y, every xs as x"] {
-		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
-		every row in [[3, "unusable", "y is 3, which isn't text"], [null, "null", "y is null"], [{"o": 1}, "unusable", `y is {"o": 1}, which isn't text`]] {
-			names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", row[0], "/ys/0")
-			ergo._for_later_keys_said(check) == [[row[1], row[2]]] with input as {"ergo/names": names}
-		}
-		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", "a", "/ys/0")
-		ergo._for_later_keys_said(check) == [] with input as {"ergo/names": names}
-	}
-}

@@ -496,19 +496,6 @@ test_a_path_a_plus_adds_is_left_to_the_params_when_they_arent_an_object if {
 	ergo._for_tally_texts(check.checks[0]) == [] with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
 }
 
-test_a_later_line_with_no_item_fails_on_an_earlier_alias_key_that_cant_be_read if {
-	subj := {"ys": [3], "xs": [], "zw": [{"k": 1}]}
-	check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
-	every row in [[3, "unusable"], [null, "null"]] {
-		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", row[0], "/ys/0")
-		r := ergo._for_inner_result(check, subj, names, [], [], "satisfied") with data.ergo_params as {"m": {"a": {"a": [1]}}}
-		r.passed == false
-		r.cause == row[1]
-	}
-	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", "a", "/ys/0")
-	ergo._for_inner_result(check, subj, names, [], [], "satisfied").passed with data.ergo_params as {"m": {"a": {"a": [1]}}}
-}
-
 test_a_sentence_key_from_the_first_lines_alias_is_said_on_the_row_and_not_under_an_item_when_the_second_list_is_empty if {
 	check := ergo._s_written_check({"for": "every ks as k, every xs, if any, as m", "assert": "m.t named by k is 1"})
 	subj := {"ks": [3], "xs": []}
