@@ -149,9 +149,9 @@ a count of the rows, and a last line that says compliant or not compliant.
 --show failed (the default) lists the failed rows, --show all every row. On a
 terminal, test marks each line the same way. Colour is on only for a terminal,
 and NO_COLOR turns it off; --color auto|always|never overrides both. Glyphs
-(✓ ✗ ⚠ – ∴) are written when LC_ALL, LC_CTYPE or LANG names UTF-8, and ok, FAIL,
-warn, - and -> otherwise. Piped, test prints the plain lines it always did. No
-flag changes an exit code.
+(✓ ✗ – ∴) are written when LC_ALL, LC_CTYPE or LANG names UTF-8, and ok, FAIL,
+- and -> otherwise. Piped, test prints the plain lines it always did. No flag
+changes an exit code.
 
 --engine rego builds the report with ergo.rego through opa, in place of the
 Rust engine, for report, violations and test. The path of ergo.rego is
@@ -172,8 +172,8 @@ pub fn usage(terminal: &Terminal) -> String {
     } else {
         USAGE
             .replacen(
-                "(✓ ✗ ⚠ – ∴)",
-                "(the check, cross, warning, dash and therefore marks)",
+                "(✓ ✗ – ∴)",
+                "(the check, cross, dash and therefore marks)",
                 1,
             )
             .replacen('∴', "->", 1)
