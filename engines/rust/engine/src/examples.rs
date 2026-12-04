@@ -1013,9 +1013,8 @@ pub fn parts(policy: &Value) -> Vec<Part> {
                 }
                 for (option, lines) in options {
                     for n in 0..sentences(lines) {
-                        let left = without(lines, n, &[]).map(|kept| {
-                            left_with(&|check| check["any_of"][option] = kept.clone())
-                        });
+                        let left = without(lines, n, &[])
+                            .map(|kept| left_with(&|check| check["any_of"][option] = kept.clone()));
                         let name = format!("sentence {} of option {option}", n + 1);
                         found.push(part(name, "failing", left));
                     }
@@ -1153,11 +1152,19 @@ fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
         .contains(&(part.requirement.clone(), part.check.clone()))
 }
 
-fn undecided(policy: &Value, examples: &[Example], first: &[Value], reports: &[Value]) -> Vec<Part> {
+fn undecided(
+    policy: &Value,
+    examples: &[Example],
+    first: &[Value],
+    reports: &[Value],
+) -> Vec<Part> {
     let parts = parts(policy);
     let mut decided = BTreeSet::new();
     let ran = part_runs(policy, examples, first);
-    for (run, report) in ran.iter().zip(reports.iter().chain(std::iter::repeat(&Value::Null))) {
+    for (run, report) in ran
+        .iter()
+        .zip(reports.iter().chain(std::iter::repeat(&Value::Null)))
+    {
         if decides(run, &parts[run.part], report) {
             decided.insert(run.part);
         }

@@ -1931,7 +1931,11 @@ fn signed_policy(check: Value, examples: Value) -> Value {
 }
 
 fn commit(name: &str, signed: bool, verified: bool) -> Value {
-    let passes = if signed && verified { "passes" } else { "fails" };
+    let passes = if signed && verified {
+        "passes"
+    } else {
+        "fails"
+    };
     json!({
         "name": name,
         "input": {"commits": [{"id": "c1", "signed": signed, "verified": verified}]},
