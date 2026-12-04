@@ -169,6 +169,32 @@ fn read_reorders_a_list_when_one_row_reads_some_of_its_items_though_another_read
 }
 
 #[test]
+fn read_reads_whole_every_list_inside_a_value_an_entry_holds_whole() {
+    let input = json!({"xs": [{"v": 1, "ws": ["a", "b"]}, {"v": 2, "ws": ["c"]}]});
+    let at = |entry: Value| -> Vec<Kind> {
+        let report = json!({"results": [{"inputs": [entry]}]});
+        picked_kinds(&input, &report, Vary::Read)
+            .into_iter()
+            .filter(|(place, _)| place == "xs[0].ws")
+            .map(|(_, kind)| kind)
+            .collect()
+    };
+    let items = json!({"name": "xs[]", "locations": ["/xs/0", "/xs/1"], "value": input["xs"]});
+    assert_eq!(
+        at(items),
+        vec![
+            Kind::Rotated(1),
+            Kind::LastCopiedAtEnd,
+            Kind::FirstCopiedAtStart
+        ]
+    );
+    let item = json!({"name": "item 1 of xs", "locations": ["/xs/0"], "value": input["xs"][0]});
+    assert_eq!(at(item).len(), 3);
+    let count = json!({"name": "count", "locations": ["/xs/0"], "value": 2});
+    assert!(at(count).is_empty());
+}
+
+#[test]
 fn read_changes_nothing_that_no_location_points_at() {
     let input = json!({"xs": ["a", "b"], "o": {"k": 1}});
     assert!(picked_kinds(&input, &read_at(&[]), Vary::Read).is_empty());
