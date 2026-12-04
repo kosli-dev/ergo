@@ -576,3 +576,32 @@ fn findings_are_none_with_vary_none() {
     let (examples, reports) = every_report(&policy, Vary::None);
     assert!(findings(&policy, &examples, Vary::None, &reports).is_empty());
 }
+
+#[test]
+fn a_list_subjects_identified_by_a_field_are_read_from_is_found_from_the_policy_not_the_report() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {
+            "commit": {"from": "commits", "identified_by": "sha"},
+            "pull request": {"from": "every commit.pull_requests", "identified_by": "number"},
+            "slot": {"from": "every commits", "identified_by": "its position"}
+        },
+        "requirements": {}
+    });
+    let input = json!({"commits": [
+        {"sha": "a1", "pull_requests": [{"number": 1}]},
+        {"sha": "a2", "pull_requests": []}
+    ]});
+    let base = Base {
+        on: String::new(),
+        input: &input,
+        params: &json!({}),
+        report: &json!({"results": []}),
+        within: None,
+    };
+    let lists: Vec<String> = subject_lists(&policy, &base)
+        .iter()
+        .map(|place| crate::variations::name(place, false))
+        .collect();
+    assert_eq!(lists, vec!["commits", "commits[0].pull_requests"]);
+}
