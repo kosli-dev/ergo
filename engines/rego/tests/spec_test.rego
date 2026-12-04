@@ -43,9 +43,7 @@ known_differences := {
 	"row_parts / a count whose reads a null root through a key the item holds, and a field after the key, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key",
 	"sentences / a for alias on the right of a whose, with an alias that is null, text or an object / fails closed for each thing, and never reads the items' own field instead",
 	"sentences / a named by key from the subject after a parent or an alias, inside a relative clause / fails as absent once when the subject has no k",
-	"sentences / a parent's name as a named by key after the line's alias, under for every xs, if any, is read once before any item, so it fails on an empty list too / fails as unusable naming the parent, which isn't text, when xs and tests are empty",
 	"sentences / a root from $input or the subject itself read through a named by key from the subject, in a count of or a sum of over items, is said once on the assertion, and each item the clause can't read is said after it / puts the root on the assertion and gives an item entry only to the item the clause can't read",
-	"sentences / a root from $params read through the item's own key, in a whose, is read once before any item, so a root that is missing fails the check on an empty list too / fails as absent naming the root when tests is empty, with the root on either side of the phrase",
 	"sentences / two named by keys from the subject, one after the other, are both read from the subject and never from the item / fails as absent when the param has no field named by the subject's j, even when the item's own pr names one",
 }
 
