@@ -728,3 +728,16 @@ fn a_list_subjects_identified_by_a_field_are_read_from_is_found_from_the_policy_
         .collect();
     assert_eq!(lists, vec!["commits", "commits[0].pull_requests"]);
 }
+
+#[test]
+fn a_change_that_copies_an_item_says_where_the_copy_sits() {
+    assert_eq!(
+        on_xs(2, Kind::LastCopiedAtEnd).copy().as_deref(),
+        Some("/p/xs/2")
+    );
+    assert_eq!(
+        on_xs(2, Kind::FirstCopiedAtStart).copy().as_deref(),
+        Some("/p/xs/0")
+    );
+    assert_eq!(on_xs(2, Kind::Reversed).copy(), None);
+}

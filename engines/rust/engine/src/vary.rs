@@ -458,6 +458,14 @@ fn plan<'a>(
         .collect()
 }
 
+/// The change each run of [runs] makes, in the same order.
+pub fn changes(policy: &Value, examples: &[Example], vary: Vary, first: &[Value]) -> Vec<Change> {
+    plan(policy, examples, vary, first)
+        .into_iter()
+        .flat_map(|(_, changes)| changes)
+        .collect()
+}
+
 /// What a report is built for in the second round, from `first`, the reports of the first round: those of [crate::examples::runs] followed by those of [inputs]. Each run is an input changed once. Nothing with [Vary::None], or while an example fails.
 pub fn runs(policy: &Value, examples: &[Example], vary: Vary, first: &[Value]) -> Vec<Example> {
     plan(policy, examples, vary, first)
@@ -779,6 +787,11 @@ impl Change {
             .iter()
             .map(|step| format!("/{}", escaped(step)))
             .collect()
+    }
+
+    /// Where the copy this change adds sits in the changed input, like `/xs/2` when the last of two items of `xs` is copied at the end, and `None` for a change that copies no item.
+    pub fn copy(&self) -> Option<String> {
+        None
     }
 
     /// The input with this change made, or the input as it is when the place isn't there.
