@@ -496,6 +496,68 @@ fn engine_rego_runs_a_change_inside_a_list_that_gets_a_value_and_a_list_the_same
     );
 }
 
+const ONCE_PER_ALIAS: &str = r#"ergo_spec: {{spec}}
+subjects:
+  pull request:
+    from: pull_requests
+    identified_by: number
+requirements:
+  signed:
+    subject: pull request
+    checks:
+      signed:
+        for: last of commits as c
+        assert: c.verified is true
+tests:
+  inputs:
+    two_pull_requests:
+      pull_requests:
+        - number: 7
+          commits:
+            - {sha: a, verified: true}
+            - {sha: b, verified: true}
+        - number: 8
+          commits:
+            - {sha: c, verified: true}
+            - {sha: d, verified: true}
+  examples:
+    - name: the outer list goes in reverse order once
+      input: two_pull_requests
+      for: every pull_requests as pr, last of pr.commits as c
+      when:
+        - c.verified becomes false
+        - pull_requests goes in reverse order
+      outcome:
+        - signed is met
+    - name: each inner list goes in reverse order once
+      input: two_pull_requests
+      for: every pull_requests as pr, every pr.commits as c
+      when:
+        - c.verified becomes false
+        - pr.commits goes in reverse order
+      outcome:
+        - signed:
+            - pull request 7 fails signed
+            - pull request 8 fails signed
+"#;
+
+#[test]
+fn engine_rego_makes_a_when_line_once_under_the_last_for_alias_it_reads_as_the_rust_engine_does() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file("once-per-alias", "policy.yaml", ONCE_PER_ALIAS);
+    let (rust, rego) = rust_and_rego(&policy, &ergo_rego);
+    assert_eq!(rust, rego);
+    assert_eq!(
+        rust,
+        (
+            "failed: the outer list goes in reverse order once\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests is now in reverse order\n    the report says signed is not met\n    no line says pull request 8 fails signed because item 2 of commits: c.verified is false\n    no line says pull request 7 fails signed because item 2 of commits: c.verified is false\n  expected:\n    - signed is met\npassed: each inner list goes in reverse order once\nwarning: no example shows signed of signed passing\n2 examples: 1 passed, 1 failed\n".to_string(),
+            1
+        )
+    );
+}
+
 #[test]
 fn engine_rego_fails_examples_whose_changes_all_fail_without_a_report_from_opa() {
     let Some(ergo_rego) = built_ergo_rego() else {
