@@ -159,6 +159,24 @@ pub fn ancestors(policy: &Value, subject: &str) -> Vec<String> {
     chain
 }
 
+pub(crate) fn ids_by_place(policy: &Value) -> BTreeSet<String> {
+    let read = Policy::read(policy);
+    let reading = reading::Reading::of(&read);
+    reading
+        .infos
+        .keys()
+        .filter(|name| {
+            reading.lowered(name).is_some_and(|lowered| {
+                matches!(
+                    lowered.id,
+                    Some(reading::Id::Position | reading::Id::Location)
+                )
+            })
+        })
+        .cloned()
+        .collect()
+}
+
 /// The subjects of `policy` whose id comes from `its position`, their own or
 /// the one of the subject they narrow.
 pub fn ids_by_position(policy: &Value) -> BTreeSet<String> {

@@ -239,14 +239,160 @@ enum Found<'a> {
     Gone(&'a Value),
 }
 
-fn found<'a>(_base: &'a Value, _changed: &'a Value, _change: &Change, _policy: &Value) -> Vec<Found<'a>> {
-    Vec::new()
+fn rows(report: &Value) -> &[Value] {
+    report["results"].as_array().map_or(&[], Vec::as_slice)
+}
+
+fn subject_of(row: &Value) -> String {
+    serde_json::to_string(&(&row["subject"]["type"], &row["subject"]["id"], &row["subject"]["in"]))
+        .unwrap_or_default()
+}
+
+fn places(report: &Value, requirement: &str) -> Option<BTreeMap<String, String>> {
+    let mine = rows(report)
+        .iter()
+        .filter(|row| row["requirement"] == requirement);
+    let mut subjects: Vec<String> = Vec::new();
+    let mut locations: Vec<String> = Vec::new();
+    for row in mine {
+        let check = row["check"].as_str().unwrap_or_default();
+        if check == "$min_subjects" {
+            let entry = row["inputs"].as_array().and_then(|inputs| inputs.first());
+            let at = entry.and_then(|entry| entry["locations"].as_array());
+            locations.extend(at.into_iter().flatten().filter_map(Value::as_str).map(str::to_string));
+        } else if !check.starts_with('$') {
+            let subject = subject_of(row);
+            if !subjects.contains(&subject) {
+                subjects.push(subject);
+            }
+        }
+    }
+    (subjects.len() == locations.len()).then(|| subjects.into_iter().zip(locations).collect())
+}
+
+fn keys(report: &Value, policy: &Value, back: &dyn Fn(&str) -> String) -> Vec<String> {
+    let by_place = crate::ids_by_place(policy);
+    let mut found: BTreeMap<String, Option<BTreeMap<String, String>>> = BTreeMap::new();
+    rows(report)
+        .iter()
+        .map(|row| {
+            let requirement = row["requirement"].as_str().unwrap_or_default();
+            let kind = row["subject"]["type"].as_str().unwrap_or_default();
+            let place = (by_place.contains(kind) && !row["subject"]["id"].is_null())
+                .then(|| {
+                    found
+                        .entry(requirement.to_string())
+                        .or_insert_with(|| places(report, requirement))
+                        .as_ref()
+                        .and_then(|places| places.get(&subject_of(row)))
+                        .map(|at| back(at))
+                })
+                .flatten();
+            let who = match place {
+                Some(at) => serde_json::json!({"place": at}),
+                None => serde_json::json!({"id": row["subject"]["id"]}),
+            };
+            serde_json::to_string(&(
+                &row["requirement"],
+                &row["check"],
+                &row["subject"]["type"],
+                who,
+                &row["subject"]["in"],
+            ))
+            .unwrap_or_default()
+        })
+        .collect()
+}
+
+fn failed_items(entries: &Value, out: &mut BTreeSet<String>, back: &dyn Fn(&str) -> String) {
+    for entry in entries.as_array().into_iter().flatten() {
+        if entry["kind"] == "item" {
+            let at = entry["locations"].as_array().into_iter().flatten();
+            out.extend(at.filter_map(Value::as_str).map(back));
+        }
+        failed_items(&entry["failures"], out, back);
+    }
+}
+
+fn items_of(row: &Value, back: &dyn Fn(&str) -> String) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    failed_items(&row["failures"], &mut out, back);
+    out
+}
+
+fn found<'a>(base: &'a Value, changed: &'a Value, change: &Change, policy: &Value) -> Vec<Found<'a>> {
+    let same = |at: &str| at.to_string();
+    let back = |at: &str| change.back(at);
+    let mut before: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
+    let mut order: Vec<String> = Vec::new();
+    for (key, row) in keys(base, policy, &same).into_iter().zip(rows(base)) {
+        if !before.contains_key(&key) {
+            order.push(key.clone());
+        }
+        before.entry(key).or_default().push(row);
+    }
+    let mut after: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
+    let mut out = Vec::new();
+    for (key, row) in keys(changed, policy, &back).into_iter().zip(rows(changed)) {
+        let now = after.entry(key.clone()).or_default();
+        now.push(row);
+        let Some(was) = before.get(&key).and_then(|was| was.get(now.len() - 1).or(was.last())) else {
+            if row["passed"] != true {
+                out.push(Found::New(row));
+            }
+            continue;
+        };
+        if was["passed"] != row["passed"] || was["cause"] != row["cause"] {
+            out.push(Found::Verdict(was, row));
+        } else if was["passed"] != true && items_of(was, &same) != items_of(row, &back) {
+            out.push(Found::Items(was));
+        }
+    }
+    for key in order {
+        let now = after.get(&key).map_or(0, Vec::len);
+        out.extend(before[&key].iter().skip(now).map(|row| Found::Gone(row)));
+    }
+    out
+}
+
+fn index_of(token: &str) -> Option<usize> {
+    (token == "0" || !token.starts_with('0'))
+        .then(|| token.parse().ok())
+        .flatten()
+}
+
+fn escaped(token: &str) -> String {
+    token.replace('~', "~0").replace('/', "~1")
 }
 
 impl Change {
     /// Where a location of the changed input came from in the input before the change, like `/xs/0` for `/xs/1` when `xs` was turned by one item. Any other location stays as it is.
     pub fn back(&self, location: &str) -> String {
-        location.to_string()
+        let Some(mut steps) = tokens(location) else {
+            return location.to_string();
+        };
+        let depth = self.place.len();
+        let inside = steps.len() > depth
+            && steps
+                .iter()
+                .zip(&self.place)
+                .all(|(step, place)| *step == token(place));
+        if !inside {
+            return location.to_string();
+        }
+        let n = self.size;
+        let from = match (&self.kind, index_of(&steps[depth])) {
+            (Kind::Rotated(by), Some(j)) if n > 0 => Some(((j + by) % n).to_string()),
+            (Kind::Reversed, Some(j)) if j < n => Some((n - 1 - j).to_string()),
+            (Kind::LastCopiedAtEnd, Some(j)) if j == n && n > 0 => Some((n - 1).to_string()),
+            (Kind::FirstCopiedAtStart, Some(j)) => Some(j.saturating_sub(1).to_string()),
+            (Kind::FieldCopied { key, copy }, _) if steps[depth] == *copy => Some(key.clone()),
+            _ => None,
+        };
+        if let Some(from) = from {
+            steps[depth] = from;
+        }
+        steps.iter().map(|step| format!("/{}", escaped(step))).collect()
     }
 
     /// The input with this change made, or the input as it is when the place isn't there.
