@@ -717,6 +717,17 @@ test_a_subject_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item_
 	}
 }
 
+test_a_parents_name_as_a_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item if {
+	art := {"id": "a"}
+	every line in ["every xs as x", "every xs, if any, as x"] {
+		every assert in ["count of tests whose v equals x.m named by art is 0", "some tests whose v equals x.m named by art exists"] {
+			check := json.unmarshal(replace(json.marshal(ergo._s_written_check({"for": line, "assert": assert})), `{"named_by_field":"art"}`, `{"named_by":"art"}`))
+			ergo._for_subject_keys_said(check) == [["unusable", `art is {"id": "a"}, which isn't text`]] with input as {"ergo/names": {"art": art, "ergo/subject": {"xs": [], "tests": []}}}
+			ergo._for_subject_keys_said(check) == [] with input as {"ergo/names": {"art": "a", "ergo/subject": {"xs": [], "tests": []}}}
+		}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
