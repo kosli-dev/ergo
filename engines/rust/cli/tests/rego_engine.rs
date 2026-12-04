@@ -820,7 +820,6 @@ fn test_takes_an_engine_and_the_path_of_ergo_rego() {
             parse(&args(&all)),
             Ok(Parsed::Test(TestOptions {
                 policy: "p.yaml".to_string(),
-                strict: false,
                 stdin_format: None,
                 engine,
                 ergo_rego,

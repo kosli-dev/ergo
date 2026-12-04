@@ -112,7 +112,7 @@ Usage: ergo <command> --policy <file> --input <file> [--params <file>] [--compac
        ergo report|violations ... --policy|--input|--params - --stdin-format json|yaml
        ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]
        ergo report --format pretty ... [--show failed|all] [--color auto|always|never]
-       ergo test <policy file> [--strict] [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
+       ergo test <policy file> [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
        ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]
 
 Commands:
@@ -129,8 +129,8 @@ standard input, once, and --stdin-format json|yaml says how it is written.
 The output is pretty-printed with sorted keys; --compact prints one line.
 
 Experimental: --format outcome prints the report as outcome lines in YAML,
-ready to paste into an example. test --strict also fails when no example
-shows a check failing, or none shows it passing.
+ready to paste into an example. test also fails when every example passed
+and no example shows a check failing, or none shows it passing.
 
 test --watch runs the examples again each time a file it read changes: the
 policy and, with --engine rego, the ergo.rego file. It clears a terminal before
@@ -160,7 +160,7 @@ for on its own. opa is the one on the PATH, or ERGO_OPA when it's set.
 
 Exit codes:
   0  the output was printed: the policy is met, or --fail isn't given
-  1  with --fail, a check failed; with test, an example failed, or --strict and a warning
+  1  with --fail, a check failed; with test, an example failed or a check is missing
   2  the command line is wrong, a file can't be read, or the output couldn't be written
   3  with --fail, the policy is written wrong or has no requirements
 ";
