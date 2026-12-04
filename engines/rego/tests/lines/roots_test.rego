@@ -728,6 +728,17 @@ test_a_parents_name_as_a_key_after_the_line_alias_in_a_whose_is_read_once_before
 	}
 }
 
+test_a_root_read_through_the_items_key_in_a_for_lines_whose_is_read_once_before_any_item if {
+	every line in ["every tests whose $params.m named by key is 1, if any, as t", "every tests whose v equals $params.m named by key, if any, as t", "every tests whose $params.m named by key exists as t"] {
+		check := ergo._s_written_check({"for": line, "assert": "t exists"})
+		every row in [[{}, "absent", "$params.m is missing"], [{"m": null}, "null", "$params.m is null"], [{"m": 3}, "unusable", "$params.m is 3, which isn't an object"]] {
+			ergo._walk_root_flaw(check, {"tests": []}) == row[1] with data.ergo_params as row[0]
+			ergo._walk_root_msgs(check, {"tests": []}) == [row[2]] with data.ergo_params as row[0]
+		}
+		ergo._walk_root_flaw(check, {"tests": []}) == "" with data.ergo_params as {"m": {}}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
