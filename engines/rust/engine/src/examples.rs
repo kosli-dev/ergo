@@ -584,7 +584,10 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
                 for text in group {
                     match read_line(text, name, policy) {
                         Ok(line) => lines.push(line),
-                        Err(reason) => problems.push(format!("can't read the line '{text}': {reason}")),
+                        Err(reason) => {
+                            region.listed.insert(name.to_string());
+                            problems.push(format!("can't read the line '{text}': {reason}"));
+                        }
                     }
                 }
             }
@@ -594,6 +597,18 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
         region
             .checks
             .insert((line.requirement.clone(), line.check.clone()));
+        region.forms.push((
+            line.requirement.clone(),
+            outcome::CheckLine {
+                subject: line.subject.clone(),
+                id: line.id.clone(),
+                passes: line.passes,
+                check: line.check.clone(),
+                cause: line.cause.clone(),
+                because: line.because.clone(),
+                parents: line.parents.clone(),
+            },
+        ));
         let matching: Vec<&Value> = rows.iter().filter(|row| same_row(row, line)).collect();
         if matching.is_empty() {
             problems.push(format!(
