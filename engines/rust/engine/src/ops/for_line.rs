@@ -183,6 +183,7 @@ pub fn reads_alias(check: &Check, alias: &str) -> bool {
         all_paths(inner)
             .into_iter()
             .chain(inner.paths())
+            .chain(super::lists::right_paths(inner))
             .any(|path| reads_path(path, alias))
     })
 }

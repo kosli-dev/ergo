@@ -390,7 +390,6 @@ sentences / a count of or sum of whose whose or that reads the line's alias, wit
 sentences / a count of, a sum of and a plus read with named by a field / lists the field right after the list or the path it names, before the other side, on either side, and fails as the field says
 sentences / a field missing on the focus while its item has it / reads the focus, so the field is missing and the item's own field is never read
 sentences / a field step whose field can't be read / a field that isn't text fails as unusable
-sentences / a first of line after a line over an empty list with if any, whose whose reads a root through the line alias's key, passes when the root is there and the sentence reads the second alias, which is left out / passes on an empty xs with if any and a good root, because z.k is left out with the line
 sentences / a for alias inside an item's scope / an alias on the right is the alias, the left of a whose and a dotted name are the field, and the report prints the dot where it matters
 sentences / a for alias on the right of a whose, with items that have a field of the same name / reads the alias on the right, in every, some, count of and sum of, and the item's field on the left and after a dot
 sentences / a for alias that holds anything but a string, after named by / fails as null when it holds null and as unusable otherwise, in an assertion, in a second item and in a one-line every or some, a number never read as a position, and the failed item shows what it held
@@ -431,6 +430,7 @@ sentences / a root name on the right of some in a from line's condition, read up
 sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as absent naming $params.m and $input.m when neither is there and tests is empty
 sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as null naming $input.m when it is null and tests is empty
 sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as unusable naming $input.m when it is 3 and tests is empty
+sentences / a root read through the key of an earlier line's alias that is not text fails the check, once, before any item, even when the later line has no item / fails as unusable on an empty xs with if any when y is 3
 sentences / a sum of whose that or whose reads a named by key against the focus / is written wrong naming the key, and a key from the subject or a count of is fine
 sentences / a that of a count of that reads an earlier line's alias as the key, and the later line's alias only on the right of the comparison, can't decide an item, so it fails even when the later line has no item / fails on an empty xs with if any when item 2 of zw is not an object
 sentences / an any_of of sentences that read a part / reads the part by its alias in each option
