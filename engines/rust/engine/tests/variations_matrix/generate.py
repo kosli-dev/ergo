@@ -117,8 +117,29 @@ def read_value(input, value, aliases):
     return value["value"]
 
 
+def absent(input, path, aliases):
+    place, steps = start(path, aliases)
+    if path.get("position") or not steps:
+        raise Misfit()
+    for key in steps[:-1]:
+        place = step(input, place, key)
+    parent, last = get(input, place), steps[-1]
+    if not isinstance(last, str) or not isinstance(parent, dict) or last in parent:
+        raise Misfit()
+    return place + [last]
+
+
 def change(input, when, aliases):
     word, path = when["word"], when["path"]
+    if word == "reverse":
+        place = plain(input, path, aliases)
+        value = get(input, place)
+        if not isinstance(value, list) or same(value[::-1], value):
+            raise Misfit()
+        return ("leaf", [[("reverse", place)]])
+    if word == "appears":
+        value = read_value(input, when["value"], aliases)
+        return ("leaf", [[("add", absent(input, path, aliases), value)]])
     if word == "gets":
         value = read_value(input, when["value"], aliases)
         place = plain(input, path, aliases)
@@ -175,21 +196,29 @@ def choices(node):
     return made
 
 
+def inside(outer, inner):
+    if outer[0] == "reverse":
+        return outer[1] != inner[1] or inner[0] == "insert"
+    return outer[0] == "insert" and inner[0] == "reverse" and outer[1] == inner[1]
+
+
 def apply(input, edits):
-    places = sorted((edit[1] for edit in edits), key=lambda p: [(isinstance(s, str), s) for s in p])
-    for a in places:
-        for b in places:
-            if a is not b and b[: len(a)] == a:
+    for a in edits:
+        for b in edits:
+            if a is not b and b[1][: len(a[1])] == a[1] and not inside(a, b):
                 raise Misfit()
     changed = copy.deepcopy(input)
     for edit in edits:
-        if edit[0] == "set":
+        if edit[0] in ("set", "add"):
             get(changed, edit[1][:-1])[edit[1][-1]] = copy.deepcopy(edit[2])
         elif edit[0] == "insert":
             get(changed, edit[1]).insert(edit[2], copy.deepcopy(edit[3]))
+    lists = [get(changed, edit[1]) for edit in edits if edit[0] == "reverse"]
     removed = [edit[1] for edit in edits if edit[0] == "remove"]
     for place in sorted(removed, key=lambda p: [(isinstance(s, str), s) for s in p], reverse=True):
         del get(changed, place[:-1])[place[-1]]
+    for items in lists:
+        items.reverse()
     return changed
 
 
@@ -231,6 +260,10 @@ def when_text(when):
     text += path_text(when["path"])
     if when["word"] == "missing":
         return text + " goes missing"
+    if when["word"] == "reverse":
+        return text + " goes in reverse order"
+    if when["word"] == "appears":
+        return f"{text} appears as {value_text(when['value'])}"
     return f"{text} {when['word']} {value_text(when['value'])}"
 
 
@@ -338,6 +371,16 @@ def whens(aliases):
     return out
 
 
+def new_forms(aliases):
+    out = []
+    for when in whens(aliases):
+        if when["word"] == "missing" and not when.get("choices") and not when.get("member"):
+            out.append({"word": "reverse", "path": when["path"]})
+        if when["word"] == "becomes" and not when.get("choices") and not when.get("member"):
+            out.append({"word": "appears", "path": when["path"], "value": when["value"]})
+    return out
+
+
 def reads(path, alias):
     return path["start"] == alias
 
@@ -390,6 +433,18 @@ def main():
     misfits = [one for one in small if "fit" in expected(*one)]
     apart = [one for one in small if len(one[1]) == 2 and not reads(one[1][1]["path"], one[1][0]["alias"])]
     picked = random.sample(fits, 300) + random.sample(misfits, 150) + near_the_limit() + random.sample(apart, 40)
+    more = random.Random(853)
+    new = []
+    for input in INPUTS:
+        for for_items in FOR_LINES:
+            for when in new_forms([item["alias"] for item in for_items]):
+                if all_read(for_items, when):
+                    new.append((input, for_items, when))
+    for word in ("reverse", "appears"):
+        same_word = [one for one in new if one[2]["word"] == word]
+        word_fits = [one for one in same_word if "fit" not in expected(*one)]
+        word_misfits = [one for one in same_word if "fit" in expected(*one)]
+        picked += more.sample(word_fits, min(40, len(word_fits))) + more.sample(word_misfits, 20)
     cases = []
     for input, for_items, when in picked:
         case = {"input": input, "when": when_text(when), "expected": expected(input, for_items, when)}
