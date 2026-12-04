@@ -104,6 +104,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of tests whose $params.m named by key is 1 is 0",
+        "count of tests whose $params.m named by key is 1 is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose v equals $params.m named by key is 0",
+        "count of tests whose v equals $params.m named by key is 0",
+        &[],
+        &[],
+    ),
+    (
         "count of tests whose v equals $input.m named by pr.key is 0",
         "count of tests whose v equals $input.m named by pr.key is 0",
         &[],
@@ -15097,6 +15109,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
     ("every xs, if any, as x", "every xs, if any, as x", &[], &[]),
+    (
+        "every tests whose $params.m named by key is 1, if any, as t",
+        "every tests whose $params.m named by key is 1, if any, as t",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v equals $params.m named by key, if any, as t",
+        "every tests whose v equals $params.m named by key, if any, as t",
+        &[],
+        &[],
+    ),
     (
         "every tests whose $params.m named by pr.key is 1, if any, as t",
         "every tests whose $params.m named by pr.key is 1, if any, as t",
