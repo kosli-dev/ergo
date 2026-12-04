@@ -397,3 +397,148 @@ fn the_rows_of_a_subject_identified_by_position_are_matched_by_its_place() {
         vec!["verdict 2"]
     );
 }
+
+fn approvals(examples: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {
+            "approved": {"subject": "pr", "checks": {"two": "count of approvers is 2"}}
+        },
+        "tests": {
+            "inputs": {
+                "two_approvers": {"pull_requests": [{"number": 7, "approvers": ["ann", "bob"]}]}
+            },
+            "values": {"cat": "cat"},
+            "examples": examples
+        }
+    })
+}
+
+fn two_approvers() -> Value {
+    json!([{"name": "two", "input": "two_approvers", "outcome": ["pr 7 passes two"]}])
+}
+
+fn first(policy: &Value, examples: &[Example], vary: Vary) -> Vec<Value> {
+    crate::examples::runs(examples)
+        .into_iter()
+        .chain(inputs(examples, vary))
+        .map(|run| crate::report(&run.input, policy, &run.params))
+        .collect()
+}
+
+fn every_report(policy: &Value, vary: Vary) -> (Vec<Example>, Vec<Value>) {
+    let examples = crate::examples::read(policy, true).unwrap();
+    let mut reports = first(policy, &examples, vary);
+    let second: Vec<Value> = runs(policy, &examples, vary, &reports)
+        .into_iter()
+        .map(|run| crate::report(&run.input, policy, &run.params))
+        .collect();
+    reports.extend(second);
+    (examples, reports)
+}
+
+#[test]
+fn each_input_the_examples_use_is_run_once_as_written_with_when_examples_too() {
+    let policy = approvals(json!([
+        {"name": "a", "input": "two_approvers", "outcome": ["pr 7 passes two"]},
+        {"name": "b", "input": "two_approvers", "outcome": ["pr 7 passes two"]},
+        {"name": "c", "input": {"pull_requests": []}, "outcome": ["compliant"]},
+        {"name": "d", "input": "two_approvers", "when": "pull_requests[0].approvers gets the value cat", "outcome": ["pr 7 fails two"]}
+    ]));
+    let examples = crate::examples::read(&policy, true).unwrap();
+    let written: Vec<Value> = inputs(&examples, Vary::Read)
+        .into_iter()
+        .map(|run| run.input)
+        .collect();
+    assert_eq!(
+        written,
+        vec![
+            json!({"pull_requests": [{"number": 7, "approvers": ["ann", "bob"]}]}),
+            json!({"pull_requests": []}),
+        ]
+    );
+    assert!(inputs(&examples, Vary::None).is_empty());
+}
+
+#[test]
+fn an_input_is_run_again_for_each_change_of_what_its_report_read() {
+    let policy = approvals(two_approvers());
+    let examples = crate::examples::read(&policy, true).unwrap();
+    let reports = first(&policy, &examples, Vary::Read);
+    let changed: Vec<Value> = runs(&policy, &examples, Vary::Read, &reports)
+        .into_iter()
+        .map(|run| run.input["pull_requests"][0]["approvers"].clone())
+        .filter(|approvers| *approvers != json!(["ann", "bob"]))
+        .collect();
+    assert_eq!(
+        changed,
+        vec![
+            json!(["bob", "ann"]),
+            json!(["ann", "bob", "bob"]),
+            json!(["ann", "ann", "bob"])
+        ]
+    );
+}
+
+#[test]
+fn nothing_is_run_again_while_an_example_fails() {
+    let policy = approvals(json!([
+        {"name": "two", "input": "two_approvers", "outcome": ["pr 7 fails two"]}
+    ]));
+    let examples = crate::examples::read(&policy, true).unwrap();
+    let reports = first(&policy, &examples, Vary::Read);
+    assert!(runs(&policy, &examples, Vary::Read, &reports).is_empty());
+}
+
+#[test]
+fn a_finding_names_the_input_the_row_and_every_change_that_moved_it() {
+    let policy = approvals(two_approvers());
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    assert_eq!(
+        findings(&policy, &examples, Vary::Read, &reports),
+        vec![Finding {
+            text: "on input two_approvers, pr 7 passes two of approved, but fails it".to_string(),
+            changes: vec![
+                "when pull_requests[0].approvers gets a copy of its last item at the end".to_string(),
+                "when pull_requests[0].approvers gets a copy of its first item at the start".to_string(),
+            ],
+        }]
+    );
+}
+
+#[test]
+fn a_when_variation_is_changed_only_on_the_path_to_its_places_and_compared_with_its_own_report() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {
+            "signed": {"subject": "pr", "checks": {"last": {"for": "last of commits as c", "assert": "c.verified is true"}}}
+        },
+        "tests": {
+            "examples": [{
+                "name": "unsigned",
+                "input": {"pull_requests": [{"number": 7, "commits": [{"sha": "a", "verified": true}, {"sha": "b", "verified": true}]}], "other": [1, 2]},
+                "for": "every pull_requests as pr, last of pr.commits as c",
+                "when": "c.verified becomes false",
+                "outcome": ["pr 7 fails last"]
+            }]
+        }
+    });
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    let found = findings(&policy, &examples, Vary::Read, &reports);
+    assert_eq!(
+        found,
+        vec![Finding {
+            text: "on the variation of example unsigned where pull_requests[0].commits[1].verified is now false, pr 7 fails last of signed, but passes it".to_string(),
+            changes: vec!["when the first item of pull_requests[0].commits moves to the end".to_string()],
+        }]
+    );
+}
+
+#[test]
+fn findings_are_none_with_vary_none() {
+    let policy = approvals(two_approvers());
+    let (examples, reports) = every_report(&policy, Vary::None);
+    assert!(findings(&policy, &examples, Vary::None, &reports).is_empty());
+}

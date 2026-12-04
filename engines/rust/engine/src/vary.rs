@@ -1,5 +1,6 @@
 //! Experimental: runs each example's input again with changes that must not matter, like a list in another order, and says where the report changes.
 
+use crate::examples::Example;
 use crate::variations::PathStep;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -229,6 +230,30 @@ fn reached<'a>(value: &'a mut Value, place: &[PathStep]) -> Option<&'a mut Value
         PathStep::Key(key) => value.as_object_mut()?.get_mut(key),
         PathStep::Index(index) => value.as_array_mut()?.get_mut(*index),
     })
+}
+
+/// A row that a change moved, with every change that moved it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Finding {
+    /// Where and what moved, like `on input two_approvers, pr 7 passes two of approved, but fails it`.
+    pub text: String,
+    /// Each change that moved it, in the order they are made, like `when approvers gets a copy of its last item at the end`.
+    pub changes: Vec<String>,
+}
+
+/// What a report is built for in the first round besides [crate::examples::runs]: each input the examples use as written, with its params, once, those of examples with a `when` line too. Nothing with [Vary::None].
+pub fn inputs(_examples: &[Example], _vary: Vary) -> Vec<Example> {
+    Vec::new()
+}
+
+/// What a report is built for in the second round, from `first`, the reports of the first round: those of [crate::examples::runs] followed by those of [inputs]. Each run is an input changed once. Nothing with [Vary::None], or while an example fails.
+pub fn runs(_policy: &Value, _examples: &[Example], _vary: Vary, _first: &[Value]) -> Vec<Example> {
+    Vec::new()
+}
+
+/// The findings, from `reports`: those of the first round, then those of [runs]. Empty with [Vary::None], or while an example fails.
+pub fn findings(_policy: &Value, _examples: &[Example], _vary: Vary, _reports: &[Value]) -> Vec<Finding> {
+    Vec::new()
 }
 
 #[derive(Debug, PartialEq)]
