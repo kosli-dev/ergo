@@ -1971,6 +1971,22 @@ fn sentences_joined_with_and_are_counted_like_an_assert_list() {
 }
 
 #[test]
+fn no_report_is_built_with_a_part_left_out_while_an_example_fails() {
+    let mut wrong = commit("neither holds", false, false);
+    wrong["outcome"] = json!([{"trusted": ["commit c1 passes signed"]}]);
+    let policy = signed_policy(
+        json!({"assert": ["signed is true", "verified is true"]}),
+        json!([commit("both hold", true, true), wrong]),
+    );
+    let examples = read(&policy, true).unwrap();
+    let first: Vec<Value> = runs(&examples)
+        .iter()
+        .map(|e| crate::report(&e.input, &policy, &e.params))
+        .collect();
+    assert_eq!(part_runs(&policy, &examples, &first), Vec::new());
+}
+
+#[test]
 fn a_part_that_decides_the_row_in_only_one_variation_is_shown() {
     let policy = signed_policy(
         json!({"assert": ["signed is true", "verified is true"]}),
