@@ -543,7 +543,7 @@ _root_read_state(subj, p) := _key_state(v) if {
 	_from_root(step)
 	v := object.get(_fb({}, step), _fk(step), _absent)
 	not is_string(v)
-} else := "" if {
+} else := _root_keyed_state(subj, [_root_key_seg(seg) | some seg in p]) if {
 	some step in p
 	_field_step(step)
 	_from_root(step)
@@ -558,6 +558,15 @@ else := _any_read_state(subj, _as_subject_part(p))
 _ref_key_seg(seg) := _ref_read(seg.ref) if _is_ref(seg)
 
 else := seg
+
+_root_key_seg(seg) := _fb({}, seg)[_fk(seg)] if {
+	_field_step(seg)
+	_from_root(seg)
+} else := _ref_key_seg(seg)
+
+_root_keyed_state(subj, p) := _ref_state(p) if _builtin(p)
+
+else := _any_read_state(subj, _as_subject_part(p))
 
 _walk_root_flaw(check, subj) := _worst_of(states) if {
 	states := {fl | some c in array.concat(_walk_root_conds(check), _text_leaf_flawed(check, subj)); fl := _root_read_flaw(subj, c); fl != ""} | {x[0] | some x in _for_subject_keys_said(check)}
