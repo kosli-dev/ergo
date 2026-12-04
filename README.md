@@ -1,5 +1,7 @@
 # Ergo
 
+[![FINOS - Labs](https://cdn.jsdelivr.net/gh/finos/contrib-toolbox@8ba70da9a3103e791391156355096721089c751a/images/badge-labs.svg)](https://community.finos.org/docs/governance/lifecycle-stages/labs/)
+
 Ergo checks that your deployments, pull requests or expenses follow rules written as plain sentences, like `approved_by is a non-empty string`, and gives back a report that says what it checked, what it found and why each check passed or failed. Whoever owns a rule can write it, and whoever has to trust the result can read the report without knowing how it was computed.
 
 `ergo.rego` is at 0.8.0, the spec at 0.8 and the `ergo` command at 0.6.0. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
@@ -270,8 +272,12 @@ Install an engine and run the policy: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. [`CONTRIBUTING.md`](https://github.com/kosli-dev/ergo/blob/main/CONTRIBUTING.md) explains how, and everyone taking part follows the [code of conduct](https://github.com/kosli-dev/ergo/blob/main/CODE_OF_CONDUCT.md).
+Please see [`CONTRIBUTING.md`](https://github.com/finos-labs/ergo/blob/main/CONTRIBUTING.md) for information on contributing to Ergo. 
 
 ## License
 
-Ergo is licensed under the [Apache License 2.0](LICENSE).
+Copyright 2025 Kosli Ltd
+
+Distributed under the [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0).
+
+SPDX-License-Identifier: [Apache-2.0](https://spdx.org/licenses/Apache-2.0)
