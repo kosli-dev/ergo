@@ -860,3 +860,13 @@ test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])
 }
+
+test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_text_is_read_with_the_key_the_item_holds if {
+	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is in $params.m named by x is at most 5"})
+	subj := {"xs": ["a", "b"], "zw": [{"k": 1}, {"k": 2}]}
+	cond := ergo._marked_whose(check.checks[0].left.whose)[0]
+	every v in ["a", "b"] {
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", v, "/xs/0")
+		ergo._root_read_flaw(subj, cond) == "" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1, 2], "b": [1]}}
+	}
+}
