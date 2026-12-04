@@ -835,11 +835,11 @@ A key in a position is written as a path writes it, so a key with a `.` or a spa
 
 ### Run each input with changes that must not matter (`--vary`)
 
-**Experimental.** `ergo test --vary read` runs each input your examples use again, once for each change that must not matter to a policy: a list turned so its first items go to the end, or in reverse order, a copy of its first or last item, and a copy of an object's first field. Lists that subjects identified by a field are read from get no copied item, and objects whose members are such subjects get no copied field, because the copy would repeat an id. `read` changes only the lists and objects the report of the input read, `all` changes every one, and `none`, the default, changes nothing. An input of an example with a `when` line is run too, and so is each of its variations, changed only on the path to what the `when` line changed.
+**Experimental.** `ergo test` runs each input your examples use again, once for each change that must not matter to a policy: a list turned so its first items go to the end, or in reverse order, a copy of its first or last item, and a copy of an object's first field. Lists that subjects identified by a field are read from get no copied item, and objects whose members are such subjects get no copied field, because the copy would repeat an id. `--vary read`, the default, changes only the lists and objects the report of the input read, `--vary all` changes every one, and `--vary none` changes nothing. An input of an example with a `when` line is run too, and so is each of its variations, changed only on the path to what the `when` line changed.
 
 A row that a change moves is a finding: a row that passes and then fails, or the other way round, or fails with another cause, or fails on other items, a new row that fails, or a row that disappears. The message isn't compared, so `item 2 of approvers` becoming `item 1 of approvers` after a turn isn't a finding. A finding fails the run, with exit code 1, and `ergo test` lists the findings only when every example passed, as it does the missing checks. With this policy in `vary.yaml`:
 
-<!-- ergo-run: cli-vary role=file path=vary.yaml normalise=ergo_spec -->
+<!-- ergo-run: cli-vary,cli-vary-none role=file path=vary.yaml normalise=ergo_spec -->
 
 ```yaml
 ergo_spec: v0.9-dev
@@ -875,9 +875,9 @@ tests:
             - pr 8 fails two
 ```
 
-`ergo test --vary read vary.yaml` exits 1 and prints:
+`ergo test vary.yaml` exits 1 and prints:
 
-<!-- ergo-run: cli-vary role=command run=`code=0; ergo test --vary read vary.yaml || code=$?; test $code -eq 1` -->
+<!-- ergo-run: cli-vary role=command run=`code=0; ergo test vary.yaml || code=$?; test $code -eq 1` -->
 
 <!-- ergo-run: cli-vary role=output -->
 
@@ -893,6 +893,103 @@ finding: on input one_approver, pr 8 fails two of approved, but passes it
 ```
 
 The check counts approvers, so one more approver breaks the first example and fixes the second: the author meant `count of approvers is at least 2`. Each change is said once under the row it moved. `--vary` finds only what the inputs show, so with every commit verified it can't show that a check depends on the order of the commits.
+
+`ergo test --vary none vary.yaml` changes nothing, so it finds nothing, exits 0 and prints:
+
+<!-- ergo-run: cli-vary-none role=command run=`ergo test --vary none vary.yaml` -->
+
+<!-- ergo-run: cli-vary-none role=output -->
+
+```
+passed: two approvers are enough
+passed: one approver is not
+2 examples: 2 passed, 0 failed
+```
+
+A finding that is right, because the policy is meant to depend on that change, is acknowledged by an example. An example on the same input acknowledges a finding when one of its `when` lines makes the same kind of change at the same place, and its outcome lines cover the row the finding names: `goes in reverse order` for a list in another order, `gets` for one more item in a list, like `pr.approvers gets "dan"` for a copied approver, and `appears as` for one more field in an object. On a variation of an example with a `when` line, the example that acknowledges has the same `for` line and the same `when` lines, and one more of the right kind. With this policy in `signed.yaml`, where only the last commit has to be verified:
+
+<!-- ergo-run: cli-vary-ack-one,cli-vary-ack role=file path=signed.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9-dev
+subjects:
+  pr:
+    from: pull_requests
+    identified_by: number
+requirements:
+  signed:
+    subject: pr
+    checks:
+      last:
+        for: last of commits as c
+        assert: c.verified is true
+tests:
+  inputs:
+    two_commits:
+      pull_requests:
+        - number: 7
+          commits:
+            - {sha: a, verified: true}
+            - {sha: b, verified: true}
+  examples:
+    - name: a verified last commit passes
+      input: two_commits
+      outcome:
+        - signed:
+            - pr 7 passes last
+    - name: an unverified last commit fails
+      input: two_commits
+      for: every pull_requests as pr, last of pr.commits as c
+      when: c.verified becomes false
+      outcome:
+        - signed:
+            - pr 7 fails last
+```
+
+`ergo test signed.yaml` exits 1 and prints:
+
+<!-- ergo-run: cli-vary-ack-one role=command run=`code=0; ergo test signed.yaml || code=$?; test $code -eq 1` -->
+
+<!-- ergo-run: cli-vary-ack-one role=output -->
+
+```
+passed: a verified last commit passes
+passed: an unverified last commit fails
+finding: on the variation of example an unverified last commit fails where pull_requests[0].commits[1].verified is now false; pr 7 fails last of signed, but passes it
+  when the first item of pull_requests[0].commits moves to the end
+2 examples: 2 passed, 0 failed, 1 finding
+```
+
+The check reads the last commit, so it depends on the order of the commits. If that is what the policy means, add this example at the end of `examples`. It has the same `for` line and `when` line, and one more that puts the commits in reverse order:
+
+<!-- ergo-run: cli-vary-ack role=file path=turned.yaml -->
+
+```yaml
+    - name: the commits in another order
+      input: two_commits
+      for: every pull_requests as pr, last of pr.commits as c
+      when:
+        - c.verified becomes false
+        - pr.commits goes in reverse order
+      outcome:
+        - signed:
+            - pr 7 passes last
+```
+
+It acknowledges the finding, and the one on its own variation, where the commits in order again make the row fail, because its own reversal is at that place. `ergo test signed.yaml` then exits 0 and prints:
+
+<!-- ergo-run: cli-vary-ack role=command run=`cat turned.yaml >> signed.yaml && ergo test signed.yaml` -->
+
+<!-- ergo-run: cli-vary-ack role=output -->
+
+```
+passed: a verified last commit passes
+passed: an unverified last commit fails
+passed: the commits in another order
+3 examples: 3 passed, 0 failed
+```
+
+A reversal of `pr.commits` acknowledges nothing at `pull_requests` or at any other list.
 
 On the inputs as written, `--vary read` and `--vary all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort. On a variation of an example with a `when` line, `all` changes every list and object, not only those on the path to what the `when` line changed, so it can find more there. A tie fails the check with cause `ambiguous`, on purpose. With this policy in `tie.yaml`:
 
