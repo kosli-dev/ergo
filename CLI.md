@@ -894,7 +894,7 @@ finding: on input one_approver, pr 8 fails two of approved, but passes it
 
 The check counts approvers, so one more approver breaks the first example and fixes the second: the author meant `count of approvers is at least 2`. Each change is said once under the row it moved. `--vary` finds only what the inputs show, so with every commit verified it can't show that a check depends on the order of the commits.
 
-`--vary read` and `--vary all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort. A tie fails the check with cause `ambiguous`, on purpose. With this policy in `tie.yaml`:
+On the inputs as written, `--vary read` and `--vary all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort. On a variation of an example with a `when` line, `all` changes every list and object, not only those on the path to what the `when` line changed, so it can find more there. A tie fails the check with cause `ambiguous`, on purpose. With this policy in `tie.yaml`:
 
 <!-- ergo-run: cli-vary-tie role=file path=tie.yaml normalise=ergo_spec -->
 
@@ -950,7 +950,7 @@ finding: on input a_first, rel s2 fails c of r with cause value, but fails it wi
 2 examples: 2 passed, 0 failed, 2 findings
 ```
 
-Anything else `--vary all` finds that `--vary read` doesn't is a bug: please report it.
+Anything else `--vary all` finds that `--vary read` doesn't, on an input as written, is a bug: please report it.
 
 ### Run the examples on `ergo.rego`
 
