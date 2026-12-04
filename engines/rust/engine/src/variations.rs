@@ -236,7 +236,7 @@ impl<'a> Spot<'a> {
     }
 }
 
-fn name(place: &[PathStep], params: bool) -> String {
+pub(crate) fn name(place: &[PathStep], params: bool) -> String {
     let mut text = match (params, place.first()) {
         (true, _) => "$params".to_string(),
         (false, Some(PathStep::Key(_))) => String::new(),

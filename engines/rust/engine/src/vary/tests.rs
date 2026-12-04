@@ -89,3 +89,135 @@ fn a_change_inside_a_list_changes_only_that_place() {
         json!({"ps": [{"cs": [1, 2]}, {"cs": [4, 3]}]})
     );
 }
+
+fn read_at(locations: &[&str]) -> Value {
+    json!({"results": [{"inputs": [{"name": "x", "locations": locations}]}]})
+}
+
+fn picked_kinds(input: &Value, report: &Value, vary: Vary) -> Vec<(String, Kind)> {
+    picked(input, report, vary, None, &BTreeSet::new())
+        .into_iter()
+        .map(|change| (crate::variations::name(&change.place, false), change.kind))
+        .collect()
+}
+
+fn xs(kinds: &[Kind]) -> Vec<(String, Kind)> {
+    kinds
+        .iter()
+        .map(|kind| ("xs".to_string(), kind.clone()))
+        .collect()
+}
+
+#[test]
+fn read_reorders_and_copies_the_items_of_a_list_read_whole() {
+    let input = json!({"xs": ["a", "b"]});
+    assert_eq!(
+        picked_kinds(&input, &read_at(&["/xs"]), Vary::Read),
+        xs(&[Kind::Reversed, Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart])
+    );
+}
+
+#[test]
+fn read_reorders_a_list_when_some_but_not_all_of_its_items_are_read() {
+    let input = json!({"xs": [{"v": 1}, {"v": 2}]});
+    assert_eq!(
+        picked_kinds(&input, &read_at(&["/xs/1/v"]), Vary::Read),
+        xs(&[Kind::Reversed])
+    );
+}
+
+#[test]
+fn read_copies_the_items_of_a_list_walked_and_does_not_reorder_it() {
+    let input = json!({"xs": ["a", "b"]});
+    assert_eq!(
+        picked_kinds(&input, &read_at(&["/xs/0", "/xs/1"]), Vary::Read),
+        xs(&[Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart])
+    );
+}
+
+#[test]
+fn a_location_inside_an_item_counts_as_pointing_at_the_item() {
+    let input = json!({"xs": [{"v": [1]}, {"v": [2]}]});
+    let kinds = picked_kinds(&input, &read_at(&["/xs/0/v/0", "/xs/1/v/0"]), Vary::Read);
+    assert_eq!(kinds[..2], xs(&[Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart]));
+}
+
+#[test]
+fn read_changes_nothing_that_no_location_points_at() {
+    let input = json!({"xs": ["a", "b"], "o": {"k": 1}});
+    assert!(picked_kinds(&input, &read_at(&[]), Vary::Read).is_empty());
+    let elsewhere = read_at(&["$params:/xs", "$policy:/xs"]);
+    assert!(picked_kinds(&input, &elsewhere, Vary::Read).is_empty());
+}
+
+#[test]
+fn read_adds_a_field_to_an_object_read_whole_or_read_in_every_field() {
+    let input = json!({"o": {"a": 1, "b": 2}});
+    let copied = vec![(
+        "o".to_string(),
+        Kind::FieldCopied {
+            key: "a".to_string(),
+            copy: "a copy".to_string(),
+        },
+    )];
+    let at = |locations: &[&str]| picked_kinds(&input, &read_at(locations), Vary::Read);
+    assert_eq!(at(&["/o"]), copied);
+    assert_eq!(at(&["/o/a", "/o/b/c"]), copied);
+    assert!(at(&["/o/a"]).is_empty());
+}
+
+#[test]
+fn all_changes_every_list_and_object_whatever_was_read() {
+    let input = json!({"xs": ["a", "b"]});
+    let mut expected = vec![(
+        "$input".to_string(),
+        Kind::FieldCopied {
+            key: "xs".to_string(),
+            copy: "xs copy".to_string(),
+        },
+    )];
+    expected.extend(xs(&[
+        Kind::Reversed,
+        Kind::LastCopiedAtEnd,
+        Kind::FirstCopiedAtStart,
+    ]));
+    assert_eq!(picked_kinds(&input, &read_at(&[]), Vary::All), expected);
+}
+
+#[test]
+fn none_changes_nothing() {
+    let input = json!({"xs": ["a", "b"]});
+    assert!(picked_kinds(&input, &read_at(&["/xs"]), Vary::None).is_empty());
+}
+
+#[test]
+fn a_list_subjects_are_read_from_gets_no_copied_item_but_is_reordered() {
+    let input = json!({"xs": ["a", "b"]});
+    let skip = BTreeSet::from([vec![key("xs")]]);
+    let kinds: Vec<Kind> = picked(&input, &read_at(&[]), Vary::All, None, &skip)
+        .into_iter()
+        .filter(|change| change.place == [key("xs")])
+        .map(|change| change.kind)
+        .collect();
+    assert_eq!(kinds, vec![Kind::Reversed]);
+}
+
+#[test]
+fn within_keeps_only_the_lists_and_objects_on_the_path_to_a_place() {
+    let input = json!({"ps": [{"cs": [1, 2], "ds": [3, 4]}]});
+    let within = vec![vec![key("ps"), PathStep::Index(0), key("cs"), PathStep::Index(1)]];
+    let places: Vec<String> = picked(
+        &input,
+        &read_at(&[]),
+        Vary::All,
+        Some(&within),
+        &BTreeSet::new(),
+    )
+    .into_iter()
+    .map(|change| crate::variations::name(&change.place, false))
+    .collect();
+    assert_eq!(
+        places,
+        vec!["$input", "ps", "ps[0]", "ps[0].cs", "ps[0].cs", "ps[0].cs"]
+    );
+}

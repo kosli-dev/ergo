@@ -2,6 +2,7 @@
 
 use crate::variations::PathStep;
 use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Which lists and objects `ergo test --vary` changes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -108,6 +109,16 @@ fn changes_at(value: &Value, place: &[PathStep], order: bool, add: bool) -> Vec<
         },
         _ => Vec::new(),
     }
+}
+
+fn picked(
+    _input: &Value,
+    _report: &Value,
+    _vary: Vary,
+    _within: Option<&[Vec<PathStep>]>,
+    _skip: &BTreeSet<Vec<PathStep>>,
+) -> Vec<Change> {
+    Vec::new()
 }
 
 fn reached<'a>(value: &'a mut Value, place: &[PathStep]) -> Option<&'a mut Value> {
