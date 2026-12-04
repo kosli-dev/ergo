@@ -1078,3 +1078,85 @@ fn an_example_after_a_when_example_of_a_policy_written_wrong_gets_its_own_report
     assert_eq!(found.examples[0].problems, found.examples[1].problems);
     assert!(found.examples[0].variations.as_ref().unwrap().is_empty());
 }
+
+fn actual_on(outcome: Value) -> Vec<Item> {
+    let policy = cli_policy(json!([]));
+    let input = json!({"deployments": [
+        {"id": "d1", "author": "ann", "approver": "bob"},
+        {"id": "d2", "author": "cat", "approver": "cat"}
+    ]});
+    let report = crate::report(&input, &policy, &json!({}));
+    check(&outcome, &report, &policy).actual
+}
+
+fn approved(lines: &[&str]) -> Vec<Item> {
+    vec![Item::Group(
+        "approved".to_string(),
+        lines.iter().map(|line| line.to_string()).collect(),
+    )]
+}
+
+#[test]
+fn an_actual_line_for_an_expected_cause_shows_the_cause_and_no_message() {
+    assert_eq!(
+        actual_on(json!([{"approved": [
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved with cause absent"
+        ]}])),
+        approved(&[
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved with cause value"
+        ])
+    );
+}
+
+#[test]
+fn an_actual_line_for_an_expected_failure_with_neither_shows_neither() {
+    assert_eq!(
+        actual_on(json!([{"approved": ["deployment d2 fails not_self_approved"]}])),
+        approved(&[
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved"
+        ])
+    );
+}
+
+#[test]
+fn an_actual_line_for_an_expected_cause_and_message_shows_both() {
+    assert_eq!(
+        actual_on(json!([{"approved": [
+            "deployment d2 fails not_self_approved with cause absent because nope"
+        ]}])),
+        approved(&[
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved with cause value because approver is \"cat\", and author is \"cat\""
+        ])
+    );
+}
+
+#[test]
+fn an_actual_line_for_an_expected_pass_keeps_the_report_form_of_the_failed_row() {
+    assert_eq!(
+        actual_on(json!([{"approved": ["deployment d2 passes not_self_approved"]}])),
+        approved(&[
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\""
+        ])
+    );
+}
+
+#[test]
+fn a_heading_that_names_a_check_the_requirement_lacks_shows_every_row_of_it() {
+    assert_eq!(
+        actual_on(json!([{"approved": [
+            "deployment d1 passes not_self_aproved",
+            "deployment d2 fails not_self_aproved with cause value"
+        ]}])),
+        approved(&[
+            "deployment d1 passes approver_set",
+            "deployment d1 passes not_self_approved",
+            "deployment d2 passes approver_set",
+            "deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\""
+        ])
+    );
+}
