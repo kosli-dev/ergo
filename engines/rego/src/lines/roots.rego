@@ -1087,6 +1087,12 @@ _stand_in_side(cmp, "right") if cmp in _list_cmps
 _stand_in_keyed(p) if {
 	some step in p
 	_key_step(step)
+	not _subject_key_step(step)
+}
+
+_subject_key_step(step) if {
+	_field_step(step)
+	_from_root(step)
 }
 
 _alone_read(check, subj) := object.union(a, {
