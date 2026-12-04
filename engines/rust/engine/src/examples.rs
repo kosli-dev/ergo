@@ -467,12 +467,11 @@ fn agrees(row: &Value, line: &Line) -> bool {
 }
 
 fn last_step(name: &str) -> String {
-    if let Some(rest) = name.strip_prefix("item ") {
-        if let Some((number, _)) = rest.split_once(" of ") {
-            if let Ok(number) = number.parse::<usize>() {
-                return number.saturating_sub(1).to_string();
-            }
-        }
+    if let Some(rest) = name.strip_prefix("item ")
+        && let Some((number, _)) = rest.split_once(" of ")
+        && let Ok(number) = number.parse::<usize>()
+    {
+        return number.saturating_sub(1).to_string();
     }
     let mut start = 0;
     let mut quoted = false;
@@ -516,13 +515,13 @@ fn what_it_read(row: &Value) -> Option<String> {
         .filter_map(|input| {
             let name = input["name"].as_str()?;
             input.get("value")?;
-            Some(crate::ops::message::one_line(&if stops_before_its_field(
-                input, name,
-            ) {
-                format!("{name} is missing")
-            } else {
-                crate::ops::message::is(name, &input["value"])
-            }))
+            Some(crate::ops::message::one_line(
+                &if stops_before_its_field(input, name) {
+                    format!("{name} is missing")
+                } else {
+                    crate::ops::message::is(name, &input["value"])
+                },
+            ))
         })
         .collect();
     (!read.is_empty()).then(|| read.join(", and "))
