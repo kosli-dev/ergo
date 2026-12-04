@@ -2086,6 +2086,23 @@ fn an_option_is_not_shown_by_a_because_that_changes_while_the_row_still_fails() 
 }
 
 #[test]
+fn a_part_is_shown_by_a_covered_row_that_fails_with_no_line_naming_it() {
+    let policy = reviewed_policy(json!([
+        {
+            "name": "one line, and two pull requests each on one option",
+            "input": {"pull_requests": [
+                {"id": 7, "authors_known": false, "approvers_known": false},
+                {"id": 9, "authors_known": true, "approvers_known": false},
+                {"id": 10, "authors_known": false, "approvers_known": true}
+            ]},
+            "outcome": [{"four_eyes": ["pull_request 7 fails reviewed"]}]
+        },
+        pull_request("both hold", 1, true, true, true)
+    ]));
+    assert_eq!(alone(&policy), Vec::<String>::new());
+}
+
+#[test]
 fn a_sentence_is_not_shown_by_a_because_that_changes_while_the_row_still_fails() {
     let policy = two_flags(
         json!({"assert": ["x is true", "y is true"]}),
