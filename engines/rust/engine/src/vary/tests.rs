@@ -255,6 +255,17 @@ fn a_list_subjects_are_read_from_gets_no_copied_item_but_is_reordered() {
 }
 
 #[test]
+fn an_object_subjects_are_read_from_as_members_gets_no_copied_field() {
+    let input = json!({"evidence": {"approval": {"id": "e1"}}, "other": 1});
+    let skip = BTreeSet::from([vec![key("evidence")]]);
+    let places: Vec<Vec<PathStep>> = picked(&input, &read_at(&[]), Vary::All, None, &skip)
+        .into_iter()
+        .map(|change| change.place)
+        .collect();
+    assert_eq!(places, vec![vec![], vec![key("evidence"), key("approval")]]);
+}
+
+#[test]
 fn within_keeps_only_the_lists_and_objects_on_the_path_to_a_place() {
     let input = json!({"ps": [{"cs": [1, 2], "ds": [3, 4]}]});
     let within = vec![vec![
