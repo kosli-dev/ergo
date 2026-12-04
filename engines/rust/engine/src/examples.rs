@@ -1144,6 +1144,9 @@ pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<P
 }
 
 fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
+    if !report["results"].is_array() || !report["requirements"].is_object() {
+        return false;
+    }
     let given = Some((&run.run.input, &run.run.params));
     checking(&run.run.outcome, report, &run.policy, given)
         .disagreed
