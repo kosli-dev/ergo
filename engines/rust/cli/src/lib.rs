@@ -317,10 +317,7 @@ fn test(
     let third = examples::part_runs(&policy, &examples, &reports);
     for group in third.chunk_by(|one, other| one.part == other.part) {
         let runs: Vec<examples::Example> = group.iter().map(|one| one.run.clone()).collect();
-        match build_on(&group[0].policy, &runs) {
-            Ok(built) => reports.extend(built),
-            Err(_) => reports.extend(runs.iter().map(|_| serde_json::Value::Null)),
-        }
+        reports.extend(build_on(&group[0].policy, &runs)?);
     }
     let engine = match &ergo_rego {
         None => String::new(),
