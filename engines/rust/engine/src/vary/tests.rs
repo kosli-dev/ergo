@@ -113,7 +113,11 @@ fn read_reorders_and_copies_the_items_of_a_list_read_whole() {
     let input = json!({"xs": ["a", "b"], "other": 1});
     assert_eq!(
         picked_kinds(&input, &read_at(&["/xs"]), Vary::Read),
-        xs(&[Kind::Rotated(1), Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart])
+        xs(&[
+            Kind::Rotated(1),
+            Kind::LastCopiedAtEnd,
+            Kind::FirstCopiedAtStart
+        ])
     );
 }
 
@@ -140,7 +144,10 @@ fn read_copies_the_items_of_a_list_walked_and_does_not_reorder_it() {
 fn a_location_inside_an_item_counts_as_pointing_at_the_item() {
     let input = json!({"xs": [{"v": [1]}, {"v": [2]}], "other": 1});
     let kinds = picked_kinds(&input, &read_at(&["/xs/0/v/0", "/xs/1/v/0"]), Vary::Read);
-    assert_eq!(kinds[..2], xs(&[Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart]));
+    assert_eq!(
+        kinds[..2],
+        xs(&[Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart])
+    );
 }
 
 #[test]
@@ -206,7 +213,12 @@ fn a_list_subjects_are_read_from_gets_no_copied_item_but_is_reordered() {
 #[test]
 fn within_keeps_only_the_lists_and_objects_on_the_path_to_a_place() {
     let input = json!({"ps": [{"cs": [1, 2], "ds": [3, 4]}]});
-    let within = vec![vec![key("ps"), PathStep::Index(0), key("cs"), PathStep::Index(1)]];
+    let within = vec![vec![
+        key("ps"),
+        PathStep::Index(0),
+        key("cs"),
+        PathStep::Index(1),
+    ]];
     let places: Vec<String> = picked(
         &input,
         &read_at(&[]),
@@ -306,7 +318,10 @@ fn kinds(base: &Value, changed: &Value, change: &Change) -> Vec<String> {
 
 #[test]
 fn a_row_whose_verdict_or_cause_differs_is_a_finding() {
-    let base = report(vec![row(json!("d1"), true, &[]), row(json!("d2"), false, &[])]);
+    let base = report(vec![
+        row(json!("d1"), true, &[]),
+        row(json!("d2"), false, &[]),
+    ]);
     let mut other = row(json!("d2"), false, &[]);
     other["cause"] = json!("absent");
     let changed = report(vec![row(json!("d1"), false, &[]), other]);
@@ -359,7 +374,10 @@ fn a_new_row_that_fails_is_a_finding_and_one_that_passes_is_not() {
 
 #[test]
 fn a_row_that_disappears_is_a_finding() {
-    let base = report(vec![row(json!("d1"), true, &[]), row(json!("d2"), true, &[])]);
+    let base = report(vec![
+        row(json!("d1"), true, &[]),
+        row(json!("d2"), true, &[]),
+    ]);
     let changed = report(vec![row(json!("d1"), true, &[])]);
     assert_eq!(
         kinds(&base, &changed, &on_xs(2, Kind::Reversed)),
@@ -473,10 +491,7 @@ fn an_input_is_run_again_for_each_change_of_what_its_report_read() {
         .collect();
     assert_eq!(
         changed,
-        vec![
-            json!(["ann", "bob", "bob"]),
-            json!(["ann", "ann", "bob"])
-        ]
+        vec![json!(["ann", "bob", "bob"]), json!(["ann", "ann", "bob"])]
     );
 }
 
@@ -499,8 +514,10 @@ fn a_finding_names_the_input_the_row_and_every_change_that_moved_it() {
         vec![Finding {
             text: "on input two_approvers, pr 7 passes two of approved, but fails it".to_string(),
             changes: vec![
-                "when pull_requests[0].approvers gets a copy of its last item at the end".to_string(),
-                "when pull_requests[0].approvers gets a copy of its first item at the start".to_string(),
+                "when pull_requests[0].approvers gets a copy of its last item at the end"
+                    .to_string(),
+                "when pull_requests[0].approvers gets a copy of its first item at the start"
+                    .to_string(),
             ],
         }]
     );

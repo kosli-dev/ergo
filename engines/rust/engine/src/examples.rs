@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
 pub use crate::variations::{Edit, PathStep, Variation};
+pub use crate::vary::{Finding, Vary};
 
 /// One example of a policy, with the params it runs with.
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -833,6 +834,8 @@ pub struct Summary {
     pub failed: usize,
     /// How many entries [Results::missing] has.
     pub missing: usize,
+    /// How many entries [Results::findings] has.
+    pub findings: usize,
 }
 
 /// What checking the examples of a policy found, before any text is made from it.
@@ -842,6 +845,8 @@ pub struct Results {
     pub examples: Vec<ExampleResult>,
     /// Each check that no passed example shows failing or passing, like `no example shows approver_set of approved failing`.
     pub missing: Vec<String>,
+    /// Each row a change of `--vary` moved, filled only when every example passed.
+    pub findings: Vec<Finding>,
     /// The counts.
     pub summary: Summary,
 }
@@ -923,23 +928,43 @@ fn varied(
     (checked, tried)
 }
 
-/// Runs every example of a policy with the Rust engine and gives what [results] gives. Gives why the examples are written wrong when they are.
-pub fn run(policy: &Value) -> Result<(String, u8), String> {
+/// Runs every example of a policy with the Rust engine, and with `vary` each input again on its changes, and gives what [results] gives. Gives why the examples are written wrong when they are.
+pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     let examples = read(policy, true)?;
-    let reports: Vec<Value> = runs(&examples)
-        .iter()
-        .map(|e| crate::report(&e.input, policy, &e.params))
-        .collect();
-    Ok(results(policy, &examples, &reports))
+    let build = |runs: Vec<Example>| -> Vec<Value> {
+        runs.iter()
+            .map(|e| crate::report(&e.input, policy, &e.params))
+            .collect()
+    };
+    let mut first = runs(&examples);
+    first.extend(crate::vary::inputs(&examples, vary));
+    let mut reports = build(first);
+    let second = crate::vary::runs(policy, &examples, vary, &reports);
+    reports.extend(build(second));
+    Ok(results_styled(
+        policy,
+        &examples,
+        vary,
+        &reports,
+        None,
+        Some(VARIATIONS_SHOWN),
+    ))
 }
 
 /// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 1 when an example failed, or when every example passed and a check is missing, and 0 otherwise.
 pub fn results(policy: &Value, examples: &[Example], reports: &[Value]) -> (String, u8) {
-    results_styled(policy, examples, reports, None, Some(VARIATIONS_SHOWN))
+    results_styled(
+        policy,
+        examples,
+        Vary::None,
+        reports,
+        None,
+        Some(VARIATIONS_SHOWN),
+    )
 }
 
 /// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
-pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results {
+pub fn data(policy: &Value, examples: &[Example], _vary: Vary, reports: &[Value]) -> Results {
     let mut found = Vec::new();
     let mut shown = BTreeSet::new();
     let mut reports = reports.iter();
@@ -1009,9 +1034,11 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
             passed: found.len() - failed,
             failed,
             missing: missing.len(),
+            findings: 0,
         },
         examples: found,
         missing,
+        findings: Vec::new(),
     }
 }
 
@@ -1019,11 +1046,12 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
 pub fn results_styled(
     policy: &Value,
     examples: &[Example],
+    vary: Vary,
     reports: &[Value],
     style: Option<&Style>,
     most: Option<usize>,
 ) -> (String, u8) {
-    let found = data(policy, examples, reports);
+    let found = data(policy, examples, vary, reports);
     let mut text = String::new();
     for example in &found.examples {
         let lines: Vec<String> = example

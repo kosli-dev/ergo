@@ -142,10 +142,14 @@ fn gather(value: &Value, seen: &mut Seen) {
         Value::Object(fields) => {
             for (key, inner) in fields {
                 if let ("locations", Value::Array(locations)) = (key.as_str(), inner) {
-                    for tokens in locations.iter().filter_map(Value::as_str).filter_map(tokens) {
-                        let node = tokens
-                            .into_iter()
-                            .fold(&mut *seen, |node, token| node.inner.entry(token).or_default());
+                    for tokens in locations
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .filter_map(tokens)
+                    {
+                        let node = tokens.into_iter().fold(&mut *seen, |node, token| {
+                            node.inner.entry(token).or_default()
+                        });
                         node.exact = true;
                     }
                 }
@@ -169,7 +173,13 @@ impl Picking<'_> {
             .is_none_or(|places| places.iter().any(|one| one.starts_with(place)))
     }
 
-    fn walk(&self, value: &Value, place: &mut Vec<PathStep>, seen: Option<&Seen>, out: &mut Vec<Change>) {
+    fn walk(
+        &self,
+        value: &Value,
+        place: &mut Vec<PathStep>,
+        seen: Option<&Seen>,
+        out: &mut Vec<Change>,
+    ) {
         if !self.on_the_way(place) {
             return;
         }
@@ -181,7 +191,8 @@ impl Picking<'_> {
                     .filter(|index| inner(&index.to_string()).is_some())
                     .count();
                 let order = self.all || exact || (located > 0 && located < items.len());
-                let add = (self.all || exact || located == items.len()) && !self.skip.contains(place);
+                let add =
+                    (self.all || exact || located == items.len()) && !self.skip.contains(place);
                 out.extend(changes_at(value, place, order, add));
                 for (index, item) in items.iter().enumerate() {
                     place.push(PathStep::Index(index));
@@ -287,10 +298,18 @@ fn named_input<'a>(policy: &'a Value, example: &str) -> Option<&'a str> {
         .as_str()
 }
 
-fn bases<'a>(policy: &'a Value, examples: &'a [Example], vary: Vary, first: &'a [Value]) -> Vec<Base<'a>> {
+fn bases<'a>(
+    policy: &'a Value,
+    examples: &'a [Example],
+    vary: Vary,
+    first: &'a [Value],
+) -> Vec<Base<'a>> {
     let ran = crate::examples::runs(examples).len();
     let mut out = Vec::new();
-    for (example, report) in written(examples, vary).into_iter().zip(&first[ran.min(first.len())..]) {
+    for (example, report) in written(examples, vary)
+        .into_iter()
+        .zip(&first[ran.min(first.len())..])
+    {
         let on = match named_input(policy, &example.name) {
             Some(name) => format!("input {name}"),
             None => format!("the input of example {}", example.name),
@@ -320,7 +339,11 @@ fn bases<'a>(policy: &'a Value, examples: &'a [Example], vary: Vary, first: &'a 
                             .edits
                             .iter()
                             .map(|edit| {
-                                crate::variations::now(&variation.input, &variation.edits, edit.place())
+                                crate::variations::now(
+                                    &variation.input,
+                                    &variation.edits,
+                                    edit.place(),
+                                )
                             })
                             .collect()
                     });
@@ -366,8 +389,12 @@ fn steps_in(input: &Value, location: &str) -> Option<Vec<PathStep>> {
 fn subject_lists(policy: &Value, base: &Base) -> BTreeSet<Vec<PathStep>> {
     let by_place = crate::ids_by_place(policy);
     let mut out = BTreeSet::new();
-    for row in rows(base.report).iter().filter(|row| row["check"] == "$min_subjects") {
-        let subject = &policy["requirements"][row["requirement"].as_str().unwrap_or_default()]["subject"];
+    for row in rows(base.report)
+        .iter()
+        .filter(|row| row["check"] == "$min_subjects")
+    {
+        let subject =
+            &policy["requirements"][row["requirement"].as_str().unwrap_or_default()]["subject"];
         if subject.as_str().is_some_and(|name| by_place.contains(name)) {
             continue;
         }
@@ -388,8 +415,18 @@ fn subject_lists(policy: &Value, base: &Base) -> BTreeSet<Vec<PathStep>> {
     out
 }
 
-fn plan<'a>(policy: &'a Value, examples: &'a [Example], vary: Vary, first: &'a [Value]) -> Vec<(Base<'a>, Vec<Change>)> {
-    if vary == Vary::None || crate::examples::data(policy, examples, first).summary.failed > 0 {
+fn plan<'a>(
+    policy: &'a Value,
+    examples: &'a [Example],
+    vary: Vary,
+    first: &'a [Value],
+) -> Vec<(Base<'a>, Vec<Change>)> {
+    if vary == Vary::None
+        || crate::examples::data(policy, examples, Vary::None, first)
+            .summary
+            .failed
+            > 0
+    {
         return Vec::new();
     }
     bases(policy, examples, vary, first)
@@ -419,7 +456,12 @@ pub fn runs(policy: &Value, examples: &[Example], vary: Vary, first: &[Value]) -
 }
 
 /// The findings, from `reports`: those of the first round, then those of [runs]. Empty with [Vary::None], or while an example fails.
-pub fn findings(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value]) -> Vec<Finding> {
+pub fn findings(
+    policy: &Value,
+    examples: &[Example],
+    vary: Vary,
+    reports: &[Value],
+) -> Vec<Finding> {
     let ran = crate::examples::runs(examples).len() + written(examples, vary).len();
     let first = &reports[..ran.min(reports.len())];
     let mut second = reports[first.len()..].iter();
@@ -483,8 +525,16 @@ fn said(found: &Found, policy: &Value) -> String {
                 cause_words(now, causes)
             )
         }
-        Found::Items(was) => format!("{} fails {}, but on other items", subject(was), check_of(was)),
-        Found::New(now) => format!("{} has no row for {}, but fails it", subject(now), check_of(now)),
+        Found::Items(was) => format!(
+            "{} fails {}, but on other items",
+            subject(was),
+            check_of(was)
+        ),
+        Found::New(now) => format!(
+            "{} has no row for {}, but fails it",
+            subject(now),
+            check_of(now)
+        ),
         Found::Gone(was) => format!(
             "{} {} {}, but has no row for it",
             subject(was),
@@ -507,8 +557,12 @@ fn rows(report: &Value) -> &[Value] {
 }
 
 fn subject_of(row: &Value) -> String {
-    serde_json::to_string(&(&row["subject"]["type"], &row["subject"]["id"], &row["subject"]["in"]))
-        .unwrap_or_default()
+    serde_json::to_string(&(
+        &row["subject"]["type"],
+        &row["subject"]["id"],
+        &row["subject"]["in"],
+    ))
+    .unwrap_or_default()
 }
 
 fn places(report: &Value, requirement: &str) -> Option<BTreeMap<String, String>> {
@@ -522,7 +576,12 @@ fn places(report: &Value, requirement: &str) -> Option<BTreeMap<String, String>>
         if check == "$min_subjects" {
             let entry = row["inputs"].as_array().and_then(|inputs| inputs.first());
             let at = entry.and_then(|entry| entry["locations"].as_array());
-            locations.extend(at.into_iter().flatten().filter_map(Value::as_str).map(str::to_string));
+            locations.extend(
+                at.into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string),
+            );
         } else if !check.starts_with('$') {
             let subject = subject_of(row);
             if !subjects.contains(&subject) {
@@ -583,7 +642,12 @@ fn items_of(row: &Value, back: &dyn Fn(&str) -> String) -> BTreeSet<String> {
     out
 }
 
-fn found<'a>(base: &'a Value, changed: &'a Value, change: &Change, policy: &Value) -> Vec<Found<'a>> {
+fn found<'a>(
+    base: &'a Value,
+    changed: &'a Value,
+    change: &Change,
+    policy: &Value,
+) -> Vec<Found<'a>> {
     let same = |at: &str| at.to_string();
     let back = |at: &str| change.back(at);
     let mut before: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
@@ -599,7 +663,10 @@ fn found<'a>(base: &'a Value, changed: &'a Value, change: &Change, policy: &Valu
     for (key, row) in keys(changed, policy, &back).into_iter().zip(rows(changed)) {
         let now = after.entry(key.clone()).or_default();
         now.push(row);
-        let Some(was) = before.get(&key).and_then(|was| was.get(now.len() - 1).or(was.last())) else {
+        let Some(was) = before
+            .get(&key)
+            .and_then(|was| was.get(now.len() - 1).or(was.last()))
+        else {
             if row["passed"] != true {
                 out.push(Found::New(row));
             }
@@ -636,7 +703,9 @@ impl Change {
             Kind::Rotated(1) => format!("when the first item of {place} moves to the end"),
             Kind::Rotated(by) => format!("when the first {by} items of {place} move to the end"),
             Kind::Reversed => format!("when {place} goes in reverse order"),
-            Kind::LastCopiedAtEnd => format!("when {place} gets a copy of its last item at the end"),
+            Kind::LastCopiedAtEnd => {
+                format!("when {place} gets a copy of its last item at the end")
+            }
             Kind::FirstCopiedAtStart => {
                 format!("when {place} gets a copy of its first item at the start")
             }
@@ -677,7 +746,10 @@ impl Change {
         if let Some(from) = from {
             steps[depth] = from;
         }
-        steps.iter().map(|step| format!("/{}", escaped(step))).collect()
+        steps
+            .iter()
+            .map(|step| format!("/{}", escaped(step)))
+            .collect()
     }
 
     /// The input with this change made, or the input as it is when the place isn't there.

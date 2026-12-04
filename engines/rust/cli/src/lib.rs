@@ -304,6 +304,7 @@ fn test(
     let (text, code) = examples::results_styled(
         &policy,
         &examples,
+        examples::Vary::None,
         &reports,
         styled.as_ref(),
         options.max_count,

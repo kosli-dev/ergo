@@ -236,7 +236,7 @@ fn text_of(policy: &Value, style: Option<&Style>, most: Option<usize>) -> (Strin
         .iter()
         .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
-    results_styled(policy, &examples, &reports, style, most)
+    results_styled(policy, &examples, Vary::None, &reports, style, most)
 }
 
 #[test]
@@ -572,7 +572,7 @@ fn data_of(policy: &Value) -> Results {
         .iter()
         .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
-    data(policy, &examples, &reports)
+    data(policy, &examples, Vary::None, &reports)
 }
 
 #[test]
@@ -631,7 +631,8 @@ fn the_data_lists_each_check_no_example_shows_failing_or_passing_when_every_exam
             examples: 2,
             passed: 2,
             failed: 0,
-            missing: 2
+            missing: 2,
+            findings: 0
         }
     );
 }
@@ -646,7 +647,8 @@ fn the_data_lists_no_missing_check_while_an_example_failed() {
             examples: 2,
             passed: 1,
             failed: 1,
-            missing: 0
+            missing: 0,
+            findings: 0
         }
     );
 }
@@ -1638,7 +1640,7 @@ fn read_under_when(when: &str) -> Vec<String> {
         .iter()
         .map(|run| crate::report(&run.input, &policy, &run.params))
         .collect();
-    data(&policy, &examples, &reports).examples[0]
+    data(&policy, &examples, Vary::None, &reports).examples[0]
         .variations
         .clone()
         .unwrap()

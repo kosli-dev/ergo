@@ -85,7 +85,12 @@ pub fn example_results_text(policy: &str, reports: &str) -> Result<String, Strin
         return Err("the reports aren't a list".to_string());
     };
     let examples = ergo_policy_engine::examples::read(&policy, true)?;
-    let found = ergo_policy_engine::examples::data(&policy, &examples, &reports);
+    let found = ergo_policy_engine::examples::data(
+        &policy,
+        &examples,
+        ergo_policy_engine::examples::Vary::None,
+        &reports,
+    );
     let listed: Vec<Value> = found
         .examples
         .iter()
