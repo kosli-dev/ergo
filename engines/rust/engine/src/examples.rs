@@ -466,16 +466,63 @@ fn agrees(row: &Value, line: &Line) -> bool {
             .is_none_or(|because| row["message"] == because.as_str())
 }
 
+fn last_step(name: &str) -> String {
+    if let Some(rest) = name.strip_prefix("item ") {
+        if let Some((number, _)) = rest.split_once(" of ") {
+            if let Ok(number) = number.parse::<usize>() {
+                return number.saturating_sub(1).to_string();
+            }
+        }
+    }
+    let mut start = 0;
+    let mut quoted = false;
+    for (at, character) in name.char_indices() {
+        match character {
+            '"' => quoted = !quoted,
+            '.' if !quoted => start = at + 1,
+            _ => {}
+        }
+    }
+    let step = name[start..].trim_end_matches("[]");
+    step.strip_prefix('"')
+        .and_then(|inner| inner.strip_suffix('"'))
+        .unwrap_or(step)
+        .to_string()
+}
+
+fn stops_before_its_field(input: &Value, name: &str) -> bool {
+    let step = last_step(name);
+    let locations: Vec<&str> = input["locations"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    input["value"].is_null()
+        && !locations.is_empty()
+        && !locations.iter().any(|location| {
+            location
+                .rsplit('/')
+                .next()
+                .is_some_and(|last| last.replace("~1", "/").replace("~0", "~") == step)
+        })
+}
+
 fn what_it_read(row: &Value) -> Option<String> {
     let read: Vec<String> = row["inputs"]
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|input| {
-            Some(crate::ops::message::is(
-                input["name"].as_str()?,
-                input.get("value")?,
-            ))
+            let name = input["name"].as_str()?;
+            input.get("value")?;
+            Some(crate::ops::message::one_line(&if stops_before_its_field(
+                input, name,
+            ) {
+                format!("{name} is missing")
+            } else {
+                crate::ops::message::is(name, &input["value"])
+            }))
         })
         .collect();
     (!read.is_empty()).then(|| read.join(", and "))
