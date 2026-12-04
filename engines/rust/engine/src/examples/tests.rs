@@ -2043,6 +2043,31 @@ fn a_part_that_decides_the_row_in_only_one_variation_is_shown() {
     assert_eq!(alone(&policy), Vec::<String>::new());
 }
 
+#[test]
+fn a_part_that_cannot_be_left_out_is_listed_while_the_parts_that_are_shown_are_not() {
+    let policy = reviewed_policy(json!([
+        pull_request("only the authors hold", 7, true, false, true),
+        pull_request("only the approvers hold", 8, false, true, true)
+    ]));
+    let examples = read(&policy, true).unwrap();
+    let reports = every_report(&policy, &examples, Vary::None);
+    let ran = runs(&examples).len();
+    let mut found = parts(&policy);
+    let cannot = Part {
+        name: "sentence 1".to_string(),
+        alone: "failing",
+        policy: None,
+        ..found[0].clone()
+    };
+    found.push(cannot.clone());
+    let left = unshown(
+        found,
+        &part_runs(&policy, &examples, &reports[..ran]),
+        &reports[ran..],
+    );
+    assert_eq!(left, vec![cannot]);
+}
+
 fn two_flags(check: Value, examples: Value) -> Value {
     json!({
         "ergo_spec": crate::SPEC,
