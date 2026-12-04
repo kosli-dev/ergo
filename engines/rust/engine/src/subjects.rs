@@ -3737,6 +3737,8 @@ pub(crate) struct Placed {
     pub id: Value,
     pub within: Option<Map<String, Value>>,
     pub location: String,
+    pub base: String,
+    pub keyed: bool,
 }
 
 pub(crate) fn placed(policy: &Value, input: &Value, params: &Value) -> Vec<Placed> {
@@ -3799,6 +3801,10 @@ fn placed_below<'a>(
                     id: judged.id.clone(),
                     within: in_map(anc),
                     location: at.location.render(),
+                    base: anc
+                        .last()
+                        .map_or_else(String::new, |parent| parent.at.location.render()),
+                    keyed: judged.entry.key.is_some(),
                 });
             } else if judged
                 .applied

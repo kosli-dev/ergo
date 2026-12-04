@@ -427,9 +427,13 @@ fn subject_lists(policy: &Value, base: &Base) -> BTreeSet<Vec<PathStep>> {
     crate::subjects::placed(policy, base.input, base.params)
         .into_iter()
         .filter(|one| !by_place.contains(&one.subject))
-        .filter_map(|one| {
-            let mut steps = steps_in(base.input, &one.location)?;
-            matches!(steps.pop(), Some(PathStep::Index(_))).then_some(steps)
+        .flat_map(|one| {
+            let steps = steps_in(base.input, &one.location).unwrap_or_default();
+            let from = steps_in(base.input, &one.base).map_or(0, |steps| steps.len());
+            (from..steps.len())
+                .filter(|at| matches!(steps[*at], PathStep::Index(_)))
+                .map(|at| steps[..at].to_vec())
+                .collect::<Vec<_>>()
         })
         .collect()
 }
@@ -597,21 +601,23 @@ fn place_key(subject: &str, id: &Value, within: &Value) -> String {
 }
 
 fn keys(ran: &Ran, policy: &Value, params: &Value, back: &dyn Fn(&str) -> String) -> Vec<String> {
-    let by_place = crate::ids_by_place(policy);
+    let mut by_place = crate::ids_by_place(policy);
     let mut at: BTreeMap<String, String> = BTreeMap::new();
-    let mut chains: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    if !by_place.is_empty() {
-        for one in crate::subjects::placed(policy, ran.input, params) {
-            let within = serde_json::to_value(&one.within).unwrap_or_default();
-            at.entry(place_key(&one.subject, &one.id, &within))
-                .or_insert(one.location);
+    for one in crate::subjects::placed(policy, ran.input, params) {
+        let within = serde_json::to_value(&one.within).unwrap_or_default();
+        if one.keyed {
+            by_place.insert(one.subject.clone());
         }
-        let read = crate::policy::Policy::read(policy);
-        let reading = crate::reading::Reading::of(&read);
-        for name in reading.infos.keys() {
-            chains.insert(name.clone(), crate::subjects::chain_of(&reading, name));
-        }
+        at.entry(place_key(&one.subject, &one.id, &within))
+            .or_insert(one.location);
     }
+    let read = crate::policy::Policy::read(policy);
+    let reading = crate::reading::Reading::of(&read);
+    let chains: BTreeMap<String, Vec<String>> = reading
+        .infos
+        .keys()
+        .map(|name| (name.clone(), crate::subjects::chain_of(&reading, name)))
+        .collect();
     let place = |subject: &str, id: &Value, within: &Value| {
         at.get(&place_key(subject, id, within)).map(|at| back(at))
     };
