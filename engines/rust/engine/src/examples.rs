@@ -466,6 +466,10 @@ fn agrees(row: &Value, line: &Line) -> bool {
             .is_none_or(|because| row["message"] == because.as_str())
 }
 
+fn what_it_read(_row: &Value) -> Option<String> {
+    None
+}
+
 fn disagreement(row: &Value, policy: &Value) -> String {
     match outcome::said(row, policy) {
         Ok(line) => format!("the report says {line}"),

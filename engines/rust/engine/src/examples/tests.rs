@@ -1226,3 +1226,157 @@ fn a_typo_in_a_check_name_lists_the_whole_requirement() {
         "deployment d2 fails not_self_aproved"
     ]}])));
 }
+
+fn reading_policy() -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"four_eyes": {"subject": "deployment", "checks": {
+            "c": "approver does not equal author",
+            "has_ticket": "ticket exists",
+            "not_by_author": {"for": "some approvers as approver", "assert": "approver does not equal author"}
+        }}}
+    })
+}
+
+fn plain_problems(outcome: Value, input: Value) -> Vec<String> {
+    let policy = reading_policy();
+    let report = crate::report(&input, &policy, &json!({}));
+    check(&outcome, &report, &policy).problems
+}
+
+fn one_deployment(fields: Value) -> Value {
+    let mut deployment = json!({"id": "d1", "author": "ann", "approver": "bob", "ticket": "t1"});
+    for (key, value) in fields.as_object().into_iter().flatten() {
+        deployment[key] = value.clone();
+    }
+    json!({"deployments": [deployment]})
+}
+
+#[test]
+fn a_passed_row_under_a_fails_line_says_what_it_read_in_the_order_of_its_inputs() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 fails c"]}]),
+            one_deployment(json!({}))
+        ),
+        [
+            "the report says deployment d1 passes c",
+            "  approver is \"bob\", and author is \"ann\""
+        ]
+    );
+}
+
+#[test]
+fn a_passed_row_with_one_input_says_it_without_and() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 fails has_ticket"]}]),
+            one_deployment(json!({}))
+        ),
+        [
+            "the report says deployment d1 passes has_ticket",
+            "  ticket is \"t1\""
+        ]
+    );
+}
+
+#[test]
+fn a_passed_row_without_inputs_says_nothing_more() {
+    assert_eq!(what_it_read(&json!({"passed": true})), None);
+    assert_eq!(what_it_read(&json!({"passed": true, "inputs": []})), None);
+}
+
+#[test]
+fn a_passed_row_with_a_for_line_input_names_it_as_the_report_does_and_counts_the_rest() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 fails not_by_author"]}]),
+            one_deployment(json!({"approvers": ["a", "b", "c", "d", "e", "f", "g"]}))
+        ),
+        [
+            "the report says deployment d1 passes not_by_author",
+            "  approvers[] is [\"a\", \"b\", \"c\", \"d\", \"e\", and 2 more], and author is \"ann\""
+        ]
+    );
+}
+
+#[test]
+fn under_a_when_variation_what_a_passed_row_read_sits_one_level_below_the_report_says_line() {
+    assert_eq!(
+        tried_on(
+            json!([{"four_eyes": ["deployment d1 fails c"]}]),
+            &[one_deployment(json!({}))]
+        ),
+        [[
+            "the report says deployment d1 passes c",
+            "  approver is \"bob\", and author is \"ann\""
+        ]]
+    );
+}
+
+#[test]
+fn a_failed_row_under_a_passes_line_says_no_more_than_its_message() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 passes c"]}]),
+            one_deployment(json!({"approver": "ann"}))
+        ),
+        ["the report says deployment d1 fails c with cause value because approver is \"ann\", and author is \"ann\""]
+    );
+}
+
+#[test]
+fn a_failed_row_that_a_passes_line_names_is_not_named_again_by_no_line_says() {
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 passes c"]}]),
+            one_deployment(json!({"approver": "ann"}))
+        )
+        .len(),
+        1
+    );
+}
+
+#[test]
+fn two_passed_rows_that_read_the_same_each_keep_their_own_reading() {
+    let input = json!({"deployments": [
+        {"id": "d1", "author": "ann", "approver": "bob"},
+        {"id": "d2", "author": "ann", "approver": "bob"}
+    ]});
+    assert_eq!(
+        plain_problems(
+            json!([{"four_eyes": ["deployment d1 fails c", "deployment d2 fails c"]}]),
+            input
+        ),
+        [
+            "the report says deployment d1 passes c",
+            "  approver is \"bob\", and author is \"ann\"",
+            "the report says deployment d2 passes c",
+            "  approver is \"bob\", and author is \"ann\""
+        ]
+    );
+}
+
+#[test]
+fn the_actual_lines_of_a_passed_row_stay_outcome_lines_with_nothing_read() {
+    let policy = reading_policy();
+    let input = one_deployment(json!({}));
+    let report = crate::report(&input, &policy, &json!({}));
+    let checked = check(
+        &json!([{"four_eyes": ["deployment d1 fails c"]}]),
+        &report,
+        &policy,
+    );
+    assert_eq!(
+        checked.actual,
+        approved_in_four_eyes(&["deployment d1 passes c"])
+    );
+}
+
+fn approved_in_four_eyes(lines: &[&str]) -> Vec<Item> {
+    vec![Item::Group(
+        "four_eyes".to_string(),
+        lines.iter().map(|line| line.to_string()).collect(),
+    )]
+}
