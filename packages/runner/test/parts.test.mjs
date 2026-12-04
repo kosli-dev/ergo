@@ -42,12 +42,13 @@ test("each option no example shows passing alone is missing, on both engines, an
   }
 });
 
-test("a part whose report can't be built is missing, so the run fails closed", () => {
+test("a part whose report can't be built stops the run with the engine's error, as the first round does", () => {
   const rust = engines.testers.rust;
+  const engineError = (e) => e.kind === "engine" && e.message === "no";
   const refusing = { checker: rust.checker, prepare: (policy) => (Object.keys(policy.requirements.four_eyes.checks.reviewed.any_of).length === 2 ? rust.prepare(policy) : () => { throw new Error("no"); }) };
-  assert.deepEqual(examples(refusing, reviewed(eachAlone), undefined, { vary: "none" }).missing, BOTH_MISSING);
+  assert.throws(() => examples(refusing, reviewed(eachAlone), undefined, { vary: "none" }), engineError);
   const unprepared = { checker: rust.checker, prepare: (policy) => { if (Object.keys(policy.requirements.four_eyes.checks.reviewed.any_of).length === 2) return rust.prepare(policy); throw new Error("no"); } };
-  assert.deepEqual(examples(unprepared, reviewed(eachAlone), undefined, { vary: "none" }).missing, BOTH_MISSING);
+  assert.throws(() => examples(unprepared, reviewed(eachAlone), undefined, { vary: "none" }), engineError);
 });
 
 test("a Rust engine without the part runs can't check the examples, and says it is too old", () => {
