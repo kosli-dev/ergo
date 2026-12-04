@@ -984,3 +984,50 @@ fn a_name_in_tests_values_that_a_when_line_cannot_write_is_refused() {
         .is_ok()
     );
 }
+
+fn empty_checks_policy() -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"approved": {"subject": "deployment", "checks": {}}}
+    })
+}
+
+fn checked_on(policy: &Value, outcome: Value) -> Checked {
+    let report = crate::report(&json!({"deployments": []}), policy, &json!({}));
+    check(&outcome, &report, policy)
+}
+
+#[test]
+fn a_policy_written_wrong_still_says_which_check_line_names_no_check() {
+    let checked = checked_on(
+        &empty_checks_policy(),
+        json!([{"approved": [
+            "deployment d1 passes not_self_approved",
+            "deployment d2 fails not_self_approved"
+        ]}]),
+    );
+    assert_eq!(
+        checked.problems,
+        [
+            "the policy is written wrong: approved: checks: empty",
+            "can't read the line 'deployment d1 passes not_self_approved': it names no check of approved",
+            "can't read the line 'deployment d2 fails not_self_approved': it names no check of approved",
+        ]
+    );
+}
+
+#[test]
+fn a_policy_written_wrong_still_says_which_heading_names_no_requirement() {
+    let checked = checked_on(
+        &empty_checks_policy(),
+        json!([{"released": ["deployment d1 passes c"]}]),
+    );
+    assert_eq!(
+        checked.problems,
+        [
+            "the policy is written wrong: approved: checks: empty",
+            "no requirement is called released",
+        ]
+    );
+}
