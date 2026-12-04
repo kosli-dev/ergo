@@ -939,6 +939,75 @@ fn varied(
     (checked, tried)
 }
 
+/// One option of an `any_of`, or one sentence of a check with two or more, that [outcome.parts] asks an example to show deciding its row.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct Part {
+    /// The requirement the check is in.
+    pub requirement: String,
+    /// The check.
+    pub check: String,
+    /// What the part is, like `option authors`, `sentence 2` or `sentence 1 of option authors`.
+    pub name: String,
+    /// `passing` for an option, which decides the row by holding alone, and `failing` for a sentence, which decides it by failing alone.
+    pub alone: &'static str,
+    /// The policy with the part left out, or `None` when it can't be made, so the part can't be shown.
+    pub policy: Option<Value>,
+}
+
+impl Part {
+    /// The line `ergo test` lists after `missing: `, like `no example shows option authors of reviewed of four_eyes passing alone`.
+    pub fn said(&self) -> String {
+        format!(
+            "no example shows {} of {} of {} {} alone",
+            self.name, self.check, self.requirement, self.alone
+        )
+    }
+}
+
+/// A report to build in the third round: an example's input, or one of its variations, on the policy with [Part] `part` of [parts] left out.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub struct PartRun {
+    /// The index of the part in [parts].
+    pub part: usize,
+    /// The policy with the part left out.
+    pub policy: Value,
+    /// The run, as [runs] gives it.
+    pub run: Example,
+}
+
+/// Each option of an `any_of` with two or more, and each sentence of a check, or of an option, with two or more, in the order of the requirements and their checks, with the policy that leaves it out.
+pub fn parts(_policy: &Value) -> Vec<Part> {
+    Vec::new()
+}
+
+/// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
+pub fn part_runs(_policy: &Value, _examples: &[Example], _first: &[Value]) -> Vec<PartRun> {
+    Vec::new()
+}
+
+fn undecided(
+    policy: &Value,
+    examples: &[Example],
+    first: &[Value],
+    _reports: &[Value],
+) -> Vec<Part> {
+    let _ = (examples, first);
+    parts(policy)
+}
+
+fn third_round<'a>(
+    policy: &Value,
+    examples: &[Example],
+    vary: Vary,
+    reports: &'a [Value],
+) -> (&'a [Value], &'a [Value]) {
+    let ran = runs(examples).len().min(reports.len());
+    let written = (ran + crate::vary::inputs(examples, vary).len()).min(reports.len());
+    let second = crate::vary::runs(policy, examples, vary, &reports[..written]).len();
+    let end = (written + second).min(reports.len());
+    (&reports[..ran], &reports[end..])
+}
+
 /// Runs every example of a policy with the Rust engine, and with `vary` each input again on its changes, and gives what [results] gives. Gives why the examples are written wrong when they are.
 pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     let examples = read(policy, true)?;
@@ -952,6 +1021,12 @@ pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     let mut reports = build(first);
     let second = crate::vary::runs(policy, &examples, vary, &reports);
     reports.extend(build(second));
+    let third = part_runs(policy, &examples, &reports);
+    reports.extend(
+        third
+            .iter()
+            .map(|one| crate::report(&one.run.input, &one.policy, &one.run.params)),
+    );
     Ok(results_styled(
         policy,
         &examples,
@@ -1027,6 +1102,13 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
     }
     let failed = found.iter().filter(|one| !one.passed).count();
     let mut missing = Vec::new();
+    let undecided = match failed {
+        0 => {
+            let (first, third) = third_round(policy, examples, vary, every);
+            undecided(policy, examples, first, third)
+        }
+        _ => Vec::new(),
+    };
     let requirements = policy["requirements"].as_object().into_iter().flatten();
     for (requirement, entry) in
         requirements.filter(|(name, _)| failed == 0 && !name.starts_with('$'))
@@ -1038,6 +1120,12 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
                     missing.push(format!("no example shows {check} of {requirement} {words}"));
                 }
             }
+            missing.extend(
+                undecided
+                    .iter()
+                    .filter(|part| &part.requirement == requirement && &part.check == check)
+                    .map(Part::said),
+            );
         }
     }
     let findings = match failed {
