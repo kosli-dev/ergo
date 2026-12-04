@@ -509,6 +509,33 @@ test_a_walked_count_or_sum_under_a_for_line_says_up_front_only_the_items_its_tha
 	}
 }
 
+test_a_walked_count_or_sum_whose_that_reads_the_line_alias_says_its_items_up_front_when_the_root_before_the_alias_cant_be_read if {
+	zw := {"zw": [{"k": 1}, {"v": 2}]}
+	zv := {"zv": [{"k": 1}, {"k": "z"}]}
+	missing := ["item 2 of zw: k is missing"]
+	every row in [
+		["count of zw.k that is in $params.m named by x is at most 5", zw, {}, {}, "absent", missing],
+		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": null}, {}, "absent", missing],
+		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": 3}, {}, "absent", missing],
+		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": {"a": [1, 2]}}, {}, "", []],
+		["count of zw.k that is in $params.m named by x is at most x.n", zw, {}, {}, "absent", missing],
+		["count of zw.k that is in $params.m named by x.k is at most 5", zw, {}, {}, "absent", missing],
+		["count of zw.k that is in $params.m named by x.k is at most 5", zw, {"m": {"a": {"k": [1]}}}, {}, "", []],
+		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {}, "absent", missing],
+		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {"m": 3}, "absent", missing],
+		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {"m": {"a": [1]}}, "", []],
+		["sum of zv.k that is in $params.m named by x is at most 5", zv, {}, {}, "unusable", [`item 2 of zv: k is "z", which isn't a number`]],
+		["sum of zv.k that is in $params.m named by x is at most 5", zv, {"m": {"a": [1]}}, {}, "", []],
+	] {
+		[sentence, held, params, doc, flaw, said] := row
+		subj := object.union({"xs": []}, held)
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": sentence})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params with data.ergo_document as doc
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params with data.ergo_document as doc
+	}
+}
+
 test_a_count_beside_a_plus_in_a_sentence_under_a_for_line_reads_its_root_before_any_item if {
 	every row in [
 		[{"zs": "s"}, "unusable", [`zs is "s", which isn't a list or an object`]],
