@@ -821,7 +821,14 @@ fn rows_that_share_an_id_are_compared_as_a_set_not_by_their_order() {
         {"number": 7, "ok": false},
         {"number": 8, "ok": true}
     ]});
-    assert!(found_on(&policy, &input, &on(&["pull_requests"], 3, Kind::Rotated(1))).is_empty());
+    assert!(
+        found_on(
+            &policy,
+            &input,
+            &on(&["pull_requests"], 3, Kind::Rotated(1))
+        )
+        .is_empty()
+    );
     assert!(found_on(&policy, &input, &on(&["pull_requests"], 3, Kind::Reversed)).is_empty());
 }
 
