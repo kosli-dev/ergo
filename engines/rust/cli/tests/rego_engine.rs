@@ -230,8 +230,8 @@ fn engine_rego_builds_each_report_with_ergo_rego_and_checks_it_as_the_rust_engin
     assert_eq!(
         rust,
         (
-            "passed: a deployment needs an approver\npassed: each example can have its own params\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string(),
-            0
+            "passed: a deployment needs an approver\npassed: each example can have its own params\nmissing: no example shows not_self_approved of approved failing\nmissing: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed, 2 missing\n".to_string(),
+            1
         )
     );
     let failing = file(
@@ -283,8 +283,8 @@ fn engine_rego_runs_an_example_on_its_named_input_as_the_rust_engine_does() {
     assert_eq!(
         rust,
         (
-            "passed: a deployment needs an approver\npassed: each example can have its own params\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string(),
-            0
+            "passed: a deployment needs an approver\npassed: each example can have its own params\nmissing: no example shows not_self_approved of approved failing\nmissing: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed, 2 missing\n".to_string(),
+            1
         )
     );
 }
@@ -343,7 +343,7 @@ fn engine_rego_builds_a_report_for_each_variation_and_checks_it_as_the_rust_engi
     assert_eq!(
         rust,
         (
-            "failed: one self approval fails the requirement\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now \"ann\"\n    no line says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\"\n  deployments[1].approver is now \"cat\"\n    no line says deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\"\n  expected:\n    - approved is not met\nfailed: an approver is optional\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now missing\n    the report says approved is not met\n    no line says deployment d1 fails not_self_approved because approver is missing\n  deployments[1].approver is now missing\n    the report says approved is not met\n    no line says deployment d2 fails not_self_approved because approver is missing\n  expected:\n    - approved is met\npassed: an approver other than the author is fine\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n4 examples: 1 passed, 3 failed\n".to_string(),
+            "failed: one self approval fails the requirement\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now \"ann\"\n    no line says deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\"\n  deployments[1].approver is now \"cat\"\n    no line says deployment d2 fails not_self_approved because approver is \"cat\", and author is \"cat\"\n  expected:\n    - approved is not met\nfailed: an approver is optional\n  the outcome doesn't agree on 2 of 2 variations\n  deployments[0].approver is now missing\n    the report says approved is not met\n    no line says deployment d1 fails not_self_approved because approver is missing\n  deployments[1].approver is now missing\n    the report says approved is not met\n    no line says deployment d2 fails not_self_approved because approver is missing\n  expected:\n    - approved is met\npassed: an approver other than the author is fine\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\n4 examples: 1 passed, 3 failed\n".to_string(),
             1
         )
     );
@@ -411,7 +411,7 @@ fn engine_rego_runs_a_list_in_reverse_order_and_a_field_that_appears_as_the_rust
     assert_eq!(
         rust,
         (
-            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n      item 2 of commits is {\"sha\": \"b\", \"verified\": true}\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing fails\n  the change changes nothing: every variation is the input as written\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\nwarning: no example shows signed of signed failing\n4 examples: 1 passed, 3 failed\n".to_string(),
+            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n      item 2 of commits is {\"sha\": \"b\", \"verified\": true}\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing fails\n  the change changes nothing: every variation is the input as written\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\n4 examples: 1 passed, 3 failed\n".to_string(),
             1
         )
     );
@@ -490,7 +490,7 @@ fn engine_rego_runs_a_change_inside_a_list_that_gets_a_value_and_a_list_the_same
     assert_eq!(
         rust,
         (
-            "failed: a commit added after the last one changed\n  the outcome doesn't agree on 1 of 3 variations\n  pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now [{\"verified\": true}, {\"verified\": false}, {\"verified\": true}]\n    the report says pull request 7 passes signed\n      item 3 of commits is {\"verified\": true}\n  expected:\n    - signed:\n        - pull request 7 fails signed\npassed: a list of one commit stays as it is in reverse order\nfailed: no list changes in reverse order\n  the change changes nothing: every variation is the input as written\nwarning: no example shows signed of signed passing\n3 examples: 1 passed, 2 failed\n".to_string(),
+            "failed: a commit added after the last one changed\n  the outcome doesn't agree on 1 of 3 variations\n  pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now [{\"verified\": true}, {\"verified\": false}, {\"verified\": true}]\n    the report says pull request 7 passes signed\n      item 3 of commits is {\"verified\": true}\n  expected:\n    - signed:\n        - pull request 7 fails signed\npassed: a list of one commit stays as it is in reverse order\nfailed: no list changes in reverse order\n  the change changes nothing: every variation is the input as written\n3 examples: 1 passed, 2 failed\n".to_string(),
             1
         )
     );
@@ -514,7 +514,7 @@ fn engine_rego_fails_examples_whose_changes_all_fail_without_a_report_from_opa()
             &with_rego(&ergo_rego),
         ),
         Ok(Outcome::PrintAndFail(
-            "failed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n1 example: 0 passed, 1 failed\n".to_string(),
+            "failed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\n1 example: 0 passed, 1 failed\n".to_string(),
             1
         ))
     );
@@ -784,7 +784,7 @@ fn the_ergo_command_reads_ergo_rego_and_ergo_opa_from_its_environment() {
     );
     assert!(matches!(
         ergo(&["test", &policy], &[("ERGO_REGO", "")]),
-        (Some(0), _)
+        (Some(1), _)
     ));
 }
 
@@ -820,7 +820,6 @@ fn test_takes_an_engine_and_the_path_of_ergo_rego() {
             parse(&args(&all)),
             Ok(Parsed::Test(TestOptions {
                 policy: "p.yaml".to_string(),
-                strict: false,
                 stdin_format: None,
                 engine,
                 ergo_rego,
@@ -885,7 +884,7 @@ fn engine_and_ergo_rego_are_refused_where_they_do_not_go() {
             vec![
                 "report", "--policy", "p.yaml", "--input", "i.json", "--strict",
             ],
-            "--strict only goes with test",
+            "unknown flag '--strict'",
         ),
     ];
     for (all, message) in cases {

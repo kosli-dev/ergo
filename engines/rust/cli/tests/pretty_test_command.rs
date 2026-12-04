@@ -86,12 +86,12 @@ fn piped_output_is_the_plain_lines_whatever_the_locale_and_show() {
 }
 
 #[test]
-fn on_a_terminal_failed_examples_and_warnings_get_marks_and_the_summary_has_the_therefore_sign() {
+fn on_a_terminal_failed_examples_get_marks_and_the_summary_has_the_therefore_sign() {
     let (out, code) = text(&["--color", "never"], &terminal(true, "en_US.UTF-8"));
     assert_eq!(code, 1);
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(lines[0], "✗ this one is written wrong on purpose");
-    assert!(lines.contains(&"⚠ no example shows not_self_approved of approved passing"));
+    assert!(!out.contains("no example shows"), "{out}");
     assert!(!out.contains("passed:") && !out.contains("✓"), "{out}");
     assert!(
         out.ends_with("\n\n∴ 3 examples: 2 passed, 1 failed\n"),

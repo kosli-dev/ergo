@@ -143,8 +143,6 @@ fn a_failed_example_lists_the_first_three_variations_that_broke_it_each_with_wha
         "  expected:".to_string(),
         "    - four_eyes:".to_string(),
         "        - deployment d1 passes not_by_author".to_string(),
-        "warning: no example shows not_by_author of four_eyes failing".to_string(),
-        "warning: no example shows not_by_author of four_eyes passing".to_string(),
         "2 examples: 0 passed, 2 failed".to_string(),
     ];
     assert_eq!(text(&[], &piped()).lines().collect::<Vec<_>>(), expected);

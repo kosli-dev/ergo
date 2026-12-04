@@ -79,8 +79,6 @@ pub struct TestOptions {
     pub policy: String,
     /// How standard input is written, when the policy is `-`.
     pub stdin_format: Option<StdinFormat>,
-    /// Whether a warning fails the run.
-    pub strict: bool,
     /// The engine that builds each example's report.
     pub engine: Engine,
     /// Path of `ergo.rego`, when `--ergo-rego` is given.
@@ -133,7 +131,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
         };
         match name {
             "--help" | "-h" => return Ok(Parsed::Help),
-            "--compact" | "--fail" | "--strict" | "--watch" => {
+            "--compact" | "--fail" | "--watch" => {
                 if attached.is_some() {
                     return Err(usage(format!("{name} takes no value")));
                 }
@@ -202,12 +200,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             "--max-count",
         ];
         let report_only = values.keys().copied().filter(|v| !shared.contains(v));
-        let report_only = report_only.chain(
-            switches
-                .iter()
-                .copied()
-                .filter(|s| !matches!(*s, "--strict" | "--watch")),
-        );
+        let report_only = report_only.chain(switches.iter().copied().filter(|s| *s != "--watch"));
         if let Some(flag) = report_only.min() {
             return Err(usage(format!(
                 "{flag} only goes with report and violations"
@@ -230,7 +223,6 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
         return Ok(Parsed::Test(TestOptions {
             policy,
             stdin_format,
-            strict: switches.contains("--strict"),
             engine,
             ergo_rego,
             show,
@@ -242,7 +234,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
     if let Some(extra) = positional.first() {
         return Err(usage(format!("unexpected argument '{extra}'")));
     }
-    for flag in ["--strict", "--max-count", "--watch"] {
+    for flag in ["--max-count", "--watch"] {
         if switches.contains(flag) || values.contains_key(flag) {
             return Err(usage(format!("{flag} only goes with test")));
         }

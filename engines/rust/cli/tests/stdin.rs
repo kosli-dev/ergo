@@ -533,7 +533,7 @@ fn test_reads_its_policy_from_standard_input() {
         &["test", "-", "--stdin-format", "yaml"],
         &format!("{}{}", policy(), EXAMPLES),
     );
-    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
     let on_file = {
         let f = file("t", "t.yaml", &format!("{}{}", policy(), EXAMPLES));
         run(&["test", &f], "")
@@ -622,7 +622,7 @@ fn engine_rego_works_with_standard_input_for_each_flag_and_for_test() {
         ],
         &format!("{}{}", policy(), EXAMPLES),
     );
-    assert_eq!(t.code, 0, "{}{}", t.stdout, t.stderr);
+    assert_eq!(t.code, 1, "{}{}", t.stdout, t.stderr);
 }
 
 fn exits_while_stdin_stays_open(args: &[&str], environment: &[(&str, &str)]) -> Run {

@@ -16,7 +16,7 @@ pub enum Show {
 pub struct Style {
     /// Whether to write ANSI colour codes.
     pub color: bool,
-    /// Whether to write `✓`, `✗`, `⚠`, `–` and `∴`, and not `ok`, `FAIL`, `warn`, `-` and `->`.
+    /// Whether to write `✓`, `✗`, `–` and `∴`, and not `ok`, `FAIL`, `-` and `->`.
     pub glyphs: bool,
     /// Which rows to list.
     pub show: Show,
@@ -29,8 +29,6 @@ pub enum Mark {
     Pass,
     /// Something failed, in red.
     Fail,
-    /// A warning, in yellow.
-    Warn,
     /// Something that isn't judged, like a subject out of scope, dim.
     Skip,
     /// The last line of `ergo test`, in bold.
@@ -85,8 +83,6 @@ impl Style {
             (Mark::Pass, false) => "ok",
             (Mark::Fail, true) => "✗",
             (Mark::Fail, false) => "FAIL",
-            (Mark::Warn, true) => "⚠",
-            (Mark::Warn, false) => "warn",
             (Mark::Skip, true) => "–",
             (Mark::Skip, false) => "-",
             (Mark::Therefore | Mark::Compliant | Mark::NotCompliant, true) => "∴",
@@ -102,7 +98,6 @@ impl Style {
         match mark {
             Mark::Pass => format!("{} {text}", paint(glyph, "32", self.color)),
             Mark::Fail => whole("31"),
-            Mark::Warn => whole("33"),
             Mark::Skip => whole("2"),
             Mark::Therefore => whole("1"),
             Mark::Compliant => whole("1;32"),
