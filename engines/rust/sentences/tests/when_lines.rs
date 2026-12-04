@@ -171,6 +171,67 @@ fn a_list_gets_a_value() {
 }
 
 #[test]
+fn a_list_goes_in_reverse_order() {
+    assert_eq!(
+        when("d.approvers goes in reverse order"),
+        WhenLine::GoesInReverseOrder {
+            path: d("approvers"),
+        }
+    );
+    assert_eq!(
+        when("d.approvers  goes in   reverse order"),
+        when("d.approvers goes in reverse order")
+    );
+}
+
+#[test]
+fn a_field_appears_as_a_value_read_as_after_becomes() {
+    assert_eq!(
+        when("d.approved_at appears as \"2026-01-01\""),
+        WhenLine::AppearsAs {
+            path: d("approved_at"),
+            value: WhenValue::Value(text("2026-01-01")),
+        }
+    );
+    assert_eq!(
+        when("d.approver appears as d.author"),
+        WhenLine::AppearsAs {
+            path: d("approver"),
+            value: WhenValue::Path(d("author")),
+        }
+    );
+    assert_eq!(
+        when("d.review appears as the value approval"),
+        WhenLine::AppearsAs {
+            path: d("review"),
+            value: WhenValue::Named("approval".into()),
+        }
+    );
+    assert_eq!(
+        when("d.approver appears as null"),
+        WhenLine::AppearsAs {
+            path: d("approver"),
+            value: WhenValue::Value(Value::Null),
+        }
+    );
+}
+
+#[test]
+fn the_new_forms_hold_nothing_else() {
+    for line in [
+        "d.approvers goes in reverse",
+        "d.approvers goes in order",
+        "d.approvers goes reverse order",
+        "d.approvers goes in reverse order 2",
+        "d.approver appears 1",
+        "d.approver appears as",
+        "d.approver appears as 1 plus 2",
+    ] {
+        assert_eq!(when_failure(line), ["doesn't parse"], "{line}");
+    }
+}
+
+#[test]
 fn member_of_and_a_position_read_as_in_a_check() {
     assert_eq!(
         when("every member of d.labels becomes \"x\""),

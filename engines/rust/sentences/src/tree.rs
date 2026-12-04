@@ -816,6 +816,8 @@ pub enum Choices {
 /// every d.approvers becomes d.author
 /// d.approvers gets "ann"
 /// d.approved_at goes missing
+/// pr.commits goes in reverse order
+/// d.approved_at appears as "2026-01-01"
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -847,6 +849,18 @@ pub enum WhenLine {
         /// The list the value is added to.
         path: Path,
         /// The value added.
+        value: WhenValue,
+    },
+    /// `<list> goes in reverse order`.
+    GoesInReverseOrder {
+        /// The list whose items are put in reverse order.
+        path: Path,
+    },
+    /// `<path> appears as <value>`: a field that isn't there is added.
+    AppearsAs {
+        /// The field added, in an object that is there.
+        path: Path,
+        /// The value of the field.
         value: WhenValue,
     },
 }

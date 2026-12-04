@@ -674,6 +674,9 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
             member,
             path,
         } => (choices, member, path, None),
+        WhenLine::GoesInReverseOrder { .. } | WhenLine::AppearsAs { .. } => {
+            return Err("the change can't be made yet".to_string());
+        }
     };
     let edit = |spot: &Spot| edit(set.as_ref(), spot);
     Ok(Node::Leaf(match choices {
@@ -821,6 +824,9 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
             member,
             path,
         } => reached(choices, *member, path, env),
+        WhenLine::GoesInReverseOrder { .. } | WhenLine::AppearsAs { .. } => {
+            Err("the change can't be made yet".to_string())
+        }
     }
 }
 
@@ -851,14 +857,18 @@ fn when_path(when: &WhenLine) -> &Path {
     match when {
         WhenLine::Gets { path, .. }
         | WhenLine::Becomes { path, .. }
-        | WhenLine::GoesMissing { path, .. } => path,
+        | WhenLine::GoesMissing { path, .. }
+        | WhenLine::GoesInReverseOrder { path }
+        | WhenLine::AppearsAs { path, .. } => path,
     }
 }
 
 fn when_value(when: &WhenLine) -> Option<&WhenValue> {
     match when {
-        WhenLine::Gets { value, .. } | WhenLine::Becomes { value, .. } => Some(value),
-        WhenLine::GoesMissing { .. } => None,
+        WhenLine::Gets { value, .. }
+        | WhenLine::Becomes { value, .. }
+        | WhenLine::AppearsAs { value, .. } => Some(value),
+        WhenLine::GoesMissing { .. } | WhenLine::GoesInReverseOrder { .. } => None,
     }
 }
 
