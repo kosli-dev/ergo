@@ -537,12 +537,15 @@ _root_list_state(subj, p, lists) := _any_read_state(subj, array.slice(shown, 0, 
 	i := min({j | some j in numbers.range(1, count(shown)); _any_read_state(subj, array.slice(shown, 0, j)) in _failed_read_states})
 } else := _root_read_state(subj, p)
 
-_root_read_state(subj, p) := _key_state(v) if {
-	some step in p
-	_field_step(step)
-	_from_root(step)
-	v := object.get(_fb({}, step), _fk(step), _absent)
-	not is_string(v)
+_root_read_state(subj, p) := _worst_of(states) if {
+	states := {_key_state(v) |
+		some step in p
+		_field_step(step)
+		_from_root(step)
+		v := object.get(_fb({}, step), _fk(step), _absent)
+		not is_string(v)
+	}
+	count(states) > 0
 } else := _root_keyed_state(resolved) if {
 	some step in p
 	_field_step(step)
