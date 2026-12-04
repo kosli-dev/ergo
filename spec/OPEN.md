@@ -385,9 +385,8 @@ The cases below pin what `ergo.rego` gives today, not the decided shape, and the
 
 ## The `when` runner
 
-Two things about how the runner reads a `when` line. Neither changes a report, because the runner only decides which variations to try and how to show them.
+One thing about how the runner shows a `when` line. It doesn't change a report, because the runner only decides which variations to try and how to show them.
 
-- **"Reversing changes nothing" is judged on the list as written (runner only, no report changes).** For `<list> goes in reverse order` the runner checks the list as the policy's input has it, and not after the other changes of the same variation. With the commits `[a, b, a]` where `a` is verified, `for: every pull_requests as pr, last of pr.commits as c` and `when: [c.verified becomes false, pr.commits goes in reverse order]` is refused as "the same in reverse order", though after the first change the list is `[a, b, a']`, which is different when reversed. The opposite also happens: `every pull_requests[0].commits goes missing` with a reversal fits, because it reverses `[]`. Fix: before [#853](https://github.com/kosli-dev/ergo/issues/853) part (b) (`--vary`, decision 7, acknowledging on variations), decide whether to judge it per variation.
 - **Two reversals of nested lists are shown in line order, not in the order they are made (type 3).** With `when: [pull_requests[0].commits goes in reverse order, pull_requests[0].commits[0].tags goes in reverse order]`, the runner makes the inner one first, and the display lists them as written. Only the wording of the display differs.
 
 ## Rules without cases
