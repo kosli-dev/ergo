@@ -642,6 +642,17 @@ test_a_root_read_through_a_subject_key_holding_text_is_read_with_that_key if {
 	}
 }
 
+test_the_subject_read_through_its_own_key_is_read_from_the_subject_and_not_from_the_item if {
+	pr := {"key": "a", "a": 1, "tests": [{}]}
+	p := ["${\"alias\":\"pr\",\"n\":0,\"of\":null,\"old\":true}", _subject_key_step]
+	ergo._root_read_state({}, p) == "value" with input as {"ergo/names": {"ergo/subject": pr}}
+	ergo._root_read_state({}, p) == "absent" with input as {"ergo/names": {"ergo/subject": object.remove(pr, ["a"])}}
+}
+
+test_a_root_read_through_a_subject_key_is_left_to_the_items_when_the_subject_isnt_known if {
+	ergo._root_read_state({}, ["$x", "m", _subject_key_step]) == "" with input as {"ergo/names": {"x": {"m": {"a": 1}}}}
+}
+
 test_a_subject_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item_whatever_the_list if {
 	every line in ["every xs as x", "every xs, if any, as x"] {
 		every xs in [[], [{"m": {"a": 1}}]] {
