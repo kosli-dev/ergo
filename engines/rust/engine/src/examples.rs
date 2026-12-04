@@ -976,8 +976,33 @@ pub struct PartRun {
 }
 
 /// Each option of an `any_of` with two or more, and each sentence of a check, or of an option, with two or more, in the order of the requirements and their checks, with the policy that leaves it out.
-pub fn parts(_policy: &Value) -> Vec<Part> {
-    Vec::new()
+pub fn parts(policy: &Value) -> Vec<Part> {
+    let mut found = Vec::new();
+    let requirements = policy["requirements"].as_object().into_iter().flatten();
+    for (requirement, entry) in requirements.filter(|(name, _)| !name.starts_with('$')) {
+        let checks = entry["checks"].as_object().into_iter().flatten();
+        for (check, written) in checks.filter(|(name, _)| !name.starts_with('$')) {
+            let Some(options) = written["any_of"].as_object().filter(|map| map.len() > 1) else {
+                continue;
+            };
+            for option in options.keys() {
+                let mut left = policy.clone();
+                if let Some(map) =
+                    left["requirements"][requirement]["checks"][check]["any_of"].as_object_mut()
+                {
+                    map.remove(option);
+                }
+                found.push(Part {
+                    requirement: requirement.clone(),
+                    check: check.clone(),
+                    name: format!("option {option}"),
+                    alone: "passing",
+                    policy: Some(left),
+                });
+            }
+        }
+    }
+    found
 }
 
 /// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
