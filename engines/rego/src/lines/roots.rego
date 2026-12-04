@@ -979,6 +979,7 @@ _walk_keyed(check) if {
 	is_array(x)
 	some step in x
 	_key_step(step)
+	not _subject_key_step(step)
 }
 
 _key_step(step) if _is_ref(step)
