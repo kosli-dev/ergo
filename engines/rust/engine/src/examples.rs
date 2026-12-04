@@ -1107,10 +1107,20 @@ fn without(lines: &Value, n: usize, aliases: &[&str]) -> Option<Value> {
 
 /// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
 pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<PartRun> {
+    if examples
+        .iter()
+        .any(|example| matches!(example.variations, Some(Err(_))))
+    {
+        return Vec::new();
+    }
     let mut lined: Vec<(Example, BTreeSet<(String, String)>)> = Vec::new();
-    for (run, report) in runs(examples).into_iter().zip(first) {
+    let reports = first.iter().chain(std::iter::repeat(&Value::Null));
+    for (run, report) in runs(examples).into_iter().zip(reports) {
         let given = Some((&run.input, &run.params));
         let checked = checking(&run.outcome, report, policy, given);
+        if !checked.problems.is_empty() {
+            return Vec::new();
+        }
         let checks = checked.shown.into_iter().map(|(r, c, _)| (r, c)).collect();
         lined.push((run, checks));
     }
