@@ -118,12 +118,58 @@ fn items_value(items: &[ergo_policy_engine::outcome::Item]) -> Value {
     )
 }
 
-/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of reports in the order of [`example_runs_text`] followed by those of [`example_second_runs_text`], and returns what each example found as JSON text: `{"examples", "missing", "findings", "summary"}`. `findings` lists each row a change of `vary` moved, as `{"text", "changes"}`, filled only when every example passed, and is empty for a `vary` of `none`. `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and is filled only when every example passed, and `summary` is `{"examples", "passed", "failed", "missing", "findings"}`, with how many of each. Each example is `{"name", "passed", "problems", "expected", "actual", "variations"}`, where `expected` and `actual` are outcomes as the YAML of `ergo report --format outcome` reads them, a list of lines and `{heading: [lines]}`, and `variations` is a list of `{"changed", "problems", "passed"}` or `null`. A report that is missing counts as `null`, so its example fails. When the examples are written wrong, the message is the one [`ergo_policy_engine::examples::read`] gives.
+fn word_of(vary: ergo_policy_engine::vary::Vary) -> &'static str {
+    match vary {
+        ergo_policy_engine::vary::Vary::None => "none",
+        ergo_policy_engine::vary::Vary::Read => "read",
+        ergo_policy_engine::vary::Vary::All => "all",
+    }
+}
+
+fn complete(
+    policy: &Value,
+    examples: &[ergo_policy_engine::examples::Example],
+    vary: ergo_policy_engine::vary::Vary,
+    reports: &[Value],
+) -> Result<(), String> {
+    if vary == ergo_policy_engine::vary::Vary::None {
+        return Ok(());
+    }
+    let short = |needs: usize| {
+        format!(
+            "reports hold {} runs, but vary {} needs {needs}",
+            reports.len(),
+            word_of(vary)
+        )
+    };
+    let ran = ergo_policy_engine::examples::runs(examples).len();
+    let written = ergo_policy_engine::vary::inputs(examples, vary);
+    let first = ran + written.len();
+    if reports.len() < first {
+        return Err(short(first));
+    }
+    for (example, report) in written.iter().zip(&reports[ran..first]) {
+        if !report.is_object() {
+            return Err(format!(
+                "the report of the input as written of example {} is missing",
+                example.name
+            ));
+        }
+    }
+    let second = ergo_policy_engine::vary::runs(policy, examples, vary, &reports[..first]).len();
+    if reports.len() < first + second {
+        return Err(short(first + second));
+    }
+    Ok(())
+}
+
+/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of reports in the order of [`example_runs_text`] followed by those of [`example_second_runs_text`], and returns what each example found as JSON text: `{"examples", "missing", "findings", "summary"}`. `findings` lists each row a change of `vary` moved, as `{"text", "changes"}`, filled only when every example passed, and is empty for a `vary` of `none`. `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and is filled only when every example passed, and `summary` is `{"examples", "passed", "failed", "missing", "findings"}`, with how many of each. Each example is `{"name", "passed", "problems", "expected", "actual", "variations"}`, where `expected` and `actual` are outcomes as the YAML of `ergo report --format outcome` reads them, a list of lines and `{heading: [lines]}`, and `variations` is a list of `{"changed", "problems", "passed"}` or `null`. A report that is missing counts as `null`, so its example fails, but with a `vary` of `read` or `all` the call fails when `reports` holds fewer runs than both rounds need, like `reports hold 1 runs, but vary read needs 2`, or the report of an input as written isn't an object. When the examples are written wrong, the message is the one [`ergo_policy_engine::examples::read`] gives.
 pub fn example_results_text(policy: &str, reports: &str, vary: &str) -> Result<String, String> {
     let vary = vary_of(vary)?;
     let policy = policy_of(policy)?;
     let reports = reports_of(reports)?;
     let examples = ergo_policy_engine::examples::read(&policy, true)?;
+    complete(&policy, &examples, vary, &reports)?;
     let found = ergo_policy_engine::examples::data(&policy, &examples, vary, &reports);
     let listed: Vec<Value> = found
         .examples
