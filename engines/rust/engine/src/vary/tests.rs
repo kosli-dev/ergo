@@ -443,6 +443,89 @@ fn the_rows_of_a_subject_identified_by_position_are_matched_by_its_place() {
     );
 }
 
+fn found_on(policy: &Value, input: &Value, change: &Change) -> Vec<String> {
+    let params = json!({});
+    let base = crate::report(input, policy, &params);
+    let made = change.made(input);
+    let changed = crate::report(&made, policy, &params);
+    let was = Ran {
+        input,
+        report: &base,
+    };
+    let now = Ran {
+        input: &made,
+        report: &changed,
+    };
+    found(&was, &now, change, policy, &params)
+        .iter()
+        .map(|one| said(one, policy))
+        .collect()
+}
+
+fn on(place: &[&str], size: usize, kind: Kind) -> Change {
+    Change {
+        place: place.iter().map(|step| key(step)).collect(),
+        size,
+        kind,
+    }
+}
+
+#[test]
+fn the_applies_rows_of_subjects_out_of_scope_are_matched_by_place() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"kid": {"from": "every kids whose .kid is 1", "identified_by": "its position"}},
+        "requirements": {"r": {"subject": "kid", "checks": {"c": ".x is 1"}}}
+    });
+    let input = json!({"kids": [{"kid": 1, "x": 1}, {"kid": 2, "x": 1}]});
+    assert!(found_on(&policy, &input, &on(&["kids"], 2, Kind::Reversed)).is_empty());
+    assert!(found_on(&policy, &input, &on(&["kids"], 2, Kind::FirstCopiedAtStart)).is_empty());
+}
+
+#[test]
+fn rows_under_a_parent_identified_by_position_are_matched_by_the_parent_place() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {
+            "pull request": {"from": "prs", "identified_by": "its position"},
+            "commit": {"from": "every \"pull request\".commits", "identified_by": "sha"}
+        },
+        "requirements": {"r": {"subject": "commit", "checks": {"c": "ok is true"}}}
+    });
+    let input = json!({"prs": [
+        {"commits": [{"sha": "a", "ok": true}, {"sha": "b", "ok": false}]},
+        {"commits": [{"sha": "c", "ok": true}]}
+    ]});
+    assert!(found_on(&policy, &input, &on(&["prs"], 2, Kind::Reversed)).is_empty());
+    let mut broken = input.clone();
+    broken["prs"][1]["commits"][0]["ok"] = json!(false);
+    let turned = on(&["prs"], 2, Kind::Reversed).made(&broken);
+    let base = crate::report(&input, &policy, &json!({}));
+    let changed = crate::report(&turned, &policy, &json!({}));
+    let was = Ran {
+        input: &input,
+        report: &base,
+    };
+    let now = Ran {
+        input: &turned,
+        report: &changed,
+    };
+    let found: Vec<String> = found(
+        &was,
+        &now,
+        &on(&["prs"], 2, Kind::Reversed),
+        &policy,
+        &json!({}),
+    )
+    .iter()
+    .map(|one| said(one, &policy))
+    .collect();
+    assert_eq!(
+        found,
+        vec!["commit c in pull request 2 passes c of r, but fails it"]
+    );
+}
+
 fn approvals(examples: Value) -> Value {
     json!({
         "ergo_spec": crate::SPEC,
