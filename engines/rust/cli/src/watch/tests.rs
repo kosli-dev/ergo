@@ -93,7 +93,7 @@ fn a_save_changes_the_stamp_and_a_missing_file_has_none() {
     assert_ne!(stamps(&files), before);
 }
 
-fn run_loop(terminal: bool, outcomes: Vec<Result<Outcome, Failure>>) -> (String, String) {
+fn run_loop(terminal: bool, outcomes: Vec<Result<String, Failure>>) -> (String, String) {
     let mut outcomes = outcomes.into_iter();
     let mut run = || outcomes.next().unwrap();
     let mut waits = 0;
@@ -122,9 +122,9 @@ fn every_run_prints_its_output_and_the_footer_and_the_loop_ends_when_wait_says_s
     let (out, err) = run_loop(
         false,
         vec![
-            Ok(Outcome::Print("one\n".to_string())),
-            Ok(Outcome::PrintAndFail("two\n".to_string(), 1)),
-            Ok(Outcome::Print("three\n".to_string())),
+            Ok("one\n".to_string()),
+            Ok("two\n".to_string()),
+            Ok("three\n".to_string()),
         ],
     );
     let footer = "watching policy.yaml, Ctrl-C to stop\n";
@@ -140,9 +140,9 @@ fn a_terminal_is_cleared_before_each_run_of_the_loop() {
     let (out, _) = run_loop(
         true,
         vec![
-            Ok(Outcome::Print("one\n".to_string())),
-            Ok(Outcome::Print("two\n".to_string())),
-            Ok(Outcome::Print("three\n".to_string())),
+            Ok("one\n".to_string()),
+            Ok("two\n".to_string()),
+            Ok("three\n".to_string()),
         ],
     );
     assert_eq!(out.matches("\u{1b}[2J\u{1b}[H").count(), 3);
@@ -156,7 +156,7 @@ fn a_failure_is_printed_as_ergo_prints_it_and_the_loop_keeps_watching() {
             Err(Failure::File(
                 "the policy file policy.yaml isn't valid YAML: x".to_string(),
             )),
-            Ok(Outcome::Print("two\n".to_string())),
+            Ok("two\n".to_string()),
             Err(Failure::Usage("no".to_string())),
         ],
     );

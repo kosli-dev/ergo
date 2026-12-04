@@ -1,7 +1,7 @@
 //! `ergo test --watch`: runs the examples again each time a file they read changes.
 
 use crate::args::{Engine, TestOptions};
-use crate::{Environment, Failure, Outcome, error_line};
+use crate::{Environment, Failure, error_line};
 use std::io::Write;
 use std::time::{Duration, SystemTime};
 
@@ -66,11 +66,11 @@ pub fn until_changed(files: &[String]) -> impl FnMut() -> bool {
     }
 }
 
-/// Runs `run`, prints its output, and runs it again each time `wait` says a file changed, until `wait` says to stop. A failure goes to `err` as `ergo` prints it and doesn't end the loop.
+/// Runs `run`, prints the text it gives, and runs it again each time `wait` says a file changed, until `wait` says to stop. A failure goes to `err` as `ergo` prints it and doesn't end the loop.
 pub fn forever(
     files: &[String],
     terminal: bool,
-    run: &mut dyn FnMut() -> Result<Outcome, Failure>,
+    run: &mut dyn FnMut() -> Result<String, Failure>,
     out: &mut dyn Write,
     err: &mut dyn Write,
     wait: &mut dyn FnMut() -> bool,
@@ -80,7 +80,7 @@ pub fn forever(
         out.write_all(lead(terminal, first).as_bytes())?;
         first = false;
         match run() {
-            Ok(Outcome::Print(text) | Outcome::PrintAndFail(text, _)) => {
+            Ok(text) => {
                 out.write_all(text.as_bytes())?;
             }
             Err(failure) => err.write_all(error_line(failure.message()).as_bytes())?,

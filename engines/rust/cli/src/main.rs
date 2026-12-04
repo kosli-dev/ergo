@@ -17,6 +17,7 @@ fn main() -> ExitCode {
     ) {
         Ok(ergo_policy_cli::Outcome::Print(text)) => (text, 0),
         Ok(ergo_policy_cli::Outcome::PrintAndFail(text, code)) => (text, code),
+        Ok(ergo_policy_cli::Outcome::Watch(_)) => return ExitCode::from(2),
         Err(failure) => {
             eprint!("{}", ergo_policy_cli::error_line(failure.message()));
             return ExitCode::from(failure.code() as u8);
