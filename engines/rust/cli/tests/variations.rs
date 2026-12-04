@@ -168,7 +168,8 @@ fn a_named_value_and_several_when_lines_change_the_input_of_every_variation() {
             }]}},
             "values": {
                 "author_approval": {"author": {"login": "ann"}, "state": "APPROVED"},
-                "author_comment": {"author": {"login": "ann"}, "state": "COMMENTED"}
+                "author_comment": {"author": {"login": "ann"}, "state": "COMMENTED"},
+                "bob_comment": {"author": {"login": "bob"}, "state": "COMMENTED"}
             },
             "examples": [
                 {
@@ -184,6 +185,20 @@ fn a_named_value_and_several_when_lines_change_the_input_of_every_variation() {
                     "for": "every pull_requests as pr",
                     "when": ["first of pr.reviews becomes the value author_comment", "pr.number becomes 102"],
                     "outcome": [{"peer_reviewed": ["pull request 102 fails peer"]}]
+                },
+                {
+                    "name": "the author's approval alone fails",
+                    "input": "approved_by_bob",
+                    "for": "every pull_requests as pr",
+                    "when": "first of pr.reviews becomes the value author_approval",
+                    "outcome": [{"peer_reviewed": ["pull request 101 fails peer"]}]
+                },
+                {
+                    "name": "a comment by bob alone fails",
+                    "input": "approved_by_bob",
+                    "for": "every pull_requests as pr",
+                    "when": "first of pr.reviews becomes the value bob_comment",
+                    "outcome": [{"peer_reviewed": ["pull request 101 fails peer"]}]
                 }
             ]
         }
@@ -192,7 +207,7 @@ fn a_named_value_and_several_when_lines_change_the_input_of_every_variation() {
     assert_eq!(
         (text.as_str(), code),
         (
-            "passed: an approval by the author beside one by someone else still passes\npassed: a comment by the author in place of bob's approval fails\n2 examples: 2 passed, 0 failed\n",
+            "passed: an approval by the author beside one by someone else still passes\npassed: a comment by the author in place of bob's approval fails\npassed: the author's approval alone fails\npassed: a comment by bob alone fails\n4 examples: 4 passed, 0 failed\n",
             0
         )
     );
