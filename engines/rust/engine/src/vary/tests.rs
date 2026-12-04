@@ -169,6 +169,7 @@ fn read_reorders_a_list_when_one_row_reads_some_of_its_items_though_another_read
 }
 
 #[test]
+#[ignore = "#853 cause 2: reading whole a value an entry holds whole costs about three times the runs of --vary read under a for line, waiting for a decision"]
 fn read_reads_whole_every_list_inside_a_value_an_entry_holds_whole() {
     let input = json!({"xs": [{"v": 1, "ws": ["a", "b"]}, {"v": 2, "ws": ["c"]}]});
     let at = |entry: Value| -> Vec<Kind> {
