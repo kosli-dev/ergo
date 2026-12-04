@@ -162,10 +162,17 @@ _walked_state_of(x, w, states) := "unusable" if {
 	_m_leaf_needs(x, [_walk_value(e.v, e, w) | some e in w.items])
 }
 
-_walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | some x in _walk_stop(w)}) | {st | some e in w.items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in w.items], subj, "read")) if {
+_walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | some x in _walk_stop(w)}) | {st | some e in items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in items], subj, "read")) if {
 	f := _basic_form(y)
 	w := _tally_walk(subj, y)
+	items := _walked_tally_items(y, w)
 }
+
+_walked_tally_items(y, w) := w.items if object.get(y, "whose", []) == []
+
+else := [] if _whose_reads_unbound(y)
+
+else := [e | some e in w.items; _tally_judgement(y, e, [_cond_flaw(c) | some c in y.whose]).read]
 
 _walked_tallies(c) := {y |
 	some side in _derived_sides(c)
@@ -185,7 +192,7 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 	f := _basic_form(y)
 	w := _tally_walk(subj, y)
 	roots := _dotted_roots([y[f]])
-	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in array.concat(w.fails, _walk_stop(w))], [z | some e in w.items; some z in _m_tally_item(f, e, roots)])
+	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in array.concat(w.fails, _walk_stop(w))], [z | some e in _walked_tally_items(y, w); some z in _m_tally_item(f, e, roots)])
 	x[0] == st
 ]
 
