@@ -51,6 +51,21 @@ test("a vary that is not none, read or all is refused, and a Rust engine without
   );
 });
 
+test("a bad vary is refused for a policy with no tests too", () => {
+  assert.throws(() => examples(engines.testers.rust, {}, undefined, { vary: "some" }), (e) => e.kind === "vary" && e.message === "vary must be none, read or all");
+  assert.equal(examples(engines.testers.rust, {}, undefined, { vary: "read" }), null);
+});
+
+test("results with no findings are refused for a vary that is not none, as from an engine too old for it", () => {
+  const results = JSON.stringify({ examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } });
+  const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleSecondRuns: () => "[]", exampleResults: () => results, outcome: () => "" });
+  assert.throws(
+    () => examples({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
+    (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to report the findings of vary.",
+  );
+  assert.deepEqual(examples({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "none" }).findings, []);
+});
+
 test("a one-finding summary is singular and a finding with no changes is one line", () => {
   const lines = testLines({ engine: null, examples: [], missing: [], findings: [{ text: "on input x, a b", changes: [] }], summary: { examples: 0, passed: 0, failed: 0, missing: 0, findings: 1 } });
   assert.deepEqual(
