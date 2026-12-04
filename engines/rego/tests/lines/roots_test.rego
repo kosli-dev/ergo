@@ -49,6 +49,18 @@ test_a_root_read_through_a_subject_key_stands_in_for_a_value_so_each_item_is_sti
 	}
 }
 
+test_a_walk_whose_subject_key_isnt_text_takes_the_worst_cause_beside_a_list_or_a_root_that_cant_be_read if {
+	every row in [
+		[{"key": true}, ["$$input", "m", _subject_key_step]],
+		[{"key": 3, "tests": null}, ["$$input", "m", _subject_key_step]],
+		[{"key": "a", "m": [1]}, [`${"alias":"pr","n":0,"of":null,"old":true}`, "m", _subject_key_step]],
+	] {
+		[pr, root] := row
+		check := {"op": "some", "path": ["tests"], "check": {"op": "present", "path": ["x"]}, "if_any": false, "whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": root}]}
+		ergo._walk_row(check, pr).cause == "unusable" with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_document as {"m": {"a": 1}}
+	}
+}
+
 test_a_root_read_through_a_null_subject_key_has_no_stand_in_because_each_item_says_the_root_it_cant_read if {
 	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["$$params", "m", _subject_key_step]}
 	ergo._root_stand_in(c) == c with input as {"ergo/names": {"ergo/subject": {"key": null}}}
