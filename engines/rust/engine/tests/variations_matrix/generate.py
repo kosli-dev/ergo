@@ -169,21 +169,24 @@ def level(for_items, when):
     return at
 
 
-def tree(input, for_items, lines, aliases, at=0):
+def tree(input, for_items, lines, aliases, at=0, carried=()):
+    here = [n for n, when in enumerate(lines) if n in carried or level(for_items, when) == at]
     nodes = []
     if at < len(for_items):
         item = for_items[at]
-        if item["kind"] in ("every", "one of"):
-            places = walk(input, item["path"], aliases, item.get("member", False))
-            inside = [tree(input, for_items, lines, {**aliases, item["alias"]: p}, at + 1) for p in places]
-            nodes.append(("all" if item["kind"] == "every" else "any", inside))
-        else:
+        if item["kind"] not in ("every", "one of"):
             places = walk(input, item["path"], aliases, empty=True)
             place = places[position(item["kind"], len(places))]
-            nodes.append(tree(input, for_items, lines, {**aliases, item["alias"]: place}, at + 1))
-    for when in lines:
-        if level(for_items, when) == at:
-            nodes.append(change(input, when, aliases))
+            return tree(input, for_items, lines, {**aliases, item["alias"]: place}, at + 1, here)
+        places = walk(input, item["path"], aliases, item.get("member", False))
+        once = item["kind"] == "one of" or len(places) == 1
+        inner = here if once else []
+        inside = [tree(input, for_items, lines, {**aliases, item["alias"]: p}, at + 1, inner) for p in places]
+        nodes.append(("all" if item["kind"] == "every" else "any", inside))
+        if once:
+            here = []
+    for n in here:
+        nodes.append(change(input, lines[n], aliases))
     return ("all", nodes)
 
 
@@ -417,6 +420,10 @@ def all_read(for_items, when):
     return True
 
 
+def many(when):
+    return when.get("choices") == "one of" or when["word"] == "gets"
+
+
 def near_the_limit():
     out = []
     every = [{"kind": "every", "path": p("ds"), "alias": "d"}]
@@ -477,6 +484,19 @@ def main():
     outside_fits = [one for one in outside if "fit" not in expected(*one)]
     outside_misfits = [one for one in outside if "fit" in expected(*one)]
     picked += outer.sample(outside_fits, 60) + outer.sample(outside_misfits, 20)
+    several = []
+    for input in INPUTS:
+        for for_items in FOR_LINES[1:]:
+            aliases = [item["alias"] for item in for_items]
+            inner = [when for when in whens(aliases) if many(when)]
+            for outer_line in [when for when in whens(aliases[:-1]) if many(when)]:
+                for inner_line in inner:
+                    several.append((input, for_items, [outer_line, inner_line]))
+                    several.append((input, for_items, [inner_line, outer_line]))
+    mixed = random.Random(8531)
+    several_fits = [one for one in several if "fit" not in expected(*one)]
+    several_misfits = [one for one in several if "fit" in expected(*one)]
+    picked += mixed.sample(several_fits, 60) + mixed.sample(several_misfits, 10)
     cases = []
     for input, for_items, when in picked:
         text = [when_text(line) for line in when] if isinstance(when, list) else when_text(when)
