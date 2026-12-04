@@ -88534,6 +88534,126 @@
     }
   },
   {
+    "cases": [
+      {
+        "description": "fails as absent naming the root through the subject's key when the params' m has no such key and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.key named by key",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m named by pr.key is missing",
+                "name": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.key named by key",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m named by pr.key is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.whose",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through a named by key from the subject and then the item's key is read once, before any item, so a root that has no key for the subject's key fails the check on an empty list too",
+    "params": {
+      "m": {}
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
     "description": "a named by key from the subject in a whose is read before any item, so it fails on an empty list too",
     "policy": {
       "ergo_spec": "{{spec}}",
