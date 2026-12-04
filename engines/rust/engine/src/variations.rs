@@ -34,7 +34,7 @@ impl Variation {
                     Edit::Becomes { value, .. } => print(value),
                     Edit::GoesMissing { .. } => "missing".to_string(),
                     Edit::GoesInReverseOrder { .. } => "in reverse order".to_string(),
-                    Edit::AppearsAs { .. } => String::new(),
+                    Edit::AppearsAs { value, .. } => format!("added as {}", print(value)),
                     Edit::Gets {
                         path, index, value, ..
                     } => match found(&self.input, &moved(path, &removed)) {
@@ -335,6 +335,36 @@ impl<'a> Env<'a> {
             ));
         }
         Ok(list)
+    }
+
+    fn absent(&self, path: &Path) -> Result<Vec<PathStep>, String> {
+        let (mut spot, segs) = self.start(path)?;
+        if path.position.is_some() {
+            for seg in &segs {
+                spot = spot.step(seg)?;
+            }
+            return Err(match spot.value {
+                Value::Array(_) => spot.not("an object"),
+                _ => spot.not("a list"),
+            });
+        }
+        let Some((last, rest)) = segs.split_last() else {
+            return Err(format!("{} is already there", spot.name()));
+        };
+        for seg in rest {
+            spot = spot.step(seg)?;
+        }
+        match (last, spot.value) {
+            (PathStep::Key(key), Value::Object(map)) if map.contains_key(key) => Err(format!(
+                "{} is already there",
+                spot.child(last.clone(), &map[key]).name()
+            )),
+            (PathStep::Key(_), Value::Object(_)) => Ok([spot.place, vec![last.clone()]].concat()),
+            (PathStep::Key(_), _) | (PathStep::Index(_), Value::Array(_)) => {
+                Err(spot.not("an object"))
+            }
+            (PathStep::Index(_), _) => Err(spot.not("a list")),
+        }
     }
 
     fn walk(&self, path: &Path, member: bool, empty: bool) -> Result<Vec<Spot<'a>>, String> {
@@ -712,8 +742,10 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
                 path: list.place,
             }]]));
         }
-        WhenLine::AppearsAs { .. } => {
-            return Err("the change can't be made yet".to_string());
+        WhenLine::AppearsAs { path, value } => {
+            let value = env.value(value)?;
+            let place = env.absent(path)?;
+            return Ok(Node::Leaf(vec![vec![Edit::AppearsAs { path: place, value }]]));
         }
     };
     let edit = |spot: &Spot| edit(set.as_ref(), spot);
@@ -806,7 +838,15 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
                 .insert(*index, value.clone()),
             Edit::GoesMissing { path } => removed.push(path),
             Edit::GoesInReverseOrder { path } => reversed.push(path),
-            Edit::AppearsAs { .. } => return Err(lost()),
+            Edit::AppearsAs { path, value } => match path.split_last() {
+                Some((PathStep::Key(key), parent)) => {
+                    at(&mut changed, parent)
+                        .and_then(Value::as_object_mut)
+                        .ok_or_else(lost)?
+                        .insert(key.clone(), value.clone());
+                }
+                _ => return Err(lost()),
+            },
         }
     }
     removed.sort();
@@ -873,7 +913,10 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
             path,
         } => reached(choices, *member, path, env),
         WhenLine::GoesInReverseOrder { path } => env.reversible(path).map(|_| Count::of(1)),
-        WhenLine::AppearsAs { .. } => Err("the change can't be made yet".to_string()),
+        WhenLine::AppearsAs { path, value } => {
+            env.found(value)?;
+            env.absent(path).map(|_| Count::of(1))
+        }
     }
 }
 
