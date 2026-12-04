@@ -870,3 +870,22 @@ test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_tex
 		ergo._root_read_flaw(subj, cond) == "" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1, 2], "b": [1]}}
 	}
 }
+
+test_a_sum_that_root_read_through_a_named_by_key_that_is_the_line_alias_holding_text_is_read_with_the_key_the_item_holds if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": "sum of zw.k that is at most $input.m named by x is at most 100"})
+	subj := {"xs": ["a", "b"], "zw": [{"k": 1}, {"k": 3}]}
+	cond := ergo._marked_whose(check.checks[0].left.whose)[0]
+	every v in ["a", "b"] {
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", v, "/xs/0")
+		ergo._root_read_flaw(subj, cond) == "" with input as {"ergo/names": names} with data.ergo_document as {"m": {"a": 5, "b": 5}}
+	}
+}
+
+test_a_whose_root_read_through_a_named_by_key_that_is_an_earlier_line_alias_holding_text_is_read_with_the_key_that_item_holds if {
+	check := ergo._s_written_check({"for": "every ws as w, every ys, if any, as y", "assert": "count of zw whose k is in $params.m named by w is at most y.n"})
+	subj := {"ws": ["a"], "ys": [{"n": 5}], "zw": [{"k": 1}, {"k": 3}]}
+	cond := ergo._marked_whose(check.checks[0].left.whose)[0]
+	outer := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "w", "a", "/ws/0")
+	names := ergo._bound(outer, "y", {"n": 5}, "/ys/0")
+	ergo._root_read_flaw(subj, cond) == "" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1, 2]}}
+}
