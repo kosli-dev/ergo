@@ -111,14 +111,117 @@ fn changes_at(value: &Value, place: &[PathStep], order: bool, add: bool) -> Vec<
     }
 }
 
+#[derive(Default)]
+struct Seen {
+    exact: bool,
+    inner: BTreeMap<String, Seen>,
+}
+
+fn tokens(pointer: &str) -> Option<Vec<String>> {
+    if pointer.is_empty() {
+        return Some(Vec::new());
+    }
+    let rest = pointer.strip_prefix('/')?;
+    Some(
+        rest.split('/')
+            .map(|token| token.replace("~1", "/").replace("~0", "~"))
+            .collect(),
+    )
+}
+
+fn token(step: &PathStep) -> String {
+    match step {
+        PathStep::Key(key) => key.clone(),
+        PathStep::Index(index) => index.to_string(),
+    }
+}
+
+fn gather(value: &Value, seen: &mut Seen) {
+    match value {
+        Value::Object(fields) => {
+            for (key, inner) in fields {
+                if let ("locations", Value::Array(locations)) = (key.as_str(), inner) {
+                    for tokens in locations.iter().filter_map(Value::as_str).filter_map(tokens) {
+                        let node = tokens
+                            .into_iter()
+                            .fold(&mut *seen, |node, token| node.inner.entry(token).or_default());
+                        node.exact = true;
+                    }
+                }
+                gather(inner, seen);
+            }
+        }
+        Value::Array(items) => items.iter().for_each(|item| gather(item, seen)),
+        _ => {}
+    }
+}
+
+struct Picking<'a> {
+    all: bool,
+    within: Option<&'a [Vec<PathStep>]>,
+    skip: &'a BTreeSet<Vec<PathStep>>,
+}
+
+impl Picking<'_> {
+    fn on_the_way(&self, place: &[PathStep]) -> bool {
+        self.within
+            .is_none_or(|places| places.iter().any(|one| one.starts_with(place)))
+    }
+
+    fn walk(&self, value: &Value, place: &mut Vec<PathStep>, seen: Option<&Seen>, out: &mut Vec<Change>) {
+        if !self.on_the_way(place) {
+            return;
+        }
+        let exact = seen.is_some_and(|seen| seen.exact);
+        let inner = |key: &str| seen.and_then(|seen| seen.inner.get(key));
+        match value {
+            Value::Array(items) => {
+                let located = (0..items.len())
+                    .filter(|index| inner(&index.to_string()).is_some())
+                    .count();
+                let order = self.all || exact || (located > 0 && located < items.len());
+                let add = (self.all || exact || located == items.len()) && !self.skip.contains(place);
+                out.extend(changes_at(value, place, order, add));
+                for (index, item) in items.iter().enumerate() {
+                    place.push(PathStep::Index(index));
+                    self.walk(item, place, inner(&index.to_string()), out);
+                    place.pop();
+                }
+            }
+            Value::Object(fields) => {
+                let add = self.all || exact || fields.keys().all(|key| inner(key).is_some());
+                out.extend(changes_at(value, place, false, add));
+                for (key, field) in fields {
+                    place.push(PathStep::Key(key.clone()));
+                    self.walk(field, place, inner(key), out);
+                    place.pop();
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 fn picked(
-    _input: &Value,
-    _report: &Value,
-    _vary: Vary,
-    _within: Option<&[Vec<PathStep>]>,
-    _skip: &BTreeSet<Vec<PathStep>>,
+    input: &Value,
+    report: &Value,
+    vary: Vary,
+    within: Option<&[Vec<PathStep>]>,
+    skip: &BTreeSet<Vec<PathStep>>,
 ) -> Vec<Change> {
-    Vec::new()
+    if vary == Vary::None {
+        return Vec::new();
+    }
+    let mut seen = Seen::default();
+    gather(report, &mut seen);
+    let picking = Picking {
+        all: vary == Vary::All,
+        within,
+        skip,
+    };
+    let mut out = Vec::new();
+    picking.walk(input, &mut Vec::new(), Some(&seen), &mut out);
+    out
 }
 
 fn reached<'a>(value: &'a mut Value, place: &[PathStep]) -> Option<&'a mut Value> {

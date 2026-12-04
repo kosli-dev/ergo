@@ -110,25 +110,26 @@ fn xs(kinds: &[Kind]) -> Vec<(String, Kind)> {
 
 #[test]
 fn read_reorders_and_copies_the_items_of_a_list_read_whole() {
-    let input = json!({"xs": ["a", "b"]});
+    let input = json!({"xs": ["a", "b"], "other": 1});
     assert_eq!(
         picked_kinds(&input, &read_at(&["/xs"]), Vary::Read),
-        xs(&[Kind::Reversed, Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart])
+        xs(&[Kind::Rotated(1), Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart])
     );
 }
 
 #[test]
 fn read_reorders_a_list_when_some_but_not_all_of_its_items_are_read() {
-    let input = json!({"xs": [{"v": 1}, {"v": 2}]});
+    let input = json!({"xs": [{"v": 1}, {"v": 2}, {"v": 3}], "other": 1});
+    let kinds = picked_kinds(&input, &read_at(&["/xs/1/v"]), Vary::Read);
     assert_eq!(
-        picked_kinds(&input, &read_at(&["/xs/1/v"]), Vary::Read),
-        xs(&[Kind::Reversed])
+        kinds[..3],
+        xs(&[Kind::Rotated(1), Kind::Rotated(2), Kind::Reversed])
     );
 }
 
 #[test]
 fn read_copies_the_items_of_a_list_walked_and_does_not_reorder_it() {
-    let input = json!({"xs": ["a", "b"]});
+    let input = json!({"xs": ["a", "b"], "other": 1});
     assert_eq!(
         picked_kinds(&input, &read_at(&["/xs/0", "/xs/1"]), Vary::Read),
         xs(&[Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart])
@@ -137,7 +138,7 @@ fn read_copies_the_items_of_a_list_walked_and_does_not_reorder_it() {
 
 #[test]
 fn a_location_inside_an_item_counts_as_pointing_at_the_item() {
-    let input = json!({"xs": [{"v": [1]}, {"v": [2]}]});
+    let input = json!({"xs": [{"v": [1]}, {"v": [2]}], "other": 1});
     let kinds = picked_kinds(&input, &read_at(&["/xs/0/v/0", "/xs/1/v/0"]), Vary::Read);
     assert_eq!(kinds[..2], xs(&[Kind::LastCopiedAtEnd, Kind::FirstCopiedAtStart]));
 }
@@ -152,7 +153,7 @@ fn read_changes_nothing_that_no_location_points_at() {
 
 #[test]
 fn read_adds_a_field_to_an_object_read_whole_or_read_in_every_field() {
-    let input = json!({"o": {"a": 1, "b": 2}});
+    let input = json!({"o": {"a": 1, "b": 2}, "other": 1});
     let copied = vec![(
         "o".to_string(),
         Kind::FieldCopied {
@@ -168,16 +169,16 @@ fn read_adds_a_field_to_an_object_read_whole_or_read_in_every_field() {
 
 #[test]
 fn all_changes_every_list_and_object_whatever_was_read() {
-    let input = json!({"xs": ["a", "b"]});
+    let input = json!({"xs": ["a", "b"], "other": 1});
     let mut expected = vec![(
         "$input".to_string(),
         Kind::FieldCopied {
-            key: "xs".to_string(),
-            copy: "xs copy".to_string(),
+            key: "other".to_string(),
+            copy: "other copy".to_string(),
         },
     )];
     expected.extend(xs(&[
-        Kind::Reversed,
+        Kind::Rotated(1),
         Kind::LastCopiedAtEnd,
         Kind::FirstCopiedAtStart,
     ]));
@@ -186,20 +187,20 @@ fn all_changes_every_list_and_object_whatever_was_read() {
 
 #[test]
 fn none_changes_nothing() {
-    let input = json!({"xs": ["a", "b"]});
+    let input = json!({"xs": ["a", "b"], "other": 1});
     assert!(picked_kinds(&input, &read_at(&["/xs"]), Vary::None).is_empty());
 }
 
 #[test]
 fn a_list_subjects_are_read_from_gets_no_copied_item_but_is_reordered() {
-    let input = json!({"xs": ["a", "b"]});
+    let input = json!({"xs": ["a", "b"], "other": 1});
     let skip = BTreeSet::from([vec![key("xs")]]);
     let kinds: Vec<Kind> = picked(&input, &read_at(&[]), Vary::All, None, &skip)
         .into_iter()
         .filter(|change| change.place == [key("xs")])
         .map(|change| change.kind)
         .collect();
-    assert_eq!(kinds, vec![Kind::Reversed]);
+    assert_eq!(kinds, vec![Kind::Rotated(1)]);
 }
 
 #[test]
