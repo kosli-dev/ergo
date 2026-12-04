@@ -6093,6 +6093,16 @@ fn faults_before_any_item(
     subject: Value,
     params: Value,
 ) -> Vec<(crate::cause::Cause, String)> {
+    faults_before_any_later_item(for_line, sentence, subject, params, None)
+}
+
+fn faults_before_any_later_item(
+    for_line: &str,
+    sentence: &str,
+    subject: Value,
+    params: Value,
+    first: Option<Value>,
+) -> Vec<(crate::cause::Cause, String)> {
     let line = ergo_policy_sentences::parse_for(for_line).unwrap();
     let parsed = ergo_policy_sentences::parse_check(sentence)
         .unwrap()
@@ -6107,8 +6117,8 @@ fn faults_before_any_item(
     let crate::ops::Check::For(line) = checked else {
         panic!("not a for line");
     };
-    let input = json!({"things": [subject], "m": null});
-    let ctx = crate::path::Ctx {
+    let input = json!({"things": [subject], "m": null, "first": first});
+    let mut ctx = crate::path::Ctx {
         label: None,
         item_by_item: false,
         subject: crate::path::Located {
@@ -6119,6 +6129,15 @@ fn faults_before_any_item(
         params: Some(&params),
         aliases: std::collections::BTreeMap::new(),
     };
+    if first.is_some() {
+        ctx.aliases.insert(
+            line.items[0].alias.clone(),
+            crate::path::Located {
+                value: &input["first"],
+                location: crate::path::Location::input_root().key("first"),
+            },
+        );
+    }
     let forms = super::root_forms(&line.sentences[0].check);
     let mut found: Vec<(crate::cause::Cause, String)> =
         crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, &ctx));
@@ -6214,4 +6233,44 @@ fn an_empty_list_without_if_any_fails_on_the_list_alone_when_a_key_reads_the_lin
     );
     assert_eq!(row["cause"], "value");
     assert_eq!(row["message"], "xs is []");
+}
+
+#[test]
+fn the_part_before_a_later_lines_alias_key_is_not_read_before_any_item_after_an_earlier_lines_alias_key()
+ {
+    for params in [json!({}), json!({"m": null}), json!({"m": {"b": 1}})] {
+        assert_eq!(
+            faults_before_any_later_item(
+                "every ys as y, every xs, if any, as x",
+                "count of zw.k that is in $params.m named by y named by x is at most 5",
+                json!({"ys": ["a"], "xs": [], "zw": [{"k": 1}]}),
+                params.clone(),
+                Some(json!("a")),
+            ),
+            vec![],
+            "{params}"
+        );
+    }
+}
+
+#[test]
+fn the_part_before_a_named_by_key_that_is_the_alias_of_a_line_over_the_earlier_item_is_not_read_before_any_item()
+ {
+    for sentence in [
+        "count of zw whose k is in $params.m named by x is at most 5",
+        "count of zw.k that is in $params.m named by x is at most 5",
+        "count of tests whose $params.m named by x.k exists is 0",
+    ] {
+        assert_eq!(
+            faults_before_any_later_item(
+                "every ys as y, every y.xs, if any, as x",
+                sentence,
+                json!({"ys": [{"xs": []}], "zw": [{"k": 1}], "tests": []}),
+                json!({}),
+                Some(json!({"xs": []})),
+            ),
+            vec![],
+            "{sentence}"
+        );
+    }
 }
