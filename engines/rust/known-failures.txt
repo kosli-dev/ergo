@@ -432,7 +432,6 @@ sentences / a root read through the item's own key, in a one-line every with if 
 sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as null naming $input.m when it is null and tests is empty
 sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as unusable naming $input.m when it is 3 and tests is empty
 sentences / a sum of whose that or whose reads a named by key against the focus / is written wrong naming the key, and a key from the subject or a count of is fine
-sentences / a that of a count of that can't decide an item, with a root from the subject beside the line alias's key, under a for line over an empty list with if any, fails on the item whose whose reads no alias of the line / fails on an empty xs with if any when item 2 of zw has no k
 sentences / a that of a count of that reads an earlier line's alias as the key, and the later line's alias only on the right of the comparison, can't decide an item, so it fails even when the later line has no item / fails on an empty xs with if any when item 2 of zw is not an object
 sentences / an any_of of sentences that read a part / reads the part by its alias in each option
 sentences / an any_of of sentences with a param that isn't a list / fails as unusable even when another option passes
