@@ -269,7 +269,7 @@ _for_said_parts(check, subj) := {"all": line, "said": said} if {
 	top := _for_conds_said(subj, object.get(check, "whose", []))
 	own := _for_conds_said(subj, _for_line_whose_conds(check))
 	ps := [_for_sentence_parts(subj, {"op": "for", "checks": [c]}) | some c in check.checks]
-	line := _once(array.concat(array.concat(_for_line_keys_said(check), _said_by_text([x | some p in ps; some x in p.count])), array.concat(array.concat(array.concat(top, own), [x | some p in ps; some x in p.nested]), [x | some p in ps; some x in p.conds])))
+	line := _once(array.concat(array.concat(array.concat(_for_line_keys_said(check), _for_keyed_roots_said(check, subj)), _said_by_text([x | some p in ps; some x in p.count])), array.concat(array.concat(array.concat(top, own), [x | some p in ps; some x in p.nested]), [x | some p in ps; some x in p.conds])))
 	said := [_once(array.concat(_said_by_text(p.count), array.concat(array.concat(top, p.nested), p.conds))) | some p in ps]
 }
 
