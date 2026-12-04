@@ -769,6 +769,18 @@ test_a_root_read_through_the_items_key_in_a_for_lines_whose_is_read_once_before_
 	}
 }
 
+test_a_root_read_through_the_items_key_and_a_key_from_the_subject_in_either_order_is_read_once_before_any_item if {
+	subj := {"key": "a", "tests": []}
+	every line in ["every tests whose v equals $params.m named by key named by k as t", "every tests whose v equals $params.m named by k named by key as t", "every tests whose $params.m named by key named by k exists as t", "every tests whose $params.m named by k named by key is 1 as t"] {
+		check := _subject_written({"for": line, "assert": "t exists"})
+		every row in [[{}, "absent", "$params.m is missing"], [{"m": null}, "null", "$params.m is null"], [{"m": 3}, "unusable", "$params.m is 3, which isn't an object"]] {
+			ergo._walk_root_flaw(check, subj) == row[1] with data.ergo_params as row[0] with input as {"ergo/names": {"ergo/subject": subj}}
+			ergo._walk_root_msgs(check, subj) == [row[2]] with data.ergo_params as row[0] with input as {"ergo/names": {"ergo/subject": subj}}
+		}
+		ergo._walk_root_flaw(check, subj) == "" with data.ergo_params as {"m": {"a": {}}} with input as {"ergo/names": {"ergo/subject": subj}}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])

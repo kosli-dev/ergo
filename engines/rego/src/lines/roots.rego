@@ -816,15 +816,22 @@ else := []
 _keyed_root_path(p) if {
 	is_array(p)
 	_keyed_off_start(p)
-	k := count(p) - 1
+	k := _keyed_item_at(p)
 	k > 1
-	_field_step(p[k])
-	not _from_root(p[k])
-	_fk(p[k]) == p[k].named_by_field
 	every step in array.slice(p, 1, k) {
-		is_string(step)
+		_keyed_read_before(step)
 	}
 }
+
+_keyed_read_before(step) if is_string(step)
+
+_keyed_read_before(step) if {
+	_field_step(step)
+	_from_root(step)
+	is_string(object.get(_fb({}, step), _fk(step), null))
+}
+
+_keyed_plain_end(p) := min({i | some i, step in p; i > 0; not is_string(step)})
 
 _keyed_off_start(p) if _part_start(p)
 
@@ -833,7 +840,7 @@ _keyed_off_start(p) if _starts_at_name(p)
 _keyed_off_start(p) if _builtin(p)
 
 _keyed_root_fault(subj, p) := fs[0] if {
-	k := count(p) - 1
+	k := _keyed_plain_end(p)
 	fs := [f | some j in numbers.range(2, k); f := _keyed_prefix_fault(subj, p, j, k)]
 	count(fs) > 0
 }

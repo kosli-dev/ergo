@@ -34,6 +34,7 @@ Each release names the version of the spec it follows. The spec's own changes ar
 ### Fixed
 
 - A `named by` key from the subject in a `whose … exists`, like `pr.key` in `count of tests whose $params.m named by pr.key exists is 0`, is read once, before any item, as with the other phrases ([tally.whose](../../spec/semantics.md#counts-and-sums-in-sentences), [for.roots](../../spec/semantics.md#for)). A key that is missing, `null` or isn't text fails the check, like `pr.key is {}, which isn't text`, even when the list is empty, with or without `, if any,`. It passed before. This changes the report of a policy that has one.
+- A root read through a `named by` key from the subject and then the item's own key, like `$params.m named by pr.key named by key` in a `whose`, is read once, before any item ([tally.walk](../../spec/semantics.md#counts-and-sums-in-sentences), [for.roots](../../spec/semantics.md#for)). With no params, the subject's `key` holding `"a"` and `tests` holding `[]`, `count of tests whose v equals $params.m named by pr.key named by key is 0` used to pass, and now fails as `absent` with `$params.m is missing`. This changes the report of a policy that has one.
 
 ### Upgrading
 

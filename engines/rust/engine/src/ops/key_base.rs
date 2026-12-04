@@ -226,7 +226,9 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
             key_flaw(key, ctx)?;
         }
         Step::Field(key)
-            if !item_keys || !matches!(key.start, path::Start::Subject | path::Start::Own) =>
+            if !item_keys
+                || !(matches!(key.start, path::Start::Subject | path::Start::Own)
+                    || subject_keys_then_an_items_key(&path.steps[at..], ctx)) =>
         {
             return None;
         }
@@ -243,6 +245,22 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
         return None;
     }
     base_flaw(&path.start, &keys, false, ctx).map(|(text, cause, input)| (input.name, text, cause))
+}
+
+fn subject_keys_then_an_items_key(steps: &[Step], ctx: &Ctx) -> bool {
+    let Some(at) = steps.iter().position(|step| {
+        matches!(step, Step::Field(key) if matches!(key.start, path::Start::Subject | path::Start::Own))
+    }) else {
+        return false;
+    };
+    steps[..at].iter().all(|step| match step {
+        Step::Key(_) => true,
+        Step::Field(key) => {
+            path::names_the_subject(&key.start)
+                && matches!(path::resolve(step, ctx), Ok(path::Resolved::Key(_)))
+        }
+        _ => false,
+    })
 }
 
 /// The key and base problems of every path `check` reads.
