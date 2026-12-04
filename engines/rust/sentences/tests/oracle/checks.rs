@@ -78,6 +78,44 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of tests whose v equals $params.m named by pr.key is 0",
+        "count of tests whose v equals $params.m named by pr.key is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests.v that equals $params.m named by pr.key is 0",
+        "count of tests.v that equals $params.m named by pr.key is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every tests.v that equals $params.m named by pr.key, if any, exists",
+        "every tests.v that equals $params.m named by pr.key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "sum of tests.v that equals $params.m named by pr.key is 0",
+        "sum of tests.v that equals $params.m named by pr.key is 0",
+        &[
+            "that pr: sum of adds up numbers, which have no fields, so pr can't be read from one: to read the subject's pr, write \u{1}.pr",
+        ],
+        &[],
+    ),
+    (
+        "count of tests whose $params.m named by pr.key is 1 is 0",
+        "count of tests whose $params.m named by pr.key is 1 is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose v equals x.m named by pr.key is 0",
+        "count of tests whose v equals x.m named by pr.key is 0",
+        &[],
+        &[],
+    ),
+    (
         "every e of tests whose kind is \"unit\" is \"passed\"",
         "every e of tests whose kind is \"unit\" is \"passed\"",
         &[],

@@ -274,7 +274,7 @@ _for_said_parts(check, subj) := {"all": line, "said": said} if {
 }
 
 _for_sentence_parts(subj, one) := {
-	"count": [x | some c in _walk_count_conds(one); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")],
+	"count": array.concat(_for_subject_keys_said(one), [x | some c in _walk_count_conds(one); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")]),
 	"nested": _for_conds_said(subj, _for_nested_conds(one)),
 	"conds": [x | some c in _for_sentence_conds(one); some x in array.concat(_m_cond_root_said(subj, c), _m_walked_root_said(c))],
 }
@@ -312,7 +312,7 @@ _for_second_roots(check, subj) := _once([{"i": e.i, "fl": fl, "ms": ms, "raw": [
 ])
 
 _for_second_keys_said(check, subj, c, true) := [_name_key_said(k) |
-	some k in _alias_or_parent_keys_unread(c)
+	some k in _root_keys_unread(c)
 	k[0] == check.items[0].as
 	not _for_second_has_items(check, subj)
 ]

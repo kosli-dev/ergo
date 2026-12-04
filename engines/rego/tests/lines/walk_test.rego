@@ -132,15 +132,34 @@ test_an_every_or_some_reads_an_alias_key_of_its_whose_before_any_item_so_an_empt
 		[{"k": 3}, "unusable", "x is {\"k\": 3}, which isn't text"],
 		[null, "null", "x is null"],
 	] {
-		every check in [
-			{"op": "every", "path": ["es"], "if_any": true, "whose": whose, "check": {"op": "present", "path": ["x"]}},
-			{"op": "some", "path": ["es"], "if_any": false, "whose": whose, "check": {"op": "present", "path": ["x"]}},
+		every pair in [
+			[{"op": "every", "path": ["es"], "if_any": true, "whose": whose, "check": {"op": "present", "path": ["x"]}}, [c[2]]],
+			[{"op": "some", "path": ["es"], "if_any": false, "whose": whose, "check": {"op": "present", "path": ["x"]}}, [c[2], "es is []"]],
 		] {
-			r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "x": c[0]}}
+			r := ergo._walk_row(pair[0], subj) with input as {"ergo/names": {"ergo/subject": subj, "x": c[0]}}
 			r.cause == c[1]
-			[m.text | some m in r.root_msgs] == [c[2]]
+			[m.text | some m in r.root_msgs] == pair[1]
 		}
 	}
+}
+
+test_an_every_or_some_reads_a_subject_key_of_its_whose_before_any_item_and_still_says_an_empty_list_without_if_any if {
+	every c in [
+		[{}, "absent", "pr.key is missing"],
+		[{"key": null}, "null", "pr.key is null"],
+		[{"key": 3}, "unusable", "pr.key is 3, which isn't text"],
+	] {
+		pr := object.union({"tests": []}, c[0])
+		_subject_keyed_said("every", true, pr) == {"cause": c[1], "message": c[2]} with input as {"ergo/names": {"ergo/subject": pr}}
+		every op in ["every", "some"] {
+			_subject_keyed_said(op, false, pr) == {"cause": c[1], "message": concat("; ", [c[2], "tests is []"])} with input as {"ergo/names": {"ergo/subject": pr}}
+		}
+	}
+}
+
+_subject_keyed_said(op, if_any, subj) := {"cause": r.cause, "message": ergo._m_walk_outcome(check, subj, r).message} if {
+	check := {"check": {"op": "present", "path": ["x"]}, "if_any": if_any, "op": op, "path": ["tests"], "whose": [{"op": "equals", "path": ["m", {"named_by_field": "\u0003pr\u0003key"}], "value": 1}]}
+	r := ergo._walk_row(check, subj)
 }
 
 test_a_walk_lists_its_failed_items_in_list_order_even_when_a_later_item_failed_on_a_read_outside_it if {

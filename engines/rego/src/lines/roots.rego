@@ -423,19 +423,21 @@ _key_root_texts(c) := array.concat(
 		v := _ref_read(p)
 		not is_string(v)
 	],
-	[_key_isnt_text(x[0], x[1]) | some x in _alias_or_parent_keys_unread(c); x[1] != null],
+	[_key_isnt_text(x[0], x[1]) | some x in _root_keys_unread(c); not x[1] in {null, _absent}],
 )
 
 _key_isnt_text(name, v) := _m_isnt(name, v, "text")
 
 _key_root_said(c) := array.concat(
 	[["unusable", t] | some t in _key_root_texts(c)],
-	[_name_key_said(x) | some x in _alias_or_parent_keys_unread(c); x[1] == null],
+	[_name_key_said(x) | some x in _root_keys_unread(c); x[1] in {null, _absent}],
 )
 
 _name_key_said([n, null]) := ["null", concat("", [n, " is null"])]
 
-_name_key_said([n, v]) := ["unusable", _key_isnt_text(n, v)] if v != null
+_name_key_said([n, v]) := ["absent", concat("", [n, " is missing"])] if v == _absent
+
+_name_key_said([n, v]) := ["unusable", _key_isnt_text(n, v)] if not v in {null, _absent}
 
 _walk_key_texts(check, r) := _once([m |
 	some c in _key_conds(check, r)
@@ -558,7 +560,7 @@ _ref_key_seg(seg) := _ref_read(seg.ref) if _is_ref(seg)
 else := seg
 
 _walk_root_flaw(check, subj) := _worst_of(states) if {
-	states := {fl | some c in array.concat(_walk_root_conds(check), _text_leaf_flawed(check, subj)); fl := _root_read_flaw(subj, c); fl != ""}
+	states := {fl | some c in array.concat(_walk_root_conds(check), _text_leaf_flawed(check, subj)); fl := _root_read_flaw(subj, c); fl != ""} | {x[0] | some x in _for_subject_keys_said(check)}
 	count(states) > 0
 } else := "value" if {
 	some c in _walk_whose_conds(check)
@@ -772,8 +774,19 @@ _walk_root_msgs(check, subj) := _m_root_sorted(_once([x[1] | some x in _walk_roo
 
 _walk_root_clauses(check, subj) := _m_said_clauses(_m_said_sorted(_walk_root_said(check, subj)))
 
+_for_subject_keys_said(check) := _once([_name_key_said(x) | some c in array.concat(_walk_count_conds(check), _for_line_whose_conds(check)); not _alias_keyed(c); some x in _subject_keys_unread(c)])
+
+_alias_keyed(c) if {
+	walk(c, [_, p])
+	is_array(p)
+	count(p) > 0
+	_alias_start(p)
+	some step in p
+	_field_step(step)
+}
+
 _walk_root_said(check, subj) := _once(array.concat(
-	[[y[1], y[0]] | some y in sort([[x[1], x[0]] | some c in _walk_count_conds(check); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")])],
+	array.concat(_for_subject_keys_said(check), [[y[1], y[0]] | some y in sort([[x[1], x[0]] | some c in _walk_count_conds(check); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")])]),
 	array.concat(
 		[x |
 			some c in array.concat(_walk_whose_conds(check), _text_leaf_flawed(check, subj))
@@ -879,6 +892,9 @@ _rooted_row(check, subj, r) := object.union(object.remove(a, ["other_roots"]), {
 	ms := _leaf_root_clauses(check, flaw)
 	ms != []
 	ps := _walk_parts(check, subj, r, r)
+} else := object.union(m, {"root_msgs": _with_roots(_walk_parts(check, subj, r, r), m.root_msgs)}) if {
+	_keys_beside_list(check, subj, r)
+	m := _rooted_main(check, subj, r)
 } else := _rooted_main(check, subj, r)
 
 _walks_for_alias(check) if {
@@ -890,7 +906,7 @@ _unrooted_text(c, ms) := object.union(c, {"text": ""}) if c.text in {m.text | so
 
 else := c
 
-_rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some x in said}), "failed": [], "root_msgs": _walk_key_root_clauses(check, subj, r)}) if {
+_rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some x in said}), "failed": r.failed, "root_msgs": _walk_key_root_clauses(check, subj, r)}) if {
 	r.cause in _not_failing_causes
 	said := _walk_key_said(check, r)
 	said != []
@@ -908,6 +924,12 @@ _rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some
 	not r.cause in _not_failing_causes
 	said := _root_said_kept(check, subj)
 } else := r
+
+_keys_beside_list(check, subj, r) if {
+	r.cause == "value"
+	_walk_key_said(check, r) != []
+	_key_beats_roots(check, subj)
+}
 
 _rooted_cause_said(_, _, r, flaw) if r.cause in {"satisfied", "value", flaw}
 
