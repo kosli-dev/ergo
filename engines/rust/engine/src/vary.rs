@@ -791,7 +791,19 @@ impl Change {
 
     /// Where the copy this change adds sits in the changed input, like `/xs/2` when the last of two items of `xs` is copied at the end, and `None` for a change that copies no item.
     pub fn copy(&self) -> Option<String> {
-        None
+        let at = match self.kind {
+            Kind::LastCopiedAtEnd => self.size,
+            Kind::FirstCopiedAtStart => 0,
+            _ => return None,
+        };
+        let mut steps = self.place.clone();
+        steps.push(PathStep::Index(at));
+        Some(
+            steps
+                .iter()
+                .map(|step| format!("/{}", escaped(&token(step))))
+                .collect(),
+        )
     }
 
     /// The input with this change made, or the input as it is when the place isn't there.
