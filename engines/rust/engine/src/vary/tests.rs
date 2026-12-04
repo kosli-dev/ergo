@@ -928,7 +928,97 @@ fn an_example_whose_when_makes_another_kind_of_change_does_not_acknowledge() {
     let found = found_with(with_two(json!(
         {"name": "turned", "input": "two_approvers", "when": "pull_requests[0].approvers goes in reverse order", "outcome": [{"approved": ["pr 7 passes two"]}]}
     )));
-    assert!(found.iter().any(|one| one.text.starts_with("on input two_approvers,")));
+    assert!(
+        found
+            .iter()
+            .any(|one| one.text.starts_with("on input two_approvers,"))
+    );
+}
+
+fn signed(examples: Value) -> Vec<Finding> {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {
+            "signed": {"subject": "pr", "checks": {"last": {"for": "last of commits as c", "assert": "c.verified is true"}}}
+        },
+        "tests": {
+            "inputs": {"two_commits": {"pull_requests": [{"number": 7, "commits": [{"sha": "a", "verified": true}, {"sha": "b", "verified": true}]}]}},
+            "examples": examples
+        }
+    });
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    findings(&policy, &examples, Vary::Read, &reports)
+}
+
+#[test]
+fn an_example_whose_when_reverses_the_list_acknowledges_a_finding_on_its_order() {
+    let found = signed(json!([
+        {"name": "a", "input": {"pull_requests": [{"number": 7, "commits": [{"sha": "a", "verified": false}, {"sha": "b", "verified": true}]}]}, "outcome": [{"signed": ["pr 7 passes last"]}]},
+        {"name": "b", "input": {"pull_requests": [{"number": 7, "commits": [{"sha": "a", "verified": false}, {"sha": "b", "verified": true}]}]}, "when": "pull_requests[0].commits goes in reverse order", "outcome": [{"signed": ["pr 7 fails last"]}]}
+    ]));
+    let texts: Vec<&str> = found.iter().map(|one| one.text.as_str()).collect();
+    assert!(
+        !texts
+            .iter()
+            .any(|text| text.starts_with("on the input of example a,")),
+        "{texts:?}"
+    );
+}
+
+#[test]
+fn an_example_with_the_same_lines_and_one_more_of_the_right_kind_acknowledges_a_finding_on_a_variation()
+ {
+    let found = signed(json!([
+        {"name": "unsigned", "input": "two_commits", "for": "every pull_requests as pr, last of pr.commits as c", "when": "c.verified becomes false", "outcome": [{"signed": ["pr 7 fails last"]}]},
+        {"name": "turned", "input": "two_commits", "for": "every pull_requests as pr, last of pr.commits as c", "when": ["c.verified becomes false", "pr.commits goes in reverse order"], "outcome": [{"signed": ["pr 7 passes last"]}]}
+    ]));
+    let texts: Vec<&str> = found.iter().map(|one| one.text.as_str()).collect();
+    assert!(
+        !texts
+            .iter()
+            .any(|text| text.starts_with("on the variation of example unsigned ")),
+        "{texts:?}"
+    );
+}
+
+#[test]
+fn an_example_with_other_lines_does_not_acknowledge_a_finding_on_a_variation() {
+    let found = signed(json!([
+        {"name": "unsigned", "input": "two_commits", "for": "every pull_requests as pr, last of pr.commits as c", "when": "c.verified becomes false", "outcome": [{"signed": ["pr 7 fails last"]}]},
+        {"name": "turned", "input": "two_commits", "for": "every pull_requests as pr, last of pr.commits as c", "when": ["c.sha becomes \"z\"", "pr.commits goes in reverse order"], "outcome": [{"signed": ["pr 7 passes last"]}]}
+    ]));
+    assert!(found.iter().any(|one| {
+        one.text
+            .starts_with("on the variation of example unsigned ")
+    }));
+}
+
+#[test]
+fn an_example_whose_when_adds_a_field_to_the_object_acknowledges_a_copied_field() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {
+            "set": {"subject": "pr", "checks": {"same": "settings equals $params.settings"}}
+        },
+        "tests": {
+            "params": {"settings": {"mode": 1}},
+            "inputs": {"one": {"pull_requests": [{"number": 7, "settings": {"mode": 1}}]}},
+            "examples": [
+                {"name": "same", "input": "one", "outcome": [{"set": ["pr 7 passes same"]}]},
+                {"name": "more", "input": "one", "when": "pull_requests[0].settings.level appears as 2", "outcome": [{"set": ["pr 7 fails same"]}]}
+            ]
+        }
+    });
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    let found = findings(&policy, &examples, Vary::Read, &reports);
+    assert!(
+        !found
+            .iter()
+            .any(|one| one.text.starts_with("on input one,")),
+        "{found:?}"
+    );
 }
 
 #[test]
@@ -936,5 +1026,9 @@ fn an_example_on_another_input_does_not_acknowledge() {
     let found = found_with(with_two(json!(
         {"name": "three", "input": {"pull_requests": [{"number": 7, "approvers": ["ann", "eve"]}]}, "when": "pull_requests[0].approvers gets the value cat", "outcome": [{"approved": ["pr 7 fails two"]}]}
     )));
-    assert!(found.iter().any(|one| one.text.starts_with("on input two_approvers,")));
+    assert!(
+        found
+            .iter()
+            .any(|one| one.text.starts_with("on input two_approvers,"))
+    );
 }
