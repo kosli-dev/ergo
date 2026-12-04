@@ -143,7 +143,7 @@ fn the_outcome_is_checked_on_each_variation_and_not_on_the_input_as_written() {
         ]),
     );
     assert_eq!(
-        examples::run(&policy, false),
+        examples::run(&policy),
         Ok((
             "passed: the author may approve too, if someone else does\npassed: approval by the author alone isn't enough\n2 examples: 2 passed, 0 failed\n".to_string(),
             0
@@ -188,7 +188,7 @@ fn a_named_value_and_several_when_lines_change_the_input_of_every_variation() {
             ]
         }
     });
-    let (text, code) = examples::run(&policy, false).unwrap();
+    let (text, code) = examples::run(&policy).unwrap();
     assert_eq!(
         (text.as_str(), code),
         (
@@ -210,9 +210,9 @@ fn an_outcome_that_holds_only_on_the_input_as_written_fails_the_example() {
         )]),
     );
     assert_eq!(
-        examples::run(&policy, false),
+        examples::run(&policy),
         Ok((
-            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\nwarning: no example shows not_by_author of four_eyes failing\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 0 passed, 1 failed\n".to_string(),
+            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\n1 example: 0 passed, 1 failed\n".to_string(),
             1
         ))
     );
@@ -229,7 +229,7 @@ fn an_example_fails_when_any_variation_disagrees_and_counts_them_all() {
             "deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\""
         )]),
     );
-    let (text, code) = examples::run(&policy, false).unwrap();
+    let (text, code) = examples::run(&policy).unwrap();
     assert_eq!(code, 1);
     assert_eq!(
         text.lines().take(4).collect::<Vec<_>>(),
@@ -257,7 +257,7 @@ fn only_the_variations_that_disagree_are_named() {
     );
     let mut policy = policy;
     policy["tests"]["inputs"]["written"]["deployments"][0]["author"] = json!("cat");
-    let (text, _) = examples::run(&policy, false).unwrap();
+    let (text, _) = examples::run(&policy).unwrap();
     assert_eq!(
         text.lines().take(5).collect::<Vec<_>>(),
         [
@@ -294,9 +294,9 @@ fn a_change_that_does_not_fit_fails_the_example_and_the_others_still_run() {
         ]),
     );
     assert_eq!(
-        examples::run(&policy, false),
+        examples::run(&policy),
         Ok((
-            "failed: typo\n  the change doesn't fit the input: deployments[0].aprovers is missing\nfailed: nothing\n  the change changes nothing: every variation is the input as written\npassed: fine\nwarning: no example shows not_by_author of four_eyes failing\n3 examples: 1 passed, 2 failed\n".to_string(),
+            "failed: typo\n  the change doesn't fit the input: deployments[0].aprovers is missing\nfailed: nothing\n  the change changes nothing: every variation is the input as written\npassed: fine\n3 examples: 1 passed, 2 failed\n".to_string(),
             1
         ))
     );
@@ -314,7 +314,7 @@ fn more_than_a_hundred_variations_fail_the_example_with_the_count() {
             "deployment d1 passes not_by_author"
         )]),
     );
-    let (text, code) = examples::run(&policy, false).unwrap();
+    let (text, code) = examples::run(&policy).unwrap();
     assert_eq!(code, 1);
     assert_eq!(
         text.lines().take(2).collect::<Vec<_>>(),
@@ -326,7 +326,7 @@ fn more_than_a_hundred_variations_fail_the_example_with_the_count() {
 }
 
 #[test]
-fn a_passing_example_with_when_shows_its_checks_for_the_warnings() {
+fn a_passing_example_with_when_shows_its_checks_for_the_missing_checks() {
     let policy = policy(
         "some",
         json!(["bob", "cat"]),
@@ -337,10 +337,10 @@ fn a_passing_example_with_when_shows_its_checks_for_the_warnings() {
         )]),
     );
     assert_eq!(
-        examples::run(&policy, false),
+        examples::run(&policy),
         Ok((
-            "passed: alone\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 1 passed, 0 failed\n".to_string(),
-            0
+            "passed: alone\nmissing: no example shows not_by_author of four_eyes passing\n1 example: 1 passed, 0 failed, 1 missing\n".to_string(),
+            1
         ))
     );
 }

@@ -158,17 +158,36 @@ def change(input, when, aliases):
     return ("leaf", [[edit(place)] for place in places])
 
 
-def tree(input, for_items, when, aliases):
-    if not for_items:
-        return change(input, when, aliases)
-    item, rest = for_items[0], for_items[1:]
-    if item["kind"] in ("every", "one of"):
+def level(for_items, when):
+    paths = [when["path"]]
+    if "value" in when and "path" in when["value"]:
+        paths.append(when["value"]["path"])
+    at = 0
+    for n, item in enumerate(for_items):
+        if any(reads(path, item["alias"]) for path in paths):
+            at = n + 1
+    return at
+
+
+def tree(input, for_items, lines, aliases, at=0, carried=()):
+    here = [n for n, when in enumerate(lines) if n in carried or level(for_items, when) == at]
+    nodes = []
+    if at < len(for_items):
+        item = for_items[at]
+        if item["kind"] not in ("every", "one of"):
+            places = walk(input, item["path"], aliases, empty=True)
+            place = places[position(item["kind"], len(places))]
+            return tree(input, for_items, lines, {**aliases, item["alias"]: place}, at + 1, here)
         places = walk(input, item["path"], aliases, item.get("member", False))
-        nodes = [tree(input, rest, when, {**aliases, item["alias"]: p}) for p in places]
-        return ("all" if item["kind"] == "every" else "any", nodes)
-    places = walk(input, item["path"], aliases, empty=True)
-    place = places[position(item["kind"], len(places))]
-    return tree(input, rest, when, {**aliases, item["alias"]: place})
+        once = item["kind"] == "one of" or len(places) == 1
+        inner = here if once else []
+        inside = [tree(input, for_items, lines, {**aliases, item["alias"]: p}, at + 1, inner) for p in places]
+        nodes.append(("all" if item["kind"] == "every" else "any", inside))
+        if once:
+            here = []
+    for n in here:
+        nodes.append(change(input, lines[n], aliases))
+    return ("all", nodes)
 
 
 def count(node):
@@ -229,7 +248,7 @@ def apply(input, edits):
 
 def expected(input, for_items, when):
     try:
-        node = tree(input, for_items, when, {})
+        node = tree(input, for_items, when if isinstance(when, list) else [when], {})
         total = count(node)
         if total > MOST:
             return {"limit": f"this when makes {total} variations; at most {MOST}"}
@@ -401,6 +420,10 @@ def all_read(for_items, when):
     return True
 
 
+def many(when):
+    return when.get("choices") == "one of" or when["word"] == "gets"
+
+
 def near_the_limit():
     out = []
     every = [{"kind": "every", "path": p("ds"), "alias": "d"}]
@@ -450,9 +473,34 @@ def main():
         word_fits = [one for one in same_word if "fit" not in expected(*one)]
         word_misfits = [one for one in same_word if "fit" in expected(*one)]
         picked += more.sample(word_fits, min(40, len(word_fits))) + more.sample(word_misfits, 20)
+    outside = []
+    for input in INPUTS:
+        for for_items in FOR_LINES[1:]:
+            aliases = [item["alias"] for item in for_items]
+            anchor = {"word": "becomes", "path": p(aliases[-1]), "value": {"value": "new"}}
+            for when in whens(aliases[:-1]) + new_forms(aliases[:-1]):
+                outside.append((input, for_items, [anchor, when]))
+    outer = random.Random(8530)
+    outside_fits = [one for one in outside if "fit" not in expected(*one)]
+    outside_misfits = [one for one in outside if "fit" in expected(*one)]
+    picked += outer.sample(outside_fits, 60) + outer.sample(outside_misfits, 20)
+    several = []
+    for input in INPUTS:
+        for for_items in FOR_LINES[1:]:
+            aliases = [item["alias"] for item in for_items]
+            inner = [when for when in whens(aliases) if many(when)]
+            for outer_line in [when for when in whens(aliases[:-1]) if many(when)]:
+                for inner_line in inner:
+                    several.append((input, for_items, [outer_line, inner_line]))
+                    several.append((input, for_items, [inner_line, outer_line]))
+    mixed = random.Random(8531)
+    several_fits = [one for one in several if "fit" not in expected(*one)]
+    several_misfits = [one for one in several if "fit" in expected(*one)]
+    picked += mixed.sample(several_fits, 60) + mixed.sample(several_misfits, 10)
     cases = []
     for input, for_items, when in picked:
-        case = {"input": input, "when": when_text(when), "expected": expected(input, for_items, when)}
+        text = [when_text(line) for line in when] if isinstance(when, list) else when_text(when)
+        case = {"input": input, "when": text, "expected": expected(input, for_items, when)}
         if for_items:
             case["for"] = for_text(for_items)
         cases.append(case)

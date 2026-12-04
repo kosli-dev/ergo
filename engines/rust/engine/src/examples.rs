@@ -831,6 +831,8 @@ pub struct Summary {
     pub passed: usize,
     /// How many failed.
     pub failed: usize,
+    /// How many entries [Results::missing] has.
+    pub missing: usize,
 }
 
 /// What checking the examples of a policy found, before any text is made from it.
@@ -839,7 +841,7 @@ pub struct Results {
     /// One entry for each example, in the policy's order.
     pub examples: Vec<ExampleResult>,
     /// Each check that no passed example shows failing or passing, like `no example shows approver_set of approved failing`.
-    pub warnings: Vec<String>,
+    pub missing: Vec<String>,
     /// The counts.
     pub summary: Summary,
 }
@@ -922,30 +924,18 @@ fn varied(
 }
 
 /// Runs every example of a policy with the Rust engine and gives what [results] gives. Gives why the examples are written wrong when they are.
-pub fn run(policy: &Value, strict: bool) -> Result<(String, u8), String> {
+pub fn run(policy: &Value) -> Result<(String, u8), String> {
     let examples = read(policy, true)?;
     let reports: Vec<Value> = runs(&examples)
         .iter()
         .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
-    Ok(results(policy, &examples, &reports, strict))
+    Ok(results(policy, &examples, &reports))
 }
 
-/// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 1 when an example failed, or when `strict` is set and there is a warning, and 0 otherwise.
-pub fn results(
-    policy: &Value,
-    examples: &[Example],
-    reports: &[Value],
-    strict: bool,
-) -> (String, u8) {
-    results_styled(
-        policy,
-        examples,
-        reports,
-        strict,
-        None,
-        Some(VARIATIONS_SHOWN),
-    )
+/// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 1 when an example failed, or when every example passed and a check is missing, and 0 otherwise.
+pub fn results(policy: &Value, examples: &[Example], reports: &[Value]) -> (String, u8) {
+    results_styled(policy, examples, reports, None, Some(VARIATIONS_SHOWN))
 }
 
 /// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
@@ -998,36 +988,38 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
             }),
         });
     }
-    let mut warnings = Vec::new();
+    let failed = found.iter().filter(|one| !one.passed).count();
+    let mut missing = Vec::new();
     let requirements = policy["requirements"].as_object().into_iter().flatten();
-    for (requirement, entry) in requirements.filter(|(name, _)| !name.starts_with('$')) {
+    for (requirement, entry) in
+        requirements.filter(|(name, _)| failed == 0 && !name.starts_with('$'))
+    {
         let checks = entry["checks"].as_object().into_iter().flatten();
         for (check, _) in checks.filter(|(name, _)| !name.starts_with('$')) {
             for (passes, words) in [(false, "failing"), (true, "passing")] {
                 if !shown.contains(&(requirement.clone(), check.clone(), passes)) {
-                    warnings.push(format!("no example shows {check} of {requirement} {words}"));
+                    missing.push(format!("no example shows {check} of {requirement} {words}"));
                 }
             }
         }
     }
-    let failed = found.iter().filter(|one| !one.passed).count();
     Results {
         summary: Summary {
             examples: found.len(),
             passed: found.len() - failed,
             failed,
+            missing: missing.len(),
         },
         examples: found,
-        warnings,
+        missing,
     }
 }
 
-/// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `warning:`, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
+/// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `missing:`, the fail mark for a missing check, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
 pub fn results_styled(
     policy: &Value,
     examples: &[Example],
     reports: &[Value],
-    strict: bool,
     style: Option<&Style>,
     most: Option<usize>,
 ) -> (String, u8) {
@@ -1074,21 +1066,24 @@ pub fn results_styled(
             }
         }
     }
-    for warning in &found.warnings {
+    for missing in &found.missing {
         match style {
-            None => text.push_str(&format!("warning: {warning}\n")),
+            None => text.push_str(&format!("missing: {missing}\n")),
             Some(style) => {
-                text.push_str(&format!("{}\n", style.line(Mark::Warn, warning)));
+                text.push_str(&format!("{}\n", style.line(Mark::Fail, missing)));
             }
         }
     }
-    let summary = format!(
+    let mut summary = format!(
         "{} example{}: {} passed, {} failed",
         found.summary.examples,
         if found.summary.examples == 1 { "" } else { "s" },
         found.summary.passed,
         found.summary.failed
     );
+    if found.summary.missing > 0 {
+        summary.push_str(&format!(", {} missing", found.summary.missing));
+    }
     match style {
         None => text.push_str(&format!("{summary}\n")),
         Some(style) => {
@@ -1098,7 +1093,7 @@ pub fn results_styled(
             text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
         }
     }
-    let code = if found.summary.failed > 0 || (strict && !found.warnings.is_empty()) {
+    let code = if found.summary.failed > 0 || found.summary.missing > 0 {
         1
     } else {
         0

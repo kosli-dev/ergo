@@ -29,7 +29,8 @@ test("the two examples of CLI.md's policy pass on both engines, as ergo test say
       ["a deployment needs an approver", true],
       ["nobody approves their own deployment", true],
     ], name);
-    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0 }, name);
+    assert.deepEqual(found.missing, [], name);
     assert.equal(withoutEngine(textOf(name, policyOf("approvals"))), "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
   }
 });
@@ -50,8 +51,6 @@ const failedText = `✗ a deployment needs an approver
         - deployment d1 fails approver_set because approver is missing
         - deployment d2 fails approver_set because approver is ""
 ✓ nobody approves their own deployment
-⚠ no example shows approver_set of approved failing
-⚠ no example shows approver_set of approved passing
 
 ∴ 2 examples: 1 passed, 1 failed
 `;
@@ -64,6 +63,21 @@ test("a failed example gives its no line says, what it expected and what the rep
     assert.deepEqual(first.problems, ['no line says deployment d2 fails approver_set because approver is ""'], name);
     assert.deepEqual(first.expected, [{ approved: ["deployment d1 fails approver_set because approver is missing"] }], name);
     assert.equal(withoutEngine(textOf(name, failing())), failedText, name);
+  }
+});
+
+const withTicket = () => parseYaml(yamlOf("approvals").replace("      not_self_approved: approver does not equal author\n", "      not_self_approved: approver does not equal author\n      has_ticket: ticket is a non-empty string\n"));
+
+test("when every example passed, each check no example shows failing or passing is missing, with the fail mark, on both engines", () => {
+  for (const name of ["opa", "rust"]) {
+    const found = examples(engines.testers[name], withTicket());
+    assert.deepEqual(found.missing, ["no example shows has_ticket of approved failing", "no example shows has_ticket of approved passing"], name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2 }, name);
+    assert.equal(
+      withoutEngine(textOf(name, withTicket())),
+      "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 missing\n",
+      name,
+    );
   }
 });
 
@@ -88,7 +102,6 @@ const fourEyesAll = `✗ the author may approve too, if someone else does
         - deployment d1 passes not_by_author
 ✓ approval by the author alone isn't enough
   ✓ deployments[0].approvers[0] is now "ann", and deployments[0].approvers[1] is now "ann", and deployments[0].approvers[2] is now "ann", and deployments[0].approvers[3] is now "ann", and deployments[0].environment is now "dev"
-⚠ no example shows not_by_author of four_eyes passing
 
 ∴ 2 examples: 1 passed, 1 failed
 `;
@@ -106,7 +119,6 @@ const fourEyesShort = `✗ the author may approve too, if someone else does
     - four_eyes:
         - deployment d1 passes not_by_author
 ✓ approval by the author alone isn't enough
-⚠ no example shows not_by_author of four_eyes passing
 
 ∴ 2 examples: 1 passed, 1 failed
 `;
@@ -203,10 +215,14 @@ test("results the checker gives in a shape the page can't read are an error, nev
   for (const results of [
     () => null,
     () => ({}),
-    () => ({ examples: [{ name: "a", passed: "yes" }], warnings: [], summary: { examples: 1, passed: 1, failed: 0 } }),
-    () => ({ examples: [{ name: "a", passed: true }], warnings: null, summary: { examples: 1, passed: 1, failed: 0 } }),
-    () => ({ examples: [{ name: "a", passed: true }], warnings: [], summary: null }),
-    () => ({ examples: "a", warnings: [], summary: { examples: 1, passed: 1, failed: 0 } }),
+    () => ({ examples: [{ name: "a", passed: "yes" }], missing: [], summary: { examples: 1, passed: 1, failed: 0, missing: 0 } }),
+    () => ({ examples: [{ name: "a", passed: true }], missing: null, summary: { examples: 1, passed: 1, failed: 0, missing: 0 } }),
+    () => ({ examples: [{ name: "a", passed: true }], missing: [], summary: null }),
+    () => ({ examples: "a", missing: [], summary: { examples: 1, passed: 1, failed: 0, missing: 0 } }),
+    () => ({ examples: [{ name: "a", passed: true }], warnings: [], summary: { examples: 1, passed: 1, failed: 0 } }),
+    () => ({ examples: [{ name: "a", passed: true }], missing: [], summary: { examples: 1, passed: 1, failed: 0 } }),
+    () => ({ examples: [{ name: "a", passed: true }], missing: ["no example shows c of r failing"], summary: { examples: 1, passed: 1, failed: 0, missing: 0 } }),
+    () => ({ examples: [{ name: "a", passed: true }], missing: [7], summary: { examples: 1, passed: 1, failed: 0, missing: 1 } }),
   ]) {
     assert.throws(() => examples(tester(results), policy), (e) => e.kind === "checker" && /can't read/.test(e.message));
   }
@@ -287,7 +303,7 @@ test("a line with a control character is written with escapes in double quotes, 
 });
 
 test("the lines name the engine given when no report said which one", () => {
-  const lines = testLines({ engine: null, examples: [], warnings: [], summary: { examples: 0, passed: 0, failed: 0 } }, { engine: "Rego engine" });
+  const lines = testLines({ engine: null, examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } }, { engine: "Rego engine" });
   assert.equal(testText(lines), "engine: Rego engine\n\n∴ 0 examples: 0 passed, 0 failed\n");
 });
 
@@ -295,8 +311,8 @@ test("a failed example whose outcome couldn't be read shows no expected lines", 
   const lines = testLines({
     engine: { name: "ergo-rust", version: "1" },
     examples: [{ name: "a", passed: false, problems: ["the change changes nothing: every variation is the input as written"], expected: [], actual: [], variations: null }],
-    warnings: [],
-    summary: { examples: 1, passed: 0, failed: 1 },
+    missing: [],
+    summary: { examples: 1, passed: 0, failed: 1, missing: 0 },
   });
   assert.equal(testText(lines), "engine: ergo-rust 1\n✗ a\n  the change changes nothing: every variation is the input as written\n\n∴ 1 example: 0 passed, 1 failed\n");
   assert.deepEqual(lines[1], { depth: 0, mark: "fail", text: "a" });
