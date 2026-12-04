@@ -103,8 +103,8 @@ const roundedNumbers = (yamlText) => {
  * Throws an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
  */
 export const examples = (tester, policy, source, { vary = "none" } = {}) => {
-  if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
   if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
+  if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
   const checker = usable(tester.checker);
   if (vary !== "none" && !checker.secondRuns) throw error("checker", "This page's Rust engine is too old to run the changes of vary.");
   const rounded = typeof source === "string" ? roundedNumbers(source) : [];
@@ -126,6 +126,7 @@ export const examples = (tester, policy, source, { vary = "none" } = {}) => {
   }
   const found = attempt("written", "The examples are written wrong: ", () => checker.results(policyText, JSON.stringify(reports), vary));
   if (!readable(found)) throw unreadable();
+  if (vary !== "none" && found.findings === undefined) throw error("checker", "This page's Rust engine is too old to report the findings of vary.");
   const findings = found.findings ?? [];
   return { engine: engineOf(reports), examples: found.examples, missing: found.missing, findings, summary: { ...found.summary, findings: findings.length } };
 };
