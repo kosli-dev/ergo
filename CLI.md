@@ -833,6 +833,125 @@ A key in a position is written as a path writes it, so a key with a `.` or a spa
 
 `--format outcome` also refuses a report with a row whose id is an object, or a list that isn't a position, a policy written wrong, two rows of one check and one subject that say different things, like two deployments `d1` where one passes and one fails, and a report whose heading could name two requirements, like `x is met:` for `x` when the policy also has a requirement called `x is met`, because `ergo test` would refuse that heading or no line would agree with both rows. An example whose lines cover a row that can't be written fails and says it can't check it yet. It also refuses a `$min_subjects` row with only some of its parents in `in`, like a test run inside an artifact inside a deployment that has no `artifacts` field, a row of a check Ergo adds whose subject name a longer one of the policy starts the same way as, like subjects `sign` and `sign in`, and two out-of-scope rows for one id with different `because` messages, though `deployment d3 is out of scope` with no `because` passes in `ergo test`.
 
+### Run each input with changes that must not matter (`--vary`)
+
+**Experimental.** `ergo test --vary read` runs each input your examples use again, once for each change that must not matter to a policy: a list turned so its first items go to the end, or in reverse order, a copy of its first or last item, and a copy of an object's first field. Lists that subjects identified by a field are read from get no copied item, and objects whose members are such subjects get no copied field, because the copy would repeat an id. `read` changes only the lists and objects the report of the input read, `all` changes every one, and `none`, the default, changes nothing. An input of an example with a `when` line is run too, and so is each of its variations, changed only on the path to what the `when` line changed.
+
+A row that a change moves is a finding: a row that passes and then fails, or the other way round, or fails with another cause, or fails on other items, a new row that fails, or a row that disappears. The message isn't compared, so `item 2 of approvers` becoming `item 1 of approvers` after a turn isn't a finding. A finding fails the run, with exit code 1, and `ergo test` lists the findings only when every example passed, as it does the missing checks. With this policy in `vary.yaml`:
+
+<!-- ergo-run: cli-vary role=file path=vary.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9-dev
+subjects:
+  pr:
+    from: pull_requests
+    identified_by: number
+requirements:
+  approved:
+    subject: pr
+    checks:
+      two: count of approvers is 2
+tests:
+  inputs:
+    two_approvers:
+      pull_requests:
+        - number: 7
+          approvers: [ann, bob]
+    one_approver:
+      pull_requests:
+        - number: 8
+          approvers: [ann]
+  examples:
+    - name: two approvers are enough
+      input: two_approvers
+      outcome:
+        - approved:
+            - pr 7 passes two
+    - name: one approver is not
+      input: one_approver
+      outcome:
+        - approved:
+            - pr 8 fails two
+```
+
+`ergo test --vary read vary.yaml` exits 1 and prints:
+
+<!-- ergo-run: cli-vary role=command run=`code=0; ergo test --vary read vary.yaml || code=$?; test $code -eq 1` -->
+
+<!-- ergo-run: cli-vary role=output -->
+
+```
+passed: two approvers are enough
+passed: one approver is not
+finding: on input two_approvers, pr 7 passes two of approved, but fails it
+  when pull_requests[0].approvers gets a copy of its last item at the end
+  when pull_requests[0].approvers gets a copy of its first item at the start
+finding: on input one_approver, pr 8 fails two of approved, but passes it
+  when pull_requests[0].approvers gets a copy of its last item at the end
+2 examples: 2 passed, 0 failed, 2 findings
+```
+
+The check counts approvers, so one more approver breaks the first example and fixes the second: the author meant `count of approvers is at least 2`. Each change is said once under the row it moved. `--vary` finds only what the inputs show, so with every commit verified it can't show that a check depends on the order of the commits.
+
+On the inputs as written, `--vary read` and `--vary all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort. On a variation of an example with a `when` line, `all` changes every list and object, not only those on the path to what the `when` line changed, so it can find more there. A tie fails the check with cause `ambiguous`, on purpose. With this policy in `tie.yaml`:
+
+<!-- ergo-run: cli-vary-tie role=file path=tie.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9-dev
+subjects:
+  rel:
+    from: every rels
+    identified_by: id
+requirements:
+  r:
+    subject: rel
+    checks:
+      c:
+        for: first of xs sorted by rel as x
+        assert: x.id is "b"
+tests:
+  inputs:
+    b_first:
+      rels:
+        - id: s1
+          xs: [{id: a, rel: 3}, {id: b, rel: 1}]
+    a_first:
+      rels:
+        - id: s2
+          xs: [{id: a, rel: 1}, {id: b, rel: 3}]
+  examples:
+    - name: b sorts first
+      input: b_first
+      outcome:
+        - r:
+            - rel s1 passes c
+    - name: a sorts first
+      input: a_first
+      outcome:
+        - r:
+            - rel s2 fails c
+```
+
+`ergo test --vary read tie.yaml` turns `xs` and finds nothing. `ergo test --vary all tie.yaml` also copies the item the `for` line picks, so two items tie on `rel`, and it exits 1 and prints:
+
+<!-- ergo-run: cli-vary-tie role=command run=`code=; ergo test --vary read tie.yaml >/dev/null && code=0 && { ergo test --vary all tie.yaml || code=$?; }; test "$code" = 1` -->
+
+<!-- ergo-run: cli-vary-tie role=output -->
+
+```
+passed: b sorts first
+passed: a sorts first
+finding: on input b_first, rel s1 passes c of r, but fails it
+  when rels[0].xs gets a copy of its last item at the end
+finding: on input a_first, rel s2 fails c of r with cause value, but fails it with cause ambiguous
+  when rels[0].xs gets a copy of its first item at the start
+2 examples: 2 passed, 0 failed, 2 findings
+```
+
+Anything else `--vary all` finds that `--vary read` doesn't, on an input as written, is a bug: please report it.
+
 ### Run the examples on `ergo.rego`
 
 **Experimental, from 0.5.0.** `ergo test` builds each example's report with the Rust engine. A policy that runs on `ergo.rego` can be tested on it instead, with `--engine rego`, so a difference between the two engines shows up as a failing example. It needs [`opa`](https://www.openpolicyagent.org/docs/#1-download-opa) and a copy of `ergo.rego`, like the one you use in production. Only where the reports come from changes: the lines, the missing checks and the exit codes stay the same. With `ergo.rego` and `policy.yaml`, the policy with two examples above, in the current folder, `ergo test --engine rego --ergo-rego ergo.rego policy.yaml` prints:

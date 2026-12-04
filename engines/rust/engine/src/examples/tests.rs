@@ -236,7 +236,7 @@ fn text_of(policy: &Value, style: Option<&Style>, most: Option<usize>) -> (Strin
         .iter()
         .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
-    results_styled(policy, &examples, &reports, style, most)
+    results_styled(policy, &examples, Vary::None, &reports, style, most)
 }
 
 #[test]
@@ -572,7 +572,7 @@ fn data_of(policy: &Value) -> Results {
         .iter()
         .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
-    data(policy, &examples, &reports)
+    data(policy, &examples, Vary::None, &reports)
 }
 
 #[test]
@@ -631,7 +631,8 @@ fn the_data_lists_each_check_no_example_shows_failing_or_passing_when_every_exam
             examples: 2,
             passed: 2,
             failed: 0,
-            missing: 2
+            missing: 2,
+            findings: 0
         }
     );
 }
@@ -646,7 +647,8 @@ fn the_data_lists_no_missing_check_while_an_example_failed() {
             examples: 2,
             passed: 1,
             failed: 1,
-            missing: 0
+            missing: 0,
+            findings: 0
         }
     );
 }
@@ -1638,7 +1640,7 @@ fn read_under_when(when: &str) -> Vec<String> {
         .iter()
         .map(|run| crate::report(&run.input, &policy, &run.params))
         .collect();
-    data(&policy, &examples, &reports).examples[0]
+    data(&policy, &examples, Vary::None, &reports).examples[0]
         .variations
         .clone()
         .unwrap()
@@ -1734,4 +1736,107 @@ fn a_name_with_a_line_separator_is_written_escaped_in_what_a_passed_row_read() {
     let problems = check(&json!([{"r": ["deployment d1 fails c"]}]), &report, &policy).problems;
     assert_eq!(problems.len(), 2);
     assert!(!problems.join("\n").contains('\u{2028}'), "{problems:?}");
+}
+
+fn approvals_policy() -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {
+            "approved": {"subject": "pr", "checks": {"two": "count of approvers is 2"}}
+        },
+        "tests": {
+            "inputs": {
+                "two_approvers": {"pull_requests": [{"number": 7, "approvers": ["ann", "bob"]}]}
+            },
+            "examples": [
+                {"name": "two", "input": "two_approvers", "outcome": [{"approved": ["pr 7 passes two"]}]},
+                {"name": "one", "input": {"pull_requests": [{"number": 8, "approvers": ["ann"]}]}, "outcome": [{"approved": ["pr 8 fails two"]}]}
+            ]
+        }
+    })
+}
+
+#[test]
+fn a_finding_is_listed_after_the_examples_with_each_change_under_it_and_fails_the_run() {
+    assert_eq!(
+        run(&approvals_policy(), Vary::Read).unwrap(),
+        (
+            "passed: two\n\
+             passed: one\n\
+             finding: on input two_approvers, pr 7 passes two of approved, but fails it\n  \
+             when pull_requests[0].approvers gets a copy of its last item at the end\n  \
+             when pull_requests[0].approvers gets a copy of its first item at the start\n\
+             finding: on the input of example one, pr 8 fails two of approved, but passes it\n  \
+             when pull_requests[0].approvers gets a copy of its last item at the end\n\
+             2 examples: 2 passed, 0 failed, 2 findings\n"
+                .to_string(),
+            1
+        )
+    );
+}
+
+#[test]
+fn a_finding_has_the_fail_mark_on_a_terminal_and_the_summary_counts_it() {
+    let policy = approvals_policy();
+    let examples = read(&policy, true).unwrap();
+    let build = |runs: Vec<Example>| -> Vec<Value> {
+        runs.iter()
+            .map(|e| crate::report(&e.input, &policy, &e.params))
+            .collect()
+    };
+    let mut first = runs(&examples);
+    first.extend(crate::vary::inputs(&examples, Vary::Read));
+    let mut reports = build(first);
+    reports.extend(build(crate::vary::runs(
+        &policy,
+        &examples,
+        Vary::Read,
+        &reports,
+    )));
+    let (text, code) = results_styled(
+        &policy,
+        &examples,
+        Vary::Read,
+        &reports,
+        Some(&style(Show::Failed)),
+        Some(3),
+    );
+    assert_eq!(code, 1);
+    assert_eq!(
+        text,
+        "✗ on input two_approvers, pr 7 passes two of approved, but fails it\n  \
+         when pull_requests[0].approvers gets a copy of its last item at the end\n  \
+         when pull_requests[0].approvers gets a copy of its first item at the start\n\
+         ✗ on the input of example one, pr 8 fails two of approved, but passes it\n  \
+         when pull_requests[0].approvers gets a copy of its last item at the end\n\
+         \n\
+         ∴ 2 examples: 2 passed, 0 failed, 2 findings\n"
+    );
+}
+
+#[test]
+fn the_data_has_the_findings_and_counts_them() {
+    let found = run_data(&approvals_policy(), Vary::Read);
+    assert_eq!(found.findings.len(), 2);
+    assert_eq!(found.summary.findings, 2);
+    assert!(
+        run_data(&approvals_policy(), Vary::None)
+            .findings
+            .is_empty()
+    );
+}
+
+fn run_data(policy: &Value, vary: Vary) -> Results {
+    let examples = read(policy, true).unwrap();
+    let build = |runs: Vec<Example>| -> Vec<Value> {
+        runs.iter()
+            .map(|e| crate::report(&e.input, policy, &e.params))
+            .collect()
+    };
+    let mut first = runs(&examples);
+    first.extend(crate::vary::inputs(&examples, vary));
+    let mut reports = build(first);
+    reports.extend(build(crate::vary::runs(policy, &examples, vary, &reports)));
+    data(policy, &examples, vary, &reports)
 }

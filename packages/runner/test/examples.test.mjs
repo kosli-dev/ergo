@@ -29,7 +29,7 @@ test("the two examples of CLI.md's policy pass on both engines, as ergo test say
       ["a deployment needs an approver", true],
       ["nobody approves their own deployment", true],
     ], name);
-    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0 }, name);
     assert.deepEqual(found.missing, [], name);
     assert.equal(withoutEngine(textOf(name, policyOf("approvals"))), "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
   }
@@ -72,7 +72,7 @@ test("when every example passed, each check no example shows failing or passing 
   for (const name of ["opa", "rust"]) {
     const found = examples(engines.testers[name], withTicket());
     assert.deepEqual(found.missing, ["no example shows has_ticket of approved failing", "no example shows has_ticket of approved passing"], name);
-    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2, findings: 0 }, name);
     assert.equal(
       withoutEngine(textOf(name, withTicket())),
       "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 missing\n",

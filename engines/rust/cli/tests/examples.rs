@@ -444,7 +444,7 @@ fn while_an_example_fails_no_check_is_listed_as_missing() {
         {"name": "passes", "input": {"prs": [{"number": 7, "approved": true}]},
          "outcome": [{"reviewed": ["pull request 7 passes peer_approved"]}]}
     ]);
-    let (text, code) = examples::run(&policy).unwrap();
+    let (text, code) = examples::run(&policy, examples::Vary::None).unwrap();
     assert_eq!(code, 1);
     assert!(!text.contains("no example shows"), "{text}");
 }
@@ -749,7 +749,8 @@ fn a_heading_that_is_one_requirement_on_its_own_and_another_with_a_status_is_ref
             {"name": "e", "input": {"ts": [{"id": "t1", "ok": true}]}, "outcome": outcome.clone()}
         ]);
         assert_eq!(
-            examples::run(&policy).map(|(text, _)| text.starts_with("passed: e\n")),
+            examples::run(&policy, examples::Vary::None)
+                .map(|(text, _)| text.starts_with("passed: e\n")),
             Ok(true),
             "{outcome}"
         );
@@ -999,7 +1000,7 @@ fn the_lines_for_a_child_subject_count_for_the_missing_checks() {
     };
     policy["tests"]["examples"] =
         json!([example("fails", 2, "artifact web in deployment 7 fails c")]);
-    let (text, code) = examples::run(&policy).unwrap();
+    let (text, code) = examples::run(&policy, examples::Vary::None).unwrap();
     assert_eq!(code, 1, "{text}");
     assert_eq!(
         text,
@@ -1010,7 +1011,7 @@ fn the_lines_for_a_child_subject_count_for_the_missing_checks() {
         example("passes", 1, "artifact web in deployment 7 passes c")
     ]);
     assert_eq!(
-        examples::run(&policy).unwrap(),
+        examples::run(&policy, examples::Vary::None).unwrap(),
         (
             "passed: fails\npassed: passes\n2 examples: 2 passed, 0 failed\n".to_string(),
             0
@@ -1244,7 +1245,7 @@ fn the_lines_of_checks_ergo_adds_and_of_scope_count_for_no_missing_check() {
         {"name": "dev is left out", "input": {"deployments": [{"id": "d3", "env": "dev"}]},
          "outcome": [{"approved": ["deployment d3 is out of scope"]}]}
     ]);
-    let (text, code) = examples::run(&policy).unwrap();
+    let (text, code) = examples::run(&policy, examples::Vary::None).unwrap();
     assert_eq!(code, 1, "{text}");
     assert_eq!(
         text,

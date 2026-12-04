@@ -13,6 +13,7 @@ use args::{Command, Engine, Format, Parsed, StdinFormat};
 use ergo_policy_engine::examples;
 use ergo_policy_engine::outcome;
 use ergo_policy_engine::pretty::{Show, Style, escape_but, render};
+use ergo_policy_engine::vary;
 use std::ffi::{OsStr, OsString};
 use std::io::IsTerminal;
 
@@ -112,7 +113,7 @@ Usage: ergo <command> --policy <file> --input <file> [--params <file>] [--compac
        ergo report|violations ... --policy|--input|--params - --stdin-format json|yaml
        ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]
        ergo report --format pretty ... [--show failed|all] [--color auto|always|never]
-       ergo test <policy file> [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
+       ergo test <policy file> [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml] [--vary none|read|all]
        ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]
 
 Commands:
@@ -138,6 +139,14 @@ each run, prints an empty line between runs when piped, names the files it
 watches, keeps going after a file that doesn't read, and stops with Ctrl-C. It
 can't watch a policy read from standard input.
 
+Experimental: test --vary read|all runs each input the examples use again,
+once for each change that must not matter: a list in another order, a copy of
+its first or last item, or a copy of an object's first field. read changes only
+the lists and objects the reports read, all changes every one, and none, the
+default, changes nothing. A row that a change moves is a finding. test lists
+each one, with the changes that moved it, only when every example passed, and
+fails.
+
 Under a failed example with a when line, test lists the variations that
 broke it, the first 3, then \"and N more\". With --show all on a terminal it
 lists every variation. --max-count <N|all> says how many, and only test
@@ -160,7 +169,8 @@ for on its own. opa is the one on the PATH, or ERGO_OPA when it's set.
 
 Exit codes:
   0  the output was printed: the policy is met, or --fail isn't given
-  1  with --fail, a check failed; with test, an example failed or a check is missing
+  1  with --fail, a check failed; with test, an example failed, a check is
+     missing or a change made a finding
   2  the command line is wrong, a file can't be read, or the output couldn't be written
   3  with --fail, the policy is written wrong or has no requirements
 ";
@@ -276,34 +286,40 @@ fn test(
     };
     examples::repeated(&repeated).map_err(written_wrong)?;
     let examples = examples::read(&policy, ergo_rego.is_none()).map_err(written_wrong)?;
-    let runs = examples::runs(&examples);
-    let (engine, reports) = match ergo_rego {
-        None => (
-            String::new(),
-            runs.iter()
+    let mut runs = examples::runs(&examples);
+    runs.extend(vary::inputs(&examples, options.vary));
+    let build = |runs: &[examples::Example]| -> Result<Vec<serde_json::Value>, Failure> {
+        let Some(ergo_rego) = &ergo_rego else {
+            return Ok(runs
+                .iter()
                 .map(|e| ergo_policy_engine::report(&e.input, &policy, &e.params))
-                .collect(),
-        ),
-        Some(ergo_rego) => {
-            let opa = environment.opa.as_deref().unwrap_or(OsStr::new("opa"));
-            let reports = opa::run(opa, &ergo_rego, &policy, &runs).map_err(Failure::Engine)?;
-            if let Some(problem) = reports.iter().find_map(opa::unsupported_spec) {
-                return Err(Failure::Engine(format!(
-                    "the ergo.rego at {ergo_rego} refuses {}: {problem}",
-                    files::name("policy", &options.policy)
-                )));
-            }
-            (
-                reports.first().map(opa::engine_line).unwrap_or_default(),
-                reports,
-            )
+                .collect());
+        };
+        let opa = environment.opa.as_deref().unwrap_or(OsStr::new("opa"));
+        let reports = opa::run(opa, ergo_rego, &policy, runs).map_err(Failure::Engine)?;
+        if let Some(problem) = reports.iter().find_map(opa::unsupported_spec) {
+            return Err(Failure::Engine(format!(
+                "the ergo.rego at {ergo_rego} refuses {}: {problem}",
+                files::name("policy", &options.policy)
+            )));
         }
+        Ok(reports)
+    };
+    let mut reports = build(&runs)?;
+    let second = vary::runs(&policy, &examples, options.vary, &reports);
+    if !second.is_empty() {
+        reports.extend(build(&second)?);
+    }
+    let engine = match &ergo_rego {
+        None => String::new(),
+        Some(_) => reports.first().map(opa::engine_line).unwrap_or_default(),
     };
     let styled = (terminal.stdout || options.color == pretty::Color::Always)
         .then(|| terminal.style(options.color, options.show));
     let (text, code) = examples::results_styled(
         &policy,
         &examples,
+        options.vary,
         &reports,
         styled.as_ref(),
         options.max_count,
