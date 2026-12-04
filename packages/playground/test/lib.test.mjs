@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice } from "../src/lib.mjs";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
 
@@ -260,4 +260,12 @@ test("a policy that isn't read, or has odd requirements, counts nothing it can't
   assert.deepEqual(policyCounts(null), { requirements: 0, checks: 0 });
   assert.deepEqual(policyCounts({ requirements: "x" }), { requirements: 0, checks: 0 });
   assert.deepEqual(policyCounts({ requirements: { a: null, b: { checks: [1] } } }), { requirements: 2, checks: 0 });
+});
+
+test("the notice after trying other inputs says there are no findings only when every example passed and none is missing", () => {
+  const found = (summary) => ({ findings: [], summary: { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0, ...summary } });
+  assert.equal(varyNotice(found({})), "No findings: the examples held on every other input.");
+  assert.match(varyNotice(found({ missing: 1 })), /every example passes and none is missing/);
+  assert.match(varyNotice(found({ failed: 1, passed: 1 })), /every example passes and none is missing/);
+  assert.equal(varyNotice({ findings: [{ text: "x", changes: [] }], summary: { examples: 1, passed: 1, failed: 0, missing: 0, findings: 1 } }), null);
 });
