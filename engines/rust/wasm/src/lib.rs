@@ -256,12 +256,12 @@ pub fn sentence_problems(
 
 fn vary_option(value: JsValue) -> Result<String, JsValue> {
     if value.is_undefined() {
-        return Ok("none".to_string());
+        return Ok(word_of(ergo_policy_engine::vary::Vary::default()).to_string());
     }
     string(value, "vary")
 }
 
-/// Lists the runs to build a report for in the first round, to run the examples of `policy`, given as JSON text, and returns them as JSON text: one `{"name", "when", "input", "params"}` for each, in order, where `when` is what the variation changed or `null`. `vary` is `"none"`, `"read"` or `"all"` and `"none"` when left out. With `"read"` or `"all"`, each input the examples use as written has one more run, with `when` `null`, after the others. Throws a `TypeError` when `policy` isn't a string or `vary` is neither a string nor left out, and an `Error` when `policy` isn't valid JSON, `vary` isn't one of the three words or its examples are written wrong, with the message of the examples' reader, and the module stays usable.
+/// Lists the runs to build a report for in the first round, to run the examples of `policy`, given as JSON text, and returns them as JSON text: one `{"name", "when", "input", "params"}` for each, in order, where `when` is what the variation changed or `null`. `vary` is `"none"`, `"read"` or `"all"` and `"read"` when left out. With `"read"` or `"all"`, each input the examples use as written has one more run, with `when` `null`, after the others. Throws a `TypeError` when `policy` isn't a string or `vary` is neither a string nor left out, and an `Error` when `policy` isn't valid JSON, `vary` isn't one of the three words or its examples are written wrong, with the message of the examples' reader, and the module stays usable.
 #[wasm_bindgen(js_name = exampleRuns)]
 pub fn example_runs(
     #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,
@@ -286,7 +286,7 @@ pub fn example_second_runs(
         .map_err(|message| JsError::new(&message).into())
 }
 
-/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of the reports built for the runs of `exampleRuns` followed by those of `exampleSecondRuns`, and returns what each example found as JSON text: `{"examples", "missing", "findings", "summary"}`, where `missing` lists each check no example shows failing or passing, filled only when every example passed, `findings` lists each row a change of `vary` moved, as `{"text", "changes"}`, filled only when every example passed, and `summary` counts the examples, those that passed and failed, the missing checks and the findings. `vary` is `"none"`, `"read"` or `"all"` and `"none"` when left out. A report that is missing counts as `null`, so its example fails. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `reports` isn't a list or the examples are written wrong, and the module stays usable.
+/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of the reports built for the runs of `exampleRuns` followed by those of `exampleSecondRuns`, and returns what each example found as JSON text: `{"examples", "missing", "findings", "summary"}`, where `missing` lists each check no example shows failing or passing, filled only when every example passed, `findings` lists each row a change of `vary` moved, as `{"text", "changes"}`, filled only when every example passed, and `summary` counts the examples, those that passed and failed, the missing checks and the findings. `vary` is `"none"`, `"read"` or `"all"` and `"read"` when left out. A report that is missing counts as `null`, so its example fails. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `reports` isn't a list or the examples are written wrong, and the module stays usable.
 #[wasm_bindgen(js_name = exampleResults)]
 pub fn example_results(
     #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,

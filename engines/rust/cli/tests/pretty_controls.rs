@@ -173,6 +173,8 @@ fn the_terminal_form_of_test_escapes_names_problems_missing_checks_and_the_engin
                 "rego",
                 "--ergo-rego",
                 &ergo_rego,
+                "--vary",
+                "none",
             ],
         ),
     ] {

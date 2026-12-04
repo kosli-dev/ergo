@@ -32,12 +32,17 @@ test("with a vary of read, a check that ignores a changed input is a finding on 
   }
 });
 
-test("without a vary there are no findings and the text has no mention of them", () => {
+test("without a vary the examples run with read, as ergo test does", () => {
   for (const name of ["opa", "rust"]) {
-    const found = examples(engines.testers[name], policy);
+    assert.deepEqual(examples(engines.testers[name], policy), examples(engines.testers[name], policy, undefined, { vary: "read" }), name);
+  }
+});
+
+test("with a vary of none there are no findings and the text has no mention of them", () => {
+  for (const name of ["opa", "rust"]) {
+    const found = examples(engines.testers[name], policy, undefined, { vary: "none" });
     assert.deepEqual(found.findings, [], name);
     assert.equal(found.summary.findings, 0, name);
-    assert.deepEqual(examples(engines.testers[name], policy, undefined, { vary: "none" }), found, name);
     assert.equal(withoutEngine(testText(testLines(found, { all: true }))), "✓ two approvers are enough\n✓ one approver is not\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
   }
 });

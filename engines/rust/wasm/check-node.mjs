@@ -45,12 +45,16 @@ const withExample = {
     ],
   },
 };
-const runs = JSON.parse(exampleRuns(JSON.stringify(withExample)));
+const read = JSON.parse(exampleRuns(JSON.stringify(withExample)));
+if (read.length !== 2 || read[1].when !== null) {
+  throw new Error(`unexpected example runs without a vary, which is read: ${JSON.stringify(read)}`);
+}
+const runs = JSON.parse(exampleRuns(JSON.stringify(withExample), "none"));
 if (runs.length !== 1 || runs[0].name !== "n is 1" || runs[0].when !== null) {
   throw new Error(`unexpected example runs: ${JSON.stringify(runs)}`);
 }
 const runReport = report(JSON.stringify(runs[0].input), JSON.stringify(withExample), JSON.stringify(runs[0].params));
-const found = JSON.parse(exampleResults(JSON.stringify(withExample), JSON.stringify([JSON.parse(runReport)])));
+const found = JSON.parse(exampleResults(JSON.stringify(withExample), JSON.stringify([JSON.parse(runReport)]), "none"));
 if (found.summary.examples !== 1 || found.summary.failed !== 0) {
   throw new Error(`unexpected example results: ${JSON.stringify(found)}`);
 }

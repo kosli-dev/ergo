@@ -450,6 +450,7 @@ Every rule needs a case, apart from the ones listed here. The `sentence` rules h
 - `vary.where`
 - `vary.inputs`
 - `vary.finding`
+- `vary.acknowledged`
 - `vary.shown`
 
 ## Sentences the ABNF and ergo.rego read differently

@@ -139,13 +139,14 @@ each run, prints an empty line between runs when piped, names the files it
 watches, keeps going after a file that doesn't read, and stops with Ctrl-C. It
 can't watch a policy read from standard input.
 
-Experimental: test --vary read|all runs each input the examples use again,
-once for each change that must not matter: a list in another order, a copy of
-its first or last item, or a copy of an object's first field. read changes only
-the lists and objects the reports read, all changes every one, and none, the
-default, changes nothing. A row that a change moves is a finding. test lists
-each one, with the changes that moved it, only when every example passed, and
-fails.
+Experimental: test runs each input the examples use again, once for each
+change that must not matter: a list in another order, a copy of its first or
+last item, or a copy of an object's first field. --vary read, the default,
+changes only the lists and objects the reports read, --vary all changes every
+one, and --vary none changes nothing. A row that a change moves is a finding.
+test lists each one, with the changes that moved it, only when every example
+passed, and fails. An example acknowledges a finding when its when line makes
+the same kind of change at the same place and its outcome covers the row.
 
 Under a failed example with a when line, test lists the variations that
 broke it, the first 3, then \"and N more\". With --show all on a terminal it
