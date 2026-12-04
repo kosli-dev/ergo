@@ -501,7 +501,10 @@ fn root_clauses_read_a_root_through_a_key_from_the_subject_and_then_the_items_ke
     for (params, said) in [
         (json!({}), vec!["$params.m is missing"]),
         (json!({"m": null}), vec!["$params.m is null"]),
-        (json!({"m": 3}), vec!["$params.m is 3, which isn't an object"]),
+        (
+            json!({"m": 3}),
+            vec!["$params.m is 3, which isn't an object"],
+        ),
         (json!({"m": {"a": {}}}), vec![]),
     ] {
         let texts: Vec<String> = root_clauses_in(
