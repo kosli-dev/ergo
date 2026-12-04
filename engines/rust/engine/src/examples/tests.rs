@@ -1908,3 +1908,14 @@ fn an_option_that_no_example_shows_holding_alone_is_listed_as_missing() {
         ]
     );
 }
+
+#[test]
+fn an_example_where_only_one_option_holds_shows_that_option_deciding_the_row() {
+    let policy = reviewed_policy(json!([
+        pull_request("both hold", 7, true, true, true),
+        pull_request("neither holds", 9, false, false, false),
+        pull_request("only the authors hold", 7, true, false, true),
+        pull_request("only the approvers hold", 8, false, true, true)
+    ]));
+    assert_eq!(alone(&policy), Vec::<String>::new());
+}
