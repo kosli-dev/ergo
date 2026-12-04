@@ -253,16 +253,16 @@ tests:
             - deployment d2 fails not_self_approved
 ```
 
-`ergo test policy.yaml` prints:
+`ergo test policy.yaml` prints, and exits 1:
 
 ```
 passed: nobody approves their own deployment
-warning: no example shows approver_set of approved failing
-warning: no example shows approver_set of approved passing
-1 example: 1 passed, 0 failed
+missing: no example shows approver_set of approved failing
+missing: no example shows approver_set of approved passing
+1 example: 1 passed, 0 failed, 2 missing
 ```
 
-An example keeps only the lines it is about. The warnings say that no example covers `approver_set`, so you know what the examples leave untested. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
+An example keeps only the lines it is about. The example passed, but no example shows `approver_set` failing or passing, so the run fails until one does: a check that no example shows failing may be one that can't fail. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
 
 ## Going further
 

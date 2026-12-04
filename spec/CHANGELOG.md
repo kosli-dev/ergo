@@ -19,6 +19,10 @@ Each version says whether reports changed, so that anyone who only stores report
 
 - "Which problems a message says" is written as four short rules, `problems.same_path`, `problems.where_said`, `problems.all_said` and `problems.item_order`, with numbered steps, "Follows from" links and examples written from cases. Nothing in what an engine MUST or SHOULD do changes, and reports don't change.
 
+### Changed
+
+- Experimental: a check that no example shows failing, or none shows passing, fails the run, and a runner lists these only when every example passed, like `missing: no example shows approver_set of approved passing` ([outcome.missing](semantics.md#examples), which was `outcome.warnings`). They used to be warnings that failed nothing unless the runner was asked to. While an example fails, a runner lists none, because the count leaves out the lines of a failed example. Reports don't change: a report ignores `tests`.
+
 ## 0.8
 
 ### New

@@ -417,7 +417,7 @@ Every rule needs a case, apart from the ones listed here. The `sentence` rules h
 - `outcome.ids`
 - `outcome.match`
 - `outcome.coverage`
-- `outcome.warnings`
+- `outcome.missing`
 - `outcome.print`
 - `when.line`
 - `when.reading`
