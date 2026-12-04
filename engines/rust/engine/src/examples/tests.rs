@@ -2042,3 +2042,81 @@ fn a_part_that_decides_the_row_in_only_one_variation_is_shown() {
     );
     assert_eq!(alone(&policy), Vec::<String>::new());
 }
+
+fn two_flags(check: Value, examples: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"d": {"from": "ds", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "d", "checks": {"c": check}}},
+        "tests": {"examples": examples}
+    })
+}
+
+#[test]
+fn an_option_is_not_shown_by_a_because_that_changes_while_the_row_still_fails() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pull_request": {"from": "pull_requests", "identified_by": "id"}},
+        "requirements": {"four_eyes": {"subject": "pull_request", "checks": {
+            "reviewed": {"any_of": {
+                "authors": "every authors is a non-empty string",
+                "approvers": "count of approvers is at least 1"
+            }}
+        }}},
+        "tests": {"examples": [
+            {
+                "name": "both hold",
+                "input": {"pull_requests": [{"id": 7, "authors": ["ann"], "approvers": ["bob"]}]},
+                "outcome": [{"four_eyes": ["pull_request 7 passes reviewed"]}]
+            },
+            {
+                "name": "neither holds",
+                "input": {"pull_requests": [{"id": 8, "authors": [""], "approvers": []}]},
+                "outcome": [{"four_eyes": ["pull_request 8 fails reviewed because approvers: count of approvers is 0; authors: item 1 of authors is \"\""]}]
+            }
+        ]}
+    });
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows option approvers of reviewed of four_eyes passing alone",
+            "no example shows option authors of reviewed of four_eyes passing alone"
+        ]
+    );
+}
+
+#[test]
+fn a_sentence_is_not_shown_by_a_because_that_changes_while_the_row_still_fails() {
+    let policy = two_flags(
+        json!({"assert": ["x is true", "y is true"]}),
+        json!([
+            {"name": "both hold", "input": {"ds": [{"id": 1, "x": true, "y": true}]}, "outcome": [{"r": ["d 1 passes c"]}]},
+            {"name": "both fail", "input": {"ds": [{"id": 2, "x": false, "y": false}]}, "outcome": [{"r": ["d 2 fails c because x is false; y is false"]}]}
+        ]),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows sentence 1 of c of r failing alone",
+            "no example shows sentence 2 of c of r failing alone"
+        ]
+    );
+}
+
+#[test]
+fn a_sentence_is_not_shown_by_a_cause_that_changes_while_the_row_still_fails() {
+    let policy = two_flags(
+        json!({"assert": ["x is true", "y is true"]}),
+        json!([
+            {"name": "both hold", "input": {"ds": [{"id": 1, "x": true, "y": true}]}, "outcome": [{"r": ["d 1 passes c"]}]},
+            {"name": "both fail", "input": {"ds": [{"id": 2, "x": false, "y": null}]}, "outcome": [{"r": ["d 2 fails c with cause null"]}]}
+        ]),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows sentence 1 of c of r failing alone",
+            "no example shows sentence 2 of c of r failing alone"
+        ]
+    );
+}
