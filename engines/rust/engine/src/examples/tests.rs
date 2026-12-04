@@ -1919,3 +1919,37 @@ fn an_example_where_only_one_option_holds_shows_that_option_deciding_the_row() {
     ]));
     assert_eq!(alone(&policy), Vec::<String>::new());
 }
+
+fn signed_policy(check: Value, examples: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"commit": {"from": "commits", "identified_by": "id"}},
+        "requirements": {"trusted": {"subject": "commit", "checks": {"signed": check}}},
+        "tests": {"examples": examples}
+    })
+}
+
+fn commit(name: &str, signed: bool, verified: bool) -> Value {
+    let passes = if signed && verified { "passes" } else { "fails" };
+    json!({
+        "name": name,
+        "input": {"commits": [{"id": "c1", "signed": signed, "verified": verified}]},
+        "outcome": [{"trusted": [format!("commit c1 {passes} signed")]}]
+    })
+}
+
+#[test]
+fn a_sentence_of_an_assert_list_that_never_fails_alone_is_listed_as_missing() {
+    let policy = signed_policy(
+        json!({"assert": ["signed is true", "verified is true"]}),
+        json!([
+            commit("both hold", true, true),
+            commit("neither holds", false, false),
+            commit("only the signature is missing", false, true)
+        ]),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec!["no example shows sentence 2 of signed of trusted failing alone"]
+    );
+}
