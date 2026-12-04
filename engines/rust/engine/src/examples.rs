@@ -1092,7 +1092,8 @@ fn pieces<'a>(text: &'a str, check: &ergo_policy_sentences::Check) -> Option<Vec
         };
         let end = ends.iter().copied().find(|&end| {
             end > start
-                && ergo_policy_sentences::parse_check(text[start..end].trim()).ok() == Some(alone.clone())
+                && ergo_policy_sentences::parse_check(text[start..end].trim()).ok()
+                    == Some(alone.clone())
         })?;
         found.push(text[start..end].trim());
         start = end + 3;

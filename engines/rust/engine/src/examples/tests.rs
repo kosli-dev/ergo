@@ -2173,8 +2173,7 @@ fn a_sentence_with_a_name_that_prints_back_differently_is_left_out_of_its_line()
 }
 
 #[test]
-fn a_sentence_inside_an_option_with_a_name_that_prints_back_differently_is_left_out_of_its_line()
-{
+fn a_sentence_inside_an_option_with_a_name_that_prints_back_differently_is_left_out_of_its_line() {
     let policy = one_each(
         json!({"any_of": {"o1": ".it is 1 and y is true", "o2": "z is true"}}),
         json!({"it": 1, "y": true, "z": false}),
@@ -2185,6 +2184,41 @@ fn a_sentence_inside_an_option_with_a_name_that_prints_back_differently_is_left_
         alone(&policy),
         vec!["no example shows option o2 of c of r passing alone"]
     );
+}
+
+#[test]
+fn each_sentence_of_an_option_that_no_example_shows_failing_alone_is_listed_by_its_option() {
+    let policy = one_each(
+        json!({"any_of": {"o1": "x is true and y is true", "o2": "z is true"}}),
+        json!({"x": true, "y": true, "z": false}),
+        json!({"x": false, "y": false, "z": false}),
+        json!({"x": false, "y": false, "z": false}),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows option o2 of c of r passing alone",
+            "no example shows sentence 1 of option o1 of c of r failing alone",
+            "no example shows sentence 2 of option o1 of c of r failing alone"
+        ]
+    );
+}
+
+#[test]
+fn an_any_of_with_one_option_and_a_check_with_one_sentence_list_no_part() {
+    for check in [
+        json!({"any_of": {"o1": "x is true"}}),
+        json!("x is true"),
+        json!({"assert": ["x is true"]}),
+    ] {
+        let policy = one_each(
+            check.clone(),
+            json!({"x": true}),
+            json!({"x": false}),
+            json!({"x": false}),
+        );
+        assert_eq!(alone(&policy), Vec::<String>::new(), "{check}");
+    }
 }
 
 #[test]

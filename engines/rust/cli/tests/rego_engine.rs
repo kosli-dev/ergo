@@ -741,7 +741,10 @@ tests:
     );
     match outcome {
         Err(Failure::Engine(problem)) => {
-            assert!(problem.contains("opa broke on the third round"), "{problem}")
+            assert!(
+                problem.contains("opa broke on the third round"),
+                "{problem}"
+            )
         }
         other => panic!("{other:?}"),
     }
