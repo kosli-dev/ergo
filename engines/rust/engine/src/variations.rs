@@ -798,43 +798,76 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
     }))
 }
 
-fn node<'a>(items: &'a [ExampleForItem], when: &[WhenLine], env: &Env<'a>) -> Result<Node, String> {
-    let Some((item, rest)) = items.split_first() else {
-        return Ok(Node::All(
-            when.iter()
-                .map(|line| change(line, env))
-                .collect::<Result<_, _>>()?,
-        ));
-    };
-    match item {
-        ExampleForItem::Walk {
+type Placed<'w> = (usize, &'w WhenLine);
+
+fn level(items: &[ExampleForItem], line: &WhenLine) -> usize {
+    items
+        .iter()
+        .rposition(|item| {
+            let (_, alias) = item_parts(item);
+            reads(when_path(line), alias)
+                || when_value(line).is_some_and(|value| reads_value(value, alias))
+        })
+        .map_or(0, |at| at + 1)
+}
+
+fn placed<'w>(items: &[ExampleForItem], when: &'w [WhenLine]) -> Vec<Placed<'w>> {
+    when.iter().map(|line| (level(items, line), line)).collect()
+}
+
+fn made_at<'w>(lines: &[Placed<'w>], at: usize) -> impl Iterator<Item = &'w WhenLine> {
+    lines
+        .iter()
+        .filter(move |(level, _)| *level == at)
+        .map(|(_, line)| *line)
+}
+
+fn picked_spot<'a>(position: &Position, path: &Path, env: &Env<'a>) -> Result<Spot<'a>, String> {
+    let (start, segs) = env.start(path)?;
+    let list = name(&[start.place, segs].concat(), start.params);
+    let reached = env.walk(path, false, true)?;
+    let index = picked(position, &list, reached.len())?;
+    Ok(reached[index].clone())
+}
+
+fn node<'a>(
+    items: &'a [ExampleForItem],
+    at: usize,
+    lines: &[Placed],
+    env: &Env<'a>,
+) -> Result<Node, String> {
+    let mut nodes = Vec::new();
+    match items.get(at) {
+        None => {}
+        Some(ExampleForItem::Walk {
             choices,
             member,
             path,
             alias,
-        } => {
-            let nodes = env
+        }) => {
+            let inside = env
                 .walk(path, *member, false)?
                 .into_iter()
-                .map(|spot| node(rest, when, &env.bound(alias, spot)))
+                .map(|spot| node(items, at + 1, lines, &env.bound(alias, spot)))
                 .collect::<Result<_, _>>()?;
-            Ok(match choices {
-                Choices::Every => Node::All(nodes),
-                Choices::OneOf => Node::Any(nodes),
-            })
+            nodes.push(match choices {
+                Choices::Every => Node::All(inside),
+                Choices::OneOf => Node::Any(inside),
+            });
         }
-        ExampleForItem::Pick {
+        Some(ExampleForItem::Pick {
             position,
             path,
             alias,
-        } => {
-            let (start, segs) = env.start(path)?;
-            let list = name(&[start.place, segs].concat(), start.params);
-            let reached = env.walk(path, false, true)?;
-            let index = picked(position, &list, reached.len())?;
-            node(rest, when, &env.bound(alias, reached[index].clone()))
+        }) => {
+            let spot = picked_spot(position, path, env)?;
+            nodes.push(node(items, at + 1, lines, &env.bound(alias, spot))?);
         }
     }
+    for line in made_at(lines, at) {
+        nodes.push(change(line, env)?);
+    }
+    Ok(Node::All(nodes))
 }
 
 fn at<'a>(value: &'a mut Value, place: &[PathStep]) -> Option<&'a mut Value> {
@@ -1036,10 +1069,10 @@ fn when_value(when: &WhenLine) -> Option<&WhenValue> {
     }
 }
 
-fn alike(alias: &str, rest: &[ExampleForItem], when: &[WhenLine]) -> bool {
+fn alike(alias: &str, rest: &[ExampleForItem], inside: &[&WhenLine]) -> bool {
     let later = rest.iter().map(item_parts);
     !later.clone().any(|(path, _)| reads(path, alias))
-        && when.iter().all(|line| {
+        && inside.iter().all(|line| {
             !reads(when_path(line), alias)
                 && when_value(line).is_none_or(|value| {
                     !reads_value(value, alias)
@@ -1048,17 +1081,13 @@ fn alike(alias: &str, rest: &[ExampleForItem], when: &[WhenLine]) -> bool {
         })
 }
 
-fn size<'a>(
+fn walked_size<'a>(
     items: &'a [ExampleForItem],
-    when: &[WhenLine],
+    at: usize,
+    lines: &[Placed],
     env: &Env<'a>,
 ) -> Result<Count, String> {
-    let Some((item, rest)) = items.split_first() else {
-        return when.iter().try_fold(Count::of(1), |total, line| {
-            Ok(total.times(&leaf(line, env)?))
-        });
-    };
-    match item {
+    match &items[at] {
         ExampleForItem::Walk {
             choices,
             member,
@@ -1066,29 +1095,36 @@ fn size<'a>(
             alias,
         } => {
             let spots = env.walk(path, *member, false)?;
-            if let (Some((first, others)), true) = (spots.split_first(), alike(alias, rest, when)) {
-                let inside = size(rest, when, &env.bound(alias, first.clone()))?;
+            let inside: Vec<&WhenLine> = lines
+                .iter()
+                .filter(|(level, _)| *level > at)
+                .map(|(_, line)| *line)
+                .collect();
+            if let (Some((first, others)), true) =
+                (spots.split_first(), alike(alias, &items[at + 1..], &inside))
+            {
+                let once = size(items, at + 1, lines, &env.bound(alias, first.clone()))?;
                 for spot in others {
-                    for value in when
+                    for value in inside
                         .iter()
-                        .filter_map(when_value)
+                        .filter_map(|line| when_value(line))
                         .filter(|value| reads_value(value, alias))
                     {
                         env.bound(alias, spot.clone()).found(value)?;
                     }
                 }
                 return Ok(match choices {
-                    Choices::Every => inside.power(spots.len()),
-                    Choices::OneOf => inside.times(&Count::of(spots.len())),
+                    Choices::Every => once.power(spots.len()),
+                    Choices::OneOf => once.times(&Count::of(spots.len())),
                 });
             }
             spots.into_iter().try_fold(
                 Count::of(usize::from(matches!(choices, Choices::Every))),
                 |total, spot| {
-                    let inside = size(rest, when, &env.bound(alias, spot))?;
+                    let each = size(items, at + 1, lines, &env.bound(alias, spot))?;
                     Ok(match choices {
-                        Choices::Every => total.times(&inside),
-                        Choices::OneOf => total.plus(&inside),
+                        Choices::Every => total.times(&each),
+                        Choices::OneOf => total.plus(&each),
                     })
                 },
             )
@@ -1098,20 +1134,30 @@ fn size<'a>(
             path,
             alias,
         } => {
-            let (start, segs) = env.start(path)?;
-            let list = name(&[start.place, segs].concat(), start.params);
-            let reached = env.walk(path, false, true)?;
-            let index = picked(position, &list, reached.len())?;
-            size(rest, when, &env.bound(alias, reached[index].clone()))
+            let spot = picked_spot(position, path, env)?;
+            size(items, at + 1, lines, &env.bound(alias, spot))
         }
     }
+}
+
+fn size<'a>(
+    items: &'a [ExampleForItem],
+    at: usize,
+    lines: &[Placed],
+    env: &Env<'a>,
+) -> Result<Count, String> {
+    let walked = match at < items.len() {
+        true => walked_size(items, at, lines, env)?,
+        false => Count::of(1),
+    };
+    made_at(lines, at).try_fold(walked, |total, line| Ok(total.times(&leaf(line, env)?)))
 }
 
 fn count(for_line: Option<&ExampleForLine>, when: &[WhenLine], env: &Env) -> Result<Count, String> {
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();
-    size(items, when, env)
+    size(items, 0, &placed(items, when), env)
 }
 
 pub fn make(
@@ -1137,7 +1183,7 @@ pub fn make(
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();
-    let node = node(items, when, &env).map_err(fit)?;
+    let node = node(items, 0, &placed(items, when), &env).map_err(fit)?;
     let made: Vec<Variation> = node
         .choices()
         .iter()

@@ -853,7 +853,7 @@ fn an_alias_of_the_for_line_that_no_when_line_reads_is_refused() {
             "for": "every deployments as d",
             "when": ["deployments[0].id becomes 2", "d.env becomes 1"]
         })),
-        ["deployments[0].id is now 2, and deployments[0].env is now 1"]
+        ["deployments[0].env is now 1, and deployments[0].id is now 2"]
     );
 }
 

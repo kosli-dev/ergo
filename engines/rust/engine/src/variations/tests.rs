@@ -2031,11 +2031,16 @@ fn two_pull_requests() -> Value {
 
 #[test]
 fn a_when_line_that_reads_no_alias_is_made_once_outside_the_for_line() {
-    let lines = ["c.verified becomes false", "pull_requests goes in reverse order"];
+    let lines = [
+        "c.verified becomes false",
+        "pull_requests goes in reverse order",
+    ];
     let for_line = Some("every pull_requests as pr, last of pr.commits as c");
     assert_eq!(
         lines_said(for_line, &lines, two_pull_requests()),
-        ["pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests is now in reverse order"]
+        [
+            "pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests is now in reverse order"
+        ]
     );
     assert_eq!(
         lines_inputs(for_line, &lines, two_pull_requests()),
@@ -2048,11 +2053,16 @@ fn a_when_line_that_reads_no_alias_is_made_once_outside_the_for_line() {
 
 #[test]
 fn a_when_line_that_reads_only_the_outer_alias_is_made_once_under_each_item_of_the_outer_list() {
-    let lines = ["c.verified becomes false", "pr.commits goes in reverse order"];
+    let lines = [
+        "c.verified becomes false",
+        "pr.commits goes in reverse order",
+    ];
     let for_line = Some("every pull_requests as pr, every pr.commits as c");
     assert_eq!(
         lines_said(for_line, &lines, two_pull_requests()),
-        ["pull_requests[0].commits[0].verified is now false, and pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[0].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests[0].commits is now in reverse order, and pull_requests[1].commits is now in reverse order"]
+        [
+            "pull_requests[0].commits[0].verified is now false, and pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[0].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests[0].commits is now in reverse order, and pull_requests[1].commits is now in reverse order"
+        ]
     );
     assert_eq!(
         lines_inputs(for_line, &lines, two_pull_requests()),
@@ -2143,7 +2153,7 @@ fn under_one_of_a_position_or_one_item_the_variations_and_their_order_stay_as_th
 
 #[test]
 fn a_line_made_outside_an_every_takes_its_choices_after_those_of_the_for_line_which_change_slowest()
- {
+{
     let input = json!({"ds": [{"xs": [{"v": 1}, {"v": 2}]}, {"xs": [{"v": 3}]}], "ts": [5, 6]});
     assert_eq!(
         lines_said(
