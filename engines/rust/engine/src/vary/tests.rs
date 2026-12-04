@@ -698,7 +698,7 @@ fn a_when_variation_is_changed_only_on_the_path_to_its_places_and_compared_with_
     assert_eq!(
         found,
         vec![Finding {
-            text: "on the variation of example unsigned where pull_requests[0].commits[1].verified is now false, pr 7 fails last of signed, but passes it".to_string(),
+            text: "on the variation of example unsigned where pull_requests[0].commits[1].verified is now false; pr 7 fails last of signed, but passes it".to_string(),
             changes: vec!["when the first item of pull_requests[0].commits moves to the end".to_string()],
         }]
     );
