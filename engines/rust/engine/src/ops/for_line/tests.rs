@@ -6063,3 +6063,26 @@ fn the_whose_of_the_items_a_tally_keeps_a_field_from_is_a_whose_of_the_sentence_
         );
     }
 }
+
+#[test]
+fn a_sentence_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of_is_in_reads_the_alias()
+ {
+    let scope = crate::lower::Scope::new().with_for_alias("x");
+    let lowered = |text: &str| {
+        crate::lower::lower_assertion(
+            &ergo_policy_sentences::parse_check(text).unwrap().assertions[0],
+            &scope,
+        )
+        .unwrap()
+    };
+    for text in [
+        "count of zw.k that is in $params.m named by x is at most 5",
+        "count of zw whose k is in $params.m named by x is at most 5",
+        "count of zw.k that is in $input.m named by x is at most 5",
+        "count of zw.k that is in $params.m named by x.k is at most 5",
+        "sum of zv.k that is in $params.m named by x is at most 5",
+        "k is in $params.m named by x",
+    ] {
+        assert!(super::reads_alias(&lowered(text), "x"), "{text}");
+    }
+}
