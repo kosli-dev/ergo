@@ -170,29 +170,27 @@ _walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | so
 
 _walked_tally_items(subj, y, w) := w.items if object.get(y, "whose", []) == []
 
-else := w.items if _alias_key_root_unread(subj, y)
+else := w.items if _alias_key_root_unconfirmed(subj, y)
 
 else := [] if _whose_reads_unbound(y)
 
 else := [e | some e in w.items; _tally_judgement(y, e, [_cond_flaw(c) | some c in y.whose]).read]
 
-_alias_key_root_unread(subj, y) if {
+_alias_key_root_unconfirmed(subj, y) if {
 	some c in y.whose
 	walk(c, [_, p])
-	is_array(p)
-	not _unbound_alias(p)
-	i := _first_unbound_name_step(p)
-	i > 0
-	not _alias_key_root_read(subj, array.slice(p, 0, i))
+	_has_name_step(p)
+	not _alias_key_root_confirmed(subj, p)
 }
 
-_first_unbound_name_step(p) := min({i |
-	some i, step in p
-	_name_step(step)
-	not step.named_by in object.keys(object.get(input, "ergo/names", {}))
-})
-
-_alias_key_root_read(subj, r) if {
+_alias_key_root_confirmed(subj, p) if {
+	not _alias_start(p)
+	keys := [i | some i, step in p; not is_string(step)]
+	count(keys) == 1
+	i := keys[0]
+	i > 0
+	not p[i].named_by in object.keys(object.get(input, "ergo/names", {}))
+	r := array.slice(p, 0, i)
 	_root_found(subj, r)
 	is_object(_root_value(subj, r))
 }
