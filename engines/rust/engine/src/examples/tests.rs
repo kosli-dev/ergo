@@ -1971,6 +1971,31 @@ fn sentences_joined_with_and_are_counted_like_an_assert_list() {
 }
 
 #[test]
+fn a_part_whose_report_with_it_left_out_cannot_be_read_is_listed_as_missing() {
+    let policy = reviewed_policy(json!([
+        pull_request("only the authors hold", 7, true, false, true),
+        pull_request("only the approvers hold", 8, false, true, true)
+    ]));
+    let examples = read(&policy, true).unwrap();
+    let mut reports = every_report(&policy, &examples, Vary::None);
+    let ran = runs(&examples).len();
+    let written_wrong = crate::report(&json!({}), &json!({"requirements": 1}), &json!({}));
+    assert_eq!(reports.len(), ran + 4);
+    reports[ran] = Value::Null;
+    reports[ran + 1] = written_wrong;
+    reports[ran + 2].as_object_mut().unwrap().remove("results");
+    let found = data(&policy, &examples, Vary::None, &reports);
+    assert_eq!(
+        found.missing,
+        vec![
+            "no example shows reviewed of four_eyes failing",
+            "no example shows option approvers of reviewed of four_eyes passing alone",
+            "no example shows option authors of reviewed of four_eyes passing alone"
+        ]
+    );
+}
+
+#[test]
 fn no_report_is_built_with_a_part_left_out_while_an_example_fails() {
     let mut wrong = commit("neither holds", false, false);
     wrong["outcome"] = json!([{"trusted": ["commit c1 passes signed"]}]);
