@@ -220,6 +220,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of tests whose v equals $params.m named by $params.k named by key is 0",
+        "count of tests whose v equals $params.m named by $params.k named by key is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose v equals $params.m named by key named by $params.k is 0",
+        "count of tests whose v equals $params.m named by key named by $params.k is 0",
+        &[],
+        &[],
+    ),
+    (
         "count of tests whose v equals $params.m named by key named by pr.key is 0",
         "count of tests whose v equals $params.m named by key named by pr.key is 0",
         &[],
