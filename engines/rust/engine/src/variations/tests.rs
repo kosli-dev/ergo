@@ -1256,12 +1256,15 @@ fn a_place_two_when_lines_change_never_fits() {
         "the change doesn't fit the input: deployments[0].reviews is changed more than once in one variation"
     );
     assert_eq!(
-        lines_refusal(
+        lines_inputs(
             Some("every deployments as d"),
             &["d.reviews gets \"x\"", "every d.reviews becomes \"y\""],
             input
         ),
-        "the change doesn't fit the input: deployments[0].reviews is changed more than once in one variation"
+        [
+            json!({"deployments": [{"reviews": ["x", "y"]}]}),
+            json!({"deployments": [{"reviews": ["y", "x"]}]})
+        ]
     );
 }
 
@@ -1409,32 +1412,58 @@ fn goes_in_reverse_order_never_fits_a_place_that_is_not_a_list() {
 }
 
 #[test]
-fn goes_in_reverse_order_never_fits_a_list_that_reverses_into_itself() {
-    for (input, list) in [
-        (json!({"xs": []}), "[]"),
-        (json!({"xs": [1]}), "[1]"),
-        (json!({"xs": [1, 2, 1]}), "[1, 2, 1]"),
-        (json!({"xs": [1, 1.0]}), "[1, 1]"),
-        (
-            json!({"xs": [{"a": 1}, {"a": 1}]}),
-            "[{\"a\": 1}, {\"a\": 1}]",
-        ),
+fn a_list_that_is_the_same_in_reverse_order_goes_in_reverse_order_and_changes_nothing() {
+    for input in [
+        json!({"xs": []}),
+        json!({"xs": [1]}),
+        json!({"xs": [1, 2, 1]}),
+        json!({"xs": [1, 1.0]}),
+        json!({"xs": [{"a": 1}, {"a": 1}]}),
     ] {
         assert_eq!(
             refusal(None, "xs goes in reverse order", input.clone()),
-            format!(
-                "the change doesn't fit the input: xs is {list}, which is the same in reverse order"
-            ),
+            NOTHING,
             "{input}"
         );
     }
     assert_eq!(
+        inputs(
+            Some("every prs as pr"),
+            "pr.commits goes in reverse order",
+            json!({"prs": [{"commits": ["a", "b"]}, {"commits": ["c"]}]})
+        ),
+        [json!({"prs": [{"commits": ["b", "a"]}, {"commits": ["c"]}]})]
+    );
+    assert_eq!(
         refusal(
             Some("every prs as pr"),
             "pr.commits goes in reverse order",
-            json!({"prs": [{"commits": [1, 2]}, {"commits": [3]}]})
+            json!({"prs": [{"commits": ["c"]}]})
         ),
-        "the change doesn't fit the input: prs[1].commits is [3], which is the same in reverse order"
+        NOTHING
+    );
+    assert_eq!(
+        counted(None, "xs goes in reverse order", &json!({"xs": [1]})),
+        Ok("1".to_string())
+    );
+}
+
+#[test]
+fn a_list_is_judged_after_every_change_of_the_variation_so_a_change_inside_it_can_make_its_reversal_count()
+ {
+    let a = json!({"sha": "a", "verified": true});
+    let b = json!({"sha": "b", "verified": true});
+    let changed_a = json!({"sha": "a", "verified": false});
+    assert_eq!(
+        lines_inputs(
+            Some("every pull_requests as pr, last of pr.commits as c"),
+            &[
+                "c.verified becomes false",
+                "pr.commits goes in reverse order"
+            ],
+            json!({"pull_requests": [{"commits": [&a, &b, &a]}]})
+        ),
+        [json!({"pull_requests": [{"commits": [&changed_a, &b, &a]}]})]
     );
 }
 
@@ -1771,8 +1800,30 @@ fn a_gets_inside_a_list_that_goes_in_reverse_order_shows_the_list_it_added_to() 
 }
 
 #[test]
-fn a_list_that_goes_in_reverse_order_fits_no_other_change_to_it_or_around_it() {
+fn a_place_changed_twice_the_same_way_or_a_change_inside_a_place_that_becomes_a_value_or_goes_missing_never_fits()
+ {
     for (lines, input, place) in [
+        (
+            vec!["xs gets 0", "xs becomes 1"],
+            json!({"xs": [1, 2]}),
+            "xs",
+        ),
+        (vec!["x becomes 1", "x becomes 2"], json!({"x": 0}), "x"),
+        (
+            vec!["x goes missing", "x goes missing"],
+            json!({"x": 0}),
+            "x",
+        ),
+        (
+            vec!["xs[0] becomes 1", "xs goes missing"],
+            json!({"xs": [1, 2]}),
+            "xs",
+        ),
+        (
+            vec!["xs[0].a becomes 1", "xs becomes 0"],
+            json!({"xs": [{"a": 0}]}),
+            "xs",
+        ),
         (
             vec!["xs goes in reverse order", "xs goes in reverse order"],
             json!({"xs": [1, 2]}),
@@ -1799,11 +1850,6 @@ fn a_list_that_goes_in_reverse_order_fits_no_other_change_to_it_or_around_it() {
             "p",
         ),
         (
-            vec!["prs gets 1", "prs[0].c goes in reverse order"],
-            json!({"prs": [{"c": [1, 2]}]}),
-            "prs",
-        ),
-        (
             vec!["p goes missing", "p.b appears as 1"],
             json!({"p": {}}),
             "p",
@@ -1822,6 +1868,14 @@ fn a_list_that_goes_in_reverse_order_fits_no_other_change_to_it_or_around_it() {
             "{lines:?}"
         );
     }
+    assert_eq!(
+        lines_refusal(
+            Some("every pull_requests as pr, last of pr.commits as c"),
+            &["c.verified becomes false", "pr.commits goes missing"],
+            json!({"pull_requests": [{"commits": [{"verified": true}, {"verified": true}]}]})
+        ),
+        "the change doesn't fit the input: pull_requests[0].commits is changed more than once in one variation"
+    );
 }
 
 #[test]
@@ -1847,5 +1901,123 @@ fn a_field_appears_beside_other_changes_and_inside_a_list_that_goes_in_reverse_o
             input
         ),
         ["xs[0].b is now added as 0, and xs is now in reverse order"]
+    );
+}
+
+fn lines_inputs(for_line: Option<&str>, lines: &[&str], input: Value) -> Vec<Value> {
+    run_lines(for_line, lines, &input, &json!({}))
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.input)
+        .collect()
+}
+
+#[test]
+fn a_change_inside_a_list_fits_with_a_gets_on_the_list_and_is_made_first() {
+    let input = json!({"pull_requests": [{"commits": [
+        {"sha": "a", "verified": true},
+        {"sha": "b", "verified": true}
+    ]}]});
+    let values = json!({"z": {"sha": "z", "verified": true}});
+    let z = json!({"sha": "z", "verified": true});
+    let a = json!({"sha": "a", "verified": true});
+    let changed_b = json!({"sha": "b", "verified": false});
+    let made = |commits: [&Value; 3]| json!({"pull_requests": [{"commits": commits}]});
+    for lines in [
+        ["c.verified becomes false", "pr.commits gets the value z"],
+        ["pr.commits gets the value z", "c.verified becomes false"],
+    ] {
+        assert_eq!(
+            run_with_values(
+                Some("every pull_requests as pr, last of pr.commits as c"),
+                &lines,
+                &input,
+                &json!({}),
+                &values
+            )
+            .unwrap()
+            .into_iter()
+            .map(|variation| variation.input)
+            .collect::<Vec<_>>(),
+            [
+                made([&z, &a, &changed_b]),
+                made([&a, &z, &changed_b]),
+                made([&a, &changed_b, &z])
+            ],
+            "{lines:?}"
+        );
+    }
+}
+
+#[test]
+fn a_gets_keeps_its_place_among_the_items_as_written_when_an_item_of_its_list_goes_missing() {
+    let lines = ["one of xs goes missing", "xs gets 0"];
+    assert_eq!(
+        lines_inputs(None, &lines, json!({"xs": [1, 2]})),
+        [
+            json!({"xs": [0, 2]}),
+            json!({"xs": [0, 2]}),
+            json!({"xs": [2, 0]}),
+            json!({"xs": [0, 1]}),
+            json!({"xs": [1, 0]}),
+            json!({"xs": [1, 0]})
+        ]
+    );
+    assert_eq!(
+        lines_said(None, &lines, json!({"xs": [1, 2]})),
+        [
+            "xs[0] is now missing, and xs is now [0, 2]",
+            "xs[0] is now missing, and xs is now [0, 2]",
+            "xs[0] is now missing, and xs is now [2, 0]",
+            "xs[1] is now missing, and xs is now [0, 1]",
+            "xs[1] is now missing, and xs is now [1, 0]",
+            "xs[1] is now missing, and xs is now [1, 0]",
+        ]
+    );
+}
+
+#[test]
+fn a_change_inside_an_item_fits_with_a_gets_on_its_list_and_is_said_at_its_place_as_written() {
+    assert_eq!(
+        lines_inputs(
+            None,
+            &["prs gets 0", "prs[0].c goes in reverse order"],
+            json!({"prs": [{"c": [1, 2]}]})
+        ),
+        [
+            json!({"prs": [0, {"c": [2, 1]}]}),
+            json!({"prs": [{"c": [2, 1]}, 0]})
+        ]
+    );
+    assert_eq!(
+        lines_inputs(
+            None,
+            &["xs gets 0", "xs[0].b appears as 1"],
+            json!({"xs": [{"a": 1}]})
+        ),
+        [
+            json!({"xs": [0, {"a": 1, "b": 1}]}),
+            json!({"xs": [{"a": 1, "b": 1}, 0]})
+        ]
+    );
+    let lines = ["prs gets 0", "prs[0].c gets 9"];
+    let input = json!({"prs": [{"c": [1]}]});
+    assert_eq!(
+        lines_inputs(None, &lines, input.clone()),
+        [
+            json!({"prs": [0, {"c": [9, 1]}]}),
+            json!({"prs": [0, {"c": [1, 9]}]}),
+            json!({"prs": [{"c": [9, 1]}, 0]}),
+            json!({"prs": [{"c": [1, 9]}, 0]})
+        ]
+    );
+    assert_eq!(
+        lines_said(None, &lines, input),
+        [
+            "prs is now [0, {\"c\": [9, 1]}], and prs[0].c is now [9, 1]",
+            "prs is now [0, {\"c\": [1, 9]}], and prs[0].c is now [1, 9]",
+            "prs is now [{\"c\": [9, 1]}, 0], and prs[0].c is now [9, 1]",
+            "prs is now [{\"c\": [1, 9]}, 0], and prs[0].c is now [1, 9]",
+        ]
     );
 }
