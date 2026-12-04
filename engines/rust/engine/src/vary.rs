@@ -177,35 +177,46 @@ impl Picking<'_> {
         &self,
         value: &Value,
         place: &mut Vec<PathStep>,
-        seen: Option<&Seen>,
+        seen: &[&Seen],
         out: &mut Vec<Change>,
     ) {
         if !self.on_the_way(place) {
             return;
         }
-        let exact = seen.is_some_and(|seen| seen.exact);
-        let inner = |key: &str| seen.and_then(|seen| seen.inner.get(key));
+        let inner = |key: &str| -> Vec<&Seen> {
+            seen.iter().filter_map(|seen| seen.inner.get(key)).collect()
+        };
         match value {
             Value::Array(items) => {
-                let located = (0..items.len())
-                    .filter(|index| inner(&index.to_string()).is_some())
-                    .count();
-                let order = self.all || exact || (located > 0 && located < items.len());
-                let add =
-                    (self.all || exact || located == items.len()) && !self.skip.contains(place);
+                let n = items.len();
+                let located = |seen: &Seen| {
+                    (0..n)
+                        .filter(|index| seen.inner.contains_key(&index.to_string()))
+                        .count()
+                };
+                let order = self.all
+                    || seen.iter().any(|seen| {
+                        let located = located(seen);
+                        seen.exact || (located > 0 && located < n)
+                    });
+                let add = (self.all || seen.iter().any(|seen| seen.exact || located(seen) == n))
+                    && !self.skip.contains(place);
                 out.extend(changes_at(value, place, order, add));
                 for (index, item) in items.iter().enumerate() {
                     place.push(PathStep::Index(index));
-                    self.walk(item, place, inner(&index.to_string()), out);
+                    self.walk(item, place, &inner(&index.to_string()), out);
                     place.pop();
                 }
             }
             Value::Object(fields) => {
-                let add = self.all || exact || fields.keys().all(|key| inner(key).is_some());
+                let add = self.all
+                    || seen.iter().any(|seen| {
+                        seen.exact || fields.keys().all(|key| seen.inner.contains_key(key))
+                    });
                 out.extend(changes_at(value, place, false, add));
                 for (key, field) in fields {
                     place.push(PathStep::Key(key.clone()));
-                    self.walk(field, place, inner(key), out);
+                    self.walk(field, place, &inner(key), out);
                     place.pop();
                 }
             }
@@ -224,15 +235,22 @@ fn picked(
     if vary == Vary::None {
         return Vec::new();
     }
-    let mut seen = Seen::default();
-    gather(report, &mut seen);
+    let seen: Vec<Seen> = rows(report)
+        .iter()
+        .map(|row| {
+            let mut seen = Seen::default();
+            gather(row, &mut seen);
+            seen
+        })
+        .collect();
     let picking = Picking {
         all: vary == Vary::All,
         within,
         skip,
     };
     let mut out = Vec::new();
-    picking.walk(input, &mut Vec::new(), Some(&seen), &mut out);
+    let seen: Vec<&Seen> = seen.iter().collect();
+    picking.walk(input, &mut Vec::new(), &seen, &mut out);
     out
 }
 
