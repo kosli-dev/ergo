@@ -1887,6 +1887,7 @@ fn alone(policy: &Value) -> Vec<String> {
     let examples = read(policy, true).unwrap();
     let reports = every_report(policy, &examples, Vary::None);
     let found = data(policy, &examples, Vary::None, &reports);
+    assert_eq!(found.summary.failed, 0, "{:?}", found.examples);
     found
         .missing
         .into_iter()
@@ -1952,4 +1953,47 @@ fn a_sentence_of_an_assert_list_that_never_fails_alone_is_listed_as_missing() {
         alone(&policy),
         vec!["no example shows sentence 2 of signed of trusted failing alone"]
     );
+}
+
+#[test]
+fn sentences_joined_with_and_are_counted_like_an_assert_list() {
+    let policy = signed_policy(
+        json!("signed is true and verified is true"),
+        json!([
+            commit("both hold", true, true),
+            commit("only the verification is missing", true, false)
+        ]),
+    );
+    assert_eq!(
+        alone(&policy),
+        vec!["no example shows sentence 1 of signed of trusted failing alone"]
+    );
+}
+
+#[test]
+fn a_part_that_decides_the_row_in_only_one_variation_is_shown() {
+    let policy = signed_policy(
+        json!({"assert": ["signed is true", "verified is true"]}),
+        json!([
+            commit("both hold", true, true),
+            {
+                "name": "a commit without a signature fails",
+                "input": {"commits": [
+                    {"id": "c1", "signed": false, "verified": true},
+                    {"id": "c2", "signed": false, "verified": "no"}
+                ]},
+                "for": "one of commits as c",
+                "when": "c.verified becomes false",
+                "outcome": [{"trusted": ["commit c1 fails signed", "commit c2 fails signed"]}]
+            },
+            {
+                "name": "an unverified commit fails",
+                "input": {"commits": [{"id": "c1", "signed": false, "verified": false}]},
+                "for": "one of commits as c",
+                "when": ["c.signed becomes true"],
+                "outcome": [{"trusted": ["commit c1 fails signed"]}]
+            }
+        ]),
+    );
+    assert_eq!(alone(&policy), Vec::<String>::new());
 }
