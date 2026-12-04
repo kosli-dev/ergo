@@ -1064,3 +1064,17 @@ fn an_example_with_a_when_line_says_once_that_the_policy_is_written_wrong() {
     );
     assert!(tried.is_empty());
 }
+
+#[test]
+fn an_example_after_a_when_example_of_a_policy_written_wrong_gets_its_own_report() {
+    let mut policy = empty_checks_policy();
+    let input = json!({"deployments": [{"id": "d1", "author": "ann"}]});
+    policy["tests"] = json!({"examples": [
+        {"name": "one", "input": input, "when": "deployments[0].author becomes \"bob\"",
+         "outcome": [{"approved": ["deployment d1 fails c"]}]},
+        {"name": "two", "input": input, "outcome": [{"approved": ["deployment d1 fails c"]}]}
+    ]});
+    let found = data_of(&policy);
+    assert_eq!(found.examples[0].problems, found.examples[1].problems);
+    assert!(found.examples[0].variations.as_ref().unwrap().is_empty());
+}

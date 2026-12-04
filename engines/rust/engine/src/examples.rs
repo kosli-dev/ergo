@@ -455,6 +455,13 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
     checking(outcome, report, policy, true)
 }
 
+fn written_wrong(report: &Value) -> bool {
+    report["results"].as_array().is_some_and(|rows| {
+        rows.iter()
+            .any(|row| row["check"] == "$well_formed" && row["passed"] != true)
+    })
+}
+
 fn not_a_status_line(text: &str) -> String {
     format!(
         "can't read the line '{text}': it isn't compliant, not compliant or a requirement of the policy followed by is met, is not met or is not applicable"
@@ -776,13 +783,13 @@ fn varied(
 ) -> (Checked, Vec<Tried>) {
     let mut checked = Checked::default();
     let mut tried = Vec::new();
-    for variation in variations {
-        let one = checking(
-            &example.outcome,
-            reports.next().unwrap_or(&Value::Null),
-            policy,
-            false,
-        );
+    let own: Vec<&Value> = reports.by_ref().take(variations.len()).collect();
+    if let Some(first) = own.first().filter(|report| written_wrong(report)) {
+        checked.problems = checking(&example.outcome, first, policy, false).problems;
+        return (checked, tried);
+    }
+    for (variation, report) in variations.iter().zip(own.into_iter().chain(std::iter::repeat(&Value::Null))) {
+        let one = checking(&example.outcome, report, policy, false);
         if checked.expected.is_empty() {
             checked.expected = one.expected;
         }
