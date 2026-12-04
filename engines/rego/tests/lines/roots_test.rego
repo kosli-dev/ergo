@@ -42,7 +42,7 @@ test_a_root_a_whose_cant_read_stands_in_for_a_value_so_each_item_is_still_read i
 
 test_a_root_read_through_a_subject_key_stands_in_for_a_value_so_each_item_is_still_read if {
 	every pr in [{"key": "b"}, {"key": 3}, {}] {
-		every root in [["$$params", "m", _subject_key_step], ["$$input", "m", _subject_key_step]] {
+		every root in [["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}], ["$$input", "m", {"named_by_field": "\u0003pr\u0003key"}]] {
 			ergo._root_stand_in({"op": "compare", "cmp": "eq", "left": ["v"], "right": root}) == {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["v"]} with input as {"ergo/names": {"ergo/subject": pr}}
 			ergo._root_stand_in({"op": "compare", "cmp": "gte", "left": ["v"], "right": root}) == {"op": "compare", "cmp": "gte", "left": ["v"], "right": {"literal": 0}} with input as {"ergo/names": {"ergo/subject": pr}}
 		}
@@ -51,9 +51,9 @@ test_a_root_read_through_a_subject_key_stands_in_for_a_value_so_each_item_is_sti
 
 test_a_walk_whose_subject_key_isnt_text_takes_the_worst_cause_beside_a_list_or_a_root_that_cant_be_read if {
 	every row in [
-		[{"key": true}, ["$$input", "m", _subject_key_step]],
-		[{"key": 3, "tests": null}, ["$$input", "m", _subject_key_step]],
-		[{"key": "a", "m": [1]}, [`${"alias":"pr","n":0,"of":null,"old":true}`, "m", _subject_key_step]],
+		[{"key": true}, ["$$input", "m", {"named_by_field": "\u0003pr\u0003key"}]],
+		[{"key": 3, "tests": null}, ["$$input", "m", {"named_by_field": "\u0003pr\u0003key"}]],
+		[{"key": "a", "m": [1]}, [`${"alias":"pr","n":0,"of":null,"old":true}`, "m", {"named_by_field": "\u0003pr\u0003key"}]],
 	] {
 		[pr, root] := row
 		check := {"op": "some", "path": ["tests"], "check": {"op": "present", "path": ["x"]}, "if_any": false, "whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": root}]}
@@ -62,14 +62,14 @@ test_a_walk_whose_subject_key_isnt_text_takes_the_worst_cause_beside_a_list_or_a
 }
 
 test_a_root_read_through_a_null_subject_key_has_no_stand_in_because_each_item_says_the_root_it_cant_read if {
-	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["$$params", "m", _subject_key_step]}
+	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}]}
 	ergo._root_stand_in(c) == c with input as {"ergo/names": {"ergo/subject": {"key": null}}}
 	ergo._walk_keyed({"op": "every", "path": ["tests"], "check": {"op": "present", "path": ["x"]}, "whose": [c]}) with input as {"ergo/names": {"ergo/subject": {"key": null}}}
 }
 
 test_a_walk_whose_root_is_read_through_a_subject_key_says_the_root_once_and_then_each_item_it_cant_read if {
 	pr := {"key": "b", "tests": [{"v": 1}, {}]}
-	every row in [[["$$input", "m", _subject_key_step], "$input.m named by pr.key is missing"], [["$$params", "m", _subject_key_step], "$params.m named by pr.key is missing"]] {
+	every row in [[["$$input", "m", {"named_by_field": "\u0003pr\u0003key"}], "$input.m named by pr.key is missing"], [["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}], "$params.m named by pr.key is missing"]] {
 		[root, said] := row
 		whose := {"op": "every", "path": ["tests"], "check": {"op": "present", "path": ["x"]}, "if_any": false, "whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": root}]}
 		that := {"op": "every", "path": ["tests", "v"], "check": {"op": "present", "path": ["x"]}, "if_any": true, "whose": [{"op": "compare", "cmp": "eq", "left": [], "right": root}]}
@@ -670,16 +670,14 @@ test_a_tally_on_a_for_line_reads_a_subject_key_of_its_whose_once_before_any_item
 	}
 }
 
-_subject_key_step := {"named_by_field": "\u0003pr\u0003key"}
-
 test_a_root_read_through_a_subject_key_holding_text_is_read_with_that_key if {
 	every row in [
-		[["$$params", "m", _subject_key_step], "b", "absent"],
-		[["$$params", "m", _subject_key_step], "a", "value"],
-		[["$$params", "n", _subject_key_step], "a", "absent"],
-		[["$$params", "z", _subject_key_step], "a", "null"],
-		[["$$input", "m", _subject_key_step], "b", "absent"],
-		[["$$input", "m", _subject_key_step], "a", "value"],
+		[["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}], "b", "absent"],
+		[["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}], "a", "value"],
+		[["$$params", "n", {"named_by_field": "\u0003pr\u0003key"}], "a", "absent"],
+		[["$$params", "z", {"named_by_field": "\u0003pr\u0003key"}], "a", "null"],
+		[["$$input", "m", {"named_by_field": "\u0003pr\u0003key"}], "b", "absent"],
+		[["$$input", "m", {"named_by_field": "\u0003pr\u0003key"}], "a", "value"],
 	] {
 		[p, key, state] := row
 		pr := {"key": key, "tests": []}
@@ -689,20 +687,20 @@ test_a_root_read_through_a_subject_key_holding_text_is_read_with_that_key if {
 
 test_a_root_of_the_wrong_type_read_through_a_subject_key_is_said_as_not_an_object if {
 	pr := {"key": "a", "tests": []}
-	p := ["$$params", "m", _subject_key_step]
+	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}]
 	ergo._root_read_state(pr, p) == "unusable" with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": 3}
 	ergo._m_root_texts(pr, {"op": "compare", "cmp": "eq", "left": ["v"], "right": p}, "unusable") == ["$params.m is 3, which isn't an object"] with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": 3}
 }
 
 test_the_subject_read_through_its_own_key_is_read_from_the_subject_and_not_from_the_item if {
 	pr := {"key": "a", "a": 1, "tests": [{}]}
-	p := ["${\"alias\":\"pr\",\"n\":0,\"of\":null,\"old\":true}", _subject_key_step]
+	p := ["${\"alias\":\"pr\",\"n\":0,\"of\":null,\"old\":true}", {"named_by_field": "\u0003pr\u0003key"}]
 	ergo._root_read_state({}, p) == "value" with input as {"ergo/names": {"ergo/subject": pr}}
 	ergo._root_read_state({}, p) == "absent" with input as {"ergo/names": {"ergo/subject": object.remove(pr, ["a"])}}
 }
 
 test_a_root_read_through_a_subject_key_is_left_to_the_items_when_the_subject_isnt_known if {
-	ergo._root_read_state({}, ["$x", "m", _subject_key_step]) == "" with input as {"ergo/names": {"x": {"m": {"a": 1}}}}
+	ergo._root_read_state({}, ["$x", "m", {"named_by_field": "\u0003pr\u0003key"}]) == "" with input as {"ergo/names": {"x": {"m": {"a": 1}}}}
 }
 
 test_a_subject_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item_whatever_the_list if {
