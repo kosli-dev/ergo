@@ -1031,3 +1031,36 @@ fn a_policy_written_wrong_still_says_which_heading_names_no_requirement() {
         ]
     );
 }
+
+#[test]
+fn an_example_with_a_when_line_says_once_that_the_policy_is_written_wrong() {
+    let policy = empty_checks_policy();
+    let inputs = [json!({"deployments": []}), json!({"deployments": [1]})];
+    let variations: Vec<Variation> = inputs
+        .iter()
+        .map(|input| Variation {
+            input: input.clone(),
+            edits: Vec::new(),
+        })
+        .collect();
+    let reports: Vec<Value> = inputs
+        .iter()
+        .map(|input| crate::report(input, &policy, &json!({})))
+        .collect();
+    let example = Example {
+        name: "e".to_string(),
+        input: json!({}),
+        params: json!({}),
+        outcome: json!([{"approved": ["deployment d1 fails c"]}]),
+        variations: Some(Ok(variations.clone())),
+    };
+    let (checked, tried) = varied(&example, &variations, &mut reports.iter(), &policy);
+    assert_eq!(
+        checked.problems,
+        [
+            "the policy is written wrong: approved: checks: empty",
+            "can't read the line 'deployment d1 fails c': it names no check of approved",
+        ]
+    );
+    assert!(tried.is_empty());
+}
