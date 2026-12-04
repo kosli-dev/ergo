@@ -741,3 +741,57 @@ fn a_change_that_copies_an_item_says_where_the_copy_sits() {
     );
     assert_eq!(on_xs(2, Kind::Reversed).copy(), None);
 }
+
+#[test]
+fn every_list_a_from_line_walks_to_subjects_identified_by_a_field_gets_no_copied_item() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"release": {"from": "every artifacts.releases", "identified_by": "id"}},
+        "requirements": {}
+    });
+    let input = json!({"artifacts": [
+        {"releases": [{"id": "r1"}]},
+        {"releases": [{"id": "r2"}, {"id": "r3"}]}
+    ]});
+    let base = Base {
+        on: String::new(),
+        input: &input,
+        params: &json!({}),
+        report: &json!({"results": []}),
+        within: None,
+    };
+    let lists: Vec<String> = subject_lists(&policy, &base)
+        .iter()
+        .map(|place| crate::variations::name(place, false))
+        .collect();
+    assert_eq!(
+        lists,
+        vec![
+            "artifacts",
+            "artifacts[0].releases",
+            "artifacts[1].releases"
+        ]
+    );
+}
+
+#[test]
+fn the_rows_of_a_subject_named_by_its_key_are_matched_by_its_place() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"approval": {"from": "every member of evidence whose kind is \"approval\""}},
+        "requirements": {"r": {"subject": "approval", "checks": {"c": "status is \"COMPLETE\""}}}
+    });
+    let input = json!({"evidence": {
+        "build-7": {"kind": "scan", "status": "DONE"},
+        "sign-off": {"kind": "approval", "status": "COMPLETE"}
+    }});
+    let copied = Change {
+        place: vec![key("evidence")],
+        size: 0,
+        kind: Kind::FieldCopied {
+            key: "build-7".to_string(),
+            copy: "build-7 copy".to_string(),
+        },
+    };
+    assert!(found_on(&policy, &input, &copied).is_empty());
+}
