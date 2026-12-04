@@ -831,6 +831,17 @@ pub struct Region {
     pub forms: Vec<(String, CheckLine)>,
 }
 
+impl Region {
+    /// Whether the lines cover the check `check` of the requirement `requirement`, as [outcome.coverage] says.
+    pub fn covers(&self, requirement: &str, check: &str) -> bool {
+        self.compliant
+            || self.requirements.contains(requirement)
+            || self
+                .checks
+                .contains(&(requirement.to_string(), check.to_string()))
+    }
+}
+
 /// The whole outcome of a report made from `policy`, as `ergo report --format outcome` prints it, or why a row can't be shown yet.
 pub fn of(report: &Value, policy: &Value) -> Result<Vec<Item>, String> {
     let whole = Region {

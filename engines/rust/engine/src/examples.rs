@@ -38,6 +38,8 @@ pub struct Checked {
     pub actual: Vec<Item>,
     /// Each check a check line shows, as requirement, check and whether the line says it passes.
     pub shown: BTreeSet<(String, String, bool)>,
+    /// The part of the report the outcome's lines cover.
+    pub region: Region,
 }
 
 /// Says which key is written twice inside `tests`, given the paths that [crate::yaml::repeated_keys] gives, like `the key outcome is written twice in tests.examples[1]`.
@@ -300,6 +302,18 @@ fn changes(
     } else {
         Err(format!("example {name}: {}", problems.join("; ")))
     }
+}
+
+pub(crate) fn lines(policy: &Value, name: &str) -> Changes {
+    let tests = &policy["tests"];
+    let map = tests["examples"]
+        .as_array()?
+        .iter()
+        .find(|one| one["name"] == name)?
+        .as_object()?;
+    let empty = serde_json::Map::new();
+    let values = tests["values"].as_object().unwrap_or(&empty);
+    changes(name, map, values).ok().flatten()
 }
 
 struct Line {
@@ -720,11 +734,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
         let requirement = row["requirement"].as_str().unwrap_or_default();
         let check = row["check"].as_str().unwrap_or_default();
         let out_of_scope = check == "$applies" && row["cause"] == "value";
-        let covered = region.compliant
-            || region.requirements.contains(requirement)
-            || region
-                .checks
-                .contains(&(requirement.to_string(), check.to_string()));
+        let covered = region.covers(requirement, check);
         let again = said.iter().any(|one| std::ptr::eq(*one, row));
         if row["passed"] == true || out_of_scope || !covered || again {
             continue;
@@ -738,6 +748,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
         }
     }
     checked.actual = outcome::part(report, policy, &region);
+    checked.region = region;
     let mut seen = BTreeSet::new();
     let mut kept = true;
     problems.retain(|problem| {
