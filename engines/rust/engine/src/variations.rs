@@ -26,6 +26,12 @@ impl Variation {
             .filter(|edit| matches!(edit, Edit::GoesMissing { .. }))
             .map(Edit::place)
             .collect();
+        let reversed: Vec<Vec<PathStep>> = self
+            .edits
+            .iter()
+            .filter(|edit| matches!(edit, Edit::GoesInReverseOrder { .. }))
+            .map(|edit| moved(edit.place(), &removed))
+            .collect();
         let said: Vec<String> = self
             .edits
             .iter()
@@ -37,10 +43,18 @@ impl Variation {
                     Edit::AppearsAs { value, .. } => format!("added as {}", print(value)),
                     Edit::Gets {
                         path, index, value, ..
-                    } => match found(&self.input, &moved(path, &removed)) {
-                        Some(list) => window(list, *index),
-                        None => return format!("{} gets {}", name(path, false), print(value)),
-                    },
+                    } => {
+                        let place = moved(path, &removed);
+                        match found(&self.input, &now(&self.input, &place, &reversed)) {
+                            Some(Value::Array(items)) if reversed.contains(&place) => {
+                                window(&Value::Array(items.iter().rev().cloned().collect()), *index)
+                            }
+                            Some(list) => window(list, *index),
+                            None => {
+                                return format!("{} gets {}", name(path, false), print(value));
+                            }
+                        }
+                    }
                 };
                 format!("{} is now {now}", name(edit.place(), false))
             })
@@ -67,6 +81,23 @@ fn moved(path: &[PathStep], removed: &[&[PathStep]]) -> Vec<PathStep> {
             key => key.clone(),
         })
         .collect()
+}
+
+fn now(input: &Value, place: &[PathStep], reversed: &[Vec<PathStep>]) -> Vec<PathStep> {
+    let mut out = Vec::new();
+    for (at, step) in place.iter().enumerate() {
+        let flipped = match step {
+            PathStep::Index(index) if reversed.iter().any(|list| list[..] == place[..at]) => {
+                found(input, &out)
+                    .and_then(Value::as_array)
+                    .and_then(|items| items.len().checked_sub(index + 1))
+                    .map(PathStep::Index)
+            }
+            _ => None,
+        };
+        out.push(flipped.unwrap_or_else(|| step.clone()));
+    }
+    out
 }
 
 const WHOLE: usize = 5;
@@ -813,13 +844,39 @@ fn found<'a>(value: &'a Value, place: &[PathStep]) -> Option<&'a Value> {
     })
 }
 
+fn fits_inside(outer: &Edit, inner: &Edit) -> bool {
+    match (outer, inner) {
+        (Edit::GoesInReverseOrder { .. }, Edit::Gets { .. }) => true,
+        (Edit::Gets { path, .. }, Edit::GoesInReverseOrder { path: inner }) => path == inner,
+        (Edit::GoesInReverseOrder { path }, inner) => path[..] != *inner.place(),
+        _ => false,
+    }
+}
+
+fn changed_twice(choice: &Choice) -> Option<&[PathStep]> {
+    let mut edits: Vec<&Edit> = choice.iter().collect();
+    edits.sort_by(|a, b| a.place().cmp(b.place()));
+    let mut open: Vec<&Edit> = Vec::new();
+    for edit in edits {
+        while open
+            .last()
+            .is_some_and(|outer| !edit.place().starts_with(outer.place()))
+        {
+            open.pop();
+        }
+        if let Some(outer) = open.iter().find(|outer| !fits_inside(outer, edit)) {
+            return Some(outer.place());
+        }
+        open.push(edit);
+    }
+    None
+}
+
 fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
-    let mut places: Vec<&[PathStep]> = choice.iter().map(Edit::place).collect();
-    places.sort();
-    if let Some(pair) = places.windows(2).find(|pair| pair[1].starts_with(pair[0])) {
+    if let Some(place) = changed_twice(choice) {
         return Err(format!(
             "{} is changed more than once in one variation",
-            name(pair[0], false)
+            name(place, false)
         ));
     }
     let lost = || "a place that changes is missing".to_string();
@@ -869,9 +926,14 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
             .ok_or_else(lost)?
             .reverse();
     }
+    let (mut edits, last): (Vec<Edit>, Vec<Edit>) = choice
+        .iter()
+        .cloned()
+        .partition(|edit| !matches!(edit, Edit::GoesInReverseOrder { .. }));
+    edits.extend(last);
     Ok(Variation {
         input: changed,
-        edits: choice.clone(),
+        edits,
     })
 }
 
