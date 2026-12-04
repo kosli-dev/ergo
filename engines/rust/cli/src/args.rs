@@ -73,7 +73,7 @@ pub enum Engine {
 }
 
 /// What `ergo test` is asked to run.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct TestOptions {
     /// Path of the policy file that holds the examples, or `-` for standard input.
     pub policy: String,
@@ -91,6 +91,8 @@ pub struct TestOptions {
     pub color: Color,
     /// How many variations of an example with a `when` line the output lists before `and N more`, from `--max-count`: 3 when it isn't given, and `None` for `all`.
     pub max_count: Option<usize>,
+    /// Whether to run the examples again each time a file read changes, from `--watch`.
+    pub watch: bool,
 }
 
 /// The result of reading the command line.
@@ -223,6 +225,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             show,
             color,
             max_count,
+            watch: false,
         }));
     };
     if let Some(extra) = positional.first() {
