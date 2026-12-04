@@ -466,14 +466,31 @@ fn agrees(row: &Value, line: &Line) -> bool {
             .is_none_or(|because| row["message"] == because.as_str())
 }
 
-fn what_it_read(_row: &Value) -> Option<String> {
-    None
+fn what_it_read(row: &Value) -> Option<String> {
+    let read: Vec<String> = row["inputs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|input| {
+            Some(crate::ops::message::is(
+                input["name"].as_str()?,
+                input.get("value")?,
+            ))
+        })
+        .collect();
+    (!read.is_empty()).then(|| read.join(", and "))
 }
 
-fn disagreement(row: &Value, policy: &Value) -> String {
+fn disagreement(row: &Value, policy: &Value) -> Vec<String> {
     match outcome::said(row, policy) {
-        Ok(line) => format!("the report says {line}"),
-        Err(reason) => format!("can't check this yet: {reason}"),
+        Ok(line) => {
+            let mut lines = vec![format!("the report says {line}")];
+            if row["passed"] == true {
+                lines.extend(what_it_read(row).map(|read| format!("  {read}")));
+            }
+            lines
+        }
+        Err(reason) => vec![format!("can't check this yet: {reason}")],
     }
 }
 
@@ -661,7 +678,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value) -> Checked {
             if !agrees(row, line) {
                 agreed = false;
                 said.push(row);
-                problems.push(disagreement(row, policy));
+                problems.extend(disagreement(row, policy));
             }
         }
         if agreed {
@@ -693,7 +710,13 @@ fn checking(outcome: &Value, report: &Value, policy: &Value) -> Checked {
     }
     checked.actual = outcome::part(report, policy, &region);
     let mut seen = BTreeSet::new();
-    problems.retain(|problem| seen.insert(problem.clone()));
+    let mut kept = true;
+    problems.retain(|problem| {
+        if !problem.starts_with("  ") {
+            kept = seen.insert(problem.clone());
+        }
+        kept
+    });
     checked.problems = problems;
     checked
 }

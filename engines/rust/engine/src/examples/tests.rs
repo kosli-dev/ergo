@@ -1296,7 +1296,7 @@ fn a_passed_row_with_a_for_line_input_names_it_as_the_report_does_and_counts_the
         ),
         [
             "the report says deployment d1 passes not_by_author",
-            "  approvers[] is [\"a\", \"b\", \"c\", \"d\", \"e\", and 2 more], and author is \"ann\""
+            "  approvers[] is [\"a\", \"b\", \"c\", and 4 more], and author is \"ann\""
         ]
     );
 }
