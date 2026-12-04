@@ -654,6 +654,13 @@ test_a_root_read_through_a_subject_key_holding_text_is_read_with_that_key if {
 	}
 }
 
+test_a_root_of_the_wrong_type_read_through_a_subject_key_is_said_as_not_an_object if {
+	pr := {"key": "a", "tests": []}
+	p := ["$$params", "m", _subject_key_step]
+	ergo._root_read_state(pr, p) == "unusable" with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": 3}
+	ergo._m_root_texts(pr, {"op": "compare", "cmp": "eq", "left": ["v"], "right": p}, "unusable") == ["$params.m is 3, which isn't an object"] with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": 3}
+}
+
 test_the_subject_read_through_its_own_key_is_read_from_the_subject_and_not_from_the_item if {
 	pr := {"key": "a", "a": 1, "tests": [{}]}
 	p := ["${\"alias\":\"pr\",\"n\":0,\"of\":null,\"old\":true}", _subject_key_step]
