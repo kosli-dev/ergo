@@ -964,9 +964,10 @@ pub fn results(policy: &Value, examples: &[Example], reports: &[Value]) -> (Stri
 }
 
 /// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
-pub fn data(policy: &Value, examples: &[Example], _vary: Vary, reports: &[Value]) -> Results {
+pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value]) -> Results {
     let mut found = Vec::new();
     let mut shown = BTreeSet::new();
+    let every = reports;
     let mut reports = reports.iter();
     for example in examples {
         let (checked, tried) = match &example.variations {
@@ -1028,17 +1029,21 @@ pub fn data(policy: &Value, examples: &[Example], _vary: Vary, reports: &[Value]
             }
         }
     }
+    let findings = match failed {
+        0 => crate::vary::findings(policy, examples, vary, every),
+        _ => Vec::new(),
+    };
     Results {
         summary: Summary {
             examples: found.len(),
             passed: found.len() - failed,
             failed,
             missing: missing.len(),
-            findings: 0,
+            findings: findings.len(),
         },
         examples: found,
         missing,
-        findings: Vec::new(),
+        findings,
     }
 }
 
@@ -1102,6 +1107,18 @@ pub fn results_styled(
             }
         }
     }
+    for finding in &found.findings {
+        match style {
+            None => text.push_str(&format!("finding: {}\n", finding.text)),
+            Some(style) => text.push_str(&format!("{}\n", style.line(Mark::Fail, &finding.text))),
+        }
+        for change in &finding.changes {
+            match style {
+                None => text.push_str(&format!("  {change}\n")),
+                Some(_) => text.push_str(&format!("  {}\n", escape(change))),
+            }
+        }
+    }
     let mut summary = format!(
         "{} example{}: {} passed, {} failed",
         found.summary.examples,
@@ -1112,6 +1129,13 @@ pub fn results_styled(
     if found.summary.missing > 0 {
         summary.push_str(&format!(", {} missing", found.summary.missing));
     }
+    if found.summary.findings > 0 {
+        summary.push_str(&format!(
+            ", {} finding{}",
+            found.summary.findings,
+            if found.summary.findings == 1 { "" } else { "s" }
+        ));
+    }
     match style {
         None => text.push_str(&format!("{summary}\n")),
         Some(style) => {
@@ -1121,11 +1145,12 @@ pub fn results_styled(
             text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
         }
     }
-    let code = if found.summary.failed > 0 || found.summary.missing > 0 {
-        1
-    } else {
-        0
-    };
+    let code =
+        if found.summary.failed > 0 || found.summary.missing > 0 || found.summary.findings > 0 {
+            1
+        } else {
+            0
+        };
     (text, code)
 }
 

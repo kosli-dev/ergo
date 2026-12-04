@@ -1788,7 +1788,12 @@ fn a_finding_has_the_fail_mark_on_a_terminal_and_the_summary_counts_it() {
     let mut first = runs(&examples);
     first.extend(crate::vary::inputs(&examples, Vary::Read));
     let mut reports = build(first);
-    reports.extend(build(crate::vary::runs(&policy, &examples, Vary::Read, &reports)));
+    reports.extend(build(crate::vary::runs(
+        &policy,
+        &examples,
+        Vary::Read,
+        &reports,
+    )));
     let (text, code) = results_styled(
         &policy,
         &examples,
@@ -1815,7 +1820,11 @@ fn the_data_has_the_findings_and_counts_them() {
     let found = run_data(&approvals_policy(), Vary::Read);
     assert_eq!(found.findings.len(), 2);
     assert_eq!(found.summary.findings, 2);
-    assert!(run_data(&approvals_policy(), Vary::None).findings.is_empty());
+    assert!(
+        run_data(&approvals_policy(), Vary::None)
+            .findings
+            .is_empty()
+    );
 }
 
 fn run_data(policy: &Value, vary: Vary) -> Results {
