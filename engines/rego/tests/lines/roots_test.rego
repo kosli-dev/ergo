@@ -41,10 +41,18 @@ test_a_root_a_whose_cant_read_stands_in_for_a_value_so_each_item_is_still_read i
 }
 
 test_a_root_read_through_a_subject_key_stands_in_for_a_value_so_each_item_is_still_read if {
-	every root in [["$$params", "m", _subject_key_step], ["$$input", "m", _subject_key_step]] {
-		ergo._root_stand_in({"op": "compare", "cmp": "eq", "left": ["v"], "right": root}) == {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["v"]}
-		ergo._root_stand_in({"op": "compare", "cmp": "gte", "left": ["v"], "right": root}) == {"op": "compare", "cmp": "gte", "left": ["v"], "right": {"literal": 0}}
+	every pr in [{"key": "b"}, {"key": 3}, {}] {
+		every root in [["$$params", "m", _subject_key_step], ["$$input", "m", _subject_key_step]] {
+			ergo._root_stand_in({"op": "compare", "cmp": "eq", "left": ["v"], "right": root}) == {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["v"]} with input as {"ergo/names": {"ergo/subject": pr}}
+			ergo._root_stand_in({"op": "compare", "cmp": "gte", "left": ["v"], "right": root}) == {"op": "compare", "cmp": "gte", "left": ["v"], "right": {"literal": 0}} with input as {"ergo/names": {"ergo/subject": pr}}
+		}
 	}
+}
+
+test_a_root_read_through_a_null_subject_key_has_no_stand_in_because_each_item_says_the_root_it_cant_read if {
+	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["$$params", "m", _subject_key_step]}
+	ergo._root_stand_in(c) == c with input as {"ergo/names": {"ergo/subject": {"key": null}}}
+	ergo._walk_keyed({"op": "every", "path": ["tests"], "check": {"op": "present", "path": ["x"]}, "whose": [c]}) with input as {"ergo/names": {"ergo/subject": {"key": null}}}
 }
 
 test_a_walk_whose_root_is_read_through_a_subject_key_says_the_root_once_and_then_each_item_it_cant_read if {
