@@ -38,6 +38,8 @@ pub struct Checked {
     pub actual: Vec<Item>,
     /// Each check a check line shows, as requirement, check and whether the line says it passes.
     pub shown: BTreeSet<(String, String, bool)>,
+    /// Each check a check line names that doesn't agree with the report, as requirement and check.
+    pub disagreed: BTreeSet<(String, String)>,
     /// The part of the report the outcome's lines cover.
     pub region: Region,
 }
@@ -728,6 +730,10 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
             checked
                 .shown
                 .insert((line.requirement.clone(), line.check.clone(), line.passes));
+        } else {
+            checked
+                .disagreed
+                .insert((line.requirement.clone(), line.check.clone()));
         }
     }
     for row in rows {
@@ -1006,18 +1012,60 @@ pub fn parts(policy: &Value) -> Vec<Part> {
 }
 
 /// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
-pub fn part_runs(_policy: &Value, _examples: &[Example], _first: &[Value]) -> Vec<PartRun> {
-    Vec::new()
+pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<PartRun> {
+    let mut lined: Vec<(Example, BTreeSet<(String, String)>)> = Vec::new();
+    let mut reports = first.iter();
+    for example in examples {
+        if example.variations.is_some() {
+            continue;
+        }
+        let report = reports.next().unwrap_or(&Value::Null);
+        let given = Some((&example.input, &example.params));
+        let checked = checking(&example.outcome, report, policy, given);
+        let checks = checked.shown.into_iter().map(|(r, c, _)| (r, c)).collect();
+        lined.push((example.clone(), checks));
+    }
+    let mut out = Vec::new();
+    for (index, part) in parts(policy).into_iter().enumerate() {
+        let Some(left) = part.policy else {
+            continue;
+        };
+        let check = (part.requirement, part.check);
+        for (run, checks) in &lined {
+            if checks.contains(&check) {
+                out.push(PartRun {
+                    part: index,
+                    policy: left.clone(),
+                    run: run.clone(),
+                });
+            }
+        }
+    }
+    out
 }
 
-fn undecided(
-    policy: &Value,
-    examples: &[Example],
-    first: &[Value],
-    _reports: &[Value],
-) -> Vec<Part> {
-    let _ = (examples, first);
-    parts(policy)
+fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
+    let given = Some((&run.run.input, &run.run.params));
+    checking(&run.run.outcome, report, &run.policy, given)
+        .disagreed
+        .contains(&(part.requirement.clone(), part.check.clone()))
+}
+
+fn undecided(policy: &Value, examples: &[Example], first: &[Value], reports: &[Value]) -> Vec<Part> {
+    let parts = parts(policy);
+    let mut decided = BTreeSet::new();
+    let ran = part_runs(policy, examples, first);
+    for (run, report) in ran.iter().zip(reports.iter().chain(std::iter::repeat(&Value::Null))) {
+        if decides(run, &parts[run.part], report) {
+            decided.insert(run.part);
+        }
+    }
+    parts
+        .into_iter()
+        .enumerate()
+        .filter(|(index, _)| !decided.contains(index))
+        .map(|(_, part)| part)
+        .collect()
 }
 
 fn third_round<'a>(
