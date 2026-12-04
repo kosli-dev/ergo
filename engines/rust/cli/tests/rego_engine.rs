@@ -885,7 +885,7 @@ fn engine_and_ergo_rego_are_refused_where_they_do_not_go() {
             vec![
                 "report", "--policy", "p.yaml", "--input", "i.json", "--strict",
             ],
-            "--strict only goes with test",
+            "unknown flag '--strict'",
         ),
     ];
     for (all, message) in cases {

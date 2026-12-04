@@ -23,10 +23,7 @@ fn the_commands_list_has_report_and_violations_each_on_its_own_line() {
 #[test]
 fn help_says_what_test_watch_does() {
     let text = help(Some("en_US.UTF-8"));
-    assert!(
-        text.contains("ergo test <policy file> [--strict] [--watch]"),
-        "{text}"
-    );
+    assert!(text.contains("ergo test <policy file> [--watch]"), "{text}");
     assert!(
         text.contains("test --watch runs the examples again each time a file it read changes"),
         "{text}"

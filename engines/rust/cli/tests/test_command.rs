@@ -47,13 +47,14 @@ fn args(args: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn help_lists_test_format_outcome_and_strict_as_experimental() {
+fn help_lists_test_and_format_outcome_as_experimental_and_what_fails_test() {
     let usage = ergo_policy_cli::USAGE;
     for needle in [
-        "\n       ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]\n       ergo report --format pretty ... [--show failed|all] [--color auto|always|never]\n       ergo test <policy file> [--strict] [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]\n       ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]\n",
+        "\n       ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]\n       ergo report --format pretty ... [--show failed|all] [--color auto|always|never]\n       ergo test <policy file> [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]\n       ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]\n",
         "\n  test         experimental: run the examples in a policy\n",
+        "\nExperimental: --format outcome prints the report as outcome lines in YAML,\nready to paste into an example. test also fails when every example passed\nand no example shows a check failing, or none shows it passing.\n",
         "\n--engine rego builds the report with ergo.rego through opa, in place of the\nRust engine, for report, violations and test. The path of ergo.rego is\n--ergo-rego, or ERGO_REGO when that flag isn't given, and it is never looked\nfor on its own. opa is the one on the PATH, or ERGO_OPA when it's set.\n",
-        "\n  1  with --fail, a check failed; with test, an example failed, or --strict and a warning\n",
+        "\n  1  with --fail, a check failed; with test, an example failed or a check is missing\n",
     ] {
         assert!(usage.contains(needle), "{usage}");
     }
@@ -207,7 +208,7 @@ fn format_takes_json_or_outcome_and_outcome_only_with_report() {
             vec!["report", "--format", "outcome", "--compact"],
             "--compact can't go with --format outcome",
         ),
-        (vec!["report", "--strict"], "--strict only goes with test"),
+        (vec!["report", "--strict"], "unknown flag '--strict'"),
     ];
     for (start, message) in cases {
         let mut all = start.clone();
@@ -378,7 +379,7 @@ fn test_refuses_an_outcome_written_wrong_as_it_refuses_a_missing_one() {
 }
 
 #[test]
-fn test_takes_one_policy_file_and_strict() {
+fn test_takes_one_policy_file_and_no_strict() {
     let cases = [
         (vec!["test"], "test needs a policy file"),
         (
@@ -390,8 +391,12 @@ fn test_takes_one_policy_file_and_strict() {
             "--input only goes with report and violations",
         ),
         (
+            vec!["test", "a.yaml", "--strict"],
+            "unknown flag '--strict'",
+        ),
+        (
             vec!["test", "a.yaml", "--strict=yes"],
-            "--strict takes no value",
+            "unknown flag '--strict'",
         ),
     ];
     for (all, message) in cases {
