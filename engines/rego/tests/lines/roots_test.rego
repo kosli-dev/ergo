@@ -703,6 +703,36 @@ test_a_root_read_through_a_subject_key_is_left_to_the_items_when_the_subject_isn
 	ergo._root_read_state({}, ["$x", "m", {"named_by_field": "\u0003pr\u0003key"}]) == "" with input as {"ergo/names": {"x": {"m": {"a": 1}}}}
 }
 
+test_keyed_root_fault_names_a_step_before_the_last_that_isnt_an_object if {
+	p := ["$$input", "m", "a", {"named_by_field": "key"}]
+	ergo._keyed_root_fault({}, p) == {"cause": "unusable", "text": "$input.m is 3, which isn't an object"} with data.ergo_document as {"m": 3}
+	ergo._keyed_root_fault({}, p) == {"cause": "unusable", "text": "$input.m.a is 3, which isn't an object"} with data.ergo_document as {"m": {"a": 3}}
+	ergo._keyed_root_fault({}, p) == {"cause": "absent", "text": "$input.m.a is missing"} with data.ergo_document as {"m": {}}
+	not ergo._keyed_root_fault({}, p) with data.ergo_document as {"m": {"a": {}}}
+}
+
+test_keyed_root_fault_names_a_missing_root_from_input_or_params_by_its_whole_path_and_a_null_step_alone if {
+	ergo._keyed_root_fault({}, ["$$input", "m", "a", {"named_by_field": "key"}]) == {"cause": "absent", "text": "$input.m.a is missing"} with data.ergo_document as {}
+	ergo._keyed_root_fault({}, ["$$input", "d", "m", {"named_by_field": "key"}]) == {"cause": "absent", "text": "$input.d.m is missing"} with data.ergo_document as {}
+	ergo._keyed_root_fault({}, ["$$params", "d", "m", {"named_by_field": "key"}]) == {"cause": "absent", "text": "$params.d.m is missing"} with data.ergo_params as {}
+	ergo._keyed_root_fault({}, ["$$input", "d", "m", {"named_by_field": "key"}]) == {"cause": "null", "text": "$input.d is null"} with data.ergo_document as {"d": null}
+}
+
+test_a_root_read_through_two_subject_keys_that_both_fail_takes_the_worst_cause if {
+	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "\u0003pr\u0003j"}]
+	every row in [
+		[{"j": 3}, "unusable"],
+		[{"key": null, "j": 3}, "unusable"],
+		[{"j": null}, "absent"],
+		[{"key": {}, "j": null}, "unusable"],
+		[{"key": null, "j": null}, "null"],
+	] {
+		[keys, state] := row
+		pr := object.union({"tests": []}, keys)
+		ergo._root_read_state(pr, p) == state with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {}}
+	}
+}
+
 test_a_subject_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item_whatever_the_list if {
 	every line in ["every xs as x", "every xs, if any, as x"] {
 		every xs in [[], [{"m": {"a": 1}}]] {
@@ -710,10 +740,32 @@ test_a_subject_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item_
 				read := object.union({"xs": xs, "tests": []}, pair[0])
 				every assert in ["count of tests whose v equals x named by k is 1", "count of tests whose v equals x.m named by k is 0", "some tests whose v equals x.m named by k exists", "every tests whose v equals x.m named by k, if any, exists"] {
 					check := _subject_written({"for": line, "assert": assert})
-					ergo._for_subject_keys_said(check) == pair[1] with input as {"ergo/names": {"ergo/subject": read}}
+					ergo._for_root_keys_said(check) == pair[1] with input as {"ergo/names": {"ergo/subject": read}}
 				}
 			}
 		}
+	}
+}
+
+test_a_parents_name_as_a_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item if {
+	art := {"id": "a"}
+	every line in ["every xs as x", "every xs, if any, as x"] {
+		every assert in ["count of tests whose v equals x.m named by art is 0", "some tests whose v equals x.m named by art exists"] {
+			check := json.unmarshal(replace(json.marshal(ergo._s_written_check({"for": line, "assert": assert})), `{"named_by_field":"art"}`, `{"named_by":"art"}`))
+			ergo._for_root_keys_said(check) == [["unusable", `art is {"id": "a"}, which isn't text`]] with input as {"ergo/names": {"art": art, "ergo/subject": {"xs": [], "tests": []}}}
+			ergo._for_root_keys_said(check) == [] with input as {"ergo/names": {"art": "a", "ergo/subject": {"xs": [], "tests": []}}}
+		}
+	}
+}
+
+test_a_root_read_through_the_items_key_in_a_for_lines_whose_is_read_once_before_any_item if {
+	every line in ["every tests whose $params.m named by key is 1, if any, as t", "every tests whose v equals $params.m named by key, if any, as t", "every tests whose $params.m named by key exists as t"] {
+		check := ergo._s_written_check({"for": line, "assert": "t exists"})
+		every row in [[{}, "absent", "$params.m is missing"], [{"m": null}, "null", "$params.m is null"], [{"m": 3}, "unusable", "$params.m is 3, which isn't an object"]] {
+			ergo._walk_root_flaw(check, {"tests": []}) == row[1] with data.ergo_params as row[0]
+			ergo._walk_root_msgs(check, {"tests": []}) == [row[2]] with data.ergo_params as row[0]
+		}
+		ergo._walk_root_flaw(check, {"tests": []}) == "" with data.ergo_params as {"m": {}}
 	}
 }
 

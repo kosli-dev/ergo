@@ -97,6 +97,22 @@ test_an_item_names_every_condition_of_its_whose_it_cant_decide_and_not_only_the_
 	"item 1 of es: $params.j is 3, which isn't text" in said
 }
 
+test_a_root_read_through_the_items_key_in_a_whose_is_read_before_any_item_whatever_the_phrase if {
+	root := ["$$params", "m", {"named_by_field": "key"}]
+	every c in [
+		{"op": "compare", "cmp": "eq", "left": ["v"], "right": root},
+		{"op": "compare", "cmp": "gte", "left": root, "right": {"literal": 1}},
+		{"op": "equals", "path": root, "value": 1},
+		{"op": "present", "path": root},
+		{"op": "in", "path": root, "values": {"literal": [1]}},
+	] {
+		every pair in [[{}, {"cause": "absent", "text": "$params.m is missing"}], [{"m": null}, {"cause": "null", "text": "$params.m is null"}], [{"m": 3}, {"cause": "unusable", "text": "$params.m is 3, which isn't an object"}]] {
+			ergo._m_tally_keyed_base({"tests": []}, {"count_of": ["tests"], "whose": [c]}).faults == [pair[1]] with data.ergo_params as pair[0]
+		}
+		not ergo._m_tally_keyed_base({"tests": []}, {"count_of": ["tests"], "whose": [c]}) with data.ergo_params as {"m": {}}
+	}
+}
+
 test_a_count_shows_every_item_it_cant_read_whatever_its_cause_but_not_a_root_or_a_params_item_of_another_cause if {
 	item := {"item": {"i": ["xs", 0]}}
 	ergo._m_record_shown(["absent", "item 1 of xs: v is missing", item], "unusable")
