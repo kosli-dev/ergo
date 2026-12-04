@@ -227,10 +227,11 @@ impl Picking<'_> {
                 }
             }
             Value::Object(fields) => {
-                let add = self.all
+                let add = (self.all
                     || seen.iter().any(|seen| {
                         seen.exact || fields.keys().all(|key| seen.inner.contains_key(key))
-                    });
+                    }))
+                    && !self.skip.contains(place);
                 out.extend(changes_at(value, place, false, add));
                 for (key, field) in fields {
                     place.push(PathStep::Key(key.clone()));
