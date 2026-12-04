@@ -2,6 +2,7 @@
 
 use crate::Failure;
 use crate::pretty::Color;
+use ergo_policy_engine::examples::Vary;
 use ergo_policy_engine::pretty::Show;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -91,6 +92,8 @@ pub struct TestOptions {
     pub max_count: Option<usize>,
     /// Whether to run the examples again each time a file read changes, from `--watch`.
     pub watch: bool,
+    /// Which lists and objects of each input are changed to look for findings, from `--vary`: [Vary::None] when it isn't given.
+    pub vary: Vary,
 }
 
 /// The result of reading the command line.
@@ -229,6 +232,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             color,
             max_count,
             watch,
+            vary: Vary::None,
         }));
     };
     if let Some(extra) = positional.first() {
