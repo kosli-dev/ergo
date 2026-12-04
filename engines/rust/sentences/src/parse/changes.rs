@@ -99,6 +99,19 @@ impl Parser {
                 out.push((line, end));
             }
         }
+        if let Some(end) = self.words(k, "goes in reverse order") {
+            let line = WhenLine::GoesInReverseOrder { path: path.clone() };
+            out.push((line, end));
+        }
+        if let Some(j) = self.lead(k, "appears as") {
+            for (value, end) in self.when_value(j) {
+                let line = WhenLine::AppearsAs {
+                    path: path.clone(),
+                    value,
+                };
+                out.push((line, end));
+            }
+        }
         out
     }
 
