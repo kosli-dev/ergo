@@ -1382,3 +1382,70 @@ fn approved_in_four_eyes(lines: &[&str]) -> Vec<Item> {
         lines.iter().map(|line| line.to_string()).collect(),
     )]
 }
+
+fn absent_ticket_problems(deployment: Value) -> Vec<String> {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"four_eyes": {"subject": "deployment", "checks": {
+            "no_ticket": "ticket does not exist"
+        }}}
+    });
+    let input = json!({"deployments": [deployment]});
+    let report = crate::report(&input, &policy, &json!({}));
+    check(
+        &json!([{"four_eyes": ["deployment d1 fails no_ticket"]}]),
+        &report,
+        &policy,
+    )
+    .problems
+}
+
+#[test]
+fn a_passed_row_that_read_a_missing_field_says_it_is_missing() {
+    assert_eq!(
+        absent_ticket_problems(json!({"id": "d1", "author": "ann"})),
+        [
+            "the report says deployment d1 passes no_ticket",
+            "  ticket is missing"
+        ]
+    );
+}
+
+#[test]
+fn a_passed_row_that_read_a_null_says_it_is_null() {
+    assert_eq!(
+        absent_ticket_problems(json!({"id": "d1", "ticket": null})),
+        [
+            "the report says deployment d1 passes no_ticket",
+            "  ticket is null"
+        ]
+    );
+}
+
+#[test]
+fn a_passed_row_that_read_a_missing_and_a_present_field_says_each_as_it_was() {
+    assert_eq!(
+        what_it_read(&json!({"passed": true, "inputs": [
+            {"name": "approver", "value": null, "locations": ["/deployments/0"]},
+            {"name": "author", "value": "ann", "locations": ["/deployments/0/author"]}
+        ]})),
+        Some("approver is missing, and author is \"ann\"".to_string())
+    );
+}
+
+#[test]
+fn a_name_with_a_line_separator_is_written_escaped_in_what_a_passed_row_read() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "deployment", "checks": {
+            "c": "k.\"a\u{2028}b\" is 1"
+        }}}
+    });
+    let input = json!({"deployments": [{"id": "d1", "k": {"a\u{2028}b": 1}}]});
+    let report = crate::report(&input, &policy, &json!({}));
+    let problems = check(&json!([{"r": ["deployment d1 fails c"]}]), &report, &policy).problems;
+    assert_eq!(problems.len(), 2);
+    assert!(!problems.join("\n").contains('\u{2028}'), "{problems:?}");
+}
