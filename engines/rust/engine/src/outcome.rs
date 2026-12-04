@@ -825,7 +825,7 @@ pub struct Region {
     pub requirements: BTreeSet<String>,
     /// Checks, as requirement and check, as a check line covers one.
     pub checks: BTreeSet<(String, String)>,
-    /// Requirements whose every row is shown, as a group of lines, for a heading that names a check the requirement lacks.
+    /// Requirements whose every row is shown, as a group of lines, because a heading names a check the requirement lacks, like a typo in a check name. A line that is unreadable for another reason adds none.
     pub listed: BTreeSet<String>,
     /// The failing lines an example expects, as requirement and line: a failed row they name is written in the form of its line, with `with cause` and `because` only when the line has them.
     pub forms: Vec<(String, CheckLine)>,

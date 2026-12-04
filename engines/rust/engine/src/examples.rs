@@ -313,6 +313,29 @@ struct Line {
 }
 
 fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, String> {
+    read_line_with(text, requirement, policy, None)
+}
+
+fn names_an_unknown_check(text: &str, requirement: &str, policy: &Value) -> bool {
+    let head = text.find(" because ").map_or(text, |at| &text[..at]);
+    let head = head.find(" with cause").map_or(head, |at| &head[..at]);
+    let Some(check) = [" passes ", " fails "]
+        .iter()
+        .find_map(|verb| head.split_once(verb).map(|(_, rest)| rest))
+    else {
+        return false;
+    };
+    read_line_with(text, requirement, policy, Some(check)).is_ok()
+}
+
+fn read_line_with(
+    text: &str,
+    requirement: &str,
+    policy: &Value,
+    also: Option<&str>,
+) -> Result<Line, String> {
+    let mut checks = outcome::names(&policy["requirements"][requirement]["checks"]);
+    checks.extend(also);
     let line = outcome::read_check_line(
         text,
         requirement,
@@ -320,7 +343,7 @@ fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, Stri
             .as_str()
             .unwrap_or_default(),
         &outcome::names(&policy["subjects"]),
-        &outcome::names(&policy["requirements"][requirement]["checks"]),
+        &checks,
         &crate::ids_by_position(policy),
     )?;
     let ancestors = crate::ancestors(policy, &line.subject);
@@ -589,7 +612,9 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
                     match read_line(text, name, policy) {
                         Ok(line) => lines.push(line),
                         Err(reason) => {
-                            region.listed.insert(name.to_string());
+                            if names_an_unknown_check(text, name, policy) {
+                                region.listed.insert(name.to_string());
+                            }
                             problems.push(format!("can't read the line '{text}': {reason}"));
                         }
                     }
