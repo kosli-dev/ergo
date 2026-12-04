@@ -23,8 +23,8 @@ fn refusal(all: &[&str]) -> String {
 }
 
 #[test]
-fn test_varies_nothing_unless_vary_says_read_or_all() {
-    assert_eq!(vary(&[]), Vary::None);
+fn test_varies_what_the_reports_read_unless_vary_says_none_or_all() {
+    assert_eq!(vary(&[]), Vary::Read);
     assert_eq!(vary(&["--vary", "none"]), Vary::None);
     assert_eq!(vary(&["--vary", "read"]), Vary::Read);
     assert_eq!(vary(&["--vary=all"]), Vary::All);

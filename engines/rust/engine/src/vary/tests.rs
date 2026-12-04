@@ -5,6 +5,11 @@ fn key(name: &str) -> PathStep {
     PathStep::Key(name.to_string())
 }
 
+#[test]
+fn the_default_is_read() {
+    assert_eq!(Vary::default(), Vary::Read);
+}
+
 fn made_at(value: Value, order: bool, add: bool) -> Vec<Value> {
     let input = json!({"xs": value});
     changes_at(&input["xs"], &[key("xs")], order, add)
