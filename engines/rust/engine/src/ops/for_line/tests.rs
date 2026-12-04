@@ -6063,3 +6063,155 @@ fn the_whose_of_the_items_a_tally_keeps_a_field_from_is_a_whose_of_the_sentence_
         );
     }
 }
+
+#[test]
+fn a_sentence_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of_is_in_reads_the_alias()
+ {
+    let scope = crate::lower::Scope::new().with_for_alias("x");
+    let lowered = |text: &str| {
+        crate::lower::lower_assertion(
+            &ergo_policy_sentences::parse_check(text).unwrap().assertions[0],
+            &scope,
+        )
+        .unwrap()
+    };
+    for text in [
+        "count of zw.k that is in $params.m named by x is at most 5",
+        "count of zw whose k is in $params.m named by x is at most 5",
+        "count of zw.k that is in $input.m named by x is at most 5",
+        "count of zw.k that is in $params.m named by x.k is at most 5",
+        "sum of zv.k that is in $params.m named by x is at most 5",
+        "k is in $params.m named by x",
+    ] {
+        assert!(super::reads_alias(&lowered(text), "x"), "{text}");
+    }
+}
+
+fn faults_before_any_item(
+    for_line: &str,
+    sentence: &str,
+    subject: Value,
+    params: Value,
+) -> Vec<(crate::cause::Cause, String)> {
+    let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+    let parsed = ergo_policy_sentences::parse_check(sentence)
+        .unwrap()
+        .assertions;
+    let checked = super::lower_for(
+        &line,
+        &parsed,
+        &["p".to_string()],
+        &crate::lower::Scope::new(),
+    )
+    .unwrap();
+    let crate::ops::Check::For(line) = checked else {
+        panic!("not a for line");
+    };
+    let input = json!({"things": [subject], "m": null});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &input["things"][0],
+            location: crate::path::Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: std::collections::BTreeMap::new(),
+    };
+    let forms = super::root_forms(&line.sentences[0].check);
+    let mut found: Vec<(crate::cause::Cause, String)> =
+        crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, &ctx));
+    for clause in crate::ops::reading_walked_roots(|| {
+        super::sentence_roots_listed(&line.sentences[0].check, &ctx)
+    }) {
+        found.push((clause.cause, clause.text));
+    }
+    found
+}
+
+#[test]
+fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_before_any_item() {
+    for sentence in [
+        "count of zw whose k is in $params.m named by x is at most x.n",
+        "count of zw whose k is in $input.m named by x is at most x.n",
+        "count of zw whose k is in $params.m named by x is at most 5",
+        "count of zw.k that is in $params.m named by x is at most 5",
+        "count of tests whose $params.m named by x.k exists is 0",
+    ] {
+        assert_eq!(
+            faults_before_any_item(
+                "every xs, if any, as x",
+                sentence,
+                json!({"xs": [], "zw": [{"k": 1}], "tests": []}),
+                json!({}),
+            ),
+            vec![],
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn a_root_whose_keys_do_not_read_the_line_alias_is_still_read_before_any_item() {
+    let said = |sentence: &str, subject: Value, params: Value| -> Vec<String> {
+        faults_before_any_item("every xs, if any, as x", sentence, subject, params)
+            .into_iter()
+            .map(|(_, text)| text)
+            .collect()
+    };
+    let subject = json!({"xs": [], "zw": [{"k": 1}], "tests": [], "k": 3});
+    assert!(
+        said(
+            "count of tests whose $params.m named by $params.k exists is 0",
+            subject.clone(),
+            json!({}),
+        )
+        .contains(&"$params.k is missing".to_string())
+    );
+    assert!(
+        said(
+            "count of zw whose k is in $params.m is at most x.n",
+            subject,
+            json!({}),
+        )
+        .contains(&"$params.m is missing".to_string())
+    );
+}
+
+#[test]
+fn a_key_that_isnt_text_and_does_not_read_the_line_alias_fails_the_check_before_any_item() {
+    for (sentence, params, message) in [
+        (
+            "$params.m named by k is at most x.n",
+            json!({"m": {"a": 1}}),
+            "k is 3, which isn't text",
+        ),
+        (
+            "$params.m named by $params.k is at most x.n",
+            json!({"m": {"a": 1}, "k": 3}),
+            "$params.k is 3, which isn't text",
+        ),
+    ] {
+        let row = row_with(
+            "every xs, if any, as x",
+            json!(sentence),
+            json!({"xs": [], "k": 3}),
+            params,
+        );
+        assert_eq!(row["cause"], "unusable", "{sentence}");
+        assert_eq!(row["message"], message, "{sentence}");
+    }
+}
+
+#[test]
+fn an_empty_list_without_if_any_fails_on_the_list_alone_when_a_key_reads_the_line_alias() {
+    let row = row_with(
+        "every xs as x",
+        json!("count of zw whose k is in $params.m named by x is at most x.n"),
+        json!({"xs": [], "zw": [{"k": 1}]}),
+        json!({}),
+    );
+    assert_eq!(row["cause"], "value");
+    assert_eq!(row["message"], "xs is []");
+}

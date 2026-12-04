@@ -223,6 +223,9 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
     }
     match &path.steps[at] {
         Step::Ref(key) => {
+            if super::for_line::path_reads_unbound_alias(key, ctx) {
+                return None;
+            }
             key_flaw(key, ctx)?;
         }
         Step::Field(key)

@@ -183,6 +183,7 @@ pub fn reads_alias(check: &Check, alias: &str) -> bool {
         all_paths(inner)
             .into_iter()
             .chain(inner.paths())
+            .chain(super::lists::right_paths(inner))
             .any(|path| reads_path(path, alias))
     })
 }
@@ -4294,7 +4295,7 @@ fn reads_unbound_alias(check: &Check, ctx: &Ctx) -> bool {
     })
 }
 
-fn path_reads_unbound_alias(path: &Path, ctx: &Ctx) -> bool {
+pub(super) fn path_reads_unbound_alias(path: &Path, ctx: &Ctx) -> bool {
     let start = match &path.start {
         Start::Alias(name) => Some(name),
         Start::Part(part) => match &part.base {
