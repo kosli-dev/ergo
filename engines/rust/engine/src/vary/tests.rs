@@ -1032,3 +1032,64 @@ fn an_example_on_another_input_does_not_acknowledge() {
             .any(|one| one.text.starts_with("on input two_approvers,"))
     );
 }
+
+#[test]
+fn an_example_whose_own_reversal_is_at_the_place_acknowledges_an_order_finding_on_its_own_variation()
+ {
+    let found = signed(json!([
+        {"name": "e1", "input": "two_commits", "for": "every pull_requests as pr, last of pr.commits as c", "when": "c.verified becomes false", "outcome": [{"signed": ["pr 7 fails last"]}]},
+        {"name": "e2", "input": "two_commits", "for": "every pull_requests as pr, last of pr.commits as c", "when": ["c.verified becomes false", "pr.commits goes in reverse order"], "outcome": [{"signed": ["pr 7 passes last"]}]}
+    ]));
+    assert_eq!(found, Vec::<Finding>::new());
+}
+
+#[test]
+fn an_example_whose_own_gets_is_on_the_list_acknowledges_a_copied_item_on_its_own_variation() {
+    let mut policy = approvals(json!([
+        {"name": "dan", "input": "two_approvers", "for": "every pull_requests as pr", "when": "pr.approvers gets \"dan\"", "outcome": [{"approved": ["pr 7 passes two"]}]}
+    ]));
+    policy["requirements"]["approved"]["checks"]["two"] = json!("count of approvers is 3");
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    assert_eq!(
+        findings(&policy, &examples, Vary::Read, &reports),
+        Vec::<Finding>::new()
+    );
+}
+
+#[test]
+fn an_example_whose_own_appears_as_is_on_the_object_acknowledges_a_copied_field_on_its_own_variation()
+ {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {
+            "set": {"subject": "pr", "checks": {"same": "settings equals $params.settings"}}
+        },
+        "tests": {
+            "params": {"settings": {"mode": 1, "level": 2}},
+            "inputs": {"one": {"pull_requests": [{"number": 7, "settings": {"mode": 1}}]}},
+            "examples": [
+                {"name": "more", "input": "one", "for": "every pull_requests as pr", "when": "pr.settings.level appears as 2", "outcome": [{"set": ["pr 7 passes same"]}]}
+            ]
+        }
+    });
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    assert_eq!(
+        findings(&policy, &examples, Vary::Read, &reports),
+        Vec::<Finding>::new()
+    );
+}
+
+#[test]
+fn an_example_whose_own_reversal_is_on_another_list_does_not_acknowledge_an_order_finding_on_its_own_variation()
+ {
+    let found = signed(json!([
+        {"name": "e2", "input": {"pull_requests": [{"number": 7, "commits": [{"sha": "a", "verified": true}, {"sha": "b", "verified": true}]}, {"number": 8, "commits": [{"sha": "c", "verified": true}, {"sha": "d", "verified": true}]}]}, "for": "every pull_requests as pr, last of pr.commits as c", "when": ["c.verified becomes false", "pull_requests goes in reverse order"], "outcome": [{"signed": ["pr 7 fails last", "pr 8 fails last"]}]}
+    ]));
+    assert!(
+        found
+            .iter()
+            .any(|one| one.text.starts_with("on the variation of example e2 ")),
+        "{found:?}"
+    );
+}
