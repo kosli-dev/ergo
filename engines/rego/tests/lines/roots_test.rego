@@ -703,6 +703,21 @@ test_a_root_read_through_a_subject_key_is_left_to_the_items_when_the_subject_isn
 	ergo._root_read_state({}, ["$x", "m", {"named_by_field": "\u0003pr\u0003key"}]) == "" with input as {"ergo/names": {"x": {"m": {"a": 1}}}}
 }
 
+test_a_root_read_through_two_subject_keys_that_both_fail_takes_the_worst_cause if {
+	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "\u0003pr\u0003j"}]
+	every row in [
+		[{"j": 3}, "unusable"],
+		[{"key": null, "j": 3}, "unusable"],
+		[{"j": null}, "absent"],
+		[{"key": {}, "j": null}, "unusable"],
+		[{"key": null, "j": null}, "null"],
+	] {
+		[keys, state] := row
+		pr := object.union({"tests": []}, keys)
+		ergo._root_read_state(pr, p) == state with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {}}
+	}
+}
+
 test_a_subject_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item_whatever_the_list if {
 	every line in ["every xs as x", "every xs, if any, as x"] {
 		every xs in [[], [{"m": {"a": 1}}]] {
