@@ -2941,3 +2941,41 @@ fn a_from_line_without_named_by_each_of_that_ends_at_an_object_says_it_isnt_a_li
     }
     assert_eq!(object_said("xs", &json!([1])), None);
 }
+
+#[test]
+fn placed_lists_every_item_a_subject_is_read_from_with_its_id_and_in_out_of_scope_too() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {
+            "commit": {"from": "every commits whose .ok is true", "identified_by": "sha"},
+            "pull request": {"from": "every commit.pull_requests", "identified_by": "its position"}
+        },
+        "requirements": {}
+    });
+    let input = json!({"commits": [
+        {"sha": "a1", "ok": true, "pull_requests": [{"n": 1}, {"n": 2}]},
+        {"sha": "a2", "ok": false, "pull_requests": [{"n": 3}]}
+    ]});
+    let mut found: Vec<String> = super::placed(&policy, &input, &json!({}))
+        .into_iter()
+        .map(|one| {
+            format!(
+                "{} {} {} {}",
+                one.subject,
+                one.id,
+                json!(one.within),
+                one.location
+            )
+        })
+        .collect();
+    found.sort();
+    assert_eq!(
+        found,
+        vec![
+            "commit \"a1\" null /commits/0",
+            "commit \"a2\" null /commits/1",
+            "pull request 1 {\"commit\":\"a1\"} /commits/0/pull_requests/0",
+            "pull request 2 {\"commit\":\"a1\"} /commits/0/pull_requests/1",
+        ]
+    );
+}

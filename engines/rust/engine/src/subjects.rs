@@ -3730,6 +3730,19 @@ pub fn find_subjects(
     merge(evaluations)
 }
 
+/// An item a subject is read from, in scope or not, with the id and the `in` its rows carry.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Placed {
+    pub subject: String,
+    pub id: Value,
+    pub within: Option<Map<String, Value>>,
+    pub location: String,
+}
+
+pub(crate) fn placed(_policy: &Value, _input: &Value, _params: &Value) -> Vec<Placed> {
+    Vec::new()
+}
+
 fn nothing_readable(name: &str, requirement: &Requirement, params: &Value) -> Evaluation {
     let mut evaluation = no_subjects(name, requirement, params);
     for row in &mut evaluation.min_subjects {
