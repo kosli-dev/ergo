@@ -186,8 +186,6 @@ pub enum Outcome {
     Print(String),
     /// Text for stdout, then a non-zero exit code: 1 when a check failed and 3 when the policy is written wrong or has no requirements.
     PrintAndFail(String, u8),
-    /// `ergo test --watch`: keep running the examples of these options, each time a file they read changes.
-    Watch(args::TestOptions),
 }
 
 /// The exit code `--fail` gives a report: 3 when a `$well_formed` row failed or no check ran, 0 when it's compliant, and 1 otherwise.
@@ -312,16 +310,28 @@ fn test(
     })
 }
 
+/// The options of `ergo test --watch` when `arguments` ask for it, and `None` for any other command line, including a wrong one. [run_with] ignores `--watch` and runs the examples once, so a caller that wants the watch asks here first and then calls [watch_with].
+pub fn watching(arguments: &[String]) -> Option<args::TestOptions> {
+    match args::parse(arguments) {
+        Ok(Parsed::Test(options)) if options.watch => Some(options),
+        _ => None,
+    }
+}
+
 /// Runs the examples of `options`, prints each run to `out` and its failures to `err`, and runs them again each time `wait` returns `true`. It reads the policy again on every run, so a save is read as it is.
 pub fn watch_with(
-    _options: args::TestOptions,
-    _environment: &Environment,
-    _terminal: &Terminal,
-    _out: &mut dyn std::io::Write,
-    _err: &mut dyn std::io::Write,
-    _wait: &mut dyn FnMut() -> bool,
+    options: args::TestOptions,
+    environment: &Environment,
+    terminal: &Terminal,
+    out: &mut dyn std::io::Write,
+    err: &mut dyn std::io::Write,
+    wait: &mut dyn FnMut() -> bool,
 ) -> std::io::Result<()> {
-    Ok(())
+    let files = watch::files(&options, environment);
+    let mut run = || match test(options.clone(), environment, terminal)? {
+        Outcome::Print(text) | Outcome::PrintAndFail(text, _) => Ok(text),
+    };
+    watch::forever(&files, terminal.stdout, &mut run, out, err, wait)
 }
 
 /// Runs the tool for the given arguments, without the program name, with the environment variables in `environment`, and as if stdout were not a terminal, with no `NO_COLOR` and no locale.
@@ -344,7 +354,6 @@ pub fn run_with(
             )));
         }
         Parsed::Run(options) => options,
-        Parsed::Test(options) if options.watch => return Ok(Outcome::Watch(options)),
         Parsed::Test(options) => return test(options, environment, terminal),
     };
     let format = options.stdin_format;

@@ -202,10 +202,12 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             "--max-count",
         ];
         let report_only = values.keys().copied().filter(|v| !shared.contains(v));
-        let report_only = report_only.chain(switches
-            .iter()
-            .copied()
-            .filter(|s| !matches!(*s, "--strict" | "--watch")));
+        let report_only = report_only.chain(
+            switches
+                .iter()
+                .copied()
+                .filter(|s| !matches!(*s, "--strict" | "--watch")),
+        );
         if let Some(flag) = report_only.min() {
             return Err(usage(format!(
                 "{flag} only goes with report and violations"

@@ -1,5 +1,5 @@
 use ergo_policy_cli::args::{Parsed, parse};
-use ergo_policy_cli::{Environment, Outcome, Terminal, run_with, watch_with};
+use ergo_policy_cli::{Environment, Terminal, watch_with, watching};
 use ergo_policy_engine::SPEC;
 use std::fs;
 
@@ -34,13 +34,12 @@ fn args(args: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn run_with_asks_for_a_watch_and_does_not_run_the_examples() {
-    let arguments = args(&["test", "no-such-file.yaml", "--watch"]);
-    let outcome = run_with(&arguments, &Environment::default(), &Terminal::default());
-    match outcome {
-        Ok(Outcome::Watch(options)) => assert_eq!(options.policy, "no-such-file.yaml"),
-        other => panic!("{other:?}"),
-    }
+fn watching_gives_the_options_only_for_test_with_watch() {
+    let options = watching(&args(&["test", "p.yaml", "--watch"])).unwrap();
+    assert_eq!(options.policy, "p.yaml");
+    assert!(watching(&args(&["test", "p.yaml"])).is_none());
+    assert!(watching(&args(&["test", "-", "--stdin-format", "json", "--watch"])).is_none());
+    assert!(watching(&args(&["report", "--watch"])).is_none());
 }
 
 #[test]
@@ -77,8 +76,16 @@ fn a_save_that_fixes_the_policy_changes_the_next_run_and_a_half_saved_file_keeps
     let _ = fs::remove_dir_all(&dir);
     let footer = format!("watching {}, Ctrl-C to stop\n", path.to_str().unwrap());
     assert_eq!(out.matches(&footer).count(), 4, "{out}");
-    assert_eq!(out.matches("1 example: 1 passed, 0 failed").count(), 2, "{out}");
-    assert_eq!(out.matches("1 example: 0 passed, 1 failed").count(), 1, "{out}");
+    assert_eq!(
+        out.matches("1 example: 1 passed, 0 failed").count(),
+        2,
+        "{out}"
+    );
+    assert_eq!(
+        out.matches("1 example: 0 passed, 1 failed").count(),
+        1,
+        "{out}"
+    );
     assert_eq!(err.lines().count(), 1, "{err}");
     assert!(err.starts_with("ergo: the policy file"), "{err}");
 }

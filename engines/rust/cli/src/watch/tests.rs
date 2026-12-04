@@ -93,6 +93,21 @@ fn a_save_changes_the_stamp_and_a_missing_file_has_none() {
     assert_ne!(stamps(&files), before);
 }
 
+#[test]
+fn waiting_ends_soon_after_a_save() {
+    let path = temp("wait.yaml", "a");
+    let files = [path.clone()];
+    let mut wait = until_changed(&files);
+    let writer = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        fs::write(&path, "changed").unwrap();
+    });
+    let started = std::time::Instant::now();
+    assert!(wait());
+    writer.join().unwrap();
+    assert!(started.elapsed() < std::time::Duration::from_secs(2));
+}
+
 fn run_loop(terminal: bool, outcomes: Vec<Result<String, Failure>>) -> (String, String) {
     let mut outcomes = outcomes.into_iter();
     let mut run = || outcomes.next().unwrap();
