@@ -1594,3 +1594,207 @@ fn appears_as_counts_one_variation_for_the_limit() {
         Err("p.b is already there".to_string())
     );
 }
+
+#[test]
+fn a_list_goes_in_reverse_order_after_the_changes_inside_it() {
+    let input = json!({"pull_requests": [{"commits": [
+        {"sha": "a", "verified": true},
+        {"sha": "b", "verified": true}
+    ]}]});
+    let lines = ["c.verified becomes false", "pr.commits goes in reverse order"];
+    let for_line = Some("every pull_requests as pr, last of pr.commits as c");
+    assert_eq!(
+        run_lines(for_line, &lines, &input, &json!({}))
+            .unwrap()
+            .into_iter()
+            .map(|variation| variation.input)
+            .collect::<Vec<_>>(),
+        [json!({"pull_requests": [{"commits": [
+            {"sha": "b", "verified": false},
+            {"sha": "a", "verified": true}
+        ]}]})]
+    );
+    assert_eq!(
+        lines_said(for_line, &lines, input),
+        ["pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now in reverse order"]
+    );
+    assert_eq!(
+        run_lines(
+            None,
+            &["one of xs goes missing", "xs goes in reverse order"],
+            &json!({"xs": [1, 2, 3]}),
+            &json!({})
+        )
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.input)
+        .collect::<Vec<_>>(),
+        [json!({"xs": [3, 2]}), json!({"xs": [3, 1]}), json!({"xs": [2, 1]})]
+    );
+}
+
+#[test]
+fn a_list_goes_in_reverse_order_after_the_value_it_gets_is_added_and_is_said_last() {
+    let lines = ["xs goes in reverse order", "xs gets 0"];
+    let input = json!({"xs": [1, 2]});
+    assert_eq!(
+        run_lines(None, &lines, &input, &json!({}))
+            .unwrap()
+            .into_iter()
+            .map(|variation| variation.input)
+            .collect::<Vec<_>>(),
+        [json!({"xs": [2, 1, 0]}), json!({"xs": [2, 0, 1]}), json!({"xs": [0, 2, 1]})]
+    );
+    assert_eq!(
+        lines_said(None, &lines, input),
+        [
+            "xs is now [0, 1, 2], and xs is now in reverse order",
+            "xs is now [1, 0, 2], and xs is now in reverse order",
+            "xs is now [1, 2, 0], and xs is now in reverse order",
+        ]
+    );
+}
+
+#[test]
+fn a_list_goes_in_reverse_order_where_an_earlier_item_went_missing() {
+    let input = json!({"prs": [{"c": [1, 2]}, {"c": [3, 4]}]});
+    let lines = ["first of prs goes missing", "prs[1].c goes in reverse order"];
+    assert_eq!(
+        run_lines(None, &lines, &input, &json!({}))
+            .unwrap()
+            .into_iter()
+            .map(|variation| variation.input)
+            .collect::<Vec<_>>(),
+        [json!({"prs": [{"c": [4, 3]}]})]
+    );
+    assert_eq!(
+        lines_said(None, &lines, input),
+        ["prs[0] is now missing, and prs[1].c is now in reverse order"]
+    );
+}
+
+#[test]
+fn lists_inside_a_list_go_in_reverse_order_and_so_does_the_list() {
+    let input = json!({"prs": [{"c": [1, 2]}, {"c": [3, 4]}]});
+    assert_eq!(
+        run_lines(
+            None,
+            &[
+                "prs goes in reverse order",
+                "prs[0].c goes in reverse order",
+                "prs[1].c goes in reverse order"
+            ],
+            &input,
+            &json!({})
+        )
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.input)
+        .collect::<Vec<_>>(),
+        [json!({"prs": [{"c": [4, 3]}, {"c": [2, 1]}]})]
+    );
+}
+
+#[test]
+fn a_gets_inside_a_list_that_goes_in_reverse_order_shows_the_list_it_added_to() {
+    let lines = ["prs[0].c gets 0", "prs goes in reverse order"];
+    let input = json!({"prs": [{"c": [1]}, {"c": [2]}]});
+    assert_eq!(
+        run_lines(None, &lines, &input, &json!({}))
+            .unwrap()
+            .into_iter()
+            .map(|variation| variation.input)
+            .collect::<Vec<_>>(),
+        [
+            json!({"prs": [{"c": [2]}, {"c": [0, 1]}]}),
+            json!({"prs": [{"c": [2]}, {"c": [1, 0]}]})
+        ]
+    );
+    assert_eq!(
+        lines_said(None, &lines, input),
+        [
+            "prs[0].c is now [0, 1], and prs is now in reverse order",
+            "prs[0].c is now [1, 0], and prs is now in reverse order",
+        ]
+    );
+}
+
+#[test]
+fn a_list_that_goes_in_reverse_order_fits_no_other_change_to_it_or_around_it() {
+    for (lines, input, place) in [
+        (
+            vec!["xs goes in reverse order", "xs goes in reverse order"],
+            json!({"xs": [1, 2]}),
+            "xs",
+        ),
+        (
+            vec!["xs goes missing", "xs goes in reverse order"],
+            json!({"xs": [1, 2]}),
+            "xs",
+        ),
+        (
+            vec!["xs goes in reverse order", "xs becomes 1"],
+            json!({"xs": [1, 2]}),
+            "xs",
+        ),
+        (
+            vec!["xs gets 0", "xs gets 1", "xs goes in reverse order"],
+            json!({"xs": [1, 2]}),
+            "xs",
+        ),
+        (
+            vec!["p becomes 1", "p.xs goes in reverse order"],
+            json!({"p": {"xs": [1, 2]}}),
+            "p",
+        ),
+        (
+            vec!["prs gets 1", "prs[0].c goes in reverse order"],
+            json!({"prs": [{"c": [1, 2]}]}),
+            "prs",
+        ),
+        (
+            vec!["p goes missing", "p.b appears as 1"],
+            json!({"p": {}}),
+            "p",
+        ),
+        (
+            vec!["p.b appears as 1", "p.b appears as 2"],
+            json!({"p": {}}),
+            "p.b",
+        ),
+    ] {
+        assert_eq!(
+            lines_refusal(None, &lines, input),
+            format!(
+                "the change doesn't fit the input: {place} is changed more than once in one variation"
+            ),
+            "{lines:?}"
+        );
+    }
+}
+
+#[test]
+fn a_field_appears_beside_other_changes_and_inside_a_list_that_goes_in_reverse_order() {
+    let input = json!({"xs": [{"a": 1}, {"a": 2}]});
+    assert_eq!(
+        run_lines(
+            Some("every xs as x"),
+            &["x.b appears as 0", "x.a becomes 5"],
+            &input,
+            &json!({})
+        )
+        .unwrap()
+        .into_iter()
+        .map(|variation| variation.input)
+        .collect::<Vec<_>>(),
+        [json!({"xs": [{"a": 5, "b": 0}, {"a": 5, "b": 0}]})]
+    );
+    assert_eq!(
+        lines_said(
+            None,
+            &["xs[0].b appears as 0", "xs goes in reverse order"],
+            input
+        ),
+        ["xs[0].b is now added as 0, and xs is now in reverse order"]
+    );
+}
