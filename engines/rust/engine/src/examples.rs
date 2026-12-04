@@ -455,6 +455,46 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
     checking(outcome, report, policy, true)
 }
 
+fn not_a_status_line(text: &str) -> String {
+    format!(
+        "can't read the line '{text}': it isn't compliant, not compliant or a requirement of the policy followed by is met, is not met or is not applicable"
+    )
+}
+
+fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
+    let items = match shape(outcome) {
+        Ok(items) => items,
+        Err(problem) => return vec![problem],
+    };
+    let requirements = &policy["requirements"];
+    let mut problems = Vec::new();
+    for item in &items {
+        match item {
+            Item::Line(text) if text == "compliant" || text == "not compliant" => {}
+            Item::Line(text) => {
+                if requirement_line(text, requirements).is_none() {
+                    problems.push(not_a_status_line(text));
+                }
+            }
+            Item::Group(text, group) => match heading(text, requirements) {
+                Err(problem) => problems.push(problem),
+                Ok(None) => problems.push(format!("no requirement is called {text}")),
+                Ok(Some((_, None))) if group.is_empty() => {
+                    problems.push(format!("the heading {text} lists no lines"))
+                }
+                Ok(Some((name, _))) => {
+                    for text in group {
+                        if let Err(reason) = read_line(text, name, policy) {
+                            problems.push(format!("can't read the line '{text}': {reason}"));
+                        }
+                    }
+                }
+            },
+        }
+    }
+    problems
+}
+
 fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Checked {
     let mut checked = Checked::default();
     let rows = report["results"]
@@ -474,6 +514,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
         }
     }
     if !checked.problems.is_empty() {
+        checked.problems.extend(unreadable(outcome, policy));
         return checked;
     }
     checked.expected = match shape(outcome) {
@@ -511,9 +552,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
             }
             Item::Line(text) => match requirement_line(text, &report["requirements"]) {
                 Some((name, words)) => status(name, words, &mut problems),
-                None => problems.push(format!(
-                    "can't read the line '{text}': it isn't compliant, not compliant or a requirement of the policy followed by is met, is not met or is not applicable"
-                )),
+                None => problems.push(not_a_status_line(text)),
             },
             Item::Group(text, group) => {
                 let name = match heading(text, &report["requirements"]) {
