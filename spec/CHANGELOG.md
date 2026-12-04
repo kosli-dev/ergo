@@ -26,6 +26,8 @@ Each version says whether reports changed, so that anyone who only stores report
 
 - Experimental: a check that no example shows failing, or none shows passing, fails the run, and a runner lists these only when every example passed, like `missing: no example shows approver_set of approved passing` ([outcome.missing](semantics.md#examples), which was `outcome.warnings`). They used to be warnings that failed nothing unless the runner was asked to. While an example fails, a runner lists none, because the count leaves out the lines of a failed example. Reports don't change: a report ignores `tests`.
 
+- A path read through a `named by` key that is the `for` line's alias, like `$params.m named by x.k`, is read with each item, the part before the key included, so on an empty list with `, if any,` a sentence that reads it is left out, whether or not `$params.m` can be read ([for.roots](semantics.md#for)). A case said it was read once, before any item, and failed when it couldn't be read. Reports change for such a sentence in the Rust engine.
+
 ## 0.8
 
 ### New
