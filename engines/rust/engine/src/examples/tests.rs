@@ -1840,3 +1840,71 @@ fn run_data(policy: &Value, vary: Vary) -> Results {
     reports.extend(build(crate::vary::runs(policy, &examples, vary, &reports)));
     data(policy, &examples, vary, &reports)
 }
+
+fn reviewed_policy(examples: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pull_request": {"from": "pull_requests", "identified_by": "id"}},
+        "requirements": {"four_eyes": {"subject": "pull_request", "checks": {
+            "reviewed": {"any_of": {
+                "authors": "authors_known is true",
+                "approvers": "approvers_known is true"
+            }}
+        }}},
+        "tests": {"examples": examples}
+    })
+}
+
+fn pull_request(name: &str, id: u32, authors: bool, approvers: bool, passes: bool) -> Value {
+    json!({
+        "name": name,
+        "input": {"pull_requests": [{"id": id, "authors_known": authors, "approvers_known": approvers}]},
+        "outcome": [{"four_eyes": [format!("pull_request {id} {} reviewed", if passes { "passes" } else { "fails" })]}]
+    })
+}
+
+fn every_report(policy: &Value, examples: &[Example], vary: Vary) -> Vec<Value> {
+    let build = |runs: Vec<Example>| -> Vec<Value> {
+        runs.iter()
+            .map(|e| crate::report(&e.input, policy, &e.params))
+            .collect()
+    };
+    let mut first = runs(examples);
+    first.extend(crate::vary::inputs(examples, vary));
+    let mut reports = build(first);
+    let second = crate::vary::runs(policy, examples, vary, &reports);
+    reports.extend(build(second));
+    let third = part_runs(policy, examples, &reports);
+    reports.extend(
+        third
+            .iter()
+            .map(|one| crate::report(&one.run.input, &one.policy, &one.run.params)),
+    );
+    reports
+}
+
+fn alone(policy: &Value) -> Vec<String> {
+    let examples = read(policy, true).unwrap();
+    let reports = every_report(policy, &examples, Vary::None);
+    let found = data(policy, &examples, Vary::None, &reports);
+    found
+        .missing
+        .into_iter()
+        .filter(|line| line.ends_with(" alone"))
+        .collect()
+}
+
+#[test]
+fn an_option_that_no_example_shows_holding_alone_is_listed_as_missing() {
+    let policy = reviewed_policy(json!([
+        pull_request("both hold", 7, true, true, true),
+        pull_request("neither holds", 9, false, false, false)
+    ]));
+    assert_eq!(
+        alone(&policy),
+        vec![
+            "no example shows option approvers of reviewed of four_eyes passing alone",
+            "no example shows option authors of reviewed of four_eyes passing alone"
+        ]
+    );
+}
