@@ -46,6 +46,7 @@ mod sentence_problems;
 mod subjects;
 mod value;
 mod variations;
+pub mod vary;
 pub mod yaml;
 
 use policy::{Policy, Problems};
