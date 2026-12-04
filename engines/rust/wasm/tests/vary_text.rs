@@ -144,8 +144,8 @@ fn results_of_a_vary_fail_when_the_report_of_an_input_as_written_is_null() {
     let second = parsed(example_second_runs_text(&policy, "read", &first));
     reports.extend(build(&policy, &second));
     reports[1] = Value::Null;
-    let message = example_results_text(&policy, &Value::Array(reports).to_string(), "read")
-        .unwrap_err();
+    let message =
+        example_results_text(&policy, &Value::Array(reports).to_string(), "read").unwrap_err();
     assert_eq!(
         message,
         "the report of the input as written of example two approvers are enough is missing"
