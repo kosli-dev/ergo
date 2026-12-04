@@ -43,7 +43,7 @@ fn vary_is_refused_with_another_value_and_outside_test() {
 }
 
 const POLICY: &str = r#"
-ergo_spec: v0.9-dev
+ergo_spec: "{{spec}}"
 subjects:
   pr:
     from: pull_requests
@@ -96,7 +96,7 @@ mod tempfile_path {
             std::thread::current().id()
         );
         let path = std::env::temp_dir().join(name.replace(['(', ')'], ""));
-        std::fs::write(&path, text.replace("v0.9-dev", ergo_policy_engine::SPEC)).unwrap();
+        std::fs::write(&path, text.replace("{{spec}}", ergo_policy_engine::SPEC)).unwrap();
         Path(path)
     }
 }
