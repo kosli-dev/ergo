@@ -112,7 +112,7 @@ Usage: ergo <command> --policy <file> --input <file> [--params <file>] [--compac
        ergo report|violations ... --policy|--input|--params - --stdin-format json|yaml
        ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]
        ergo report --format pretty ... [--show failed|all] [--color auto|always|never]
-       ergo test <policy file> [--strict] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
+       ergo test <policy file> [--strict] [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]
        ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]
 
 Commands:
@@ -131,6 +131,12 @@ The output is pretty-printed with sorted keys; --compact prints one line.
 Experimental: --format outcome prints the report as outcome lines in YAML,
 ready to paste into an example. test --strict also fails when no example
 shows a check failing, or none shows it passing.
+
+test --watch runs the examples again each time a file it read changes: the
+policy and, with --engine rego, the ergo.rego file. It clears a terminal before
+each run, prints an empty line between runs when piped, names the files it
+watches, keeps going after a file that doesn't read, and stops with Ctrl-C. It
+can't watch a policy read from standard input.
 
 Under a failed example with a when line, test lists the variations that
 broke it, the first 3, then \"and N more\". With --show all on a terminal it
