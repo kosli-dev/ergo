@@ -115,7 +115,6 @@ fn changes_at(value: &Value, place: &[PathStep], order: bool, add: bool) -> Vec<
 #[derive(Default)]
 struct Seen {
     exact: bool,
-    whole: bool,
     inner: BTreeMap<String, Seen>,
 }
 
@@ -138,35 +137,26 @@ fn token(step: &PathStep) -> String {
     }
 }
 
-fn held_whole(input: &Value, location: &str, value: &Value) -> bool {
-    match input.pointer(location) {
-        Some(at) if at.is_array() || at.is_object() => {
-            value == at || value.as_array().is_some_and(|values| values.contains(at))
-        }
-        _ => false,
-    }
-}
-
-fn gather(value: &Value, seen: &mut Seen, input: &Value) {
+fn gather(value: &Value, seen: &mut Seen) {
     match value {
         Value::Object(fields) => {
             for (key, inner) in fields {
                 if let ("locations", Value::Array(locations)) = (key.as_str(), inner) {
-                    for location in locations.iter().filter_map(Value::as_str) {
-                        let Some(tokens) = tokens(location) else {
-                            continue;
-                        };
+                    for tokens in locations
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .filter_map(tokens)
+                    {
                         let node = tokens.into_iter().fold(&mut *seen, |node, token| {
                             node.inner.entry(token).or_default()
                         });
                         node.exact = true;
-                        node.whole |= held_whole(input, location, &value["value"]);
                     }
                 }
-                gather(inner, seen, input);
+                gather(inner, seen);
             }
         }
-        Value::Array(items) => items.iter().for_each(|item| gather(item, seen, input)),
+        Value::Array(items) => items.iter().for_each(|item| gather(item, seen)),
         _ => {}
     }
 }
@@ -192,14 +182,6 @@ impl Picking<'_> {
     ) {
         if !self.on_the_way(place) {
             return;
-        }
-        if !self.all && seen.iter().any(|seen| seen.whole) {
-            let whole = Picking {
-                all: true,
-                within: self.within,
-                skip: self.skip,
-            };
-            return whole.walk(value, place, seen, out);
         }
         let inner = |key: &str| -> Vec<&Seen> {
             seen.iter().filter_map(|seen| seen.inner.get(key)).collect()
@@ -257,7 +239,7 @@ fn picked(
         .iter()
         .map(|row| {
             let mut seen = Seen::default();
-            gather(row, &mut seen, input);
+            gather(row, &mut seen);
             seen
         })
         .collect();
