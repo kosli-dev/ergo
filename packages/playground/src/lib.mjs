@@ -161,3 +161,10 @@ export const policyCounts = (policy) => {
   const requirements = entries(policy?.requirements);
   return { requirements: requirements.length, checks: requirements.reduce((n, r) => n + entries(r?.checks).length, 0) };
 };
+
+export const varyNotice = (found) => {
+  const { failed, missing, findings } = found.summary;
+  if (findings > 0) return null;
+  if (failed > 0 || missing > 0) return "Findings are shown when every example passes and none is missing.";
+  return "No findings: the examples held on every other input.";
+};

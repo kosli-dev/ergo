@@ -9,7 +9,7 @@ import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
 import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable, readReportShow } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts } from "./lib.mjs";
+import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -643,7 +643,7 @@ const runVaried = () => {
   }
 };
 
-const viewExamples = (into) => {
+const viewExamples = (into, refocus = false) => {
   const run = el("div", "run");
   const allLabel = el("label", "check");
   const allBox = el("input");
@@ -666,7 +666,7 @@ const viewExamples = (into) => {
       tryButton.textContent = "Trying other inputs...";
       setTimeout(() => {
         runVaried();
-        viewExamples(into);
+        viewExamples(into, true);
       }, 0);
     });
     run.append(tryButton);
@@ -687,9 +687,15 @@ const viewExamples = (into) => {
       out.append(row);
     }
     run.append(out);
-    if (tried && tried.found && tried.found.findings.length === 0) run.append(el("p", "notice info", "No findings: the examples held on every other input."));
+    const notice = tried && tried.found ? varyNotice(tried.found) : null;
+    if (notice) {
+      const status = el("p", "notice info", notice);
+      status.setAttribute("role", "status");
+      run.append(status);
+    }
   }
   into.replaceChildren(run);
+  if (refocus) run.querySelector("button.ghost")?.focus();
 };
 
 const NOTES = {
