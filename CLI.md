@@ -469,7 +469,7 @@ missing: no example shows option authors of reviewed of four_eyes passing alone
 1 example: 1 passed, 0 failed, 2 missing
 ```
 
-`ergo test` builds the report again with each option left out of the policy. An option is shown when a check line of an example that passed stops agreeing without it. Here `7` holds both options and `8` neither, so leaving out one option changes nothing. Add a pull request where only the authors hold and one where only the approvers do:
+`ergo test` builds the report again with each option left out of the policy. An option is shown when, without it, a check line of an example that passed no longer agrees on whether its row passed, or a row it covers fails with no line naming it. What `because` and `with cause` say doesn't count. Here `7` holds both options and `8` neither, so leaving out one option changes nothing. Add a pull request where only the authors hold and one where only the approvers do:
 
 <!-- ergo-run: cli-parts-green role=file path=policy.yaml normalise=ergo_spec -->
 
