@@ -1131,7 +1131,7 @@ fn turned_example(name: &str, outcome: Value, for_line: &str) -> Value {
 
 #[test]
 fn an_example_with_equal_lines_and_another_outcome_acknowledges_a_finding_on_the_others_variation()
- {
+{
     let without = signed_with_other(json!([
         unsigned_example(),
         turned_example("e2", json!([{"other": ["pr 7 passes has"]}]), FOR_LAST)

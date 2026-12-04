@@ -906,7 +906,7 @@ passed: one approver is not
 2 examples: 2 passed, 0 failed
 ```
 
-A finding that is right, because the policy is meant to depend on that change, is acknowledged by an example. An example on the same input acknowledges a finding when one of its `when` lines makes the same kind of change at the same place, and its outcome lines cover the row the finding names: `goes in reverse order` for a list in another order, `gets` for one more item in a list, like `pr.approvers gets "dan"` for a copied approver, and `appears as` for one more field in an object. On a variation of an example with a `when` line, the example that acknowledges has the same `for` line and the same `when` lines, and one more of the right kind. With this policy in `signed.yaml`, where only the last commit has to be verified:
+A finding that is right, because the policy is meant to depend on that change, is acknowledged by an example. An example on the same input acknowledges a finding when one of its `when` lines makes the same kind of change at the same place, and its outcome lines cover the row the finding names: `goes in reverse order` for a list in another order, `gets` for one more item in a list, like `pr.approvers gets "dan"` for a copied approver, and `appears as` for one more field in an object. On a variation of an example with a `when` line, the example that acknowledges has the same `for` line and the same `when` lines, and a line of the right kind at that place, among them or one more. With this policy in `signed.yaml`, where only the last commit has to be verified:
 
 <!-- ergo-run: cli-vary-ack-one,cli-vary-ack role=file path=signed.yaml normalise=ergo_spec -->
 
