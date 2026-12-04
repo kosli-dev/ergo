@@ -1,0 +1,169 @@
+use super::*;
+use crate::args::{Parsed, parse};
+use std::fs;
+
+fn options(arguments: &[&str]) -> TestOptions {
+    let arguments: Vec<String> = arguments.iter().map(|a| a.to_string()).collect();
+    match parse(&arguments) {
+        Ok(Parsed::Test(options)) => options,
+        other => panic!("{other:?}"),
+    }
+}
+
+fn temp(name: &str, text: &str) -> String {
+    let dir = std::env::temp_dir().join(format!("ergo-watch-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join(name);
+    fs::write(&path, text).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+#[test]
+fn the_policy_is_the_only_file_the_rust_engine_reads() {
+    let files = files(
+        &options(&["test", "policy.yaml", "--watch"]),
+        &Environment::default(),
+    );
+    assert_eq!(files, ["policy.yaml"]);
+}
+
+#[test]
+fn the_ergo_rego_file_is_watched_with_the_rego_engine() {
+    let files = files(
+        &options(&[
+            "test",
+            "policy.yaml",
+            "--watch",
+            "--engine",
+            "rego",
+            "--ergo-rego",
+            "ergo.rego",
+        ]),
+        &Environment::default(),
+    );
+    assert_eq!(files, ["policy.yaml", "ergo.rego"]);
+}
+
+#[test]
+fn the_ergo_rego_file_comes_from_the_environment_when_the_flag_is_not_given() {
+    let environment = Environment {
+        ergo_rego: Some("/x/ergo.rego".to_string()),
+        opa: None,
+    };
+    let files = files(
+        &options(&["test", "p.yaml", "--watch", "--engine", "rego"]),
+        &environment,
+    );
+    assert_eq!(files, ["p.yaml", "/x/ergo.rego"]);
+}
+
+#[test]
+fn a_terminal_is_cleared_before_every_run() {
+    assert_eq!(lead(true, true), "\u{1b}[2J\u{1b}[H");
+    assert_eq!(lead(true, false), "\u{1b}[2J\u{1b}[H");
+}
+
+#[test]
+fn a_pipe_gets_an_empty_line_between_runs_and_nothing_before_the_first() {
+    assert_eq!(lead(false, true), "");
+    assert_eq!(lead(false, false), "\n");
+}
+
+#[test]
+fn the_footer_names_the_files() {
+    assert_eq!(
+        footer(&["policy.yaml".to_string()]),
+        "watching policy.yaml, Ctrl-C to stop\n"
+    );
+    assert_eq!(
+        footer(&["policy.yaml".to_string(), "ergo.rego".to_string()]),
+        "watching policy.yaml and ergo.rego, Ctrl-C to stop\n"
+    );
+}
+
+#[test]
+fn a_save_changes_the_stamp_and_a_missing_file_has_none() {
+    let path = temp("stamp.yaml", "a");
+    let files = [path.clone(), format!("{path}.missing")];
+    let before = stamps(&files);
+    assert!(before[0].is_some());
+    assert_eq!(before[1], None);
+    assert_eq!(stamps(&files), before);
+    fs::write(&path, "ab").unwrap();
+    assert_ne!(stamps(&files), before);
+}
+
+fn run_loop(terminal: bool, outcomes: Vec<Result<Outcome, Failure>>) -> (String, String) {
+    let mut outcomes = outcomes.into_iter();
+    let mut run = || outcomes.next().unwrap();
+    let mut waits = 0;
+    let mut wait = || {
+        waits += 1;
+        waits < 3
+    };
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    forever(
+        &["policy.yaml".to_string()],
+        terminal,
+        &mut run,
+        &mut out,
+        &mut err,
+        &mut wait,
+    )
+    .unwrap();
+    (
+        String::from_utf8(out).unwrap(),
+        String::from_utf8(err).unwrap(),
+    )
+}
+
+#[test]
+fn every_run_prints_its_output_and_the_footer_and_the_loop_ends_when_wait_says_stop() {
+    let (out, err) = run_loop(
+        false,
+        vec![
+            Ok(Outcome::Print("one\n".to_string())),
+            Ok(Outcome::PrintAndFail("two\n".to_string(), 1)),
+            Ok(Outcome::Print("three\n".to_string())),
+        ],
+    );
+    let footer = "watching policy.yaml, Ctrl-C to stop\n";
+    assert_eq!(
+        out,
+        format!("one\n{footer}\ntwo\n{footer}\nthree\n{footer}")
+    );
+    assert_eq!(err, "");
+}
+
+#[test]
+fn a_terminal_is_cleared_before_each_run_of_the_loop() {
+    let (out, _) = run_loop(
+        true,
+        vec![
+            Ok(Outcome::Print("one\n".to_string())),
+            Ok(Outcome::Print("two\n".to_string())),
+            Ok(Outcome::Print("three\n".to_string())),
+        ],
+    );
+    assert_eq!(out.matches("\u{1b}[2J\u{1b}[H").count(), 3);
+}
+
+#[test]
+fn a_failure_is_printed_as_ergo_prints_it_and_the_loop_keeps_watching() {
+    let (out, err) = run_loop(
+        false,
+        vec![
+            Err(Failure::File(
+                "the policy file policy.yaml isn't valid YAML: x".to_string(),
+            )),
+            Ok(Outcome::Print("two\n".to_string())),
+            Err(Failure::Usage("no".to_string())),
+        ],
+    );
+    let footer = "watching policy.yaml, Ctrl-C to stop\n";
+    assert_eq!(out, format!("{footer}\ntwo\n{footer}\n{footer}"));
+    assert_eq!(
+        err,
+        "ergo: the policy file policy.yaml isn't valid YAML: x\nergo: no\n"
+    );
+}

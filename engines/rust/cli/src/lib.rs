@@ -7,6 +7,7 @@ pub mod opa;
 pub mod output;
 pub mod pretty;
 pub mod version;
+pub mod watch;
 
 use args::{Command, Engine, Format, Parsed, StdinFormat};
 use ergo_policy_engine::examples;
