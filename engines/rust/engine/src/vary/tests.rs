@@ -1098,3 +1098,93 @@ fn an_example_whose_own_reversal_is_on_another_list_does_not_acknowledge_an_orde
         "{found:?}"
     );
 }
+
+fn signed_with_other(examples: Value) -> Vec<String> {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {
+            "signed": {"subject": "pr", "checks": {"last": {"for": "last of commits as c", "assert": "c.verified is true"}}},
+            "other": {"subject": "pr", "checks": {"has": "number is 7"}}
+        },
+        "tests": {
+            "inputs": {"two_commits": {"pull_requests": [{"number": 7, "commits": [{"sha": "a", "verified": true}, {"sha": "b", "verified": true}]}]}},
+            "examples": examples
+        }
+    });
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    findings(&policy, &examples, Vary::Read, &reports)
+        .into_iter()
+        .map(|one| one.text)
+        .collect()
+}
+
+const FOR_LAST: &str = "every pull_requests as pr, last of pr.commits as c";
+
+fn unsigned_example() -> Value {
+    json!({"name": "e1", "input": "two_commits", "for": FOR_LAST, "when": "c.verified becomes false", "outcome": [{"signed": ["pr 7 fails last"]}]})
+}
+
+fn turned_example(name: &str, outcome: Value, for_line: &str) -> Value {
+    json!({"name": name, "input": "two_commits", "for": for_line, "when": ["c.verified becomes false", "pr.commits goes in reverse order"], "outcome": outcome})
+}
+
+#[test]
+fn an_example_with_equal_lines_and_another_outcome_acknowledges_a_finding_on_the_others_variation()
+ {
+    let without = signed_with_other(json!([
+        unsigned_example(),
+        turned_example("e2", json!([{"other": ["pr 7 passes has"]}]), FOR_LAST)
+    ]));
+    assert!(
+        without
+            .iter()
+            .any(|text| text.starts_with("on the variation of example e2 ")),
+        "{without:?}"
+    );
+    let with = signed_with_other(json!([
+        unsigned_example(),
+        turned_example("e2", json!([{"other": ["pr 7 passes has"]}]), FOR_LAST),
+        turned_example("e3", json!([{"signed": ["pr 7 passes last"]}]), FOR_LAST)
+    ]));
+    assert!(
+        !with
+            .iter()
+            .any(|text| text.starts_with("on the variation of example e2 ")),
+        "{with:?}"
+    );
+}
+
+#[test]
+fn an_example_with_equal_lines_whose_outcome_does_not_cover_the_row_does_not_acknowledge() {
+    let found = signed_with_other(json!([
+        unsigned_example(),
+        turned_example("e2", json!([{"other": ["pr 7 passes has"]}]), FOR_LAST),
+        turned_example("e3", json!([{"other": ["pr 7 passes has"]}]), FOR_LAST)
+    ]));
+    assert!(
+        found
+            .iter()
+            .any(|text| text.starts_with("on the variation of example e2 ")),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn an_example_with_equal_lines_and_another_for_line_does_not_acknowledge() {
+    let found = signed_with_other(json!([
+        unsigned_example(),
+        turned_example("e2", json!([{"other": ["pr 7 passes has"]}]), FOR_LAST),
+        turned_example(
+            "e3",
+            json!([{"signed": ["pr 7 fails last"]}]),
+            "every pull_requests as pr, first of pr.commits as c"
+        )
+    ]));
+    assert!(
+        found
+            .iter()
+            .any(|text| text.starts_with("on the variation of example e2 ")),
+        "{found:?}"
+    );
+}
