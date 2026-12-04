@@ -1,5 +1,7 @@
 use ergo_policy_engine::SPEC;
-use ergo_policy_wasm::{example_results_text, example_runs_text, example_second_runs_text, report_text};
+use ergo_policy_wasm::{
+    example_results_text, example_runs_text, example_second_runs_text, report_text,
+};
 use serde_json::{Value, json};
 
 fn vary_policy() -> String {
@@ -28,8 +30,12 @@ fn build(policy: &str, runs: &Value) -> Vec<Value> {
         .unwrap()
         .iter()
         .map(|run| {
-            let text = report_text(&run["input"].to_string(), policy, &run["params"].to_string())
-                .unwrap();
+            let text = report_text(
+                &run["input"].to_string(),
+                policy,
+                &run["params"].to_string(),
+            )
+            .unwrap();
             serde_json::from_str(&text).unwrap()
         })
         .collect()
@@ -72,8 +78,10 @@ fn the_second_runs_are_the_inputs_changed_once_and_none_without_a_vary() {
     assert_eq!(
         whens,
         [
-            "pull_requests[0].approvers gets a copy of its last item at the end",
-            "pull_requests[0].approvers gets a copy of its first item at the start"
+            "when \"pull_requests copy\" appears as a copy of pull_requests",
+            "when pull_requests[0].\"approvers copy\" appears as a copy of pull_requests[0].approvers",
+            "when pull_requests[0].approvers gets a copy of its last item at the end",
+            "when pull_requests[0].approvers gets a copy of its first item at the start"
         ]
     );
 }

@@ -131,7 +131,7 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
     let results = parsed(example_results_text(&policy, &reports, "none"));
     assert_eq!(
         results["summary"],
-        json!({"examples": 2, "passed": 1, "failed": 1, "missing": 0})
+        json!({"examples": 2, "passed": 1, "failed": 1, "missing": 0, "findings": 0})
     );
     assert_eq!(
         results["examples"][0]["name"],
@@ -164,7 +164,11 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
 fn when_every_example_passed_the_results_list_each_check_no_example_shows_as_missing() {
     let policy = policy_with(json!([plain()]));
     let runs = parsed(example_runs_text(&policy, "none"));
-    let results = parsed(example_results_text(&policy, &reports_for(&policy, &runs), "none"));
+    let results = parsed(example_results_text(
+        &policy,
+        &reports_for(&policy, &runs),
+        "none",
+    ));
     assert_eq!(
         results["missing"],
         json!([
@@ -175,7 +179,7 @@ fn when_every_example_passed_the_results_list_each_check_no_example_shows_as_mis
     );
     assert_eq!(
         results["summary"],
-        json!({"examples": 1, "passed": 1, "failed": 0, "missing": 3})
+        json!({"examples": 1, "passed": 1, "failed": 0, "missing": 3, "findings": 0})
     );
 }
 
@@ -188,7 +192,11 @@ fn a_line_on_its_own_in_an_outcome_comes_back_as_text() {
     });
     let policy = policy_with(json!([example]));
     let runs = parsed(example_runs_text(&policy, "none"));
-    let results = parsed(example_results_text(&policy, &reports_for(&policy, &runs), "none"));
+    let results = parsed(example_results_text(
+        &policy,
+        &reports_for(&policy, &runs),
+        "none",
+    ));
     assert_eq!(results["examples"][0]["expected"], json!(["not compliant"]));
 }
 
