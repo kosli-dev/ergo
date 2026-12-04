@@ -97,7 +97,7 @@ _keyed_item(e, k) := {"text": _m_isnt(_m_item_name(e.i, _dotted_roots([k.path]))
 _keyed_item(e, k) := {"text": _keyed_item_text(_m_item_name(e.i, _dotted_roots([k.path])), [p[1] | some p in own]), "causes": {p[0] | some p in own}} if {
 	is_object(e.iv)
 	operand := _keyed_operand(e.iv, k.clause)
-	own := array.concat(operand, [p | p := _keyed_key(e.iv, k.clause.right[count(k.clause.right) - 1])])
+	own := array.concat(operand, [p | p := _keyed_key(e.iv, _keyed_item_step(k.clause.right))])
 }
 
 _keyed_operand(item, c) := [] if {
