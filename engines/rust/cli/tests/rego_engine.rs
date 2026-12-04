@@ -59,7 +59,7 @@ fn opa_output_is_read_as_one_report_per_example_or_refused() {
         assert_eq!(
             opa::reports(printed, count),
             Err(format!(
-                "opa printed something that isn't a report for each of the {count} examples"
+                "opa printed something that isn't a report for each of the {count} runs"
             )),
             "{printed} {count}"
         );
@@ -89,7 +89,7 @@ fn opa_output_that_is_not_a_report_says_what_is_wrong_with_it() {
         assert_eq!(
             opa::reports(printed, 1),
             Err(format!(
-                "opa printed something that isn't a report for each of the 1 examples: {reason}"
+                "opa printed something that isn't a report for each of the 1 runs: {reason}"
             )),
             "{printed}"
         );
@@ -785,7 +785,7 @@ fn engine_rego_fails_closed_when_opa_is_missing_fails_or_prints_no_reports() {
     let ergo_rego = file("opa-wrong", "ergo.rego", "package ergo\n");
     let missing = ergo_rego.replace("ergo.rego", "no-opa");
     let not_reports = format!(
-        "opa printed something that isn't a report for each of the 2 examples, with ergo.rego at {ergo_rego}"
+        "opa printed something that isn't a report for each of the 2 runs, with ergo.rego at {ergo_rego}"
     );
     let cases = [
         (
