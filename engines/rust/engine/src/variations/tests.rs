@@ -2171,15 +2171,145 @@ fn a_line_made_outside_an_every_takes_its_choices_after_those_of_the_for_line_wh
 }
 
 #[test]
-fn lines_made_at_one_level_are_said_after_the_changes_of_the_for_line_in_the_order_they_are_written()
+fn lines_made_outside_an_every_of_two_items_are_said_after_the_changes_inside_in_the_order_they_are_written()
  {
+    assert_eq!(
+        lines_said(
+            Some("every ds as d"),
+            &["flag becomes true", "d.v becomes 1", "other becomes 2"],
+            json!({"ds": [{"v": 0}, {"v": 0}], "flag": false, "other": 0})
+        ),
+        ["ds[0].v is now 1, and ds[1].v is now 1, and flag is now true, and other is now 2"]
+    );
+}
+
+#[test]
+fn on_one_item_the_places_are_said_in_the_order_the_lines_are_written() {
     assert_eq!(
         lines_said(
             Some("every ds as d"),
             &["flag becomes true", "d.v becomes 1", "other becomes 2"],
             json!({"ds": [{"v": 0}], "flag": false, "other": 0})
         ),
-        ["ds[0].v is now 1, and flag is now true, and other is now 2"]
+        ["flag is now true, and ds[0].v is now 1, and other is now 2"]
+    );
+}
+
+#[test]
+fn under_one_of_a_line_made_once_keeps_its_place_among_the_lines_in_the_order_of_the_variations() {
+    assert_eq!(
+        lines_said(
+            Some("one of ds as d"),
+            &["one of ts becomes 0", "one of d.ys becomes 0"],
+            json!({"ds": [{"ys": [1, 2]}, {"ys": [3]}], "ts": [5, 6]})
+        ),
+        [
+            "ts[0] is now 0, and ds[0].ys[0] is now 0",
+            "ts[0] is now 0, and ds[0].ys[1] is now 0",
+            "ts[1] is now 0, and ds[0].ys[0] is now 0",
+            "ts[1] is now 0, and ds[0].ys[1] is now 0",
+            "ts[0] is now 0, and ds[1].ys[0] is now 0",
+            "ts[1] is now 0, and ds[1].ys[0] is now 0",
+        ]
+    );
+}
+
+#[test]
+fn on_one_item_a_line_made_once_keeps_its_place_among_the_lines_in_the_order_of_the_variations() {
+    assert_eq!(
+        lines_said(
+            Some("every ds as d"),
+            &["one of ts becomes 0", "one of d.ys becomes 0"],
+            json!({"ds": [{"ys": [1, 2]}], "ts": [5, 6]})
+        ),
+        [
+            "ts[0] is now 0, and ds[0].ys[0] is now 0",
+            "ts[0] is now 0, and ds[0].ys[1] is now 0",
+            "ts[1] is now 0, and ds[0].ys[0] is now 0",
+            "ts[1] is now 0, and ds[0].ys[1] is now 0",
+        ]
+    );
+}
+
+fn nested_ds() -> Value {
+    json!({
+        "ds": [
+            {"ys": [1, 2], "xs": [{"ys": [3, 4]}, {"ys": [5]}]},
+            {"ys": [6], "xs": [{"ys": [7]}]}
+        ],
+        "ts": [8, 9]
+    })
+}
+
+#[test]
+fn under_two_one_of_items_lines_of_both_levels_keep_the_order_they_are_written_in() {
+    assert_eq!(
+        lines_said(
+            Some("one of ds as d, one of d.xs as x"),
+            &["one of d.ys becomes 0", "one of x.ys becomes 0"],
+            nested_ds()
+        ),
+        [
+            "ds[0].ys[0] is now 0, and ds[0].xs[0].ys[0] is now 0",
+            "ds[0].ys[0] is now 0, and ds[0].xs[0].ys[1] is now 0",
+            "ds[0].ys[1] is now 0, and ds[0].xs[0].ys[0] is now 0",
+            "ds[0].ys[1] is now 0, and ds[0].xs[0].ys[1] is now 0",
+            "ds[0].ys[0] is now 0, and ds[0].xs[1].ys[0] is now 0",
+            "ds[0].ys[1] is now 0, and ds[0].xs[1].ys[0] is now 0",
+            "ds[1].ys[0] is now 0, and ds[1].xs[0].ys[0] is now 0",
+        ]
+    );
+    assert_eq!(
+        lines_said(
+            Some("one of ds as d, one of d.xs as x"),
+            &["one of ts becomes 0", "one of x.ys becomes 0"],
+            nested_ds()
+        ),
+        [
+            "ts[0] is now 0, and ds[0].xs[0].ys[0] is now 0",
+            "ts[0] is now 0, and ds[0].xs[0].ys[1] is now 0",
+            "ts[1] is now 0, and ds[0].xs[0].ys[0] is now 0",
+            "ts[1] is now 0, and ds[0].xs[0].ys[1] is now 0",
+            "ts[0] is now 0, and ds[0].xs[1].ys[0] is now 0",
+            "ts[1] is now 0, and ds[0].xs[1].ys[0] is now 0",
+            "ts[0] is now 0, and ds[1].xs[0].ys[0] is now 0",
+            "ts[1] is now 0, and ds[1].xs[0].ys[0] is now 0",
+        ]
+    );
+}
+
+#[test]
+fn under_one_of_two_gets_at_two_levels_keep_the_order_they_are_written_in() {
+    assert_eq!(
+        lines_inputs(
+            Some("one of ds as d"),
+            &["ts gets 9", "d.ys gets 9"],
+            json!({"ds": [{"ys": [1]}, {"ys": [2]}], "ts": [5]})
+        ),
+        [
+            json!({"ds": [{"ys": [9, 1]}, {"ys": [2]}], "ts": [9, 5]}),
+            json!({"ds": [{"ys": [1, 9]}, {"ys": [2]}], "ts": [9, 5]}),
+            json!({"ds": [{"ys": [9, 1]}, {"ys": [2]}], "ts": [5, 9]}),
+            json!({"ds": [{"ys": [1, 9]}, {"ys": [2]}], "ts": [5, 9]}),
+            json!({"ds": [{"ys": [1]}, {"ys": [9, 2]}], "ts": [9, 5]}),
+            json!({"ds": [{"ys": [1]}, {"ys": [2, 9]}], "ts": [9, 5]}),
+            json!({"ds": [{"ys": [1]}, {"ys": [9, 2]}], "ts": [5, 9]}),
+            json!({"ds": [{"ys": [1]}, {"ys": [2, 9]}], "ts": [5, 9]}),
+        ]
+    );
+}
+
+#[test]
+fn under_a_position_lines_one_level_apart_are_said_in_the_order_they_are_written() {
+    assert_eq!(
+        lines_said(
+            Some("every ds as d, last of d.xs as x"),
+            &["d.extra appears as 1", "x.v becomes 0"],
+            json!({"ds": [{"xs": [{"v": 1}, {"v": 2}]}, {"xs": [{"v": 3}]}]})
+        ),
+        [
+            "ds[0].extra is now added as 1, and ds[0].xs[1].v is now 0, and ds[1].extra is now added as 1, and ds[1].xs[0].v is now 0"
+        ]
     );
 }
 
