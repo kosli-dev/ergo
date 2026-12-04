@@ -783,16 +783,7 @@ _walk_root_msgs(check, subj) := _m_root_sorted(_once([x[1] | some x in _walk_roo
 
 _walk_root_clauses(check, subj) := _m_said_clauses(_m_said_sorted(_walk_root_said(check, subj)))
 
-_for_subject_keys_said(check) := _once([_name_key_said(x) | some c in array.concat(_walk_count_conds(check), _for_line_whose_conds(check)); not _alias_keyed(c); some x in _subject_keys_unread(c)])
-
-_alias_keyed(c) if {
-	walk(c, [_, p])
-	is_array(p)
-	count(p) > 0
-	_alias_start(p)
-	some step in p
-	_field_step(step)
-}
+_for_subject_keys_said(check) := _once([_name_key_said(x) | some c in array.concat(_walk_count_conds(check), _for_line_whose_conds(check)); some x in _subject_keys_unread(c)])
 
 _walk_root_said(check, subj) := _once(array.concat(
 	array.concat(_for_subject_keys_said(check), [[y[1], y[0]] | some y in sort([[x[1], x[0]] | some c in _walk_count_conds(check); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")])]),
