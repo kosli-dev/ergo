@@ -33,7 +33,7 @@ impl Variation {
                 let now = match edit {
                     Edit::Becomes { value, .. } => print(value),
                     Edit::GoesMissing { .. } => "missing".to_string(),
-                    Edit::GoesInReverseOrder { .. } => String::new(),
+                    Edit::GoesInReverseOrder { .. } => "in reverse order".to_string(),
                     Edit::Gets {
                         path, index, value, ..
                     } => match found(&self.input, &moved(path, &removed)) {
@@ -311,6 +311,22 @@ impl<'a> Env<'a> {
                     .map(|index| spot.child(PathStep::Index(index), &items[index]))
             }
         }
+    }
+
+    fn reversible(&self, path: &Path) -> Result<Spot<'a>, String> {
+        let list = self.plain(path)?;
+        let Value::Array(items) = list.value else {
+            return Err(list.not("a list"));
+        };
+        let reversed = Value::Array(items.iter().rev().cloned().collect());
+        if reversed == *list.value || equal(&reversed, list.value) != Some(false) {
+            return Err(format!(
+                "{} is {}, which is the same in reverse order",
+                list.name(),
+                print(list.value)
+            ));
+        }
+        Ok(list)
     }
 
     fn walk(&self, path: &Path, member: bool, empty: bool) -> Result<Vec<Spot<'a>>, String> {
@@ -681,7 +697,13 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
             member,
             path,
         } => (choices, member, path, None),
-        WhenLine::GoesInReverseOrder { .. } | WhenLine::AppearsAs { .. } => {
+        WhenLine::GoesInReverseOrder { path } => {
+            let list = env.reversible(path)?;
+            return Ok(Node::Leaf(vec![vec![Edit::GoesInReverseOrder {
+                path: list.place,
+            }]]));
+        }
+        WhenLine::AppearsAs { .. } => {
             return Err("the change can't be made yet".to_string());
         }
     };
@@ -762,6 +784,7 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
     let lost = || "a place that changes is missing".to_string();
     let mut changed = input.clone();
     let mut removed: Vec<&[PathStep]> = Vec::new();
+    let mut reversed: Vec<&[PathStep]> = Vec::new();
     for edit in choice {
         match edit {
             Edit::Becomes { path, value } => {
@@ -773,11 +796,11 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
                 .ok_or_else(lost)?
                 .insert(*index, value.clone()),
             Edit::GoesMissing { path } => removed.push(path),
-            Edit::GoesInReverseOrder { .. } => return Err(lost()),
+            Edit::GoesInReverseOrder { path } => reversed.push(path),
         }
     }
     removed.sort();
-    for place in removed.into_iter().rev() {
+    for place in removed.iter().rev() {
         let (last, parent) = place.split_last().ok_or_else(lost)?;
         match (last, at(&mut changed, parent).ok_or_else(lost)?) {
             (PathStep::Key(key), Value::Object(map)) => {
@@ -788,6 +811,13 @@ fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
             }
             _ => return Err(lost()),
         }
+    }
+    reversed.sort_by_key(|place| std::cmp::Reverse(place.len()));
+    for place in reversed {
+        at(&mut changed, &moved(place, &removed))
+            .and_then(Value::as_array_mut)
+            .ok_or_else(lost)?
+            .reverse();
     }
     Ok(Variation {
         input: changed,
@@ -832,9 +862,8 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
             member,
             path,
         } => reached(choices, *member, path, env),
-        WhenLine::GoesInReverseOrder { .. } | WhenLine::AppearsAs { .. } => {
-            Err("the change can't be made yet".to_string())
-        }
+        WhenLine::GoesInReverseOrder { path } => env.reversible(path).map(|_| Count::of(1)),
+        WhenLine::AppearsAs { .. } => Err("the change can't be made yet".to_string()),
     }
 }
 

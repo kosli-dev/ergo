@@ -1414,7 +1414,7 @@ fn goes_in_reverse_order_never_fits_a_list_that_reverses_into_itself() {
         (json!({"xs": []}), "[]"),
         (json!({"xs": [1]}), "[1]"),
         (json!({"xs": [1, 2, 1]}), "[1, 2, 1]"),
-        (json!({"xs": [1, 1.0]}), "[1, 1.0]"),
+        (json!({"xs": [1, 1.0]}), "[1, 1]"),
         (json!({"xs": [{"a": 1}, {"a": 1}]}), "[{\"a\": 1}, {\"a\": 1}]"),
     ] {
         assert_eq!(
