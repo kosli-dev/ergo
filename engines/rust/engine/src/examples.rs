@@ -552,7 +552,11 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
         match item {
             Item::Line(text) if text == "compliant" || text == "not compliant" => {
                 region.compliant = true;
-                let actual = if report["compliant"] == true { "compliant" } else { "not compliant" };
+                let actual = if report["compliant"] == true {
+                    "compliant"
+                } else {
+                    "not compliant"
+                };
                 if text != actual {
                     problems.push(format!("the report says {actual}"));
                 }
@@ -803,7 +807,10 @@ fn varied(
         checked.problems = checking(&example.outcome, first, policy, false).problems;
         return (checked, tried);
     }
-    for (variation, report) in variations.iter().zip(own.into_iter().chain(std::iter::repeat(&Value::Null))) {
+    for (variation, report) in variations
+        .iter()
+        .zip(own.into_iter().chain(std::iter::repeat(&Value::Null)))
+    {
         let one = checking(&example.outcome, report, policy, false);
         if checked.expected.is_empty() {
             checked.expected = one.expected;
