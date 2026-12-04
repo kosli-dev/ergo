@@ -355,20 +355,12 @@ impl<'a> Env<'a> {
         }
     }
 
-    fn reversible(&self, path: &Path) -> Result<Spot<'a>, String> {
+    fn list(&self, path: &Path) -> Result<Spot<'a>, String> {
         let list = self.plain(path)?;
-        let Value::Array(items) = list.value else {
-            return Err(list.not("a list"));
-        };
-        let reversed = Value::Array(items.iter().rev().cloned().collect());
-        if reversed == *list.value || equal(&reversed, list.value) != Some(false) {
-            return Err(format!(
-                "{} is {}, which is the same in reverse order",
-                list.name(),
-                print(list.value)
-            ));
+        match list.value {
+            Value::Array(_) => Ok(list),
+            _ => Err(list.not("a list")),
         }
-        Ok(list)
     }
 
     fn absent(&self, path: &Path) -> Result<Vec<PathStep>, String> {
@@ -780,7 +772,7 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
             path,
         } => (choices, member, path, None),
         WhenLine::GoesInReverseOrder { path } => {
-            let list = env.reversible(path)?;
+            let list = env.list(path)?;
             return Ok(Node::Leaf(vec![vec![Edit::GoesInReverseOrder {
                 path: list.place,
             }]]));
@@ -994,7 +986,7 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
             member,
             path,
         } => reached(choices, *member, path, env),
-        WhenLine::GoesInReverseOrder { path } => env.reversible(path).map(|_| Count::of(1)),
+        WhenLine::GoesInReverseOrder { path } => env.list(path).map(|_| Count::of(1)),
         WhenLine::AppearsAs { path, value } => {
             env.found(value)?;
             env.absent(path).map(|_| Count::of(1))
