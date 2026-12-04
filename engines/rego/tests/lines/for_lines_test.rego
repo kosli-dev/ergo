@@ -119,6 +119,23 @@ test_a_for_line_reads_its_roots_once_for_the_line_and_for_each_sentence if {
 	_said_parts_match("every xs as x", ["count of x.ys whose k is $params.k is 1", "every x.ys whose n is $params.n exists"], {"xs": [{"ys": [{"k": 1}]}]}, {})
 }
 
+test_a_for_line_says_a_subject_key_of_its_second_whose_that_isnt_text_among_the_roots_it_read if {
+	every row in [
+		["every xs as x, every tests whose v equals x.m named by k, if any, as t", [{"v": 1}]],
+		["every xs as x, first of tests whose v equals x.m named by k as t", [{"v": 1}]],
+		["every xs as x, first of tests whose v equals x.m named by k as t", []],
+	] {
+		every pair in [[3, "pr.key is 3, which isn't text"], [true, "pr.key is true, which isn't text"], [{"o": 1}, `pr.key is {"o": 1}, which isn't text`]] {
+			subj := {"key": pair[0], "xs": [{}], "tests": row[1]}
+			names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+			check := _subject_written({"for": row[0], "assert": "t exists"})
+			parts := ergo._for_said_parts(check, subj) with input as names
+			["unusable", pair[1]] in parts.all
+			parts.all == ergo._walk_root_said(check, subj) with input as names
+		}
+	}
+}
+
 test_a_for_row_hands_the_roots_it_read_to_its_message if {
 	check := ergo._s_written_check({"for": "every tests as t", "assert": ["t.ok is true", "approved_by is a non-empty string"]})
 	subj := {"tests": [{"ok": false}]}
