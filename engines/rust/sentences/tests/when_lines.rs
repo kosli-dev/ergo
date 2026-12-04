@@ -88,6 +88,54 @@ fn a_lone_dot_is_not_a_value() {
 }
 
 #[test]
+fn the_value_and_a_name_read_a_value_of_tests_values() {
+    assert_eq!(
+        when("d.reviews gets the value author_approval"),
+        WhenLine::Gets {
+            path: d("reviews"),
+            value: WhenValue::Named("author_approval".into()),
+        }
+    );
+    assert_eq!(
+        when("every d.approvers becomes  the   value v-2"),
+        WhenLine::Becomes {
+            choices: Some(Choices::Every),
+            member: false,
+            path: d("approvers"),
+            value: WhenValue::Named("v-2".into()),
+        }
+    );
+    assert!(when_problems(&when("x becomes the value author_approval")).is_empty());
+}
+
+#[test]
+fn the_and_value_stay_names_of_fields_when_no_name_follows() {
+    let value = |line: &str| match when(line) {
+        WhenLine::Becomes { value, .. } | WhenLine::Gets { value, .. } => value,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(value("x becomes the"), WhenValue::Path(key("the")));
+    assert_eq!(value("x becomes value"), WhenValue::Path(key("value")));
+    assert_eq!(when_failure("x becomes the value"), ["doesn't parse"]);
+    assert_eq!(
+        when_failure("x becomes the value \"a b\""),
+        ["doesn't parse"]
+    );
+    assert_eq!(when_failure("x becomes the value a.b"), ["doesn't parse"]);
+}
+
+#[test]
+fn a_value_is_named_like_an_alias() {
+    for name in ["params", "input", "every", "empty"] {
+        assert_eq!(
+            when_problems(&when(&format!("x becomes the value {name}"))),
+            [format!("{name} can't name a value")],
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn a_path_goes_missing_with_every_one_of_or_on_its_own() {
     for (line, choices) in [
         ("d.approved_at goes missing", None),

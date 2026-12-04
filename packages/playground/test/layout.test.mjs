@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_LAYOUT, LABELS, VIEWS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable } from "../src/layout.mjs";
+import { DEFAULT_LAYOUT, LABELS, VIEWS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable, REPORT_SHOWS, readReportShow } from "../src/layout.mjs";
 
 test("the page starts with the YAML on the left and the report on the right", () => {
   assert.deepEqual(DEFAULT_LAYOUT, { left: "yaml", right: "report" });
@@ -38,7 +38,7 @@ test("no pick ever shows a view in both panes", () => {
 
 test("every view has a tab label", () => {
   assert.deepEqual(Object.keys(LABELS).sort(), [...VIEWS].sort());
-  assert.deepEqual(VIEWS.map((v) => LABELS[v]), ["YAML", "Report", "Policy", "Markdown (experimental)", "Blocks", "Document"]);
+  assert.deepEqual(VIEWS.map((v) => LABELS[v]), ["YAML", "Report", "Examples", "Policy", "Markdown (experimental)", "Blocks", "Document"]);
 });
 
 test("a saved layout comes back as it was saved", () => {
@@ -104,6 +104,18 @@ test("the Markdown tabs are on only when the URL has ?markdown", () => {
 });
 
 test("the pickers list the Markdown, Blocks and Document tabs only with ?markdown", () => {
-  assert.deepEqual(pickable(false), ["yaml", "report", "policy"]);
+  assert.deepEqual(pickable(false), ["yaml", "report", "examples", "policy"]);
   assert.deepEqual(pickable(true), VIEWS);
+});
+
+test("the Examples tab can sit next to the YAML, and a pane saved on it opens on it without ?markdown", () => {
+  const layout = { left: "yaml", right: "examples" };
+  assert.deepEqual(readLayout(layoutText(layout), false), layout);
+  assert.deepEqual(pick(DEFAULT_LAYOUT, "right", "examples"), layout);
+});
+
+test("the Report shows its tables or its outcome lines, and anything else saved gives the tables", () => {
+  assert.deepEqual(REPORT_SHOWS, ["tables", "outcome"]);
+  for (const show of REPORT_SHOWS) assert.equal(readReportShow(show), show);
+  for (const text of [null, "", "Outcome", "lines"]) assert.equal(readReportShow(text), "tables", String(text));
 });

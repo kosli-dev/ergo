@@ -158,11 +158,14 @@ An outcome is a list of lines:
 | `deployment d1 passes approver_set`                  | the row passed                                         | the check                      |
 | `deployment d1 fails approver_set`                   | the row failed                                         | the check                      |
 | `deployment d1 fails approver_set because <message>` | the row failed, and its whole `message` is `<message>` | the check                      |
+| `deployment d1 fails approver_set with cause absent` | the row failed, and its `cause` is `absent`            | the check                      |
 | `artifact web in deployment d1 passes tests_passed`  | the row of the `web` in `d1` passed                    | the check                      |
 | `fails $min_subjects because <message>`              | the requirement's own `$min_subjects` row failed       | the check                      |
 | `artifact in deployment d4 fails $min_subjects`      | the `$min_subjects` row of artifacts in `d4` failed    | the check                      |
 | `deployment d3 is out of scope because <message>`    | `d3` is out of scope, and why                          | the requirement's `$applies`   |
 | `deployment d1 is in scope`                          | `d1` is in scope                                       | the requirement's `$applies`   |
+
+A `fails` line can name the row's [cause](#causes) after `with cause`, before any `because`: `deployment d1 fails approver_set with cause absent`, or `deployment d1 fails approver_set with cause absent because approver is missing`. The cause is `not_an_object`, `ambiguous`, `unusable`, `absent`, `null` or `value`, and the line agrees only when the row's `cause` is that word. It goes on the lines without an id too, like `fails $min_subjects with cause value`. `ergo test` refuses `with cause` after `passes` and a word that isn't one of these causes. A check whose name holds ` with cause ` is read as one that holds ` because `: the line names the longest check that fits. `ergo report --format outcome` doesn't print the cause, but `ergo test` names it in what the report says.
 
 Inside what the lines cover, every failed row must be listed with a `fails` line, so an example can't pass by missing a failure. Outside it, nothing is checked. A subject out of scope isn't a failure, so it never needs a line, and a line names it only to check it. When `$well_formed` fails, every example fails. A heading that could name two requirements is written wrong: with requirements `x` and `x is met`, write `x is met is met:` for the status of `x is met`, and the line `x is met` with the heading `x:` for `x`. `ergo report --format outcome` refuses a report it would have to print with such a heading, so what it prints always pastes back.
 
@@ -196,7 +199,7 @@ tests:
       when: every d.approvers becomes d.author
       outcome:
         - four_eyes:
-            - deployment d1 fails not_by_author
+            - deployment d1 fails not_by_author with cause value
 ```
 
 The first example runs on three inputs, with `approvers` holding `[ann, bob, cat]`, `[bob, ann, cat]` and `[bob, cat, ann]`, and the second on one, with `[ann, ann]`. Both pass. With `every` in place of `some` in the check, the first one fails on all three:
@@ -205,17 +208,17 @@ The first example runs on three inputs, with `approvers` holding `[ann, bob, cat
 failed: the author may approve too, if someone else does
   the outcome doesn't agree on 3 of 3 variations
   deployments[0].approvers is now ["ann", "bob", "cat"]
-    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is "ann", and author is "ann"
   deployments[0].approvers is now ["bob", "ann", "cat"]
-    the report says deployment d1 fails not_by_author because item 2 of approvers: approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_by_author with cause value because item 2 of approvers: approver is "ann", and author is "ann"
   deployments[0].approvers is now ["bob", "cat", "ann"]
-    the report says deployment d1 fails not_by_author because item 3 of approvers: approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_by_author with cause value because item 3 of approvers: approver is "ann", and author is "ann"
   expected:
     - four_eyes:
         - deployment d1 passes not_by_author
 ```
 
-Each variation that broke the example is shown by the place that changed, as a path from the input, and its new value, with each thing that didn't agree under it: a line that didn't agree, with what the report says, and a failed row that no line names, with its message. A list over 5 items after a `gets` shows only the added item and the items next to it, and counts the others when there are two or more, like `[2 items, "dan", "ann", "eve", "fay"]` for `ann` added to `[bob, cat, dan, eve, fay]`. `ergo test` shows the first three and then `and N more`, and its `--max-count` option shows more ([CLI.md](CLI.md#run-a-policy)).
+Each variation that broke the example is shown by the place that changed, as a path from the input, and its new value, with each thing that didn't agree under it: a line that didn't agree, with what the report says, its cause included, and a failed row that no line names, with its message. A list over 5 items after a `gets` shows only the added item and the items next to it, and counts the others when there are two or more, like `[2 items, "dan", "ann", "eve", "fay"]` for `ann` added to `[bob, cat, dan, eve, fay]`. `ergo test` shows the first three and then `and N more`, and its `--max-count` option shows more ([CLI.md](CLI.md#run-a-policy)).
 
 | Line                              | Variations                                                          |
 | --------------------------------- | ------------------------------------------------------------------- |
@@ -230,11 +233,47 @@ Each variation that broke the example is shown by the place that changed, as a p
 
 On the `for` line, `every` changes every item in each variation, `one of` changes one item per variation and leaves the others as written, and a position changes only that item. When the `for` line and the `when` line both make choices, every combination is made, with the first item changing slowest: with a second deployment whose `approvers` are `[eve]`, `for: every deployments as d` with `when: one of d.approvers becomes d.author` makes 2 × 1 variations, and `for: one of deployments as d` makes 2 + 1. Every path and value is read once, on the input as written.
 
-The example passes when its outcome holds on every variation. The outcome lines are the same as without `when`, so a heading without a status checks only the checks its lines name. Leave out `because` there: the message usually changes from one variation to the next, and a `because` must match it whole on each.
+The example passes when its outcome holds on every variation. The outcome lines are the same as without `when`, so a heading without a status checks only the checks its lines name. Name the cause there and leave out `because`, like `deployment d1 fails not_by_author with cause value`: the message usually changes from one variation to the next, and a `because` must match it whole on each.
 
 A change that doesn't fit the input fails the example, and never passes without a word: a path that isn't there, like `deployments[0].aprovers is missing`, a `gets` on a value that isn't a list, an `every` or `one of` over an empty list, a value read from a path that ends at `null`, like `d.approvers becomes d.reviewers` with `reviewers` `null`, or a place changed twice in one variation. So `becomes` doesn't add a field: an input that needs it gives it as `null`. To set a place to `null`, write `null` as the value, like `d.approvers becomes null`. An example whose variations all equal the input as written fails too, with `the change changes nothing: every variation is the input as written`. An example makes at most 100 variations, and one that would make more fails with the count, like `this when makes 101 variations; at most 100`. The limit is a rule of the spec, so there is no option to raise it. A `when` line says what the outcome must be after a change. `--vary`, an option planned to make changes that must not matter, like lists in another order, isn't built yet, so every change is a `when` line written by hand.
 
-A `when` line is one of `<path> becomes <value>`, `<path> goes missing` and `<path> gets <value>`. `becomes` and `goes missing` take `every` or `one of` in front: `every d.approvers becomes d.author` changes every approver, and `one of d.approvers becomes d.author` one at a time. `gets` adds the value to a list and takes neither. The value is read as the right side of a check is: `"ann"` is text, `null`, `true`, `false` and numbers are values, and `d.author`, `."ann"` and `$params.x` are paths. Paths start at the input, as in a `from` line. The path a line changes, and the path of a `for` item, go into the input, so `$params.x becomes 1` and `$input goes missing` are refused. `$input.deployments goes missing` reads, because it goes into the input. A value can read `$params` or `$input`, like `d.author becomes $params.name`. A position, like `first of d.approvers becomes "x"`, changes that one item and takes the place of `every` and `one of`, so `every first of d.approvers` is refused. A `for` line holds one or two items, each `every` or `one of` a list, or a position like `last of`, then `as` and an alias that the `when` line, or the second item, reads. `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` are refused there with a message that names them, like `in a when line, write one of instead of some`, and so are a `for` line with no `when` line and an alias nothing reads.
+A `when` line is one of `<path> becomes <value>`, `<path> goes missing` and `<path> gets <value>`. `becomes` and `goes missing` take `every` or `one of` in front: `every d.approvers becomes d.author` changes every approver, and `one of d.approvers becomes d.author` one at a time. `gets` adds the value to a list and takes neither. The value is read as the right side of a check is: `"ann"` is text, `null`, `true`, `false` and numbers are values, and `d.author`, `."ann"` and `$params.x` are paths. Paths start at the input, as in a `from` line. The path a line changes, and the path of a `for` item, go into the input, so `$params.x becomes 1` and `$input goes missing` are refused. `$input.deployments goes missing` reads, because it goes into the input. A value can read `$params` or `$input`, like `d.author becomes $params.name`. A position, like `first of d.approvers becomes "x"`, changes that one item and takes the place of `every` and `one of`, so `every first of d.approvers` is refused. A `for` line holds one or two items, each `every` or `one of` a list, or a position like `last of`, then `as` and an alias that a `when` line, or the second item, reads. `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` are refused there with a message that names them, like `in a when line, write one of instead of some`, and so are a `for` line with no `when` line and an alias nothing reads.
+
+`when` can also be a list of lines, which change the input together. Each variation takes one choice from every line and makes all of them, so the counts multiply, with the first line changing slowest. With the input `two_other_approvers` above, this makes 2 × 1 variations, `approvers` `[ann, cat]` with `environment` `dev`, and `[bob, ann]` with `dev`:
+
+```yaml
+      for: every deployments as d
+      when:
+        - one of d.approvers becomes d.author
+        - d.environment becomes "dev"
+```
+
+Every line is read on the input as written, so the second line never sees the change of the first. A place that two lines change, or a place inside one that another line changes, like `d.reviews goes missing` with `d.reviews gets "x"`, doesn't fit. The limit of 100 counts the variations of all the lines together. The `for` line's aliases can be read in any line, and an alias that no line reads is still refused. `ergo test` refuses an empty list and a line that isn't text, and names a line of a list by its number, like `when line 2: unknown name $foo`.
+
+An object or a list can't be written in a line. Give it a name under `tests.values`, which every example shares, and write `the value` and the name where the value goes. With `peer_reviewed`, whose check `peer` is `review.state is "APPROVED"` and `review.author.login does not equal author.login` under `for: some reviews as review`, on each `pull request` identified by `number`:
+
+```yaml
+tests:
+  inputs:
+    approved_by_bob:
+      pull_requests:
+        - number: 101
+          author: {login: ann}
+          reviews:
+            - {author: {login: bob}, state: APPROVED}
+  values:
+    author_approval: {author: {login: ann}, state: APPROVED}
+  examples:
+    - name: an approval by the author beside one by someone else still passes
+      input: approved_by_bob
+      for: every pull_requests as pr
+      when: pr.reviews gets the value author_approval
+      outcome:
+        - peer_reviewed:
+            - pull request 101 passes peer
+```
+
+The example passes on its two variations, with the author's review first and then last. The value is used as it is written, any value, `null` included. The name is written like an alias: a bare word that isn't `params`, `input` or a word of the grammar. `ergo test` refuses a name that isn't in `tests.values`, like `no value named author_aproval in tests.values`, and a name in `tests.values` that a line can't write, like `author approval`. A value that no line names is fine, and several lines can each name their own.
 
 ## Subjects
 

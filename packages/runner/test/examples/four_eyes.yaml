@@ -1,0 +1,38 @@
+ergo_spec: "{{spec}}"
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  four_eyes:
+    subject: deployment
+    checks:
+      not_by_author:
+        for: every approvers as approver
+        assert: approver does not equal author
+
+tests:
+  inputs:
+    other_approvers:
+      deployments:
+        - {id: d1, environment: prod, author: ann, approvers: [bob, cat, dan, eve]}
+  values:
+    the_author: ann
+  examples:
+    - name: the author may approve too, if someone else does
+      input: other_approvers
+      for: every deployments as d
+      when: d.approvers gets d.author
+      outcome:
+        - four_eyes:
+            - deployment d1 passes not_by_author
+
+    - name: approval by the author alone isn't enough
+      input: other_approvers
+      for: every deployments as d
+      when:
+        - every d.approvers becomes the value the_author
+        - d.environment becomes "dev"
+      outcome:
+        - four_eyes:
+            - deployment d1 fails not_by_author with cause value

@@ -152,6 +152,53 @@ fn the_outcome_is_checked_on_each_variation_and_not_on_the_input_as_written() {
 }
 
 #[test]
+fn a_named_value_and_several_when_lines_change_the_input_of_every_variation() {
+    let policy = json!({
+        "ergo_spec": ergo_policy_engine::SPEC,
+        "subjects": {"pull request": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {"peer_reviewed": {"subject": "pull request", "checks": {"peer": {
+            "for": "some reviews as review",
+            "assert": ["review.state is \"APPROVED\"", "review.author.login does not equal author.login"]
+        }}}},
+        "tests": {
+            "inputs": {"approved_by_bob": {"pull_requests": [{
+                "number": 101,
+                "author": {"login": "ann"},
+                "reviews": [{"author": {"login": "bob"}, "state": "APPROVED"}]
+            }]}},
+            "values": {
+                "author_approval": {"author": {"login": "ann"}, "state": "APPROVED"},
+                "author_comment": {"author": {"login": "ann"}, "state": "COMMENTED"}
+            },
+            "examples": [
+                {
+                    "name": "an approval by the author beside one by someone else still passes",
+                    "input": "approved_by_bob",
+                    "for": "every pull_requests as pr",
+                    "when": "pr.reviews gets the value author_approval",
+                    "outcome": [{"peer_reviewed": ["pull request 101 passes peer"]}]
+                },
+                {
+                    "name": "a comment by the author in place of bob's approval fails",
+                    "input": "approved_by_bob",
+                    "for": "every pull_requests as pr",
+                    "when": ["first of pr.reviews becomes the value author_comment", "pr.number becomes 102"],
+                    "outcome": [{"peer_reviewed": ["pull request 102 fails peer"]}]
+                }
+            ]
+        }
+    });
+    let (text, code) = examples::run(&policy, false).unwrap();
+    assert_eq!(
+        (text.as_str(), code),
+        (
+            "passed: an approval by the author beside one by someone else still passes\npassed: a comment by the author in place of bob's approval fails\n2 examples: 2 passed, 0 failed\n",
+            0
+        )
+    );
+}
+
+#[test]
 fn an_outcome_that_holds_only_on_the_input_as_written_fails_the_example() {
     let policy = policy(
         "some",
@@ -165,7 +212,7 @@ fn an_outcome_that_holds_only_on_the_input_as_written_fails_the_example() {
     assert_eq!(
         examples::run(&policy, false),
         Ok((
-            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\nwarning: no example shows not_by_author of four_eyes failing\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 0 passed, 1 failed\n".to_string(),
+            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\nwarning: no example shows not_by_author of four_eyes failing\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 0 passed, 1 failed\n".to_string(),
             1
         ))
     );
@@ -190,7 +237,7 @@ fn an_example_fails_when_any_variation_disagrees_and_counts_them_all() {
             "failed: one more approver is fine",
             "  the outcome doesn't agree on 4 of 4 variations",
             "  deployments[0].approvers is now [\"ann\", \"ann\", \"bob\", \"cat\"]",
-            "    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"",
+            "    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"",
         ]
     );
     assert_eq!(text.lines().nth(8), Some("  and 1 more"));
@@ -217,7 +264,7 @@ fn only_the_variations_that_disagree_are_named() {
             "failed: one approver may be anyone",
             "  the outcome doesn't agree on 1 of 2 variations",
             "  deployments[0].approvers[0] is now \"bob\"",
-            "    the report says deployment d1 fails not_by_author because item 2 of approvers: approver is \"cat\", and author is \"cat\"",
+            "    the report says deployment d1 fails not_by_author with cause value because item 2 of approvers: approver is \"cat\", and author is \"cat\"",
             "  expected:",
         ]
     );

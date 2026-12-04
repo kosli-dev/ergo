@@ -15,5 +15,5 @@ name = "ergo"
 path = "src/main.rs"
 
 [dependencies]
-ergo-policy-engine = { path = "../engine", version = "0.6.1-dev" }
+ergo-policy-engine = { path = "../engine", version = "0.7.0-dev" }
 serde_json = { version = "1", features = ["arbitrary_precision"] }

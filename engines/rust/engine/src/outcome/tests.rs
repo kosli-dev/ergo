@@ -255,3 +255,265 @@ fn a_written_position_reads_back_as_the_same_parts() {
         assert_eq!(read_position(&text), Some((parts, "")), "{text}");
     }
 }
+
+type Read = Result<(bool, String, Option<String>, Option<String>), String>;
+
+fn read_with_checks(text: &str, checks: &[&str]) -> Read {
+    read_check_line(text, "r", "t", &["t"], checks, &Positions::new())
+        .map(|line| (line.passes, line.check, line.cause, line.because))
+}
+
+fn fails(check: &str, cause: Option<&str>, because: Option<&str>) -> Read {
+    Ok((
+        false,
+        check.to_string(),
+        cause.map(str::to_string),
+        because.map(str::to_string),
+    ))
+}
+
+#[test]
+fn a_fails_line_reads_each_cause_after_with_cause_and_the_message_after_it() {
+    for cause in [
+        "not_an_object",
+        "ambiguous",
+        "unusable",
+        "absent",
+        "null",
+        "value",
+    ] {
+        assert_eq!(
+            read_with_checks(&format!("t 1 fails c with cause {cause}"), &["c"]),
+            fails("c", Some(cause), None)
+        );
+    }
+    assert_eq!(
+        read_with_checks(
+            "t 1 fails c with cause absent because approver is missing",
+            &["c"]
+        ),
+        fails("c", Some("absent"), Some("approver is missing"))
+    );
+}
+
+#[test]
+fn a_line_for_a_check_ergo_adds_reads_its_cause_too() {
+    assert_eq!(
+        read_with_checks("fails $min_subjects with cause value", &["c"]),
+        fails("$min_subjects", Some("value"), None)
+    );
+    assert_eq!(
+        read_with_checks(
+            "fails $min_subjects with cause value because in-scope t count is 0",
+            &["c"]
+        ),
+        fails(
+            "$min_subjects",
+            Some("value"),
+            Some("in-scope t count is 0")
+        )
+    );
+}
+
+#[test]
+fn a_check_name_holding_with_cause_is_read_like_one_holding_because_so_the_longest_check_that_fits_wins()
+ {
+    let checks = ["c", "c with cause value"];
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause value", &checks),
+        fails("c with cause value", None, None)
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause value with cause absent", &checks),
+        fails("c with cause value", Some("absent"), None)
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause value because m", &checks),
+        fails("c with cause value", None, Some("m"))
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause absent", &checks),
+        fails("c", Some("absent"), None)
+    );
+    assert_eq!(
+        read_with_checks("t 1 passes c with cause value", &checks),
+        Ok((true, "c with cause value".to_string(), None, None))
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c with cause value", &["c", "c with"]),
+        fails("c", Some("value"), None)
+    );
+}
+
+#[test]
+fn a_passes_line_with_a_cause_is_refused() {
+    for text in [
+        "t 1 passes c with cause value",
+        "t 1 passes c with cause absent because m",
+        "passes $min_subjects with cause value",
+    ] {
+        assert_eq!(
+            read_with_checks(text, &["c"]),
+            Err("a line that passes has no cause, so with cause goes only after fails".to_string()),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_word_after_with_cause_that_is_not_a_failure_cause_is_refused() {
+    for text in [
+        "t 1 fails c with cause bogus",
+        "t 1 fails c with cause satisfied",
+        "t 1 fails c with cause Absent",
+        "t 1 fails c with cause absent value",
+        "t 1 fails c with cause \"absent\"",
+        "t 1 fails c with cause ",
+        "t 1 fails c with cause",
+        "t 1 fails c with cause because m",
+        "fails $min_subjects with cause bogus",
+    ] {
+        assert_eq!(
+            read_with_checks(text, &["c"]),
+            Err("it names no cause after with cause: write not_an_object, ambiguous, unusable, absent, null or value".to_string()),
+            "{text}"
+        );
+    }
+}
+
+fn policy_with_checks(checks: Value) -> Value {
+    json!({
+        "subjects": {"t": {"from": "ts", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "t", "checks": checks}}
+    })
+}
+
+fn failed_row(check: &str, cause: Value, message: &str) -> Value {
+    json!({
+        "requirement": "r",
+        "check": check,
+        "passed": false,
+        "cause": cause,
+        "message": message,
+        "subject": {"type": "t", "id": "d1"}
+    })
+}
+
+#[test]
+fn what_the_report_says_names_the_cause_of_a_failed_row_before_because() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    assert_eq!(
+        said(&failed_row("c", json!("absent"), "x is missing"), &policy),
+        Ok("t d1 fails c with cause absent because x is missing".to_string())
+    );
+    assert_eq!(
+        said(&failed_row("c", json!("value"), ""), &policy),
+        Ok("t d1 fails c with cause value".to_string())
+    );
+    let min_subjects = json!({
+        "requirement": "r",
+        "check": "$min_subjects",
+        "passed": false,
+        "cause": "value",
+        "message": "in-scope t count is 0",
+        "subject": {"type": "t", "id": null}
+    });
+    assert_eq!(
+        said(&min_subjects, &policy),
+        Ok("fails $min_subjects with cause value because in-scope t count is 0".to_string())
+    );
+}
+
+#[test]
+fn the_outcome_of_a_report_names_no_cause() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    let row = failed_row("c", json!("absent"), "x is missing");
+    assert_eq!(
+        row_line(&row, &policy),
+        Ok(Some("t d1 fails c because x is missing".to_string()))
+    );
+    assert_eq!(
+        line_for(&row, &policy),
+        Ok(Some("t d1 fails c because x is missing".to_string()))
+    );
+}
+
+#[test]
+fn what_the_report_says_names_no_cause_for_a_passed_row_or_a_subject_out_of_scope() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    let mut passed = failed_row("c", json!("satisfied"), "");
+    passed["passed"] = json!(true);
+    assert_eq!(said(&passed, &policy), Ok("t d1 passes c".to_string()));
+    assert_eq!(
+        said(
+            &failed_row("$applies", json!("value"), "env is \"dev\""),
+            &policy
+        ),
+        Ok("t d1 is out of scope because env is \"dev\"".to_string())
+    );
+}
+
+#[test]
+fn what_the_report_says_names_no_cause_for_a_row_whose_cause_is_missing_or_not_text() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    let mut missing = failed_row("c", json!(null), "m");
+    missing.as_object_mut().unwrap().remove("cause");
+    for row in [
+        missing,
+        failed_row("c", json!(null), "m"),
+        failed_row("c", json!(1), "m"),
+        failed_row("c", json!(["absent"]), "m"),
+    ] {
+        assert_eq!(
+            said(&row, &policy),
+            Ok("t d1 fails c because m".to_string()),
+            "{row}"
+        );
+    }
+}
+
+#[test]
+fn what_the_report_says_leaves_out_a_cause_no_line_can_name_so_the_line_reads_back() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    assert_eq!(
+        said(&failed_row("c", json!("newer"), "m"), &policy),
+        Ok("t d1 fails c because m".to_string())
+    );
+}
+
+#[test]
+fn what_the_report_says_leaves_out_the_cause_when_a_longer_check_name_would_take_it() {
+    let policy = policy_with_checks(json!({"c": "x exists", "c with cause value": "y exists"}));
+    assert_eq!(
+        said(&failed_row("c", json!("value"), "m"), &policy),
+        Ok("t d1 fails c because m".to_string())
+    );
+    assert_eq!(
+        said(&failed_row("c", json!("absent"), "m"), &policy),
+        Ok("t d1 fails c with cause absent because m".to_string())
+    );
+    assert_eq!(
+        said(
+            &failed_row("c with cause value", json!("absent"), "m"),
+            &policy
+        ),
+        Ok("t d1 fails c with cause value with cause absent because m".to_string())
+    );
+}
+
+#[test]
+fn two_rows_of_one_check_and_subject_that_differ_only_in_their_cause_still_have_an_outcome() {
+    let policy = policy_with_checks(json!({"c": "x exists"}));
+    let report = json!({
+        "compliant": false,
+        "requirements": {"r": {"status": "not_met"}},
+        "results": [
+            failed_row("c", json!("absent"), "m"),
+            failed_row("c", json!("value"), "m")
+        ]
+    });
+    assert_eq!(
+        of(&report, &policy).map(|items| yaml(&items)),
+        Ok("- not compliant\n- r is not met:\n    - t d1 fails c because m\n    - t d1 fails c because m\n".to_string())
+    );
+}

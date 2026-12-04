@@ -210,6 +210,8 @@ The spec doesn't settle these yet, because the two engines give different report
   - A field named like a pick word, `last of last of tests whose kind is "unit" is "a"`, and the same with `first of first of`, `first of last of` and `item 2 of first of`, says `doesn't parse` in `ergo.rego`. The Rust engine says the pick message and `last is a word of the grammar: write .last`.
 
   Paid by the step that makes `ergo.rego` name the problems of the words of a sentence it can't parse and say every problem of a pick once.
+- **The playground's Examples tab with a `test:` typo for `tests:` (type 3).** The tab says `no examples yet`, where `ergo test` exits 2 and names `test` as an unknown field, because the Wasm glue doesn't expose the engine's unknown-field problem. The step that fixes it: the glue gives the tab the engine's problems for the policy.
+- **The playground's no-examples message with the Rego engine picked (type 3).** It uses the Rust engine's wording, which differs from `ergo test --engine rego` only when the policy has an unknown top-level field. The step that fixes it: the tab says the message of the engine that is picked.
 
 ## Where both engines differ from a rule
 
