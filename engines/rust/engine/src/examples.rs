@@ -1021,7 +1021,7 @@ pub fn parts(policy: &Value) -> Vec<Part> {
                 }
                 for (option, lines) in options {
                     for n in 0..sentences(lines) {
-                        let left = without(lines, n, &[])
+                        let left = without(lines, n)
                             .map(|kept| left_with(&|check| check["any_of"][option] = kept.clone()));
                         let name = format!("sentence {} of option {option}", n + 1);
                         found.push(part(name, "failing", left));
@@ -1029,13 +1029,12 @@ pub fn parts(policy: &Value) -> Vec<Part> {
                 }
                 continue;
             }
-            let (lines, aliases) = match written {
-                Value::Object(map) => (&written["assert"], for_aliases(map.get("for"))),
-                _ => (written, Vec::new()),
+            let lines = match written {
+                Value::Object(_) => &written["assert"],
+                _ => written,
             };
-            let aliases: Vec<&str> = aliases.iter().map(String::as_str).collect();
             for n in 0..sentences(lines) {
-                let left = without(lines, n, &aliases).map(|kept| {
+                let left = without(lines, n).map(|kept| {
                     left_with(&|check| match check {
                         Value::Object(map) => {
                             map.insert("assert".to_string(), kept.clone());
@@ -1071,23 +1070,37 @@ fn sentences(lines: &Value) -> usize {
     if count > 1 { count } else { 0 }
 }
 
-fn for_aliases(line: Option<&Value>) -> Vec<String> {
-    let Some(Ok(tree)) = line
-        .and_then(Value::as_str)
-        .map(ergo_policy_sentences::parse_for)
-    else {
-        return Vec::new();
-    };
-    tree.items
-        .iter()
-        .map(|item| match item {
-            ergo_policy_sentences::ForItem::Walk { alias, .. }
-            | ergo_policy_sentences::ForItem::Pick { alias, .. } => alias.clone(),
+fn joints(text: &str) -> Vec<usize> {
+    let bytes = text.as_bytes();
+    text.match_indices("and")
+        .map(|(at, _)| at)
+        .filter(|&at| {
+            at > 0
+                && bytes[at - 1].is_ascii_whitespace()
+                && bytes.get(at + 3).is_some_and(u8::is_ascii_whitespace)
         })
         .collect()
 }
 
-fn without(lines: &Value, n: usize, aliases: &[&str]) -> Option<Value> {
+fn pieces<'a>(text: &'a str, check: &ergo_policy_sentences::Check) -> Option<Vec<&'a str>> {
+    let ends: Vec<usize> = joints(text).into_iter().chain([text.len()]).collect();
+    let mut found = Vec::new();
+    let mut start = 0;
+    for assertion in &check.assertions {
+        let alone = ergo_policy_sentences::Check {
+            assertions: vec![assertion.clone()],
+        };
+        let end = ends.iter().copied().find(|&end| {
+            end > start
+                && ergo_policy_sentences::parse_check(text[start..end].trim()).ok() == Some(alone.clone())
+        })?;
+        found.push(text[start..end].trim());
+        start = end + 3;
+    }
+    (start >= text.len()).then_some(found)
+}
+
+fn without(lines: &Value, n: usize) -> Option<Value> {
     let texts = line_texts(lines)?;
     let mut kept = Vec::new();
     let mut before = 0;
@@ -1097,12 +1110,14 @@ fn without(lines: &Value, n: usize, aliases: &[&str]) -> Option<Value> {
             kept.push(text.to_string());
         } else if count > 1 {
             let mut check = ergo_policy_sentences::parse_check(text).ok()?;
+            let mut said = pieces(text, &check)?;
             check.assertions.remove(n - before);
-            let printed = ergo_policy_sentences::print_check(&check, aliases);
-            if ergo_policy_sentences::parse_check(&printed).ok()? != check {
+            said.remove(n - before);
+            let left = said.join(" and ");
+            if ergo_policy_sentences::parse_check(&left).ok()? != check {
                 return None;
             }
-            kept.push(printed);
+            kept.push(left);
         }
         before += count;
     }
