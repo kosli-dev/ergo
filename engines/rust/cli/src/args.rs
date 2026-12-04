@@ -73,7 +73,7 @@ pub enum Engine {
 }
 
 /// What `ergo test` is asked to run.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct TestOptions {
     /// Path of the policy file that holds the examples, or `-` for standard input.
     pub policy: String,
@@ -91,6 +91,8 @@ pub struct TestOptions {
     pub color: Color,
     /// How many variations of an example with a `when` line the output lists before `and N more`, from `--max-count`: 3 when it isn't given, and `None` for `all`.
     pub max_count: Option<usize>,
+    /// Whether to run the examples again each time a file read changes, from `--watch`.
+    pub watch: bool,
 }
 
 /// The result of reading the command line.
@@ -131,7 +133,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
         };
         match name {
             "--help" | "-h" => return Ok(Parsed::Help),
-            "--compact" | "--fail" | "--strict" => {
+            "--compact" | "--fail" | "--strict" | "--watch" => {
                 if attached.is_some() {
                     return Err(usage(format!("{name} takes no value")));
                 }
@@ -200,7 +202,12 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             "--max-count",
         ];
         let report_only = values.keys().copied().filter(|v| !shared.contains(v));
-        let report_only = report_only.chain(switches.iter().copied().filter(|s| *s != "--strict"));
+        let report_only = report_only.chain(
+            switches
+                .iter()
+                .copied()
+                .filter(|s| !matches!(*s, "--strict" | "--watch")),
+        );
         if let Some(flag) = report_only.min() {
             return Err(usage(format!(
                 "{flag} only goes with report and violations"
@@ -214,6 +221,12 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             return Err(usage(format!("unexpected argument '{extra}'")));
         }
         check_stdin(usize::from(policy == "-"), stdin_format)?;
+        let watch = switches.contains("--watch");
+        if watch && policy == "-" {
+            return Err(usage(
+                "--watch can't watch the policy on standard input".to_string(),
+            ));
+        }
         return Ok(Parsed::Test(TestOptions {
             policy,
             stdin_format,
@@ -223,12 +236,13 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             show,
             color,
             max_count,
+            watch,
         }));
     };
     if let Some(extra) = positional.first() {
         return Err(usage(format!("unexpected argument '{extra}'")));
     }
-    for flag in ["--strict", "--max-count"] {
+    for flag in ["--strict", "--max-count", "--watch"] {
         if switches.contains(flag) || values.contains_key(flag) {
             return Err(usage(format!("{flag} only goes with test")));
         }

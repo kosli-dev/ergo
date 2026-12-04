@@ -6,6 +6,8 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ### New
 
+- `ergo test --watch` runs every example, and again each time a file it read changes: the policy file and, with `--engine rego`, the `ergo.rego` file. It clears a terminal before each run, prints an empty line between runs when piped, ends each run with `watching policy.yaml, Ctrl-C to stop`, keeps watching after a file that doesn't read, and stops with Ctrl-C. A policy on standard input can't be watched, and `report` and `violations` refuse `--watch`. `ergo-policy-cli` has a new `watch` module, `watching` and `watch_with`, and `TestOptions` has a new `watch` field.
+
 - `examples::data` in `ergo-policy-engine` gives what checking the examples of a policy found, before any text: a `Results` with an `ExampleResult` for each example (its name, whether it passed, its problems, the outcome expected and the lines found, and every `VariationResult` of an example with a `when` line, with no cap), the warnings and a `Summary`. `ergo test` makes its text from it, and its output doesn't change. The Wasm build of `ergo-policy-wasm` has three new exports for a page to run examples: `exampleRuns` lists the reports an example needs, `exampleResults` checks reports against the examples and gives that data as JSON text, and `outcome` writes the lines of `ergo report --format outcome`.
 
 - `count of`, `sum of` and `distinct` run a field in front of a list with a `whose`, as spec 0.9 says. `Counted` in `ergo-policy-engine` has a `keep`, which holds the list, its `whose` and the name of the kept values, and `FIELD_OF_UNSUPPORTED` is gone. Checks that were written wrong with `count of, sum of and distinct over a field of the items a whose keeps aren't supported yet` now run.
@@ -26,6 +28,7 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ### Upgrading
 
+- In code that builds a `TestOptions` of `ergo-policy-cli` by hand, add its new `watch` field, `false` for a single run.
 - In code that builds a `CheckLine` of `ergo-policy-engine` by hand, add its new `cause` field, `None` for a line with no `with cause`. Check anything that matches the `the report says` text of `ergo test`: it now names the cause of a failed row.
 - Pass `unread_aliases` of `ergo-policy-sentences` a slice of `when` lines, like `&[when]` for one, and match `WhenValue::Named` wherever code matches every `WhenValue`.
 - Match `WhenLine::GoesInReverseOrder` and `WhenLine::AppearsAs` of `ergo-policy-sentences`, and `examples::Edit::GoesInReverseOrder` and `examples::Edit::AppearsAs` of `ergo-policy-engine`, wherever code matches every variant.
