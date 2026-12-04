@@ -1094,6 +1094,9 @@ _stand_in_keyed(p) if {
 _subject_key_step(step) if {
 	_field_step(step)
 	_from_root(step)
+	subject := _fb({}, step)
+	is_object(subject)
+	object.get(subject, _fk(step), _absent) != null
 }
 
 _alone_read(check, subj) := object.union(a, {
