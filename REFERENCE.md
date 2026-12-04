@@ -119,6 +119,8 @@ A sentence reads them with `$params`, like `region is in $params.regions`. Param
 
 **Experimental.** A policy can carry examples, to test it in any engine without writing Rego. Only the [`ergo` command](CLI.md#test-a-policy-with-examples-experimental) runs them for now, with `ergo test`, which builds the reports with the Rust engine, or with `ergo.rego` through `opa` with `--engine rego`, and `ergo report --format outcome` prints a report in the same form, ready to paste. Everything for testing sits under one field, `tests`, and a report ignores it, even when it is written wrong, so a mistake in an example never fails the policy. `ergo test` refuses a `tests` with a field it doesn't know, so a mistyped name isn't skipped without a word, and a policy that still writes `examples` or `example_params` at the top level, which are now `tests.examples` and `tests.params`. The report lists those two as unknown fields too, like any other top-level field a policy doesn't take.
 
+To write the examples before the checks, follow [the steps in CLI.md](CLI.md#1-write-the-examples-first), which start from examples that fail and end with a policy that passes them.
+
 `tests.examples` is a list. Each example has a `name`, any text, unique in the policy, an optional `description`, an optional `meta`, an object Ergo never reads, or `null`, which counts as none, as on a requirement, an `input` and an `outcome`, the lines its report must have. `tests.params` gives the params of every example, and an example's own `params` replace them completely. With neither, the example runs with `{}`. With the policy `approved` that checks `approver_set: approver is a non-empty string` on each `deployment`:
 
 ```yaml
