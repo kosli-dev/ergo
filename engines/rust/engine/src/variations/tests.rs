@@ -2021,3 +2021,200 @@ fn a_change_inside_an_item_fits_with_a_gets_on_its_list_and_is_said_at_its_place
         ]
     );
 }
+
+fn two_pull_requests() -> Value {
+    json!({"pull_requests": [
+        {"number": 7, "commits": [{"sha": "a", "verified": true}, {"sha": "b", "verified": true}]},
+        {"number": 8, "commits": [{"sha": "c", "verified": true}, {"sha": "d", "verified": true}]}
+    ]})
+}
+
+#[test]
+fn a_when_line_that_reads_no_alias_is_made_once_outside_the_for_line() {
+    let lines = ["c.verified becomes false", "pull_requests goes in reverse order"];
+    let for_line = Some("every pull_requests as pr, last of pr.commits as c");
+    assert_eq!(
+        lines_said(for_line, &lines, two_pull_requests()),
+        ["pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests is now in reverse order"]
+    );
+    assert_eq!(
+        lines_inputs(for_line, &lines, two_pull_requests()),
+        [json!({"pull_requests": [
+            {"number": 8, "commits": [{"sha": "c", "verified": true}, {"sha": "d", "verified": false}]},
+            {"number": 7, "commits": [{"sha": "a", "verified": true}, {"sha": "b", "verified": false}]}
+        ]})]
+    );
+}
+
+#[test]
+fn a_when_line_that_reads_only_the_outer_alias_is_made_once_under_each_item_of_the_outer_list() {
+    let lines = ["c.verified becomes false", "pr.commits goes in reverse order"];
+    let for_line = Some("every pull_requests as pr, every pr.commits as c");
+    assert_eq!(
+        lines_said(for_line, &lines, two_pull_requests()),
+        ["pull_requests[0].commits[0].verified is now false, and pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[0].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests[0].commits is now in reverse order, and pull_requests[1].commits is now in reverse order"]
+    );
+    assert_eq!(
+        lines_inputs(for_line, &lines, two_pull_requests()),
+        [json!({"pull_requests": [
+            {"number": 7, "commits": [{"sha": "b", "verified": false}, {"sha": "a", "verified": false}]},
+            {"number": 8, "commits": [{"sha": "d", "verified": false}, {"sha": "c", "verified": false}]}
+        ]})]
+    );
+}
+
+#[test]
+fn a_when_line_that_reads_an_alias_in_its_path_is_made_under_each_item_of_that_alias() {
+    let input = json!({"ds": [{"v": 0, "xs": [1, 2]}, {"v": 0, "xs": [3]}], "flag": false});
+    assert_eq!(
+        lines_inputs(
+            Some("every ds as d, every d.xs as x"),
+            &["x becomes 0", "d.v becomes 1", "flag becomes true"],
+            input
+        ),
+        [json!({"ds": [{"v": 1, "xs": [0, 0]}, {"v": 1, "xs": [0]}], "flag": true})]
+    );
+}
+
+#[test]
+fn a_when_line_that_reads_an_alias_in_its_value_is_still_made_under_each_item_and_changes_its_place_twice()
+ {
+    let input = json!({"deployments": [{"author": "ann", "x": 0}, {"author": "dan", "x": 0}]});
+    assert_eq!(
+        lines_refusal(
+            Some("every deployments as d"),
+            &["deployments[0].x becomes d.author"],
+            input.clone()
+        ),
+        "the change doesn't fit the input: deployments[0].x is changed more than once in one variation"
+    );
+    assert_eq!(
+        lines_said(
+            Some("one of deployments as d"),
+            &["deployments[0].x becomes d.author"],
+            input
+        ),
+        [
+            "deployments[0].x is now \"ann\"",
+            "deployments[0].x is now \"dan\""
+        ]
+    );
+}
+
+#[test]
+fn under_one_of_a_position_or_one_item_the_variations_and_their_order_stay_as_they_were() {
+    let input = json!({"ds": [{"v": 0}, {"v": 0}], "ts": [5, 6]});
+    assert_eq!(
+        lines_inputs(
+            Some("one of ds as d"),
+            &["d.v becomes 1", "one of ts becomes 0"],
+            input.clone()
+        ),
+        [
+            json!({"ds": [{"v": 1}, {"v": 0}], "ts": [0, 6]}),
+            json!({"ds": [{"v": 1}, {"v": 0}], "ts": [5, 0]}),
+            json!({"ds": [{"v": 0}, {"v": 1}], "ts": [0, 6]}),
+            json!({"ds": [{"v": 0}, {"v": 1}], "ts": [5, 0]})
+        ]
+    );
+    assert_eq!(
+        lines_inputs(
+            Some("last of ds as d"),
+            &["one of ts becomes 0", "d.v becomes 1"],
+            input
+        ),
+        [
+            json!({"ds": [{"v": 0}, {"v": 1}], "ts": [0, 6]}),
+            json!({"ds": [{"v": 0}, {"v": 1}], "ts": [5, 0]})
+        ]
+    );
+    assert_eq!(
+        lines_inputs(
+            Some("every ds as d"),
+            &["one of ts becomes 0", "d.v becomes 1"],
+            json!({"ds": [{"v": 0}], "ts": [5, 6]})
+        ),
+        [
+            json!({"ds": [{"v": 1}], "ts": [0, 6]}),
+            json!({"ds": [{"v": 1}], "ts": [5, 0]})
+        ]
+    );
+}
+
+#[test]
+fn a_line_made_outside_an_every_takes_its_choices_after_those_of_the_for_line_which_change_slowest()
+ {
+    let input = json!({"ds": [{"xs": [{"v": 1}, {"v": 2}]}, {"xs": [{"v": 3}]}], "ts": [5, 6]});
+    assert_eq!(
+        lines_said(
+            Some("every ds as d, one of d.xs as x"),
+            &["one of ts becomes 0", "x.v becomes 0"],
+            input
+        ),
+        [
+            "ds[0].xs[0].v is now 0, and ds[1].xs[0].v is now 0, and ts[0] is now 0",
+            "ds[0].xs[0].v is now 0, and ds[1].xs[0].v is now 0, and ts[1] is now 0",
+            "ds[0].xs[1].v is now 0, and ds[1].xs[0].v is now 0, and ts[0] is now 0",
+            "ds[0].xs[1].v is now 0, and ds[1].xs[0].v is now 0, and ts[1] is now 0",
+        ]
+    );
+}
+
+#[test]
+fn lines_made_at_one_level_are_said_after_the_changes_of_the_for_line_in_the_order_they_are_written()
+ {
+    assert_eq!(
+        lines_said(
+            Some("every ds as d"),
+            &["flag becomes true", "d.v becomes 1", "other becomes 2"],
+            json!({"ds": [{"v": 0}], "flag": false, "other": 0})
+        ),
+        ["ds[0].v is now 1, and flag is now true, and other is now 2"]
+    );
+}
+
+fn counted_lines(for_line: &str, lines: &[&str], input: &Value) -> Result<String, String> {
+    let for_line = parse_example_for(for_line).unwrap();
+    let lines: Vec<WhenLine> = lines.iter().map(|line| parse_when(line).unwrap()).collect();
+    count(
+        Some(&for_line),
+        &lines,
+        &Env {
+            input,
+            params: &json!({}),
+            values: &Map::new(),
+            aliases: Vec::new(),
+        },
+    )
+    .map(|count| count.to_string())
+}
+
+#[test]
+fn a_line_made_outside_the_for_line_is_counted_once() {
+    let ds: Vec<Value> = (0..10_000).map(|v| json!({"v": v})).collect();
+    assert_eq!(
+        counted_lines(
+            "every ds as d",
+            &["d.v becomes 1", "one of ts becomes 0"],
+            &json!({"ds": ds, "ts": [5, 6]})
+        ),
+        Ok("2".to_string())
+    );
+    let input = json!({"ds": [{"xs": [1, 2], "ys": [1]}, {"xs": [3, 4, 5], "ys": [2]}]});
+    assert_eq!(
+        counted_lines(
+            "every ds as d, one of d.xs as x",
+            &["x becomes 0", "every d.ys goes missing"],
+            &input
+        ),
+        Ok("6".to_string())
+    );
+    assert_eq!(
+        counted_lines(
+            "one of ds as d, one of d.xs as x",
+            &["x becomes 0", "every d.ys goes missing"],
+            &input
+        ),
+        Ok("5".to_string())
+    );
+}
