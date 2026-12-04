@@ -406,31 +406,14 @@ fn steps_in(input: &Value, location: &str) -> Option<Vec<PathStep>> {
 
 fn subject_lists(policy: &Value, base: &Base) -> BTreeSet<Vec<PathStep>> {
     let by_place = crate::ids_by_place(policy);
-    let mut out = BTreeSet::new();
-    for row in rows(base.report)
-        .iter()
-        .filter(|row| row["check"] == "$min_subjects")
-    {
-        let subject =
-            &policy["requirements"][row["requirement"].as_str().unwrap_or_default()]["subject"];
-        if subject.as_str().is_some_and(|name| by_place.contains(name)) {
-            continue;
-        }
-        let entry = row["inputs"].as_array().and_then(|inputs| inputs.first());
-        for location in entry
-            .and_then(|entry| entry["locations"].as_array())
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-        {
-            if let Some(mut steps) = steps_in(base.input, location)
-                && matches!(steps.pop(), Some(PathStep::Index(_)))
-            {
-                out.insert(steps);
-            }
-        }
-    }
-    out
+    crate::subjects::placed(policy, base.input, base.params)
+        .into_iter()
+        .filter(|one| !by_place.contains(&one.subject))
+        .filter_map(|one| {
+            let mut steps = steps_in(base.input, &one.location)?;
+            matches!(steps.pop(), Some(PathStep::Index(_))).then_some(steps)
+        })
+        .collect()
 }
 
 fn plan<'a>(
