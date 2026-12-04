@@ -625,6 +625,23 @@ test_a_tally_on_a_for_line_reads_a_subject_key_of_its_whose_once_before_any_item
 	}
 }
 
+_subject_key_step := {"named_by_field": "\u0003pr\u0003key"}
+
+test_a_root_read_through_a_subject_key_holding_text_is_read_with_that_key if {
+	every row in [
+		[["$$params", "m", _subject_key_step], "b", "absent"],
+		[["$$params", "m", _subject_key_step], "a", "value"],
+		[["$$params", "n", _subject_key_step], "a", "absent"],
+		[["$$params", "z", _subject_key_step], "a", "null"],
+		[["$$input", "m", _subject_key_step], "b", "absent"],
+		[["$$input", "m", _subject_key_step], "a", "value"],
+	] {
+		[p, key, state] := row
+		pr := {"key": key, "tests": []}
+		ergo._root_read_state(pr, p) == state with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {"a": 1}, "z": null} with data.ergo_document as {"m": {"a": 1}}
+	}
+}
+
 test_a_subject_key_after_the_line_alias_in_a_whose_is_still_read_per_item_until_it_is_fixed if {
 	check := _subject_written({"for": "every xs as x", "assert": "count of tests whose v equals x named by k is 1"})
 	ergo._for_subject_keys_said(check) == [] with input as {"ergo/names": {"ergo/subject": {"xs": [{"n": 1}], "tests": []}}}
