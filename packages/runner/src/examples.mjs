@@ -42,10 +42,13 @@ const count = (n) => Number.isInteger(n) && n >= 0;
 const readable = (found) =>
   Array.isArray(found?.examples) &&
   found.examples.every((one) => typeof one?.name === "string" && typeof one.passed === "boolean") &&
-  Array.isArray(found.warnings) &&
+  Array.isArray(found.missing) &&
+  found.missing.every((one) => typeof one === "string") &&
   count(found.summary?.examples) &&
   count(found.summary.passed) &&
   count(found.summary.failed) &&
+  count(found.summary.missing) &&
+  found.summary.missing === found.missing.length &&
   found.summary.examples === found.examples.length &&
   found.summary.failed === found.examples.filter((one) => !one.passed).length;
 
@@ -85,7 +88,7 @@ const roundedNumbers = (yamlText) => {
 /**
  * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, and `checker` comes from `makeChecker`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
  *
- * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, warnings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, and `summary` is `{examples, passed, failed}`.
+ * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, missing, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, only when every example passed, and `summary` is `{examples, passed, failed, missing}`. A missing check fails the run, as an example that failed does.
  *
  * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this throws an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
  *
@@ -105,7 +108,7 @@ export const examples = (tester, policy, source) => {
   });
   const found = attempt("written", "The examples are written wrong: ", () => checker.results(policyText, JSON.stringify(reports)));
   if (!readable(found)) throw unreadable();
-  return { engine: engineOf(reports), examples: found.examples, warnings: found.warnings, summary: found.summary };
+  return { engine: engineOf(reports), examples: found.examples, missing: found.missing, summary: found.summary };
 };
 
 /**
@@ -164,7 +167,7 @@ const variationLines = (variations, all) => {
 };
 
 /**
- * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"warn"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked.
+ * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. Each missing check has the mark `"fail"`, and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 missing`, when there are any.
  */
 export const testLines = (found, { all = false, engine = "" } = {}) => {
   const lines = [];
@@ -178,14 +181,14 @@ export const testLines = (found, { all = false, engine = "" } = {}) => {
     lines.push(line(1, null, "expected:"), ...block(one.expected));
     if (!one.variations) lines.push(line(1, null, "actual:"), ...block(one.actual));
   }
-  lines.push(...found.warnings.map((warning) => line(0, "warn", warning)));
-  const { examples: total, passed, failed } = found.summary;
-  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed`));
+  lines.push(...found.missing.map((one) => line(0, "fail", one)));
+  const { examples: total, passed, failed, missing } = found.summary;
+  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed${missing ? `, ${missing} missing` : ""}`));
   return lines;
 };
 
 /** The sign `testText` writes before a line of each mark, as `ergo test` does on a terminal. */
-export const MARKS = { pass: "✓", fail: "✗", warn: "⚠", therefore: "∴" };
+export const MARKS = { pass: "✓", fail: "✗", therefore: "∴" };
 
 /** Writes the lines of `testLines` as text, two spaces for each level, with the sign of each mark and an empty line before the summary. */
 export const testText = (lines) =>
