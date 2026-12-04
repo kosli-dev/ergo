@@ -487,6 +487,28 @@ test_a_sum_of_a_root_in_a_whose_with_a_value_it_cant_add_fails_before_any_item_s
 	}
 }
 
+test_a_walked_count_or_sum_under_a_for_line_says_up_front_only_the_items_its_that_reads_with_no_alias_of_the_line if {
+	every row in [
+		["count of zw.k that exists is at most x.n", {"zw": [{"k": 1}, {"v": 2}]}, "", []],
+		["sum of zw.k that exists is at most x.n", {"zw": [{"k": 1}, {"v": 2}]}, "", []],
+		["count of zw.k that is x.v is at most x.n", {"zw": [{"k": 1}, {"v": 2}]}, "", []],
+		["sum of zv.k that is x.v is at most x.n", {"zv": [{"k": 1}, {"k": "z"}]}, "", []],
+		["count of tests.v that equals x.m named by key is 0", {"tests": [{"key": "a"}]}, "", []],
+		["count of zw.k that is in $params.m named by x is at most x.n", {"zw": [{"k": 1}, {"v": 2}]}, "", []],
+		["sum of zv.k that exists is at most x.n", {"zv": [{"k": 1}, {"k": "z"}]}, "unusable", [`item 2 of zv: k is "z", which isn't a number`]],
+		["count of zw.k that is 1 is at most x.n", {"zw": [{"k": 1}, {"v": 2}]}, "absent", ["item 2 of zw: k is missing"]],
+		["count of zw.k is at most x.n", {"zw": [{"k": 1}, {"v": 2}]}, "absent", ["item 2 of zw: k is missing"]],
+		["count of zw.k that is x.v is at most x.n", {"zw": null}, "null", ["zw is null"]],
+	] {
+		[sentence, held, flaw, said] := row
+		subj := object.union({"xs": []}, held)
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": sentence})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as {"m": {"a": [1, 2]}}
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as {"m": {"a": [1, 2]}}
+	}
+}
+
 test_a_count_beside_a_plus_in_a_sentence_under_a_for_line_reads_its_root_before_any_item if {
 	every row in [
 		[{"zs": "s"}, "unusable", [`zs is "s", which isn't a list or an object`]],
