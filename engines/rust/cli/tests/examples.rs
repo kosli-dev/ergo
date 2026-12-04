@@ -435,7 +435,7 @@ fn a_line_must_agree_with_every_row_that_shares_its_check_and_subject() {
 }
 
 #[test]
-fn only_the_lines_of_an_example_that_passed_count_for_the_warnings() {
+fn while_an_example_fails_no_check_is_listed_as_missing() {
     let mut policy = policy();
     policy["requirements"] = json!({"reviewed": policy["requirements"]["reviewed"].clone()});
     policy["tests"]["examples"] = json!([
@@ -446,11 +446,7 @@ fn only_the_lines_of_an_example_that_passed_count_for_the_warnings() {
     ]);
     let (text, code) = examples::run(&policy, false).unwrap();
     assert_eq!(code, 1);
-    assert!(
-        text.contains("\nwarning: no example shows peer_approved of reviewed failing\n"),
-        "{text}"
-    );
-    assert!(!text.contains("passing\n"), "{text}");
+    assert!(!text.contains("no example shows"), "{text}");
 }
 
 #[test]

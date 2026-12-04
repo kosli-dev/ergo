@@ -212,7 +212,7 @@ fn an_outcome_that_holds_only_on_the_input_as_written_fails_the_example() {
     assert_eq!(
         examples::run(&policy, false),
         Ok((
-            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\nwarning: no example shows not_by_author of four_eyes failing\nwarning: no example shows not_by_author of four_eyes passing\n1 example: 0 passed, 1 failed\n".to_string(),
+            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\n1 example: 0 passed, 1 failed\n".to_string(),
             1
         ))
     );
@@ -296,7 +296,7 @@ fn a_change_that_does_not_fit_fails_the_example_and_the_others_still_run() {
     assert_eq!(
         examples::run(&policy, false),
         Ok((
-            "failed: typo\n  the change doesn't fit the input: deployments[0].aprovers is missing\nfailed: nothing\n  the change changes nothing: every variation is the input as written\npassed: fine\nwarning: no example shows not_by_author of four_eyes failing\n3 examples: 1 passed, 2 failed\n".to_string(),
+            "failed: typo\n  the change doesn't fit the input: deployments[0].aprovers is missing\nfailed: nothing\n  the change changes nothing: every variation is the input as written\npassed: fine\n3 examples: 1 passed, 2 failed\n".to_string(),
             1
         ))
     );

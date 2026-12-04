@@ -154,10 +154,7 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
         second["variations"][0]["changed"],
         "deployments[0].approver is now \"ann\""
     );
-    assert_eq!(
-        results["warnings"][0],
-        "no example shows approver_set of approved passing"
-    );
+    assert_eq!(results["warnings"], json!([]));
 }
 
 #[test]

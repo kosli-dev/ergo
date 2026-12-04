@@ -1000,9 +1000,12 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
             }),
         });
     }
+    let failed = found.iter().filter(|one| !one.passed).count();
     let mut missing = Vec::new();
     let requirements = policy["requirements"].as_object().into_iter().flatten();
-    for (requirement, entry) in requirements.filter(|(name, _)| !name.starts_with('$')) {
+    for (requirement, entry) in
+        requirements.filter(|(name, _)| failed == 0 && !name.starts_with('$'))
+    {
         let checks = entry["checks"].as_object().into_iter().flatten();
         for (check, _) in checks.filter(|(name, _)| !name.starts_with('$')) {
             for (passes, words) in [(false, "failing"), (true, "passing")] {
@@ -1012,7 +1015,6 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
             }
         }
     }
-    let failed = found.iter().filter(|one| !one.passed).count();
     Results {
         summary: Summary {
             examples: found.len(),
