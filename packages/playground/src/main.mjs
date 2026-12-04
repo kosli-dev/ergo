@@ -630,6 +630,19 @@ const examplesFound = () => {
   return ranExamples;
 };
 
+let varied = { key: null, found: null, message: null };
+
+const variedKey = () => `${engine}\n${kept.yaml}`;
+
+const runVaried = () => {
+  const key = variedKey();
+  try {
+    varied = { key, found: runExamples(testers[engine], kept.policy, kept.yaml, { vary: "read" }), message: null };
+  } catch (e) {
+    varied = { key, found: null, message: e.stopped || e.kind !== "engine" ? e.message : engineMessage(engine, "run", e.message) };
+  }
+};
+
 const viewExamples = (into) => {
   const run = el("div", "run");
   const allLabel = el("label", "check");
@@ -642,7 +655,23 @@ const viewExamples = (into) => {
   });
   allLabel.append(allBox, document.createTextNode("Show every variation"));
   run.append(enginePicker(), allLabel);
-  const ran = examplesFound();
+  const typed = examplesFound();
+  const tried = varied.key === variedKey() && typed.found ? varied : null;
+  const ran = tried && tried.found ? tried : typed;
+  if (typed.found) {
+    const tryButton = el("button", "ghost", "Try other inputs");
+    tryButton.title = "Runs each example again on inputs changed in ways that must not matter, as ergo test --vary read does";
+    tryButton.addEventListener("click", () => {
+      tryButton.disabled = true;
+      tryButton.textContent = "Trying other inputs...";
+      setTimeout(() => {
+        runVaried();
+        viewExamples(into);
+      }, 0);
+    });
+    run.append(tryButton);
+    if (tried && tried.message) run.append(el("p", "notice", tried.message));
+  }
   if (ran.message) run.append(el("p", ran.info ? "notice info" : "notice", ran.message));
   else if (ran.found === null) {
     const none = el("div", "buttons");
@@ -658,6 +687,7 @@ const viewExamples = (into) => {
       out.append(row);
     }
     run.append(out);
+    if (tried && tried.found && tried.found.findings.length === 0) run.append(el("p", "notice info", "No findings: the examples held on every other input."));
   }
   into.replaceChildren(run);
 };
@@ -671,7 +701,7 @@ const NOTES = {
     ? "Edit the policy here. The report and the Markdown follow a moment after you stop typing, or straight away with Ctrl+Enter (⌘Enter)."
     : "Edit the policy here. The report follows a moment after you stop typing, or straight away with Ctrl+Enter (⌘Enter).",
   report: "Runs the policy on the input in your browser.",
-  examples: "Runs the policy's examples on the engine you pick, as ergo test does, again each time the YAML changes.",
+  examples: "Runs the policy's examples on the engine you pick, as ergo test does, again each time the YAML changes. Try other inputs also runs them on changed inputs.",
 };
 
 const noteText = () => NOTES[noteView(layout)];
