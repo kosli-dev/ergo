@@ -3739,8 +3739,82 @@ pub(crate) struct Placed {
     pub location: String,
 }
 
-pub(crate) fn placed(_policy: &Value, _input: &Value, _params: &Value) -> Vec<Placed> {
-    Vec::new()
+pub(crate) fn placed(policy: &Value, input: &Value, params: &Value) -> Vec<Placed> {
+    let read = Policy::read(policy);
+    let reading = Reading::of(&read);
+    let mut out = Vec::new();
+    for subject in reading.infos.keys() {
+        if reading.unsupported(subject) {
+            continue;
+        }
+        let requirement = Requirement {
+            description: String::new(),
+            meta: Value::Null,
+            not_an_object: None,
+            subject: SubjectName::Named(subject.clone()),
+            require: Value::Null,
+            min_subjects: Value::Null,
+            min_subjects_count: 0,
+            checks: BTreeMap::new(),
+            checks_count: 0,
+            problems: BTreeMap::new(),
+        };
+        let env = Env {
+            reading: &reading,
+            requirement_name: "",
+            requirement: &requirement,
+            subject,
+            checks: BTreeMap::new(),
+            input,
+            params: (!params.is_null()).then_some(params),
+            unreadable: unreadable_params(params),
+        };
+        let mut chain = chain_of(&reading, subject);
+        chain.push(subject.clone());
+        placed_below(&env, &chain, &mut Vec::new(), &mut out);
+    }
+    out
+}
+
+fn placed_below<'a>(
+    env: &Env<'a>,
+    chain: &[String],
+    anc: &mut Vec<Anc<'a>>,
+    out: &mut Vec<Placed>,
+) {
+    let Some((name, rest)) = chain.split_first() else {
+        return;
+    };
+    let Some(lowered) = env.reading.lowered(name) else {
+        return;
+    };
+    let Read::Entries { entries, .. } = read_entries(env, &path::ABSENT, lowered, anc) else {
+        return;
+    };
+    for judged in judge(env, lowered, entries, anc) {
+        for at in judged.entry.at_each() {
+            if rest.is_empty() {
+                out.push(Placed {
+                    subject: name.clone(),
+                    id: judged.id.clone(),
+                    within: in_map(anc),
+                    location: at.location.render(),
+                });
+            } else if judged
+                .applied
+                .as_ref()
+                .is_none_or(|applied| applied.cause == Cause::Satisfied)
+            {
+                anc.push(Anc {
+                    name: name.clone(),
+                    id: judged.id.clone(),
+                    at,
+                });
+                placed_below(env, rest, anc, out);
+                anc.pop();
+            }
+        }
+    }
 }
 
 fn nothing_readable(name: &str, requirement: &Requirement, params: &Value) -> Evaluation {
