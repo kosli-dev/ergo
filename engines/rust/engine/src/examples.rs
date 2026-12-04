@@ -38,7 +38,7 @@ pub struct Checked {
     pub actual: Vec<Item>,
     /// Each check a check line shows, as requirement, check and whether the line says it passes.
     pub shown: BTreeSet<(String, String, bool)>,
-    /// Each check a check line names that doesn't agree with the report, as requirement and check.
+    /// Each check a check line names whose row is missing or doesn't agree on whether it passed, as requirement and check.
     pub disagreed: BTreeSet<(String, String)>,
     /// The part of the report the outcome's lines cover.
     pub region: Region,
@@ -719,6 +719,15 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
             ));
         }
         let mut agreed = !matching.is_empty();
+        if matching.is_empty()
+            || matching
+                .iter()
+                .any(|row| (row["passed"] == true) != line.passes)
+        {
+            checked
+                .disagreed
+                .insert((line.requirement.clone(), line.check.clone()));
+        }
         for row in matching {
             if !agrees(row, line) {
                 agreed = false;
@@ -730,10 +739,6 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
             checked
                 .shown
                 .insert((line.requirement.clone(), line.check.clone(), line.passes));
-        } else {
-            checked
-                .disagreed
-                .insert((line.requirement.clone(), line.check.clone()));
         }
     }
     for row in rows {
