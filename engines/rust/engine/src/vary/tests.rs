@@ -323,7 +323,16 @@ fn report(rows: Vec<Value>) -> Value {
 }
 
 fn kinds(base: &Value, changed: &Value, change: &Change) -> Vec<String> {
-    found(base, changed, change, &policy())
+    let input = json!({});
+    let was = Ran {
+        input: &input,
+        report: base,
+    };
+    let now = Ran {
+        input: &input,
+        report: changed,
+    };
+    found(&was, &now, change, &policy(), &json!({}))
         .into_iter()
         .map(|one| match one {
             Found::Verdict(row, _) => format!("verdict {}", row["subject"]["id"]),

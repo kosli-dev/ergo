@@ -471,7 +471,16 @@ pub fn findings(
         let mut mine: Vec<Finding> = Vec::new();
         for change in changes {
             let changed = second.next().unwrap_or(&Value::Null);
-            for one in found(base.report, changed, &change, policy) {
+            let made = change.made(base.input);
+            let was = Ran {
+                input: base.input,
+                report: base.report,
+            };
+            let now = Ran {
+                input: &made,
+                report: changed,
+            };
+            for one in found(&was, &now, &change, policy, base.params) {
                 let text = format!("on {}, {}", base.on, said(&one, policy));
                 let said = change.said();
                 match mine.iter_mut().find(|finding| finding.text == text) {
@@ -643,12 +652,19 @@ fn items_of(row: &Value, back: &dyn Fn(&str) -> String) -> BTreeSet<String> {
     out
 }
 
+struct Ran<'a> {
+    input: &'a Value,
+    report: &'a Value,
+}
+
 fn found<'a>(
-    base: &'a Value,
-    changed: &'a Value,
+    was: &Ran<'a>,
+    now: &Ran<'a>,
     change: &Change,
     policy: &Value,
+    _params: &Value,
 ) -> Vec<Found<'a>> {
+    let (base, changed) = (was.report, now.report);
     let same = |at: &str| at.to_string();
     let back = |at: &str| change.back(at);
     let mut before: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
