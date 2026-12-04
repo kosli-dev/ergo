@@ -1,7 +1,8 @@
 //! Experimental: runs each example's input again with changes that must not matter, like a list in another order, and says where the report changes.
 
 use crate::examples::Example;
-use crate::variations::PathStep;
+use crate::outcome::Region;
+use crate::variations::{Edit, PathStep, Variation};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -326,6 +327,104 @@ struct Base<'a> {
     params: &'a Value,
     report: &'a Value,
     within: Option<Vec<Vec<PathStep>>>,
+    from: Option<(&'a Example, &'a Variation)>,
+}
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+enum Sort {
+    Order,
+    Item,
+    Field,
+}
+
+impl Kind {
+    fn sort(&self) -> Sort {
+        match self {
+            Kind::Rotated(_) | Kind::Reversed => Sort::Order,
+            Kind::LastCopiedAtEnd | Kind::FirstCopiedAtStart => Sort::Item,
+            Kind::FieldCopied { .. } => Sort::Field,
+        }
+    }
+}
+
+fn made_by(edit: &Edit) -> Option<(Sort, &[PathStep])> {
+    match edit {
+        Edit::GoesInReverseOrder { path } => Some((Sort::Order, path)),
+        Edit::Gets { path, .. } => Some((Sort::Item, path)),
+        Edit::AppearsAs { path, .. } => path.split_last().map(|(_, object)| (Sort::Field, object)),
+        _ => None,
+    }
+}
+
+struct Ack {
+    made: Vec<(Sort, Vec<PathStep>)>,
+    region: Region,
+}
+
+fn one_more_line(policy: &Value, example: &Example, other: &Example) -> bool {
+    let (Some((for_line, when)), Some((other_for, other_when))) = (
+        crate::examples::lines(policy, &example.name),
+        crate::examples::lines(policy, &other.name),
+    ) else {
+        return false;
+    };
+    for_line == other_for
+        && other_when.len() == when.len() + 1
+        && (0..other_when.len()).any(|left_out| {
+            other_when
+                .iter()
+                .enumerate()
+                .filter(|(at, _)| *at != left_out)
+                .map(|(_, line)| line)
+                .eq(when.iter())
+        })
+}
+
+fn acknowledging(policy: &Value, examples: &[Example], base: &Base) -> Vec<Ack> {
+    let mut out = Vec::new();
+    for other in examples {
+        let Some(Ok(variations)) = &other.variations else {
+            continue;
+        };
+        let edits = variations.iter().flat_map(|one| &one.edits);
+        let made: Vec<(Sort, Vec<PathStep>)> = match base.from {
+            None if other.input == *base.input && other.params == *base.params => edits
+                .filter_map(made_by)
+                .map(|(sort, place)| (sort, place.to_vec()))
+                .collect(),
+            Some((example, variation))
+                if other.input == example.input
+                    && other.params == example.params
+                    && one_more_line(policy, example, other) =>
+            {
+                edits
+                    .filter(|edit| !variation.edits.contains(edit))
+                    .filter_map(made_by)
+                    .map(|(sort, place)| {
+                        let place =
+                            crate::variations::now(&variation.input, &variation.edits, place);
+                        (sort, place)
+                    })
+                    .collect()
+            }
+            _ => continue,
+        };
+        let region = crate::examples::check(&other.outcome, base.report, policy).region;
+        out.push(Ack { made, region });
+    }
+    out
+}
+
+fn acknowledged(acks: &[Ack], change: &Change, row: &Value) -> bool {
+    let requirement = row["requirement"].as_str().unwrap_or_default();
+    let check = row["check"].as_str().unwrap_or_default();
+    acks.iter().any(|ack| {
+        ack.region.covers(requirement, check)
+            && ack
+                .made
+                .iter()
+                .any(|(sort, place)| *sort == change.kind.sort() && *place == change.place)
+    })
 }
 
 fn named_input<'a>(policy: &'a Value, example: &str) -> Option<&'a str> {
@@ -359,6 +458,7 @@ fn bases<'a>(
             params: &example.params,
             report,
             within: None,
+            from: None,
         });
     }
     let mut reports = first.iter();
@@ -397,6 +497,7 @@ fn bases<'a>(
                         params: &example.params,
                         report,
                         within,
+                        from: Some((example, variation)),
                     });
                 }
             }
@@ -529,6 +630,7 @@ pub fn findings(
     let mut second = reports[first.len()..].iter();
     let mut out: Vec<Finding> = Vec::new();
     for (base, changes) in plan(policy, examples, vary, first) {
+        let acks = acknowledging(policy, examples, &base);
         let mut mine: Vec<Finding> = Vec::new();
         for change in changes {
             let changed = second.next().unwrap_or(&Value::Null);
@@ -542,6 +644,9 @@ pub fn findings(
                 report: changed,
             };
             for one in found(&was, &now, &change, policy, base.params) {
+                if acknowledged(&acks, &change, one.row()) {
+                    continue;
+                }
                 let text = format!("on {}{} {}", base.on, base.then, said(&one, policy));
                 let said = change.said();
                 match mine.iter_mut().find(|finding| finding.text == text) {
@@ -621,6 +726,14 @@ enum Found<'a> {
     Items(&'a Value),
     New(&'a Value),
     Gone(&'a Value),
+}
+
+impl<'a> Found<'a> {
+    fn row(&self) -> &'a Value {
+        match self {
+            Found::Verdict(row, _) | Found::Items(row) | Found::New(row) | Found::Gone(row) => row,
+        }
+    }
 }
 
 fn rows(report: &Value) -> &[Value] {
