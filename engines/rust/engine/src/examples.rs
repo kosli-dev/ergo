@@ -479,7 +479,7 @@ fn disagreement(row: &Value, policy: &Value) -> String {
 
 /// Checks an outcome against a report made from `policy`, by the matching and coverage rules of the spec, reading its lines with the subject and check names of `policy`.
 pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
-    checking(outcome, report, policy, true)
+    checking(outcome, report, policy)
 }
 
 fn written_wrong(report: &Value) -> bool {
@@ -529,7 +529,7 @@ fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
     problems
 }
 
-fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Checked {
+fn checking(outcome: &Value, report: &Value, policy: &Value) -> Checked {
     let mut checked = Checked::default();
     let rows = report["results"]
         .as_array()
@@ -679,7 +679,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
             || region
                 .checks
                 .contains(&(requirement.to_string(), check.to_string()));
-        let again = !repeat && said.iter().any(|one| std::ptr::eq(*one, row));
+        let again = said.iter().any(|one| std::ptr::eq(*one, row));
         if row["passed"] == true || out_of_scope || !covered || again {
             continue;
         }
@@ -833,14 +833,14 @@ fn varied(
     let mut tried = Vec::new();
     let own: Vec<&Value> = reports.by_ref().take(variations.len()).collect();
     if let Some(first) = own.first().filter(|report| written_wrong(report)) {
-        checked.problems = checking(&example.outcome, first, policy, false).problems;
+        checked.problems = checking(&example.outcome, first, policy).problems;
         return (checked, tried);
     }
     for (variation, report) in variations
         .iter()
         .zip(own.into_iter().chain(std::iter::repeat(&Value::Null)))
     {
-        let one = checking(&example.outcome, report, policy, false);
+        let one = checking(&example.outcome, report, policy);
         if checked.expected.is_empty() {
             checked.expected = one.expected;
         }
