@@ -111,7 +111,7 @@ pub fn example_results_text(policy: &str, reports: &str) -> Result<String, Strin
         .collect();
     Ok(serde_json::json!({
         "examples": listed,
-        "warnings": found.warnings,
+        "warnings": found.missing,
         "summary": {
             "examples": found.summary.examples,
             "passed": found.summary.passed,

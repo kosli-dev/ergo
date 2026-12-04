@@ -658,7 +658,7 @@ fn the_data_of_a_failed_example_has_its_problems_and_the_lines_expected_and_foun
 fn the_data_has_the_warnings_and_a_summary_without_any_text_of_the_run() {
     let found = data_of(&cli_policy(fail_examples()));
     assert_eq!(
-        found.warnings,
+        found.missing,
         [
             "no example shows approver_set of approved failing",
             "no example shows approver_set of approved passing"
@@ -669,7 +669,8 @@ fn the_data_has_the_warnings_and_a_summary_without_any_text_of_the_run() {
         Summary {
             examples: 2,
             passed: 1,
-            failed: 1
+            failed: 1,
+            missing: 2
         }
     );
 }

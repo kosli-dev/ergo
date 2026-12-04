@@ -831,6 +831,8 @@ pub struct Summary {
     pub passed: usize,
     /// How many failed.
     pub failed: usize,
+    /// How many entries [Results::missing] has.
+    pub missing: usize,
 }
 
 /// What checking the examples of a policy found, before any text is made from it.
@@ -839,7 +841,7 @@ pub struct Results {
     /// One entry for each example, in the policy's order.
     pub examples: Vec<ExampleResult>,
     /// Each check that no passed example shows failing or passing, like `no example shows approver_set of approved failing`.
-    pub warnings: Vec<String>,
+    pub missing: Vec<String>,
     /// The counts.
     pub summary: Summary,
 }
@@ -998,14 +1000,14 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
             }),
         });
     }
-    let mut warnings = Vec::new();
+    let mut missing = Vec::new();
     let requirements = policy["requirements"].as_object().into_iter().flatten();
     for (requirement, entry) in requirements.filter(|(name, _)| !name.starts_with('$')) {
         let checks = entry["checks"].as_object().into_iter().flatten();
         for (check, _) in checks.filter(|(name, _)| !name.starts_with('$')) {
             for (passes, words) in [(false, "failing"), (true, "passing")] {
                 if !shown.contains(&(requirement.clone(), check.clone(), passes)) {
-                    warnings.push(format!("no example shows {check} of {requirement} {words}"));
+                    missing.push(format!("no example shows {check} of {requirement} {words}"));
                 }
             }
         }
@@ -1016,9 +1018,10 @@ pub fn data(policy: &Value, examples: &[Example], reports: &[Value]) -> Results 
             examples: found.len(),
             passed: found.len() - failed,
             failed,
+            missing: missing.len(),
         },
         examples: found,
-        warnings,
+        missing,
     }
 }
 
@@ -1074,7 +1077,7 @@ pub fn results_styled(
             }
         }
     }
-    for warning in &found.warnings {
+    for warning in &found.missing {
         match style {
             None => text.push_str(&format!("warning: {warning}\n")),
             Some(style) => {
@@ -1098,7 +1101,7 @@ pub fn results_styled(
             text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
         }
     }
-    let code = if found.summary.failed > 0 || (strict && !found.warnings.is_empty()) {
+    let code = if found.summary.failed > 0 || (strict && !found.missing.is_empty()) {
         1
     } else {
         0
