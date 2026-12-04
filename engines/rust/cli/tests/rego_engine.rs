@@ -490,7 +490,7 @@ fn engine_rego_runs_a_change_inside_a_list_that_gets_a_value_and_a_list_the_same
     assert_eq!(
         rust,
         (
-            "failed: a commit added after the last one changed\n  the outcome doesn't agree on 1 of 3 variations\n  pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now [{\"verified\": true}, {\"verified\": false}, {\"verified\": true}]\n    the report says pull request 7 passes signed\n  expected:\n    - signed:\n        - pull request 7 fails signed\npassed: a list of one commit stays as it is in reverse order\nfailed: no list changes in reverse order\n  the change changes nothing: every variation is the input as written\nwarning: no example shows signed of signed passing\n3 examples: 1 passed, 2 failed\n".to_string(),
+            "failed: a commit added after the last one changed\n  the outcome doesn't agree on 1 of 3 variations\n  pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now [{\"verified\": true}, {\"verified\": false}, {\"verified\": true}]\n    the report says pull request 7 passes signed\n      item 3 of commits is {\"verified\": true}\n  expected:\n    - signed:\n        - pull request 7 fails signed\npassed: a list of one commit stays as it is in reverse order\nfailed: no list changes in reverse order\n  the change changes nothing: every variation is the input as written\nwarning: no example shows signed of signed passing\n3 examples: 1 passed, 2 failed\n".to_string(),
             1
         )
     );

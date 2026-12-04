@@ -468,7 +468,8 @@ fn agrees(row: &Value, line: &Line) -> bool {
 
 fn last_step(name: &str) -> String {
     if let Some(rest) = name.strip_prefix("item ")
-        && let Some((number, _)) = rest.split_once(" of ")
+        && let Some(number) = rest.split(' ').next()
+        && rest[number.len()..].starts_with(" of ")
         && let Ok(number) = number.parse::<usize>()
     {
         return number.saturating_sub(1).to_string();
