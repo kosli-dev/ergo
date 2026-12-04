@@ -133,8 +133,7 @@ def change(input, when, aliases):
     word, path = when["word"], when["path"]
     if word == "reverse":
         place = plain(input, path, aliases)
-        value = get(input, place)
-        if not isinstance(value, list) or same(value[::-1], value):
+        if not isinstance(get(input, place), list):
             raise Misfit()
         return ("leaf", [[("reverse", place)]])
     if word == "appears":
@@ -197,9 +196,12 @@ def choices(node):
 
 
 def inside(outer, inner):
-    if outer[0] == "reverse":
-        return outer[1] != inner[1] or inner[0] == "insert"
-    return outer[0] == "insert" and inner[0] == "reverse" and outer[1] == inner[1]
+    if outer[1] == inner[1]:
+        return {outer[0], inner[0]} == {"insert", "reverse"}
+    return outer[0] not in ("set", "remove")
+
+
+TURN = {"set": 0, "add": 0, "insert": 1, "reverse": 2, "remove": 3}
 
 
 def apply(input, edits):
@@ -207,18 +209,21 @@ def apply(input, edits):
         for b in edits:
             if a is not b and b[1][: len(a[1])] == a[1] and not inside(a, b):
                 raise Misfit()
-    changed = copy.deepcopy(input)
-    for edit in edits:
-        if edit[0] in ("set", "add"):
-            get(changed, edit[1][:-1])[edit[1][-1]] = copy.deepcopy(edit[2])
-        elif edit[0] == "insert":
-            get(changed, edit[1]).insert(edit[2], copy.deepcopy(edit[3]))
-    lists = [get(changed, edit[1]) for edit in edits if edit[0] == "reverse"]
     removed = [edit[1] for edit in edits if edit[0] == "remove"]
-    for place in sorted(removed, key=lambda p: [(isinstance(s, str), s) for s in p], reverse=True):
-        del get(changed, place[:-1])[place[-1]]
-    for items in lists:
-        items.reverse()
+    order = sorted(edits, key=lambda e: [(isinstance(s, str), s) for s in e[1]], reverse=True)
+    order.sort(key=lambda e: (-len(e[1]), TURN[e[0]]))
+    changed = copy.deepcopy(input)
+    for edit in order:
+        word, place = edit[0], edit[1]
+        if word in ("set", "add"):
+            get(changed, place[:-1])[place[-1]] = copy.deepcopy(edit[2])
+        elif word == "insert":
+            gone = [r for r in removed if r[:-1] == place and isinstance(r[-1], int) and r[-1] < edit[2]]
+            get(changed, place).insert(edit[2] - len(gone), copy.deepcopy(edit[3]))
+        elif word == "reverse":
+            get(changed, place).reverse()
+        else:
+            del get(changed, place[:-1])[place[-1]]
     return changed
 
 

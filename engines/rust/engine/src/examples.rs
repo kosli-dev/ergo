@@ -313,6 +313,29 @@ struct Line {
 }
 
 fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, String> {
+    read_line_with(text, requirement, policy, None)
+}
+
+fn names_an_unknown_check(text: &str, requirement: &str, policy: &Value) -> bool {
+    let head = text.find(" because ").map_or(text, |at| &text[..at]);
+    let head = head.find(" with cause").map_or(head, |at| &head[..at]);
+    let Some(check) = [" passes ", " fails "]
+        .iter()
+        .find_map(|verb| head.split_once(verb).map(|(_, rest)| rest))
+    else {
+        return false;
+    };
+    read_line_with(text, requirement, policy, Some(check)).is_ok()
+}
+
+fn read_line_with(
+    text: &str,
+    requirement: &str,
+    policy: &Value,
+    also: Option<&str>,
+) -> Result<Line, String> {
+    let mut checks = outcome::names(&policy["requirements"][requirement]["checks"]);
+    checks.extend(also);
     let line = outcome::read_check_line(
         text,
         requirement,
@@ -320,7 +343,7 @@ fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, Stri
             .as_str()
             .unwrap_or_default(),
         &outcome::names(&policy["subjects"]),
-        &outcome::names(&policy["requirements"][requirement]["checks"]),
+        &checks,
         &crate::ids_by_position(policy),
     )?;
     let ancestors = crate::ancestors(policy, &line.subject);
@@ -455,6 +478,53 @@ pub fn check(outcome: &Value, report: &Value, policy: &Value) -> Checked {
     checking(outcome, report, policy, true)
 }
 
+fn written_wrong(report: &Value) -> bool {
+    report["results"].as_array().is_some_and(|rows| {
+        rows.iter()
+            .any(|row| row["check"] == "$well_formed" && row["passed"] != true)
+    })
+}
+
+fn not_a_status_line(text: &str) -> String {
+    format!(
+        "can't read the line '{text}': it isn't compliant, not compliant or a requirement of the policy followed by is met, is not met or is not applicable"
+    )
+}
+
+fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
+    let items = match shape(outcome) {
+        Ok(items) => items,
+        Err(problem) => return vec![problem],
+    };
+    let requirements = &policy["requirements"];
+    let mut problems = Vec::new();
+    for item in &items {
+        match item {
+            Item::Line(text) if text == "compliant" || text == "not compliant" => {}
+            Item::Line(text) => {
+                if requirement_line(text, requirements).is_none() {
+                    problems.push(not_a_status_line(text));
+                }
+            }
+            Item::Group(text, group) => match heading(text, requirements) {
+                Err(problem) => problems.push(problem),
+                Ok(None) => problems.push(format!("no requirement is called {text}")),
+                Ok(Some((_, None))) if group.is_empty() => {
+                    problems.push(format!("the heading {text} lists no lines"))
+                }
+                Ok(Some((name, _))) => {
+                    for text in group {
+                        if let Err(reason) = read_line(text, name, policy) {
+                            problems.push(format!("can't read the line '{text}': {reason}"));
+                        }
+                    }
+                }
+            },
+        }
+    }
+    problems
+}
+
 fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Checked {
     let mut checked = Checked::default();
     let rows = report["results"]
@@ -474,6 +544,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
         }
     }
     if !checked.problems.is_empty() {
+        checked.problems.extend(unreadable(outcome, policy));
         return checked;
     }
     checked.expected = match shape(outcome) {
@@ -504,16 +575,18 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
         match item {
             Item::Line(text) if text == "compliant" || text == "not compliant" => {
                 region.compliant = true;
-                let actual = if report["compliant"] == true { "compliant" } else { "not compliant" };
+                let actual = if report["compliant"] == true {
+                    "compliant"
+                } else {
+                    "not compliant"
+                };
                 if text != actual {
                     problems.push(format!("the report says {actual}"));
                 }
             }
             Item::Line(text) => match requirement_line(text, &report["requirements"]) {
                 Some((name, words)) => status(name, words, &mut problems),
-                None => problems.push(format!(
-                    "can't read the line '{text}': it isn't compliant, not compliant or a requirement of the policy followed by is met, is not met or is not applicable"
-                )),
+                None => problems.push(not_a_status_line(text)),
             },
             Item::Group(text, group) => {
                 let name = match heading(text, &report["requirements"]) {
@@ -538,7 +611,12 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
                 for text in group {
                     match read_line(text, name, policy) {
                         Ok(line) => lines.push(line),
-                        Err(reason) => problems.push(format!("can't read the line '{text}': {reason}")),
+                        Err(reason) => {
+                            if names_an_unknown_check(text, name, policy) {
+                                region.listed.insert(name.to_string());
+                            }
+                            problems.push(format!("can't read the line '{text}': {reason}"));
+                        }
                     }
                 }
             }
@@ -548,6 +626,18 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, repeat: bool) -> Ch
         region
             .checks
             .insert((line.requirement.clone(), line.check.clone()));
+        region.forms.push((
+            line.requirement.clone(),
+            outcome::CheckLine {
+                subject: line.subject.clone(),
+                id: line.id.clone(),
+                passes: line.passes,
+                check: line.check.clone(),
+                cause: line.cause.clone(),
+                because: line.because.clone(),
+                parents: line.parents.clone(),
+            },
+        ));
         let matching: Vec<&Value> = rows.iter().filter(|row| same_row(row, line)).collect();
         if matching.is_empty() {
             problems.push(format!(
@@ -737,13 +827,16 @@ fn varied(
 ) -> (Checked, Vec<Tried>) {
     let mut checked = Checked::default();
     let mut tried = Vec::new();
-    for variation in variations {
-        let one = checking(
-            &example.outcome,
-            reports.next().unwrap_or(&Value::Null),
-            policy,
-            false,
-        );
+    let own: Vec<&Value> = reports.by_ref().take(variations.len()).collect();
+    if let Some(first) = own.first().filter(|report| written_wrong(report)) {
+        checked.problems = checking(&example.outcome, first, policy, false).problems;
+        return (checked, tried);
+    }
+    for (variation, report) in variations
+        .iter()
+        .zip(own.into_iter().chain(std::iter::repeat(&Value::Null)))
+    {
+        let one = checking(&example.outcome, report, policy, false);
         if checked.expected.is_empty() {
             checked.expected = one.expected;
         }

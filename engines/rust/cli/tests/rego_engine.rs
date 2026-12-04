@@ -386,7 +386,7 @@ tests:
       outcome:
         - signed:
             - pull request 7 fails signed
-    - name: an order that changes nothing doesn't fit
+    - name: an order that changes nothing fails
       input: both_verified
       when: pull_requests goes in reverse order
       outcome:
@@ -411,7 +411,86 @@ fn engine_rego_runs_a_list_in_reverse_order_and_a_field_that_appears_as_the_rust
     assert_eq!(
         rust,
         (
-            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing doesn't fit\n  the change doesn't fit the input: pull_requests is [an object with 2 keys], which is the same in reverse order\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\nwarning: no example shows signed of signed failing\n4 examples: 1 passed, 3 failed\n".to_string(),
+            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing fails\n  the change changes nothing: every variation is the input as written\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\nwarning: no example shows signed of signed failing\n4 examples: 1 passed, 3 failed\n".to_string(),
+            1
+        )
+    );
+}
+
+const KEPT_PLACES: &str = r#"ergo_spec: {{spec}}
+subjects:
+  pull request:
+    from: pull_requests
+    identified_by: number
+requirements:
+  signed:
+    subject: pull request
+    checks:
+      signed:
+        for: last of commits as c
+        assert: c.verified is true
+tests:
+  values:
+    z: {verified: true}
+  inputs:
+    two_commits:
+      pull_requests:
+        - number: 7
+          commits:
+            - {verified: true}
+            - {verified: true}
+    two_and_one:
+      pull_requests:
+        - number: 7
+          commits:
+            - {verified: false}
+            - {verified: true}
+        - number: 8
+          commits:
+            - {verified: true}
+    one_commit:
+      pull_requests:
+        - number: 8
+          commits:
+            - {verified: true}
+  examples:
+    - name: a commit added after the last one changed
+      input: two_commits
+      for: every pull_requests as pr, last of pr.commits as c
+      when:
+        - c.verified becomes false
+        - pr.commits gets the value z
+      outcome:
+        - signed:
+            - pull request 7 fails signed
+    - name: a list of one commit stays as it is in reverse order
+      input: two_and_one
+      for: every pull_requests as pr
+      when: pr.commits goes in reverse order
+      outcome:
+        - signed:
+            - pull request 7 fails signed
+    - name: no list changes in reverse order
+      input: one_commit
+      for: every pull_requests as pr
+      when: pr.commits goes in reverse order
+      outcome:
+        - signed is met
+"#;
+
+#[test]
+fn engine_rego_runs_a_change_inside_a_list_that_gets_a_value_and_a_list_the_same_in_reverse_order_as_the_rust_engine_does()
+ {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file("same-kept-places", "policy.yaml", KEPT_PLACES);
+    let (rust, rego) = rust_and_rego(&policy, &ergo_rego);
+    assert_eq!(rust, rego);
+    assert_eq!(
+        rust,
+        (
+            "failed: a commit added after the last one changed\n  the outcome doesn't agree on 1 of 3 variations\n  pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now [{\"verified\": true}, {\"verified\": false}, {\"verified\": true}]\n    the report says pull request 7 passes signed\n  expected:\n    - signed:\n        - pull request 7 fails signed\npassed: a list of one commit stays as it is in reverse order\nfailed: no list changes in reverse order\n  the change changes nothing: every variation is the input as written\nwarning: no example shows signed of signed passing\n3 examples: 1 passed, 2 failed\n".to_string(),
             1
         )
     );
@@ -748,6 +827,7 @@ fn test_takes_an_engine_and_the_path_of_ergo_rego() {
                 show: ergo_policy_engine::pretty::Show::Failed,
                 color: ergo_policy_cli::pretty::Color::Auto,
                 max_count: Some(3),
+                watch: false,
             })),
             "{all:?}"
         );
