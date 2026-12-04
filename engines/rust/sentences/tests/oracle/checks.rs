@@ -104,6 +104,68 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of tests whose v equals $input.m named by pr.key is 0",
+        "count of tests whose v equals $input.m named by pr.key is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose v equals pr named by pr.key is 0",
+        "count of tests whose v equals pr named by pr.key is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests.v that equals pr named by pr.key is 0",
+        "count of tests.v that equals pr named by pr.key is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every tests.v that equals $input.m named by pr.key, if any, exists",
+        "every tests.v that equals $input.m named by pr.key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "some tests whose v equals pr named by pr.key exists",
+        "some tests whose v equals pr named by pr.key exists",
+        &[],
+        &[],
+    ),
+    (
+        "sum of tests.v whose $params.m named by pr.key is 1 is 0",
+        "sum of tests.v whose $params.m named by pr.key is 1 is 0",
+        &[
+            "whose pr: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+        ],
+        &[],
+    ),
+    (
+        "count of tests whose v equals $params.m named by pr.key named by pr.j is 1",
+        "count of tests whose v equals $params.m named by pr.key named by pr.j is 1",
+        &[],
+        &[],
+    ),
+    (
+        "some tests whose v equals $params.m named by pr.key named by pr.j exists",
+        "some tests whose v equals $params.m named by pr.key named by pr.j exists",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose v equals x.m named by art is 0",
+        "count of tests whose v equals x.m named by art is 0",
+        &[],
+        &[],
+    ),
+    (
+        "some tests whose v equals x.m named by art exists",
+        "some tests whose v equals x.m named by art exists",
+        &[],
+        &[],
+    ),
+    (
         "count of tests whose $params.m named by pr.key is 1 is 0",
         "count of tests whose $params.m named by pr.key is 1 is 0",
         &[],
@@ -15035,6 +15097,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
     ("every xs, if any, as x", "every xs, if any, as x", &[], &[]),
+    (
+        "every tests whose $params.m named by pr.key is 1, if any, as t",
+        "every tests whose $params.m named by pr.key is 1, if any, as t",
+        &[],
+        &[],
+    ),
     (
         "every ws as w, every ys, if any, as y",
         "every ws as w, every ys, if any, as y",
