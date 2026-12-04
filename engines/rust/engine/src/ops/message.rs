@@ -2050,9 +2050,7 @@ fn root_reads_with(
         vec![Clause::root(&name::name(root), cause, text.to_string())]
     };
     for (at, check) in checks.iter().enumerate() {
-        if matches!(check, Check::Present(_)) {
-            continue;
-        }
+        let present = matches!(check, Check::Present(_));
         let mut paths = check.paths();
         paths.extend(super::walk::listed_refs(check));
         for path in paths {
@@ -2064,7 +2062,7 @@ fn root_reads_with(
                     roots.push(((**field).clone(), true));
                 }
             }
-            if reads_from_a_root(path) {
+            if !present && reads_from_a_root(path) {
                 roots.push((path.clone(), false));
             }
             for (root, is_key) in roots {
