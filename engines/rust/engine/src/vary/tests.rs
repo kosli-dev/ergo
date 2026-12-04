@@ -888,3 +888,50 @@ fn an_object_whose_members_are_subjects_identified_by_a_field_gets_no_copied_mem
         .collect();
     assert_eq!(lists, vec!["record.evidence"]);
 }
+
+fn found_with(examples: Value) -> Vec<Finding> {
+    let policy = approvals(examples);
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    findings(&policy, &examples, Vary::Read, &reports)
+}
+
+fn with_two(more: Value) -> Value {
+    let mut examples = two_approvers();
+    examples.as_array_mut().unwrap().push(more);
+    examples
+}
+
+#[test]
+fn an_example_whose_when_gets_a_value_on_the_same_list_acknowledges_a_copied_item() {
+    let found = found_with(with_two(json!(
+        {"name": "three", "input": "two_approvers", "when": "pull_requests[0].approvers gets the value cat", "outcome": [{"approved": ["pr 7 fails two"]}]}
+    )));
+    assert_eq!(found, Vec::<Finding>::new());
+}
+
+#[test]
+fn an_example_whose_lines_do_not_cover_the_row_does_not_acknowledge() {
+    let mut policy = approvals(with_two(json!(
+        {"name": "three", "input": "two_approvers", "when": "pull_requests[0].approvers gets the value cat", "outcome": [{"numbered": ["pr 7 passes seven"]}]}
+    )));
+    policy["requirements"]["numbered"] =
+        json!({"subject": "pr", "checks": {"seven": "number is 7"}});
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    assert_eq!(findings(&policy, &examples, Vary::Read, &reports).len(), 1);
+}
+
+#[test]
+fn an_example_whose_when_makes_another_kind_of_change_does_not_acknowledge() {
+    let found = found_with(with_two(json!(
+        {"name": "turned", "input": "two_approvers", "when": "pull_requests[0].approvers goes in reverse order", "outcome": [{"approved": ["pr 7 passes two"]}]}
+    )));
+    assert!(found.iter().any(|one| one.text.starts_with("on input two_approvers,")));
+}
+
+#[test]
+fn an_example_on_another_input_does_not_acknowledge() {
+    let found = found_with(with_two(json!(
+        {"name": "three", "input": {"pull_requests": [{"number": 7, "approvers": ["ann", "eve"]}]}, "when": "pull_requests[0].approvers gets the value cat", "outcome": [{"approved": ["pr 7 fails two"]}]}
+    )));
+    assert!(found.iter().any(|one| one.text.starts_with("on input two_approvers,")));
+}
