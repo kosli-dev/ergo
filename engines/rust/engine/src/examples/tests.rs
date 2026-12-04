@@ -230,24 +230,19 @@ fn vary_examples() -> Value {
     ])
 }
 
-fn text_of(
-    policy: &Value,
-    strict: bool,
-    style: Option<&Style>,
-    most: Option<usize>,
-) -> (String, u8) {
+fn text_of(policy: &Value, style: Option<&Style>, most: Option<usize>) -> (String, u8) {
     let examples = read(policy, true).unwrap();
     let reports: Vec<Value> = runs(&examples)
         .iter()
         .map(|e| crate::report(&e.input, policy, &e.params))
         .collect();
-    results_styled(policy, &examples, &reports, strict, style, most)
+    results_styled(policy, &examples, &reports, style, most)
 }
 
 #[test]
-fn the_text_of_pass_examples_is_the_same_plain_most_some_3_strict_false() {
+fn the_text_of_pass_examples_is_the_same_plain_most_some_3() {
     assert_eq!(
-        text_of(&cli_policy(pass_examples()), false, None, Some(3)),
+        text_of(&cli_policy(pass_examples()), None, Some(3)),
         (
             r#"passed: a deployment needs an approver
 passed: nobody approves their own deployment
@@ -260,11 +255,10 @@ passed: nobody approves their own deployment
 }
 
 #[test]
-fn the_text_of_pass_examples_is_the_same_failed_most_some_3_strict_false() {
+fn the_text_of_pass_examples_is_the_same_failed_most_some_3() {
     assert_eq!(
         text_of(
             &cli_policy(pass_examples()),
-            false,
             Some(&style(Show::Failed)),
             Some(3)
         ),
@@ -278,11 +272,10 @@ fn the_text_of_pass_examples_is_the_same_failed_most_some_3_strict_false() {
 }
 
 #[test]
-fn the_text_of_pass_examples_is_the_same_all_most_some_3_strict_false() {
+fn the_text_of_pass_examples_is_the_same_all_most_some_3() {
     assert_eq!(
         text_of(
             &cli_policy(pass_examples()),
-            false,
             Some(&style(Show::All)),
             Some(3)
         ),
@@ -299,9 +292,9 @@ fn the_text_of_pass_examples_is_the_same_all_most_some_3_strict_false() {
 }
 
 #[test]
-fn the_text_of_fail_examples_is_the_same_plain_most_some_3_strict_false() {
+fn the_text_of_fail_examples_is_the_same_plain_most_some_3() {
     assert_eq!(
-        text_of(&cli_policy(fail_examples()), false, None, Some(3)),
+        text_of(&cli_policy(fail_examples()), None, Some(3)),
         (
             r#"failed: a deployment needs an approver
   no line says deployment d2 fails approver_set because approver is ""
@@ -322,11 +315,10 @@ passed: nobody approves their own deployment
 }
 
 #[test]
-fn the_text_of_fail_examples_is_the_same_failed_most_some_3_strict_false() {
+fn the_text_of_fail_examples_is_the_same_failed_most_some_3() {
     assert_eq!(
         text_of(
             &cli_policy(fail_examples()),
-            false,
             Some(&style(Show::Failed)),
             Some(3)
         ),
@@ -350,11 +342,10 @@ fn the_text_of_fail_examples_is_the_same_failed_most_some_3_strict_false() {
 }
 
 #[test]
-fn the_text_of_fail_examples_is_the_same_all_most_some_3_strict_false() {
+fn the_text_of_fail_examples_is_the_same_all_most_some_3() {
     assert_eq!(
         text_of(
             &cli_policy(fail_examples()),
-            false,
             Some(&style(Show::All)),
             Some(3)
         ),
@@ -379,9 +370,9 @@ fn the_text_of_fail_examples_is_the_same_all_most_some_3_strict_false() {
 }
 
 #[test]
-fn the_text_of_vary_examples_is_the_same_plain_most_some_3_strict_false() {
+fn the_text_of_vary_examples_is_the_same_plain_most_some_3() {
     assert_eq!(
-        text_of(&cli_policy(vary_examples()), false, None, Some(3)),
+        text_of(&cli_policy(vary_examples()), None, Some(3)),
         (
             r#"failed: approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
@@ -404,9 +395,9 @@ passed: an approver that stays holds
 }
 
 #[test]
-fn the_text_of_vary_examples_is_the_same_failed_most_some_3_strict_false() {
+fn the_text_of_vary_examples_is_the_same_failed_most_some_3() {
     assert_eq!(
-        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::Failed)), Some(3)),
+        text_of(&cli_policy(vary_examples()), Some(&style(Show::Failed)), Some(3)),
         (
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
@@ -429,9 +420,9 @@ fn the_text_of_vary_examples_is_the_same_failed_most_some_3_strict_false() {
 }
 
 #[test]
-fn the_text_of_vary_examples_is_the_same_all_most_some_3_strict_false() {
+fn the_text_of_vary_examples_is_the_same_all_most_some_3() {
     assert_eq!(
-        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::All)), Some(3)),
+        text_of(&cli_policy(vary_examples()), Some(&style(Show::All)), Some(3)),
         (
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
@@ -456,9 +447,9 @@ fn the_text_of_vary_examples_is_the_same_all_most_some_3_strict_false() {
 }
 
 #[test]
-fn the_text_of_vary_examples_is_the_same_all_most_some_1_strict_false() {
+fn the_text_of_vary_examples_is_the_same_all_most_some_1() {
     assert_eq!(
-        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::All)), Some(1)),
+        text_of(&cli_policy(vary_examples()), Some(&style(Show::All)), Some(1)),
         (
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
@@ -479,9 +470,9 @@ fn the_text_of_vary_examples_is_the_same_all_most_some_1_strict_false() {
 }
 
 #[test]
-fn the_text_of_vary_examples_is_the_same_failed_most_some_1_strict_false() {
+fn the_text_of_vary_examples_is_the_same_failed_most_some_1() {
     assert_eq!(
-        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::Failed)), Some(1)),
+        text_of(&cli_policy(vary_examples()), Some(&style(Show::Failed)), Some(1)),
         (
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
@@ -500,9 +491,9 @@ fn the_text_of_vary_examples_is_the_same_failed_most_some_1_strict_false() {
 }
 
 #[test]
-fn the_text_of_vary_examples_is_the_same_all_most_none_strict_false() {
+fn the_text_of_vary_examples_is_the_same_all_most_none() {
     assert_eq!(
-        text_of(&cli_policy(vary_examples()), false, Some(&style(Show::All)), None),
+        text_of(&cli_policy(vary_examples()), Some(&style(Show::All)), None),
         (
             r#"✗ approval by someone else holds
   the outcome doesn't agree on 4 of 4 variations
@@ -528,68 +519,9 @@ fn the_text_of_vary_examples_is_the_same_all_most_none_strict_false() {
 }
 
 #[test]
-fn the_text_of_fail_examples_is_the_same_plain_most_some_3_strict_true() {
-    assert_eq!(
-        text_of(&cli_policy(fail_examples()), true, None, Some(3)),
-        (
-            r#"failed: a deployment needs an approver
-  no line says deployment d2 fails approver_set because approver is ""
-  expected:
-    - approved:
-        - deployment d1 fails approver_set because approver is missing
-  actual:
-    - approved:
-        - deployment d1 fails approver_set because approver is missing
-        - deployment d2 fails approver_set because approver is ""
-passed: nobody approves their own deployment
-2 examples: 1 passed, 1 failed
-"#
-            .to_string(),
-            1
-        )
-    );
-}
-
-#[test]
-fn the_text_of_pass_examples_is_the_same_plain_most_some_3_strict_true() {
-    assert_eq!(
-        text_of(&cli_policy(pass_examples()), true, None, Some(3)),
-        (
-            r#"passed: a deployment needs an approver
-passed: nobody approves their own deployment
-2 examples: 2 passed, 0 failed
-"#
-            .to_string(),
-            0
-        )
-    );
-}
-
-#[test]
-fn the_text_of_pass_examples_is_the_same_all_most_some_3_strict_true() {
-    assert_eq!(
-        text_of(
-            &cli_policy(pass_examples()),
-            true,
-            Some(&style(Show::All)),
-            Some(3)
-        ),
-        (
-            r#"✓ a deployment needs an approver
-✓ nobody approves their own deployment
-
-∴ 2 examples: 2 passed, 0 failed
-"#
-            .to_string(),
-            0
-        )
-    );
-}
-
-#[test]
 fn every_example_passed_and_a_check_no_example_shows_is_listed_as_missing_and_fails_the_run() {
     assert_eq!(
-        text_of(&ticket_policy(pass_examples()), false, None, Some(3)),
+        text_of(&ticket_policy(pass_examples()), None, Some(3)),
         (
             r#"passed: a deployment needs an approver
 passed: nobody approves their own deployment
@@ -606,12 +538,7 @@ missing: no example shows has_ticket of approved passing
 #[test]
 fn on_a_terminal_a_missing_check_gets_the_fail_mark() {
     for show in [Show::Failed, Show::All] {
-        let (text, code) = text_of(
-            &ticket_policy(pass_examples()),
-            false,
-            Some(&style(show)),
-            Some(3),
-        );
+        let (text, code) = text_of(&ticket_policy(pass_examples()), Some(&style(show)), Some(3));
         assert_eq!(code, 1);
         assert!(
             text.ends_with(
@@ -634,7 +561,7 @@ fn a_missing_check_fails_the_run_without_any_option() {
         .map(|e| crate::report(&e.input, &ticket_policy(pass_examples()), &e.params))
         .collect();
     assert_eq!(
-        results(&ticket_policy(pass_examples()), &examples, &reports, false).1,
+        results(&ticket_policy(pass_examples()), &examples, &reports).1,
         1
     );
 }

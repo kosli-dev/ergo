@@ -230,8 +230,8 @@ fn engine_rego_builds_each_report_with_ergo_rego_and_checks_it_as_the_rust_engin
     assert_eq!(
         rust,
         (
-            "passed: a deployment needs an approver\npassed: each example can have its own params\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string(),
-            0
+            "passed: a deployment needs an approver\npassed: each example can have its own params\nmissing: no example shows not_self_approved of approved failing\nmissing: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed, 2 missing\n".to_string(),
+            1
         )
     );
     let failing = file(
@@ -283,8 +283,8 @@ fn engine_rego_runs_an_example_on_its_named_input_as_the_rust_engine_does() {
     assert_eq!(
         rust,
         (
-            "passed: a deployment needs an approver\npassed: each example can have its own params\nwarning: no example shows not_self_approved of approved failing\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string(),
-            0
+            "passed: a deployment needs an approver\npassed: each example can have its own params\nmissing: no example shows not_self_approved of approved failing\nmissing: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed, 2 missing\n".to_string(),
+            1
         )
     );
 }
@@ -784,7 +784,7 @@ fn the_ergo_command_reads_ergo_rego_and_ergo_opa_from_its_environment() {
     );
     assert!(matches!(
         ergo(&["test", &policy], &[("ERGO_REGO", "")]),
-        (Some(0), _)
+        (Some(1), _)
     ));
 }
 

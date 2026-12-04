@@ -305,7 +305,6 @@ fn test(
         &policy,
         &examples,
         &reports,
-        options.strict,
         styled.as_ref(),
         options.max_count,
     );

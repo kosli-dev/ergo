@@ -444,7 +444,7 @@ fn while_an_example_fails_no_check_is_listed_as_missing() {
         {"name": "passes", "input": {"prs": [{"number": 7, "approved": true}]},
          "outcome": [{"reviewed": ["pull request 7 passes peer_approved"]}]}
     ]);
-    let (text, code) = examples::run(&policy, false).unwrap();
+    let (text, code) = examples::run(&policy).unwrap();
     assert_eq!(code, 1);
     assert!(!text.contains("no example shows"), "{text}");
 }
@@ -749,8 +749,8 @@ fn a_heading_that_is_one_requirement_on_its_own_and_another_with_a_status_is_ref
             {"name": "e", "input": {"ts": [{"id": "t1", "ok": true}]}, "outcome": outcome.clone()}
         ]);
         assert_eq!(
-            examples::run(&policy, false).map(|(_, code)| code),
-            Ok(0),
+            examples::run(&policy).map(|(text, _)| text.starts_with("passed: e\n")),
+            Ok(true),
             "{outcome}"
         );
     }
@@ -990,7 +990,7 @@ fn a_line_for_a_child_subject_must_agree_with_every_row_that_shares_its_check_an
 }
 
 #[test]
-fn the_lines_for_a_child_subject_count_for_the_warnings() {
+fn the_lines_for_a_child_subject_count_for_the_missing_checks() {
     let mut policy = artifacts();
     let example = |name: &str, x: i64, line: &str| {
         json!({"name": name,
@@ -999,18 +999,18 @@ fn the_lines_for_a_child_subject_count_for_the_warnings() {
     };
     policy["tests"]["examples"] =
         json!([example("fails", 2, "artifact web in deployment 7 fails c")]);
-    let (text, code) = examples::run(&policy, false).unwrap();
-    assert_eq!(code, 0, "{text}");
+    let (text, code) = examples::run(&policy).unwrap();
+    assert_eq!(code, 1, "{text}");
     assert_eq!(
         text,
-        "passed: fails\nwarning: no example shows c of q passing\n1 example: 1 passed, 0 failed\n"
+        "passed: fails\nmissing: no example shows c of q passing\n1 example: 1 passed, 0 failed, 1 missing\n"
     );
     policy["tests"]["examples"] = json!([
         example("fails", 2, "artifact web in deployment 7 fails c"),
         example("passes", 1, "artifact web in deployment 7 passes c")
     ]);
     assert_eq!(
-        examples::run(&policy, true).unwrap(),
+        examples::run(&policy).unwrap(),
         (
             "passed: fails\npassed: passes\n2 examples: 2 passed, 0 failed\n".to_string(),
             0
@@ -1236,7 +1236,7 @@ fn the_printed_outcome_with_checks_ergo_adds_and_subjects_out_of_scope_passes_wh
 }
 
 #[test]
-fn the_lines_of_checks_ergo_adds_and_of_scope_count_for_no_warning() {
+fn the_lines_of_checks_ergo_adds_and_of_scope_count_for_no_missing_check() {
     let mut policy = scoped();
     policy["tests"]["examples"] = json!([
         {"name": "no deployment", "input": {"deployments": []},
@@ -1244,11 +1244,11 @@ fn the_lines_of_checks_ergo_adds_and_of_scope_count_for_no_warning() {
         {"name": "dev is left out", "input": {"deployments": [{"id": "d3", "env": "dev"}]},
          "outcome": [{"approved": ["deployment d3 is out of scope"]}]}
     ]);
-    let (text, code) = examples::run(&policy, false).unwrap();
-    assert_eq!(code, 0, "{text}");
+    let (text, code) = examples::run(&policy).unwrap();
+    assert_eq!(code, 1, "{text}");
     assert_eq!(
         text,
-        "passed: no deployment\npassed: dev is left out\nwarning: no example shows approver_set of approved failing\nwarning: no example shows approver_set of approved passing\nwarning: no example shows scanned of tested failing\nwarning: no example shows scanned of tested passing\n2 examples: 2 passed, 0 failed\n"
+        "passed: no deployment\npassed: dev is left out\nmissing: no example shows approver_set of approved failing\nmissing: no example shows approver_set of approved passing\nmissing: no example shows scanned of tested failing\nmissing: no example shows scanned of tested passing\n2 examples: 2 passed, 0 failed, 4 missing\n"
     );
 }
 

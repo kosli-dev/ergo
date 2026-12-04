@@ -225,14 +225,8 @@ fn test_runs_every_example_and_passes_when_each_says_what_its_report_says() {
     let policy = file("test-pass", "policy.yaml", &format!("{POLICY}{EXAMPLES}"));
     assert_eq!(
         run(&args(&["test", &policy])),
-        Ok(Outcome::Print(
-            "passed: a deployment needs an approver\npassed: nobody approves their own deployment\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string()
-        ))
-    );
-    assert_eq!(
-        run(&args(&["test", &policy, "--strict"])),
         Ok(Outcome::PrintAndFail(
-            "passed: a deployment needs an approver\npassed: nobody approves their own deployment\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string(),
+            "passed: a deployment needs an approver\npassed: nobody approves their own deployment\nmissing: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed, 1 missing\n".to_string(),
             1
         ))
     );
@@ -272,11 +266,11 @@ passed: nobody approves their own deployment
 fn test_counts_one_example_as_one_example() {
     let one = EXAMPLES.split("    - name: nobody").next().unwrap();
     let policy = file("test-one", "policy.yaml", &format!("{POLICY}{one}"));
-    let Ok(Outcome::Print(text)) = run(&args(&["test", &policy])) else {
+    let Ok(Outcome::PrintAndFail(text, 1)) = run(&args(&["test", &policy])) else {
         panic!();
     };
     assert!(
-        text.ends_with("\n1 example: 1 passed, 0 failed\n"),
+        text.ends_with("\n1 example: 1 passed, 0 failed, 2 missing\n"),
         "{text}"
     );
 }
@@ -344,7 +338,7 @@ fn test_refuses_a_key_written_twice_under_tests() {
     );
     assert!(matches!(
         run(&args(&["test", &policy])),
-        Ok(Outcome::Print(_))
+        Ok(Outcome::PrintAndFail(_, 1))
     ));
 }
 
@@ -516,7 +510,7 @@ fn round_trip(name: &str, policy_text: &str, input: &serde_json::Value) -> Round
     let tested = file(name, "tested.yaml", &with_example);
     let got = run(&args(&["test", &tested]));
     assert!(
-        matches!(&got, Ok(Outcome::Print(text)) if text.starts_with("passed: round trip\n")),
+        matches!(&got, Ok(Outcome::Print(text) | Outcome::PrintAndFail(text, 1)) if text.starts_with("passed: round trip\n")),
         "{name}: printed\n{printed}\nbut ergo test gave {got:?}"
     );
     RoundTrip::PastedBack
@@ -867,8 +861,9 @@ fn test_runs_an_example_on_the_input_its_text_names_in_tests_inputs() {
     );
     assert_eq!(
         run(&args(&["test", &policy])),
-        Ok(Outcome::Print(
-            "passed: nobody approves their own deployment\nwarning: no example shows approver_set of approved failing\nwarning: no example shows approver_set of approved passing\nwarning: no example shows not_self_approved of approved passing\n1 example: 1 passed, 0 failed\n".to_string()
+        Ok(Outcome::PrintAndFail(
+            "passed: nobody approves their own deployment\nmissing: no example shows approver_set of approved failing\nmissing: no example shows approver_set of approved passing\nmissing: no example shows not_self_approved of approved passing\n1 example: 1 passed, 0 failed, 3 missing\n".to_string(),
+            1
         ))
     );
     let typo = file(
