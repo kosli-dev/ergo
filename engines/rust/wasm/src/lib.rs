@@ -76,7 +76,7 @@ fn items_value(items: &[ergo_policy_engine::outcome::Item]) -> Value {
     )
 }
 
-/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of reports in the order of [`example_runs_text`], and returns what each example found as JSON text: `{"examples", "warnings", "summary"}`. Each example is `{"name", "passed", "problems", "expected", "actual", "variations"}`, where `expected` and `actual` are outcomes as the YAML of `ergo report --format outcome` reads them, a list of lines and `{heading: [lines]}`, and `variations` is a list of `{"changed", "problems", "passed"}` or `null`. A report that is missing counts as `null`, so its example fails. When the examples are written wrong, the message is the one [`ergo_policy_engine::examples::read`] gives.
+/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of reports in the order of [`example_runs_text`], and returns what each example found as JSON text: `{"examples", "missing", "summary"}`. `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and is filled only when every example passed, and `summary` is `{"examples", "passed", "failed", "missing"}`, with how many of each. Each example is `{"name", "passed", "problems", "expected", "actual", "variations"}`, where `expected` and `actual` are outcomes as the YAML of `ergo report --format outcome` reads them, a list of lines and `{heading: [lines]}`, and `variations` is a list of `{"changed", "problems", "passed"}` or `null`. A report that is missing counts as `null`, so its example fails. When the examples are written wrong, the message is the one [`ergo_policy_engine::examples::read`] gives.
 pub fn example_results_text(policy: &str, reports: &str) -> Result<String, String> {
     let policy = policy_of(policy)?;
     let reports = serde_json::from_str::<Value>(reports)
@@ -111,11 +111,12 @@ pub fn example_results_text(policy: &str, reports: &str) -> Result<String, Strin
         .collect();
     Ok(serde_json::json!({
         "examples": listed,
-        "warnings": found.missing,
+        "missing": found.missing,
         "summary": {
             "examples": found.summary.examples,
             "passed": found.summary.passed,
             "failed": found.summary.failed,
+            "missing": found.summary.missing,
         },
     })
     .to_string())
@@ -172,7 +173,7 @@ pub fn example_runs(
     example_runs_text(&policy).map_err(|message| JsError::new(&message).into())
 }
 
-/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of the reports built for the runs of `exampleRuns`, and returns what each example found as JSON text: `{"examples", "warnings", "summary"}`. A report that is missing counts as `null`, so its example fails. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `reports` isn't a list or the examples are written wrong, and the module stays usable.
+/// Checks the examples of `policy`, given as JSON text, against `reports`, a JSON list of the reports built for the runs of `exampleRuns`, and returns what each example found as JSON text: `{"examples", "missing", "summary"}`, where `missing` lists each check no example shows failing or passing, filled only when every example passed, and `summary` counts the examples, those that passed and failed, and the missing checks. A report that is missing counts as `null`, so its example fails. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `reports` isn't a list or the examples are written wrong, and the module stays usable.
 #[wasm_bindgen(js_name = exampleResults)]
 pub fn example_results(
     #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,
