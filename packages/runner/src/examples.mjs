@@ -92,35 +92,15 @@ const roundedNumbers = (yamlText) => {
   return [...new Set(found)];
 };
 
-const groupedByPolicy = (parts) => {
-  const groups = new Map();
-  for (const one of parts) {
-    const key = JSON.stringify(one?.policy);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(one);
-  }
-  return groups;
-};
-
 const buildParts = (tester, parts) => {
-  const built = new Map();
-  for (const [key, group] of groupedByPolicy(parts)) {
-    let run = null;
-    try {
-      run = tester.prepare(JSON.parse(key));
-    } catch (e) {
-      if (e?.stopped) throw e;
-    }
-    for (const one of group) {
-      try {
-        built.set(one, run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
-      } catch (e) {
-        if (e?.stopped) throw e;
-        built.set(one, null);
-      }
-    }
-  }
-  return parts.map((one) => built.get(one));
+  const prepared = new Map();
+  return attempt("engine", "", () =>
+    parts.map((one) => {
+      const key = JSON.stringify(one?.policy);
+      if (!prepared.has(key)) prepared.set(key, tester.prepare(one.policy));
+      return prepared.get(key)(JSON.stringify(one.input), JSON.stringify(one.params ?? {}));
+    }),
+  );
 };
 
 /**
@@ -130,7 +110,7 @@ const buildParts = (tester, parts) => {
  *
  * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first.
  *
- * A third round builds reports with one option of an `any_of`, or one sentence of a check, left out of the policy: the Rust engine gives each run with the policy to build it with, and this prepares each such policy once. A part whose report can't be built counts as not shown, so it is missing.
+ * A third round builds reports with one option of an `any_of`, or one sentence of a check, left out of the policy: the Rust engine gives each run with the policy to build it with, and this prepares each such policy once. A report that can't be built throws, as in the first round.
  *
  * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this throws an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
  *
