@@ -630,27 +630,12 @@ _m_tally_keyed_base(subj, side) := {"faults": fs, "paths": _m_keyed_fault_paths(
 	fs != []
 }
 
-_keyed_root_faults(subj, whose) := _once([x[2] | some x in sort([[i, f.text, f] |
-	some c in whose
-	some p in _keyed_cond_paths(c)
-	_keyed_root_path(p)
-	f := _keyed_root_fault(subj, p)
-	some i, st in _cause_precedence
-	st == f.cause
-])])
-
 _m_keyed_fault_paths(subj, whose) := {p |
 	some c in whose
 	some p in _keyed_cond_paths(c)
 	_keyed_root_path(p)
 	_keyed_root_fault(subj, p)
 }
-
-_keyed_cond_paths(c) := [object.get(c, "left", null), object.get(c, "right", null)] if object.get(c, "op", null) in {"compare", "compare_time"}
-
-else := [c.path] if is_array(object.get(c, "path", null))
-
-else := []
 
 _whose_reads_keyed_root(whose) if {
 	some c in whose

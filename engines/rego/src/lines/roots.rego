@@ -798,6 +798,72 @@ _for_keyed_roots_said(check, subj) := [[f.cause, f.text] | some f in _keyed_root
 
 else := []
 
+_keyed_root_faults(subj, whose) := _once([x[2] | some x in sort([[i, f.text, f] |
+	some c in whose
+	some p in _keyed_cond_paths(c)
+	_keyed_root_path(p)
+	f := _keyed_root_fault(subj, p)
+	some i, st in _cause_precedence
+	st == f.cause
+])])
+
+_keyed_cond_paths(c) := [object.get(c, "left", null), object.get(c, "right", null)] if object.get(c, "op", null) in {"compare", "compare_time"}
+
+else := [c.path] if is_array(object.get(c, "path", null))
+
+else := []
+
+_keyed_root_path(p) if {
+	is_array(p)
+	_keyed_off_start(p)
+	k := count(p) - 1
+	k > 1
+	_field_step(p[k])
+	not _from_root(p[k])
+	_fk(p[k]) == p[k].named_by_field
+	every step in array.slice(p, 1, k) {
+		is_string(step)
+	}
+}
+
+_keyed_off_start(p) if _part_start(p)
+
+_keyed_off_start(p) if _starts_at_name(p)
+
+_keyed_off_start(p) if _builtin(p)
+
+_keyed_root_fault(subj, p) := fs[0] if {
+	k := count(p) - 1
+	fs := [f | some j in numbers.range(2, k); f := _keyed_prefix_fault(subj, p, j, k)]
+	count(fs) > 0
+}
+
+_keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": _name_key_said([_input_name(_keyed_named(p, j, k, st)), _keyed_state_value[st]])[1]} if {
+	shown := _as_subject_part(array.slice(p, 0, j))
+	st := _any_read_state(subj, shown)
+	st in {"absent", "null"}
+} else := {"cause": "unusable", "text": _tally_step(subj, shown, false, true).msg} if {
+	shown := _as_subject_part(array.slice(p, 0, j))
+	_any_read_state(subj, shown) == "value"
+	v := _value_at(subj, shown)
+	not is_object(v)
+	_keyed_prefix_stops(j, k, v)
+}
+
+_keyed_state_value := {"absent": _absent, "null": null}
+
+_keyed_named(p, j, k, st) := _as_subject_part(array.slice(p, 0, k)) if {
+	st == "absent"
+	_builtin(p)
+} else := _as_subject_part(array.slice(p, 0, j))
+
+_keyed_prefix_stops(j, k, _) if j == k
+
+_keyed_prefix_stops(j, k, v) if {
+	j < k
+	not is_array(v)
+}
+
 _walk_root_said(check, subj) := _once(array.concat(
 	array.concat(array.concat(_for_root_keys_said(check), _for_keyed_roots_said(check, subj)), [[y[1], y[0]] | some y in sort([[x[1], x[0]] | some c in _walk_count_conds(check); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")])]),
 	array.concat(

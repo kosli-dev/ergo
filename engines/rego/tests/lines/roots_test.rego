@@ -703,6 +703,21 @@ test_a_root_read_through_a_subject_key_is_left_to_the_items_when_the_subject_isn
 	ergo._root_read_state({}, ["$x", "m", {"named_by_field": "\u0003pr\u0003key"}]) == "" with input as {"ergo/names": {"x": {"m": {"a": 1}}}}
 }
 
+test_keyed_root_fault_names_a_step_before_the_last_that_isnt_an_object if {
+	p := ["$$input", "m", "a", {"named_by_field": "key"}]
+	ergo._keyed_root_fault({}, p) == {"cause": "unusable", "text": "$input.m is 3, which isn't an object"} with data.ergo_document as {"m": 3}
+	ergo._keyed_root_fault({}, p) == {"cause": "unusable", "text": "$input.m.a is 3, which isn't an object"} with data.ergo_document as {"m": {"a": 3}}
+	ergo._keyed_root_fault({}, p) == {"cause": "absent", "text": "$input.m.a is missing"} with data.ergo_document as {"m": {}}
+	not ergo._keyed_root_fault({}, p) with data.ergo_document as {"m": {"a": {}}}
+}
+
+test_keyed_root_fault_names_a_missing_root_from_input_or_params_by_its_whole_path_and_a_null_step_alone if {
+	ergo._keyed_root_fault({}, ["$$input", "m", "a", {"named_by_field": "key"}]) == {"cause": "absent", "text": "$input.m.a is missing"} with data.ergo_document as {}
+	ergo._keyed_root_fault({}, ["$$input", "d", "m", {"named_by_field": "key"}]) == {"cause": "absent", "text": "$input.d.m is missing"} with data.ergo_document as {}
+	ergo._keyed_root_fault({}, ["$$params", "d", "m", {"named_by_field": "key"}]) == {"cause": "absent", "text": "$params.d.m is missing"} with data.ergo_params as {}
+	ergo._keyed_root_fault({}, ["$$input", "d", "m", {"named_by_field": "key"}]) == {"cause": "null", "text": "$input.d is null"} with data.ergo_document as {"d": null}
+}
+
 test_a_root_read_through_two_subject_keys_that_both_fail_takes_the_worst_cause if {
 	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "\u0003pr\u0003j"}]
 	every row in [
