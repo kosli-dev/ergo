@@ -182,6 +182,9 @@ fn check_reads_hidden(check: &Check, hidden: &[&str]) -> bool {
         .paths()
         .into_iter()
         .any(|path| reads_hidden_path(path, hidden))
+        || super::lists::right_paths(check)
+            .into_iter()
+            .any(|path| reads_hidden_path(path, hidden))
         || match check {
             Check::Tally(tally) => std::iter::once(&tally.left)
                 .chain(tally.right.as_ref())

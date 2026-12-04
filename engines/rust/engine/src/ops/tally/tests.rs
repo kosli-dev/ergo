@@ -3596,3 +3596,18 @@ fn a_tally_of_a_field_of_the_items_a_whose_keeps_over_a_list_that_is_missing_nul
         }
     }
 }
+
+#[test]
+fn a_whose_or_that_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of_is_in_reads_the_alias()
+ {
+    let scope = Scope::new().with_for_alias("x");
+    for sentence in [
+        "count of zw.k that is in $params.m named by x is at most 5",
+        "count of zw whose k is in $input.m named by x.k is at most 5",
+        "sum of zv.k that is in $params.m named by x is at most 5",
+    ] {
+        let tree = s::parse_check(sentence).unwrap();
+        let check = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap();
+        assert!(check_reads_hidden(&check, &["x"]), "{sentence}");
+    }
+}
