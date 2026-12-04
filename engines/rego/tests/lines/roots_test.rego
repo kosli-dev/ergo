@@ -536,6 +536,32 @@ test_a_walked_count_or_sum_whose_that_reads_the_line_alias_says_its_items_up_fro
 	}
 }
 
+test_a_walked_count_whose_that_reads_the_line_alias_says_its_items_up_front_unless_every_root_before_the_alias_reads_fine if {
+	five := ["item 2 of zw is 5, which isn't an object"]
+	every row in [
+		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, "not_an_object", five],
+		["count of zw.k that is in y.m named by x is at most 5", {"m": {"a": [1]}}, {}, "not_an_object", five],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {"m": 3}, {"m": {"a": 3}}, "not_an_object", array.concat(five, [`y is {"m": 3}, which isn't text`])],
+		["count of zw.k that is in $params.m named by y named by x.k is at most 5", {"m": 3}, {"m": {"a": 3}}, "not_an_object", array.concat(five, [`y is {"m": 3}, which isn't text`])],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": [1, 2]}}, "not_an_object", five],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"b": [1]}}}, "not_an_object", five],
+		["count of zw.k that is in $params.m named by x is at most 5", "a", {"m": {"a": [1, 2]}}, "", []],
+		["count of zw.k that is in $params.m named by x.k is at most 5", "a", {"m": {"a": {"k": [1]}}}, "", []],
+		["count of zw.k that is in y.m named by x is at most 5", null, {}, "not_an_object", five],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", null, {"m": {"a": [1, 2]}}, "not_an_object", five],
+		["count of zw.k that is in $params.m named by y named by x.k is at most 5", null, {"m": {"a": [1, 2]}}, "not_an_object", five],
+		["count of zw.k that is in $params.m named by x is at most 5", null, {"m": {"a": [1, 2]}}, "", []],
+	] {
+		[sentence, bound, params, flaw, said] := row
+		subj := {"ys": [bound], "xs": [], "zw": [{"k": 1}, 5]}
+		bindings := object.remove({"y": bound}, [k | bound == null; k := "y"])
+		names := {"ergo/names": object.union({"ergo/subject": subj, "$at": {"names": {}}}, bindings)}
+		check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": sentence})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params
+	}
+}
+
 test_a_count_beside_a_plus_in_a_sentence_under_a_for_line_reads_its_root_before_any_item if {
 	every row in [
 		[{"zs": "s"}, "unusable", [`zs is "s", which isn't a list or an object`]],
