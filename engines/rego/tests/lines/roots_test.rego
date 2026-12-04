@@ -642,9 +642,18 @@ test_a_root_read_through_a_subject_key_holding_text_is_read_with_that_key if {
 	}
 }
 
-test_a_subject_key_after_the_line_alias_in_a_whose_is_still_read_per_item_until_it_is_fixed if {
-	check := _subject_written({"for": "every xs as x", "assert": "count of tests whose v equals x named by k is 1"})
-	ergo._for_subject_keys_said(check) == [] with input as {"ergo/names": {"ergo/subject": {"xs": [{"n": 1}], "tests": []}}}
+test_a_subject_key_after_the_line_alias_in_a_whose_is_read_once_before_any_item_whatever_the_list if {
+	every line in ["every xs as x", "every xs, if any, as x"] {
+		every xs in [[], [{"m": {"a": 1}}]] {
+			every pair in [[{}, [["absent", "pr.key is missing"]]], [{"key": null}, [["null", "pr.key is null"]]], [{"key": 3}, [["unusable", "pr.key is 3, which isn't text"]]], [{"key": "a"}, []]] {
+				read := object.union({"xs": xs, "tests": []}, pair[0])
+				every assert in ["count of tests whose v equals x named by k is 1", "count of tests whose v equals x.m named by k is 0"] {
+					check := _subject_written({"for": line, "assert": assert})
+					ergo._for_subject_keys_said(check) == pair[1] with input as {"ergo/names": {"ergo/subject": read}}
+				}
+			}
+		}
+	}
 }
 
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
