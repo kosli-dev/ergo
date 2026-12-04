@@ -231,7 +231,24 @@ fn reached<'a>(value: &'a mut Value, place: &[PathStep]) -> Option<&'a mut Value
     })
 }
 
+#[derive(Debug, PartialEq)]
+enum Found<'a> {
+    Verdict(&'a Value, &'a Value),
+    Items(&'a Value),
+    New(&'a Value),
+    Gone(&'a Value),
+}
+
+fn found<'a>(_base: &'a Value, _changed: &'a Value, _change: &Change, _policy: &Value) -> Vec<Found<'a>> {
+    Vec::new()
+}
+
 impl Change {
+    /// Where a location of the changed input came from in the input before the change, like `/xs/0` for `/xs/1` when `xs` was turned by one item. Any other location stays as it is.
+    pub fn back(&self, location: &str) -> String {
+        location.to_string()
+    }
+
     /// The input with this change made, or the input as it is when the place isn't there.
     pub fn made(&self, input: &Value) -> Value {
         let mut out = input.clone();

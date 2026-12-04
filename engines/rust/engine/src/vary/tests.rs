@@ -222,3 +222,178 @@ fn within_keeps_only_the_lists_and_objects_on_the_path_to_a_place() {
         vec!["$input", "ps", "ps[0]", "ps[0].cs", "ps[0].cs", "ps[0].cs"]
     );
 }
+
+fn on_xs(size: usize, kind: Kind) -> Change {
+    Change {
+        place: vec![key("p"), key("xs")],
+        size,
+        kind,
+    }
+}
+
+#[test]
+fn a_location_in_the_changed_input_maps_back_to_where_it_came_from() {
+    let back = |kind: Kind, pointer: &str| on_xs(3, kind).back(pointer);
+    assert_eq!(back(Kind::Rotated(1), "/p/xs/0/v"), "/p/xs/1/v");
+    assert_eq!(back(Kind::Rotated(1), "/p/xs/2"), "/p/xs/0");
+    assert_eq!(back(Kind::Reversed, "/p/xs/0"), "/p/xs/2");
+    assert_eq!(back(Kind::LastCopiedAtEnd, "/p/xs/3"), "/p/xs/2");
+    assert_eq!(back(Kind::LastCopiedAtEnd, "/p/xs/1"), "/p/xs/1");
+    assert_eq!(back(Kind::FirstCopiedAtStart, "/p/xs/0"), "/p/xs/0");
+    assert_eq!(back(Kind::FirstCopiedAtStart, "/p/xs/1"), "/p/xs/0");
+    assert_eq!(back(Kind::FirstCopiedAtStart, "/p/xs/3"), "/p/xs/2");
+    assert_eq!(back(Kind::Reversed, "/p/xs"), "/p/xs");
+    assert_eq!(back(Kind::Reversed, "/p/ys/0"), "/p/ys/0");
+    assert_eq!(back(Kind::Reversed, "$params:/p/xs/0"), "$params:/p/xs/0");
+}
+
+#[test]
+fn a_location_in_a_copied_field_maps_back_to_the_field() {
+    let change = Change {
+        place: vec![key("o")],
+        size: 0,
+        kind: Kind::FieldCopied {
+            key: "a/b".to_string(),
+            copy: "a/b copy".to_string(),
+        },
+    };
+    assert_eq!(change.back("/o/a~1b copy/v"), "/o/a~1b/v");
+    assert_eq!(change.back("/o/c"), "/o/c");
+}
+
+fn policy() -> Value {
+    json!({
+        "subjects": {
+            "deployment": {"from": "ds", "identified_by": "id"},
+            "slot": {"from": "ds", "identified_by": "its position"}
+        },
+        "requirements": {}
+    })
+}
+
+fn row(id: Value, passed: bool, items: &[&str]) -> Value {
+    let failures: Vec<Value> = items
+        .iter()
+        .map(|at| json!({"kind": "item", "locations": [at], "failures": []}))
+        .collect();
+    json!({
+        "requirement": "r",
+        "check": "c",
+        "subject": {"type": "deployment", "id": id},
+        "passed": passed,
+        "cause": if passed { "satisfied" } else { "value" },
+        "message": format!("{id} {passed}"),
+        "inputs": [{"name": "x", "locations": items, "value": id}],
+        "failures": [{"kind": "assertion", "failures": failures}]
+    })
+}
+
+fn report(rows: Vec<Value>) -> Value {
+    json!({"results": rows})
+}
+
+fn kinds(base: &Value, changed: &Value, change: &Change) -> Vec<String> {
+    found(base, changed, change, &policy())
+        .into_iter()
+        .map(|one| match one {
+            Found::Verdict(row, _) => format!("verdict {}", row["subject"]["id"]),
+            Found::Items(row) => format!("items {}", row["subject"]["id"]),
+            Found::New(row) => format!("new {}", row["subject"]["id"]),
+            Found::Gone(row) => format!("gone {}", row["subject"]["id"]),
+        })
+        .collect()
+}
+
+#[test]
+fn a_row_whose_verdict_or_cause_differs_is_a_finding() {
+    let base = report(vec![row(json!("d1"), true, &[]), row(json!("d2"), false, &[])]);
+    let mut other = row(json!("d2"), false, &[]);
+    other["cause"] = json!("absent");
+    let changed = report(vec![row(json!("d1"), false, &[]), other]);
+    assert_eq!(
+        kinds(&base, &changed, &on_xs(2, Kind::Reversed)),
+        vec!["verdict \"d1\"", "verdict \"d2\""]
+    );
+}
+
+#[test]
+fn the_message_and_the_inputs_are_never_compared() {
+    let base = report(vec![row(json!("d1"), false, &["/p/xs/1"])]);
+    let mut moved = row(json!("d1"), false, &["/p/xs/0"]);
+    moved["message"] = json!("item 1 of xs fails");
+    moved["inputs"] = json!([{"name": "y", "value": 2}]);
+    let changed = report(vec![moved]);
+    assert!(kinds(&base, &changed, &on_xs(2, Kind::Reversed)).is_empty());
+}
+
+#[test]
+fn a_row_that_fails_on_other_items_is_a_finding() {
+    let base = report(vec![row(json!("d1"), false, &["/p/xs/1"])]);
+    let changed = report(vec![row(json!("d1"), false, &["/p/xs/1"])]);
+    assert_eq!(
+        kinds(&base, &changed, &on_xs(2, Kind::Reversed)),
+        vec!["items \"d1\""]
+    );
+}
+
+#[test]
+fn copies_of_the_same_failing_item_are_not_a_finding() {
+    let base = report(vec![row(json!("d1"), false, &["/p/xs/1"])]);
+    let changed = report(vec![row(json!("d1"), false, &["/p/xs/1", "/p/xs/2"])]);
+    assert!(kinds(&base, &changed, &on_xs(2, Kind::LastCopiedAtEnd)).is_empty());
+}
+
+#[test]
+fn a_new_row_that_fails_is_a_finding_and_one_that_passes_is_not() {
+    let base = report(vec![row(json!("d1"), true, &[])]);
+    let changed = report(vec![
+        row(json!("d1"), true, &[]),
+        row(json!("d2"), true, &[]),
+        row(json!("d3"), false, &[]),
+    ]);
+    assert_eq!(
+        kinds(&base, &changed, &on_xs(2, Kind::Reversed)),
+        vec!["new \"d3\""]
+    );
+}
+
+#[test]
+fn a_row_that_disappears_is_a_finding() {
+    let base = report(vec![row(json!("d1"), true, &[]), row(json!("d2"), true, &[])]);
+    let changed = report(vec![row(json!("d1"), true, &[])]);
+    assert_eq!(
+        kinds(&base, &changed, &on_xs(2, Kind::Reversed)),
+        vec!["gone \"d2\""]
+    );
+}
+
+fn slot_report(passed: &[bool]) -> Value {
+    let mut rows = vec![json!({
+        "requirement": "r",
+        "check": "$min_subjects",
+        "subject": {"type": "slot", "id": null},
+        "passed": true,
+        "cause": "satisfied",
+        "inputs": [{"name": "n", "locations": (0..passed.len()).map(|i| format!("/p/xs/{i}")).collect::<Vec<_>>()}]
+    })];
+    for (n, passed) in passed.iter().enumerate() {
+        let mut one = row(json!(n + 1), *passed, &[]);
+        one["subject"]["type"] = json!("slot");
+        rows.push(one);
+    }
+    report(rows)
+}
+
+#[test]
+fn the_rows_of_a_subject_identified_by_position_are_matched_by_its_place() {
+    let base = slot_report(&[true, false, true]);
+    let turned = slot_report(&[false, true, true]);
+    assert!(kinds(&base, &turned, &on_xs(3, Kind::Rotated(1))).is_empty());
+    let copied = slot_report(&[true, false, true, true]);
+    assert!(kinds(&base, &copied, &on_xs(3, Kind::LastCopiedAtEnd)).is_empty());
+    let broken = slot_report(&[true, true, true]);
+    assert_eq!(
+        kinds(&base, &broken, &on_xs(3, Kind::Rotated(1))),
+        vec!["verdict 2"]
+    );
+}
