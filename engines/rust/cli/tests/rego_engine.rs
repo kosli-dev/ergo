@@ -349,6 +349,74 @@ fn engine_rego_builds_a_report_for_each_variation_and_checks_it_as_the_rust_engi
     );
 }
 
+const REORDERED: &str = r#"ergo_spec: {{spec}}
+subjects:
+  pull request:
+    from: pull_requests
+    identified_by: number
+requirements:
+  signed:
+    subject: pull request
+    checks:
+      signed:
+        for: last of commits as c
+        assert: c.verified is true
+tests:
+  inputs:
+    both_verified:
+      pull_requests:
+        - number: 7
+          commits:
+            - {sha: a, verified: true}
+            - {sha: b, verified: true}
+  examples:
+    - name: the policy reads the last commit, so the order counts
+      input: both_verified
+      for: every pull_requests as pr, last of pr.commits as c
+      when:
+        - c.verified becomes false
+        - pr.commits goes in reverse order
+      outcome:
+        - signed:
+            - pull request 7 passes signed
+    - name: a fails line disagrees when a field the policy never reads appears
+      input: both_verified
+      for: every pull_requests as pr
+      when: pr.approved_at appears as "2026-01-01"
+      outcome:
+        - signed:
+            - pull request 7 fails signed
+    - name: an order that changes nothing doesn't fit
+      input: both_verified
+      when: pull_requests goes in reverse order
+      outcome:
+        - signed:
+            - pull request 7 passes signed
+    - name: a field that is there doesn't fit
+      input: both_verified
+      when: pull_requests[0].number appears as 8
+      outcome:
+        - signed:
+            - pull request 7 passes signed
+"#;
+
+#[test]
+fn engine_rego_runs_a_list_in_reverse_order_and_a_field_that_appears_as_the_rust_engine_does() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file("same-reordered", "policy.yaml", REORDERED);
+    let (rust, rego) = rust_and_rego(&policy, &ergo_rego);
+    assert_eq!(rust, rego);
+    assert_eq!(
+        rust,
+        (
+            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing doesn't fit\n  the change doesn't fit the input: pull_requests is [an object with 2 keys], which is the same in reverse order\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\nwarning: no example shows signed of signed failing\n4 examples: 1 passed, 3 failed\n".to_string(),
+            1
+        )
+    );
+}
+
 #[test]
 fn engine_rego_fails_examples_whose_changes_all_fail_without_a_report_from_opa() {
     let Some(ergo_rego) = built_ergo_rego() else {

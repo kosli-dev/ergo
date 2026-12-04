@@ -56,7 +56,8 @@ identified-by     = "its" WS ("location" / "position" / "value") / plain-path
 ; words a check takes that they refuse are in syntax.md. "the value" and a
 ; name read a value of tests.values, so an object or a list has a name there.
 when-line         = [change-word WS [member-of]] path WS ("becomes" WS when-value / "goes" WS "missing")
-                  / path WS "gets" WS when-value
+                  / path WS ("gets" WS when-value / "appears" WS "as" WS when-value)
+                  / path WS "goes" WS "in" WS "reverse" WS "order"
 change-word       = "every" / "one" WS "of"
 when-value        = value / "the" WS "value" WS alias / right-path
 example-for-line  = example-for-item ["," WS example-for-item]

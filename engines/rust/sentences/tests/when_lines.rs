@@ -171,6 +171,114 @@ fn a_list_gets_a_value() {
 }
 
 #[test]
+fn a_list_goes_in_reverse_order() {
+    assert_eq!(
+        when("d.approvers goes in reverse order"),
+        WhenLine::GoesInReverseOrder {
+            path: d("approvers"),
+        }
+    );
+    assert_eq!(
+        when("d.approvers  goes in   reverse order"),
+        when("d.approvers goes in reverse order")
+    );
+}
+
+#[test]
+fn a_field_appears_as_a_value_read_as_after_becomes() {
+    assert_eq!(
+        when("d.approved_at appears as \"2026-01-01\""),
+        WhenLine::AppearsAs {
+            path: d("approved_at"),
+            value: WhenValue::Value(text("2026-01-01")),
+        }
+    );
+    assert_eq!(
+        when("d.approver appears as d.author"),
+        WhenLine::AppearsAs {
+            path: d("approver"),
+            value: WhenValue::Path(d("author")),
+        }
+    );
+    assert_eq!(
+        when("d.review appears as the value approval"),
+        WhenLine::AppearsAs {
+            path: d("review"),
+            value: WhenValue::Named("approval".into()),
+        }
+    );
+    assert_eq!(
+        when("d.approver appears as null"),
+        WhenLine::AppearsAs {
+            path: d("approver"),
+            value: WhenValue::Value(Value::Null),
+        }
+    );
+}
+
+#[test]
+fn the_new_forms_hold_nothing_else() {
+    for line in [
+        "d.approvers goes in reverse",
+        "d.approvers goes in order",
+        "d.approvers goes reverse order",
+        "d.approvers goes in reverse order 2",
+        "d.approver appears 1",
+        "d.approver appears as",
+        "d.approver appears as 1 plus 2",
+    ] {
+        assert_eq!(when_failure(line), ["doesn't parse"], "{line}");
+    }
+}
+
+#[test]
+fn every_or_one_of_before_the_new_forms_is_refused_with_a_message_that_says_where_lists_go() {
+    let reverse = "goes in reverse order takes no every or one of: to reverse lists inside lists, put them on the for line";
+    let appears = "appears as takes no every or one of: to add a field to objects inside lists, put them on the for line";
+    for line in [
+        "every d.approvers goes in reverse order",
+        "one of d.approvers goes in reverse order",
+        "one of member of d.labels goes in reverse order",
+    ] {
+        assert_eq!(when_failure(line), [reverse], "{line}");
+    }
+    for line in [
+        "every d.approved_at appears as 1",
+        "one of d.approved_at appears as 1",
+    ] {
+        assert_eq!(when_failure(line), [appears], "{line}");
+    }
+    assert_eq!(
+        when_failure("some d.approvers goes in reverse order"),
+        ["in a when line, write one of instead of some", reverse]
+    );
+}
+
+#[test]
+fn the_new_forms_change_the_input_never_params_and_never_the_whole_of_it() {
+    for line in ["$params.xs goes in reverse order", "$params.x appears as 1"] {
+        assert_eq!(
+            when_problems(&when(line)),
+            ["a when line changes the input, never $params"],
+            "{line}"
+        );
+    }
+    for line in ["$input goes in reverse order", "$input appears as 1"] {
+        assert_eq!(
+            when_problems(&when(line)),
+            ["a when line changes a part of the input, not the whole of it"],
+            "{line}"
+        );
+    }
+    assert!(when_problems(&when("x appears as $params.y")).is_empty());
+    assert!(when_problems(&when("first of xs goes in reverse order")).is_empty());
+    assert_eq!(
+        when_problems(&when("x appears as the value input")),
+        ["input can't name a value"]
+    );
+}
+
+#[test]
 fn member_of_and_a_position_read_as_in_a_check() {
     assert_eq!(
         when("every member of d.labels becomes \"x\""),

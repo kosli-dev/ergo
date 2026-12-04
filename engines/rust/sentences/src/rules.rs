@@ -139,7 +139,10 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
             ..
         } => (*choices, path, Some(value)),
         WhenLine::GoesMissing { choices, path, .. } => (*choices, path, None),
-        WhenLine::Gets { path, value } => (None, path, Some(value)),
+        WhenLine::Gets { path, value } | WhenLine::AppearsAs { path, value } => {
+            (None, path, Some(value))
+        }
+        WhenLine::GoesInReverseOrder { path } => (None, path, None),
     };
     walk.path(path);
     if path.start == Start::Params {
@@ -234,10 +237,10 @@ fn reads_alias(path: &Path, alias: &str) -> bool {
 
 fn when_paths(line: &WhenLine) -> Vec<&Path> {
     let (path, value) = match line {
-        WhenLine::Becomes { path, value, .. } | WhenLine::Gets { path, value } => {
-            (path, Some(value))
-        }
-        WhenLine::GoesMissing { path, .. } => (path, None),
+        WhenLine::Becomes { path, value, .. }
+        | WhenLine::Gets { path, value }
+        | WhenLine::AppearsAs { path, value } => (path, Some(value)),
+        WhenLine::GoesMissing { path, .. } | WhenLine::GoesInReverseOrder { path } => (path, None),
     };
     let mut paths = vec![path];
     if let Some(WhenValue::Path(value)) = value {
