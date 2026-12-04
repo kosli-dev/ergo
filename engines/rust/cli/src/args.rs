@@ -141,7 +141,7 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
                 switches.insert(name);
             }
             "--policy" | "--input" | "--params" | "--format" | "--engine" | "--ergo-rego"
-            | "--show" | "--color" | "--stdin-format" | "--max-count" => {
+            | "--show" | "--color" | "--stdin-format" | "--max-count" | "--vary" => {
                 let value = match attached {
                     Some(value) => Some(value),
                     None => rest.next().filter(|v| !v.starts_with("--")).cloned(),
@@ -195,12 +195,18 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
                 usage("--max-count must be a whole number of at least 1, or all".to_string())
             })?),
         };
+        let vary = match values.get("--vary").map(String::as_str) {
+            None => Vary::None,
+            Some(value) => Vary::named(value)
+                .ok_or_else(|| usage("--vary must be none, read or all".to_string()))?,
+        };
         let shared = [
             "--engine",
             "--show",
             "--color",
             "--stdin-format",
             "--max-count",
+            "--vary",
         ];
         let report_only = values.keys().copied().filter(|v| !shared.contains(v));
         let report_only = report_only.chain(switches.iter().copied().filter(|s| *s != "--watch"));
@@ -232,13 +238,13 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             color,
             max_count,
             watch,
-            vary: Vary::None,
+            vary,
         }));
     };
     if let Some(extra) = positional.first() {
         return Err(usage(format!("unexpected argument '{extra}'")));
     }
-    for flag in ["--max-count", "--watch"] {
+    for flag in ["--max-count", "--watch", "--vary"] {
         if switches.contains(flag) || values.contains_key(flag) {
             return Err(usage(format!("{flag} only goes with test")));
         }
