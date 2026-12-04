@@ -67,5 +67,14 @@ fn outside_a_utf8_locale_the_help_has_no_glyph_at_all() {
         let glyphs: Vec<char> = text.chars().filter(|c| !c.is_ascii()).collect();
         assert!(glyphs.is_empty(), "{locale:?}: {glyphs:?}");
     }
-    assert!(help(Some("en_US.UTF-8")).contains("(✓ ✗ ⚠ – ∴) are written"));
+    assert!(help(Some("en_US.UTF-8")).contains("(✓ ✗ – ∴) are written"));
+}
+
+#[test]
+fn the_help_names_no_warning_mark_since_test_has_no_warnings() {
+    for locale in [Some("en_US.UTF-8"), Some("C")] {
+        let text = help(locale);
+        assert!(!text.contains('⚠') && !text.contains("warn"), "{text}");
+    }
+    assert!(help(Some("C")).contains("(the check, cross, dash and therefore marks)"));
 }
