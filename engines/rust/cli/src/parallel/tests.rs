@@ -281,3 +281,44 @@ fn ergo_test_gives_the_same_text_and_exit_code_on_one_to_sixty_four_workers_with
         }
     }
 }
+
+fn big_plan_findings(
+    vary: ergo_policy_engine::vary::Vary,
+    workers: usize,
+) -> (
+    usize,
+    Vec<Option<ChangeFindings>>,
+    Vec<Option<ChangeFindings>>,
+) {
+    let text = BIG_POLICY.replace("{{spec}}", ergo_policy_engine::SPEC);
+    let policy = crate::files::parse_stdin("policy", &text, crate::StdinFormat::Yaml).unwrap();
+    let examples = ergo_policy_engine::examples::read(&policy, true).unwrap();
+    let mut runs = ergo_policy_engine::examples::runs(&examples);
+    runs.extend(ergo_policy_engine::vary::inputs(&examples, vary));
+    let reports: Vec<Value> = runs
+        .iter()
+        .map(|e| ergo_policy_engine::report(&e.input, &policy, &e.params))
+        .collect();
+    let plan = Plan::of(&policy, &examples, vary, &reports);
+    let build = |run: &Example| ergo_policy_engine::report(&run.input, &policy, &run.params);
+    let sequential = (0..plan.len())
+        .map(|at| plan.findings_by(at, build))
+        .collect();
+    let threaded = findings_in_order(&plan, workers, build).unwrap();
+    (plan.len(), sequential, threaded)
+}
+
+#[test]
+fn the_findings_of_every_change_come_back_in_change_order_on_one_to_sixty_four_workers() {
+    for vary in [
+        ergo_policy_engine::vary::Vary::Read,
+        ergo_policy_engine::vary::Vary::All,
+    ] {
+        for workers in [1, 2, 7, 64] {
+            let (changes, sequential, threaded) = big_plan_findings(vary, workers);
+            assert!(changes >= 20, "{changes} changes");
+            assert!(sequential.iter().all(Option::is_some));
+            assert_eq!(threaded, sequential, "{vary:?}, {workers} workers");
+        }
+    }
+}

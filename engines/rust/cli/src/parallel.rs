@@ -1,3 +1,6 @@
+use ergo_policy_engine::examples::Example;
+use ergo_policy_engine::vary::{ChangeFindings, Plan};
+use serde_json::Value;
 use std::io;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::thread;
@@ -12,6 +15,15 @@ pub(crate) fn map_in_order<T: Sync, R: Send>(
     f: impl Fn(&T) -> R + Sync,
 ) -> Result<Vec<R>, usize> {
     map_in_order_with(items, workers, |_| Ok(()), f)
+}
+
+pub(crate) fn findings_in_order(
+    plan: &Plan,
+    workers: usize,
+    build: impl Fn(&Example) -> Value + Sync,
+) -> Result<Vec<Option<ChangeFindings>>, usize> {
+    let _ = (plan, workers, build);
+    Ok(Vec::new())
 }
 
 fn map_in_order_with<T: Sync, R: Send>(
