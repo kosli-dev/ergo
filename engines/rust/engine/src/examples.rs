@@ -1224,30 +1224,23 @@ fn unshown(parts: &[Part], ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
 /// Runs every example of a policy with the Rust engine, and with `vary` each input again on its changes, and gives what [results] gives. Gives why the examples are written wrong when they are.
 pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     let examples = read(policy, true)?;
-    let build = |runs: Vec<Example>| -> Vec<Value> {
-        runs.iter()
-            .map(|e| crate::report(&e.input, policy, &e.params))
-            .collect()
-    };
+    let build = |run: &Example| crate::report(&run.input, policy, &run.params);
     let mut first = runs(&examples);
     first.extend(crate::vary::inputs(&examples, vary));
-    let mut reports = build(first);
-    let second = crate::vary::runs(policy, &examples, vary, &reports);
-    reports.extend(build(second));
-    let third = part_runs(policy, &examples, &reports);
-    reports.extend(
-        third
-            .iter()
-            .map(|one| crate::report(&one.run.input, &one.policy, &one.run.params)),
-    );
-    Ok(results_styled(
-        policy,
-        &examples,
-        vary,
-        &reports,
-        None,
-        Some(VARIATIONS_SHOWN),
-    ))
+    let first: Vec<Value> = first.iter().map(build).collect();
+    let plan = crate::vary::Plan::of(policy, &examples, vary, &first);
+    let changes: Vec<crate::vary::ChangeFindings> = plan
+        .runs()
+        .iter()
+        .enumerate()
+        .filter_map(|(at, run)| plan.findings_of(at, &build(run)))
+        .collect();
+    let parts: Vec<Value> = part_runs(policy, &examples, &first)
+        .iter()
+        .map(|one| crate::report(&one.run.input, &one.policy, &one.run.params))
+        .collect();
+    let found = data_from(policy, &examples, &first, &changes, &parts);
+    Ok(results_text(&found, None, Some(VARIATIONS_SHOWN)))
 }
 
 /// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 1 when an example failed, or when every example passed and a check is missing, and 0 otherwise.
