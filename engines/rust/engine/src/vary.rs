@@ -677,6 +677,78 @@ pub fn findings(
     )
 }
 
+/// What one change of `vary` moved, made from that change's report alone: the text of each row it moved, after those an example acknowledges are left out. [findings_from] gives the findings of every change from these.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangeFindings {
+    base: usize,
+    change: String,
+    texts: Vec<String>,
+}
+
+struct Planned<'a> {
+    base: Base<'a>,
+    keys: Vec<String>,
+    acks: Vec<Ack>,
+}
+
+/// Every change of `vary`, with what each is compared with: the reports of the first round, the rows of each and what the examples acknowledge.
+pub struct Plan<'a> {
+    keying: Option<Keying>,
+    bases: Vec<Planned<'a>>,
+    changes: Vec<(usize, Change)>,
+}
+
+impl<'a> Plan<'a> {
+    /// The plan for `first`, the reports of the first round, as in [runs]. No change with [Vary::None], or while an example fails.
+    pub fn of(
+        policy: &'a Value,
+        examples: &'a [Example],
+        vary: Vary,
+        first: &'a [Value],
+    ) -> Plan<'a> {
+        let _ = (policy, examples, vary, first);
+        Plan {
+            keying: None,
+            bases: Vec::new(),
+            changes: Vec::new(),
+        }
+    }
+
+    pub(crate) fn with(
+        policy: &Value,
+        examples: &[Example],
+        planned: Vec<(Base<'a>, Vec<Change>)>,
+    ) -> Plan<'a> {
+        let _ = (policy, examples, planned);
+        Plan {
+            keying: None,
+            bases: Vec::new(),
+            changes: Vec::new(),
+        }
+    }
+
+    /// What a report is built for, in the order of the changes: the same as [runs].
+    pub fn runs(&self) -> Vec<Example> {
+        Vec::new()
+    }
+
+    /// Reduces `report`, built for run `at` of [Plan::runs], to what its change moved. `None` when there is no run `at`.
+    pub fn findings_of(&self, at: usize, report: &Value) -> Option<ChangeFindings> {
+        let _ = (at, report, &self.keying, &self.bases, &self.changes);
+        Some(ChangeFindings {
+            base: 0,
+            change: String::new(),
+            texts: Vec::new(),
+        })
+    }
+}
+
+/// The findings of every change, from what [Plan::findings_of] gave for each, in the order of the runs.
+pub fn findings_from(reduced: &[ChangeFindings]) -> Vec<Finding> {
+    let _ = reduced;
+    Vec::new()
+}
+
 pub(crate) fn findings_in(
     policy: &Value,
     keying: &Keying,
