@@ -989,12 +989,20 @@ test_a_one_line_walk_reads_a_root_through_the_items_key_before_any_item if {
 	}
 }
 
-test_a_one_line_walk_leaves_a_root_that_a_contains_reads_through_the_items_key_to_each_item if {
-	every sentence in ["every tests whose tags contains $params.m named by key, if any, exists", "some tests whose tags contains $params.m named by key exists"] {
+test_a_one_line_walk_leaves_a_root_on_the_value_side_to_each_item if {
+	every sentence in [
+		"every tests whose tags contains $params.m named by key, if any, exists",
+		"some tests whose tags contains $params.m named by key exists",
+		"every tests whose v is one of $params.m named by key, if any, exists",
+		"every tests whose v is $params.m named by key, if any, exists",
+		"every tests whose v is at least $params.m named by key, if any, exists",
+	] {
 		check := ergo._s_written_check(sentence)
 		subj := {"tests": []}
 		names := {"ergo/names": {"ergo/subject": subj}}
-		ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as {"m": null}
-		ergo._walk_root_said(check, subj) == [] with input as names with data.ergo_params as {"m": null}
+		every params in [{}, {"m": null}, {"m": 3}] {
+			ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as params
+			ergo._walk_root_said(check, subj) == [] with input as names with data.ergo_params as params
+		}
 	}
 }
