@@ -852,3 +852,34 @@ fn a_bound_line_alias_in_front_of_the_items_key_reads_the_root_before_any_item()
         assert!(base_of(&chain(steps), true, &ctx(&subject, &params, &[])).is_none());
     }
 }
+
+#[test]
+fn a_root_read_through_the_subjects_key_fails_as_unusable_where_a_step_before_the_items_key_isnt_an_object()
+ {
+    let subject = json!({"key": "a", "tests": []});
+    let x = json!("c");
+    for (steps, params, text) in [
+        (
+            vec![subject_key(), params_key(), items_key()],
+            json!({"m": {"a": "s"}, "k": "c"}),
+            "$params.m named by pr.key is \"s\", which isn't an object",
+        ),
+        (
+            vec![subject_key(), alias_key(), items_key()],
+            json!({"m": {"a": 3}}),
+            "$params.m named by pr.key is 3, which isn't an object",
+        ),
+    ] {
+        let found = base_of(
+            &chain(steps),
+            true,
+            &ctx(
+                &subject,
+                &params,
+                &[(crate::path::OUTER, &subject), ("x", &x)],
+            ),
+        )
+        .map(|(_, t, c)| (t, c));
+        assert_eq!(found, Some((text.to_string(), Cause::Unusable)));
+    }
+}
