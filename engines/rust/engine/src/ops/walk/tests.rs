@@ -3011,7 +3011,8 @@ fn every_distinct_over_a_field_of_the_kept_items_checks_each_value_of_the_field_
 
 #[test]
 fn a_root_read_through_the_items_key_is_read_before_any_item_when_the_list_is_empty() {
-    let Check::Walk(walk) = lowered("every items whose $params.m named by key is 1, if any, exists")
+    let Check::Walk(walk) =
+        lowered("every items whose $params.m named by key is 1, if any, exists")
     else {
         panic!("not a walk");
     };
