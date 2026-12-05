@@ -424,3 +424,7 @@ test_a_field_in_front_of_the_list_read_from_the_for_alias_lists_no_entry_because
 	dotted := _aliased_kept_row("every envs as commits", `every commits.sha of prs whose state is "merged" is "ok"`, subj, {"ergo/subject": subj, "commits": {"sha": "ok"}, "$at": at})
 	[i | some i in dotted.inputs; i.name == `commits.sha of prs whose state is "merged"`] == []
 }
+
+test_an_item_that_carries_an_alias_location_is_located_there_and_not_from_the_trail if {
+	ergo._walk_at({"trail": [{"a": "$input.xs", "c": ["xs"], "v": []}]}, {"c": ["xs", 0, "v"], "v": 1, "alias_at": "$input.ys[0].v"}) == "$input.ys[0].v"
+}
