@@ -883,3 +883,39 @@ fn a_root_read_through_the_subjects_key_fails_as_unusable_where_a_step_before_th
         assert_eq!(found, Some((text.to_string(), Cause::Unusable)));
     }
 }
+
+#[test]
+fn a_root_from_the_subject_read_through_the_items_key_in_a_whose_has_its_base_read_before_any_item()
+ {
+    let path = Path {
+        start: Start::Own,
+        steps: vec![
+            Step::Key("pr".to_string()),
+            Step::Key("m".to_string()),
+            Step::Field(Box::new(Path {
+                start: Start::Subject,
+                steps: vec![Step::Key("key".to_string())],
+            })),
+        ],
+    };
+    let params = json!({});
+    for (subject, cause) in [
+        (json!({"id": "p", "tests": []}), Some(Cause::Absent)),
+        (json!({"id": "p", "tests": [], "m": null}), Some(Cause::Null)),
+        (json!({"id": "p", "tests": [], "m": 3}), Some(Cause::Unusable)),
+        (json!({"id": "p", "tests": [], "m": {}}), None),
+    ] {
+        let mut ctx = ctx(&subject, &params, &[]);
+        ctx.label = Some("pr".to_string());
+        let found = base_of(&path, true, &ctx);
+        assert_eq!(
+            found.as_ref().map(|(name, _, cause)| (name.as_str(), *cause)),
+            cause.map(|cause| ("pr.m", cause))
+        );
+    }
+    let subject = json!({"id": "p", "tests": []});
+    let mut ctx = ctx(&subject, &params, &[]);
+    ctx.label = Some("pr".to_string());
+    let (_, text, _) = base_of(&path, true, &ctx).unwrap();
+    assert_eq!(text, "pr.m is missing");
+}
