@@ -320,7 +320,7 @@ fn written(examples: &[Example], vary: Vary) -> Vec<&Example> {
     out
 }
 
-struct Base<'a> {
+pub(crate) struct Base<'a> {
     on: String,
     then: &'static str,
     input: &'a Value,
@@ -592,14 +592,21 @@ fn plan<'a>(
     vary: Vary,
     first: &'a [Value],
 ) -> Vec<(Base<'a>, Vec<Change>)> {
+    if vary == Vary::None || crate::examples::failed(policy, examples, first) > 0 {
+        return Vec::new();
+    }
+    planned(policy, examples, vary, first)
+}
+
+pub(crate) fn planned<'a>(
+    policy: &'a Value,
+    examples: &'a [Example],
+    vary: Vary,
+    first: &'a [Value],
+) -> Vec<(Base<'a>, Vec<Change>)> {
     #[cfg(test)]
     crate::called("plan");
-    if vary == Vary::None
-        || crate::examples::data(policy, examples, Vary::None, first)
-            .summary
-            .failed
-            > 0
-    {
+    if vary == Vary::None {
         return Vec::new();
     }
     bases(policy, examples, vary, first)
@@ -645,9 +652,22 @@ pub fn findings(
 ) -> Vec<Finding> {
     let ran = crate::examples::runs(examples).len() + written(examples, vary).len();
     let first = &reports[..ran.min(reports.len())];
-    let mut second = reports[first.len()..].iter();
+    findings_in(
+        policy,
+        examples,
+        plan(policy, examples, vary, first),
+        &reports[first.len()..],
+    )
+}
+
+pub(crate) fn findings_in(
+    policy: &Value,
+    examples: &[Example],
+    planned: Vec<(Base, Vec<Change>)>,
+    second: &[Value],
+) -> Vec<Finding> {
+    let mut second = second.iter();
     let mut out: Vec<Finding> = Vec::new();
-    let planned = plan(policy, examples, vary, first);
     if planned.is_empty() {
         return out;
     }

@@ -1210,7 +1210,7 @@ fn unshown(parts: Vec<Part>, ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
         .iter()
         .zip(reports.iter().chain(std::iter::repeat(&Value::Null)))
     {
-        if decides(run, &parts[run.part], report) {
+        if !decided.contains(&run.part) && decides(run, &parts[run.part], report) {
             decided.insert(run.part);
         }
     }
@@ -1220,19 +1220,6 @@ fn unshown(parts: Vec<Part>, ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
         .filter(|(index, _)| !decided.contains(index))
         .map(|(_, part)| part)
         .collect()
-}
-
-fn third_round<'a>(
-    policy: &Value,
-    examples: &[Example],
-    vary: Vary,
-    reports: &'a [Value],
-) -> (&'a [Value], &'a [Value]) {
-    let ran = runs(examples).len().min(reports.len());
-    let written = (ran + crate::vary::inputs(examples, vary).len()).min(reports.len());
-    let second = crate::vary::runs(policy, examples, vary, &reports[..written]).len();
-    let end = (written + second).min(reports.len());
-    (&reports[..ran], &reports[end..])
 }
 
 /// Runs every example of a policy with the Rust engine, and with `vary` each input again on its changes, and gives what [results] gives. Gives why the examples are written wrong when they are.
@@ -1276,11 +1263,13 @@ pub fn results(policy: &Value, examples: &[Example], reports: &[Value]) -> (Stri
     )
 }
 
-/// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
-pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value]) -> Results {
+fn checked_examples(
+    policy: &Value,
+    examples: &[Example],
+    reports: &[Value],
+) -> (Vec<ExampleResult>, BTreeSet<(String, String, bool)>) {
     let mut found = Vec::new();
     let mut shown = BTreeSet::new();
-    let every = reports;
     let mut reports = reports.iter();
     for example in examples {
         let (checked, tried) = match &example.variations {
@@ -1327,14 +1316,33 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
             }),
         });
     }
+    (found, shown)
+}
+
+pub(crate) fn failed(policy: &Value, examples: &[Example], reports: &[Value]) -> usize {
+    let (found, _) = checked_examples(policy, examples, reports);
+    found.iter().filter(|one| !one.passed).count()
+}
+
+/// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
+pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value]) -> Results {
+    let every = reports;
+    let (found, shown) = checked_examples(policy, examples, reports);
     let failed = found.iter().filter(|one| !one.passed).count();
     let mut missing = Vec::new();
-    let undecided = match failed {
+    let (undecided, findings) = match failed {
         0 => {
-            let (first, third) = third_round(policy, examples, vary, every);
-            undecided(policy, examples, first, third)
+            let ran = runs(examples).len().min(every.len());
+            let written = (ran + crate::vary::inputs(examples, vary).len()).min(every.len());
+            let planned = crate::vary::planned(policy, examples, vary, &every[..written]);
+            let second: usize = planned.iter().map(|(_, changes)| changes.len()).sum();
+            let end = (written + second).min(every.len());
+            (
+                undecided(policy, examples, &every[..ran], &every[end..]),
+                crate::vary::findings_in(policy, examples, planned, &every[written..]),
+            )
         }
-        _ => Vec::new(),
+        _ => (Vec::new(), Vec::new()),
     };
     let requirements = policy["requirements"].as_object().into_iter().flatten();
     for (requirement, entry) in
@@ -1355,10 +1363,6 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
             );
         }
     }
-    let findings = match failed {
-        0 => crate::vary::findings(policy, examples, vary, every),
-        _ => Vec::new(),
-    };
     Results {
         summary: Summary {
             examples: found.len(),
