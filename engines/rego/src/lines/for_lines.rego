@@ -1452,7 +1452,7 @@ _tally_named(_, side) if {
 	_tally_field_aliased(t)
 }
 
-_tally_field_aliased(t) if t.kept.path == t.count_of
+_tally_field_aliased(t) if t.kept.path == t[_basic_form(t)]
 
 _tally_shown_list(t, part) := t.listed if _tally_field_aliased(part)
 
