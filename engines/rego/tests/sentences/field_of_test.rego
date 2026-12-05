@@ -408,3 +408,9 @@ test_a_tally_of_a_field_in_front_of_a_list_named_like_a_for_alias_counts_the_kep
 		ergo._s_written_check({"for": pair[0], "assert": pair[1]}).checks[0].left.count_of == pair[2]
 	}
 }
+
+test_a_sum_of_a_field_in_front_of_a_list_named_like_a_for_alias_reads_each_kept_item_s_own_field if {
+	left := ergo._s_written_check({"for": "every envs as d", "assert": `sum of d of tests whose kind is "unit" is 2`}).checks[0].left
+	left.sum_of == ["tests", "d"]
+	not left.terms[0].field_of.alias
+}
