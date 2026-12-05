@@ -971,3 +971,15 @@ test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_a_n
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", 3, "/xs/0")
 	ergo._root_read_flaw(subj, cond) == "unusable" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1]}}
 }
+
+test_a_one_line_walk_reads_a_root_through_the_items_key_before_any_item if {
+	every sentence in ["every tests whose $params.m named by key is 1, if any, exists", "some tests whose $params.m named by key is 1, if any, exists"] {
+		check := ergo._s_written_check(sentence)
+		subj := {"tests": []}
+		names := {"ergo/names": {"ergo/subject": subj}}
+		ergo._walk_root_flaw(check, subj) == "absent" with input as names with data.ergo_params as {}
+		ergo._walk_root_flaw(check, subj) == "null" with input as names with data.ergo_params as {"m": null}
+		ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": 3}
+		ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as {"m": {}}
+	}
+}
