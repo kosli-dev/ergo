@@ -409,8 +409,15 @@ test_a_tally_of_a_field_in_front_of_a_list_named_like_a_for_alias_counts_the_kep
 	}
 }
 
-test_a_sum_of_a_field_in_front_of_a_list_named_like_a_for_alias_reads_each_kept_item_s_own_field if {
-	left := ergo._s_written_check({"for": "every envs as d", "assert": `sum of d of tests whose kind is "unit" is 2`}).checks[0].left
-	left.sum_of == ["tests", "d"]
-	not left.terms[0].field_of.alias
+test_a_sum_of_a_field_in_front_of_a_list_named_like_a_for_alias_adds_up_the_alias_for_each_kept_item_and_a_dot_in_front_reads_the_field if {
+	every pair in [
+		["every envs as d", `sum of d of tests whose kind is "unit" is 2`, ["tests"], ["$d"]],
+		["every envs as d", `sum of d.n of tests whose kind is "unit" is 2`, ["tests"], ["$d", "n"]],
+		["every envs as d", `sum of .d of tests whose kind is "unit" is 2`, ["tests", "d"], null],
+		["every envs as e", `sum of d of tests whose kind is "unit" is 2`, ["tests", "d"], null],
+	] {
+		left := ergo._s_written_check({"for": pair[0], "assert": pair[1]}).checks[0].left
+		left.sum_of == pair[2]
+		object.get(left, "alias_of", null) == pair[3]
+	}
 }
