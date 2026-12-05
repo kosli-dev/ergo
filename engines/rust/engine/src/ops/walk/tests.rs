@@ -3033,3 +3033,25 @@ fn a_root_read_through_the_items_key_is_read_before_any_item_when_the_list_is_em
         assert_eq!(got, said, "{params}");
     }
 }
+
+#[test]
+fn a_root_on_the_value_side_of_a_whose_is_left_to_each_item_when_the_list_is_empty() {
+    for sentence in [
+        "every items whose v is $params.m named by key, if any, exists",
+        "every items whose v is at least $params.m named by key, if any, exists",
+        "every items whose v is one of $params.m named by key, if any, exists",
+        "every items whose tags contains $params.m named by key, if any, exists",
+    ] {
+        let Check::Walk(walk) = lowered(sentence) else {
+            panic!("not a walk");
+        };
+        let subject = json!({"items": []});
+        let input = json!({});
+        for params in [json!({}), json!({"m": null}), json!({"m": 3})] {
+            let context = ctx(&subject, &input, Some(&params));
+            let roots = whose_roots(&walk, &outer(&context), false);
+            let got: Vec<&str> = roots.iter().map(|r| r.text.as_str()).collect();
+            assert!(got.is_empty(), "{sentence} {params} {got:?}");
+        }
+    }
+}
