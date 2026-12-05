@@ -1030,6 +1030,10 @@ pub(crate) fn walk_too_long_before(
         .then(|| "every and some over more than ten steps aren't supported yet".to_string())
 }
 
+fn names_a_for_alias(field: &s::FieldOf, scope: &Scope) -> bool {
+    matches!(&field.path.start, s::Start::Field { key, dot: false } if scope.aliases().contains(key))
+}
+
 pub(crate) fn field_path(field: &s::FieldOf) -> s::Path {
     let start = match &field.path.start {
         s::Start::Field { key, .. } | s::Start::Quoted(key) | s::Start::Unknown(key) => {
@@ -1099,7 +1103,11 @@ pub fn lower_quantified(
         steps: Vec::new(),
     };
     let field = match field {
-        Some(written) => match item.left_path(&field_path(written)) {
+        Some(written) => match if names_a_for_alias(written, scope) {
+            scope.left_path(&written.path)
+        } else {
+            item.left_path(&field_path(written))
+        } {
             Ok(read) => {
                 if let Err(found) = scope.left_path(&field_path(written)) {
                     problems.extend(found);

@@ -107,7 +107,8 @@ fn a_parent_name_starts_at_the_parent_and_a_part_of_it_at_the_part() {
 }
 
 #[test]
-fn a_bare_field_in_front_of_a_list_named_like_a_for_alias_reads_the_alias_and_a_dotted_one_the_item() {
+fn a_bare_field_in_front_of_a_list_named_like_a_for_alias_reads_the_alias_and_a_dotted_one_the_item()
+ {
     let scope = Scope::new().with_for_alias("e");
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
     let field_of = |text: &str| match lower(text) {
