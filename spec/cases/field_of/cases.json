@@ -5445,6 +5445,163 @@
     ]
   },
   {
+    "description": "a field read through the item's named by key in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as e",
+              "assert": "every e named by k of tests whose kind is \"unit\" is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias read through the unit test's key is 1, and the unit test's own field isn't, and the row shows the line's list and the walked list only",
+        "rules": [
+          "sentence.for.alias",
+          "walk.kept",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "a": 1
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "k": "a",
+                  "e": {
+                    "a": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0"
+                ],
+                "name": "in-scope build count",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated build ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "a": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "k": "a",
+                    "e": {
+                      "a": 2
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "for every envs as e: every e named by k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
     "description": "a list along the field of the items a whose keeps is walked, as the for line over the kept items does: every, which passes when every commit of a merged pull request passes and an open pull request is not read",
     "policy": {
       "ergo_spec": "{{spec}}",

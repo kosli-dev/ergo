@@ -336,6 +336,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every e named by k of tests whose kind is \"unit\" is 1",
+        "every e named by k of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
         "every status of tests whose kind is \"smoke\" is \"passed\"",
         "every status of tests whose kind is \"smoke\" is \"passed\"",
         &[],
