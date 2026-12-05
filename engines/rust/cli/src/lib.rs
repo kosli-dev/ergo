@@ -329,13 +329,20 @@ fn test_on(
     let reports = build(&runs)?;
     let plan = vary::Plan::of(&policy, &examples, options.vary, &reports);
     let changes: Vec<vary::ChangeFindings> = match &ergo_rego {
-        None => (0..plan.len())
-            .filter_map(|at| {
-                plan.findings_by(at, |run| {
-                    ergo_policy_engine::report(&run.input, &policy, &run.params)
-                })
-            })
-            .collect(),
+        None => parallel::findings_in_order(&plan, workers, |run| {
+            ergo_policy_engine::report(&run.input, &policy, &run.params)
+        })
+        .map_err(|at| {
+            Failure::Engine(format!(
+                "the Rust engine panicked while building the report of change {} of {}, for example {}",
+                at + 1,
+                files::name("policy", &options.policy),
+                plan.run(at).map(|run| run.name).unwrap_or_default()
+            ))
+        })?
+        .into_iter()
+        .flatten()
+        .collect(),
         Some(_) if plan.is_empty() => Vec::new(),
         Some(_) => {
             let second = plan.runs();

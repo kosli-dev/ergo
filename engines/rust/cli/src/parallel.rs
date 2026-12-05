@@ -22,8 +22,8 @@ pub(crate) fn findings_in_order(
     workers: usize,
     build: impl Fn(&Example) -> Value + Sync,
 ) -> Result<Vec<Option<ChangeFindings>>, usize> {
-    let _ = (plan, workers, build);
-    Ok(Vec::new())
+    let changes: Vec<usize> = (0..plan.len()).collect();
+    map_in_order(&changes, workers, |at| plan.findings_by(*at, &build))
 }
 
 fn map_in_order_with<T: Sync, R: Send>(
