@@ -185,20 +185,6 @@ pub fn reads_alias(check: &Check, alias: &str) -> bool {
             .chain(inner.paths())
             .chain(super::lists::right_paths(inner))
             .any(|path| reads_path(path, alias))
-            || keeps_alias(inner, alias)
-    })
-}
-
-fn keeps_alias(check: &Check, alias: &str) -> bool {
-    let Check::Tally(tally) = check else {
-        return false;
-    };
-    super::tally::tally_sides(tally).into_iter().any(|side| {
-        matches!(side, Side::Derived(derived) if derived.terms.iter().any(|term| matches!(
-            term,
-            Term::Counted(counted) if counted.kind == super::tally::Kind::Sum
-                && counted.keep.as_ref().and_then(|keep| keep.alias.as_deref()) == Some(alias)
-        )))
     })
 }
 
