@@ -64,3 +64,92 @@ fn results_equal_the_sequential_map() {
 fn there_is_at_least_one_worker() {
     assert!(workers() >= 1);
 }
+
+const POLICY: &str = r#"
+ergo_spec: "{{spec}}"
+subjects:
+  pr:
+    from: pull_requests
+    identified_by: number
+requirements:
+  approved:
+    subject: pr
+    checks:
+      two: count of approvers is 2
+tests:
+  inputs:
+    two_approvers:
+      pull_requests:
+        - number: 7
+          approvers: [ann, bob]
+        - number: 9
+          approvers: [cid, dan]
+    one_approver:
+      pull_requests:
+        - number: 8
+          approvers: [ann]
+  examples:
+    - name: two
+      input: two_approvers
+      outcome:
+        - approved:
+            - pr 7 passes two
+            - pr 9 passes two
+    - name: one
+      input: one_approver
+      outcome:
+        - approved:
+            - pr 8 fails two
+"#;
+
+fn ergo_test_text(vary: &str, workers: usize) -> String {
+    let dir = std::env::temp_dir().join(format!(
+        "ergo-parallel-{}-{vary}-{workers}",
+        std::process::id()
+    ));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("policy.yaml");
+    std::fs::write(&path, POLICY.replace("{{spec}}", ergo_policy_engine::SPEC)).unwrap();
+    let arguments: Vec<String> = [
+        "test",
+        &path.to_string_lossy(),
+        "--vary",
+        vary,
+        "--show",
+        "all",
+    ]
+    .iter()
+    .map(|a| a.to_string())
+    .collect();
+    let options = match crate::args::parse(&arguments) {
+        Ok(crate::args::Parsed::Test(options)) => options,
+        other => panic!("{other:?}"),
+    };
+    let text = match crate::test_on(
+        options,
+        &crate::Environment::default(),
+        &crate::Terminal::default(),
+        workers,
+    ) {
+        Ok(crate::Outcome::Print(text)) => format!("0 {text}"),
+        Ok(crate::Outcome::PrintAndFail(text, code)) => format!("{code} {text}"),
+        Err(failure) => panic!("{failure:?}"),
+    };
+    std::fs::remove_dir_all(&dir).unwrap();
+    text
+}
+
+#[test]
+fn ergo_test_prints_the_same_text_on_one_worker_and_on_several() {
+    for vary in ["none", "read", "all"] {
+        let one = ergo_test_text(vary, 1);
+        assert!(one.contains("2 examples"), "{one}");
+        for workers in [2, 3, workers()] {
+            assert_eq!(
+                ergo_test_text(vary, workers),
+                one,
+                "--vary {vary}, {workers} workers"
+            );
+        }
+    }
+}

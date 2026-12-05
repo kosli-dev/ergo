@@ -265,6 +265,15 @@ fn test(
     environment: &Environment,
     terminal: &Terminal,
 ) -> Result<Outcome, Failure> {
+    test_on(options, environment, terminal, parallel::workers())
+}
+
+fn test_on(
+    options: args::TestOptions,
+    environment: &Environment,
+    terminal: &Terminal,
+    workers: usize,
+) -> Result<Outcome, Failure> {
     let ergo_rego = resolve_ergo_rego(options.engine, options.ergo_rego, environment, "test")?;
     let (policy, repeated) = match options.stdin_format.filter(|_| options.policy == "-") {
         Some(format) => {
@@ -294,10 +303,17 @@ fn test(
                     runs: &[examples::Example]|
      -> Result<Vec<serde_json::Value>, Failure> {
         let Some(ergo_rego) = &ergo_rego else {
-            return Ok(runs
-                .iter()
-                .map(|e| ergo_policy_engine::report(&e.input, policy, &e.params))
-                .collect());
+            return parallel::map_in_order(runs, workers, |e| {
+                ergo_policy_engine::report(&e.input, policy, &e.params)
+            })
+            .map_err(|index| {
+                Failure::Engine(format!(
+                    "the Rust engine panicked while building the report of run {} of {}, for example {}",
+                    index + 1,
+                    files::name("policy", &options.policy),
+                    runs[index].name
+                ))
+            });
         };
         let opa = environment.opa.as_deref().unwrap_or(OsStr::new("opa"));
         let reports = opa::run(opa, ergo_rego, policy, runs).map_err(Failure::Engine)?;
