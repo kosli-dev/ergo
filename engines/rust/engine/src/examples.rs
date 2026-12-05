@@ -1337,17 +1337,9 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
             let parts = parts(policy);
             let second: usize = planned.iter().map(|(_, changes)| changes.len()).sum();
             let end = (written + second).min(every.len());
-            let findings = if planned.is_empty() {
-                Vec::new()
-            } else {
-                crate::vary::findings_in(
-                    policy,
-                    &crate::vary::Keying::of(policy),
-                    examples,
-                    planned,
-                    &every[written..],
-                )
-            };
+            let plan = crate::vary::Plan::with(policy, examples, planned);
+            let findings =
+                crate::vary::findings_from(&crate::vary::reduced_all(&plan, &every[written..]));
             (
                 unshown(
                     &parts,
