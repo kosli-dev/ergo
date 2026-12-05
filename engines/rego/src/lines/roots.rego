@@ -149,6 +149,10 @@ _dotted_root_part(p) := rest if {
 	_literal_walk_path(rest)
 } else := _as_subject_part(p)
 
+_keyed_read(p) := array.slice(p, 1, count(p)) if _is_literal(p[0])
+
+else := _as_subject_part(p)
+
 _walked_root_shown(p) := _dotted_root_part(p) if _walk_roots_on
 
 else := _as_subject_part(p)
@@ -892,6 +896,8 @@ _keyed_off_start(p) if _part_start(p)
 
 _keyed_off_start(p) if _starts_at_name(p)
 
+_keyed_off_start(p) if _basic_form(p[0]) == "literal"
+
 _keyed_off_start(p) if _builtin(p)
 
 _keyed_root_fault(subj, p) := fs[0] if {
@@ -901,13 +907,13 @@ _keyed_root_fault(subj, p) := fs[0] if {
 }
 
 _keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": _name_key_said([_input_name(_keyed_named(p, j, k, st)), _keyed_state_value[st]])[1]} if {
-	shown := _as_subject_part(array.slice(p, 0, j))
-	st := _any_read_state(subj, shown)
+	shown := _keyed_shown(array.slice(p, 0, j))
+	st := _any_read_state(subj, _keyed_read(array.slice(p, 0, j)))
 	st in {"absent", "null"}
 } else := {"cause": "unusable", "text": _m_isnt(_input_name(shown), v, "an object")} if {
-	shown := _as_subject_part(array.slice(p, 0, j))
-	_any_read_state(subj, shown) == "value"
-	v := _value_at(subj, shown)
+	shown := _keyed_shown(array.slice(p, 0, j))
+	_any_read_state(subj, _keyed_read(array.slice(p, 0, j))) == "value"
+	v := _value_at(subj, _keyed_read(array.slice(p, 0, j)))
 	not is_object(v)
 }
 
@@ -917,7 +923,11 @@ _keyed_named(p, j, k, st) := _as_subject_part(array.slice(p, 0, k)) if {
 	st == "absent"
 	j <= k
 	_builtin(p)
-} else := _as_subject_part(array.slice(p, 0, j))
+} else := _keyed_shown(array.slice(p, 0, j))
+
+_keyed_shown(p) := array.concat([p[0].literal], array.slice(p, 1, count(p))) if _is_literal(p[0])
+
+else := _as_subject_part(p)
 
 _walk_root_said(check, subj) := _once(array.concat(
 	array.concat(array.concat(_for_root_keys_said(check), _for_keyed_roots_said(check, subj)), [[y[1], y[0]] | some y in sort([[x[1], x[0]] | some c in _walk_count_conds(check); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")])]),
