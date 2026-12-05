@@ -257,6 +257,17 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
         return Some((input.name, text, cause));
     }
     let end = at + items_key_at(&path.steps[at..], ctx).filter(|_| item_keys)?;
+    for stop in at + 1..end {
+        let before = Path {
+            start: path.start.clone(),
+            steps: path.steps[..stop].to_vec(),
+        };
+        if let Some(value) = path::read(&before, ctx).value.filter(|v| !v.is_object()) {
+            let named = name::name(&before);
+            let text = message::isnt(&named, &value, "an object");
+            return Some((named, text, Cause::Unusable));
+        }
+    }
     let prefix = Path {
         start: path.start.clone(),
         steps: path.steps[..end].to_vec(),
