@@ -693,10 +693,8 @@ fn a_finding_names_the_input_the_row_and_every_change_that_moved_it() {
 }
 
 fn reduced_one_by_one(plan: &Plan, report: impl Fn(&Example) -> Value) -> Vec<ChangeFindings> {
-    plan.runs()
-        .iter()
-        .enumerate()
-        .filter_map(|(at, run)| plan.findings_of(at, &report(run)))
+    (0..plan.len())
+        .filter_map(|at| plan.findings_by(at, &report))
         .collect()
 }
 

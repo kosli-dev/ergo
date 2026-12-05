@@ -771,6 +771,16 @@ impl<'a> Plan<'a> {
         })
     }
 
+    /// Builds the input of change `at` once, its report with `build`, and reduces that report to what the change moved, keeping neither. `None` when there is no change `at`.
+    pub fn findings_by(
+        &self,
+        at: usize,
+        build: impl Fn(&Example) -> Value,
+    ) -> Option<ChangeFindings> {
+        let run = self.run(at)?;
+        self.findings_on(at, &run.input, &build(&run))
+    }
+
     /// Reduces `report`, built for run `at` of [Plan::runs], to what its change moved. `None` when there is no run `at`. It builds the input of run `at` again: a caller that holds it gives it to [Plan::findings_on] instead.
     pub fn findings_of(&self, at: usize, report: &Value) -> Option<ChangeFindings> {
         let run = self.run(at)?;

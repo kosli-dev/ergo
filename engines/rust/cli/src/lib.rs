@@ -314,9 +314,9 @@ fn test(
     let changes: Vec<vary::ChangeFindings> = match &ergo_rego {
         None => (0..plan.len())
             .filter_map(|at| {
-                let run = plan.run(at)?;
-                let report = ergo_policy_engine::report(&run.input, &policy, &run.params);
-                plan.findings_on(at, &run.input, &report)
+                plan.findings_by(at, |run| {
+                    ergo_policy_engine::report(&run.input, &policy, &run.params)
+                })
             })
             .collect(),
         Some(_) if plan.is_empty() => Vec::new(),

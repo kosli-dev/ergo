@@ -1229,11 +1229,8 @@ pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     first.extend(crate::vary::inputs(&examples, vary));
     let first: Vec<Value> = first.iter().map(build).collect();
     let plan = crate::vary::Plan::of(policy, &examples, vary, &first);
-    let changes: Vec<crate::vary::ChangeFindings> = plan
-        .runs()
-        .iter()
-        .enumerate()
-        .filter_map(|(at, run)| plan.findings_of(at, &build(run)))
+    let changes: Vec<crate::vary::ChangeFindings> = (0..plan.len())
+        .filter_map(|at| plan.findings_by(at, build))
         .collect();
     let parts: Vec<Value> = part_runs(policy, &examples, &first)
         .iter()
