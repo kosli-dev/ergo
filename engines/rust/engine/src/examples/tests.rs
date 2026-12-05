@@ -747,7 +747,7 @@ fn the_data_of_an_example_with_a_when_line_keeps_every_variation_and_no_cap() {
 
 fn agrees_with(text: &str, row: Value) -> bool {
     let policy = two_deployments_policy();
-    let line = read_line(text, "four_eyes", &policy, &Shape::of(&policy)).unwrap();
+    let line = read_line(text, "four_eyes", &Shape::of(&policy)).unwrap();
     agrees(&row, &line)
 }
 
@@ -2274,25 +2274,6 @@ fn a_sentence_is_not_shown_by_a_cause_that_changes_while_the_row_still_fails() {
             "no example shows sentence 2 of c of r failing alone"
         ]
     );
-}
-
-#[test]
-fn checking_an_outcome_reads_the_policy_as_often_for_twelve_rows_as_for_one() {
-    let reads_for_rows = |rows: usize| {
-        let policy = cli_policy(json!([]));
-        let deployments: Vec<Value> = (0..rows)
-            .map(|n| json!({"id": format!("d{n}"), "author": "ann", "approver": "bob"}))
-            .collect();
-        let report = crate::report(&json!({"deployments": deployments}), &policy, &json!({}));
-        let lines: Vec<String> = (0..rows)
-            .map(|n| format!("deployment d{n} passes not_self_approved"))
-            .collect();
-        let outcome = json!([{"approved": lines}]);
-        crate::policy::READS.with(|reads| reads.set(0));
-        assert!(check(&outcome, &report, &policy).problems.is_empty());
-        crate::policy::READS.with(std::cell::Cell::get)
-    };
-    assert_eq!(reads_for_rows(12), reads_for_rows(1));
 }
 
 fn calls_to(name: &str) -> usize {

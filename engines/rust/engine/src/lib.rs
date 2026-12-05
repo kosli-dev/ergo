@@ -194,6 +194,8 @@ pub(crate) fn called(name: &'static str) {
 pub(crate) struct Shape {
     pub(crate) positions: BTreeSet<String>,
     chains: BTreeMap<String, Vec<String>>,
+    subjects: Vec<String>,
+    requirements: BTreeMap<String, (String, Vec<String>)>,
 }
 
 impl Shape {
@@ -210,7 +212,41 @@ impl Shape {
                 (name.clone(), chain)
             })
             .collect();
-        Shape { positions, chains }
+        let owned = |names: Vec<&str>| names.into_iter().map(str::to_string).collect();
+        let subjects = owned(outcome::names(&policy["subjects"]));
+        let requirements = policy["requirements"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(name, requirement)| {
+                let own = requirement["subject"].as_str().unwrap_or_default();
+                let checks = owned(outcome::names(&requirement["checks"]));
+                (name.clone(), (own.to_string(), checks))
+            })
+            .collect();
+        Shape {
+            positions,
+            chains,
+            subjects,
+            requirements,
+        }
+    }
+
+    pub(crate) fn subjects(&self) -> Vec<&str> {
+        self.subjects.iter().map(String::as_str).collect()
+    }
+
+    pub(crate) fn own(&self, requirement: &str) -> &str {
+        self.requirements
+            .get(requirement)
+            .map_or("", |(own, _)| own.as_str())
+    }
+
+    pub(crate) fn checks(&self, requirement: &str) -> Vec<&str> {
+        self.requirements
+            .get(requirement)
+            .map(|(_, checks)| checks.iter().map(String::as_str).collect())
+            .unwrap_or_default()
     }
 
     pub(crate) fn ancestors(&self, subject: &str) -> Vec<String> {

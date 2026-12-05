@@ -605,8 +605,8 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    let own = own_subject(row, policy);
     let shape = Shape::of(policy);
+    let own = own_subject(row, &shape);
     Ok(Some(write(
         &row_parts(row, &shape)?,
         own,
@@ -616,16 +616,11 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
 }
 
 /// The line for any report row, even one `--format outcome` leaves out, like a subject in scope, the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
-pub(crate) fn said(row: &Value, policy: &Value) -> Result<String, String> {
-    said_line(row, policy, &Shape::of(policy), true)
+pub(crate) fn said(row: &Value, shape: &Shape) -> Result<String, String> {
+    said_line(row, shape, true)
 }
 
-fn said_line(
-    row: &Value,
-    policy: &Value,
-    shape: &Shape,
-    with_cause: bool,
-) -> Result<String, String> {
+fn said_line(row: &Value, shape: &Shape, with_cause: bool) -> Result<String, String> {
     let positions = &shape.positions;
     let parts = row_parts(row, shape)?;
     let line = CheckLine {
@@ -635,43 +630,34 @@ fn said_line(
             .map(str::to_string),
         ..parts
     };
-    Ok(read_back(row, policy, &line, positions)
-        .unwrap_or_else(|_| write(&line, own_subject(row, policy), false, positions)))
+    Ok(read_back(row, shape, &line)
+        .unwrap_or_else(|_| write(&line, own_subject(row, shape), false, positions)))
 }
 
-fn own_subject<'a>(row: &Value, policy: &'a Value) -> &'a str {
-    let requirement = row["requirement"].as_str().unwrap_or_default();
-    policy["requirements"][requirement]["subject"]
-        .as_str()
-        .unwrap_or_default()
+fn own_subject<'a>(row: &Value, shape: &'a Shape) -> &'a str {
+    shape.own(row["requirement"].as_str().unwrap_or_default())
 }
 
 /// The line for a report row that reads back as that row against the subject and check names in `policy`: it quotes an id that would read as part of a longer subject name, and leaves out a `because` that would read as part of a longer check name. `None` for a passed row of a check Ergo adds, a subject in scope included, or why no such line can be written.
 pub fn line_for(row: &Value, policy: &Value) -> Result<Option<String>, String> {
-    line_for_in(row, policy, &Shape::of(policy))
+    line_for_in(row, &Shape::of(policy))
 }
 
-pub(crate) fn line_for_in(
-    row: &Value,
-    policy: &Value,
-    shape: &Shape,
-) -> Result<Option<String>, String> {
+pub(crate) fn line_for_in(row: &Value, shape: &Shape) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    read_back(row, policy, &row_parts(row, shape)?, &shape.positions).map(Some)
+    read_back(row, shape, &row_parts(row, shape)?).map(Some)
 }
 
 fn line_in_form(
     row: &Value,
-    policy: &Value,
     shape: &Shape,
     forms: &[(String, CheckLine)],
 ) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    let positions = &shape.positions;
     let parts = row_parts(row, shape)?;
     let requirement = row["requirement"].as_str().unwrap_or_default();
     let form = forms.iter().find(|(name, line)| {
@@ -690,7 +676,7 @@ fn line_in_form(
                 .all(|((x, i), (y, j))| x == y && same_id(i, j))
     });
     let Some((_, form)) = form else {
-        return read_back(row, policy, &parts, positions).map(Some);
+        return read_back(row, shape, &parts).map(Some);
     };
     let line = CheckLine {
         cause: form
@@ -700,19 +686,15 @@ fn line_in_form(
         because: form.because.as_ref().and(parts.because.clone()),
         ..parts
     };
-    read_back(row, policy, &line, positions).map(Some)
+    read_back(row, shape, &line).map(Some)
 }
 
-fn read_back(
-    row: &Value,
-    policy: &Value,
-    line: &CheckLine,
-    positions: &Positions,
-) -> Result<String, String> {
+fn read_back(row: &Value, shape: &Shape, line: &CheckLine) -> Result<String, String> {
+    let positions = &shape.positions;
     let requirement = row["requirement"].as_str().unwrap_or_default();
-    let own = own_subject(row, policy);
-    let subjects = names(&policy["subjects"]);
-    let checks = names(&policy["requirements"][requirement]["checks"]);
+    let own = own_subject(row, shape);
+    let subjects = shape.subjects();
+    let checks = shape.checks(requirement);
     let without_because = CheckLine {
         because: None,
         ..line.clone()
@@ -962,7 +944,7 @@ fn items(
             {
                 continue;
             }
-            if let (true, Ok(text)) = (strict, said_line(row, policy, &shape, false)) {
+            if let (true, Ok(text)) = (strict, said_line(row, &shape, false)) {
                 let twin = said_before
                     .iter()
                     .find(|(other, said)| *said != text && same_row_of(other, row));
@@ -982,7 +964,7 @@ fn items(
                 }
                 said_before.push((row, text));
             }
-            match line_in_form(row, policy, &shape, &region.forms) {
+            match line_in_form(row, &shape, &region.forms) {
                 Ok(Some(line)) => lines.push(line),
                 Ok(None) => {}
                 Err(problem) if strict => return Err(problem),

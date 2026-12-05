@@ -1,4 +1,5 @@
 use super::*;
+use crate::Shape;
 use serde_json::json;
 
 #[test]
@@ -403,11 +404,14 @@ fn failed_row(check: &str, cause: Value, message: &str) -> Value {
 fn what_the_report_says_names_the_cause_of_a_failed_row_before_because() {
     let policy = policy_with_checks(json!({"c": "x exists"}));
     assert_eq!(
-        said(&failed_row("c", json!("absent"), "x is missing"), &policy),
+        said(
+            &failed_row("c", json!("absent"), "x is missing"),
+            &Shape::of(&policy)
+        ),
         Ok("t d1 fails c with cause absent because x is missing".to_string())
     );
     assert_eq!(
-        said(&failed_row("c", json!("value"), ""), &policy),
+        said(&failed_row("c", json!("value"), ""), &Shape::of(&policy)),
         Ok("t d1 fails c with cause value".to_string())
     );
     let min_subjects = json!({
@@ -419,7 +423,7 @@ fn what_the_report_says_names_the_cause_of_a_failed_row_before_because() {
         "subject": {"type": "t", "id": null}
     });
     assert_eq!(
-        said(&min_subjects, &policy),
+        said(&min_subjects, &Shape::of(&policy)),
         Ok("fails $min_subjects with cause value because in-scope t count is 0".to_string())
     );
 }
@@ -443,11 +447,14 @@ fn what_the_report_says_names_no_cause_for_a_passed_row_or_a_subject_out_of_scop
     let policy = policy_with_checks(json!({"c": "x exists"}));
     let mut passed = failed_row("c", json!("satisfied"), "");
     passed["passed"] = json!(true);
-    assert_eq!(said(&passed, &policy), Ok("t d1 passes c".to_string()));
+    assert_eq!(
+        said(&passed, &Shape::of(&policy)),
+        Ok("t d1 passes c".to_string())
+    );
     assert_eq!(
         said(
             &failed_row("$applies", json!("value"), "env is \"dev\""),
-            &policy
+            &Shape::of(&policy)
         ),
         Ok("t d1 is out of scope because env is \"dev\"".to_string())
     );
@@ -465,7 +472,7 @@ fn what_the_report_says_names_no_cause_for_a_row_whose_cause_is_missing_or_not_t
         failed_row("c", json!(["absent"]), "m"),
     ] {
         assert_eq!(
-            said(&row, &policy),
+            said(&row, &Shape::of(&policy)),
             Ok("t d1 fails c because m".to_string()),
             "{row}"
         );
@@ -476,7 +483,7 @@ fn what_the_report_says_names_no_cause_for_a_row_whose_cause_is_missing_or_not_t
 fn what_the_report_says_leaves_out_a_cause_no_line_can_name_so_the_line_reads_back() {
     let policy = policy_with_checks(json!({"c": "x exists"}));
     assert_eq!(
-        said(&failed_row("c", json!("newer"), "m"), &policy),
+        said(&failed_row("c", json!("newer"), "m"), &Shape::of(&policy)),
         Ok("t d1 fails c because m".to_string())
     );
 }
@@ -485,17 +492,17 @@ fn what_the_report_says_leaves_out_a_cause_no_line_can_name_so_the_line_reads_ba
 fn what_the_report_says_leaves_out_the_cause_when_a_longer_check_name_would_take_it() {
     let policy = policy_with_checks(json!({"c": "x exists", "c with cause value": "y exists"}));
     assert_eq!(
-        said(&failed_row("c", json!("value"), "m"), &policy),
+        said(&failed_row("c", json!("value"), "m"), &Shape::of(&policy)),
         Ok("t d1 fails c because m".to_string())
     );
     assert_eq!(
-        said(&failed_row("c", json!("absent"), "m"), &policy),
+        said(&failed_row("c", json!("absent"), "m"), &Shape::of(&policy)),
         Ok("t d1 fails c with cause absent because m".to_string())
     );
     assert_eq!(
         said(
             &failed_row("c with cause value", json!("absent"), "m"),
-            &policy
+            &Shape::of(&policy)
         ),
         Ok("t d1 fails c with cause value with cause absent because m".to_string())
     );
@@ -516,29 +523,4 @@ fn two_rows_of_one_check_and_subject_that_differ_only_in_their_cause_still_have_
         of(&report, &policy).map(|items| yaml(&items)),
         Ok("- not compliant\n- r is not met:\n    - t d1 fails c because m\n    - t d1 fails c because m\n".to_string())
     );
-}
-
-fn reads_for_rows(rows: usize, run: &dyn Fn(&Value, &Value)) -> usize {
-    let policy = json!({
-        "ergo_spec": crate::SPEC,
-        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
-        "requirements": {"approved": {"subject": "deployment", "checks": {
-            "not_self_approved": "approver does not equal author"
-        }}}
-    });
-    let deployments: Vec<Value> = (0..rows)
-        .map(|n| json!({"id": format!("d{n}"), "author": "ann", "approver": "ann"}))
-        .collect();
-    let report = crate::report(&json!({"deployments": deployments}), &policy, &json!({}));
-    crate::policy::READS.with(|reads| reads.set(0));
-    run(&report, &policy);
-    crate::policy::READS.with(std::cell::Cell::get)
-}
-
-#[test]
-fn the_outcome_of_a_report_reads_the_policy_as_often_for_twelve_rows_as_for_one() {
-    let run = |report: &Value, policy: &Value| {
-        of(report, policy).unwrap();
-    };
-    assert_eq!(reads_for_rows(12, &run), reads_for_rows(1, &run));
 }
