@@ -11,7 +11,7 @@ fn policy(requirements: Value) -> Value {
 
 fn report_of(policy: Value, params: Value) -> Value {
     let read = Policy::read(&policy);
-    assemble(&read, &BTreeMap::new(), &BTreeMap::new(), &params)
+    assemble(&read, &BTreeMap::new(), BTreeMap::new(), &params)
 }
 
 fn row_of_check<'a>(report: &'a Value, requirement: &str, check: &str) -> &'a Value {
@@ -221,7 +221,7 @@ fn extra_problems_given_for_a_requirement_fail_its_well_formed_row_and_nothing_e
     let mut problems = Problems::new();
     crate::policy::add_problem(&mut problems, "checks.c".to_string(), "doesn't parse");
     extra.insert("s".to_string(), problems);
-    let report = assemble(&read, &extra, &BTreeMap::new(), &Value::Null);
+    let report = assemble(&read, &extra, BTreeMap::new(), &Value::Null);
     let s = row_of_check(&report, "s", "$well_formed");
     assert_eq!(s["passed"], json!(false));
     assert_eq!(

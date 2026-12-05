@@ -794,7 +794,7 @@ fn engine() -> Value {
 pub fn assemble(
     policy: &Policy,
     extra: &BTreeMap<String, Problems>,
-    evaluations: &BTreeMap<String, Evaluation>,
+    evaluations: BTreeMap<String, Evaluation>,
     params: &Value,
 ) -> Value {
     assemble_with(
@@ -811,7 +811,7 @@ pub fn assemble_with(
     policy: &Policy,
     reading: &Reading,
     extra: &BTreeMap<String, Problems>,
-    evaluations: &BTreeMap<String, Evaluation>,
+    mut evaluations: BTreeMap<String, Evaluation>,
     input: &Value,
     params: &Value,
 ) -> Value {
@@ -833,8 +833,7 @@ pub fn assemble_with(
         let well_formed = well_formed_row(policy, name, requirement, Some(extra_problems));
         let evaluation = if well_formed.passed() {
             evaluations
-                .get(name)
-                .cloned()
+                .remove(name)
                 .unwrap_or_else(|| no_subjects(name, requirement, params))
         } else {
             Evaluation::default()

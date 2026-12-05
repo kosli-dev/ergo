@@ -77,7 +77,7 @@ fn report_with(
         &read,
         &reading,
         extra_problems,
-        &evaluations,
+        evaluations,
         input,
         params,
     ))
