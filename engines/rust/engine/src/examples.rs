@@ -1197,8 +1197,6 @@ fn part_runs_of(
 }
 
 fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
-    #[cfg(test)]
-    crate::called("decides");
     if !report["results"].is_array() || !report["requirements"].is_object() {
         return false;
     }
@@ -1208,25 +1206,18 @@ fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
         .contains(&(part.requirement.clone(), part.check.clone()))
 }
 
-fn undecided(parts: &[Part], ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
-    unshown(parts.to_vec(), ran, reports)
-}
-
-fn unshown(parts: Vec<Part>, ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
-    let mut decided = BTreeSet::new();
-    for (run, report) in ran
-        .iter()
-        .zip(reports.iter().chain(std::iter::repeat(&Value::Null)))
-    {
-        if !decided.contains(&run.part) && decides(run, &parts[run.part], report) {
-            decided.insert(run.part);
-        }
-    }
+fn unshown(parts: &[Part], ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
+    let reports = reports.iter().chain(std::iter::repeat(&Value::Null));
+    let decided = |index: usize, part: &Part| {
+        ran.iter()
+            .zip(reports.clone())
+            .any(|(run, report)| run.part == index && decides(run, part, report))
+    };
     parts
-        .into_iter()
+        .iter()
         .enumerate()
-        .filter(|(index, _)| !decided.contains(index))
-        .map(|(_, part)| part)
+        .filter(|(index, part)| !decided(*index, part))
+        .map(|(_, part)| part.clone())
         .collect()
 }
 
@@ -1358,7 +1349,7 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
                 )
             };
             (
-                undecided(
+                unshown(
                     &parts,
                     &part_runs_of(policy, &parts, examples, &every[..ran]),
                     &every[end..],

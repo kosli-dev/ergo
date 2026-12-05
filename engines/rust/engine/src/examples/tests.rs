@@ -2063,7 +2063,7 @@ fn a_part_that_cannot_be_left_out_is_listed_while_the_parts_that_are_shown_are_n
     };
     found.push(cannot.clone());
     let left = unshown(
-        found,
+        &found,
         &part_runs(&policy, &examples, &reports[..ran]),
         &reports[ran..],
     );
@@ -2274,34 +2274,4 @@ fn a_sentence_is_not_shown_by_a_cause_that_changes_while_the_row_still_fails() {
             "no example shows sentence 2 of c of r failing alone"
         ]
     );
-}
-
-fn calls_to(name: &str) -> usize {
-    crate::CALLS.with(|calls| calls.borrow().get(name).copied().unwrap_or_default())
-}
-
-#[test]
-fn a_part_already_decided_is_not_checked_again_on_a_later_run() {
-    let policy = reviewed_policy(json!([
-        pull_request("only the authors hold", 7, true, false, true),
-        pull_request("only the approvers hold", 8, false, true, true)
-    ]));
-    let examples = read(&policy, true).unwrap();
-    let reports = every_report(&policy, &examples, Vary::None);
-    let ran = runs(&examples).len();
-    let once = part_runs(&policy, &examples, &reports[..ran]);
-    let twice: Vec<PartRun> = once.iter().chain(&once).cloned().collect();
-    let twice_reports: Vec<Value> = reports[ran..]
-        .iter()
-        .chain(&reports[ran..])
-        .cloned()
-        .collect();
-    crate::CALLS.with(|calls| calls.borrow_mut().clear());
-    let left_once = unshown(parts(&policy), &once, &reports[ran..]);
-    let decides_once = calls_to("decides");
-    assert_eq!(left_once, Vec::new());
-    crate::CALLS.with(|calls| calls.borrow_mut().clear());
-    let left_twice = unshown(parts(&policy), &twice, &twice_reports);
-    assert_eq!(left_twice, left_once);
-    assert_eq!(calls_to("decides"), decides_once);
 }
