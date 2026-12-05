@@ -311,22 +311,24 @@ fn test(
     let build = |runs: &[examples::Example]| build_on(&policy, runs);
     let reports = build(&runs)?;
     let plan = vary::Plan::of(&policy, &examples, options.vary, &reports);
-    let second = plan.runs();
     let changes: Vec<vary::ChangeFindings> = match &ergo_rego {
-        None => second
-            .iter()
-            .enumerate()
-            .filter_map(|(at, run)| {
+        None => (0..plan.len())
+            .filter_map(|at| {
+                let run = plan.run(at)?;
                 let report = ergo_policy_engine::report(&run.input, &policy, &run.params);
-                plan.findings_of(at, &report)
+                plan.findings_on(at, &run.input, &report)
             })
             .collect(),
-        Some(_) if second.is_empty() => Vec::new(),
-        Some(_) => build(&second)?
-            .iter()
-            .enumerate()
-            .filter_map(|(at, report)| plan.findings_of(at, report))
-            .collect(),
+        Some(_) if plan.is_empty() => Vec::new(),
+        Some(_) => {
+            let second = plan.runs();
+            build(&second)?
+                .iter()
+                .zip(&second)
+                .enumerate()
+                .filter_map(|(at, (report, run))| plan.findings_on(at, &run.input, report))
+                .collect()
+        }
     };
     let mut parts = Vec::new();
     let third = examples::part_runs(&policy, &examples, &reports);
