@@ -387,3 +387,14 @@ test_a_pick_in_front_of_a_field_beside_another_assertion_still_doesnt_parse if {
 test_a_pick_in_front_of_a_field_says_an_unknown_name_too if {
 	ergo._sentence(`first of status of tests whose kind is $nope is "passed"`) == {"problems": [_pick_place, "unknown name $nope"]}
 }
+
+test_a_field_in_front_of_a_list_named_like_a_for_alias_reads_the_alias_and_a_dot_in_front_reads_the_field if {
+	every pair in [
+		["every envs as e", `every e of tests whose kind is "unit" is "passed"`, ["$e"]],
+		["every envs as commits", `every commits.sha of prs whose state is "merged" is "ok"`, ["$commits", "sha"]],
+		["every envs as commits", `every .commits.sha of prs whose state is "merged" is "ok"`, ["commits", "sha"]],
+		["every envs as e", `every status of tests whose kind is "unit" is "passed"`, ["status"]],
+	] {
+		ergo._s_written_check({"for": pair[0], "assert": pair[1]}).checks[0].field.path == pair[2]
+	}
+}
