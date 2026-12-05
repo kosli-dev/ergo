@@ -900,7 +900,7 @@ _keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": _name_key_said([_inp
 	shown := _as_subject_part(array.slice(p, 0, j))
 	st := _any_read_state(subj, shown)
 	st in {"absent", "null"}
-} else := {"cause": "unusable", "text": _tally_step(subj, shown, false, true).msg} if {
+} else := {"cause": "unusable", "text": _m_isnt(_input_name(shown), v, "an object")} if {
 	shown := _as_subject_part(array.slice(p, 0, j))
 	_any_read_state(subj, shown) == "value"
 	v := _value_at(subj, shown)
