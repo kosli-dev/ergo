@@ -2754,6 +2754,42 @@ fn a_sum_of_a_bare_field_named_like_a_for_alias_adds_the_alias_once_per_kept_ite
 }
 
 #[test]
+fn a_sum_of_a_bare_field_named_like_a_for_alias_says_nothing_of_the_kept_items_own_values() {
+    let input = json!({"things": [{"id": "t", "envs": [5], "tests": [
+        {"kind": "unit", "d": 1},
+        {"kind": "unit", "d": 1},
+    ]}]});
+    let scope = Scope::new().with_for_alias("d");
+    let tree = s::parse_check("sum of d of tests whose kind is \"unit\" is 10").unwrap();
+    let Check::Tally(tally) = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap()
+    else {
+        panic!("not a sum");
+    };
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: None,
+        aliases: BTreeMap::from([(
+            "d".to_string(),
+            Located {
+                value: &input["things"][0]["envs"][0],
+                location: Location::input_root()
+                    .key("things")
+                    .index(0)
+                    .key("envs")
+                    .index(0),
+            },
+        )]),
+    };
+    assert_eq!(kinds_causes_and_texts(&tally.counted_clauses(&ctx)), vec![]);
+}
+
+#[test]
 fn a_whose_that_reads_a_hidden_alias_makes_its_count_read_it() {
     let scope = Scope::new().with_for_alias("g");
     let check = lowered_in(&scope, "count of rs whose n is count of g is 1");
