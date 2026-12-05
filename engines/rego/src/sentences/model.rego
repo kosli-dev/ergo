@@ -105,11 +105,14 @@ _s_named_model(m, names) := object.union(m, {
 
 _s_named_model(m, names) := _s_named_model_leaf(m, names) if not m.op in _non_leaf_ops
 
-_s_named_model_leaf(m, names) := object.union(object.union(m, {
-	"path": _s_named_path(m.path, names),
-	"whose": [_s_named(c, names) | some c in m.whose],
-	"check": object.union(_s_named(m.check, names), object.filter(m.check, {"path", "left"})),
-}), {"field": object.union(m.field, {"path": _s_named_key_path(m.field.path, names)}) | is_object(object.get(m, "field", null))}) if m.op in _walk_ops
+_s_named_model_leaf(m, names) := object.union(
+	object.union(m, {
+		"path": _s_named_path(m.path, names),
+		"whose": [_s_named(c, names) | some c in m.whose],
+		"check": object.union(_s_named(m.check, names), object.filter(m.check, {"path", "left"})),
+	}),
+	{"field": object.union(m.field, {"path": _s_named_key_path(m.field.path, names)}) | is_object(object.get(m, "field", null))},
+) if m.op in _walk_ops
 
 _s_named_model_leaf(m, names) := _s_named(m, names) if not m.op in _walk_ops
 
