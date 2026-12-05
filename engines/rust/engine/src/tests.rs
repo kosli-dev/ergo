@@ -172,3 +172,22 @@ fn a_requirement_the_policy_does_not_have_has_no_own_subject_and_no_checks() {
     assert_eq!((shape.own("other"), shape.checks("other")), ("", vec![]));
     assert_eq!(shape.ancestors("other"), Vec::<String>::new());
 }
+
+#[test]
+fn a_json_object_keeps_its_keys_sorted_so_the_report_needs_no_sort() {
+    let object: serde_json::Map<String, Value> = [("b", 1), ("a", 2), ("B", 3), ("$a", 4)]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), json!(v)))
+        .collect();
+    let keys: Vec<&str> = object.keys().map(String::as_str).collect();
+    assert_eq!(keys, ["$a", "B", "a", "b"]);
+}
+
+#[test]
+fn every_number_in_the_report_is_written_plain_however_deep_it_sits() {
+    let value: Value = serde_json::from_str(r#"{"a": [1.50, {"b": 1e2}], "c": 2.0}"#).unwrap();
+    assert_eq!(
+        plain_numbers(value).to_string(),
+        r#"{"a":[1.5,{"b":100}],"c":2}"#
+    );
+}
