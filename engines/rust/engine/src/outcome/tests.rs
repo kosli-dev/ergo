@@ -517,3 +517,28 @@ fn two_rows_of_one_check_and_subject_that_differ_only_in_their_cause_still_have_
         Ok("- not compliant\n- r is not met:\n    - t d1 fails c because m\n    - t d1 fails c because m\n".to_string())
     );
 }
+
+fn reads_for_rows(rows: usize, run: &dyn Fn(&Value, &Value)) -> usize {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"deployment": {"from": "deployments", "identified_by": "id"}},
+        "requirements": {"approved": {"subject": "deployment", "checks": {
+            "not_self_approved": "approver does not equal author"
+        }}}
+    });
+    let deployments: Vec<Value> = (0..rows)
+        .map(|n| json!({"id": format!("d{n}"), "author": "ann", "approver": "ann"}))
+        .collect();
+    let report = crate::report(&json!({"deployments": deployments}), &policy, &json!({}));
+    crate::policy::READS.with(|reads| reads.set(0));
+    run(&report, &policy);
+    crate::policy::READS.with(std::cell::Cell::get)
+}
+
+#[test]
+fn the_outcome_of_a_report_reads_the_policy_as_often_for_twelve_rows_as_for_one() {
+    let run = |report: &Value, policy: &Value| {
+        of(report, policy).unwrap();
+    };
+    assert_eq!(reads_for_rows(12, &run), reads_for_rows(1, &run));
+}
