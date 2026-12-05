@@ -390,3 +390,14 @@ test_a_quoted_field_that_starts_with_a_dollar_fails_on_a_key_that_cant_be_read_a
 		quoted.cause == bare.cause
 	}
 }
+
+test_each_item_the_whose_keeps_reads_the_field_in_front_of_the_list_from_itself_along_the_steps_of_the_field if {
+	every pair in [
+		[`every status of tests whose kind is "unit" is "passed"`, ["status"]],
+		[`every v.n of tests whose kind is "unit" exists`, ["v", "n"]],
+		[`every "$c".sha of tests whose kind is "unit" is "ok"`, [{"literal": "$c"}, "sha"]],
+	] {
+		check := ergo._rooted(ergo._s_written_check(pair[0]))
+		ergo._walk_field_source(check) == {"from": "item", "path": check.path, "steps": pair[1]}
+	}
+}
