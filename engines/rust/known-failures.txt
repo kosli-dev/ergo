@@ -56,10 +56,8 @@ distinct / every distinct with conditions / copies a condition can't decide fail
 distinct / locations read through the subject and read from the input / a read through the subject lists every copy, and a path from the input lists only the location it names
 field_of / a field in front of a list with no whose and a list along the field is the dot path and is reported as it: every commits.sha of prs exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / a field in front of a list with no whose, with if any, and a list along the field is the dot path: every commits.sha of prs, if any, exists / a commit has no sha, and a pull request that is not merged is read too
-field_of / a field in front of a list with whose and a list along the field, named like a for alias, is the alias, which shadows the field of the same name / the alias holds the sha the phrase wants, and the commit of the kept pull request does not
 field_of / a field in front of a list with whose is read on each item the whose keeps: every with no item kept fails, as every does on a whose that keeps nothing / no test is a smoke test
 field_of / a field in front of a list with whose is read on each item the whose keeps: some with no item kept fails / no test is a smoke test
-field_of / a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is the text the phrase wants, and the unit test's own field isn't
 field_of / a field with a dot in front of a list with whose and a list along the field, named like a for alias, reads the field and not the alias / the commit of the kept pull request is ok, and the alias holds a sha that is not
 field_of / a list along the field of the items a whose keeps, three of them kept among others it leaves out: exists / one of three kept pull requests has a commit with no sha
 field_of / a list along the field of the items a whose keeps: exists, which fails as value on a commit with no sha or a null sha / a commit has no sha

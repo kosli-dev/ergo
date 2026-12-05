@@ -1721,7 +1721,7 @@ fn field_end(walk: &Walk, walked: &Walked, item: &WalkItem, at: &Ctx) -> (String
 }
 
 fn kept_field_input(walk: &Walk, walked: &Walked, judged: &[Judged], ctx: &Ctx) -> Option<Input> {
-    let field = walk.field.as_ref()?;
+    let field = walk.field.as_ref().filter(|field| !from_alias(field))?;
     let mut at = ctx.clone();
     at.label = None;
     let mut value = Vec::new();
@@ -1860,9 +1860,16 @@ fn field_item<'a>(walk: &Walk, item: &WalkItem<'a>, at: &Ctx<'a>) -> Option<Walk
 fn leaf_path(walk: &Walk, item: &WalkItem) -> Path {
     let mut path = item.rest_path();
     if let Some(field) = walk.field.as_ref().filter(|_| !item.along) {
+        if from_alias(field) {
+            return field.path.clone();
+        }
         path.steps.extend(field.path.steps.iter().cloned());
     }
     path
+}
+
+fn from_alias(field: &Field) -> bool {
+    matches!(field.path.start, Start::Alias(_))
 }
 
 fn walked_root_said(check: &Check, ctx: &Ctx, cause: Cause) -> Option<Clause> {
