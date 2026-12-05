@@ -412,8 +412,15 @@ test_each_item_the_whose_keeps_reads_the_field_in_front_of_the_list_from_the_for
 	at := {"names": {"e": "~~/envs/0", "commits": "~~/envs/0"}}
 	bare := _aliased_kept_row("every envs as e", `every e of tests whose kind is "unit" is "passed"`, subj, {"ergo/subject": subj, "e": "passed", "$at": at})
 	bare.cause == "satisfied"
-	{"name": `e of tests whose kind is "unit"`, "value": ["passed"], "locations": ["~~/envs/0"]} in bare.inputs
 	dotted := _aliased_kept_row("every envs as commits", `every commits.sha of prs whose state is "merged" is "ok"`, subj, {"ergo/subject": subj, "commits": {"sha": "ok"}, "$at": at})
 	dotted.cause == "satisfied"
-	{"name": `commits.sha of prs whose state is "merged"`, "value": ["ok"], "locations": ["~~/envs/0/sha"]} in dotted.inputs
+}
+
+test_a_field_in_front_of_the_list_read_from_the_for_alias_lists_no_entry_because_an_alias_value_is_never_listed if {
+	subj := {"envs": [{"sha": "ok"}], "prs": [{"state": "merged", "commits": {"sha": "bad"}}], "tests": [{"kind": "unit", "e": "failed"}]}
+	at := {"names": {"e": "~~/envs/0", "commits": "~~/envs/0"}}
+	bare := _aliased_kept_row("every envs as e", `every e of tests whose kind is "unit" is "passed"`, subj, {"ergo/subject": subj, "e": "passed", "$at": at})
+	[i | some i in bare.inputs; i.name == `e of tests whose kind is "unit"`] == []
+	dotted := _aliased_kept_row("every envs as commits", `every commits.sha of prs whose state is "merged" is "ok"`, subj, {"ergo/subject": subj, "commits": {"sha": "ok"}, "$at": at})
+	[i | some i in dotted.inputs; i.name == `commits.sha of prs whose state is "merged"`] == []
 }
