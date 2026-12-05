@@ -688,3 +688,22 @@ fn a_counted_item_clause_is_kept_even_when_its_text_is_a_base_problem() {
         "w is 2; o is 5, which isn't an object; o is 5, which isn't an object; $params.k is missing"
     );
 }
+
+#[test]
+fn a_root_read_through_a_key_from_params_and_then_the_items_key_has_its_base_read_before_any_item()
+{
+    let subject = json!({"tests": []});
+    let mut path = keyed(Start::Params, &["m"], "k");
+    path.steps.push(Step::Field(Box::new(Path {
+        start: Start::Own,
+        steps: vec![Step::Key("key".to_string())],
+    })));
+    let params = json!({"k": "a"});
+    let (name, text, cause) = base_of(&path, true, &ctx(&subject, &params, &[])).unwrap();
+    assert_eq!(
+        (name.as_str(), text.as_str(), cause),
+        ("$params.m", "$params.m is missing", Cause::Absent)
+    );
+    let params = json!({"k": "a", "m": {}});
+    assert!(base_of(&path, true, &ctx(&subject, &params, &[])).is_none());
+}
