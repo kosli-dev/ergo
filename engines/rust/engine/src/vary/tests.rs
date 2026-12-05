@@ -364,6 +364,18 @@ fn report(rows: Vec<Value>) -> Value {
     json!({"results": rows})
 }
 
+fn found_in<'a>(
+    was: &Ran<'a>,
+    now: &Ran<'a>,
+    change: &Change,
+    policy: &Value,
+    params: &Value,
+) -> Vec<Found<'a>> {
+    let keying = Keying::of(policy);
+    let was_keys = keys(was, &keying, params, &|at: &str| at.to_string());
+    found(was, &was_keys, now, change, &keying, params)
+}
+
 fn kinds(base: &Value, changed: &Value, change: &Change) -> Vec<String> {
     let input = json!({});
     let was = Ran {
@@ -374,7 +386,7 @@ fn kinds(base: &Value, changed: &Value, change: &Change) -> Vec<String> {
         input: &input,
         report: changed,
     };
-    found(&was, &now, change, &policy(), &json!({}))
+    found_in(&was, &now, change, &policy(), &json!({}))
         .into_iter()
         .map(|one| match one {
             Found::Verdict(row, _) => format!("verdict {}", row["subject"]["id"]),
@@ -467,7 +479,7 @@ fn found_on(policy: &Value, input: &Value, change: &Change) -> Vec<String> {
         input: &made,
         report: &changed,
     };
-    found(&was, &now, change, policy, &params)
+    found_in(&was, &now, change, policy, &params)
         .iter()
         .map(|one| said(one, policy))
         .collect()
@@ -485,7 +497,7 @@ fn found_between(policy: &Value, input: &Value, changed: &Value, change: &Change
         input: changed,
         report: &report,
     };
-    found(&was, &now, change, policy, &params)
+    found_in(&was, &now, change, policy, &params)
         .iter()
         .map(|one| said(one, policy))
         .collect()
@@ -557,7 +569,7 @@ fn rows_under_a_parent_identified_by_position_are_matched_by_the_parent_place() 
         input: &turned,
         report: &changed,
     };
-    let found: Vec<String> = found(
+    let found: Vec<String> = found_in(
         &was,
         &now,
         &on(&["prs"], 2, Kind::Reversed),

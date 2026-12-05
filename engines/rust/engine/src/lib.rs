@@ -161,7 +161,10 @@ pub fn ancestors(policy: &Value, subject: &str) -> Vec<String> {
 
 pub(crate) fn ids_by_place(policy: &Value) -> BTreeSet<String> {
     let read = Policy::read(policy);
-    let reading = reading::Reading::of(&read);
+    places_in(&reading::Reading::of(&read))
+}
+
+pub(crate) fn places_in(reading: &reading::Reading) -> BTreeSet<String> {
     reading
         .infos
         .keys()
