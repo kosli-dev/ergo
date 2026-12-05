@@ -827,6 +827,17 @@ pub fn runs(examples: &[Example]) -> Vec<Example> {
     runs
 }
 
+pub(crate) fn run_count(examples: &[Example]) -> usize {
+    examples
+        .iter()
+        .map(|example| match &example.variations {
+            None => 1,
+            Some(Err(_)) => 0,
+            Some(Ok(variations)) => variations.len(),
+        })
+        .sum()
+}
+
 const VARIATIONS_SHOWN: usize = 3;
 
 struct Tried {
@@ -1332,8 +1343,8 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
     let mut missing = Vec::new();
     let (undecided, findings) = match failed {
         0 => {
-            let ran = runs(examples).len().min(every.len());
-            let written = (ran + crate::vary::inputs(examples, vary).len()).min(every.len());
+            let ran = run_count(examples).min(every.len());
+            let written = (ran + crate::vary::written_count(examples, vary)).min(every.len());
             let planned = crate::vary::planned(policy, examples, vary, &every[..written]);
             let second: usize = planned.iter().map(|(_, changes)| changes.len()).sum();
             let end = (written + second).min(every.len());

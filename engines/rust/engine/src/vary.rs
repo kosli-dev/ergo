@@ -304,6 +304,10 @@ pub fn inputs(examples: &[Example], vary: Vary) -> Vec<Example> {
         .collect()
 }
 
+pub(crate) fn written_count(examples: &[Example], vary: Vary) -> usize {
+    written(examples, vary).len()
+}
+
 fn written(examples: &[Example], vary: Vary) -> Vec<&Example> {
     let mut out: Vec<&Example> = Vec::new();
     if vary == Vary::None {
@@ -457,7 +461,7 @@ fn bases<'a>(
     vary: Vary,
     first: &'a [Value],
 ) -> Vec<Base<'a>> {
-    let ran = crate::examples::runs(examples).len();
+    let ran = crate::examples::run_count(examples);
     let mut out = Vec::new();
     for (example, report) in written(examples, vary)
         .into_iter()
@@ -650,7 +654,7 @@ pub fn findings(
     vary: Vary,
     reports: &[Value],
 ) -> Vec<Finding> {
-    let ran = crate::examples::runs(examples).len() + written(examples, vary).len();
+    let ran = crate::examples::run_count(examples) + written_count(examples, vary);
     let first = &reports[..ran.min(reports.len())];
     findings_in(
         policy,
@@ -812,12 +816,7 @@ impl Keying {
     }
 }
 
-fn keys(
-    ran: &Ran,
-    keying: &Keying,
-    params: &Value,
-    back: &dyn Fn(&str) -> String,
-) -> Vec<String> {
+fn keys(ran: &Ran, keying: &Keying, params: &Value, back: &dyn Fn(&str) -> String) -> Vec<String> {
     let mut by_place = keying.by_place.clone();
     let chains = &keying.chains;
     let mut at: BTreeMap<String, String> = BTreeMap::new();
