@@ -398,3 +398,13 @@ test_a_field_in_front_of_a_list_named_like_a_for_alias_reads_the_alias_and_a_dot
 		ergo._s_written_check({"for": pair[0], "assert": pair[1]}).checks[0].field.path == pair[2]
 	}
 }
+
+test_a_tally_of_a_field_in_front_of_a_list_named_like_a_for_alias_counts_the_kept_items_and_a_dot_in_front_reads_the_field if {
+	every pair in [
+		["every envs as d", `count of d of tests whose kind is "unit" is 2`, ["tests"]],
+		["every envs as d", `count of .d of tests whose kind is "unit" is 2`, ["tests", "d"]],
+		["every envs as e", `count of d of tests whose kind is "unit" is 2`, ["tests", "d"]],
+	] {
+		ergo._s_written_check({"for": pair[0], "assert": pair[1]}).checks[0].left.count_of == pair[2]
+	}
+}
