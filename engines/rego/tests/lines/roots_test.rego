@@ -973,7 +973,7 @@ test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_a_n
 }
 
 test_a_one_line_walk_reads_a_root_through_the_items_key_before_any_item if {
-	every sentence in ["every tests whose $params.m named by key is 1, if any, exists", "some tests whose $params.m named by key is 1, if any, exists"] {
+	every sentence in ["every tests whose $params.m named by key is 1, if any, exists", "some tests whose $params.m named by key is 1 exists"] {
 		check := ergo._s_written_check(sentence)
 		subj := {"tests": []}
 		names := {"ergo/names": {"ergo/subject": subj}}
