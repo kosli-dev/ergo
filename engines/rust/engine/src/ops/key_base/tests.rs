@@ -705,6 +705,12 @@ fn a_root_read_through_a_key_from_params_and_then_the_items_key_has_its_base_rea
         ("$params.m", "$params.m is missing", Cause::Absent)
     );
     let params = json!({"k": "a", "m": {}});
+    let (_, text, cause) = base_of(&path, true, &ctx(&subject, &params, &[])).unwrap();
+    assert_eq!(
+        (text.as_str(), cause),
+        ("$params.m named by $params.k is missing", Cause::Absent)
+    );
+    let params = json!({"k": "a", "m": {"a": {}}});
     assert!(base_of(&path, true, &ctx(&subject, &params, &[])).is_none());
 }
 
