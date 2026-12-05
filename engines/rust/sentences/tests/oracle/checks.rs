@@ -158,6 +158,30 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every tests whose $params.m.d named by key is 1, if any, exists",
+        "every tests whose $params.m.d named by key is 1, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose pr.m named by key is 1, if any, exists",
+        "every tests whose pr.m named by key is 1, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose tags contains $params.m named by key, if any, exists",
+        "every tests whose tags contains $params.m named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is in $params.m named by key, if any, exists",
+        "every tests whose v is in $params.m named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
         "count of tests whose v equals $params.m named by key is 0",
         "count of tests whose v equals $params.m named by key is 0",
         &[],
@@ -270,6 +294,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "count of tests whose v equals $params.m named by pr.key named by key is 0",
         "count of tests whose v equals $params.m named by pr.key named by key is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key is 0",
+        "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key is 0",
         &[],
         &[],
     ),

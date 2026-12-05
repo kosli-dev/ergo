@@ -2202,6 +2202,13 @@ fn whose_roots(walk: &Walk, outer: &Ctx, failing: bool) -> Vec<Clause> {
     if failing {
         once(&mut roots, message::root_clauses(&whose, outer));
     }
+    let keyed = whose
+        .iter()
+        .filter_map(|check| check.left_path())
+        .filter_map(|path| super::key_base::base_of(path, true, outer))
+        .map(|(name, text, cause)| Clause::root(&name, cause, text))
+        .collect();
+    once(&mut roots, keyed);
     roots
 }
 

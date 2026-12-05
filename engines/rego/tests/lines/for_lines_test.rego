@@ -519,3 +519,27 @@ test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_f
 		}
 	}
 }
+
+test_a_count_whose_key_from_the_first_lines_alias_is_left_to_the_items_when_the_whose_of_the_second_list_fails_one_condition_and_leaves_another_undecided if {
+	check := ergo._s_written_check({"for": "every ys as y, every xs whose v is 1 and whose w is 1, if any, as x", "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
+	subj := {"ys": [3], "xs": [{"v": 2}], "zw": [{"k": 1}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_second_has_items(check, subj) with input as {"ergo/names": names}
+	[x | some x in ergo._for_second_roots(check, subj)] == [] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
+}
+
+test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_first_list_when_the_whose_of_the_second_list_leaves_no_item if {
+	every line in ["every ys as y, every xs whose v is 1, if any, as x", "some ys as y, every xs whose v is 1, if any, as x"] {
+		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
+		every c in [
+			[3, [["unusable", ["item 1 of ys: y is 3, which isn't text"]]]],
+			[null, [["null", ["item 1 of ys: y is null"]]]],
+			[{"o": 1}, [["unusable", [`item 1 of ys: y is {"o": 1}, which isn't text`]]]],
+			["a", []],
+		] {
+			subj := {"ys": [c[0]], "xs": [{"v": 2}], "zw": [{"k": 1}]}
+			names := {"ergo/subject": subj, "$at": {"names": {}}}
+			[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
+		}
+	}
+}

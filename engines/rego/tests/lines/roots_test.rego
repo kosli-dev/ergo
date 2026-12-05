@@ -786,6 +786,11 @@ test_keyed_root_fault_names_a_step_before_the_last_that_isnt_an_object if {
 	not ergo._keyed_root_fault({}, p) with data.ergo_document as {"m": {"a": {}}}
 }
 
+test_keyed_root_fault_names_a_list_before_a_field_as_a_step_that_isnt_an_object if {
+	ergo._keyed_root_fault({}, ["$$input", "m", "d", {"named_by_field": "key"}]) == {"cause": "unusable", "text": "$input.m is [], which isn't an object"} with data.ergo_document as {"m": []}
+	ergo._keyed_root_fault({}, ["$$params", "m", "d", {"named_by_field": "key"}]) == {"cause": "unusable", "text": "$params.m is [{\"d\": {}}], which isn't an object"} with data.ergo_params as {"m": [{"d": {}}]}
+}
+
 test_keyed_root_fault_names_a_missing_root_from_input_or_params_by_its_whole_path_and_a_null_step_alone if {
 	ergo._keyed_root_fault({}, ["$$input", "m", "a", {"named_by_field": "key"}]) == {"cause": "absent", "text": "$input.m.a is missing"} with data.ergo_document as {}
 	ergo._keyed_root_fault({}, ["$$input", "d", "m", {"named_by_field": "key"}]) == {"cause": "absent", "text": "$input.d.m is missing"} with data.ergo_document as {}
@@ -803,6 +808,27 @@ test_a_key_from_params_in_front_of_the_items_key_keeps_the_root_read_before_any_
 		ergo._keyed_root_path(p) with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"k": "a"}
 		ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m is missing"} with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"k": "a"}
 	}
+}
+
+test_keyed_root_fault_reads_the_root_through_the_subjects_key_before_the_items_key if {
+	pr := {"key": "a", "tests": []}
+	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "key"}]
+	ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m named by pr.key is missing"} with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {}}
+	ergo._keyed_root_fault(pr, p) == {"cause": "null", "text": "$params.m named by pr.key is null"} with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {"a": null}}
+	ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m is missing"} with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {}
+	not ergo._keyed_root_fault(pr, p) with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {"a": {}}}
+}
+
+test_keyed_root_fault_fails_a_prefix_read_through_the_subjects_key_that_isnt_an_object_as_unusable if {
+	pr := {"key": "a", "k1": "a", "k2": "c", "tests": []}
+	names := {"ergo/names": {"ergo/subject": pr}}
+	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "key"}]
+	ergo._keyed_root_fault(pr, p) == {"cause": "unusable", "text": "$params.m named by pr.key is 3, which isn't an object"} with input as names with data.ergo_params as {"m": {"a": 3}}
+	ergo._keyed_root_fault(pr, p) == {"cause": "unusable", "text": "$params.m named by pr.key is [], which isn't an object"} with input as names with data.ergo_params as {"m": {"a": []}}
+	ergo._keyed_root_fault(pr, p) == {"cause": "unusable", "text": "$params.m named by pr.key is \"s\", which isn't an object"} with input as names with data.ergo_params as {"m": {"a": "s"}}
+	ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m named by pr.key is missing"} with input as names with data.ergo_params as {"m": {}}
+	chain := ["$$params", "m", {"named_by_field": "\u0003pr\u0003k1"}, {"named_by_field": "\u0003pr\u0003k2"}, {"named_by_field": "key"}]
+	ergo._keyed_root_fault(pr, chain) == {"cause": "unusable", "text": "$params.m named by pr.k1 is 3, which isn't an object"} with input as names with data.ergo_params as {"m": {"a": 3}}
 }
 
 test_a_bound_line_alias_in_front_of_the_items_key_reads_the_root_before_any_item_of_the_walked_list if {
@@ -949,4 +975,34 @@ test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_a_n
 	cond := ergo._marked_whose(check.checks[0].left.whose)[0]
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", 3, "/xs/0")
 	ergo._root_read_flaw(subj, cond) == "unusable" with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": [1]}}
+}
+
+test_a_one_line_walk_reads_a_root_through_the_items_key_before_any_item if {
+	every sentence in ["every tests whose $params.m named by key is 1, if any, exists", "some tests whose $params.m named by key is 1 exists"] {
+		check := ergo._s_written_check(sentence)
+		subj := {"tests": []}
+		names := {"ergo/names": {"ergo/subject": subj}}
+		ergo._walk_root_flaw(check, subj) == "absent" with input as names with data.ergo_params as {}
+		ergo._walk_root_flaw(check, subj) == "null" with input as names with data.ergo_params as {"m": null}
+		ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": 3}
+		ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as {"m": {}}
+	}
+}
+
+test_a_one_line_walk_leaves_a_root_on_the_value_side_to_each_item if {
+	every sentence in [
+		"every tests whose tags contains $params.m named by key, if any, exists",
+		"some tests whose tags contains $params.m named by key exists",
+		"every tests whose v is one of $params.m named by key, if any, exists",
+		"every tests whose v is $params.m named by key, if any, exists",
+		"every tests whose v is at least $params.m named by key, if any, exists",
+	] {
+		check := ergo._s_written_check(sentence)
+		subj := {"tests": []}
+		names := {"ergo/names": {"ergo/subject": subj}}
+		every params in [{}, {"m": null}, {"m": 3}] {
+			ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as params
+			ergo._walk_root_said(check, subj) == [] with input as names with data.ergo_params as params
+		}
+	}
 }
