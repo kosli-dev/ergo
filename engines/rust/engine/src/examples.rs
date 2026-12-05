@@ -1151,8 +1151,15 @@ fn without(lines: &Value, n: usize) -> Option<Value> {
 
 /// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
 pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<PartRun> {
-    #[cfg(test)]
-    crate::called("part_runs");
+    part_runs_of(policy, &parts(policy), examples, first)
+}
+
+fn part_runs_of(
+    policy: &Value,
+    parts: &[Part],
+    examples: &[Example],
+    first: &[Value],
+) -> Vec<PartRun> {
     if examples
         .iter()
         .any(|example| matches!(example.variations, Some(Err(_))))
@@ -1171,11 +1178,11 @@ pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<P
         lined.push((run, checks));
     }
     let mut out = Vec::new();
-    for (index, part) in parts(policy).into_iter().enumerate() {
-        let Some(left) = part.policy else {
+    for (index, part) in parts.iter().enumerate() {
+        let Some(left) = &part.policy else {
             continue;
         };
-        let check = (part.requirement, part.check);
+        let check = (part.requirement.clone(), part.check.clone());
         for (run, checks) in &lined {
             if checks.contains(&check) {
                 out.push(PartRun {
@@ -1201,13 +1208,8 @@ fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
         .contains(&(part.requirement.clone(), part.check.clone()))
 }
 
-fn undecided(
-    policy: &Value,
-    examples: &[Example],
-    first: &[Value],
-    reports: &[Value],
-) -> Vec<Part> {
-    unshown(parts(policy), &part_runs(policy, examples, first), reports)
+fn undecided(parts: &[Part], ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
+    unshown(parts.to_vec(), ran, reports)
 }
 
 fn unshown(parts: Vec<Part>, ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
@@ -1341,6 +1343,7 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
             let ran = run_count(examples).min(every.len());
             let written = (ran + crate::vary::written_count(examples, vary)).min(every.len());
             let planned = crate::vary::planned(policy, examples, vary, &every[..written]);
+            let parts = parts(policy);
             let second: usize = planned.iter().map(|(_, changes)| changes.len()).sum();
             let end = (written + second).min(every.len());
             let findings = if planned.is_empty() {
@@ -1355,7 +1358,11 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
                 )
             };
             (
-                undecided(policy, examples, &every[..ran], &every[end..]),
+                undecided(
+                    &parts,
+                    &part_runs_of(policy, &parts, examples, &every[..ran]),
+                    &every[end..],
+                ),
                 findings,
             )
         }

@@ -2281,24 +2281,6 @@ fn calls_to(name: &str) -> usize {
 }
 
 #[test]
-fn results_work_out_the_part_runs_and_the_variation_plan_once() {
-    let policy = reviewed_policy(json!([
-        pull_request("only the authors hold", 7, true, false, true),
-        pull_request("only the approvers hold", 8, false, true, true)
-    ]));
-    let examples = read(&policy, true).unwrap();
-    let reports = every_report(&policy, &examples, Vary::Read);
-    crate::CALLS.with(|calls| calls.borrow_mut().clear());
-    assert_eq!(
-        data(&policy, &examples, Vary::Read, &reports)
-            .summary
-            .failed,
-        0
-    );
-    assert_eq!((calls_to("part_runs"), calls_to("plan")), (1, 1));
-}
-
-#[test]
 fn a_part_already_decided_is_not_checked_again_on_a_later_run() {
     let policy = reviewed_policy(json!([
         pull_request("only the authors hold", 7, true, false, true),

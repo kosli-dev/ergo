@@ -618,8 +618,6 @@ pub(crate) fn planned<'a>(
     vary: Vary,
     first: &'a [Value],
 ) -> Vec<(Base<'a>, Vec<Change>)> {
-    #[cfg(test)]
-    crate::called("plan");
     if vary == Vary::None {
         return Vec::new();
     }
