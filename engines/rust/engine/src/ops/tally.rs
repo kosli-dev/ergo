@@ -869,6 +869,12 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         .filter(|check| walk::empty_root(check, &outer))
         .collect();
     let mut any_undecided = !emptied.is_empty();
+    let aliased = counted
+        .keep
+        .as_ref()
+        .and_then(|keep| keep.alias.as_ref())
+        .and_then(|alias| outer.aliases.get(alias))
+        .map(|alias| alias.value);
     for item in &walked.items {
         at.subject = item.item.clone();
         at.label = None;
@@ -900,7 +906,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             continue;
         }
         kept_values.push((item.shown(), item.end_location.render()));
-        match item.end {
+        match aliased.or(item.end) {
             Some(end) => numbers.push(end.clone()),
             None => causes.push(item_miss(item, &at)),
         }
@@ -1318,7 +1324,7 @@ fn lower_counted(
             problems.extend(found);
         }
         let dotted = matches!(field.path.start, s::Start::Field { dot: true, .. });
-        let aliased = matches!(kind, Kind::Count) && crate::lower::names_a_for_alias(field, scope);
+        let aliased = crate::lower::names_a_for_alias(field, scope);
         let alias = match &field.path.start {
             s::Start::Field { key, .. } if aliased => Some(key.clone()),
             _ => None,
