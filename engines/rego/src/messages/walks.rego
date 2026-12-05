@@ -640,11 +640,6 @@ _m_keyed_fault_paths(subj, whose) := {p |
 _whose_reads_keyed_root(whose) if {
 	some c in whose
 	some p in _keyed_cond_paths(c)
-	is_array(p)
-	count(p) > 2
-	last := p[count(p) - 1]
-	is_object(last)
-	"named_by_field" in object.keys(last)
 	_keyed_root_path(p)
 }
 

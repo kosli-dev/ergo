@@ -793,6 +793,43 @@ test_keyed_root_fault_names_a_missing_root_from_input_or_params_by_its_whole_pat
 	ergo._keyed_root_fault({}, ["$$input", "d", "m", {"named_by_field": "key"}]) == {"cause": "null", "text": "$input.d is null"} with data.ergo_document as {"d": null}
 }
 
+test_a_key_from_params_in_front_of_the_items_key_keeps_the_root_read_before_any_item if {
+	pr := {"key": "a", "tests": []}
+	every p in [
+		["$$params", "m", {"ref": ["$$params", "k"]}, {"named_by_field": "key"}],
+		["$$params", "m", {"ref": ["$$params", "k"]}, {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "key"}],
+		["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"ref": ["$$params", "k"]}, {"named_by_field": "key"}],
+	] {
+		ergo._keyed_root_path(p) with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"k": "a"}
+		ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m is missing"} with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"k": "a"}
+	}
+}
+
+test_a_bound_line_alias_in_front_of_the_items_key_reads_the_root_before_any_item_of_the_walked_list if {
+	pr := {"key": "a", "tests": []}
+	every p in [
+		["$$params", "m", {"named_by": "x"}, {"named_by_field": "key"}],
+		["$$params", "m", {"named_by": "x"}, {"ref": ["$$params", "k"]}, {"named_by_field": "key"}],
+		["$$params", "m", {"ref": ["$$params", "k"]}, {"named_by": "x"}, {"named_by_field": "key"}],
+	] {
+		ergo._keyed_root_path(p) with input as {"ergo/names": {"ergo/subject": pr, "x": "a"}} with data.ergo_params as {"k": "a"}
+		ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m is missing"} with input as {"ergo/names": {"ergo/subject": pr, "x": "a"}} with data.ergo_params as {"k": "a"}
+		not ergo._keyed_root_path(p) with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"k": "a"}
+	}
+}
+
+test_a_root_read_through_a_key_from_params_and_the_items_key_takes_the_roots_cause_and_leaves_a_key_that_cant_be_read_to_the_key if {
+	pr := {"key": "a", "tests": []}
+	p := ["$$params", "m", {"ref": ["$$params", "k"]}, {"named_by_field": "key"}]
+	names := {"ergo/names": {"ergo/subject": pr}}
+	ergo._keyed_root_fault(pr, p) == {"cause": "null", "text": "$params.m is null"} with input as names with data.ergo_params as {"k": "a", "m": null}
+	ergo._keyed_root_fault(pr, p) == {"cause": "unusable", "text": "$params.m is 3, which isn't an object"} with input as names with data.ergo_params as {"k": "a", "m": 3}
+	ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m is missing"} with input as names with data.ergo_params as {"k": ""}
+	every params in [{}, {"k": null}, {"k": 3}] {
+		not ergo._keyed_root_path(p) with input as names with data.ergo_params as params
+	}
+}
+
 test_a_root_read_through_two_subject_keys_that_both_fail_takes_the_worst_cause if {
 	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "\u0003pr\u0003j"}]
 	every row in [

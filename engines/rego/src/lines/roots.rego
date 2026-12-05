@@ -871,6 +871,17 @@ _keyed_read_before(step) if {
 	is_string(object.get(_fb({}, step), _fk(step), null))
 }
 
+_keyed_read_before(step) if {
+	_is_ref(step)
+	_ref_state(step.ref) == "value"
+	is_string(_ref_read(step.ref))
+}
+
+_keyed_read_before(step) if {
+	_name_step(step)
+	is_string(object.get(object.get(input, "ergo/names", {}), step.named_by, null))
+}
+
 _keyed_plain_end(p) := min({i | some i, step in p; i > 0; not is_string(step)})
 
 _keyed_off_start(p) if _part_start(p)

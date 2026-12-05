@@ -221,12 +221,18 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
     if !super::walk::reads_outside(path) && path.start != path::Start::Params {
         return None;
     }
+    if path.steps[at..].iter().any(|step| {
+        matches!(step, Step::Ref(key) | Step::Field(key) if super::for_line::path_reads_unbound_alias(key, ctx))
+    }) {
+        return None;
+    }
     match &path.steps[at] {
         Step::Ref(key) => {
-            if super::for_line::path_reads_unbound_alias(key, ctx) {
+            if key_flaw(key, ctx).is_none()
+                && !(item_keys && subject_keys_then_an_items_key(&path.steps[at..], ctx))
+            {
                 return None;
             }
-            key_flaw(key, ctx)?;
         }
         Step::Field(key)
             if !item_keys
@@ -261,6 +267,9 @@ fn subject_keys_then_an_items_key(steps: &[Step], ctx: &Ctx) -> bool {
         Step::Field(key) => {
             path::names_the_subject(&key.start)
                 && matches!(path::resolve(step, ctx), Ok(path::Resolved::Key(_)))
+        }
+        Step::Ref(key) => {
+            !super::for_line::path_reads_unbound_alias(key, ctx) && key_flaw(key, ctx).is_none()
         }
         _ => false,
     })
