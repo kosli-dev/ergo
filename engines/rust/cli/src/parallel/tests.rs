@@ -145,13 +145,17 @@ tests:
 "#;
 
 fn ergo_test_text(vary: &str, workers: usize) -> String {
+    ergo_test_text_of("small", POLICY, vary, workers)
+}
+
+fn ergo_test_text_of(tag: &str, policy: &str, vary: &str, workers: usize) -> String {
     let dir = std::env::temp_dir().join(format!(
-        "ergo-parallel-{}-{vary}-{workers}",
+        "ergo-parallel-{}-{tag}-{vary}-{workers}",
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("policy.yaml");
-    std::fs::write(&path, POLICY.replace("{{spec}}", ergo_policy_engine::SPEC)).unwrap();
+    std::fs::write(&path, policy.replace("{{spec}}", ergo_policy_engine::SPEC)).unwrap();
     let arguments: Vec<String> = [
         "test",
         &path.to_string_lossy(),
@@ -189,6 +193,88 @@ fn ergo_test_prints_the_same_text_on_one_worker_and_on_several() {
         for workers in [2, 3, workers()] {
             assert_eq!(
                 ergo_test_text(vary, workers),
+                one,
+                "--vary {vary}, {workers} workers"
+            );
+        }
+    }
+}
+
+const BIG_POLICY: &str = r#"
+ergo_spec: "{{spec}}"
+subjects:
+  pr:
+    from: pull_requests
+    identified_by: number
+requirements:
+  approved:
+    subject: pr
+    checks:
+      three: count of approvers is 3
+      labelled: count of labels is 2
+tests:
+  inputs:
+    many:
+      pull_requests:
+        - number: 1
+          approvers: [a1, b1, c1]
+          labels: [x1, y1]
+        - number: 2
+          approvers: [a2, b2, c2]
+          labels: [x2, y2]
+        - number: 3
+          approvers: [a3, b3, c3]
+          labels: [x3, y3]
+        - number: 4
+          approvers: [a4, b4, c4]
+          labels: [x4, y4]
+        - number: 5
+          approvers: [a5, b5, c5]
+          labels: [x5, y5]
+        - number: 6
+          approvers: [a6, b6, c6]
+          labels: [x6, y6]
+        - number: 7
+          approvers: [a7, b7, c7]
+          labels: [x7, y7]
+        - number: 8
+          approvers: [a8, b8, c8]
+          labels: [x8, y8]
+  examples:
+    - name: many
+      input: many
+      outcome:
+        - approved:
+            - pr 1 passes three
+            - pr 1 passes labelled
+            - pr 2 passes three
+            - pr 2 passes labelled
+            - pr 3 passes three
+            - pr 3 passes labelled
+            - pr 4 passes three
+            - pr 4 passes labelled
+            - pr 5 passes three
+            - pr 5 passes labelled
+            - pr 6 passes three
+            - pr 6 passes labelled
+            - pr 7 passes three
+            - pr 7 passes labelled
+            - pr 8 passes three
+            - pr 8 passes labelled
+"#;
+
+#[test]
+fn ergo_test_gives_the_same_text_and_exit_code_on_one_to_sixty_four_workers_with_many_variations_and_a_finding()
+ {
+    for vary in ["read", "all"] {
+        let one = ergo_test_text_of("big", BIG_POLICY, vary, 1);
+        assert!(one.starts_with("1 "), "{one}");
+        assert!(one.contains("finding: "), "{one}");
+        let variations = one.matches("\n  when ").count();
+        assert!(variations >= 20, "{variations} variations in {one}");
+        for workers in [2, 3, 7, 64] {
+            assert_eq!(
+                ergo_test_text_of("big", BIG_POLICY, vary, workers),
                 one,
                 "--vary {vary}, {workers} workers"
             );
