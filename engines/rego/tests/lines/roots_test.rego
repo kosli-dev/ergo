@@ -805,6 +805,15 @@ test_a_key_from_params_in_front_of_the_items_key_keeps_the_root_read_before_any_
 	}
 }
 
+test_keyed_root_fault_reads_the_root_through_the_subjects_key_before_the_items_key if {
+	pr := {"key": "a", "tests": []}
+	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "key"}]
+	ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m named by pr.key is missing"} with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {}}
+	ergo._keyed_root_fault(pr, p) == {"cause": "null", "text": "$params.m named by pr.key is null"} with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {"a": null}}
+	ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m is missing"} with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {}
+	not ergo._keyed_root_fault(pr, p) with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"m": {"a": {}}}
+}
+
 test_a_bound_line_alias_in_front_of_the_items_key_reads_the_root_before_any_item_of_the_walked_list if {
 	pr := {"key": "a", "tests": []}
 	every p in [
