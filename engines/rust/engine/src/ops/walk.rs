@@ -1814,6 +1814,7 @@ fn walked_path(walk: &Walk) -> Path {
     path.steps.extend(
         walk.field
             .iter()
+            .filter(|field| !from_alias(field))
             .flat_map(|field| field.path.steps.iter().cloned()),
     );
     path
