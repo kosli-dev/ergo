@@ -264,7 +264,7 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
         };
         if let Some(value) = path::read(&before, ctx).value.filter(|v| !v.is_object()) {
             let named = name::name(&before);
-            let text = message::isnt(&named, &value, "an object");
+            let text = message::isnt(&named, value, "an object");
             return Some((named, text, Cause::Unusable));
         }
     }
