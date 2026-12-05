@@ -71,6 +71,7 @@ pub struct Keep {
     pub name: String,
     pub list: Path,
     pub whose: Vec<Check>,
+    pub alias: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -204,6 +205,11 @@ fn reads_derived(derived: &Derived, hidden: &[&str]) -> bool {
         }
         Term::Counted(counted) => {
             reads_hidden_path(&counted.path, hidden)
+                || counted
+                    .keep
+                    .as_ref()
+                    .and_then(|keep| keep.alias.as_deref())
+                    .is_some_and(|alias| hidden.contains(&alias))
                 || all_whose(counted)
                     .into_iter()
                     .any(|check| check_reads_hidden(check, hidden))
@@ -1312,9 +1318,15 @@ fn lower_counted(
             problems.extend(found);
         }
         let dotted = matches!(field.path.start, s::Start::Field { dot: true, .. });
+        let aliased = matches!(kind, Kind::Count) && crate::lower::names_a_for_alias(field, scope);
+        let alias = match &field.path.start {
+            s::Start::Field { key, .. } if aliased => Some(key.clone()),
+            _ => None,
+        };
         let read = match item.left_path(&written) {
-            Ok(read) if read.start == path::Start::Subject => Some(read),
-            Ok(read) if dotted && read.start == path::Start::Own => Some(read),
+            _ if aliased => Some(Vec::new()),
+            Ok(read) if read.start == path::Start::Subject => Some(read.steps),
+            Ok(read) if dotted && read.start == path::Start::Own => Some(read.steps),
             Ok(_) => {
                 problems.push(format!(
                     "{}{}",
@@ -1340,12 +1352,13 @@ fn lower_counted(
         );
         if let (Some(list), Some(read)) = (path.take(), read) {
             let mut kept = list.clone();
-            kept.steps.extend(read.steps);
+            kept.steps.extend(read);
             path = Some(kept);
             keep = Some(Keep {
                 name,
                 list,
                 whose: std::mem::take(&mut whose),
+                alias,
             });
             whose = that;
         }

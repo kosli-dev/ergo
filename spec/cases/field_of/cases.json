@@ -5405,15 +5405,6 @@
                 "locations": [
                   "/builds/0/envs/0"
                 ],
-                "name": "e of tests whose kind is \"unit\"",
-                "value": [
-                  "passed"
-                ]
-              },
-              {
-                "locations": [
-                  "/builds/0/envs/0"
-                ],
                 "name": "envs[]",
                 "value": [
                   "passed"
@@ -5448,6 +5439,317 @@
         "expressions": {
           "r": {
             "c": "for every envs as e: every e of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a field read through the item's named by key in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as e",
+              "assert": "every e named by k of tests whose kind is \"unit\" is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias read through the unit test's key is 1, and the unit test's own field isn't, and the row shows the line's list and the walked list only",
+        "rules": [
+          "sentence.for.alias",
+          "walk.kept",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "a": 1
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "k": "a",
+                  "e": {
+                    "a": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0"
+                ],
+                "name": "in-scope build count",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated build ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "a": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "k": "a",
+                    "e": {
+                      "a": 2
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "for every envs as e: every e named by k of tests whose kind is \"unit\" is 1"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "description": "a key of a field in front of a list with whose, named like a for alias, is the alias, which shadows the item's own field of the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as e",
+              "assert": "every vals named by e of tests whose kind is \"unit\" is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is \"a\" and the unit test's own e is \"b\", so vals read through the alias is 1 and the check passes",
+        "rules": [
+          "sentence.path.dynamic",
+          "sentence.for.alias"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "a"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "b",
+                  "vals": {
+                    "a": 1,
+                    "b": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0"
+                ],
+                "name": "in-scope build count",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated build ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "a"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "e": "b",
+                    "kind": "unit",
+                    "vals": {
+                      "a": 1,
+                      "b": 2
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "for every envs as e: every vals named by e of tests whose kind is \"unit\" is 1"
           }
         }
       }
@@ -18777,15 +19079,6 @@
             "cause": "satisfied",
             "check": "c",
             "inputs": [
-              {
-                "locations": [
-                  "/builds/0/envs/0/sha"
-                ],
-                "name": "commits.sha of prs whose state is \"merged\"",
-                "value": [
-                  "ok"
-                ]
-              },
               {
                 "locations": [
                   "/builds/0/envs/0"
@@ -32646,6 +32939,192 @@
             ],
             "passed": true,
             "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field in front of a list with a whose, named like a for alias, adds up the alias, which shadows a field with the same name, is 10",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d of tests whose kind is \"unit\" is 10"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is 5 on each of the two unit tests, so the sum is 10 and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field in front of a list with a whose, named like a for alias, adds up the alias, which shadows a field with the same name, is 2",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d of tests whose kind is \"unit\" is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is 5 on each of the two unit tests, so the sum is 10, not the 2 the tests' own d add up to, and the check fails",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "passed": false,
+            "requirement": "a_sum",
             "subject": {
               "id": "b1",
               "type": "build"

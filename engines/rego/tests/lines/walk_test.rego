@@ -390,3 +390,41 @@ test_a_quoted_field_that_starts_with_a_dollar_fails_on_a_key_that_cant_be_read_a
 		quoted.cause == bare.cause
 	}
 }
+
+test_each_item_the_whose_keeps_reads_the_field_in_front_of_the_list_from_itself_along_the_steps_of_the_field if {
+	every pair in [
+		[`every status of tests whose kind is "unit" is "passed"`, ["status"]],
+		[`every v.n of tests whose kind is "unit" exists`, ["v", "n"]],
+		[`every "$c".sha of tests whose kind is "unit" is "ok"`, [{"literal": "$c"}, "sha"]],
+	] {
+		check := ergo._rooted(ergo._s_written_check(pair[0]))
+		ergo._walk_field_source(check) == {"from": "item", "path": check.path, "steps": pair[1]}
+	}
+}
+
+_aliased_kept_row(line, text, subj, names) := r if {
+	check := ergo._rooted(ergo._s_written_check({"for": line, "assert": text}).checks[0])
+	r := ergo._walk_row(check, subj) with data.ergo_document as {} with data.ergo_params as {} with input as {"ergo/names": names}
+}
+
+test_each_item_the_whose_keeps_reads_the_field_in_front_of_the_list_from_the_for_alias_of_the_same_name if {
+	subj := {"envs": [{"sha": "ok"}], "prs": [{"state": "merged", "commits": {"sha": "bad"}}, {"state": "open"}], "tests": [{"kind": "unit", "e": "failed"}, {"kind": "e2e"}]}
+	at := {"names": {"e": "~~/envs/0", "commits": "~~/envs/0"}}
+	bare := _aliased_kept_row("every envs as e", `every e of tests whose kind is "unit" is "passed"`, subj, {"ergo/subject": subj, "e": "passed", "$at": at})
+	bare.cause == "satisfied"
+	dotted := _aliased_kept_row("every envs as commits", `every commits.sha of prs whose state is "merged" is "ok"`, subj, {"ergo/subject": subj, "commits": {"sha": "ok"}, "$at": at})
+	dotted.cause == "satisfied"
+}
+
+test_a_field_in_front_of_the_list_read_from_the_for_alias_lists_no_entry_because_an_alias_value_is_never_listed if {
+	subj := {"envs": [{"sha": "ok"}], "prs": [{"state": "merged", "commits": {"sha": "bad"}}], "tests": [{"kind": "unit", "e": "failed"}]}
+	at := {"names": {"e": "~~/envs/0", "commits": "~~/envs/0"}}
+	bare := _aliased_kept_row("every envs as e", `every e of tests whose kind is "unit" is "passed"`, subj, {"ergo/subject": subj, "e": "passed", "$at": at})
+	[i | some i in bare.inputs; i.name == `e of tests whose kind is "unit"`] == []
+	dotted := _aliased_kept_row("every envs as commits", `every commits.sha of prs whose state is "merged" is "ok"`, subj, {"ergo/subject": subj, "commits": {"sha": "ok"}, "$at": at})
+	[i | some i in dotted.inputs; i.name == `commits.sha of prs whose state is "merged"`] == []
+}
+
+test_an_item_that_carries_an_alias_location_is_located_there_and_not_from_the_trail if {
+	ergo._walk_at({"trail": [{"a": "$input.xs", "c": ["xs"], "v": []}]}, {"c": ["xs", 0, "v"], "v": 1, "alias_at": "$input.ys[0].v"}) == "$input.ys[0].v"
+}

@@ -107,6 +107,46 @@ fn a_parent_name_starts_at_the_parent_and_a_part_of_it_at_the_part() {
 }
 
 #[test]
+fn a_bare_field_in_front_of_a_list_named_like_a_for_alias_reads_the_alias_and_a_dotted_one_the_item()
+ {
+    let scope = Scope::new().with_for_alias("e");
+    let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
+    let field_of = |text: &str| match lower(text) {
+        Ok(Check::Walk(walk)) => walk.field.map(|field| field.path),
+        _ => panic!("{text:?} doesn't lower to a walk"),
+    };
+    let bare = field_of(r#"every e.sha of tests whose kind is "unit" is "ok""#).unwrap();
+    assert_eq!(bare.start, Start::Alias("e".to_string()));
+    assert_eq!(bare.steps, [key("sha")]);
+    assert_eq!(
+        field_of(r#"every .e.sha of tests whose kind is "unit" is "ok""#),
+        Some(scope.in_item().left_path(&path("e.sha")).unwrap())
+    );
+}
+
+#[test]
+fn a_named_by_key_after_a_for_alias_in_front_of_a_list_reads_the_item() {
+    let scope = Scope::new().with_for_alias("e");
+    let check = lower_assertion(
+        &s::parse_check(r#"every e named by k of tests whose kind is "unit" is 1"#)
+            .unwrap()
+            .assertions[0],
+        &scope,
+    );
+    let Ok(Check::Walk(walk)) = check else {
+        panic!("{check:?}");
+    };
+    let field = walk.field.unwrap().path;
+    assert_eq!(field.start, Start::Alias("e".to_string()));
+    assert_eq!(
+        field.steps,
+        [Step::Field(Box::new(
+            scope.in_item().left_path(&path("k")).unwrap()
+        ))]
+    );
+}
+
+#[test]
 fn a_for_alias_starts_at_the_alias() {
     let p = lowered(&scope(), "pr.author");
     assert_eq!(p.start, Start::Alias("pr".into()));

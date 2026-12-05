@@ -1447,11 +1447,22 @@ _tally_named(check, side) if {
 	_for_alias_path(check, p)
 }
 
+_tally_named(_, side) if {
+	some t in _tally_parts(side)
+	_tally_field_aliased(t)
+}
+
+_tally_field_aliased(t) if t.kept.path == t.count_of
+
+_tally_shown_list(t, part) := t.listed if _tally_field_aliased(part)
+
+else := t
+
 _tally_kept_inputs(check, subj, part) := _basic_inputs(subj, part) if not _tally_named(check, part)
 
 _tally_kept_inputs(check, subj, part) := array.concat(
 	array.concat(
-		[_tally_list_input(_tally(subj, part)) | not _for_alias_path(check, part[_basic_form(part)])],
+		[_tally_list_input(_tally_shown_list(_tally(subj, part), part)) | not _for_alias_path(check, part[_basic_form(part)])],
 		[{"name": _input_name(shown), "value": _value_at(subj, shown), "locations": _locations_of(subj, shown)} | shown := _before_alias_name(check, subj, part[_basic_form(part)])],
 	),
 	_merged_inputs(array.concat(

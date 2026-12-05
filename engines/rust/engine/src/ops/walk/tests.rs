@@ -3055,3 +3055,57 @@ fn a_root_on_the_value_side_of_a_whose_is_left_to_each_item_when_the_list_is_emp
         }
     }
 }
+
+#[test]
+fn a_field_that_starts_at_a_for_alias_reads_the_alias_and_lists_no_entry_for_the_field() {
+    let mut walk = every(&["tests"], Vec::new(), equals(json!("ok")), false);
+    walk.field = Some(Field {
+        name: "e.sha of tests".to_string(),
+        path: at(Start::Alias("e".to_string()), &["sha"]),
+        that: 0,
+    });
+    let subject = json!({"tests": [{"sha": "bad"}, {"sha": "bad"}]});
+    let input = json!({});
+    let params = json!({});
+    let env = json!({"sha": "ok"});
+    let mut context = ctx(&subject, &input, Some(&params));
+    context.aliases.insert(
+        "e".to_string(),
+        Located {
+            value: &env,
+            location: Location::input_root().key("envs").index(0),
+        },
+    );
+    let out = run(&walk, &context);
+    let names: Vec<&str> = out.verdict.inputs.iter().map(|i| i.name.as_str()).collect();
+    assert_eq!(
+        (out.verdict.cause, names),
+        (Cause::Satisfied, vec!["tests[]"])
+    );
+}
+
+#[test]
+fn a_field_that_starts_at_a_for_alias_reads_a_named_by_key_from_each_kept_item() {
+    let mut walk = every(&["tests"], Vec::new(), equals(json!(1)), false);
+    walk.field = Some(Field {
+        name: "e named by k of tests".to_string(),
+        path: Path {
+            start: Start::Alias("e".to_string()),
+            steps: vec![Step::Field(Box::new(at(Start::Subject, &["k"])))],
+        },
+        that: 0,
+    });
+    let subject = json!({"tests": [{"k": "a"}]});
+    let input = json!({});
+    let params = json!({});
+    let env = json!({"a": 1, "b": 2});
+    let mut context = ctx(&subject, &input, Some(&params));
+    context.aliases.insert(
+        "e".to_string(),
+        Located {
+            value: &env,
+            location: Location::input_root().key("envs").index(0),
+        },
+    );
+    assert_eq!(run(&walk, &context).verdict.cause, Cause::Satisfied);
+}
