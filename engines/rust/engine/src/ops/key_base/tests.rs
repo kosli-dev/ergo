@@ -707,3 +707,46 @@ fn a_root_read_through_a_key_from_params_and_then_the_items_key_has_its_base_rea
     let params = json!({"k": "a", "m": {}});
     assert!(base_of(&path, true, &ctx(&subject, &params, &[])).is_none());
 }
+
+fn chain(steps: Vec<Step>) -> Path {
+    let mut all = vec![Step::Key("m".to_string())];
+    all.extend(steps);
+    Path {
+        start: Start::Params,
+        steps: all,
+    }
+}
+
+fn items_key() -> Step {
+    Step::Field(Box::new(Path {
+        start: Start::Own,
+        steps: vec![Step::Key("key".to_string())],
+    }))
+}
+
+fn alias_key() -> Step {
+    Step::Ref(Box::new(Path {
+        start: Start::Alias("x".to_string()),
+        steps: vec![],
+    }))
+}
+
+fn params_key() -> Step {
+    Step::Ref(Box::new(Path {
+        start: Start::Params,
+        steps: vec![Step::Key("k".to_string())],
+    }))
+}
+
+#[test]
+fn a_root_read_through_the_items_key_and_then_an_unbound_line_alias_is_not_read_before_any_item() {
+    let subject = json!({"key": "a", "tests": []});
+    let params = json!({"k": "a"});
+    for steps in [
+        vec![items_key(), alias_key()],
+        vec![items_key(), params_key(), alias_key()],
+        vec![params_key(), items_key(), alias_key()],
+    ] {
+        assert!(base_of(&chain(steps), true, &ctx(&subject, &params, &[])).is_none());
+    }
+}
