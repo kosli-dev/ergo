@@ -5,6 +5,7 @@ pub mod files;
 pub mod get;
 pub mod opa;
 pub mod output;
+mod parallel;
 pub mod pretty;
 pub mod version;
 pub mod watch;
