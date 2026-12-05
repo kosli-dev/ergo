@@ -1,5 +1,5 @@
-use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::io;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::thread;
 
 pub(crate) fn workers() -> usize {
@@ -31,9 +31,9 @@ fn map_in_order_with<T: Sync, R: Send>(
             .enumerate()
             .map(|(chunk, part)| {
                 let start = chunk * size;
-                let _ = &allow_start;
-                let _ = chunk;
-                let handle: io::Result<_> = Ok(scope.spawn(move || map_chunk(part, start, f)));
+                let handle = allow_start(chunk).and_then(|()| {
+                    thread::Builder::new().spawn_scoped(scope, move || map_chunk(part, start, f))
+                });
                 (start, handle)
             })
             .collect();
