@@ -838,7 +838,11 @@ _for_keyed_roots_said(check, subj) := [[f.cause, f.text] | some f in _keyed_root
 
 else := []
 
-_keyed_whose_conds(check) := array.concat(_for_line_whose_conds(check), [c | check.op in _walk_ops; some c in object.get(check, "whose", [])])
+_keyed_whose_conds(check) := array.concat(_for_line_whose_conds(check), [_keyed_walk_cond(c) | check.op in _walk_ops; some c in object.get(check, "whose", [])])
+
+_keyed_walk_cond(c) := object.remove(c, ["right"]) if object.get(c, "cmp", null) == "includes"
+
+else := c
 
 _keyed_root_faults(subj, whose) := _once([x[2] | some x in sort([[i, f.text, f] |
 	some c in whose
