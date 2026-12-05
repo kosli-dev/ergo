@@ -180,6 +180,17 @@ pub(crate) fn places_in(reading: &reading::Reading) -> BTreeSet<String> {
         .collect()
 }
 
+#[cfg(test)]
+thread_local! {
+    pub(crate) static CALLS: std::cell::RefCell<BTreeMap<&'static str, usize>> =
+        const { std::cell::RefCell::new(BTreeMap::new()) };
+}
+
+#[cfg(test)]
+pub(crate) fn called(name: &'static str) {
+    CALLS.with(|calls| *calls.borrow_mut().entry(name).or_default() += 1);
+}
+
 pub(crate) struct Shape {
     pub(crate) positions: BTreeSet<String>,
     chains: BTreeMap<String, Vec<String>>,

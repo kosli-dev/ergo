@@ -592,6 +592,8 @@ fn plan<'a>(
     vary: Vary,
     first: &'a [Value],
 ) -> Vec<(Base<'a>, Vec<Change>)> {
+    #[cfg(test)]
+    crate::called("plan");
     if vary == Vary::None
         || crate::examples::data(policy, examples, Vary::None, first)
             .summary

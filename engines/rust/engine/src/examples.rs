@@ -1145,6 +1145,8 @@ fn without(lines: &Value, n: usize) -> Option<Value> {
 
 /// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
 pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<PartRun> {
+    #[cfg(test)]
+    crate::called("part_runs");
     if examples
         .iter()
         .any(|example| matches!(example.variations, Some(Err(_))))
@@ -1182,6 +1184,8 @@ pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<P
 }
 
 fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
+    #[cfg(test)]
+    crate::called("decides");
     if !report["results"].is_array() || !report["requirements"].is_object() {
         return false;
     }

@@ -2294,3 +2294,42 @@ fn checking_an_outcome_reads_the_policy_as_often_for_twelve_rows_as_for_one() {
     };
     assert_eq!(reads_for_rows(12), reads_for_rows(1));
 }
+
+fn calls_to(name: &str) -> usize {
+    crate::CALLS.with(|calls| calls.borrow().get(name).copied().unwrap_or_default())
+}
+
+#[test]
+fn results_work_out_the_part_runs_and_the_variation_plan_once() {
+    let policy = reviewed_policy(json!([
+        pull_request("only the authors hold", 7, true, false, true),
+        pull_request("only the approvers hold", 8, false, true, true)
+    ]));
+    let examples = read(&policy, true).unwrap();
+    let reports = every_report(&policy, &examples, Vary::Read);
+    crate::CALLS.with(|calls| calls.borrow_mut().clear());
+    assert_eq!(data(&policy, &examples, Vary::Read, &reports).summary.failed, 0);
+    assert_eq!((calls_to("part_runs"), calls_to("plan")), (1, 1));
+}
+
+#[test]
+fn a_part_already_decided_is_not_checked_again_on_a_later_run() {
+    let policy = reviewed_policy(json!([
+        pull_request("only the authors hold", 7, true, false, true),
+        pull_request("only the approvers hold", 8, false, true, true)
+    ]));
+    let examples = read(&policy, true).unwrap();
+    let reports = every_report(&policy, &examples, Vary::None);
+    let ran = runs(&examples).len();
+    let once = part_runs(&policy, &examples, &reports[..ran]);
+    let twice: Vec<PartRun> = once.iter().chain(&once).cloned().collect();
+    let twice_reports: Vec<Value> = reports[ran..].iter().chain(&reports[ran..]).cloned().collect();
+    crate::CALLS.with(|calls| calls.borrow_mut().clear());
+    let left_once = unshown(parts(&policy), &once, &reports[ran..]);
+    let decides_once = calls_to("decides");
+    assert_eq!(left_once, Vec::new());
+    crate::CALLS.with(|calls| calls.borrow_mut().clear());
+    let left_twice = unshown(parts(&policy), &twice, &twice_reports);
+    assert_eq!(left_twice, left_once);
+    assert_eq!(calls_to("decides"), decides_once);
+}
