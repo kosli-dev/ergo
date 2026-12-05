@@ -62,7 +62,9 @@ _walk_read_row(check, subj) := _key_listed({"cause": state, "inputs": _merged_in
 	not _walk_keys({"path": p}, subj)
 }
 
-_walk_read_path(check) := array.concat(check.path, _s_steps_after(check.field.path)) if check.field
+_walk_field_source(check) := {"from": "item", "path": check.path, "steps": check.field.path} if check.field
+
+_walk_read_path(check) := array.concat(src.path, _s_steps_after(src.steps)) if src := _walk_field_source(check)
 
 else := check.path
 
@@ -492,8 +494,8 @@ _walk_judgement(check, w, e) := {"kept": kept, "passed": passed, "failure": fail
 	failure := _walk_failure(check.path, w, e, undecided, kept, leaf, passed)
 }
 
-_walk_judgement(check, w, e) := _walk_split_judgement(check, w, e, array.slice(check.whose, count(check.whose) - check.field.that, count(check.whose)), array.concat(check.path, check.field.path)) if {
-	check.field
+_walk_judgement(check, w, e) := _walk_split_judgement(check, w, e, array.slice(check.whose, count(check.whose) - check.field.that, count(check.whose)), array.concat(src.path, src.steps)) if {
+	src := _walk_field_source(check)
 	e.along
 }
 
