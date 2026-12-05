@@ -3083,3 +3083,29 @@ fn a_field_that_starts_at_a_for_alias_reads_the_alias_and_lists_no_entry_for_the
         (Cause::Satisfied, vec!["tests[]"])
     );
 }
+
+#[test]
+fn a_field_that_starts_at_a_for_alias_reads_a_named_by_key_from_each_kept_item() {
+    let mut walk = every(&["tests"], Vec::new(), equals(json!(1)), false);
+    walk.field = Some(Field {
+        name: "e named by k of tests".to_string(),
+        path: Path {
+            start: Start::Alias("e".to_string()),
+            steps: vec![Step::Field(Box::new(at(Start::Subject, &["k"])))],
+        },
+        that: 0,
+    });
+    let subject = json!({"tests": [{"k": "a"}]});
+    let input = json!({});
+    let params = json!({});
+    let env = json!({"a": 1, "b": 2});
+    let mut context = ctx(&subject, &input, Some(&params));
+    context.aliases.insert(
+        "e".to_string(),
+        Located {
+            value: &env,
+            location: Location::input_root().key("envs").index(0),
+        },
+    );
+    assert_eq!(run(&walk, &context).verdict.cause, Cause::Satisfied);
+}
