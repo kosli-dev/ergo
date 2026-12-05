@@ -728,36 +728,29 @@ impl<'a> Plan<'a> {
         }
     }
 
-    /// What a report is built for, in the order of the changes: the same as [runs].
+    /// What a report is built for, in the order of the changes: the same as [runs]. Each is [Plan::run], so a caller that builds and reduces one report at a time can ask for one run at a time instead.
     pub fn runs(&self) -> Vec<Example> {
-        self.changes
-            .iter()
-            .map(|(at, change)| run_of(&self.bases[*at].base, change))
-            .collect()
+        (0..self.len()).filter_map(|at| self.run(at)).collect()
     }
 
     /// How many changes the plan has: the length of [Plan::runs].
     pub fn len(&self) -> usize {
-        0
+        self.changes.len()
+    }
+
+    /// Whether the plan has no change.
+    pub fn is_empty(&self) -> bool {
+        self.changes.is_empty()
     }
 
     /// The run of change `at`, as [Plan::runs] gives it, built alone. `None` when there is no change `at`.
-    pub fn run(&self, _at: usize) -> Option<Example> {
-        None
+    pub fn run(&self, at: usize) -> Option<Example> {
+        let (index, change) = self.changes.get(at)?;
+        Some(run_of(&self.bases[*index].base, change))
     }
 
     /// Reduces `report`, built on `input`, the input of [Plan::run] `at`, to what its change moved, without building that input again. `None` when there is no change `at`.
-    pub fn findings_on(
-        &self,
-        _at: usize,
-        _input: &Value,
-        _report: &Value,
-    ) -> Option<ChangeFindings> {
-        None
-    }
-
-    /// Reduces `report`, built for run `at` of [Plan::runs], to what its change moved. `None` when there is no run `at`.
-    pub fn findings_of(&self, at: usize, report: &Value) -> Option<ChangeFindings> {
+    pub fn findings_on(&self, at: usize, input: &Value, report: &Value) -> Option<ChangeFindings> {
         let (index, change) = self.changes.get(at)?;
         let keying = self.keying.as_ref()?;
         let Planned { base, keys, acks } = &self.bases[*index];
@@ -765,11 +758,7 @@ impl<'a> Plan<'a> {
             input: base.input,
             report: base.report,
         };
-        let made = change.made(base.input);
-        let now = Ran {
-            input: &made,
-            report,
-        };
+        let now = Ran { input, report };
         let texts = found(&was, keys, &now, change, keying, base.params)
             .into_iter()
             .filter(|one| !acknowledged(acks, change, one.row()))
@@ -780,6 +769,12 @@ impl<'a> Plan<'a> {
             change: change.said(),
             texts,
         })
+    }
+
+    /// Reduces `report`, built for run `at` of [Plan::runs], to what its change moved. `None` when there is no run `at`. It builds the input of run `at` again: a caller that holds it gives it to [Plan::findings_on] instead.
+    pub fn findings_of(&self, at: usize, report: &Value) -> Option<ChangeFindings> {
+        let run = self.run(at)?;
+        self.findings_on(at, &run.input, report)
     }
 }
 
