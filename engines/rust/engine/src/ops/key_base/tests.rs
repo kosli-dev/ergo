@@ -708,6 +708,55 @@ fn a_root_read_through_a_key_from_params_and_then_the_items_key_has_its_base_rea
     assert!(base_of(&path, true, &ctx(&subject, &params, &[])).is_none());
 }
 
+fn subject_key() -> Step {
+    Step::Field(Box::new(Path {
+        start: Start::Part(Box::new(crate::path::PartStart {
+            name: "pr".to_string(),
+            base: Start::Alias(crate::path::OUTER.to_string()),
+            steps: vec![],
+            id: None,
+        })),
+        steps: vec![Step::Key("key".to_string())],
+    }))
+}
+
+#[test]
+fn a_root_read_through_the_subjects_key_and_then_the_items_key_is_read_up_to_the_items_key_before_any_item()
+ {
+    let subject = json!({"key": "a", "tests": []});
+    let path = chain(vec![subject_key(), items_key()]);
+    for (params, text, cause) in [
+        (
+            json!({"m": {}}),
+            "$params.m named by pr.key is missing",
+            Cause::Absent,
+        ),
+        (
+            json!({"m": {"a": null}}),
+            "$params.m named by pr.key is null",
+            Cause::Null,
+        ),
+        (json!({}), "$params.m is missing", Cause::Absent),
+    ] {
+        let found = base_of(
+            &path,
+            true,
+            &ctx(&subject, &params, &[(crate::path::OUTER, &subject)]),
+        )
+        .map(|(_, t, c)| (t, c));
+        assert_eq!(found, Some((text.to_string(), cause)));
+    }
+    let params = json!({"m": {"a": {}}});
+    assert!(
+        base_of(
+            &path,
+            true,
+            &ctx(&subject, &params, &[(crate::path::OUTER, &subject)])
+        )
+        .is_none()
+    );
+}
+
 fn chain(steps: Vec<Step>) -> Path {
     let mut all = vec![Step::Key("m".to_string())];
     all.extend(steps);
