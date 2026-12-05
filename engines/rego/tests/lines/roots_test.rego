@@ -856,6 +856,15 @@ test_a_root_read_through_a_key_from_params_and_the_items_key_takes_the_roots_cau
 	}
 }
 
+test_a_subject_root_read_through_the_items_key_is_read_before_any_item if {
+	p := [{"literal": "pr"}, "m", {"named_by_field": "key"}]
+	every pr in [{"tests": []}, {"tests": [], "m": null}, {"tests": [], "m": 3}] {
+		ergo._keyed_root_path(p) with input as {"ergo/names": {"ergo/subject": pr}}
+	}
+	ergo._keyed_root_fault({"tests": []}, p) == {"cause": "absent", "text": "pr.m is missing"} with input as {"ergo/names": {"ergo/subject": {"tests": []}}}
+	ergo._keyed_root_fault({"tests": [], "m": 3}, p).cause == "unusable" with input as {"ergo/names": {"ergo/subject": {"tests": [], "m": 3}}}
+}
+
 test_a_root_read_through_two_subject_keys_that_both_fail_takes_the_worst_cause if {
 	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "\u0003pr\u0003j"}]
 	every row in [
