@@ -2104,18 +2104,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                 ))
             } else {
                 let miss = item_miss(item, &at);
-                let end = match counted.keep.as_ref().and_then(|keep| keep.alias.as_ref()) {
-                    Some(alias) => outer.aliases.get(alias).map(|alias| alias.value),
-                    None => item.end,
-                };
-                match end {
-                    None if counted
-                        .keep
-                        .as_ref()
-                        .is_some_and(|keep| keep.alias.is_some()) =>
-                    {
-                        None
-                    }
+                match item.end {
                     None if matches!(miss, Cause::Unusable | Cause::Null) => Some((
                         miss,
                         told(
