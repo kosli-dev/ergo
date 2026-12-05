@@ -3645,3 +3645,11 @@ fn a_whose_or_that_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_rig
         assert!(check_reads_hidden(&check, &["x"]), "{sentence}");
     }
 }
+
+#[test]
+fn a_count_of_a_bare_field_named_like_a_for_alias_reads_that_alias() {
+    let scope = Scope::new().with_for_alias("d");
+    let check = lowered_in(&scope, "count of d of tests whose kind is \"unit\" is 2");
+    assert!(reads_derived(derived_left(&check), &["d"]));
+    assert!(!reads_derived(derived_left(&check), &["h"]));
+}
