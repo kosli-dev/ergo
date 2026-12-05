@@ -739,6 +739,60 @@ fn each_change_reduced_alone_gives_its_share_of_the_findings_of_every_report() {
     );
 }
 
+fn seven_prs() -> Value {
+    let numbers = 1..=7;
+    let lines: Vec<String> = numbers
+        .clone()
+        .map(|n| format!("pr {n} passes two"))
+        .collect();
+    let prs: Vec<Value> = numbers
+        .map(|n| json!({"number": n, "approvers": [format!("a{n}"), format!("b{n}")]}))
+        .collect();
+    let mut policy = approvals(json!([
+        {"name": "seven", "input": "seven_prs", "outcome": [{"approved": lines}]}
+    ]));
+    policy["tests"]["inputs"]["seven_prs"] = json!({"pull_requests": prs});
+    policy
+}
+
+#[test]
+fn the_changed_input_of_any_change_is_built_on_demand_in_any_order_as_runs_gives_it() {
+    let policy = seven_prs();
+    let examples = crate::examples::read(&policy, true).unwrap();
+    let first = first(&policy, &examples, Vary::All);
+    let plan = Plan::of(&policy, &examples, Vary::All, &first);
+    let every = plan.runs();
+    assert!(every.len() >= 30, "{} changes", every.len());
+    let order = (0..every.len())
+        .rev()
+        .step_by(2)
+        .chain((0..every.len()).step_by(2));
+    for at in order {
+        let run = plan.run(at);
+        assert_eq!(run.as_ref(), Some(&every[at]), "change {at}");
+        let report = crate::report(&every[at].input, &policy, &every[at].params);
+        assert_eq!(
+            plan.findings_on(at, &every[at].input, &report),
+            plan.findings_of(at, &report),
+            "change {at}"
+        );
+    }
+    assert_eq!(plan.run(every.len()), None);
+}
+
+#[test]
+fn a_plan_has_as_many_changes_as_runs() {
+    let policy = seven_prs();
+    let examples = crate::examples::read(&policy, true).unwrap();
+    for vary in [Vary::All, Vary::Read, Vary::None] {
+        let first = first(&policy, &examples, vary);
+        let plan = Plan::of(&policy, &examples, vary, &first);
+        assert_eq!(plan.len(), plan.runs().len(), "{vary:?}");
+    }
+    let first = first(&policy, &examples, Vary::All);
+    assert!(Plan::of(&policy, &examples, Vary::All, &first).len() >= 30);
+}
+
 #[test]
 fn a_change_to_a_base_with_no_rows_is_reduced_to_the_rows_it_adds_that_fail() {
     let policy = policy();

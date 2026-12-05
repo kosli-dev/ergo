@@ -736,6 +736,26 @@ impl<'a> Plan<'a> {
             .collect()
     }
 
+    /// How many changes the plan has: the length of [Plan::runs].
+    pub fn len(&self) -> usize {
+        0
+    }
+
+    /// The run of change `at`, as [Plan::runs] gives it, built alone. `None` when there is no change `at`.
+    pub fn run(&self, _at: usize) -> Option<Example> {
+        None
+    }
+
+    /// Reduces `report`, built on `input`, the input of [Plan::run] `at`, to what its change moved, without building that input again. `None` when there is no change `at`.
+    pub fn findings_on(
+        &self,
+        _at: usize,
+        _input: &Value,
+        _report: &Value,
+    ) -> Option<ChangeFindings> {
+        None
+    }
+
     /// Reduces `report`, built for run `at` of [Plan::runs], to what its change moved. `None` when there is no run `at`.
     pub fn findings_of(&self, at: usize, report: &Value) -> Option<ChangeFindings> {
         let (index, change) = self.changes.get(at)?;
