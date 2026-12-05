@@ -326,7 +326,15 @@ _for_second_keyed(j, nw, ns) := j < nw if j < ns
 
 else := true
 
-_for_second_has_items(check, subj) if _for_walk(object.remove(check.items[1], ["whose", "pick"]), subj, _for_names).items != []
+_for_second_has_items(check, subj) if {
+	item := object.remove(check.items[1], ["pick"])
+	some e in _for_walk(object.remove(item, ["whose"]), subj, _for_names).items
+	_for_second_whose_keeps(_for_whose(object.union({"whose": []}, item), e, _for_names))
+}
+
+_for_second_whose_keeps(wh) if wh.kept
+
+_for_second_whose_keeps(wh) if wh.undecided != []
 
 _second_root(subj, c) := root if {
 	root := _root_read_flaw(subj, c)
