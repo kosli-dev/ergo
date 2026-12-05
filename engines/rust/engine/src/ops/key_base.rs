@@ -214,6 +214,9 @@ pub fn of_path(path: &Path, tally: bool, ctx: &Ctx) -> Option<KeyBase> {
 /// item, when it can't take a key and the key can't be read or, when
 /// `item_keys` is true, comes from the item.
 pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, String, Cause)> {
+    if let Some(rooted) = subject_root(path, item_keys, ctx) {
+        return base_of(&rooted, item_keys, ctx);
+    }
     let at = path
         .steps
         .iter()
@@ -290,6 +293,27 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
         }
         _ => None,
     }
+}
+
+fn subject_root(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<Path> {
+    let label = ctx.label.as_deref()?;
+    let named = matches!(path.steps.first(), Some(Step::Key(key)) if key == label);
+    if !item_keys || path.start != path::Start::Own || !named {
+        return None;
+    }
+    let steps = path.steps[1..].to_vec();
+    if !subject_keys_then_an_items_key(&steps, ctx) {
+        return None;
+    }
+    Some(Path {
+        start: path::Start::Part(Box::new(path::PartStart {
+            name: label.to_string(),
+            base: path::Start::Subject,
+            steps: Vec::new(),
+            id: None,
+        })),
+        steps,
+    })
 }
 
 fn subject_keys_then_an_items_key(steps: &[Step], ctx: &Ctx) -> bool {
