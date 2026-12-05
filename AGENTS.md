@@ -165,8 +165,9 @@ Every change to what Ergo does starts with a unit test that fails. That covers n
 1. Find the unit. Pick the smallest rule or function that decides what you're changing: given a few values (a subject, a check, a path's read, an item, a key's outcome), it gives a record, an entry, an input or a clause. The test goes beside it: for Rust in that file's `tests.rs`, for Rego in `engines/rego/tests/<area>/<topic>_test.rego`.
 2. Write the test first, with a name that says the behaviour, and run only it. It must fail, and fail for the reason you expect: read the assertion. A test that passes at once means the engine already does it, or the test is wrong.
 3. Make it pass with the smallest change. Then run the file's or folder's tests, and every unit test.
-4. Repeat for the next behaviour. Commit each red test and its fix.
-5. At the end of a round, and only then, run the spec cases of the topics you touched, and then everything. A case that fails there is a missing unit test: write it, see it fail, then fix. Don't fix straight from a case, and don't change a case to match the engine without a decision.
+4. Refactor. With the tests green, zoom out on the unit and its neighbours. Does it recompute something its caller already has, or copy something it could borrow? Fix it in its own commit with no change in behaviour, or name it in the round's report. Prefer pure functions: compute the value once and pass it down, and don't add a cache, a shared variable or a value that mutates to remember a result.
+5. Repeat for the next behaviour. Commit each red test and its fix.
+6. At the end of a round, and only then, run the spec cases of the topics you touched, and then everything. A case that fails there is a missing unit test: write it, see it fail, then fix. Don't fix straight from a case, and don't change a case to match the engine without a decision. When they are green, refactor at this level too: follow one run, one `ergo test` or one `report`, through several units, and list what it does per row, per call and per variation. Work that a run repeats and could do once is fixed in its own commit with no change in behaviour, or named in the round's report with its size. Waste like this shows only across units, so no unit test catches it.
 
 Rego commands, from the repo root. The parts load as one package, so there's no build while you work:
 
