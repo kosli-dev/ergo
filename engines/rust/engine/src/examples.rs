@@ -1325,26 +1325,38 @@ pub(crate) fn failed(policy: &Value, examples: &[Example], reports: &[Value]) ->
 
 /// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
 pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value]) -> Results {
-    let every = reports;
-    let (found, shown) = checked_examples(policy, examples, reports);
+    let ran = run_count(examples).min(reports.len());
+    let written = (ran + crate::vary::written_count(examples, vary)).min(reports.len());
+    let first = &reports[..written];
+    data_with(policy, examples, first, || {
+        let planned = crate::vary::planned(policy, examples, vary, first);
+        let second: usize = planned.iter().map(|(_, changes)| changes.len()).sum();
+        let end = (written + second).min(reports.len());
+        let plan = crate::vary::Plan::with(policy, examples, planned);
+        let changes = crate::vary::reduced_all(&plan, &reports[written..]);
+        (crate::vary::findings_from(&changes), &reports[end..])
+    })
+}
+
+fn data_with<'a>(
+    policy: &Value,
+    examples: &[Example],
+    first: &[Value],
+    rest: impl FnOnce() -> (Vec<Finding>, &'a [Value]),
+) -> Results {
+    let (found, shown) = checked_examples(policy, examples, first);
     let failed = found.iter().filter(|one| !one.passed).count();
     let mut missing = Vec::new();
     let (undecided, findings) = match failed {
         0 => {
-            let ran = run_count(examples).min(every.len());
-            let written = (ran + crate::vary::written_count(examples, vary)).min(every.len());
-            let planned = crate::vary::planned(policy, examples, vary, &every[..written]);
+            let ran = run_count(examples).min(first.len());
             let parts = parts(policy);
-            let second: usize = planned.iter().map(|(_, changes)| changes.len()).sum();
-            let end = (written + second).min(every.len());
-            let plan = crate::vary::Plan::with(policy, examples, planned);
-            let findings =
-                crate::vary::findings_from(&crate::vary::reduced_all(&plan, &every[written..]));
+            let (findings, third) = rest();
             (
                 unshown(
                     &parts,
-                    &part_runs_of(policy, &parts, examples, &every[..ran]),
-                    &every[end..],
+                    &part_runs_of(policy, &parts, examples, &first[..ran]),
+                    third,
                 ),
                 findings,
             )
@@ -1392,19 +1404,9 @@ pub fn data_from(
     changes: &[crate::vary::ChangeFindings],
     parts: &[Value],
 ) -> Results {
-    let _ = (policy, examples, first, changes, parts);
-    Results {
-        summary: Summary {
-            examples: 0,
-            passed: 0,
-            failed: 0,
-            missing: 0,
-            findings: 0,
-        },
-        examples: Vec::new(),
-        missing: Vec::new(),
-        findings: Vec::new(),
-    }
+    data_with(policy, examples, first, || {
+        (crate::vary::findings_from(changes), parts)
+    })
 }
 
 /// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `missing:`, the fail mark for a missing check, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
@@ -1416,7 +1418,11 @@ pub fn results_styled(
     style: Option<&Style>,
     most: Option<usize>,
 ) -> (String, u8) {
-    let found = data(policy, examples, vary, reports);
+    results_text(&data(policy, examples, vary, reports), style, most)
+}
+
+/// The text [results_styled] writes for `found`, with the exit code.
+pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>) -> (String, u8) {
     let mut text = String::new();
     for example in &found.examples {
         let lines: Vec<String> = example
