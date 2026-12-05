@@ -543,3 +543,11 @@ test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_f
 		}
 	}
 }
+
+test_a_tally_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_own_on_the_for_row if {
+	check := ergo._s_written_check({"for": "every envs as d", "assert": `count of d of tests whose kind is "unit" is 2`})
+	side := check.checks[0].left
+	subj := {"envs": ["passed"], "tests": [{"kind": "unit"}, {"kind": "unit"}]}
+	ergo._tally_named(check, side)
+	[i.name | some i in ergo._tally_kept_inputs(check, subj, side)] == ["tests[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
