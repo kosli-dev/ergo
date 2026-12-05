@@ -764,7 +764,7 @@ _s_left_side(terms, where) := _s_whose_side(terms[0], where) if {
 	not "field_of" in object.keys(terms[0])
 }
 
-_s_left_side([t], where) := object.union(_s_list_words_of_node(t), {
+_s_left_side([t], where) := object.union(object.union(_s_list_words_of_node(t), _s_tally_alias(k, t)), {
 	concat("", [k, "_of"]): _s_tally_path(k, t),
 	"whose": [_s_cond_model(c) | some c in object.get(t, "field_of_where", [])],
 	"kept": {"path": _s_model_path(t[k]), "whose": [_s_cond_model(c) | some c in where], "name": name},
@@ -776,11 +776,16 @@ _s_left_side([t], where) := object.union(_s_list_words_of_node(t), {
 	name := concat("", [_s_field_text(t), _s_path_text(t[k], "left"), _s_where_text({"where": where})])
 }
 
-_s_tally_path("count", t) := _s_model_path(t.count) if t.field_of.alias == true
+_s_tally_path(k, t) := _s_model_path(t[k]) if t.field_of.alias == true
 
-else := array.concat(_s_model_path(t.count), _s_steps_after(_s_model_path(t.field_of)))
+else := array.concat(_s_model_path(t[k]), _s_steps_after(_s_model_path(t.field_of)))
 
-_s_tally_path("sum", t) := array.concat(_s_model_path(t.sum), _s_steps_after(_s_model_path(t.field_of)))
+_s_tally_alias(k, t) := {"alias_of": _s_model_path(t.field_of)} if {
+	k == "sum"
+	t.field_of.alias == true
+}
+
+else := {}
 
 _s_left_side(terms, where) := {"add": array.concat([_s_term_side(t) | some t in array.slice(terms, 0, count(terms) - 1)], [_s_whose_side(terms[count(terms) - 1], where)]), "text": concat("", [_s_terms_text(terms), _s_where_text({"where": where})])} if {
 	where != []
