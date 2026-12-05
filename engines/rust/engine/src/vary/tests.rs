@@ -1188,3 +1188,38 @@ fn an_example_with_equal_lines_and_another_for_line_does_not_acknowledge() {
         "{found:?}"
     );
 }
+
+#[test]
+fn findings_read_the_policy_as_often_for_many_changes_as_for_a_few() {
+    let reads_for_prs = |count: usize| {
+        let prs: Vec<Value> = (0..count)
+            .map(|n| json!({"number": n, "approvers": ["ann", "bob"]}))
+            .collect();
+        let lines: Vec<String> = (0..count).map(|n| format!("pr {n} passes some")).collect();
+        let policy = json!({
+            "ergo_spec": crate::SPEC,
+            "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+            "requirements": {
+                "approved": {"subject": "pr", "checks": {"some": "count of approvers is at least 1"}}
+            },
+            "tests": {
+                "examples": [{
+                    "name": "some",
+                    "input": {"pull_requests": prs},
+                    "outcome": [{"approved": lines}]
+                }]
+            }
+        });
+        let (examples, reports) = every_report(&policy, Vary::Read);
+        crate::policy::READS.with(|reads| reads.set(0));
+        assert!(findings(&policy, &examples, Vary::Read, &reports).is_empty());
+        (
+            reports.len(),
+            crate::policy::READS.with(std::cell::Cell::get),
+        )
+    };
+    let (few_reports, few_reads) = reads_for_prs(1);
+    let (many_reports, many_reads) = reads_for_prs(6);
+    assert!(many_reports > few_reports);
+    assert_eq!(many_reads, few_reads);
+}
