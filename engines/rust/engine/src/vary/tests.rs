@@ -692,6 +692,156 @@ fn a_finding_names_the_input_the_row_and_every_change_that_moved_it() {
     );
 }
 
+fn reduced_one_by_one(plan: &Plan, report: impl Fn(&Example) -> Value) -> Vec<ChangeFindings> {
+    (0..plan.len())
+        .filter_map(|at| plan.findings_by(at, &report))
+        .collect()
+}
+
+#[test]
+fn each_change_reduced_alone_gives_its_share_of_the_findings_of_every_report() {
+    let policy = approvals(two_approvers());
+    let (examples, reports) = every_report(&policy, Vary::Read);
+    let first = first(&policy, &examples, Vary::Read);
+    let plan = Plan::of(&policy, &examples, Vary::Read, &first);
+    let reduced = reduced_one_by_one(&plan, |run| crate::report(&run.input, &policy, &run.params));
+    let text = "on input two_approvers, pr 7 passes two of approved, but fails it".to_string();
+    let moved: Vec<(String, Vec<String>)> = reduced
+        .iter()
+        .filter(|one| !one.texts.is_empty())
+        .map(|one| (one.change.clone(), one.texts.clone()))
+        .collect();
+    assert_eq!(
+        moved,
+        vec![
+            (
+                "when pull_requests[0].approvers gets a copy of its last item at the end"
+                    .to_string(),
+                vec![text.clone()]
+            ),
+            (
+                "when pull_requests[0].approvers gets a copy of its first item at the start"
+                    .to_string(),
+                vec![text]
+            ),
+        ]
+    );
+    assert!(reduced.iter().any(|one| one.texts.is_empty()));
+    assert_eq!(
+        reduced.len(),
+        runs(&policy, &examples, Vary::Read, &first).len()
+    );
+    assert_eq!(
+        findings_from(&reduced),
+        findings(&policy, &examples, Vary::Read, &reports)
+    );
+}
+
+fn seven_prs() -> Value {
+    let numbers = 1..=7;
+    let lines: Vec<String> = numbers
+        .clone()
+        .map(|n| format!("pr {n} passes two"))
+        .collect();
+    let prs: Vec<Value> = numbers
+        .map(|n| json!({"number": n, "approvers": [format!("a{n}"), format!("b{n}")]}))
+        .collect();
+    let mut policy = approvals(json!([
+        {"name": "seven", "input": "seven_prs", "outcome": [{"approved": lines}]}
+    ]));
+    policy["tests"]["inputs"]["seven_prs"] = json!({"pull_requests": prs});
+    policy
+}
+
+#[test]
+fn the_changed_input_of_any_change_is_built_on_demand_in_any_order_as_runs_gives_it() {
+    let policy = seven_prs();
+    let examples = crate::examples::read(&policy, true).unwrap();
+    let first = first(&policy, &examples, Vary::All);
+    let plan = Plan::of(&policy, &examples, Vary::All, &first);
+    let every = plan.runs();
+    assert!(every.len() >= 30, "{} changes", every.len());
+    let order = (0..every.len())
+        .rev()
+        .step_by(2)
+        .chain((0..every.len()).step_by(2));
+    for at in order {
+        let run = plan.run(at);
+        assert_eq!(run.as_ref(), Some(&every[at]), "change {at}");
+        let report = crate::report(&every[at].input, &policy, &every[at].params);
+        assert_eq!(
+            plan.findings_on(at, &every[at].input, &report),
+            plan.findings_of(at, &report),
+            "change {at}"
+        );
+    }
+    assert_eq!(plan.run(every.len()), None);
+}
+
+#[test]
+fn a_plan_has_as_many_changes_as_runs() {
+    let policy = seven_prs();
+    let examples = crate::examples::read(&policy, true).unwrap();
+    for vary in [Vary::All, Vary::Read, Vary::None] {
+        let first = first(&policy, &examples, vary);
+        let plan = Plan::of(&policy, &examples, vary, &first);
+        assert_eq!(plan.len(), plan.runs().len(), "{vary:?}");
+    }
+    let first = first(&policy, &examples, Vary::All);
+    assert!(Plan::of(&policy, &examples, Vary::All, &first).len() >= 30);
+}
+
+#[test]
+fn a_change_to_a_base_with_no_rows_is_reduced_to_the_rows_it_adds_that_fail() {
+    let policy = policy();
+    let input = json!({"p": {"xs": [1, 2]}, "ds": []});
+    let empty = report(vec![]);
+    let base = Base {
+        on: "input none".to_string(),
+        then: ",",
+        input: &input,
+        params: &Value::Null,
+        report: &empty,
+        within: None,
+        from: None,
+    };
+    let change = on_xs(2, Kind::Reversed);
+    let said = change.said();
+    let plan = Plan::with(&policy, &[], vec![(base, vec![change])]);
+    let failing = report(vec![row(json!("a"), false, &[])]);
+    assert_eq!(
+        plan.findings_of(0, &empty),
+        Some(ChangeFindings {
+            base: 0,
+            change: said.clone(),
+            texts: vec![],
+        })
+    );
+    assert_eq!(
+        plan.findings_of(0, &failing),
+        Some(ChangeFindings {
+            base: 0,
+            change: said,
+            texts: vec![
+                "on input none, deployment a has no row for c of r, but fails it".to_string()
+            ],
+        })
+    );
+}
+
+#[test]
+fn a_missing_report_of_a_change_is_reduced_as_null_like_before() {
+    let policy = approvals(two_approvers());
+    let examples = crate::examples::read(&policy, true).unwrap();
+    let first = first(&policy, &examples, Vary::Read);
+    let plan = Plan::of(&policy, &examples, Vary::Read, &first);
+    let reduced = reduced_one_by_one(&plan, |_| Value::Null);
+    let old = findings(&policy, &examples, Vary::Read, &first);
+    assert!(!old.is_empty());
+    assert_eq!(findings_from(&reduced), old);
+    assert_eq!(plan.findings_of(reduced.len(), &Value::Null), None);
+}
+
 #[test]
 fn a_when_variation_is_changed_only_on_the_path_to_its_places_and_compared_with_its_own_report() {
     let policy = json!({

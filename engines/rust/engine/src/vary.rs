@@ -642,16 +642,8 @@ pub fn changes(policy: &Value, examples: &[Example], vary: Vary, first: &[Value]
 /// What a report is built for in the second round, from `first`, the reports of the first round: those of [crate::examples::runs] followed by those of [inputs]. Each run is an input changed once. Nothing with [Vary::None], or while an example fails.
 pub fn runs(policy: &Value, examples: &[Example], vary: Vary, first: &[Value]) -> Vec<Example> {
     plan(policy, examples, vary, first)
-        .into_iter()
-        .flat_map(|(base, changes)| {
-            changes.into_iter().map(move |change| Example {
-                name: base.on.clone(),
-                input: change.made(base.input),
-                params: base.params.clone(),
-                outcome: Value::Null,
-                variations: None,
-            })
-        })
+        .iter()
+        .flat_map(|(base, changes)| changes.iter().map(move |change| run_of(base, change)))
         .collect()
 }
 
@@ -664,66 +656,175 @@ pub fn findings(
 ) -> Vec<Finding> {
     let ran = crate::examples::run_count(examples) + written_count(examples, vary);
     let first = &reports[..ran.min(reports.len())];
-    let planned = plan(policy, examples, vary, first);
-    if planned.is_empty() {
-        return Vec::new();
-    }
-    findings_in(
-        policy,
-        &Keying::of(policy),
-        examples,
-        planned,
-        &reports[first.len()..],
-    )
+    let plan = Plan::of(policy, examples, vary, first);
+    findings_from(&reduced_all(&plan, &reports[first.len()..]))
 }
 
-pub(crate) fn findings_in(
-    policy: &Value,
-    keying: &Keying,
-    examples: &[Example],
-    planned: Vec<(Base, Vec<Change>)>,
-    second: &[Value],
-) -> Vec<Finding> {
-    let mut second = second.iter();
-    let mut out: Vec<Finding> = Vec::new();
-    let lines: LinesOf = examples
-        .iter()
-        .map(|one| (one.name.as_str(), crate::examples::lines(policy, &one.name)))
-        .collect();
-    for (base, changes) in planned {
-        let acks = acknowledging(policy, keying, &lines, examples, &base);
-        let mut mine: Vec<Finding> = Vec::new();
+/// What one change of `vary` moved, made from that change's report alone: the text of each row it moved, after those an example acknowledges are left out. [findings_from] gives the findings of every change from these.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangeFindings {
+    base: usize,
+    change: String,
+    texts: Vec<String>,
+}
+
+struct Planned<'a> {
+    base: Base<'a>,
+    keys: Vec<String>,
+    acks: Vec<Ack>,
+}
+
+/// Every change of `vary`, with what each is compared with: the reports of the first round, the rows of each and what the examples acknowledge.
+pub struct Plan<'a> {
+    keying: Option<Keying>,
+    bases: Vec<Planned<'a>>,
+    changes: Vec<(usize, Change)>,
+}
+
+impl<'a> Plan<'a> {
+    /// The plan for `first`, the reports of the first round, as in [runs]. No change with [Vary::None], or while an example fails.
+    pub fn of(
+        policy: &'a Value,
+        examples: &'a [Example],
+        vary: Vary,
+        first: &'a [Value],
+    ) -> Plan<'a> {
+        Plan::with(policy, examples, plan(policy, examples, vary, first))
+    }
+
+    pub(crate) fn with(
+        policy: &Value,
+        examples: &[Example],
+        planned: Vec<(Base<'a>, Vec<Change>)>,
+    ) -> Plan<'a> {
+        if planned.is_empty() {
+            return Plan {
+                keying: None,
+                bases: Vec::new(),
+                changes: Vec::new(),
+            };
+        }
+        let keying = Keying::of(policy);
+        let lines: LinesOf = examples
+            .iter()
+            .map(|one| (one.name.as_str(), crate::examples::lines(policy, &one.name)))
+            .collect();
+        let mut bases = Vec::new();
+        let mut changes = Vec::new();
+        for (at, (base, mine)) in planned.into_iter().enumerate() {
+            let acks = acknowledging(policy, &keying, &lines, examples, &base);
+            let was = Ran {
+                input: base.input,
+                report: base.report,
+            };
+            let keys = keys(&was, &keying, base.params, &|at: &str| at.to_string());
+            bases.push(Planned { base, keys, acks });
+            changes.extend(mine.into_iter().map(|change| (at, change)));
+        }
+        Plan {
+            keying: Some(keying),
+            bases,
+            changes,
+        }
+    }
+
+    /// What a report is built for, in the order of the changes: the same as [runs]. Each is [Plan::run], so a caller that builds and reduces one report at a time can ask for one run at a time instead.
+    pub fn runs(&self) -> Vec<Example> {
+        (0..self.len()).filter_map(|at| self.run(at)).collect()
+    }
+
+    /// How many changes the plan has: the length of [Plan::runs].
+    pub fn len(&self) -> usize {
+        self.changes.len()
+    }
+
+    /// Whether the plan has no change.
+    pub fn is_empty(&self) -> bool {
+        self.changes.is_empty()
+    }
+
+    /// The run of change `at`, as [Plan::runs] gives it, built alone. `None` when there is no change `at`.
+    pub fn run(&self, at: usize) -> Option<Example> {
+        let (index, change) = self.changes.get(at)?;
+        Some(run_of(&self.bases[*index].base, change))
+    }
+
+    /// Reduces `report`, built on `input`, the input of [Plan::run] `at`, to what its change moved, without building that input again. `None` when there is no change `at`.
+    pub fn findings_on(&self, at: usize, input: &Value, report: &Value) -> Option<ChangeFindings> {
+        let (index, change) = self.changes.get(at)?;
+        let keying = self.keying.as_ref()?;
+        let Planned { base, keys, acks } = &self.bases[*index];
         let was = Ran {
             input: base.input,
             report: base.report,
         };
-        let was_keys = keys(&was, keying, base.params, &|at: &str| at.to_string());
-        for change in changes {
-            let changed = second.next().unwrap_or(&Value::Null);
-            let made = change.made(base.input);
-            let now = Ran {
-                input: &made,
-                report: changed,
-            };
-            for one in found(&was, &was_keys, &now, &change, keying, base.params) {
-                if acknowledged(&acks, &change, one.row()) {
-                    continue;
-                }
-                let text = format!("on {}{} {}", base.on, base.then, said(&one, &keying.shape));
-                let said = change.said();
-                match mine.iter_mut().find(|finding| finding.text == text) {
-                    Some(finding) if finding.changes.contains(&said) => {}
-                    Some(finding) => finding.changes.push(said),
-                    None => mine.push(Finding {
-                        text,
-                        changes: vec![said],
-                    }),
+        let now = Ran { input, report };
+        let texts = found(&was, keys, &now, change, keying, base.params)
+            .into_iter()
+            .filter(|one| !acknowledged(acks, change, one.row()))
+            .map(|one| format!("on {}{} {}", base.on, base.then, said(&one, &keying.shape)))
+            .collect();
+        Some(ChangeFindings {
+            base: *index,
+            change: change.said(),
+            texts,
+        })
+    }
+
+    /// Builds the input of change `at` once, its report with `build`, and reduces that report to what the change moved, keeping neither. `None` when there is no change `at`.
+    pub fn findings_by(
+        &self,
+        at: usize,
+        build: impl Fn(&Example) -> Value,
+    ) -> Option<ChangeFindings> {
+        let run = self.run(at)?;
+        self.findings_on(at, &run.input, &build(&run))
+    }
+
+    /// Reduces `report`, built for run `at` of [Plan::runs], to what its change moved. `None` when there is no run `at`. It builds the input of run `at` again: a caller that holds it gives it to [Plan::findings_on] instead.
+    pub fn findings_of(&self, at: usize, report: &Value) -> Option<ChangeFindings> {
+        let run = self.run(at)?;
+        self.findings_on(at, &run.input, report)
+    }
+}
+
+fn run_of(base: &Base, change: &Change) -> Example {
+    Example {
+        name: base.on.clone(),
+        input: change.made(base.input),
+        params: base.params.clone(),
+        outcome: Value::Null,
+        variations: None,
+    }
+}
+
+/// The findings of every change, from what [Plan::findings_of] gave for each, in the order of the runs.
+pub fn findings_from(reduced: &[ChangeFindings]) -> Vec<Finding> {
+    reduced
+        .chunk_by(|one, other| one.base == other.base)
+        .flat_map(|group| {
+            let mut mine: Vec<Finding> = Vec::new();
+            for one in group {
+                for text in &one.texts {
+                    match mine.iter_mut().find(|finding| finding.text == *text) {
+                        Some(finding) if finding.changes.contains(&one.change) => {}
+                        Some(finding) => finding.changes.push(one.change.clone()),
+                        None => mine.push(Finding {
+                            text: text.clone(),
+                            changes: vec![one.change.clone()],
+                        }),
+                    }
                 }
             }
-        }
-        out.extend(mine);
-    }
-    out
+            mine
+        })
+        .collect()
+}
+
+pub(crate) fn reduced_all(plan: &Plan, second: &[Value]) -> Vec<ChangeFindings> {
+    (0..plan.changes.len())
+        .filter_map(|at| plan.findings_of(at, second.get(at).unwrap_or(&Value::Null)))
+        .collect()
 }
 
 fn verb(row: &Value) -> &'static str {

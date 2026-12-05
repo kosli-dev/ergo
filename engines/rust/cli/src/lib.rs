@@ -309,15 +309,32 @@ fn test(
         Ok(reports)
     };
     let build = |runs: &[examples::Example]| build_on(&policy, runs);
-    let mut reports = build(&runs)?;
-    let second = vary::runs(&policy, &examples, options.vary, &reports);
-    if !second.is_empty() {
-        reports.extend(build(&second)?);
-    }
+    let reports = build(&runs)?;
+    let plan = vary::Plan::of(&policy, &examples, options.vary, &reports);
+    let changes: Vec<vary::ChangeFindings> = match &ergo_rego {
+        None => (0..plan.len())
+            .filter_map(|at| {
+                plan.findings_by(at, |run| {
+                    ergo_policy_engine::report(&run.input, &policy, &run.params)
+                })
+            })
+            .collect(),
+        Some(_) if plan.is_empty() => Vec::new(),
+        Some(_) => {
+            let second = plan.runs();
+            build(&second)?
+                .iter()
+                .zip(&second)
+                .enumerate()
+                .filter_map(|(at, (report, run))| plan.findings_on(at, &run.input, report))
+                .collect()
+        }
+    };
+    let mut parts = Vec::new();
     let third = examples::part_runs(&policy, &examples, &reports);
     for group in third.chunk_by(|one, other| one.part == other.part) {
         let runs: Vec<examples::Example> = group.iter().map(|one| one.run.clone()).collect();
-        reports.extend(build_on(&group[0].policy, &runs)?);
+        parts.extend(build_on(&group[0].policy, &runs)?);
     }
     let engine = match &ergo_rego {
         None => String::new(),
@@ -325,14 +342,8 @@ fn test(
     };
     let styled = (terminal.stdout || options.color == pretty::Color::Always)
         .then(|| terminal.style(options.color, options.show));
-    let (text, code) = examples::results_styled(
-        &policy,
-        &examples,
-        options.vary,
-        &reports,
-        styled.as_ref(),
-        options.max_count,
-    );
+    let found = examples::data_from(&policy, &examples, &reports, &changes, &parts);
+    let (text, code) = examples::results_text(&found, styled.as_ref(), options.max_count);
     let text = format!("{engine}{text}");
     Ok(match code {
         0 => Outcome::Print(text),
