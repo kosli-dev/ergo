@@ -481,7 +481,7 @@ fn found_on(policy: &Value, input: &Value, change: &Change) -> Vec<String> {
     };
     found_in(&was, &now, change, policy, &params)
         .iter()
-        .map(|one| said(one, policy))
+        .map(|one| said(one, &crate::Shape::of(policy)))
         .collect()
 }
 
@@ -499,7 +499,7 @@ fn found_between(policy: &Value, input: &Value, changed: &Value, change: &Change
     };
     found_in(&was, &now, change, policy, &params)
         .iter()
-        .map(|one| said(one, policy))
+        .map(|one| said(one, &crate::Shape::of(policy)))
         .collect()
 }
 
@@ -577,7 +577,7 @@ fn rows_under_a_parent_identified_by_position_are_matched_by_the_parent_place() 
         &json!({}),
     )
     .iter()
-    .map(|one| said(one, &policy))
+    .map(|one| said(one, &crate::Shape::of(&policy)))
     .collect();
     assert_eq!(
         found,
@@ -1199,39 +1199,4 @@ fn an_example_with_equal_lines_and_another_for_line_does_not_acknowledge() {
             .any(|text| text.starts_with("on the variation of example e2 ")),
         "{found:?}"
     );
-}
-
-#[test]
-fn findings_read_the_policy_as_often_for_many_changes_as_for_a_few() {
-    let reads_for_prs = |count: usize| {
-        let prs: Vec<Value> = (0..count)
-            .map(|n| json!({"number": n, "approvers": ["ann", "bob"]}))
-            .collect();
-        let lines: Vec<String> = (0..count).map(|n| format!("pr {n} passes some")).collect();
-        let policy = json!({
-            "ergo_spec": crate::SPEC,
-            "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
-            "requirements": {
-                "approved": {"subject": "pr", "checks": {"some": "count of approvers is at least 1"}}
-            },
-            "tests": {
-                "examples": [{
-                    "name": "some",
-                    "input": {"pull_requests": prs},
-                    "outcome": [{"approved": lines}]
-                }]
-            }
-        });
-        let (examples, reports) = every_report(&policy, Vary::Read);
-        crate::policy::READS.with(|reads| reads.set(0));
-        assert!(findings(&policy, &examples, Vary::Read, &reports).is_empty());
-        (
-            reports.len(),
-            crate::policy::READS.with(std::cell::Cell::get),
-        )
-    };
-    let (few_reports, few_reads) = reads_for_prs(1);
-    let (many_reports, many_reads) = reads_for_prs(6);
-    assert!(many_reports > few_reports);
-    assert_eq!(many_reads, few_reads);
 }

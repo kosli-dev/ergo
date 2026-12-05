@@ -200,14 +200,16 @@ pub(crate) struct Shape {
 
 impl Shape {
     pub(crate) fn of(policy: &Value) -> Shape {
-        let read = Policy::read(policy);
-        let reading = reading::Reading::of(&read);
-        let positions = positions_in(&reading);
+        Shape::read(policy, &reading::Reading::of(&Policy::read(policy)))
+    }
+
+    pub(crate) fn read(policy: &Value, reading: &reading::Reading) -> Shape {
+        let positions = positions_in(reading);
         let chains = reading
             .infos
             .keys()
             .map(|name| {
-                let mut chain = subjects::chain_of(&reading, name);
+                let mut chain = subjects::chain_of(reading, name);
                 chain.reverse();
                 (name.clone(), chain)
             })

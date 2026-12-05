@@ -142,9 +142,10 @@ fn read_row(
     if row["subject"]["type"].as_str().is_none() {
         return Err(format!("the subject of row {number} has no type"));
     }
-    let subject = crate::outcome::row_subject_words_quoted(row, policy, &|text| {
-        format!("\"{}\"", escape(text))
-    });
+    let subject =
+        crate::outcome::row_subject_words_quoted(row, &crate::Shape::of(policy), &|text| {
+            format!("\"{}\"", escape(text))
+        });
     let message = match &row["message"] {
         Value::Null => None,
         Value::String(message) => Some(message.clone()),

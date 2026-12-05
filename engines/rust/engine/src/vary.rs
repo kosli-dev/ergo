@@ -365,10 +365,12 @@ struct Ack {
     region: Region,
 }
 
-fn lines_among(policy: &Value, example: &Example, other: &Example) -> Option<bool> {
-    let (Some((for_line, when)), Some((other_for, other_when))) = (
-        crate::examples::lines(policy, &example.name),
-        crate::examples::lines(policy, &other.name),
+type LinesOf<'a> = BTreeMap<&'a str, crate::examples::Changes>;
+
+fn lines_among(lines: &LinesOf, example: &Example, other: &Example) -> Option<bool> {
+    let (Some(Some((for_line, when))), Some(Some((other_for, other_when)))) = (
+        lines.get(example.name.as_str()),
+        lines.get(other.name.as_str()),
     ) else {
         return None;
     };
@@ -390,7 +392,13 @@ fn lines_among(policy: &Value, example: &Example, other: &Example) -> Option<boo
     .then_some(true)
 }
 
-fn acknowledging(policy: &Value, examples: &[Example], base: &Base) -> Vec<Ack> {
+fn acknowledging(
+    policy: &Value,
+    keying: &Keying,
+    lines: &LinesOf,
+    examples: &[Example],
+    base: &Base,
+) -> Vec<Ack> {
     let mut out = Vec::new();
     for other in examples {
         let Some(Ok(variations)) = &other.variations else {
@@ -414,9 +422,9 @@ fn acknowledging(policy: &Value, examples: &[Example], base: &Base) -> Vec<Ack> 
             Some((example, variation))
                 if other.input == example.input
                     && other.params == example.params
-                    && lines_among(policy, example, other).is_some() =>
+                    && lines_among(lines, example, other).is_some() =>
             {
-                let one_more = lines_among(policy, example, other) == Some(true);
+                let one_more = lines_among(lines, example, other) == Some(true);
                 edits
                     .filter(|edit| !one_more || !variation.edits.contains(edit))
                     .filter_map(made_by)
@@ -429,7 +437,9 @@ fn acknowledging(policy: &Value, examples: &[Example], base: &Base) -> Vec<Ack> 
             }
             _ => continue,
         };
-        let region = crate::examples::check(&other.outcome, base.report, policy).region;
+        let region =
+            crate::examples::checking_in(&other.outcome, base.report, policy, &keying.shape, None)
+                .region;
         out.push(Ack { made, region });
     }
     out
@@ -656,34 +666,40 @@ pub fn findings(
 ) -> Vec<Finding> {
     let ran = crate::examples::run_count(examples) + written_count(examples, vary);
     let first = &reports[..ran.min(reports.len())];
+    let planned = plan(policy, examples, vary, first);
+    if planned.is_empty() {
+        return Vec::new();
+    }
     findings_in(
         policy,
+        &Keying::of(policy),
         examples,
-        plan(policy, examples, vary, first),
+        planned,
         &reports[first.len()..],
     )
 }
 
 pub(crate) fn findings_in(
     policy: &Value,
+    keying: &Keying,
     examples: &[Example],
     planned: Vec<(Base, Vec<Change>)>,
     second: &[Value],
 ) -> Vec<Finding> {
     let mut second = second.iter();
     let mut out: Vec<Finding> = Vec::new();
-    if planned.is_empty() {
-        return out;
-    }
-    let keying = Keying::of(policy);
+    let lines: LinesOf = examples
+        .iter()
+        .map(|one| (one.name.as_str(), crate::examples::lines(policy, &one.name)))
+        .collect();
     for (base, changes) in planned {
-        let acks = acknowledging(policy, examples, &base);
+        let acks = acknowledging(policy, keying, &lines, examples, &base);
         let mut mine: Vec<Finding> = Vec::new();
         let was = Ran {
             input: base.input,
             report: base.report,
         };
-        let was_keys = keys(&was, &keying, base.params, &|at: &str| at.to_string());
+        let was_keys = keys(&was, keying, base.params, &|at: &str| at.to_string());
         for change in changes {
             let changed = second.next().unwrap_or(&Value::Null);
             let made = change.made(base.input);
@@ -691,11 +707,11 @@ pub(crate) fn findings_in(
                 input: &made,
                 report: changed,
             };
-            for one in found(&was, &was_keys, &now, &change, &keying, base.params) {
+            for one in found(&was, &was_keys, &now, &change, keying, base.params) {
                 if acknowledged(&acks, &change, one.row()) {
                     continue;
                 }
-                let text = format!("on {}{} {}", base.on, base.then, said(&one, policy));
+                let text = format!("on {}{} {}", base.on, base.then, said(&one, &keying.shape));
                 let said = change.said();
                 match mine.iter_mut().find(|finding| finding.text == text) {
                     Some(finding) if finding.changes.contains(&said) => {}
@@ -727,7 +743,7 @@ fn cause_words(row: &Value, named: bool) -> String {
     }
 }
 
-fn said(found: &Found, policy: &Value) -> String {
+fn said(found: &Found, shape: &crate::Shape) -> String {
     let check_of = |row: &Value| {
         format!(
             "{} of {}",
@@ -735,7 +751,9 @@ fn said(found: &Found, policy: &Value) -> String {
             row["requirement"].as_str().unwrap_or_default()
         )
     };
-    let subject = |row: &Value| crate::outcome::row_subject_words(row, policy);
+    let subject = |row: &Value| {
+        crate::outcome::row_subject_words_quoted(row, shape, &crate::outcome::json_quoted)
+    };
     match found {
         Found::Verdict(was, now) => {
             let causes = was["passed"] != true && now["passed"] != true;
@@ -792,14 +810,15 @@ fn place_key(subject: &str, id: &Value, within: &Value) -> String {
     serde_json::to_string(&(subject, id, within)).unwrap_or_default()
 }
 
-struct Keying {
+pub(crate) struct Keying {
     reading: crate::reading::Reading,
+    shape: crate::Shape,
     by_place: BTreeSet<String>,
     chains: BTreeMap<String, Vec<String>>,
 }
 
 impl Keying {
-    fn of(policy: &Value) -> Keying {
+    pub(crate) fn of(policy: &Value) -> Keying {
         let read = crate::policy::Policy::read(policy);
         let reading = crate::reading::Reading::of(&read);
         let by_place = crate::places_in(&reading);
@@ -809,6 +828,7 @@ impl Keying {
             .map(|name| (name.clone(), crate::subjects::chain_of(&reading, name)))
             .collect();
         Keying {
+            shape: crate::Shape::read(policy, &reading),
             reading,
             by_place,
             chains,

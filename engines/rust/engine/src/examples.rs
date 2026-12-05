@@ -224,7 +224,7 @@ fn messages(errors: Vec<SyntaxError>) -> Vec<String> {
     errors.into_iter().map(|error| error.message).collect()
 }
 
-type Changes = Option<(Option<ExampleForLine>, Vec<WhenLine>)>;
+pub(crate) type Changes = Option<(Option<ExampleForLine>, Vec<WhenLine>)>;
 
 fn when_texts<'a>(name: &str, when: &'a Value) -> Result<Vec<(String, &'a str)>, String> {
     match when {
@@ -590,8 +590,17 @@ fn unreadable(outcome: &Value, requirements: &Value, policy_shape: &Shape) -> Ve
 }
 
 fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Checked {
+    checking_in(outcome, report, policy, &Shape::of(policy), given)
+}
+
+pub(crate) fn checking_in(
+    outcome: &Value,
+    report: &Value,
+    policy: &Value,
+    policy_shape: &Shape,
+    given: Given,
+) -> Checked {
     let mut checked = Checked::default();
-    let policy_shape = Shape::of(policy);
     let rows = report["results"]
         .as_array()
         .map(Vec::as_slice)
@@ -611,7 +620,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
     if !checked.problems.is_empty() {
         checked
             .problems
-            .extend(unreadable(outcome, &policy["requirements"], &policy_shape));
+            .extend(unreadable(outcome, &policy["requirements"], policy_shape));
         return checked;
     }
     checked.expected = match shape(outcome) {
@@ -676,10 +685,10 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
                     Ok(Some((name, None))) => name,
                 };
                 for text in group {
-                    match read_line(text, name, &policy_shape) {
+                    match read_line(text, name, policy_shape) {
                         Ok(line) => lines.push(line),
                         Err(reason) => {
-                            if names_an_unknown_check(text, name, &policy_shape) {
+                            if names_an_unknown_check(text, name, policy_shape) {
                                 region.listed.insert(name.to_string());
                             }
                             problems.push(format!("can't read the line '{text}': {reason}"));
@@ -733,7 +742,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
             if !agrees(row, line) {
                 agreed = false;
                 said.push(row);
-                problems.extend(disagreement(row, &policy_shape, given));
+                problems.extend(disagreement(row, policy_shape, given));
             }
         }
         if agreed {
@@ -751,7 +760,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
         if row["passed"] == true || out_of_scope || !covered || again {
             continue;
         }
-        match outcome::line_for_in(row, &policy_shape) {
+        match outcome::line_for_in(row, policy_shape) {
             Err(reason) => problems.push(format!("can't check this yet: {reason}")),
             Ok(Some(line)) if !lines.iter().any(|l| !l.passes && same_row(row, l)) => {
                 checked
@@ -1334,9 +1343,20 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
             let planned = crate::vary::planned(policy, examples, vary, &every[..written]);
             let second: usize = planned.iter().map(|(_, changes)| changes.len()).sum();
             let end = (written + second).min(every.len());
+            let findings = if planned.is_empty() {
+                Vec::new()
+            } else {
+                crate::vary::findings_in(
+                    policy,
+                    &crate::vary::Keying::of(policy),
+                    examples,
+                    planned,
+                    &every[written..],
+                )
+            };
             (
                 undecided(policy, examples, &every[..ran], &every[end..]),
-                crate::vary::findings_in(policy, examples, planned, &every[written..]),
+                findings,
             )
         }
         _ => (Vec::new(), Vec::new()),

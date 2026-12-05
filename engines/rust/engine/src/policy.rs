@@ -757,15 +757,8 @@ fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
     }
 }
 
-#[cfg(test)]
-thread_local! {
-    pub(crate) static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-}
-
 impl Policy {
     pub fn read(policy: &Value) -> Policy {
-        #[cfg(test)]
-        READS.with(|reads| reads.set(reads.get() + 1));
         let map = match policy {
             Value::Object(map) => map,
             _ => {

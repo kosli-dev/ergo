@@ -480,18 +480,17 @@ fn id_written(
 
 /// The subject of a report row as `subject_words` writes it, with the parents in the order the policy reads them in. A row whose parents the policy can't place gets the ones the row gives, in the order of their names, an id that isn't a scalar is written as JSON, and the id of a subject identified by its position is written as its parts joined by dots.
 pub fn row_subject_words(row: &Value, policy: &Value) -> String {
-    row_subject_words_quoted(row, policy, &json_quoted)
+    row_subject_words_quoted(row, &Shape::of(policy), &json_quoted)
 }
 
 /// `row_subject_words`, with an id that needs quotes written by `quote` in place of JSON.
 pub(crate) fn row_subject_words_quoted(
     row: &Value,
-    policy: &Value,
+    shape: &Shape,
     quote: &dyn Fn(&str) -> String,
 ) -> String {
     let subject = &row["subject"];
     let kind = subject["type"].as_str().unwrap_or_default();
-    let shape = Shape::of(policy);
     let positions = &shape.positions;
     let plain = |name: &str, id: &Value| {
         id_written(id, positions.contains(name), false, &json_quoted)
@@ -502,7 +501,7 @@ pub(crate) fn row_subject_words_quoted(
         Value::String(own) if own == kind && kind.starts_with('$') => None,
         id => Some(plain(kind, id)),
     };
-    let parents = parents_of(row, &shape).unwrap_or_else(|_| {
+    let parents = parents_of(row, shape).unwrap_or_else(|_| {
         subject["in"]
             .as_object()
             .into_iter()
@@ -1040,7 +1039,7 @@ fn position_part(text: &str) -> Option<(Value, &str)> {
     (end > 0).then_some((part, &text[end..]))
 }
 
-fn json_quoted(text: &str) -> String {
+pub(crate) fn json_quoted(text: &str) -> String {
     Value::String(text.to_string()).to_string()
 }
 
