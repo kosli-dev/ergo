@@ -892,7 +892,7 @@ _keyed_off_start(p) if _builtin(p)
 
 _keyed_root_fault(subj, p) := fs[0] if {
 	k := _keyed_plain_end(p)
-	fs := [f | some j in numbers.range(2, _keyed_read_end(p, k)); f := _keyed_prefix_fault(subj, p, j, k)]
+	fs := [f | some j in numbers.range(2, _keyed_item_at(p)); f := _keyed_prefix_fault(subj, p, j, k)]
 	count(fs) > 0
 }
 
@@ -907,10 +907,6 @@ _keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": _name_key_said([_inp
 	not is_object(v)
 	_keyed_prefix_stops(j, k, v)
 }
-
-_keyed_read_end(p, k) := _keyed_item_at(p) if _keyed_root_path(p)
-
-else := k
 
 _keyed_state_value := {"absent": _absent, "null": null}
 
