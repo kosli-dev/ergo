@@ -170,6 +170,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every tests whose pr.m named by key is 1 exists",
+        "every tests whose pr.m named by key is 1 exists",
+        &[],
+        &[],
+    ),
+    (
         "every tests whose tags contains $params.m named by key, if any, exists",
         "every tests whose tags contains $params.m named by key, if any, exists",
         &[],
