@@ -158,3 +158,17 @@ fn the_subjects_identified_by_their_position_include_those_that_narrow_one() {
     );
     assert_eq!(ids_by_position(&json!(null)), BTreeSet::new());
 }
+
+#[test]
+fn a_requirement_the_policy_does_not_have_has_no_own_subject_and_no_checks() {
+    let shape = Shape::of(&json!({
+        "subjects": {"deployment": {"from": "deployments"}},
+        "requirements": {"approved": {"subject": "deployment", "checks": {"c": "x is 1"}}}
+    }));
+    assert_eq!(
+        (shape.own("approved"), shape.checks("approved")),
+        ("deployment", vec!["c"])
+    );
+    assert_eq!((shape.own("other"), shape.checks("other")), ("", vec![]));
+    assert_eq!(shape.ancestors("other"), Vec::<String>::new());
+}

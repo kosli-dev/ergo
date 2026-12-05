@@ -1,5 +1,6 @@
 //! Experimental: turns a report into outcome lines, the form a policy's examples write what they expect in.
 
+use crate::Shape;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 
@@ -349,14 +350,11 @@ pub fn read_check_line(
     with_id
 }
 
-fn parents_of(
-    row: &Value,
-    policy: &Value,
-    positions: &Positions,
-) -> Result<Vec<(String, Value)>, String> {
+fn parents_of(row: &Value, shape: &Shape) -> Result<Vec<(String, Value)>, String> {
+    let positions = &shape.positions;
     let subject = &row["subject"];
     let kind = subject["type"].as_str().unwrap_or_default();
-    let order = crate::ancestors(policy, kind);
+    let order = shape.ancestors(kind);
     let given = match subject.get("in") {
         None => Some(Map::new()),
         Some(Value::Object(given)) if !given.is_empty() => Some(given.clone()),
@@ -391,7 +389,8 @@ fn parents_of(
         .collect()
 }
 
-fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<CheckLine, String> {
+fn row_parts(row: &Value, shape: &Shape) -> Result<CheckLine, String> {
+    let positions = &shape.positions;
     let check = row["check"].as_str().unwrap_or_default();
     let requirement = row["requirement"].as_str().unwrap_or_default();
     let passed = row["passed"] == true;
@@ -420,7 +419,7 @@ fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<Check
             "ids that are objects or lists"
         });
     }
-    let parents = parents_of(row, policy, positions)?;
+    let parents = parents_of(row, shape)?;
     if check == APPLIES && !passed && row["cause"] != "value" {
         return Err(format!(
             "lines for an $applies row that failed with {}, not value, aren't supported yet, as for {} in {requirement}",
@@ -481,18 +480,18 @@ fn id_written(
 
 /// The subject of a report row as `subject_words` writes it, with the parents in the order the policy reads them in. A row whose parents the policy can't place gets the ones the row gives, in the order of their names, an id that isn't a scalar is written as JSON, and the id of a subject identified by its position is written as its parts joined by dots.
 pub fn row_subject_words(row: &Value, policy: &Value) -> String {
-    row_subject_words_quoted(row, policy, &json_quoted)
+    row_subject_words_quoted(row, &Shape::of(policy), &json_quoted)
 }
 
 /// `row_subject_words`, with an id that needs quotes written by `quote` in place of JSON.
 pub(crate) fn row_subject_words_quoted(
     row: &Value,
-    policy: &Value,
+    shape: &Shape,
     quote: &dyn Fn(&str) -> String,
 ) -> String {
     let subject = &row["subject"];
     let kind = subject["type"].as_str().unwrap_or_default();
-    let positions = crate::ids_by_position(policy);
+    let positions = &shape.positions;
     let plain = |name: &str, id: &Value| {
         id_written(id, positions.contains(name), false, &json_quoted)
             .map_or_else(|| Value::String(id.to_string()), |_| id.clone())
@@ -502,7 +501,7 @@ pub(crate) fn row_subject_words_quoted(
         Value::String(own) if own == kind && kind.starts_with('$') => None,
         id => Some(plain(kind, id)),
     };
-    let parents = parents_of(row, policy, &positions).unwrap_or_else(|_| {
+    let parents = parents_of(row, shape).unwrap_or_else(|_| {
         subject["in"]
             .as_object()
             .into_iter()
@@ -510,7 +509,7 @@ pub(crate) fn row_subject_words_quoted(
             .map(|(name, id)| (name.clone(), plain(name, id)))
             .collect()
     });
-    written_subject(kind, id.as_ref(), &parents, None, false, &positions, quote)
+    written_subject(kind, id.as_ref(), &parents, None, false, positions, quote)
 }
 
 /// The subject a check line names, with its id, if it has one, and each parent after `in`, like `artifact web in deployment d1`, with the id of a subject in `positions` written as a position.
@@ -605,24 +604,24 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    let own = own_subject(row, policy);
-    let positions = crate::ids_by_position(policy);
+    let shape = Shape::of(policy);
+    let own = own_subject(row, &shape);
     Ok(Some(write(
-        &row_parts(row, policy, &positions)?,
+        &row_parts(row, &shape)?,
         own,
         false,
-        &positions,
+        &shape.positions,
     )))
 }
 
 /// The line for any report row, even one `--format outcome` leaves out, like a subject in scope, the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
-pub(crate) fn said(row: &Value, policy: &Value) -> Result<String, String> {
-    said_line(row, policy, true)
+pub(crate) fn said(row: &Value, shape: &Shape) -> Result<String, String> {
+    said_line(row, shape, true)
 }
 
-fn said_line(row: &Value, policy: &Value, with_cause: bool) -> Result<String, String> {
-    let positions = crate::ids_by_position(policy);
-    let parts = row_parts(row, policy, &positions)?;
+fn said_line(row: &Value, shape: &Shape, with_cause: bool) -> Result<String, String> {
+    let positions = &shape.positions;
+    let parts = row_parts(row, shape)?;
     let line = CheckLine {
         cause: row["cause"]
             .as_str()
@@ -630,42 +629,35 @@ fn said_line(row: &Value, policy: &Value, with_cause: bool) -> Result<String, St
             .map(str::to_string),
         ..parts
     };
-    Ok(read_back(row, policy, &line, &positions)
-        .unwrap_or_else(|_| write(&line, own_subject(row, policy), false, &positions)))
+    Ok(read_back(row, shape, &line)
+        .unwrap_or_else(|_| write(&line, own_subject(row, shape), false, positions)))
 }
 
-fn own_subject<'a>(row: &Value, policy: &'a Value) -> &'a str {
-    let requirement = row["requirement"].as_str().unwrap_or_default();
-    policy["requirements"][requirement]["subject"]
-        .as_str()
-        .unwrap_or_default()
+fn own_subject<'a>(row: &Value, shape: &'a Shape) -> &'a str {
+    shape.own(row["requirement"].as_str().unwrap_or_default())
 }
 
 /// The line for a report row that reads back as that row against the subject and check names in `policy`: it quotes an id that would read as part of a longer subject name, and leaves out a `because` that would read as part of a longer check name. `None` for a passed row of a check Ergo adds, a subject in scope included, or why no such line can be written.
 pub fn line_for(row: &Value, policy: &Value) -> Result<Option<String>, String> {
+    line_for_in(row, &Shape::of(policy))
+}
+
+pub(crate) fn line_for_in(row: &Value, shape: &Shape) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    let positions = crate::ids_by_position(policy);
-    read_back(
-        row,
-        policy,
-        &row_parts(row, policy, &positions)?,
-        &positions,
-    )
-    .map(Some)
+    read_back(row, shape, &row_parts(row, shape)?).map(Some)
 }
 
 fn line_in_form(
     row: &Value,
-    policy: &Value,
+    shape: &Shape,
     forms: &[(String, CheckLine)],
 ) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    let positions = crate::ids_by_position(policy);
-    let parts = row_parts(row, policy, &positions)?;
+    let parts = row_parts(row, shape)?;
     let requirement = row["requirement"].as_str().unwrap_or_default();
     let form = forms.iter().find(|(name, line)| {
         name == requirement
@@ -683,7 +675,7 @@ fn line_in_form(
                 .all(|((x, i), (y, j))| x == y && same_id(i, j))
     });
     let Some((_, form)) = form else {
-        return read_back(row, policy, &parts, &positions).map(Some);
+        return read_back(row, shape, &parts).map(Some);
     };
     let line = CheckLine {
         cause: form
@@ -693,19 +685,15 @@ fn line_in_form(
         because: form.because.as_ref().and(parts.because.clone()),
         ..parts
     };
-    read_back(row, policy, &line, &positions).map(Some)
+    read_back(row, shape, &line).map(Some)
 }
 
-fn read_back(
-    row: &Value,
-    policy: &Value,
-    line: &CheckLine,
-    positions: &Positions,
-) -> Result<String, String> {
+fn read_back(row: &Value, shape: &Shape, line: &CheckLine) -> Result<String, String> {
+    let positions = &shape.positions;
     let requirement = row["requirement"].as_str().unwrap_or_default();
-    let own = own_subject(row, policy);
-    let subjects = names(&policy["subjects"]);
-    let checks = names(&policy["requirements"][requirement]["checks"]);
+    let own = own_subject(row, shape);
+    let subjects = shape.subjects();
+    let checks = shape.checks(requirement);
     let without_because = CheckLine {
         because: None,
         ..line.clone()
@@ -912,7 +900,7 @@ fn items(
     strict: bool,
 ) -> Result<Vec<Item>, String> {
     let mut items = Vec::new();
-    let positions = crate::ids_by_position(policy);
+    let shape = Shape::of(policy);
     if region.compliant {
         items.push(Item::Line(
             if report["compliant"] == true {
@@ -955,7 +943,7 @@ fn items(
             {
                 continue;
             }
-            if let (true, Ok(text)) = (strict, said_line(row, policy, false)) {
+            if let (true, Ok(text)) = (strict, said_line(row, &shape, false)) {
                 let twin = said_before
                     .iter()
                     .find(|(other, said)| *said != text && same_row_of(other, row));
@@ -963,19 +951,19 @@ fn items(
                     return Err(format!(
                         "the rows of {} in {name} for {} don't all say the same, so no line agrees with every one of them: {said}, and {text}",
                         row["check"].as_str().unwrap_or_default(),
-                        row_parts(other, policy, &positions).map_or(String::new(), |line| {
+                        row_parts(other, &shape).map_or(String::new(), |line| {
                             subject_words(
                                 &line.subject,
                                 line.id.as_ref(),
                                 &line.parents,
-                                &positions,
+                                &shape.positions,
                             )
                         })
                     ));
                 }
                 said_before.push((row, text));
             }
-            match line_in_form(row, policy, &region.forms) {
+            match line_in_form(row, &shape, &region.forms) {
                 Ok(Some(line)) => lines.push(line),
                 Ok(None) => {}
                 Err(problem) if strict => return Err(problem),
@@ -1051,7 +1039,7 @@ fn position_part(text: &str) -> Option<(Value, &str)> {
     (end > 0).then_some((part, &text[end..]))
 }
 
-fn json_quoted(text: &str) -> String {
+pub(crate) fn json_quoted(text: &str) -> String {
     Value::String(text.to_string()).to_string()
 }
 

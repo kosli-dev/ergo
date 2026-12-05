@@ -3743,7 +3743,10 @@ pub(crate) struct Placed {
 
 pub(crate) fn placed(policy: &Value, input: &Value, params: &Value) -> Vec<Placed> {
     let read = Policy::read(policy);
-    let reading = Reading::of(&read);
+    placed_in(&Reading::of(&read), input, params)
+}
+
+pub(crate) fn placed_in(reading: &Reading, input: &Value, params: &Value) -> Vec<Placed> {
     let mut out = Vec::new();
     for subject in reading.infos.keys() {
         if reading.unsupported(subject) {
@@ -3762,7 +3765,7 @@ pub(crate) fn placed(policy: &Value, input: &Value, params: &Value) -> Vec<Place
             problems: BTreeMap::new(),
         };
         let env = Env {
-            reading: &reading,
+            reading,
             requirement_name: "",
             requirement: &requirement,
             subject,
@@ -3771,7 +3774,7 @@ pub(crate) fn placed(policy: &Value, input: &Value, params: &Value) -> Vec<Place
             params: (!params.is_null()).then_some(params),
             unreadable: unreadable_params(params),
         };
-        let mut chain = chain_of(&reading, subject);
+        let mut chain = chain_of(reading, subject);
         chain.push(subject.clone());
         placed_below(&env, &chain, &mut Vec::new(), &mut out);
     }

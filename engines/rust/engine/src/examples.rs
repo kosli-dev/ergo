@@ -1,5 +1,6 @@
 //! Experimental: reads the examples of a policy and checks each one's outcome against its report.
 
+use crate::Shape;
 use crate::outcome::{self, Item, Region, heading, requirement_line};
 use crate::pretty::{Mark, Show, Style, escape};
 use ergo_policy_sentences::{
@@ -223,7 +224,7 @@ fn messages(errors: Vec<SyntaxError>) -> Vec<String> {
     errors.into_iter().map(|error| error.message).collect()
 }
 
-type Changes = Option<(Option<ExampleForLine>, Vec<WhenLine>)>;
+pub(crate) type Changes = Option<(Option<ExampleForLine>, Vec<WhenLine>)>;
 
 fn when_texts<'a>(name: &str, when: &'a Value) -> Result<Vec<(String, &'a str)>, String> {
     match when {
@@ -329,11 +330,11 @@ struct Line {
     parents: Vec<(String, Value)>,
 }
 
-fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, String> {
-    read_line_with(text, requirement, policy, None)
+fn read_line(text: &str, requirement: &str, policy_shape: &Shape) -> Result<Line, String> {
+    read_line_with(text, requirement, policy_shape, None)
 }
 
-fn names_an_unknown_check(text: &str, requirement: &str, policy: &Value) -> bool {
+fn names_an_unknown_check(text: &str, requirement: &str, policy_shape: &Shape) -> bool {
     let head = text.find(" because ").map_or(text, |at| &text[..at]);
     let head = head.find(" with cause").map_or(head, |at| &head[..at]);
     let Some(check) = [" passes ", " fails "]
@@ -342,28 +343,26 @@ fn names_an_unknown_check(text: &str, requirement: &str, policy: &Value) -> bool
     else {
         return false;
     };
-    read_line_with(text, requirement, policy, Some(check)).is_ok()
+    read_line_with(text, requirement, policy_shape, Some(check)).is_ok()
 }
 
 fn read_line_with(
     text: &str,
     requirement: &str,
-    policy: &Value,
+    policy_shape: &Shape,
     also: Option<&str>,
 ) -> Result<Line, String> {
-    let mut checks = outcome::names(&policy["requirements"][requirement]["checks"]);
+    let mut checks = policy_shape.checks(requirement);
     checks.extend(also);
     let line = outcome::read_check_line(
         text,
         requirement,
-        policy["requirements"][requirement]["subject"]
-            .as_str()
-            .unwrap_or_default(),
-        &outcome::names(&policy["subjects"]),
+        policy_shape.own(requirement),
+        &policy_shape.subjects(),
         &checks,
-        &crate::ids_by_position(policy),
+        &policy_shape.positions,
     )?;
-    let ancestors = crate::ancestors(policy, &line.subject);
+    let ancestors = policy_shape.ancestors(&line.subject);
     let named: Vec<&String> = line.parents.iter().map(|(name, _)| name).collect();
     let no_parent_at_all = line.id.is_none() && named.is_empty();
     if named != ancestors.iter().collect::<Vec<_>>() && !no_parent_at_all {
@@ -526,8 +525,8 @@ fn what_it_read(row: &Value, given: Given) -> Option<String> {
     (!read.is_empty()).then(|| read.join(", and "))
 }
 
-fn disagreement(row: &Value, policy: &Value, given: Given) -> Vec<String> {
-    match outcome::said(row, policy) {
+fn disagreement(row: &Value, policy_shape: &Shape, given: Given) -> Vec<String> {
+    match outcome::said(row, policy_shape) {
         Ok(line) => {
             let mut lines = vec![format!("the report says {line}")];
             if row["passed"] == true {
@@ -557,12 +556,11 @@ fn not_a_status_line(text: &str) -> String {
     )
 }
 
-fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
+fn unreadable(outcome: &Value, requirements: &Value, policy_shape: &Shape) -> Vec<String> {
     let items = match shape(outcome) {
         Ok(items) => items,
         Err(problem) => return vec![problem],
     };
-    let requirements = &policy["requirements"];
     let mut problems = Vec::new();
     for item in &items {
         match item {
@@ -580,7 +578,7 @@ fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
                 }
                 Ok(Some((name, _))) => {
                     for text in group {
-                        if let Err(reason) = read_line(text, name, policy) {
+                        if let Err(reason) = read_line(text, name, policy_shape) {
                             problems.push(format!("can't read the line '{text}': {reason}"));
                         }
                     }
@@ -592,6 +590,16 @@ fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
 }
 
 fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Checked {
+    checking_in(outcome, report, policy, &Shape::of(policy), given)
+}
+
+pub(crate) fn checking_in(
+    outcome: &Value,
+    report: &Value,
+    policy: &Value,
+    policy_shape: &Shape,
+    given: Given,
+) -> Checked {
     let mut checked = Checked::default();
     let rows = report["results"]
         .as_array()
@@ -610,7 +618,9 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
         }
     }
     if !checked.problems.is_empty() {
-        checked.problems.extend(unreadable(outcome, policy));
+        checked
+            .problems
+            .extend(unreadable(outcome, &policy["requirements"], policy_shape));
         return checked;
     }
     checked.expected = match shape(outcome) {
@@ -675,10 +685,10 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
                     Ok(Some((name, None))) => name,
                 };
                 for text in group {
-                    match read_line(text, name, policy) {
+                    match read_line(text, name, policy_shape) {
                         Ok(line) => lines.push(line),
                         Err(reason) => {
-                            if names_an_unknown_check(text, name, policy) {
+                            if names_an_unknown_check(text, name, policy_shape) {
                                 region.listed.insert(name.to_string());
                             }
                             problems.push(format!("can't read the line '{text}': {reason}"));
@@ -712,7 +722,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
                     &line.subject,
                     line.id.as_ref(),
                     &line.parents,
-                    &crate::ids_by_position(policy)
+                    &policy_shape.positions
                 ),
                 line.check,
                 line.requirement
@@ -732,7 +742,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
             if !agrees(row, line) {
                 agreed = false;
                 said.push(row);
-                problems.extend(disagreement(row, policy, given));
+                problems.extend(disagreement(row, policy_shape, given));
             }
         }
         if agreed {
@@ -750,7 +760,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
         if row["passed"] == true || out_of_scope || !covered || again {
             continue;
         }
-        match outcome::line_for(row, policy) {
+        match outcome::line_for_in(row, policy_shape) {
             Err(reason) => problems.push(format!("can't check this yet: {reason}")),
             Ok(Some(line)) if !lines.iter().any(|l| !l.passes && same_row(row, l)) => {
                 checked
@@ -810,6 +820,17 @@ pub fn runs(examples: &[Example]) -> Vec<Example> {
         }
     }
     runs
+}
+
+pub(crate) fn run_count(examples: &[Example]) -> usize {
+    examples
+        .iter()
+        .map(|example| match &example.variations {
+            None => 1,
+            Some(Err(_)) => 0,
+            Some(Ok(variations)) => variations.len(),
+        })
+        .sum()
 }
 
 const VARIATIONS_SHOWN: usize = 3;
@@ -1130,6 +1151,15 @@ fn without(lines: &Value, n: usize) -> Option<Value> {
 
 /// What a report is built for in the third round, from `first`, the reports of [runs]: for each part of [parts], each run of an example that passed and has a check line on the part's check, on the policy with the part left out. Nothing while an example fails.
 pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<PartRun> {
+    part_runs_of(policy, &parts(policy), examples, first)
+}
+
+fn part_runs_of(
+    policy: &Value,
+    parts: &[Part],
+    examples: &[Example],
+    first: &[Value],
+) -> Vec<PartRun> {
     if examples
         .iter()
         .any(|example| matches!(example.variations, Some(Err(_))))
@@ -1148,11 +1178,11 @@ pub fn part_runs(policy: &Value, examples: &[Example], first: &[Value]) -> Vec<P
         lined.push((run, checks));
     }
     let mut out = Vec::new();
-    for (index, part) in parts(policy).into_iter().enumerate() {
-        let Some(left) = part.policy else {
+    for (index, part) in parts.iter().enumerate() {
+        let Some(left) = &part.policy else {
             continue;
         };
-        let check = (part.requirement, part.check);
+        let check = (part.requirement.clone(), part.check.clone());
         for (run, checks) in &lined {
             if checks.contains(&check) {
                 out.push(PartRun {
@@ -1176,44 +1206,19 @@ fn decides(run: &PartRun, part: &Part, report: &Value) -> bool {
         .contains(&(part.requirement.clone(), part.check.clone()))
 }
 
-fn undecided(
-    policy: &Value,
-    examples: &[Example],
-    first: &[Value],
-    reports: &[Value],
-) -> Vec<Part> {
-    unshown(parts(policy), &part_runs(policy, examples, first), reports)
-}
-
-fn unshown(parts: Vec<Part>, ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
-    let mut decided = BTreeSet::new();
-    for (run, report) in ran
-        .iter()
-        .zip(reports.iter().chain(std::iter::repeat(&Value::Null)))
-    {
-        if decides(run, &parts[run.part], report) {
-            decided.insert(run.part);
-        }
-    }
+fn unshown(parts: &[Part], ran: &[PartRun], reports: &[Value]) -> Vec<Part> {
+    let reports = reports.iter().chain(std::iter::repeat(&Value::Null));
+    let decided = |index: usize, part: &Part| {
+        ran.iter()
+            .zip(reports.clone())
+            .any(|(run, report)| run.part == index && decides(run, part, report))
+    };
     parts
-        .into_iter()
+        .iter()
         .enumerate()
-        .filter(|(index, _)| !decided.contains(index))
-        .map(|(_, part)| part)
+        .filter(|(index, part)| !decided(*index, part))
+        .map(|(_, part)| part.clone())
         .collect()
-}
-
-fn third_round<'a>(
-    policy: &Value,
-    examples: &[Example],
-    vary: Vary,
-    reports: &'a [Value],
-) -> (&'a [Value], &'a [Value]) {
-    let ran = runs(examples).len().min(reports.len());
-    let written = (ran + crate::vary::inputs(examples, vary).len()).min(reports.len());
-    let second = crate::vary::runs(policy, examples, vary, &reports[..written]).len();
-    let end = (written + second).min(reports.len());
-    (&reports[..ran], &reports[end..])
 }
 
 /// Runs every example of a policy with the Rust engine, and with `vary` each input again on its changes, and gives what [results] gives. Gives why the examples are written wrong when they are.
@@ -1257,11 +1262,13 @@ pub fn results(policy: &Value, examples: &[Example], reports: &[Value]) -> (Stri
     )
 }
 
-/// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
-pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value]) -> Results {
+fn checked_examples(
+    policy: &Value,
+    examples: &[Example],
+    reports: &[Value],
+) -> (Vec<ExampleResult>, BTreeSet<(String, String, bool)>) {
     let mut found = Vec::new();
     let mut shown = BTreeSet::new();
-    let every = reports;
     let mut reports = reports.iter();
     for example in examples {
         let (checked, tried) = match &example.variations {
@@ -1308,14 +1315,49 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
             }),
         });
     }
+    (found, shown)
+}
+
+pub(crate) fn failed(policy: &Value, examples: &[Example], reports: &[Value]) -> usize {
+    let (found, _) = checked_examples(policy, examples, reports);
+    found.iter().filter(|one| !one.passed).count()
+}
+
+/// Checks each example of a policy against its reports, which are in the order of [runs], and gives what each found, with no text made from it: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Every variation is kept, with no cap on how many. A report that is missing counts as `null`, so its example fails.
+pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value]) -> Results {
+    let every = reports;
+    let (found, shown) = checked_examples(policy, examples, reports);
     let failed = found.iter().filter(|one| !one.passed).count();
     let mut missing = Vec::new();
-    let undecided = match failed {
+    let (undecided, findings) = match failed {
         0 => {
-            let (first, third) = third_round(policy, examples, vary, every);
-            undecided(policy, examples, first, third)
+            let ran = run_count(examples).min(every.len());
+            let written = (ran + crate::vary::written_count(examples, vary)).min(every.len());
+            let planned = crate::vary::planned(policy, examples, vary, &every[..written]);
+            let parts = parts(policy);
+            let second: usize = planned.iter().map(|(_, changes)| changes.len()).sum();
+            let end = (written + second).min(every.len());
+            let findings = if planned.is_empty() {
+                Vec::new()
+            } else {
+                crate::vary::findings_in(
+                    policy,
+                    &crate::vary::Keying::of(policy),
+                    examples,
+                    planned,
+                    &every[written..],
+                )
+            };
+            (
+                unshown(
+                    &parts,
+                    &part_runs_of(policy, &parts, examples, &every[..ran]),
+                    &every[end..],
+                ),
+                findings,
+            )
         }
-        _ => Vec::new(),
+        _ => (Vec::new(), Vec::new()),
     };
     let requirements = policy["requirements"].as_object().into_iter().flatten();
     for (requirement, entry) in
@@ -1336,10 +1378,6 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
             );
         }
     }
-    let findings = match failed {
-        0 => crate::vary::findings(policy, examples, vary, every),
-        _ => Vec::new(),
-    };
     Results {
         summary: Summary {
             examples: found.len(),

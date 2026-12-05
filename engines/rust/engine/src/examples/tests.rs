@@ -1,4 +1,5 @@
 use super::*;
+use crate::Shape;
 
 fn tried(changed: &str, problems: &[&str]) -> VariationResult {
     VariationResult {
@@ -745,7 +746,8 @@ fn the_data_of_an_example_with_a_when_line_keeps_every_variation_and_no_cap() {
 }
 
 fn agrees_with(text: &str, row: Value) -> bool {
-    let line = read_line(text, "four_eyes", &two_deployments_policy()).unwrap();
+    let policy = two_deployments_policy();
+    let line = read_line(text, "four_eyes", &Shape::of(&policy)).unwrap();
     agrees(&row, &line)
 }
 
@@ -2061,7 +2063,7 @@ fn a_part_that_cannot_be_left_out_is_listed_while_the_parts_that_are_shown_are_n
     };
     found.push(cannot.clone());
     let left = unshown(
-        found,
+        &found,
         &part_runs(&policy, &examples, &reports[..ran]),
         &reports[ran..],
     );

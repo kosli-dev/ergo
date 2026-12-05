@@ -161,7 +161,10 @@ pub fn ancestors(policy: &Value, subject: &str) -> Vec<String> {
 
 pub(crate) fn ids_by_place(policy: &Value) -> BTreeSet<String> {
     let read = Policy::read(policy);
-    let reading = reading::Reading::of(&read);
+    places_in(&reading::Reading::of(&read))
+}
+
+pub(crate) fn places_in(reading: &reading::Reading) -> BTreeSet<String> {
     reading
         .infos
         .keys()
@@ -177,11 +180,79 @@ pub(crate) fn ids_by_place(policy: &Value) -> BTreeSet<String> {
         .collect()
 }
 
+pub(crate) struct Shape {
+    pub(crate) positions: BTreeSet<String>,
+    chains: BTreeMap<String, Vec<String>>,
+    subjects: Vec<String>,
+    requirements: BTreeMap<String, (String, Vec<String>)>,
+}
+
+impl Shape {
+    pub(crate) fn of(policy: &Value) -> Shape {
+        Shape::read(policy, &reading::Reading::of(&Policy::read(policy)))
+    }
+
+    pub(crate) fn read(policy: &Value, reading: &reading::Reading) -> Shape {
+        let positions = positions_in(reading);
+        let chains = reading
+            .infos
+            .keys()
+            .map(|name| {
+                let mut chain = subjects::chain_of(reading, name);
+                chain.reverse();
+                (name.clone(), chain)
+            })
+            .collect();
+        let owned = |names: Vec<&str>| names.into_iter().map(str::to_string).collect();
+        let subjects = owned(outcome::names(&policy["subjects"]));
+        let requirements = policy["requirements"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(name, requirement)| {
+                let own = requirement["subject"].as_str().unwrap_or_default();
+                let checks = owned(outcome::names(&requirement["checks"]));
+                (name.clone(), (own.to_string(), checks))
+            })
+            .collect();
+        Shape {
+            positions,
+            chains,
+            subjects,
+            requirements,
+        }
+    }
+
+    pub(crate) fn subjects(&self) -> Vec<&str> {
+        self.subjects.iter().map(String::as_str).collect()
+    }
+
+    pub(crate) fn own(&self, requirement: &str) -> &str {
+        self.requirements
+            .get(requirement)
+            .map_or("", |(own, _)| own.as_str())
+    }
+
+    pub(crate) fn checks(&self, requirement: &str) -> Vec<&str> {
+        self.requirements
+            .get(requirement)
+            .map(|(_, checks)| checks.iter().map(String::as_str).collect())
+            .unwrap_or_default()
+    }
+
+    pub(crate) fn ancestors(&self, subject: &str) -> Vec<String> {
+        self.chains.get(subject).cloned().unwrap_or_default()
+    }
+}
+
 /// The subjects of `policy` whose id comes from `its position`, their own or
 /// the one of the subject they narrow.
 pub fn ids_by_position(policy: &Value) -> BTreeSet<String> {
     let read = Policy::read(policy);
-    let reading = reading::Reading::of(&read);
+    positions_in(&reading::Reading::of(&read))
+}
+
+fn positions_in(reading: &reading::Reading) -> BTreeSet<String> {
     reading
         .infos
         .keys()
