@@ -28,38 +28,36 @@ impl Row {
         self.cause == Cause::Satisfied
     }
 
-    pub fn to_json(&self) -> Value {
+    pub fn into_json(self) -> Value {
+        let passed = self.passed();
+        let keeps_items = self.check == "$min_subjects" || stash_kept();
         let mut subject = Map::new();
-        subject.insert("type".to_string(), self.subject_type.clone());
-        subject.insert("id".to_string(), self.subject_id.clone());
-        if let Some(parents) = &self.subject_in {
-            subject.insert("in".to_string(), Value::Object(parents.clone()));
+        subject.insert("type".to_string(), self.subject_type);
+        subject.insert("id".to_string(), self.subject_id);
+        if let Some(parents) = self.subject_in {
+            subject.insert("in".to_string(), Value::Object(parents));
         }
         let mut row = Map::new();
-        row.insert("requirement".to_string(), json!(self.requirement));
+        row.insert("requirement".to_string(), Value::String(self.requirement));
         row.insert("subject".to_string(), Value::Object(subject));
-        row.insert("check".to_string(), json!(self.check));
-        row.insert("passed".to_string(), json!(self.passed()));
+        row.insert("check".to_string(), Value::String(self.check));
+        row.insert("passed".to_string(), json!(passed));
         row.insert("cause".to_string(), json!(self.cause.name()));
-        row.insert("inputs".to_string(), Value::Array(self.inputs.clone()));
+        row.insert("inputs".to_string(), Value::Array(self.inputs));
         if let Some(message) = &self.message {
             row.insert(
                 "message".to_string(),
                 json!(crate::ops::message::one_line(message)),
             );
         }
-        if let Some(items) = self
-            .failed_items
-            .as_ref()
-            .filter(|_| self.check == "$min_subjects" || stash_kept())
-        {
-            row.insert("failed_items".to_string(), items.clone());
+        if let Some(items) = self.failed_items.filter(|_| keeps_items) {
+            row.insert("failed_items".to_string(), items);
         }
-        if let Some(failures) = self.failures.as_ref().filter(|_| !self.passed()) {
-            row.insert("failures".to_string(), failures.clone());
+        if let Some(failures) = self.failures.filter(|_| !passed) {
+            row.insert("failures".to_string(), failures);
         }
-        if let Some(assertions) = self.failed_assertions.as_ref().filter(|_| stash_kept()) {
-            row.insert("failed_assertions".to_string(), assertions.clone());
+        if let Some(assertions) = self.failed_assertions.filter(|_| stash_kept()) {
+            row.insert("failed_assertions".to_string(), assertions);
         }
         Value::Object(row)
     }
@@ -891,13 +889,13 @@ pub fn assemble_with(
         well_formed_rows.push(policy_row(policy));
     }
     let results: Vec<Value> = well_formed_rows
-        .iter()
-        .chain(&min_rows)
-        .chain(&unique_rows)
-        .chain(&ancestor_rows)
-        .chain(&applies_rows)
-        .chain(&check_rows)
-        .map(Row::to_json)
+        .into_iter()
+        .chain(min_rows)
+        .chain(unique_rows)
+        .chain(ancestor_rows)
+        .chain(applies_rows)
+        .chain(check_rows)
+        .map(Row::into_json)
         .collect();
     json!({
         "ergo": SPEC,
