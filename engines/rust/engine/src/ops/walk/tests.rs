@@ -3008,3 +3008,27 @@ fn every_distinct_over_a_field_of_the_kept_items_checks_each_value_of_the_field_
         assert_eq!(kept_row.rich, dotted_row.rich, "{kept}");
     }
 }
+
+#[test]
+fn a_root_read_through_the_items_key_is_read_before_any_item_when_the_list_is_empty() {
+    let Check::Walk(walk) = lowered("every items whose $params.m named by key is 1, if any, exists")
+    else {
+        panic!("not a walk");
+    };
+    let subject = json!({"items": []});
+    let input = json!({});
+    for (params, said) in [
+        (json!({}), vec![(Cause::Absent, "$params.m is missing")]),
+        (json!({"m": null}), vec![(Cause::Null, "$params.m is null")]),
+        (
+            json!({"m": 3}),
+            vec![(Cause::Unusable, "$params.m is 3, which isn't an object")],
+        ),
+        (json!({"m": {}}), vec![]),
+    ] {
+        let context = ctx(&subject, &input, Some(&params));
+        let roots = whose_roots(&walk, &outer(&context), false);
+        let got: Vec<(Cause, &str)> = roots.iter().map(|r| (r.cause, r.text.as_str())).collect();
+        assert_eq!(got, said, "{params}");
+    }
+}
