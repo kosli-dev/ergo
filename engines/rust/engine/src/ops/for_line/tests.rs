@@ -6099,6 +6099,19 @@ fn a_sentence_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of
     }
 }
 
+#[test]
+fn a_sum_of_a_field_named_like_the_line_alias_reads_the_alias() {
+    let scope = crate::lower::Scope::new().with_for_alias("d");
+    let check = crate::lower::lower_assertion(
+        &ergo_policy_sentences::parse_check("sum of d of tests whose kind is \"unit\" is 10")
+            .unwrap()
+            .assertions[0],
+        &scope,
+    )
+    .unwrap();
+    assert!(super::reads_alias(&check, "d"));
+}
+
 fn faults_before_any_item(
     for_line: &str,
     sentence: &str,
