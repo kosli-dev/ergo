@@ -834,9 +834,11 @@ _walk_root_clauses(check, subj) := _m_said_clauses(_m_said_sorted(_walk_root_sai
 
 _for_root_keys_said(check) := _once([_name_key_said(x) | some c in array.concat(_for_nested_conds(check), _for_line_whose_conds(check)); some x in _root_keys_unread(c)])
 
-_for_keyed_roots_said(check, subj) := [[f.cause, f.text] | some f in _keyed_root_faults(subj, _for_line_whose_conds(check))] if not _unreadable_input
+_for_keyed_roots_said(check, subj) := [[f.cause, f.text] | some f in _keyed_root_faults(subj, _keyed_whose_conds(check))] if not _unreadable_input
 
 else := []
+
+_keyed_whose_conds(check) := array.concat(_for_line_whose_conds(check), [c | check.op in _walk_ops; some c in object.get(check, "whose", [])])
 
 _keyed_root_faults(subj, whose) := _once([x[2] | some x in sort([[i, f.text, f] |
 	some c in whose
