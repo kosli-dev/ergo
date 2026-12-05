@@ -330,7 +330,7 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	f := _basic_form(side)
 	lw := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)
 	k := _tally_keep(side.kept, lw)
-	w := _walk(object.union(_walk_start({"path": side[f]}, subj), {"keep": [k.n, k.ks]}), _walk_keys(_tally_walked(side, side[f]), subj), true)
+	w := _tally_aliased(_walk(object.union(_walk_start({"path": side[f]}, subj), {"keep": [k.n, k.ks]}), _walk_keys(_tally_walked(side, side[f]), subj), true), side, subj)
 	kept_states := k.states | {fl | some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}
 	flaws := [_cond_flaw(c) | some c in side.whose]
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
@@ -345,6 +345,12 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 		"listed": {"name": _walk_name(side.kept.path, lw.walked), "values": [_walk_value(e.v, e, lw) | some e in lw.items], "locations": _walk_locations(lw)},
 	})
 }
+
+_tally_aliased(w, side, subj) := w if not side.alias_of
+
+else := object.union(w, {"items": [object.union(object.remove(e, ["v", "iv"]), {"v": v, "iv": v}) | some e in w.items; v := _tally_alias_value(side.alias_of, subj)]})
+
+_tally_alias_value(p, subj) := object.get({"v": _start_of(subj, p)}, array.concat(["v"], array.slice(p, 1, count(p))), _absent)
 
 _tally_read(subj, side, f, w, extra, seen) := r if {
 	flaws := [_cond_flaw(c) | some c in side.whose]

@@ -38,7 +38,8 @@ _basic_form(side) := f if {
 	is_object(side.kept)
 	object.get(side, "distinct", true) == true
 	some f in _tally_forms
-	object.keys(side) - {"distinct"} == {f, "whose", "text", "kept"}
+	object.keys(side) - {"distinct", "alias_of"} == {f, "whose", "text", "kept"}
+	is_array(object.get(side, "alias_of", []))
 	is_array(side[f])
 	is_array(side.whose)
 	is_string(side.text)
