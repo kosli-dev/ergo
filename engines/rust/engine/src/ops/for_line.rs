@@ -206,6 +206,25 @@ fn reads_alias_whole(check: &Check, alias: &str) -> bool {
     })
 }
 
+fn reads_into_alias(check: &Check, alias: &str) -> bool {
+    let into = |path: &Path| {
+        matches!(&path.start, Start::Alias(name) if name == alias) && !path.steps.is_empty()
+    };
+    nested_checks(check).into_iter().any(|inner| {
+        all_paths(inner)
+            .into_iter()
+            .chain(inner.paths())
+            .chain(super::lists::right_paths(inner))
+            .any(|path| {
+                into(path)
+                    || path.steps.iter().any(|step| match step {
+                        Step::Ref(reference) | Step::Field(reference) => into(reference),
+                        _ => false,
+                    })
+            })
+    })
+}
+
 fn sorts_by_alias(item: &Item, alias: &str) -> bool {
     matches!(&item.how, How::Pick { sorted: Some(sorted), .. } if reads_path(&sorted.path, alias))
 }
@@ -3243,31 +3262,39 @@ impl For {
     }
 
     fn item_roots(&self, depth: usize, ctx: &Ctx) -> Vec<Clause> {
-        let roots = |ctx: &Ctx| -> Vec<Clause> {
+        let alias = &self.items[depth].alias;
+        let roots = |ctx: &Ctx| -> Vec<(Clause, bool)> {
             let outer = outer_ctx(ctx);
             let whose: Vec<&Check> = self.items[depth + 1..]
                 .iter()
                 .flat_map(|item| item.whose.iter())
                 .collect();
+            let into = whose.iter().any(|check| reads_into_alias(check, alias));
             let mut said = super::message::root_clauses(&whose, &outer);
             said.extend(super::message::walked_root_clauses(&whose, &outer));
+            let mut said: Vec<(Clause, bool)> = said.into_iter().map(|root| (root, into)).collect();
             for sentence in &self.sentences {
-                said.extend(sentence_roots_said(&sentence.check, &outer));
+                let into = reads_into_alias(&sentence.check, alias);
+                said.extend(
+                    sentence_roots_said(&sentence.check, &outer)
+                        .into_iter()
+                        .map(|root| (root, into)),
+                );
             }
             said
         };
         let whole = ctx
             .aliases
-            .get(&self.items[depth].alias)
+            .get(alias)
             .is_some_and(|at| !at.value.is_object());
         let mut up = ctx.clone();
-        up.aliases.remove(&self.items[depth].alias);
+        up.aliases.remove(alias);
         let said = |root: &Clause| super::clause::text(std::slice::from_ref(root));
-        let before: Vec<String> = roots(&up).iter().map(said).collect();
+        let before: Vec<String> = roots(&up).iter().map(|(root, _)| said(root)).collect();
         let mut out: Vec<Clause> = Vec::new();
-        for root in roots(ctx) {
+        for (root, into) in roots(ctx) {
             let text = said(&root);
-            if !before.contains(&text) && !(whole && root.cause == Cause::NotAnObject) {
+            if !before.contains(&text) && !(whole && into && root.cause == Cause::NotAnObject) {
                 push_new(&mut out, Clause::said(root.cause, text));
             }
         }
