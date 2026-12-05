@@ -48,6 +48,48 @@ fn a_panicking_input_gives_its_index_and_never_a_shorter_list() {
     }
 }
 
+fn failing_from(first_failing: usize) -> impl Fn(usize) -> io::Result<()> {
+    move |chunk| {
+        if chunk >= first_failing {
+            Err(io::Error::other("no thread"))
+        } else {
+            Ok(())
+        }
+    }
+}
+
+#[test]
+fn a_chunk_that_cannot_start_gives_the_index_of_its_first_input_and_never_a_shorter_list() {
+    let inputs: Vec<u64> = (0..10).collect();
+    assert_eq!(
+        map_in_order_with(&inputs, 5, failing_from(2), |value| *value),
+        Err(4)
+    );
+    assert_eq!(
+        map_in_order_with(&inputs, 5, failing_from(4), |value| *value),
+        Err(8)
+    );
+}
+
+#[test]
+fn the_first_chunk_failing_to_start_gives_index_zero() {
+    let inputs: Vec<u64> = (0..10).collect();
+    assert_eq!(
+        map_in_order_with(&inputs, 3, failing_from(0), |value| *value),
+        Err(0)
+    );
+}
+
+#[test]
+fn a_panic_in_an_earlier_chunk_wins_over_a_later_chunk_that_cannot_start() {
+    let inputs: Vec<u64> = (0..10).collect();
+    let result = map_in_order_with(&inputs, 5, failing_from(3), |value| {
+        assert!(*value != 1, "input {value}");
+        *value
+    });
+    assert_eq!(result, Err(1));
+}
+
 #[test]
 fn results_equal_the_sequential_map() {
     let inputs: Vec<String> = (0..40).map(|n| format!("run {n}")).collect();

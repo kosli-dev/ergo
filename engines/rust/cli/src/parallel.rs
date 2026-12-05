@@ -1,4 +1,5 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::io;
 use std::thread;
 
 pub(crate) fn workers() -> usize {
@@ -8,6 +9,15 @@ pub(crate) fn workers() -> usize {
 pub(crate) fn map_in_order<T: Sync, R: Send>(
     items: &[T],
     workers: usize,
+    f: impl Fn(&T) -> R + Sync,
+) -> Result<Vec<R>, usize> {
+    map_in_order_with(items, workers, |_| Ok(()), f)
+}
+
+fn map_in_order_with<T: Sync, R: Send>(
+    items: &[T],
+    workers: usize,
+    allow_start: impl Fn(usize) -> io::Result<()>,
     f: impl Fn(&T) -> R + Sync,
 ) -> Result<Vec<R>, usize> {
     if items.is_empty() {
@@ -21,11 +31,15 @@ pub(crate) fn map_in_order<T: Sync, R: Send>(
             .enumerate()
             .map(|(chunk, part)| {
                 let start = chunk * size;
-                (start, scope.spawn(move || map_chunk(part, start, f)))
+                let _ = &allow_start;
+                let _ = chunk;
+                let handle: io::Result<_> = Ok(scope.spawn(move || map_chunk(part, start, f)));
+                (start, handle)
             })
             .collect();
         let mut results = Vec::with_capacity(items.len());
         for (start, handle) in handles {
+            let handle = handle.map_err(|_| start)?;
             results.extend(handle.join().unwrap_or(Err(start))?);
         }
         Ok(results)
