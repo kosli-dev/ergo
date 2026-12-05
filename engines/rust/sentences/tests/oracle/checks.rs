@@ -15257,6 +15257,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every ys as y, every xs whose v is 1, if any, as x",
+        "every ys as y, every xs whose v is 1, if any, as x",
+        &[],
+        &[],
+    ),
+    (
         "every ws as w, every w.ys whose n is at least count of w.rv, if any, as y",
         "every ws as w, every w.ys whose n is at least count of w.rv, if any, as y",
         &[],

@@ -296,14 +296,15 @@ _for_second_roots(check, subj) := _once([{"i": e.i, "fl": fl, "ms": ms, "raw": [
 	w := _for_walk(item, subj, _for_names)
 	outer := _walk_root_msgs(check, subj)
 	whose := _marked_whose(object.get(check.items[1], "whose", []))
-	conds := array.concat(whose, array.concat(_for_sentence_conds(check), _for_nested_conds(check)))
+	sentence := _for_sentence_conds(check)
+	conds := array.concat(whose, array.concat(sentence, _for_nested_conds(check)))
 	some e in w.items
 	wh := _for_whose(item, e, _for_names)
 	wh.undecided == []
 	wh.kept
 	names := _bound(_for_names, item.as, e.v, _walk_at(w, e))
 	some j, c in conds
-	keys := _for_second_keys_said(check, subj, c, j < count(whose)) with input as {"ergo/names": names}
+	keys := _for_second_keys_said(check, subj, c, _for_second_keyed(j, count(whose), count(whose) + count(sentence))) with input as {"ergo/names": names}
 	root := _second_root(subj, c) with input as {"ergo/names": names}
 	fl := _second_flaw(root, keys)
 	fl != ""
@@ -320,6 +321,10 @@ _for_second_keys_said(check, subj, c, true) := [_name_key_said(k) |
 ]
 
 _for_second_keys_said(_, _, _, false) := []
+
+_for_second_keyed(j, nw, ns) := j < nw if j < ns
+
+else := true
 
 _for_second_has_items(check, subj) if _for_walk(object.remove(check.items[1], ["whose", "pick"]), subj, _for_names).items != []
 
