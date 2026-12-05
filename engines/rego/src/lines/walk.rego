@@ -529,8 +529,9 @@ _walk_split_judgement(check, w, e, conds, path) := {"kept": kept, "passed": pass
 }
 
 _walk_field_inputs(check, w, judged) := [{"name": check.field.name, "value": [_walk_value(f.v, f, w) | some f in kept], "locations": [_walk_at(w, f) | some f in kept]}] if {
+	_walk_field_source(check).from == "item"
 	kept := [e | some i, e in w.items; judged[i].kept; judged[i].decided]
-}
+} else := []
 
 _focus_entry(e) := object.union(object.remove(e, ["i", "iv", "r"]), {"i": e.c, "iv": e.v, "r": []}) if {
 	e.r != []

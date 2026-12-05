@@ -14,8 +14,6 @@ known_differences := {
 	"derived / an every or some whose whose reads a root from $input through a key the item holds fails on the root, said once, when each item reads fine / the root is missing",
 	"derived / an every or some whose whose reads a root from $input through a key the item holds fails on the root, said once, when each item reads fine / the root is null",
 	"derived / an every or some whose whose reads a root from $params through a key the item holds fails on the root, said once, when each item reads fine / the root is null",
-	"field_of / a field in front of a list with whose and a list along the field, named like a for alias, is the alias, which shadows the field of the same name / the alias holds the sha the phrase wants, and the commit of the kept pull request does not",
-	"field_of / a field in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is the text the phrase wants, and the unit test's own field isn't",
 	"field_of / a field with a dot in front of a list with whose and a list along the field, named like a for alias, reads the field and not the alias / the commit of the kept pull request is ok, and the alias holds a sha that is not",
 	"field_of / a tally of a field in front of a list with a whose reads a for line's alias in the whose once for each of the line's items, as the tally of the items does / the alias is the kind of one test, so each tally passes, and the row shows the line's list and the list the whose walks",
 	"field_of / a tally of a field in front of a list with a whose, named like a for alias, is the alias, which shadows a field with the same name / the alias is read on each of the two unit tests, so the count is two and the check passes",
