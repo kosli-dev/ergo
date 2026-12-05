@@ -239,6 +239,18 @@ fn a_sentence_that_reads_the_alias_of_an_empty_list_a_for_line_tolerates_has_not
 }
 
 #[test]
+fn a_that_keyed_by_an_earlier_alias_fails_on_an_empty_later_list() {
+    let subject = json!({"xs": [], "ys": ["a"], "zw": [{"k": 1}, 5]});
+    let row = row_with(
+        "every ys as y, every xs, if any, as x",
+        json!("count of zw.k that is in $params.m named by y is at most x.n"),
+        subject,
+        json!({"m": {"a": [1]}}),
+    );
+    assert_eq!(row["cause"], "not_an_object");
+}
+
+#[test]
 fn an_empty_first_list_a_for_line_tolerates_still_runs_the_sentences_that_dont_read_it() {
     let approvers = json!([{"u": "ada"}, {"u": "g", "state": "REJECTED"}]);
     for line in [
