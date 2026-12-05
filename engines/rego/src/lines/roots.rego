@@ -892,7 +892,7 @@ _keyed_off_start(p) if _builtin(p)
 
 _keyed_root_fault(subj, p) := fs[0] if {
 	k := _keyed_plain_end(p)
-	fs := [f | some j in numbers.range(2, k); f := _keyed_prefix_fault(subj, p, j, k)]
+	fs := [f | some j in numbers.range(2, _keyed_read_end(p, k)); f := _keyed_prefix_fault(subj, p, j, k)]
 	count(fs) > 0
 }
 
@@ -908,14 +908,19 @@ _keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": _name_key_said([_inp
 	_keyed_prefix_stops(j, k, v)
 }
 
+_keyed_read_end(p, k) := _keyed_item_at(p) if _keyed_root_path(p)
+
+else := k
+
 _keyed_state_value := {"absent": _absent, "null": null}
 
 _keyed_named(p, j, k, st) := _as_subject_part(array.slice(p, 0, k)) if {
 	st == "absent"
+	j <= k
 	_builtin(p)
 } else := _as_subject_part(array.slice(p, 0, j))
 
-_keyed_prefix_stops(j, k, _) if j == k
+_keyed_prefix_stops(j, k, _) if j >= k
 
 _keyed_prefix_stops(j, k, v) if {
 	j < k
