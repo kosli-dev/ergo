@@ -2681,8 +2681,36 @@ fn a_field_with_a_dot_in_front_of_a_tally_list_reads_the_items_own_field_and_not
 }
 
 #[test]
-fn a_bare_field_in_front_of_a_tally_list_named_like_a_for_alias_is_still_refused() {
-    let tree = s::parse_check("count of d of tests whose kind is \"unit\" is 2").unwrap();
+fn a_count_of_a_bare_field_named_like_a_for_alias_counts_the_kept_items() {
+    let input = json!({"things": [{"id": "t", "envs": ["passed"], "tests": [
+        {"kind": "unit"},
+        {"kind": "unit"},
+        {"kind": "e2e"},
+    ]}]});
+    let alias = Located {
+        value: &input["things"][0]["envs"][0],
+        location: Location::input_root()
+            .key("things")
+            .index(0)
+            .key("envs")
+            .index(0),
+    };
+    let scope = Scope::new().with_for_alias("d");
+    for (sentence, cause) in [
+        ("count of d of tests whose kind is \"unit\" is 2", Cause::Satisfied),
+        ("count of d of tests whose kind is \"unit\" is 3", Cause::Value),
+    ] {
+        assert_eq!(
+            verdict_in(&scope, sentence, &input, &[("d", alias.clone())]).cause,
+            cause,
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn a_sum_of_a_bare_field_named_like_a_for_alias_is_still_refused() {
+    let tree = s::parse_check("sum of d of tests whose kind is \"unit\" is 2").unwrap();
     let scope = Scope::new().with_for_alias("d");
     let refused = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap_err();
     assert!(
