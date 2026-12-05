@@ -617,7 +617,49 @@ _root_keyed_state(p) := _ref_state(p) if _builtin(p)
 
 else := _any_read_state(object.get(input, ["ergo/names", "ergo/subject"], null), _as_subject_part(p))
 
-_walk_root_flaw(check, subj) := _worst_of(states) if {
+_walk_root_flaw(check, subj) := _walk_root_flaw_of(_for_without(check, check.items[1].as), subj) if {
+	_for_later_none_kept(check, subj)
+} else := _walk_root_flaw_of(check, subj)
+
+_for_later_none_kept(check, subj) if {
+	check.op == "for"
+	count(check.items) == 2
+	check.items[1].if_any == true
+	w := _for_walk(check.items[0], subj, _for_names)
+	object.get(w, "fails", []) == []
+	_walk_stop(w) == []
+	every e in w.items {
+		_for_later_empty_under(check, subj, w, e)
+	}
+}
+
+_for_later_empty_under(check, _, _, e) if {
+	wh := _for_whose(check.items[0], e, _for_names)
+	wh.undecided == []
+	not wh.kept
+}
+
+_for_later_empty_under(check, subj, w, e) if {
+	first := check.items[0]
+	wh := _for_whose(first, e, _for_names)
+	wh.undecided == []
+	wh.kept
+	names := _bound(_for_names, first.as, e.v, _walk_at(w, e))
+	later := _for_walk(check.items[1], subj, names)
+	object.get(later, "fails", []) == []
+	_walk_stop(later) == []
+	every x in later.items {
+		_for_later_item_left_out(check.items[1], x, names)
+	}
+}
+
+_for_later_item_left_out(item, x, names) if {
+	wh := _for_whose(item, x, names)
+	wh.undecided == []
+	not wh.kept
+}
+
+_walk_root_flaw_of(check, subj) := _worst_of(states) if {
 	states := ({fl | some c in array.concat(_walk_root_conds(check), _text_leaf_flawed(check, subj)); fl := _root_read_flaw(subj, c); fl != ""} | {x[0] | some x in _for_root_keys_said(check)}) | {x[0] | some x in _for_keyed_roots_said(check, subj)}
 	count(states) > 0
 } else := "value" if {

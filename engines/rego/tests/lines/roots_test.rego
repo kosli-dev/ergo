@@ -102,6 +102,25 @@ test_a_that_reading_the_later_alias_has_no_root_flaw_when_the_later_list_has_no_
 	ergo._walk_root_flaw(that_reading_later_alias, {"xs": [], "ys": ["a"], "zw": [{"k": 1}, 5]}) == "" with data.ergo_params as {"m": {"a": {"a": [1]}}} with input as {"ergo/names": {"ergo/subject": {"xs": [], "ys": ["a"], "zw": [{"k": 1}, 5]}}}
 }
 
+test_a_that_reading_the_later_alias_still_has_its_root_flaw_when_the_later_list_has_an_item if {
+	subj := {"xs": ["a"], "ys": ["a"], "zw": [{"k": 1}, 5]}
+	ergo._walk_root_flaw(that_reading_later_alias, subj) != "" with data.ergo_params as {"m": {"a": {"a": [1]}}} with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
+test_a_that_reading_the_later_alias_still_has_its_root_flaw_when_the_later_list_keeps_no_item_by_a_whose_it_cant_judge if {
+	subj := {"xs": [{"v": 1}], "ys": ["a"], "zw": [{"k": 1}, 5]}
+	later := object.union(that_reading_later_alias.items[1], {"whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": {"literal": "a"}}]})
+	check := object.union(that_reading_later_alias, {"items": [that_reading_later_alias.items[0], later]})
+	ergo._walk_root_flaw(check, subj) != "" with data.ergo_params as {"m": {"a": {"a": [1]}}} with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
+test_a_that_reading_the_later_alias_has_no_root_flaw_when_a_whose_leaves_out_every_later_item if {
+	subj := {"xs": [{"v": "b"}], "ys": ["a"], "zw": [{"k": 1}, 5]}
+	later := object.union(that_reading_later_alias.items[1], {"whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": {"literal": "a"}}]})
+	check := object.union(that_reading_later_alias, {"items": [that_reading_later_alias.items[0], later]})
+	ergo._walk_root_flaw(check, subj) == "" with data.ergo_params as {"m": {"a": {"a": [1]}}} with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
 test_a_list_after_is_in_ignoring_case_in_a_one_line_every_is_a_root_read_before_any_item if {
 	field := {"op": "compare", "cmp": "in", "left": ["x"], "right": [`${"alias":"","n":-1,"of":null,"old":true}`, "ys"], "ignoring": "case"}
 	every_field := {"op": "every", "path": ["xs", "x"], "check": field, "whose": [], "if_any": true}
