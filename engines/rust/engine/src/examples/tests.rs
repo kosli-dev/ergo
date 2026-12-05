@@ -2275,3 +2275,62 @@ fn a_sentence_is_not_shown_by_a_cause_that_changes_while_the_row_still_fails() {
         ]
     );
 }
+
+fn reduced_rounds(policy: &Value, examples: &[Example], vary: Vary) -> Results {
+    let build = |run: &Example| crate::report(&run.input, policy, &run.params);
+    let mut first = runs(examples);
+    first.extend(crate::vary::inputs(examples, vary));
+    let first: Vec<Value> = first.iter().map(build).collect();
+    let plan = crate::vary::Plan::of(policy, examples, vary, &first);
+    let second: Vec<crate::vary::ChangeFindings> = plan
+        .runs()
+        .iter()
+        .enumerate()
+        .filter_map(|(at, run)| plan.findings_of(at, &build(run)))
+        .collect();
+    let third: Vec<Value> = part_runs(policy, examples, &first)
+        .iter()
+        .map(|one| crate::report(&one.run.input, &one.policy, &one.run.params))
+        .collect();
+    data_from(policy, examples, &first, &second, &third)
+}
+
+#[test]
+fn the_data_from_each_change_reduced_alone_is_the_data_from_every_report() {
+    let approvals = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"pr": {"from": "pull_requests", "identified_by": "number"}},
+        "requirements": {"approved": {"subject": "pr", "checks": {"two": "count of approvers is 2"}}},
+        "tests": {"examples": [{
+            "name": "two",
+            "input": {"pull_requests": [{"number": 7, "approvers": ["ann", "bob"]}]},
+            "outcome": [{"approved": ["pr 7 passes two"]}]
+        }]}
+    });
+    let cases = [
+        (approvals, Vary::Read, true),
+        (cli_policy(vary_examples()), Vary::All, false),
+        (
+            reviewed_policy(json!([pull_request(
+                "only the authors hold",
+                7,
+                true,
+                false,
+                true
+            )])),
+            Vary::Read,
+            false,
+        ),
+    ];
+    for (policy, vary, finds) in cases {
+        let examples = read(&policy, true).unwrap();
+        let every = data(
+            &policy,
+            &examples,
+            vary,
+            &every_report(&policy, &examples, vary),
+        );
+        assert_eq!(every.findings.is_empty(), !finds);
+        assert_eq!(reduced_rounds(&policy, &examples, vary), every);
+    }
+}

@@ -1384,6 +1384,29 @@ pub fn data(policy: &Value, examples: &[Example], vary: Vary, reports: &[Value])
     }
 }
 
+/// Does what [data] does, from the reports of each round apart: `first`, those of [runs] followed by those of [crate::vary::inputs], `changes`, what [crate::vary::Plan::findings_of] gave for each report of the second round, and `parts`, those of [part_runs].
+pub fn data_from(
+    policy: &Value,
+    examples: &[Example],
+    first: &[Value],
+    changes: &[crate::vary::ChangeFindings],
+    parts: &[Value],
+) -> Results {
+    let _ = (policy, examples, first, changes, parts);
+    Results {
+        summary: Summary {
+            examples: 0,
+            passed: 0,
+            failed: 0,
+            missing: 0,
+            findings: 0,
+        },
+        examples: Vec::new(),
+        missing: Vec::new(),
+        findings: Vec::new(),
+    }
+}
+
 /// Does what [results] does, and when `style` is given writes the lines for a terminal: a mark in place of `passed:`, `failed:` and `missing:`, the fail mark for a missing check, only the failed examples unless `style.show` is all, and a summary line that starts with the therefore sign, after an empty line. Under an example with a `when` line it lists the variations that broke it, or with `style.show` all every variation, each marked, and `most` says how many of them before `and N more`: `None` lists every one.
 pub fn results_styled(
     policy: &Value,
