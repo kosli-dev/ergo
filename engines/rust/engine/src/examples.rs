@@ -1,5 +1,6 @@
 //! Experimental: reads the examples of a policy and checks each one's outcome against its report.
 
+use crate::Shape;
 use crate::outcome::{self, Item, Region, heading, requirement_line};
 use crate::pretty::{Mark, Show, Style, escape};
 use ergo_policy_sentences::{
@@ -329,11 +330,21 @@ struct Line {
     parents: Vec<(String, Value)>,
 }
 
-fn read_line(text: &str, requirement: &str, policy: &Value) -> Result<Line, String> {
-    read_line_with(text, requirement, policy, None)
+fn read_line(
+    text: &str,
+    requirement: &str,
+    policy: &Value,
+    policy_shape: &Shape,
+) -> Result<Line, String> {
+    read_line_with(text, requirement, policy, policy_shape, None)
 }
 
-fn names_an_unknown_check(text: &str, requirement: &str, policy: &Value) -> bool {
+fn names_an_unknown_check(
+    text: &str,
+    requirement: &str,
+    policy: &Value,
+    policy_shape: &Shape,
+) -> bool {
     let head = text.find(" because ").map_or(text, |at| &text[..at]);
     let head = head.find(" with cause").map_or(head, |at| &head[..at]);
     let Some(check) = [" passes ", " fails "]
@@ -342,13 +353,14 @@ fn names_an_unknown_check(text: &str, requirement: &str, policy: &Value) -> bool
     else {
         return false;
     };
-    read_line_with(text, requirement, policy, Some(check)).is_ok()
+    read_line_with(text, requirement, policy, policy_shape, Some(check)).is_ok()
 }
 
 fn read_line_with(
     text: &str,
     requirement: &str,
     policy: &Value,
+    policy_shape: &Shape,
     also: Option<&str>,
 ) -> Result<Line, String> {
     let mut checks = outcome::names(&policy["requirements"][requirement]["checks"]);
@@ -361,9 +373,9 @@ fn read_line_with(
             .unwrap_or_default(),
         &outcome::names(&policy["subjects"]),
         &checks,
-        &crate::ids_by_position(policy),
+        &policy_shape.positions,
     )?;
-    let ancestors = crate::ancestors(policy, &line.subject);
+    let ancestors = policy_shape.ancestors(&line.subject);
     let named: Vec<&String> = line.parents.iter().map(|(name, _)| name).collect();
     let no_parent_at_all = line.id.is_none() && named.is_empty();
     if named != ancestors.iter().collect::<Vec<_>>() && !no_parent_at_all {
@@ -557,7 +569,7 @@ fn not_a_status_line(text: &str) -> String {
     )
 }
 
-fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
+fn unreadable(outcome: &Value, policy: &Value, policy_shape: &Shape) -> Vec<String> {
     let items = match shape(outcome) {
         Ok(items) => items,
         Err(problem) => return vec![problem],
@@ -580,7 +592,7 @@ fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
                 }
                 Ok(Some((name, _))) => {
                     for text in group {
-                        if let Err(reason) = read_line(text, name, policy) {
+                        if let Err(reason) = read_line(text, name, policy, policy_shape) {
                             problems.push(format!("can't read the line '{text}': {reason}"));
                         }
                     }
@@ -593,6 +605,7 @@ fn unreadable(outcome: &Value, policy: &Value) -> Vec<String> {
 
 fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Checked {
     let mut checked = Checked::default();
+    let policy_shape = Shape::of(policy);
     let rows = report["results"]
         .as_array()
         .map(Vec::as_slice)
@@ -610,7 +623,9 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
         }
     }
     if !checked.problems.is_empty() {
-        checked.problems.extend(unreadable(outcome, policy));
+        checked
+            .problems
+            .extend(unreadable(outcome, policy, &policy_shape));
         return checked;
     }
     checked.expected = match shape(outcome) {
@@ -675,10 +690,10 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
                     Ok(Some((name, None))) => name,
                 };
                 for text in group {
-                    match read_line(text, name, policy) {
+                    match read_line(text, name, policy, &policy_shape) {
                         Ok(line) => lines.push(line),
                         Err(reason) => {
-                            if names_an_unknown_check(text, name, policy) {
+                            if names_an_unknown_check(text, name, policy, &policy_shape) {
                                 region.listed.insert(name.to_string());
                             }
                             problems.push(format!("can't read the line '{text}': {reason}"));
@@ -712,7 +727,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
                     &line.subject,
                     line.id.as_ref(),
                     &line.parents,
-                    &crate::ids_by_position(policy)
+                    &policy_shape.positions
                 ),
                 line.check,
                 line.requirement
@@ -750,7 +765,7 @@ fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Ch
         if row["passed"] == true || out_of_scope || !covered || again {
             continue;
         }
-        match outcome::line_for(row, policy) {
+        match outcome::line_for_in(row, policy, &policy_shape) {
             Err(reason) => problems.push(format!("can't check this yet: {reason}")),
             Ok(Some(line)) if !lines.iter().any(|l| !l.passes && same_row(row, l)) => {
                 checked

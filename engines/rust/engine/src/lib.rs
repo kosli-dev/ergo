@@ -177,11 +177,41 @@ pub(crate) fn ids_by_place(policy: &Value) -> BTreeSet<String> {
         .collect()
 }
 
+pub(crate) struct Shape {
+    pub(crate) positions: BTreeSet<String>,
+    chains: BTreeMap<String, Vec<String>>,
+}
+
+impl Shape {
+    pub(crate) fn of(policy: &Value) -> Shape {
+        let read = Policy::read(policy);
+        let reading = reading::Reading::of(&read);
+        let positions = positions_in(&reading);
+        let chains = reading
+            .infos
+            .keys()
+            .map(|name| {
+                let mut chain = subjects::chain_of(&reading, name);
+                chain.reverse();
+                (name.clone(), chain)
+            })
+            .collect();
+        Shape { positions, chains }
+    }
+
+    pub(crate) fn ancestors(&self, subject: &str) -> Vec<String> {
+        self.chains.get(subject).cloned().unwrap_or_default()
+    }
+}
+
 /// The subjects of `policy` whose id comes from `its position`, their own or
 /// the one of the subject they narrow.
 pub fn ids_by_position(policy: &Value) -> BTreeSet<String> {
     let read = Policy::read(policy);
-    let reading = reading::Reading::of(&read);
+    positions_in(&reading::Reading::of(&read))
+}
+
+fn positions_in(reading: &reading::Reading) -> BTreeSet<String> {
     reading
         .infos
         .keys()

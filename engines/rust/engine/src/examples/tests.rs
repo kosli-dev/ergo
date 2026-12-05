@@ -1,4 +1,5 @@
 use super::*;
+use crate::Shape;
 
 fn tried(changed: &str, problems: &[&str]) -> VariationResult {
     VariationResult {
@@ -745,7 +746,8 @@ fn the_data_of_an_example_with_a_when_line_keeps_every_variation_and_no_cap() {
 }
 
 fn agrees_with(text: &str, row: Value) -> bool {
-    let line = read_line(text, "four_eyes", &two_deployments_policy()).unwrap();
+    let policy = two_deployments_policy();
+    let line = read_line(text, "four_eyes", &policy, &Shape::of(&policy)).unwrap();
     agrees(&row, &line)
 }
 
