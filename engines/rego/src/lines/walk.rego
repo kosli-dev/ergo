@@ -62,11 +62,16 @@ _walk_read_row(check, subj) := _key_listed({"cause": state, "inputs": _merged_in
 	not _walk_keys({"path": p}, subj)
 }
 
-_walk_field_source(check) := {"from": "item", "path": check.path, "steps": check.field.path} if check.field
+_walk_field_source(check) := {"from": "alias", "path": [check.field.path[0]], "steps": array.slice(check.field.path, 1, count(check.field.path))} if {
+	_named(check.field.path)
+	not _builtin(check.field.path)
+	not _part_start(check.field.path)
+} else := {"from": "item", "path": check.path, "steps": check.field.path} if check.field
 
-_walk_read_path(check) := array.concat(src.path, _s_steps_after(src.steps)) if src := _walk_field_source(check)
-
-else := check.path
+_walk_read_path(check) := array.concat(src.path, _s_steps_after(src.steps)) if {
+	src := _walk_field_source(check)
+	src.from == "item"
+} else := check.path
 
 _walk_read_row(check, subj) := {"cause": cause, "inputs": inputs, "failed": failed, "fails": fails, "empty": _walk_none(listed, cause)} if {
 	keys := _walk_keys(check, subj)
@@ -95,12 +100,20 @@ _walk_along(check, subj, listed) := {"w": w, "judged": _walk_judged(check, w)} i
 	j := _walk_judged(object.remove(check, ["distinct"]), listed)
 	ks := {e.i | some k, e in listed.items; j[k].kept; j[k].decided}
 	found := _walk_kept(_walk_start(check, subj), _walk_keys({"path": _walk_read_path(check)}, subj), check.if_any == true, n, ks)
-	w := object.union(found, {"items": [x | some e in listed.items; some x in _walk_along_items(e, ks, found)]})
+	src := _walk_field_source(check)
+	w := object.union(found, {"items": [x | some e in listed.items; some x in _walk_along_items(e, ks, found, _walk_along_from(src, subj))]})
 } else := {"w": listed, "judged": _walk_judged(check, listed)}
 
-_walk_along_items(e, ks, _) := [e] if not e.i in ks
+_walk_along_items(e, ks, _, _) := [e] if not e.i in ks
 
-_walk_along_items(e, ks, found) := [object.union(x, {"along": true}) | some x in found.items; array.slice(x.i, 0, count(e.i)) == e.i] if e.i in ks
+_walk_along_items(e, ks, found, from) := [object.union(x, from) | some x in found.items; array.slice(x.i, 0, count(e.i)) == e.i] if e.i in ks
+
+_walk_along_from(src, _) := {"along": true} if src.from == "item"
+
+_walk_along_from(src, subj) := {"along": true, "r": p, "v": object.get({"v": _start_of(subj, p)}, array.concat(["v"], src.steps), _absent), "alias_at": _joined(_start_at(p), src.steps)} if {
+	src.from == "alias"
+	p := array.concat(src.path, src.steps)
+}
 
 default _walk_none(_, _) := false
 
@@ -294,7 +307,9 @@ _walk_base(path) := base if base := _start_at(path)
 
 else := ""
 
-_walk_at(w, e) := _joined(w.trail[0].a, array.slice(e.c, count(w.trail[0].c), count(e.c))) if not _walk_marked(e.v)
+_walk_at(w, e) := e.alias_at if "alias_at" in object.keys(e)
+
+else := _joined(w.trail[0].a, array.slice(e.c, count(w.trail[0].c), count(e.c))) if not _walk_marked(e.v)
 
 else := _pointer(w.trail[0].a, w.trail[0].v, array.slice(e.c, count(w.trail[0].c), count(e.c)))
 
