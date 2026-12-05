@@ -2732,18 +2732,9 @@ fn a_sum_of_a_bare_field_named_like_a_for_alias_adds_the_alias_once_per_kept_ite
     };
     let scope = Scope::new().with_for_alias("d");
     for (sentence, cause) in [
-        (
-            "sum of d of tests whose kind is \"unit\" is 15",
-            Cause::Satisfied,
-        ),
-        (
-            "sum of d of tests whose kind is \"unit\" is 3",
-            Cause::Value,
-        ),
-        (
-            "sum of d of tests whose kind is \"e2e\" is 5",
-            Cause::Satisfied,
-        ),
+        ("sum of d of tests whose kind is \"unit\" is 15", Cause::Satisfied),
+        ("sum of d of tests whose kind is \"unit\" is 3", Cause::Value),
+        ("sum of d of tests whose kind is \"e2e\" is 5", Cause::Satisfied),
     ] {
         assert_eq!(
             verdict_in(&scope, sentence, &input, &[("d", alias.clone())]).cause,
