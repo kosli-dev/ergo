@@ -1030,7 +1030,7 @@ pub(crate) fn walk_too_long_before(
         .then(|| "every and some over more than ten steps aren't supported yet".to_string())
 }
 
-fn names_a_for_alias(field: &s::FieldOf, scope: &Scope) -> bool {
+pub(crate) fn names_a_for_alias(field: &s::FieldOf, scope: &Scope) -> bool {
     matches!(&field.path.start, s::Start::Field { key, dot: false } if scope.aliases().contains(key))
 }
 

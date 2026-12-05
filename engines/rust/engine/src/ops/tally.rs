@@ -1312,9 +1312,11 @@ fn lower_counted(
             problems.extend(found);
         }
         let dotted = matches!(field.path.start, s::Start::Field { dot: true, .. });
+        let aliased = matches!(kind, Kind::Count) && crate::lower::names_a_for_alias(field, scope);
         let read = match item.left_path(&written) {
-            Ok(read) if read.start == path::Start::Subject => Some(read),
-            Ok(read) if dotted && read.start == path::Start::Own => Some(read),
+            _ if aliased => Some(Vec::new()),
+            Ok(read) if read.start == path::Start::Subject => Some(read.steps),
+            Ok(read) if dotted && read.start == path::Start::Own => Some(read.steps),
             Ok(_) => {
                 problems.push(format!(
                     "{}{}",
@@ -1340,7 +1342,7 @@ fn lower_counted(
         );
         if let (Some(list), Some(read)) = (path.take(), read) {
             let mut kept = list.clone();
-            kept.steps.extend(read.steps);
+            kept.steps.extend(read);
             path = Some(kept);
             keep = Some(Keep {
                 name,

@@ -2697,8 +2697,14 @@ fn a_count_of_a_bare_field_named_like_a_for_alias_counts_the_kept_items() {
     };
     let scope = Scope::new().with_for_alias("d");
     for (sentence, cause) in [
-        ("count of d of tests whose kind is \"unit\" is 2", Cause::Satisfied),
-        ("count of d of tests whose kind is \"unit\" is 3", Cause::Value),
+        (
+            "count of d of tests whose kind is \"unit\" is 2",
+            Cause::Satisfied,
+        ),
+        (
+            "count of d of tests whose kind is \"unit\" is 3",
+            Cause::Value,
+        ),
     ] {
         assert_eq!(
             verdict_in(&scope, sentence, &input, &[("d", alias.clone())]).cause,
