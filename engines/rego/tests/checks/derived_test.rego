@@ -312,3 +312,12 @@ test_a_tally_of_a_field_of_the_items_a_whose_keeps_over_a_list_that_is_missing_n
 		_kept_tally(`sum of n of tests whose kind is "unit" is 2`, subj).states == items
 	}
 }
+
+test_a_sum_that_reads_an_alias_adds_up_the_alias_once_for_each_kept_item if {
+	subj := {"tests": [{"kind": "unit", "d": 1}, {"kind": "lint", "d": 1}, {"kind": "unit", "d": 1}]}
+	side := {"sum_of": ["tests"], "alias_of": ["$d"], "whose": [], "text": "sum of d of tests", "kept": {"path": ["tests"], "whose": [{"op": "equals", "path": ["kind"], "value": "unit"}], "name": "d of tests"}}
+	ergo._tally(subj, side).value == 10 with input as {"ergo/names": {"d": 5}}
+	deep := object.union(side, {"alias_of": ["$d", "n"]})
+	ergo._tally(subj, deep).value == 6 with input as {"ergo/names": {"d": {"n": 3}}}
+	ergo._tally(subj, deep).states == {"absent"} with input as {"ergo/names": {"d": {}}}
+}
