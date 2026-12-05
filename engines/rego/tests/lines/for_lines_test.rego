@@ -551,3 +551,11 @@ test_a_tally_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_ow
 	ergo._tally_named(check, side)
 	[i.name | some i in ergo._tally_kept_inputs(check, subj, side)] == ["tests[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 }
+
+test_a_sum_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_own_on_the_for_row if {
+	check := ergo._s_written_check({"for": "every envs as d", "assert": `sum of d of tests whose kind is "unit" is 2`})
+	side := check.checks[0].left
+	subj := {"envs": [5], "tests": [{"kind": "unit", "d": 1}, {"kind": "unit", "d": 1}]}
+	ergo._tally_named(check, side)
+	[i.name | some i in ergo._tally_kept_inputs(check, subj, side)] == ["tests[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
