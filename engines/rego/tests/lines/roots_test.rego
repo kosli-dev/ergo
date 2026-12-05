@@ -96,6 +96,12 @@ test_a_root_list_after_is_in_ignoring_case_stands_in_for_text_so_an_item_whose_o
 	ergo._root_stand_in(object.union(field, {"cmp": "not_in"})).cmp == "eq"
 }
 
+that_reading_later_alias := {"checks": [{"cmp": "lte", "left": {"count_of": ["zw", "k"], "text": "count of zw.k that is in $params.m named by y named by x", "whose": [{"cmp": "in", "left": [], "op": "compare", "right": ["$$params", "m", {"named_by": "y"}, {"named_by": "x"}]}]}, "op": "compare", "right": {"literal": 5}}], "assertions": ["count of zw.k that is in $params.m named by y named by x is at most 5"], "items": [{"as": "y", "if_any": false, "path": ["ys"], "q": "every", "whose": []}, {"as": "x", "if_any": true, "path": ["xs"], "q": "every", "whose": []}], "op": "for"}
+
+test_a_that_reading_the_later_alias_has_no_root_flaw_when_the_later_list_has_no_item if {
+	ergo._walk_root_flaw(that_reading_later_alias, {"xs": [], "ys": ["a"], "zw": [{"k": 1}, 5]}) == "" with data.ergo_params as {"m": {"a": {"a": [1]}}} with input as {"ergo/names": {"ergo/subject": {"xs": [], "ys": ["a"], "zw": [{"k": 1}, 5]}}}
+}
+
 test_a_list_after_is_in_ignoring_case_in_a_one_line_every_is_a_root_read_before_any_item if {
 	field := {"op": "compare", "cmp": "in", "left": ["x"], "right": [`${"alias":"","n":-1,"of":null,"old":true}`, "ys"], "ignoring": "case"}
 	every_field := {"op": "every", "path": ["xs", "x"], "check": field, "whose": [], "if_any": true}
