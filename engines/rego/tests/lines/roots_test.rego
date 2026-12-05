@@ -805,6 +805,19 @@ test_a_key_from_params_in_front_of_the_items_key_keeps_the_root_read_before_any_
 	}
 }
 
+test_a_bound_line_alias_in_front_of_the_items_key_reads_the_root_before_any_item_of_the_walked_list if {
+	pr := {"key": "a", "tests": []}
+	every p in [
+		["$$params", "m", {"named_by": "x"}, {"named_by_field": "key"}],
+		["$$params", "m", {"named_by": "x"}, {"ref": ["$$params", "k"]}, {"named_by_field": "key"}],
+		["$$params", "m", {"ref": ["$$params", "k"]}, {"named_by": "x"}, {"named_by_field": "key"}],
+	] {
+		ergo._keyed_root_path(p) with input as {"ergo/names": {"ergo/subject": pr, "x": "a"}} with data.ergo_params as {"k": "a"}
+		ergo._keyed_root_fault(pr, p) == {"cause": "absent", "text": "$params.m is missing"} with input as {"ergo/names": {"ergo/subject": pr, "x": "a"}} with data.ergo_params as {"k": "a"}
+		not ergo._keyed_root_path(p) with input as {"ergo/names": {"ergo/subject": pr}} with data.ergo_params as {"k": "a"}
+	}
+}
+
 test_a_root_read_through_two_subject_keys_that_both_fail_takes_the_worst_cause if {
 	p := ["$$params", "m", {"named_by_field": "\u0003pr\u0003key"}, {"named_by_field": "\u0003pr\u0003j"}]
 	every row in [
