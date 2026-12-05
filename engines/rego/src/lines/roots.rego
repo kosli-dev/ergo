@@ -911,7 +911,6 @@ _keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": _name_key_said([_inp
 	_any_read_state(subj, shown) == "value"
 	v := _value_at(subj, shown)
 	not is_object(v)
-	_keyed_prefix_stops(j, k, v)
 }
 
 _keyed_state_value := {"absent": _absent, "null": null}
@@ -921,13 +920,6 @@ _keyed_named(p, j, k, st) := _as_subject_part(array.slice(p, 0, k)) if {
 	j <= k
 	_builtin(p)
 } else := _as_subject_part(array.slice(p, 0, j))
-
-_keyed_prefix_stops(j, k, _) if j >= k
-
-_keyed_prefix_stops(j, k, v) if {
-	j < k
-	not is_array(v)
-}
 
 _walk_root_said(check, subj) := _once(array.concat(
 	array.concat(array.concat(_for_root_keys_said(check), _for_keyed_roots_said(check, subj)), [[y[1], y[0]] | some y in sort([[x[1], x[0]] | some c in _walk_count_conds(check); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")])]),
