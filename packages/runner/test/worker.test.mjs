@@ -1,0 +1,165 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { examples, handle, answer, serve, makePool, inThreadPool, WORKER_FAILED } from "../src/index.mjs";
+
+const fakeSpawn = (respond) => {
+  const workers = [];
+  const spawn = (onMessage, onError) => {
+    const one = { posted: [], terminated: false, onMessage, onError };
+    one.post = (message) => {
+      one.posted.push(message);
+      respond(message, one);
+    };
+    one.terminate = () => {
+      one.terminated = true;
+    };
+    workers.push(one);
+    return one;
+  };
+  return { spawn, workers };
+};
+
+const reply = (one, message, value) => queueMicrotask(() => one.onMessage({ id: message.id, ok: true, value }));
+
+const policy = { tests: {} };
+
+const firstOf = (total) => ({ firstText: "[]", total, engine: null });
+
+test("an aborted run rejects as aborted, terminates the busy worker and gives no progress after the abort", async () => {
+  const controller = new AbortController();
+  const { spawn, workers } = fakeSpawn((message, one) => {
+    const { job } = message;
+    if (job.type === "first") return reply(one, message, firstOf(3));
+    if (job.from === 0) return reply(one, message, { total: 3, findings: [{ text: "t", changes: [] }], bytes: 10 });
+    queueMicrotask(() => controller.abort());
+  });
+  const progress = [];
+  await assert.rejects(
+    examples(makePool(spawn), policy, undefined, { engine: "rust", chunk: 1, signal: controller.signal, onProgress: (one) => progress.push(one) }),
+    (e) => e.kind === "aborted",
+  );
+  assert.deepEqual(progress, [{ done: 1, total: 3 }]);
+  assert.equal(workers.length, 1);
+  assert.equal(workers[0].terminated, true);
+});
+
+test("after an abort the next job starts a fresh worker", async () => {
+  const controller = new AbortController();
+  const { spawn, workers } = fakeSpawn((message, one) => {
+    if (message.job.hold) return queueMicrotask(() => controller.abort());
+    reply(one, message, "done");
+  });
+  const pool = makePool(spawn);
+  await assert.rejects(pool.run({ hold: true }, controller.signal), (e) => e.kind === "aborted");
+  assert.equal(await pool.run({}), "done");
+  assert.equal(workers.length, 2);
+  assert.equal(workers[0].terminated, true);
+  assert.equal(workers[1].terminated, false);
+});
+
+test("a job whose signal already aborted never reaches the worker", async () => {
+  const { spawn, workers } = fakeSpawn(() => assert.fail("posted"));
+  await assert.rejects(makePool(spawn).run({}, AbortSignal.abort()), (e) => e.kind === "aborted");
+  assert.equal(workers.length, 0);
+});
+
+test("an answer the page can't read rejects the whole run and replaces the worker", async () => {
+  for (const bad of [null, { id: 99, ok: true, value: 1 }, { ok: true }, { ok: false }, { ok: "yes", value: 1 }]) {
+    const { spawn, workers } = fakeSpawn((message, one) => {
+      if (workers.length > 1) return reply(one, message, firstOf(0));
+      queueMicrotask(() => one.onMessage(bad && { id: message.id, ...bad }));
+    });
+    const pool = makePool(spawn);
+    await assert.rejects(examples(pool, policy, undefined, { engine: "rust" }), (e) => e.kind === "worker" && e.message === WORKER_FAILED, JSON.stringify(bad));
+    assert.equal(workers[0].terminated, true);
+    assert.equal(await pool.run({}).then((value) => value.total), 0);
+  }
+});
+
+test("a worker that crashes rejects the run with one plain message and is replaced", async () => {
+  const { spawn, workers } = fakeSpawn((message, one) => queueMicrotask(() => one.onError(new Error("unreachable"))));
+  await assert.rejects(examples(makePool(spawn), policy, undefined, { engine: "rust" }), (e) => e.kind === "worker" && e.message === WORKER_FAILED);
+  assert.equal(workers[0].terminated, true);
+});
+
+test("an engine error keeps its kind and the worker, but a panic replaces the worker", async () => {
+  const { spawn, workers } = fakeSpawn((message, one) => queueMicrotask(() => one.onMessage({ id: message.id, ok: false, message: "boom", kind: message.job.kind, stopped: message.job.stopped })));
+  const pool = makePool(spawn);
+  await assert.rejects(pool.run({ kind: "engine", stopped: false }), (e) => e.kind === "engine" && e.message === "boom" && e.stopped === false);
+  assert.equal(workers[0].terminated, false);
+  await assert.rejects(pool.run({ stopped: true }), (e) => e.kind === null && e.stopped === true);
+  assert.equal(workers[0].terminated, true);
+});
+
+test("a message from a worker that was replaced is ignored", async () => {
+  const { spawn, workers } = fakeSpawn((message, one) => {
+    if (workers.length === 1) return queueMicrotask(() => one.onError(new Error("gone")));
+    reply(one, message, "fresh");
+  });
+  const pool = makePool(spawn);
+  await assert.rejects(pool.run({}));
+  assert.equal(await pool.run({}), "fresh");
+  workers[0].onMessage({ id: 2, ok: true, value: "stale" });
+  workers[0].onError(new Error("stale"));
+  assert.equal(workers[1].terminated, false);
+});
+
+test("the pool on this thread stops between jobs when the run is aborted", async () => {
+  const pool = inThreadPool((job) => job.n * 2);
+  assert.equal(await pool.run({ n: 2 }), 4);
+  await assert.rejects(pool.run({ n: 2 }, AbortSignal.abort()), (e) => e.kind === "aborted");
+});
+
+test("a chunk answer of the wrong shape fails the run, never counts as no findings", async () => {
+  for (const chunk of [{ total: 2, findings: [], bytes: 0 }, { total: 1, findings: [{}], bytes: -1 }, null]) {
+    const pool = inThreadPool((job) => (job.type === "first" ? firstOf(1) : chunk));
+    await assert.rejects(examples(pool, policy, undefined, { engine: "rust" }), (e) => e.kind === "checker");
+  }
+  const noFirst = inThreadPool(() => ({ firstText: 1 }));
+  await assert.rejects(examples(noFirst, policy, undefined, { engine: "rust" }), (e) => e.kind === "checker");
+  const noParts = inThreadPool((job) => (job.type === "first" ? firstOf(0) : null));
+  await assert.rejects(examples(noParts, policy, undefined, { engine: "rust" }), (e) => e.kind === "checker");
+});
+
+const engines = {
+  runners: { rust: (inputText, policyValue, paramsText) => ({ inputText, policyValue, paramsText }), opa: () => undefined },
+  timers: { rust: { ms: 3 } },
+  testers: {},
+  errors: { opa: "The Rego engine didn't load: no." },
+  checker: { outcome: (reportText, policyText) => `${reportText} ${policyText}` },
+};
+
+test("handle builds a report with its time, and says when the engine isn't there", () => {
+  assert.deepEqual(handle({ type: "report", engine: "rust", policy: 1, inputText: "{}", paramsText: "[]" }, engines), { report: { inputText: "{}", policyValue: 1, paramsText: "[]" }, ms: 3 });
+  assert.deepEqual(handle({ type: "report", engine: "opa" }, { ...engines, timers: {} }), { report: null, ms: null });
+  assert.throws(() => handle({ type: "report", engine: "rust" }, { ...engines, runners: {} }), (e) => e.kind === "failed" && e.message === "The Rust engine is still loading.");
+  assert.throws(() => handle({ type: "first", engine: "opa" }, engines), (e) => e.kind === "failed" && e.message === "The Rego engine didn't load: no.");
+  assert.throws(() => handle({ type: "first", engine: "rust" }, engines), (e) => e.kind === "failed" && e.message === "The Rust engine is still loading.");
+});
+
+test("handle writes outcome lines and refuses a job it doesn't know", () => {
+  assert.equal(handle({ type: "outcome", report: { a: 1 }, policy: {} }, engines), '{"a":1} {}');
+  for (const type of ["toString", "nope", undefined]) assert.throws(() => handle({ type }, engines), (e) => e.kind === "worker");
+  assert.throws(() => handle(null, engines), (e) => e.kind === "worker");
+});
+
+test("answer wraps what handle gives or throws, with the error's kind and whether the engine stopped", () => {
+  assert.deepEqual(answer({ id: 1, job: { type: "outcome", report: 1, policy: 2 } }, engines), { id: 1, ok: true, value: "1 2" });
+  assert.deepEqual(answer({ id: 2, job: { type: "nope" } }, engines), { id: 2, ok: false, message: "The worker can't do a job of type nope.", kind: "worker", stopped: false });
+  const throwing = { ...engines, checker: { outcome: () => { throw "plain"; } } };
+  assert.deepEqual(answer({ id: 3, job: { type: "outcome" } }, throwing), { id: 3, ok: false, message: "plain", kind: "outcome", stopped: false });
+  const stopping = { ...engines, runners: { rust: () => { throw Object.assign(new Error("stopped"), { stopped: true }); } } };
+  assert.deepEqual(answer({ id: 4, job: { type: "report", engine: "rust" } }, stopping), { id: 4, ok: false, message: "stopped", kind: null, stopped: true });
+});
+
+test("serve answers each message once the engines are ready", async () => {
+  let ready;
+  const posted = [];
+  let listener;
+  serve({ ...engines, ready: new Promise((resolve) => (ready = resolve)) }, (listen) => (listener = listen), (one) => posted.push(one));
+  const done = listener({ id: 7, job: { type: "outcome", report: 1, policy: 2 } });
+  assert.deepEqual(posted, []);
+  ready();
+  await done;
+  assert.deepEqual(posted, [{ id: 7, ok: true, value: "1 2" }]);
+});
