@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
-import { loadEngines, examples, testLines, testText, outcome, outcomeYaml, addExample, makeChecker, report } from "../src/index.mjs";
-import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec } from "./support.mjs";
+import { loadEngines, testLines, testText, outcome, outcomeYaml, addExample, makeChecker, report } from "../src/index.mjs";
+import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec, runOn } from "./support.mjs";
 
 const wasm = { opaWasm, rustWasm, sentencesWasm };
 const glue = { opa, rust: rustGlue, sentences: sentencesGlue };
@@ -19,26 +19,26 @@ const failing = () =>
       .replace("{id: d2, author: ann, approver: bob}", '{id: d2, author: ann, approver: ""}')
       .replace("            - deployment d2 passes approver_set\n", ""),
   );
-const textOf = (name, policy, options) => testText(testLines(examples(engines.testers[name], policy), { all: true, ...options }));
+const textOf = async (name, policy, options) => testText(testLines(await runOn(engines.testers[name], policy), { all: true, ...options }));
 const withoutEngine = (text) => text.replace(/^engine: .*\n/, "");
 
-test("the two examples of CLI.md's policy pass on both engines, as ergo test says", () => {
+test("the two examples of CLI.md's policy pass on both engines, as ergo test says", async () => {
   for (const name of ["opa", "rust"]) {
-    const found = examples(engines.testers[name], policyOf("approvals"));
+    const found = await runOn(engines.testers[name], policyOf("approvals"));
     assert.deepEqual(found.examples.map((e) => [e.name, e.passed]), [
       ["a deployment needs an approver", true],
       ["nobody approves their own deployment", true],
     ], name);
     assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0 }, name);
     assert.deepEqual(found.missing, [], name);
-    assert.equal(withoutEngine(textOf(name, policyOf("approvals"))), "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
+    assert.equal(withoutEngine(await textOf(name, policyOf("approvals"))), "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
   }
 });
 
-test("the results name the engine first, from its report", () => {
-  assert.ok(textOf("opa", policyOf("approvals")).startsWith(`engine: ergo-rego ${regoVersion}\n`));
-  assert.match(textOf("rust", policyOf("approvals")), /^engine: ergo-rust \S+\n/);
-  assert.deepEqual(examples(engines.testers.opa, policyOf("approvals")).engine, { name: "ergo-rego", version: regoVersion });
+test("the results name the engine first, from its report", async () => {
+  assert.ok((await textOf("opa", policyOf("approvals"))).startsWith(`engine: ergo-rego ${regoVersion}\n`));
+  assert.match(await textOf("rust", policyOf("approvals")), /^engine: ergo-rust \S+\n/);
+  assert.deepEqual((await runOn(engines.testers.opa, policyOf("approvals"))).engine, { name: "ergo-rego", version: regoVersion });
 });
 
 const failedText = `✗ a deployment needs an approver
@@ -55,34 +55,34 @@ const failedText = `✗ a deployment needs an approver
 ∴ 2 examples: 1 passed, 1 failed
 `;
 
-test("a failed example gives its no line says, what it expected and what the report says, on both engines", () => {
+test("a failed example gives its no line says, what it expected and what the report says, on both engines", async () => {
   for (const name of ["opa", "rust"]) {
-    const found = examples(engines.testers[name], failing());
+    const found = await runOn(engines.testers[name], failing());
     const [first] = found.examples;
     assert.equal(first.passed, false, name);
     assert.deepEqual(first.problems, ['no line says deployment d2 fails approver_set because approver is ""'], name);
     assert.deepEqual(first.expected, [{ approved: ["deployment d1 fails approver_set because approver is missing"] }], name);
-    assert.equal(withoutEngine(textOf(name, failing())), failedText, name);
+    assert.equal(withoutEngine(await textOf(name, failing())), failedText, name);
   }
 });
 
 const withTicket = () => parseYaml(yamlOf("approvals").replace("      not_self_approved: approver does not equal author\n", "      not_self_approved: approver does not equal author\n      has_ticket: ticket is a non-empty string\n"));
 
-test("when every example passed, each check no example shows failing or passing is missing, with the fail mark, on both engines", () => {
+test("when every example passed, each check no example shows failing or passing is missing, with the fail mark, on both engines", async () => {
   for (const name of ["opa", "rust"]) {
-    const found = examples(engines.testers[name], withTicket());
+    const found = await runOn(engines.testers[name], withTicket());
     assert.deepEqual(found.missing, ["no example shows has_ticket of approved failing", "no example shows has_ticket of approved passing"], name);
     assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2, findings: 0 }, name);
     assert.equal(
-      withoutEngine(textOf(name, withTicket())),
+      withoutEngine(await textOf(name, withTicket())),
       "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 missing\n",
       name,
     );
   }
 });
 
-test("a line YAML would read otherwise is quoted in what the report says, as ergo test quotes it", () => {
-  assert.match(withoutEngine(textOf("rust", policyOf("quoted"))), /\n {4}- four_eyes:\n {8}- 'deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"'\n/);
+test("a line YAML would read otherwise is quoted in what the report says, as ergo test quotes it", async () => {
+  assert.match(withoutEngine(await textOf("rust", policyOf("quoted"))), /\n {4}- four_eyes:\n {8}- 'deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"'\n/);
 });
 
 const fourEyesAll = `✗ the author may approve too, if someone else does
@@ -123,20 +123,20 @@ const fourEyesShort = `✗ the author may approve too, if someone else does
 ∴ 2 examples: 1 passed, 1 failed
 `;
 
-test("an example with when lines, a value from tests.values and with cause runs every variation on both engines", () => {
+test("an example with when lines, a value from tests.values and with cause runs every variation on both engines", async () => {
   for (const name of ["opa", "rust"]) {
-    const found = examples(engines.testers[name], policyOf("four_eyes"));
+    const found = await runOn(engines.testers[name], policyOf("four_eyes"));
     assert.deepEqual(found.examples.map((e) => [e.name, e.passed, e.variations.length]), [
       ["the author may approve too, if someone else does", false, 5],
       ["approval by the author alone isn't enough", true, 1],
     ], name);
-    assert.equal(withoutEngine(textOf(name, policyOf("four_eyes"))), fourEyesAll, name);
+    assert.equal(withoutEngine(await textOf(name, policyOf("four_eyes"))), fourEyesAll, name);
   }
 });
 
-test("without show all, an example with a when line lists the first 3 variations that broke it and how many more did", () => {
+test("without show all, an example with a when line lists the first 3 variations that broke it and how many more did", async () => {
   for (const name of ["opa", "rust"]) {
-    assert.equal(withoutEngine(textOf(name, policyOf("four_eyes"), { all: false })), fourEyesShort, name);
+    assert.equal(withoutEngine(await textOf(name, policyOf("four_eyes"), { all: false })), fourEyesShort, name);
   }
 });
 
@@ -161,54 +161,54 @@ test("the Rego engine compiles the policy once, then builds one report for each 
   const counted = loadEngines(wasm, { ...glue, opa: wrapped });
   await counted.ready;
   calls.length = 0;
-  examples(counted.testers.opa, policyOf("four_eyes"), undefined, { vary: "none" });
+  await runOn(counted.testers.opa, policyOf("four_eyes"), undefined, { vary: "none" });
   assert.deepEqual(calls.filter((c) => c.endsWith("/compile")).length, 1);
   assert.deepEqual(calls.filter((c) => c.endsWith("/report")).length, 6);
   assert.equal(calls.length, 7);
   assert.ok(calls[0].endsWith("/compile"));
 });
 
-test("a policy with no tests gives no results and runs nothing", () => {
+test("a policy with no tests gives no results and runs nothing", async () => {
   let ran = 0;
   const tester = { prepare: () => { ran++; return () => null; }, checker: engines.testers.rust.checker };
   const { tests, ...plain } = policyOf("approvals");
   assert.ok(tests);
-  assert.equal(examples(tester, plain), null);
+  assert.equal(await runOn(tester, plain), null);
   assert.equal(ran, 0);
 });
 
 const writtenWrong = (policy, message) =>
-  assert.throws(() => examples(engines.testers.opa, policy), (e) => e.kind === "written" && e.message === `The examples are written wrong: ${message}`);
+  assert.rejects(() => runOn(engines.testers.opa, policy), (e) => e.kind === "written" && e.message === `The examples are written wrong: ${message}`);
 
-test("tests that are missing a part, null or of the wrong type are refused as written wrong, never passed", () => {
+test("tests that are missing a part, null or of the wrong type are refused as written wrong, never passed", async () => {
   const { tests, ...plain } = policyOf("approvals");
   assert.ok(tests);
-  writtenWrong({ ...plain, tests: null }, "tests isn't an object");
-  writtenWrong({ ...plain, tests: 5 }, "tests isn't an object");
-  writtenWrong({ ...plain, tests: {} }, "the policy has no examples");
-  writtenWrong({ ...plain, tests: { examples: [] } }, "the policy has no examples");
-  writtenWrong({ ...plain, tests: { exampels: [] } }, "tests has an unknown key exampels");
-  writtenWrong({ ...plain, examples: [] }, "examples moved under tests, write it as tests.examples");
+  await writtenWrong({ ...plain, tests: null }, "tests isn't an object");
+  await writtenWrong({ ...plain, tests: 5 }, "tests isn't an object");
+  await writtenWrong({ ...plain, tests: {} }, "the policy has no examples");
+  await writtenWrong({ ...plain, tests: { examples: [] } }, "the policy has no examples");
+  await writtenWrong({ ...plain, tests: { exampels: [] } }, "tests has an unknown key exampels");
+  await writtenWrong({ ...plain, examples: [] }, "examples moved under tests, write it as tests.examples");
 });
 
-test("an engine that throws on a run is an error for the whole run, never a pass", () => {
+test("an engine that throws on a run is an error for the whole run, never a pass", async () => {
   const tester = { prepare: () => () => { throw new Error("boom"); }, checker: engines.testers.rust.checker };
-  assert.throws(() => examples(tester, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "boom");
+  await assert.rejects(() => runOn(tester, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "boom");
 });
 
-test("an engine that throws while it prepares the policy is an error for the whole run", () => {
+test("an engine that throws while it prepares the policy is an error for the whole run", async () => {
   const tester = { prepare: () => { throw new Error("no compile"); }, checker: engines.testers.rust.checker };
-  assert.throws(() => examples(tester, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "no compile");
+  await assert.rejects(() => runOn(tester, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "no compile");
 });
 
-test("a run that gives no report fails its example", () => {
+test("a run that gives no report fails its example", async () => {
   const tester = { prepare: () => () => null, checker: engines.testers.rust.checker };
-  const found = examples(tester, policyOf("approvals"), undefined, { vary: "none" });
+  const found = await runOn(tester, policyOf("approvals"), undefined, { vary: "none" });
   assert.deepEqual(found.examples.map((e) => e.passed), [false, false]);
   assert.equal(found.engine, null);
 });
 
-test("results the checker gives in a shape the page can't read are an error, never a pass", () => {
+test("results the checker gives in a shape the page can't read are an error, never a pass", async () => {
   const runs = () => [{ name: "a", when: null, input: {}, params: {} }];
   const tester = (results) => ({ prepare: () => () => ({}), checker: { runs, partRuns: () => [], results } });
   const policy = { tests: {} };
@@ -224,32 +224,31 @@ test("results the checker gives in a shape the page can't read are an error, nev
     () => ({ examples: [{ name: "a", passed: true }], missing: ["no example shows c of r failing"], summary: { examples: 1, passed: 1, failed: 0, missing: 0 } }),
     () => ({ examples: [{ name: "a", passed: true }], missing: [7], summary: { examples: 1, passed: 1, failed: 0, missing: 1 } }),
   ]) {
-    assert.throws(() => examples(tester(results), policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
+    await assert.rejects(() => runOn(tester(results), policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
   }
-  assert.throws(() => examples({ prepare: () => () => ({}), checker: { runs: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker");
-  assert.throws(() => examples({ prepare: () => () => ({}), checker: { runs, partRuns: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
+  await assert.rejects(() => runOn({ prepare: () => () => ({}), checker: { runs: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker");
+  await assert.rejects(() => runOn({ prepare: () => () => ({}), checker: { runs, partRuns: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
 });
 
-test("a Rust engine with no example functions can't run examples, and says it is too old", () => {
+test("a Rust engine with no example functions can't run examples, and says it is too old", async () => {
   const checker = makeChecker({ report: () => "null" });
   const tester = { prepare: () => () => ({}), checker };
-  assert.throws(() => examples(tester, policyOf("approvals")), (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run examples.");
+  await assert.rejects(() => runOn(tester, policyOf("approvals")), (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run examples.");
   assert.throws(() => outcome(checker, {}, {}), (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run examples.");
 });
 
-test("with no Rust engine, the examples can't be read or checked on either engine", () => {
+test("with no Rust engine, the examples can't be read or checked on either engine", async () => {
   const tester = { prepare: () => () => ({}), checker: null };
-  assert.throws(() => examples(tester, policyOf("approvals")), (e) => e.kind === "checker" && e.message === "The Rust engine didn't load, and it reads and checks the examples for both engines.");
+  await assert.rejects(() => runOn(tester, policyOf("approvals")), (e) => e.kind === "checker" && e.message === "The Rust engine didn't load, and it reads and checks the examples for both engines.");
   assert.throws(() => outcome(null, {}, {}), (e) => e.kind === "checker");
 });
 
-test("a panic in an example function stops the Rust engine for reports too", () => {
+test("a panic in an example function stops the Rust engine for reports too", async () => {
   const panics = { ...rustGlue, exampleRuns: () => { throw new WebAssembly.RuntimeError("unreachable"); } };
   const stopped = loadEngines(wasm, { ...glue, rust: panics });
-  return stopped.ready.then(() => {
-    assert.throws(() => examples(stopped.testers.rust, policyOf("approvals")), (e) => e.stopped === true);
-    assert.throws(() => report(stopped.runners.rust, { policy: policyOf("approvals"), inputText: "{}", paramsText: "{}" }), (e) => e.stopped === true);
-  });
+  await stopped.ready;
+  await assert.rejects(() => runOn(stopped.testers.rust, policyOf("approvals")), (e) => e.stopped === true);
+  assert.throws(() => report(stopped.runners.rust, { policy: policyOf("approvals"), inputText: "{}", paramsText: "{}" }), (e) => e.stopped === true);
 });
 
 const deployments = '{"deployments": [{"id": "d1", "author": "ann", "approver": "bob"}, {"id": "d2", "author": "cat", "approver": "cat"}]}';
@@ -261,7 +260,7 @@ const outcomeText = `- not compliant
     - deployment d2 fails not_self_approved because approver is "cat", and author is "cat"
 `;
 
-test("the outcome lines of a report are those of ergo report --format outcome, for a report of either engine", () => {
+test("the outcome lines of a report are those of ergo report --format outcome, for a report of either engine", async () => {
   const { tests, ...policy } = policyOf("approvals");
   assert.ok(tests);
   for (const name of ["opa", "rust"]) {
@@ -270,7 +269,7 @@ test("the outcome lines of a report are those of ergo report --format outcome, f
   }
 });
 
-test("a report the outcome can't show yet is an error with the reason", () => {
+test("a report the outcome can't show yet is an error with the reason", async () => {
   const policy = {
     ergo_spec: spec,
     subjects: { deployment: { from: 'deployments whose environment is "prod"', identified_by: "id" } },
@@ -293,22 +292,22 @@ test("a Rego engine built without ergo.compile can't run examples, and still bui
   };
   const built = loadEngines(wasm, { ...glue, opa: withoutCompile });
   await built.ready;
-  assert.throws(() => examples(built.testers.opa, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "this page's Rego engine was built without ergo.compile, which runs the examples");
+  await assert.rejects(() => runOn(built.testers.opa, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "this page's Rego engine was built without ergo.compile, which runs the examples");
   const { tests, ...policy } = policyOf("approvals");
   assert.ok(tests);
   assert.equal(report(built.runners.opa, { policy, inputText: deployments, paramsText: "{}" }).compliant, false);
 });
 
-test("a line with a control character is written with escapes in double quotes, as ergo test writes it", () => {
+test("a line with a control character is written with escapes in double quotes, as ergo test writes it", async () => {
   assert.equal(outcomeYaml(["a\tb", 'say "\\" and \u0007 and \u2028', { "it's: x": ["plain"] }]), `- "a\\tb"\n- "say \\"\\\\\\" and \\u0007 and \\u2028"\n- 'it''s: x':\n    - plain\n`);
 });
 
-test("the lines name the engine given when no report said which one", () => {
+test("the lines name the engine given when no report said which one", async () => {
   const lines = testLines({ engine: null, examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } }, { engine: "Rego engine" });
   assert.equal(testText(lines), "engine: Rego engine\n\n∴ 0 examples: 0 passed, 0 failed\n");
 });
 
-test("a failed example whose outcome couldn't be read shows no expected lines", () => {
+test("a failed example whose outcome couldn't be read shows no expected lines", async () => {
   const lines = testLines({
     engine: { name: "ergo-rust", version: "1" },
     examples: [{ name: "a", passed: false, problems: ["the change changes nothing: every variation is the input as written"], expected: [], actual: [], variations: null }],
@@ -321,7 +320,7 @@ test("a failed example whose outcome couldn't be read shows no expected lines", 
 
 const withTwo = `${yamlOf("approvals")}`;
 
-test("Add as example appends the input, every outcome line and a placeholder name to tests.examples", () => {
+test("Add as example appends the input, every outcome line and a placeholder name to tests.examples", async () => {
   const added = addExample(withTwo, { inputText: deployments, paramsText: "{}", outcomeText });
   assert.equal(added.ok, true);
   assert.equal(added.name, "example 3");
@@ -331,13 +330,13 @@ test("Add as example appends the input, every outcome line and a placeholder nam
   assert.ok(added.yaml.startsWith(withTwo.slice(0, withTwo.indexOf("tests:"))));
 });
 
-test("Add as example writes the params only when they aren't {}", () => {
+test("Add as example writes the params only when they aren't {}", async () => {
   const added = addExample(withTwo, { inputText: deployments, paramsText: ' {"max": 3} ', outcomeText });
   assert.deepEqual(parseYaml(added.yaml).tests.examples[2].params, { max: 3 });
   assert.equal("params" in parseYaml(addExample(withTwo, { inputText: deployments, paramsText: " { } ", outcomeText }).yaml).tests.examples[2], false);
 });
 
-test("Add as example makes tests.examples when the policy has no tests, and picks a name no example has", () => {
+test("Add as example makes tests.examples when the policy has no tests, and picks a name no example has", async () => {
   const { tests, ...policy } = parseYaml(withTwo);
   assert.ok(tests);
   const plain = withTwo.slice(0, withTwo.indexOf("tests:"));
@@ -351,7 +350,7 @@ test("Add as example makes tests.examples when the policy has no tests, and pick
   assert.deepEqual(parseYaml(blank.yaml), { tests: { examples: [{ name: "example 1", input: {}, outcome: ["compliant"] }] } });
 });
 
-test("Add as example refuses what it can't add without changing the YAML, and says why", () => {
+test("Add as example refuses what it can't add without changing the YAML, and says why", async () => {
   const refused = (yamlText, boxes, message) => {
     const added = addExample(yamlText, { inputText: "{}", paramsText: "{}", outcomeText: "- compliant\n", ...boxes });
     assert.deepEqual(added, { ok: false, message });
@@ -370,29 +369,29 @@ test("Add as example refuses what it can't add without changing the YAML, and sa
 const roundedPolicy = (tests) => `checks: {limit: n is at most limit}\ntests:\n${tests}`;
 const bigExample = "  examples:\n    - name: one over the limit passes\n      input: {items: [{id: a, n: 9007199254740993, limit: 9007199254740992}]}\n      outcome: [{small: [item a passes limit]}]\n";
 
-test("examples refuse a number the page would round in tests, on both engines, and never pass the example", () => {
-  const refuses = (tests, shown) => {
+test("examples refuse a number the page would round in tests, on both engines, and never pass the example", async () => {
+  const refuses = async (tests, shown) => {
     const text = roundedPolicy(tests);
     for (const name of ["opa", "rust"]) {
-      assert.throws(
-        () => examples(engines.testers[name], parseYaml(text), text),
+      await assert.rejects(
+        () => runOn(engines.testers[name], parseYaml(text), text),
         (e) => e.kind === "written" && e.message === `The page would round ${shown}, so the examples wouldn't hold the numbers as written.`,
         name,
       );
     }
   };
-  refuses(bigExample, "9007199254740993");
-  refuses(bigExample.replace("9007199254740993", "1e400"), "1e400");
+  await refuses(bigExample, "9007199254740993");
+  await refuses(bigExample.replace("9007199254740993", "1e400"), "1e400");
   const exact = bigExample.replace("9007199254740993", "1.5e2");
-  refuses(`${exact}  values:\n    big: 0.1000000000000000055511151231257827\n`, "0.1000000000000000055511151231257827");
-  refuses(`${exact}  params: {a: 12345678901234567890}\n`, "12345678901234567890");
-  refuses(bigExample.replace("9007199254740993", ".inf"), ".inf");
-  refuses(bigExample.replace("9007199254740993", "0xFFFFFFFFFFFFFFFFF"), "0xFFFFFFFFFFFFFFFFF");
-  refuses(bigExample.replace("n: 9007199254740993", "9007199254740993: 1"), "9007199254740993");
+  await refuses(`${exact}  values:\n    big: 0.1000000000000000055511151231257827\n`, "0.1000000000000000055511151231257827");
+  await refuses(`${exact}  params: {a: 12345678901234567890}\n`, "12345678901234567890");
+  await refuses(bigExample.replace("9007199254740993", ".inf"), ".inf");
+  await refuses(bigExample.replace("9007199254740993", "0xFFFFFFFFFFFFFFFFF"), "0xFFFFFFFFFFFFFFFFF");
+  await refuses(bigExample.replace("n: 9007199254740993", "9007199254740993: 1"), "9007199254740993");
 });
 
-test("examples accept numbers a JavaScript number holds exactly, and numbers outside tests", () => {
+test("examples accept numbers a JavaScript number holds exactly, and numbers outside tests", async () => {
   const ok = bigExample.replace("9007199254740993", "1.5e2");
   const text = `${roundedPolicy(ok)}other: 9007199254740993\n`;
-  for (const name of ["opa", "rust"]) assert.equal(examples(engines.testers[name], parseYaml(text), text).examples.length, 1, name);
+  for (const name of ["opa", "rust"]) assert.equal((await runOn(engines.testers[name], parseYaml(text), text)).examples.length, 1, name);
 });

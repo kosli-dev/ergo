@@ -40,3 +40,7 @@ export const policy = {
 };
 
 export const inputText = '{"items": [{"id": "a", "n": 1}, {"id": "b", "n": 3}]}';
+
+import { examples as runExamples, handle, inThreadPool } from "../src/index.mjs";
+
+export const runOn = (tester, policy, source, options) => runExamples(inThreadPool((job) => handle(job, { testers: { here: tester } })), policy, source, { ...options, engine: "here" });

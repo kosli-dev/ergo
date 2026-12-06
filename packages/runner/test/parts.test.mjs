@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadEngines, examples, makeChecker } from "../src/index.mjs";
-import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec } from "./support.mjs";
+import { loadEngines, makeChecker } from "../src/index.mjs";
+import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec, runOn } from "./support.mjs";
 
 const engines = loadEngines({ opaWasm, rustWasm, sentencesWasm }, { opa, rust: rustGlue, sentences: sentencesGlue });
 await engines.ready;
@@ -32,29 +32,29 @@ const BOTH_MISSING = [
   "no example shows option authors of reviewed of four_eyes passing alone",
 ];
 
-test("each option no example shows passing alone is missing, on both engines, and an example for each clears it", () => {
+test("each option no example shows passing alone is missing, on both engines, and an example for each clears it", async () => {
   for (const name of ["opa", "rust"]) {
-    const found = examples(engines.testers[name], reviewed(bothHold), undefined, { vary: "none" });
+    const found = await runOn(engines.testers[name], reviewed(bothHold), undefined, { vary: "none" });
     assert.equal(found.summary.failed, 0, name);
     assert.deepEqual(found.missing, BOTH_MISSING, name);
     assert.equal(found.summary.missing, 2, name);
-    assert.deepEqual(examples(engines.testers[name], reviewed(eachAlone), undefined, { vary: "read" }).missing, [], name);
+    assert.deepEqual((await runOn(engines.testers[name], reviewed(eachAlone), undefined, { vary: "read" })).missing, [], name);
   }
 });
 
-test("a part whose report can't be built stops the run with the engine's error, as the first round does", () => {
+test("a part whose report can't be built stops the run with the engine's error, as the first round does", async () => {
   const rust = engines.testers.rust;
   const engineError = (e) => e.kind === "engine" && e.message === "no";
   const refusing = { checker: rust.checker, prepare: (policy) => (Object.keys(policy.requirements.four_eyes.checks.reviewed.any_of).length === 2 ? rust.prepare(policy) : () => { throw new Error("no"); }) };
-  assert.throws(() => examples(refusing, reviewed(eachAlone), undefined, { vary: "none" }), engineError);
+  await assert.rejects(() => runOn(refusing, reviewed(eachAlone), undefined, { vary: "none" }), engineError);
   const unprepared = { checker: rust.checker, prepare: (policy) => { if (Object.keys(policy.requirements.four_eyes.checks.reviewed.any_of).length === 2) return rust.prepare(policy); throw new Error("no"); } };
-  assert.throws(() => examples(unprepared, reviewed(eachAlone), undefined, { vary: "none" }), engineError);
+  await assert.rejects(() => runOn(unprepared, reviewed(eachAlone), undefined, { vary: "none" }), engineError);
 });
 
-test("a Rust engine without the part runs can't check the examples, and says it is too old", () => {
+test("a Rust engine without the part runs can't check the examples, and says it is too old", async () => {
   const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings: () => JSON.stringify({ total: 0, findings: [] }), exampleResults: () => "{}", outcome: () => "" });
-  assert.throws(
-    () => examples({ prepare: () => () => ({}), checker: old }, reviewed(eachAlone), undefined, { vary: "none" }),
+  await assert.rejects(
+    () => runOn({ prepare: () => () => ({}), checker: old }, reviewed(eachAlone), undefined, { vary: "none" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to check that each option and sentence of a check decides its row.",
   );
 });
