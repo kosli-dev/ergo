@@ -32,7 +32,10 @@ test("the build writes dist/playground.html", () => {
 });
 
 test("the page holds the worker's bundle as text that it doesn't run, so the single file can start the worker from it", () => {
-  const worker = /<script type="text\/plain" id="worker">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+  const open = '<script type="text/plain" id="worker">';
+  const start = html.indexOf(open);
+  assert.ok(start >= 0);
+  const worker = html.slice(start + open.length, html.indexOf("</script>", start));
   assert.ok(worker.length > 10000);
   assert.ok(worker.includes("onmessage"));
 });
