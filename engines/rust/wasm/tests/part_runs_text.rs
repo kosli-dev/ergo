@@ -47,15 +47,14 @@ fn build(runs: &Value, policy: impl Fn(&Value) -> String) -> Vec<Value> {
         .collect()
 }
 
-fn every_report(policy: &str) -> Vec<Value> {
+fn every_report(policy: &str) -> (String, Vec<Value>) {
     let first = build(&parsed(example_runs_text(policy, "none")), |_| {
         policy.to_string()
     });
-    let text = Value::Array(first.clone()).to_string();
+    let text = Value::Array(first).to_string();
     let parts = parsed(example_part_runs_text(policy, "none", &text));
-    let mut reports = first;
-    reports.extend(build(&parts, |run| run["policy"].to_string()));
-    reports
+    let parts = build(&parts, |run| run["policy"].to_string());
+    (text, parts)
 }
 
 #[test]
@@ -103,8 +102,9 @@ fn the_results_list_each_option_no_example_shows_passing_alone() {
         pull_request("both hold", 7, true, true),
         pull_request("neither holds", 9, false, false)
     ]));
-    let reports = Value::Array(every_report(&policy)).to_string();
-    let found = parsed(example_results_text(&policy, &reports, "none"));
+    let (first, parts) = every_report(&policy);
+    let parts = Value::Array(parts).to_string();
+    let found = parsed(example_results_text(&policy, "none", &first, "[]", &parts));
     assert_eq!(
         found["missing"],
         json!([
@@ -122,8 +122,9 @@ fn the_results_list_no_option_when_an_example_shows_each_passing_alone() {
         pull_request("only the authors hold", 7, true, false),
         pull_request("only the approvers hold", 8, false, true)
     ]));
-    let reports = Value::Array(every_report(&policy)).to_string();
-    let found = parsed(example_results_text(&policy, &reports, "none"));
+    let (first, parts) = every_report(&policy);
+    let parts = Value::Array(parts).to_string();
+    let found = parsed(example_results_text(&policy, "none", &first, "[]", &parts));
     assert_eq!(found["missing"], json!([]));
 }
 
@@ -135,13 +136,10 @@ fn a_part_report_that_is_left_out_lists_its_part_as_missing() {
         pull_request("only the authors hold", 7, true, false),
         pull_request("only the approvers hold", 8, false, true)
     ]));
-    let mut reports = every_report(&policy);
-    reports.truncate(reports.len() - 2);
-    let found = parsed(example_results_text(
-        &policy,
-        &Value::Array(reports).to_string(),
-        "none",
-    ));
+    let (first, mut parts) = every_report(&policy);
+    parts.truncate(parts.len() - 2);
+    let parts = Value::Array(parts).to_string();
+    let found = parsed(example_results_text(&policy, "none", &first, "[]", &parts));
     assert_eq!(found["summary"]["failed"], json!(0));
     assert_eq!(
         found["missing"],

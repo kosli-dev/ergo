@@ -63,7 +63,7 @@ test("a bad vary is refused for a policy with no tests too", () => {
 
 test("results with no findings are refused for a vary that is not none, as from an engine too old for it", () => {
   const results = JSON.stringify({ examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } });
-  const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleSecondRuns: () => "[]", examplePartRuns: () => "[]", exampleResults: () => results, outcome: () => "" });
+  const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeRuns: () => JSON.stringify({ total: 0, runs: [] }), exampleChangeFindings: () => "[]", examplePartRuns: () => "[]", exampleResults: () => results, outcome: () => "" });
   assert.throws(
     () => examples({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to report the findings of vary.",

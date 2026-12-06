@@ -1,6 +1,8 @@
 use ergo_policy_engine::SPEC;
+use ergo_policy_engine::vary::Vary;
 use ergo_policy_wasm::{
-    example_results_text, example_runs_text, example_second_runs_text, report_text,
+    example_change_findings_text, example_change_runs_text, example_part_runs_text,
+    example_results_text, example_runs_text, report_text,
 };
 use serde_json::{Value, json};
 
@@ -62,14 +64,22 @@ fn a_vary_that_is_not_none_read_or_all_is_named_in_the_message() {
 }
 
 #[test]
-fn the_second_runs_are_the_inputs_changed_once_and_none_without_a_vary() {
+fn the_change_runs_are_the_inputs_changed_once_and_none_without_a_vary() {
     let policy = vary_policy();
     let first = build(&policy, &parsed(example_runs_text(&policy, "read")));
     let first = Value::Array(first).to_string();
-    let none = parsed(example_second_runs_text(&policy, "none", &first));
-    assert_eq!(none, json!([]));
-    let second = parsed(example_second_runs_text(&policy, "read", &first));
-    let whens: Vec<&str> = second
+    let none = parsed(example_change_runs_text(&policy, "none", &first, 0, 10));
+    assert_eq!(none, json!({"total": 0, "runs": []}));
+    let second = parsed(example_change_runs_text(&policy, "read", &first, 0, 10));
+    assert_eq!(second["total"], 4);
+    let middle = parsed(example_change_runs_text(&policy, "read", &first, 1, 2));
+    assert_eq!(middle["total"], 4);
+    assert_eq!(middle["runs"][0], second["runs"][1]);
+    assert_eq!(middle["runs"][1], second["runs"][2]);
+    assert_eq!(middle["runs"].as_array().unwrap().len(), 2);
+    let past = parsed(example_change_runs_text(&policy, "read", &first, 9, 2));
+    assert_eq!(past, json!({"total": 4, "runs": []}));
+    let whens: Vec<&str> = second["runs"]
         .as_array()
         .unwrap()
         .iter()
@@ -87,35 +97,16 @@ fn the_second_runs_are_the_inputs_changed_once_and_none_without_a_vary() {
 }
 
 #[test]
-fn the_results_of_both_rounds_list_a_finding_for_a_check_that_ignores_a_changed_input() {
-    let policy = vary_policy();
-    let mut reports = build(&policy, &parsed(example_runs_text(&policy, "read")));
-    let first = Value::Array(reports.clone()).to_string();
-    let second = parsed(example_second_runs_text(&policy, "read", &first));
-    reports.extend(build(&policy, &second));
-    let results = parsed(example_results_text(
-        &policy,
-        &Value::Array(reports).to_string(),
-        "read",
-    ));
-    assert_eq!(
-        results["findings"],
-        json!([{
-            "text": "on input two_approvers, pr 7 passes two of approved, but fails it",
-            "changes": [
-                "when pull_requests[0].approvers gets a copy of its last item at the end",
-                "when pull_requests[0].approvers gets a copy of its first item at the start"
-            ]
-        }])
-    );
-    assert_eq!(results["summary"]["findings"], 1);
-}
-
-#[test]
 fn without_a_vary_the_results_have_no_findings() {
     let policy = vary_policy();
     let reports = Value::Array(build(&policy, &parsed(example_runs_text(&policy, "none"))));
-    let results = parsed(example_results_text(&policy, &reports.to_string(), "none"));
+    let results = parsed(example_results_text(
+        &policy,
+        "none",
+        &reports.to_string(),
+        "[]",
+        "[]",
+    ));
     assert_eq!(results["findings"], json!([]));
     assert_eq!(results["summary"]["findings"], 0);
 }
@@ -124,30 +115,149 @@ fn without_a_vary_the_results_have_no_findings() {
 fn results_of_a_vary_fail_when_the_reports_are_fewer_than_both_rounds_run() {
     let policy = vary_policy();
     let reports = Value::Array(build(&policy, &parsed(example_runs_text(&policy, "none"))));
-    let message = example_results_text(&policy, &reports.to_string(), "read").unwrap_err();
+    let message =
+        example_results_text(&policy, "read", &reports.to_string(), "[]", "[]").unwrap_err();
     assert_eq!(message, "reports hold 1 runs, but vary read needs 2");
 }
 
 #[test]
-fn results_of_a_vary_fail_when_the_second_round_is_missing() {
+fn results_of_a_vary_fail_when_the_findings_of_a_change_are_missing() {
     let policy = vary_policy();
-    let reports = Value::Array(build(&policy, &parsed(example_runs_text(&policy, "read"))));
-    let message = example_results_text(&policy, &reports.to_string(), "read").unwrap_err();
-    assert_eq!(message, "reports hold 2 runs, but vary read needs 6");
+    let (first, _, parts) = all_reports_in_one_go(&policy, "read");
+    let mut changes = findings_in_chunks(&policy, "read", &first, usize::MAX);
+    changes.pop();
+    let message = example_results_text(
+        &policy,
+        "read",
+        &Value::Array(first).to_string(),
+        &Value::Array(changes).to_string(),
+        &Value::Array(parts).to_string(),
+    )
+    .unwrap_err();
+    assert_eq!(message, "the findings hold 3 changes, but the plan has 4");
 }
 
 #[test]
 fn results_of_a_vary_fail_when_the_report_of_an_input_as_written_is_null() {
     let policy = vary_policy();
-    let mut reports = build(&policy, &parsed(example_runs_text(&policy, "read")));
-    let first = Value::Array(reports.clone()).to_string();
-    let second = parsed(example_second_runs_text(&policy, "read", &first));
-    reports.extend(build(&policy, &second));
-    reports[1] = Value::Null;
-    let message =
-        example_results_text(&policy, &Value::Array(reports).to_string(), "read").unwrap_err();
+    let mut first = build(&policy, &parsed(example_runs_text(&policy, "read")));
+    first[1] = Value::Null;
+    let message = example_results_text(
+        &policy,
+        "read",
+        &Value::Array(first).to_string(),
+        "[]",
+        "[]",
+    )
+    .unwrap_err();
     assert_eq!(
         message,
         "the report of the input as written of example two approvers are enough is missing"
     );
+}
+
+fn part_reports(runs: &Value) -> Vec<Value> {
+    runs.as_array()
+        .unwrap()
+        .iter()
+        .map(|run| {
+            let text = report_text(
+                &run["input"].to_string(),
+                &run["policy"].to_string(),
+                &run["params"].to_string(),
+            )
+            .unwrap();
+            serde_json::from_str(&text).unwrap()
+        })
+        .collect()
+}
+
+fn all_reports_in_one_go(policy: &str, vary: &str) -> (Vec<Value>, Vec<Value>, Vec<Value>) {
+    let first = build(policy, &parsed(example_runs_text(policy, vary)));
+    let first_text = Value::Array(first.clone()).to_string();
+    let changes = parsed(example_change_runs_text(
+        policy,
+        vary,
+        &first_text,
+        0,
+        usize::MAX,
+    ));
+    let second = build(policy, &changes["runs"]);
+    let parts = part_reports(&parsed(example_part_runs_text(policy, vary, &first_text)));
+    (first, second, parts)
+}
+
+fn findings_in_chunks(policy: &str, vary: &str, first: &[Value], size: usize) -> Vec<Value> {
+    let first = Value::Array(first.to_vec()).to_string();
+    let mut found = Vec::new();
+    let mut from = 0;
+    loop {
+        let chunk = parsed(example_change_runs_text(policy, vary, &first, from, size));
+        let runs = chunk["runs"].as_array().unwrap();
+        if runs.is_empty() {
+            assert_eq!(chunk["total"], from);
+            return found;
+        }
+        let reports: Vec<String> = build(policy, &chunk["runs"])
+            .iter()
+            .map(Value::to_string)
+            .collect();
+        let findings = parsed(example_change_findings_text(
+            policy, vary, &first, from, &reports,
+        ));
+        found.extend(findings.as_array().unwrap().iter().cloned());
+        from += runs.len();
+    }
+}
+
+#[test]
+fn findings_built_change_by_change_match_the_examples_data_of_all_reports() {
+    let policy = vary_policy();
+    let (first, second, parts) = all_reports_in_one_go(&policy, "read");
+    let mut all = first.clone();
+    all.extend(second);
+    all.extend(parts.clone());
+    let read: Value = serde_json::from_str(&policy).unwrap();
+    let examples = ergo_policy_engine::examples::read(&read, true).unwrap();
+    let data = ergo_policy_engine::examples::data(&read, &examples, Vary::Read, &all);
+    let expected: Vec<Value> = data
+        .findings
+        .iter()
+        .map(|one| json!({"text": one.text, "changes": one.changes}))
+        .collect();
+    assert!(!expected.is_empty());
+    for size in [1, 3, usize::MAX] {
+        let changes = findings_in_chunks(&policy, "read", &first, size);
+        let results = parsed(example_results_text(
+            &policy,
+            "read",
+            &Value::Array(first.clone()).to_string(),
+            &Value::Array(changes).to_string(),
+            &Value::Array(parts.clone()).to_string(),
+        ));
+        assert_eq!(
+            results["findings"],
+            Value::Array(expected.clone()),
+            "size {size}"
+        );
+        assert_eq!(results["missing"], json!(data.missing), "size {size}");
+        assert_eq!(results["summary"]["findings"], json!(data.summary.findings));
+    }
+}
+
+#[test]
+fn results_refuse_findings_out_of_plan_order() {
+    let policy = vary_policy();
+    let (first, _, parts) = all_reports_in_one_go(&policy, "read");
+    let mut changes = findings_in_chunks(&policy, "read", &first, usize::MAX);
+    changes.swap(1, 2);
+    let message = example_results_text(
+        &policy,
+        "read",
+        &Value::Array(first).to_string(),
+        &Value::Array(changes).to_string(),
+        &Value::Array(parts).to_string(),
+    )
+    .unwrap_err();
+    assert_eq!(message, "the findings of change 1 don't match the plan");
 }

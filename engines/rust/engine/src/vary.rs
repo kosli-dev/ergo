@@ -668,6 +668,23 @@ pub struct ChangeFindings {
     texts: Vec<String>,
 }
 
+impl ChangeFindings {
+    /// The place, in the bases of its [Plan], of the report its change was made to.
+    pub fn base(&self) -> usize {
+        self.base
+    }
+
+    /// The change made, as [Change::said] says it.
+    pub fn change(&self) -> &str {
+        &self.change
+    }
+
+    /// The text of each row the change moved.
+    pub fn texts(&self) -> &[String] {
+        &self.texts
+    }
+}
+
 struct Planned<'a> {
     base: Base<'a>,
     keys: Vec<String>,
@@ -743,6 +760,11 @@ impl<'a> Plan<'a> {
         self.changes.is_empty()
     }
 
+    /// Change `at`, in the order of [Plan::runs]. `None` when there is no change `at`.
+    pub fn change(&self, at: usize) -> Option<&Change> {
+        self.changes.get(at).map(|(_, change)| change)
+    }
+
     /// The run of change `at`, as [Plan::runs] gives it, built alone. `None` when there is no change `at`.
     pub fn run(&self, at: usize) -> Option<Example> {
         let (index, change) = self.changes.get(at)?;
@@ -785,6 +807,24 @@ impl<'a> Plan<'a> {
     pub fn findings_of(&self, at: usize, report: &Value) -> Option<ChangeFindings> {
         let run = self.run(at)?;
         self.findings_on(at, &run.input, report)
+    }
+
+    /// Takes back the findings of change `at`, as [ChangeFindings::base], [ChangeFindings::change] and [ChangeFindings::texts] gave them, for a caller that kept them apart from the plan. Fails, like `the findings of change 12 don't match the plan`, when there is no change `at` or its base or change differs.
+    pub fn finding(
+        &self,
+        at: usize,
+        base: usize,
+        change: &str,
+        texts: Vec<String>,
+    ) -> Result<ChangeFindings, String> {
+        match self.changes.get(at) {
+            Some((index, made)) if *index == base && made.said() == change => Ok(ChangeFindings {
+                base,
+                change: change.to_string(),
+                texts,
+            }),
+            _ => Err(format!("the findings of change {at} don't match the plan")),
+        }
     }
 }
 
