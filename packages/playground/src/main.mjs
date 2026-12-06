@@ -98,7 +98,7 @@ const { pool, notice: poolNotice } = choosePool(() => {
   const worker = new Worker(workerUrl);
   worker.postMessage({ wasm: engineWasm });
   return worker;
-}, onThread);
+}, onThread, () => redrawExamples());
 const markdownAnalyser = makeAnalyser(sentenceParser, "code");
 let markdownEntries = null;
 let yamlEntries = null;

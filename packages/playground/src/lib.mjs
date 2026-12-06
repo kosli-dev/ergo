@@ -215,9 +215,9 @@ const workerSpawn = (makeWorker, onAnswer) => (onMessage, onError) => {
 };
 
 /**
- * Gives `{pool, notice}`: `pool` runs each job on a worker from `makeWorker()`, through `makePool`, and `notice()` is `NO_WORKERS` once the jobs run on this thread, or `null`. When `makeWorker` throws, or the worker fails before it ever answered, as a worker blocked by the page's Content Security Policy does, the job and every job after it run on `onThread()`, a pool like `inThreadPool`. A worker that fails after it answered once fails its job with kind `"worker"`, and the next job starts a new worker.
+ * Gives `{pool, notice}`: `pool` runs each job on a worker from `makeWorker()`, through `makePool`, and `notice()` is `NO_WORKERS` once the jobs run on this thread, or `null`. When `makeWorker` throws, or the worker fails before it ever answered, as a worker blocked by the page's Content Security Policy does, the job and every job after it run on `onThread()`, a pool like `inThreadPool`. When a job moves to this thread, `onMove()` is called once, after `notice()` gives `NO_WORKERS`, so a view drawn before can show it. A worker that fails after it answered once fails its job with kind `"worker"`, and the next job starts a new worker.
  */
-export const choosePool = (makeWorker, onThread) => {
+export const choosePool = (makeWorker, onThread, onMove = () => {}) => {
   let answered = false;
   let thread = null;
   const toThread = () => (thread ??= onThread());
@@ -233,7 +233,10 @@ export const choosePool = (makeWorker, onThread) => {
       return await workers.run(job, signal);
     } catch (e) {
       if (e.kind !== "worker" || e.message !== WORKER_FAILED || answered) throw e;
-      return toThread().run(job, signal);
+      if (thread) return thread.run(job, signal);
+      toThread();
+      onMove();
+      return thread.run(job, signal);
     }
   };
   return { pool: { size: 1, run }, notice: () => (thread ? NO_WORKERS : null) };
