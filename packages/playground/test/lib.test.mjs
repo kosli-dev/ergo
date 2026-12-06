@@ -447,3 +447,15 @@ test("Add as example adds the taken input, params and outcome lines to the YAML 
   assert.equal(added.name, "example 1");
   assert.match(added.yaml, /check: it is 2\ntests:\n  examples:\n    - name: example 1\n      input:\n        a: 2\n      outcome:\n        - x\n/);
 });
+
+test("choosePool tells the page once when the jobs move to this thread, so a view drawn before it can show the notice", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const moved = [];
+  const chosen = choosePool(makeWorker, () => thread, () => moved.push(chosen.notice()));
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  await job;
+  await chosen.pool.run({ type: "outcome" });
+  assert.deepEqual(moved, [NO_WORKERS]);
+});
