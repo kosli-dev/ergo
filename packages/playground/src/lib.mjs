@@ -1,3 +1,4 @@
+import { makePool } from "@kosli/ergo-runner";
 import { stringify } from "yaml";
 
 /** Writes a count with its word, in the plural unless the count is 1. `plural(2, "check")` is `2 checks`. */
@@ -160,6 +161,45 @@ const entries = (value) => (value && typeof value === "object" && !Array.isArray
 export const policyCounts = (policy) => {
   const requirements = entries(policy?.requirements);
   return { requirements: requirements.length, checks: requirements.reduce((n, r) => n + entries(r?.checks).length, 0) };
+};
+
+export const startRun = (key) => ({ key, running: true, found: null, message: null });
+
+export const settled = (state, key, outcome) => {
+  if (state.key !== key || !state.running) return state;
+  if (outcome.aborted) return { key: null, running: false, found: null, message: null };
+  return { key, running: false, found: outcome.found ?? null, message: outcome.message ?? null };
+};
+
+export const needsRun = (state, key) => state.key !== key;
+
+export const runningText = (vary, progress) => {
+  if (vary === "none") return "Checking the examples...";
+  return progress ? `Trying other inputs... ${progress.done} of ${progress.total}` : "Trying other inputs...";
+};
+
+export const NO_WORKERS = "This browser couldn't start background workers, so the page may pause while it checks the examples.";
+
+const workerSpawn = (makeWorker, first) => {
+  let spare = first;
+  return (onMessage, onError) => {
+    const worker = spare ?? makeWorker();
+    spare = null;
+    worker.onmessage = (event) => onMessage(event.data);
+    worker.onerror = onError;
+    worker.onmessageerror = onError;
+    return { post: (message) => worker.postMessage(message), terminate: () => worker.terminate() };
+  };
+};
+
+export const choosePool = (makeWorker, onThread) => {
+  let first;
+  try {
+    first = makeWorker();
+  } catch {
+    return { pool: onThread(), notice: NO_WORKERS };
+  }
+  return { pool: makePool(workerSpawn(makeWorker, first)), notice: null };
 };
 
 export const varyNotice = (found) => {

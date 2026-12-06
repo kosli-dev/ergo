@@ -38,3 +38,12 @@ export const serve = (engines, listen, post) =>
     await engines.ready;
     post(answer(message, engines));
   });
+
+/** Serves a worker that gets its Wasm in its first message, `{wasm}`: `load(wasm)` gives the engines, as `loadEngines` does, and every message after it is served as `serve` does. */
+export const serveFirst = (load, listen, post) => {
+  let next = null;
+  listen((message) => {
+    if (next) return next(message);
+    serve(load(message.wasm), (onMessage) => (next = onMessage), post);
+  });
+};
