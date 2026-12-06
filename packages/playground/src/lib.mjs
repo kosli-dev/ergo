@@ -185,6 +185,9 @@ export const stale = (state, key) => state.running && state.key !== key;
 /** Whether the run in `state` ended because its worker failed, so a Try again button can set it back to `IDLE` and run the same text again. */
 export const canRetry = (state) => !state.running && state.message === WORKER_FAILED;
 
+/** The outcome a Report panel run settles with, from what building the report gave, `made`: `{found: made}`. */
+export const reportOutcome = (made) => ({ found: made });
+
 /** The text of a run that is out: checking the examples when `vary` is `"none"`, and otherwise trying other inputs, with `progress`, `{done, total}`, when it has come. */
 export const runningText = (vary, progress) => {
   if (vary === "none") return "Checking the examples...";

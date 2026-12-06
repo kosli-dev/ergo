@@ -9,7 +9,7 @@ import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
 import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable, readReportShow } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, IDLE, stale, canRetry } from "./lib.mjs";
+import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, IDLE, stale, canRetry, reportOutcome } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -581,7 +581,7 @@ const showReport = (out) => {
     reported = startRun(key);
     currentReport(takeReport(), stop.signal, reportShow === "outcome")
       .then(
-        (found) => ({ found }),
+        reportOutcome,
         (e) => (e.kind === "aborted" ? { aborted: true } : { message: e.message }),
       )
       .then((outcome) => {
