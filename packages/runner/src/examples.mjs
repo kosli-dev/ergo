@@ -95,12 +95,14 @@ const roundedNumbers = (yamlText) => {
   return [...new Set(found)];
 };
 
+const prepare = (tester, policy) => tester.fromCompiled(tester.compile(policy));
+
 const buildParts = (tester, parts) => {
   const prepared = new Map();
   return attempt("engine", "", () =>
     parts.map((one) => {
       const key = JSON.stringify(one?.policy);
-      if (!prepared.has(key)) prepared.set(key, tester.prepare(one.policy));
+      if (!prepared.has(key)) prepared.set(key, prepare(tester, one.policy));
       return prepared.get(key)(JSON.stringify(one.input), JSON.stringify(one.params ?? {}));
     }),
   );
@@ -128,7 +130,7 @@ const reduceChanges = (tester, { policyText, vary, firstText, from, count: n }) 
     ? undefined
     : (inputText, paramsText) => {
         try {
-          const text = JSON.stringify((run ??= tester.prepare(JSON.parse(policyText)))(inputText, paramsText));
+          const text = JSON.stringify((run ??= prepare(tester, JSON.parse(policyText)))(inputText, paramsText));
           bytes += text.length;
           return text;
         } catch (e) {
@@ -155,7 +157,7 @@ const firstRound = (tester, { policyText, vary }) => {
   const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText, vary));
   if (!Array.isArray(runs)) throw unreadable();
   const first = attempt("engine", "", () => {
-    const run = runs.length ? tester.prepare(JSON.parse(policyText)) : null;
+    const run = runs.length ? prepare(tester, JSON.parse(policyText)) : null;
     return runs.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
   });
   const firstText = JSON.stringify(first);

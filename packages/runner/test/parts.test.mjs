@@ -45,16 +45,16 @@ test("each option no example shows passing alone is missing, on both engines, an
 test("a part whose report can't be built stops the run with the engine's error, as the first round does", async () => {
   const rust = engines.testers.rust;
   const engineError = (e) => e.kind === "engine" && e.message === "no";
-  const refusing = { checker: rust.checker, prepare: (policy) => (Object.keys(policy.requirements.four_eyes.checks.reviewed.any_of).length === 2 ? rust.prepare(policy) : () => { throw new Error("no"); }) };
+  const refusing = { ...rust, fromCompiled: (policy) => (Object.keys(policy.requirements.four_eyes.checks.reviewed.any_of).length === 2 ? rust.fromCompiled(policy) : () => { throw new Error("no"); }) };
   await assert.rejects(() => runOn(refusing, reviewed(eachAlone), undefined, { vary: "none" }), engineError);
-  const unprepared = { checker: rust.checker, prepare: (policy) => { if (Object.keys(policy.requirements.four_eyes.checks.reviewed.any_of).length === 2) return rust.prepare(policy); throw new Error("no"); } };
+  const unprepared = { ...rust, compile: (policy) => { if (Object.keys(policy.requirements.four_eyes.checks.reviewed.any_of).length === 2) return rust.compile(policy); throw new Error("no"); } };
   await assert.rejects(() => runOn(unprepared, reviewed(eachAlone), undefined, { vary: "none" }), engineError);
 });
 
 test("a Rust engine without the part runs can't check the examples, and says it is too old", async () => {
   const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings: () => JSON.stringify({ total: 0, findings: [] }), exampleResults: () => "{}", outcome: () => "" });
   await assert.rejects(
-    () => runOn({ prepare: () => () => ({}), checker: old }, reviewed(eachAlone), undefined, { vary: "none" }),
+    () => runOn({ compile: () => null, fromCompiled: () => () => ({}), checker: old }, reviewed(eachAlone), undefined, { vary: "none" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to check that each option and sentence of a check decides its row.",
   );
 });
