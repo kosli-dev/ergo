@@ -59,8 +59,8 @@ test("the Rust engine builds the reports of the changes itself, so none of them 
 });
 
 test("a report of a change that can't be built is an engine error with its message", () => {
-  const rust = engines.testers.rust;
-  const failing = { checker: rust.checker, prepare: (one) => { const run = rust.prepare(one); return (inputText, paramsText) => { if (changed(inputText)) throw new Error("out of memory"); return run(inputText, paramsText); }; } };
+  const rego = engines.testers.opa;
+  const failing = { checker: rego.checker, prepare: (one) => { const run = rego.prepare(one); return (inputText, paramsText) => { if (changed(inputText)) throw new Error("out of memory"); return run(inputText, paramsText); }; } };
   assert.throws(() => examples(failing, policy, undefined, { vary: "read" }), (e) => e.kind === "engine" && e.message === "out of memory");
 });
 

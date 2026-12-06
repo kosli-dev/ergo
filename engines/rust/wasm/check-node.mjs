@@ -69,7 +69,9 @@ if (!(total > 0)) {
   throw new Error(`unexpected total of changes: ${total}`);
 }
 const insideRust = exampleChangeFindings(varied, "read", firstReports, 0, total);
-const byFunction = exampleChangeFindings(varied, "read", firstReports, 0, total, (input, params) => report(input, varied, params));
+const other = await import("./pkg/ergo_policy_wasm.js?other");
+other.initSync({ module: readFileSync(new URL("./pkg/ergo_policy_wasm_bg.wasm", import.meta.url)) });
+const byFunction = exampleChangeFindings(varied, "read", firstReports, 0, total, (input, params) => other.report(input, varied, params));
 if (insideRust !== byFunction) {
   throw new Error(`findings built by a function differ: ${insideRust} ${byFunction}`);
 }
