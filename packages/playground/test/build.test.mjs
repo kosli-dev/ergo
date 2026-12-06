@@ -41,7 +41,7 @@ test("the page holds the worker's bundle as text that it doesn't run, so the sin
 });
 
 test("the page has no script tag that ends early", () => {
-  const opens = html.match(/<script[ >]/gi).length;
+  const opens = html.toLowerCase().split("<script").length - 1;
   const closes = html.match(/<\/script>/g).length;
   assert.equal(opens, closes);
   assert.equal(html.match(/<\/script/gi).length, closes);
