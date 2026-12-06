@@ -41,3 +41,16 @@ test("examples gives the same result whatever order the chunks finish in", async
     assert.deepEqual(reversed, inOrder, engine);
   }
 });
+
+test("examples writes the policy as text once for the run, and each job carries that text and not the policy", async () => {
+  const jobs = [];
+  const inThread = inThreadPool((job) => handle(job, engines));
+  const recording = { size: 1, run: (job, signal) => (jobs.push(job), inThread.run(job, signal)) };
+  for (const engine of ["rust", "opa"]) {
+    jobs.length = 0;
+    const found = await examples(recording, policy, undefined, { engine, chunk: 1 });
+    assert.equal(found.summary.findings, 2, engine);
+    assert.deepEqual([...new Set(jobs.map((job) => job.type))], ["first", "chunk", "parts", "results"], engine);
+    assert.ok(jobs.every((job) => job.policyText === JSON.stringify(policy) && !("policy" in job)), engine);
+  }
+});
