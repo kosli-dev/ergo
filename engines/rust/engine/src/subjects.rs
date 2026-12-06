@@ -85,22 +85,32 @@ fn merged_column(lists: &[&Vec<Value>]) -> Vec<Value> {
     out
 }
 
+const MERGED_KEYS: [&str; 5] = [
+    "locations",
+    "inputs",
+    "items",
+    "failed_items",
+    "failed_assertions",
+];
+
 fn merged_value(values: &[&Value]) -> Value {
     match values[0] {
         Value::Object(map) => {
-            let mut out = map.clone();
-            for key in [
-                "locations",
-                "inputs",
-                "items",
-                "failed_items",
-                "failed_assertions",
-            ] {
+            let mut out: Map<String, Value> = map
+                .iter()
+                .filter(|(key, _)| !MERGED_KEYS.contains(&key.as_str()))
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+            for key in MERGED_KEYS {
+                let Some(own) = map.get(key) else {
+                    continue;
+                };
                 let found: Vec<&Vec<Value>> = values
                     .iter()
                     .filter_map(|value| value.get(key).and_then(Value::as_array))
                     .collect();
                 if found.len() != values.len() {
+                    out.insert(key.to_string(), own.clone());
                     continue;
                 }
                 let merged = if key == "locations" {
@@ -125,7 +135,10 @@ fn merged_list(lists: &[&Vec<Value>]) -> Vec<Value> {
         .collect()
 }
 
-fn merged_rows(rows: Vec<Row>) -> Row {
+fn merged_rows(mut row: Row, others: &[&Row]) -> Row {
+    let rows: Vec<&Row> = std::iter::once(&row)
+        .chain(others.iter().copied())
+        .collect();
     let inputs: Vec<&Vec<Value>> = rows.iter().map(|row| &row.inputs).collect();
     let merged_inputs = merged_list(&inputs);
     let failed: Vec<&Value> = rows
@@ -136,7 +149,6 @@ fn merged_rows(rows: Vec<Row>) -> Row {
         let lists: Vec<&Vec<Value>> = failed.iter().filter_map(|v| v.as_array()).collect();
         Value::Array(merged_list(&lists))
     });
-    let mut row = rows.into_iter().next().expect("one row for each copy");
     row.inputs = merged_inputs;
     if merged_failed.is_some() {
         row.failed_items = merged_failed;
@@ -149,9 +161,8 @@ fn merge_runs(first: Vec<Row>, rest: &[&Vec<Row>]) -> Vec<Row> {
         .into_iter()
         .enumerate()
         .map(|(i, row)| {
-            let mut all = vec![row];
-            all.extend(rest.iter().filter_map(|run| run.get(i).cloned()));
-            merged_rows(all)
+            let others: Vec<&Row> = rest.iter().filter_map(|run| run.get(i)).collect();
+            merged_rows(row, &others)
         })
         .collect()
 }
@@ -2616,14 +2627,15 @@ fn evaluate_level(env: &Env, lowered: &Lowered, anc: &[Anc], empty: &Value) -> E
         .iter()
         .filter_map(|j| {
             j.applied.as_ref().map(|a| {
-                let mut rows = vec![applies_row(env, j, a, anc)];
+                let first = applies_row(env, j, a, anc);
+                let mut others = Vec::new();
                 for at in j.entry.at_each().into_iter().skip(1) {
                     let mut ctx = context(env, at, anc);
                     ctx.label = Some(env.subject.to_string());
                     let applied = apply(&lowered.filters, &ctx, !env.unreadable.is_empty());
-                    rows.push(applies_row(env, j, &applied, anc));
+                    others.push(applies_row(env, j, &applied, anc));
                 }
-                merged_rows(rows)
+                merged_rows(first, &others.iter().collect::<Vec<_>>())
             })
         })
         .collect();
@@ -2730,13 +2742,15 @@ struct RanItems {
 }
 
 fn outcomes(inputs: &[Input], merged: bool, checks: &[&Check], ctx: &Ctx) -> Vec<Value> {
+    let merged_inputs;
     let inputs = if merged {
-        merge_inputs(inputs.to_vec())
+        merged_inputs = merge_inputs(inputs.to_vec());
+        &merged_inputs
     } else {
-        inputs.to_vec()
+        inputs
     };
     let mut kept: Vec<Value> = Vec::new();
-    for input in &inputs {
+    for input in inputs {
         ops::push_new(
             &mut kept,
             parts::with_outcome(input, crate::checks::input_unfit(checks, input, ctx)),

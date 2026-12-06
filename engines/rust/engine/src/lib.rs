@@ -73,26 +73,30 @@ fn report_with(
             )
         })
         .collect();
-    sorted(report::assemble_with(
+    sorted_and_plain(report::assemble_with(
         &read,
         &reading,
         extra_problems,
-        &evaluations,
+        evaluations,
         input,
         params,
     ))
 }
 
-fn sorted(value: Value) -> Value {
+fn sorted_and_plain(mut value: Value) -> Value {
+    sort_and_make_plain(&mut value);
+    value
+}
+
+fn sort_and_make_plain(value: &mut Value) {
     match value {
         Value::Object(map) => {
-            let mut entries: Vec<(String, Value)> = map.into_iter().collect();
-            entries.sort_by(|a, b| a.0.cmp(&b.0));
-            Value::Object(entries.into_iter().map(|(k, v)| (k, sorted(v))).collect())
+            map.sort_keys();
+            map.values_mut().for_each(sort_and_make_plain);
         }
-        Value::Array(items) => Value::Array(items.into_iter().map(sorted).collect()),
-        Value::Number(number) => Value::Number(value::plain_number(&number)),
-        other => other,
+        Value::Array(items) => items.iter_mut().for_each(sort_and_make_plain),
+        Value::Number(number) => *number = value::plain_number(number),
+        _ => {}
     }
 }
 
@@ -271,7 +275,7 @@ fn positions_in(reading: &reading::Reading) -> BTreeSet<String> {
 /// empty when the report is compliant. Numbers are written plain, as in the
 /// report, and the same report always gives the same bytes.
 pub fn violations(report: &Value) -> Value {
-    sorted(report::violations(report))
+    sorted_and_plain(report::violations(report))
 }
 
 #[cfg(test)]
