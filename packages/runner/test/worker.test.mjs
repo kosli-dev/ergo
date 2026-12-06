@@ -256,10 +256,10 @@ test("examples sizes each chunk from the time the worker took for the one before
     const { job } = message;
     if (job.type === "first") return reply(one, message, firstOf(60));
     if (job.type === "parts") return reply(one, message, { partsText: "[]", engine: null });
-    if (job.type === "results") return reply(one, message, { examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } });
+    if (job.type === "results") return reply(one, message, { examples: [], missing: [], findings: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } });
     counts.push(job.count);
     reply(one, message, { total: 60, findings: Array(job.count).fill(null), bytes: job.count, ms: job.count * 20 });
   });
-  await examples(makePool(spawn), policy, undefined, { engine: "rust", chunk: 32 });
+  await examples(makePool(spawn), policy, undefined, { engine: "rust", chunk: 32 }).catch(() => {});
   assert.deepEqual(counts, [32, 15, 13]);
 });

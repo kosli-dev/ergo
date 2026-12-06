@@ -110,7 +110,17 @@ const CHUNK_BYTES = 16 * 1024 * 1024;
 
 const FIRST_CHUNK = 32;
 
+const CHUNK_MS = 300;
+
+/** The number of changes of `vary` for the next chunk, from the chunk before: `{count, ms, bytes}` is how many changes it had, how many milliseconds of work it took and how many bytes of findings it gave. It takes as many as fit in about 300 ms at the same pace, at most four times as many and at least one, and never more than fit in 16 MB of findings. When `ms` isn't a number, the count stays as it was, within the same 16 MB. */
+export const nextChunk = ({ count: n, ms, bytes }) => {
+  const byTime = Number.isFinite(ms) && ms >= 0 ? Math.min(4 * n, Math.floor((n * CHUNK_MS) / Math.max(1, ms))) : n;
+  const byBytes = Math.floor(CHUNK_BYTES / Math.max(1, bytes / n));
+  return Math.max(1, Math.min(byTime, byBytes));
+};
+
 const reduceChanges = (tester, { policyText, vary, firstText, from, count: n }) => {
+  const started = performance.now();
   let failure = null;
   let bytes = 0;
   let run = null;
@@ -135,7 +145,7 @@ const reduceChanges = (tester, { policyText, vary, firstText, from, count: n }) 
     throw error("written", "The examples are written wrong: " + messageOf(e));
   }
   if (!count(chunk?.total) || !Array.isArray(chunk.findings) || chunk.findings.length !== n) throw unreadable();
-  return { total: chunk.total, findings: chunk.findings, bytes: builder ? bytes : JSON.stringify(chunk.findings).length };
+  return { total: chunk.total, findings: chunk.findings, bytes: builder ? bytes : JSON.stringify(chunk.findings).length, ms: Math.round(performance.now() - started) };
 };
 
 const firstRound = (tester, { policyText, vary }) => {
@@ -169,23 +179,21 @@ export const EXAMPLE_JOBS = { first: firstRound, chunk: reduceChanges, parts: pa
 /** The error a run of `examples` or a job of a pool rejects with when its `AbortSignal` stops it: kind `"aborted"`. */
 export const aborted = () => error("aborted", "The run was stopped.");
 
-const nextSize = (first, bytes, done) => (done ? Math.max(1, Math.floor(CHUNK_BYTES / Math.max(1, bytes / done))) : first);
-
 const allChanges = async (ask, size, { firstText, total }, { chunk, signal, onProgress }) => {
   const slots = [];
   const running = new Set();
-  let bytes = 0;
+  let last = null;
   let done = 0;
   let from = 0;
   const handOut = () => {
     const at = from;
-    const n = Math.min(nextSize(chunk, bytes, done), total - at);
+    const n = Math.min(last ? nextChunk(last) : chunk, total - at);
     from += n;
     const job = ask({ type: "chunk", firstText, from: at, count: n }).then((found) => {
       running.delete(job);
       if (found?.total !== total || !Array.isArray(found.findings) || found.findings.length !== n || !count(found.bytes)) throw unreadable();
       slots[at] = found.findings;
-      bytes += found.bytes;
+      last = { count: n, ms: found.ms, bytes: found.bytes };
       done += n;
       if (!signal?.aborted) onProgress({ done, total });
     });
