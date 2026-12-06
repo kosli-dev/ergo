@@ -47,6 +47,38 @@ test("with a vary of none there are no findings and the text has no mention of t
   }
 });
 
+const changed = (inputText) => inputText.includes("copy");
+
+test("the Rust engine builds the reports of the changes itself, so none of them crosses as text", () => {
+  const crossed = [];
+  const rust = engines.testers.rust;
+  const watched = { ...rust, prepare: (one) => { const run = rust.prepare(one); return (inputText, paramsText) => { crossed.push(inputText); return run(inputText, paramsText); }; } };
+  assert.deepEqual(examples(watched, policy, undefined, { vary: "read" }).findings, examples(engines.testers.opa, policy, undefined, { vary: "read" }).findings);
+  assert.ok(crossed.length > 0);
+  assert.deepEqual(crossed.filter(changed), []);
+});
+
+test("a report of a change that can't be built is an engine error with its message", () => {
+  const rego = engines.testers.opa;
+  const failing = { checker: rego.checker, prepare: (one) => { const run = rego.prepare(one); return (inputText, paramsText) => { if (changed(inputText)) throw new Error("out of memory"); return run(inputText, paramsText); }; } };
+  assert.throws(() => examples(failing, policy, undefined, { vary: "read" }), (e) => e.kind === "engine" && e.message === "out of memory");
+});
+
+test("findings of the changes that fail or can't be read are refused", () => {
+  const fake = (exampleChangeFindings) => ({ prepare: () => () => ({}), checker: makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings, examplePartRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" }) });
+  assert.throws(() => examples(fake(() => { throw new Error("no change 0"); }), policy, undefined, { vary: "read" }), (e) => e.kind === "written" && e.message === "The examples are written wrong: no change 0");
+  const short = (_p, _v, _f, _from, count) => JSON.stringify({ total: 2, findings: Array(Math.max(0, count - 1)).fill({ base: 0, change: "c", texts: [] }) });
+  const moving = (_p, _v, _f, _from, count) => JSON.stringify({ total: 2 + count, findings: Array(count).fill({ base: 0, change: "c", texts: [] }) });
+  for (const one of [short, moving]) {
+    assert.throws(() => examples(fake(one), policy, undefined, { vary: "read" }), (e) => e.kind === "checker" && e.message.startsWith("The Rust engine gave results for the examples that this page can't read"));
+  }
+});
+
+test("a glue that still lists the runs of the changes for the page to build is too old for vary", () => {
+  const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeRuns: () => "{}", exampleChangeFindings: () => "[]", examplePartRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" });
+  assert.equal(old.changeFindings, undefined);
+});
+
 test("a vary that is not none, read or all is refused, and a Rust engine without the second round says it is too old", () => {
   assert.throws(() => examples(engines.testers.rust, policy, undefined, { vary: "some" }), (e) => e.kind === "vary" && e.message === "vary must be none, read or all");
   const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" });
@@ -63,7 +95,7 @@ test("a bad vary is refused for a policy with no tests too", () => {
 
 test("results with no findings are refused for a vary that is not none, as from an engine too old for it", () => {
   const results = JSON.stringify({ examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } });
-  const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeRuns: () => JSON.stringify({ total: 0, runs: [] }), exampleChangeFindings: () => "[]", examplePartRuns: () => "[]", exampleResults: () => results, outcome: () => "" });
+  const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings: () => JSON.stringify({ total: 0, findings: [] }), examplePartRuns: () => "[]", exampleResults: () => results, outcome: () => "" });
   assert.throws(
     () => examples({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to report the findings of vary.",
