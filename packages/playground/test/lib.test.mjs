@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale, reportOutcome } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale, reportOutcome, exampleFor } from "../src/lib.mjs";
 import { WORKER_FAILED } from "@kosli/ergo-runner";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
@@ -430,4 +430,20 @@ test("a run is stale, and must be stopped, when it is still running for text or 
   assert.equal(stale(startRun("new"), "new"), false);
   assert.equal(stale(settled(startRun("old"), "old", { found: 1 }), "new"), false);
   assert.equal(stale(IDLE, "new"), false);
+});
+
+const takenYaml = "checks:\n  - name: one\n    subjects: input.a\n    check: it is 2\n";
+
+test("Add as example refuses, and leaves the YAML as it is now, when the YAML changed while the report was being built", () => {
+  const taken = { yaml: takenYaml, inputText: '{"a": 2}', paramsText: "{}" };
+  const edited = takenYaml.replace("is 2", "is 3");
+  assert.deepEqual(exampleFor(taken, edited, "- x"), { ok: false, message: "The YAML changed while the example was being made, so it wasn't added. Click Add as example again." });
+});
+
+test("Add as example adds the taken input, params and outcome lines to the YAML when it hasn't changed", () => {
+  const taken = { yaml: takenYaml, inputText: '{"a": 2}', paramsText: "{}" };
+  const added = exampleFor(taken, takenYaml, "- x");
+  assert.equal(added.ok, true);
+  assert.equal(added.name, "example 1");
+  assert.match(added.yaml, /check: it is 2\ntests:\n  examples:\n    - name: example 1\n      input:\n        a: 2\n      outcome:\n        - x\n/);
 });
