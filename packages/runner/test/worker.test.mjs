@@ -60,7 +60,54 @@ test("after an abort the next job starts a fresh worker", async () => {
 test("a job whose signal already aborted never reaches the worker", async () => {
   const { spawn, workers } = fakeSpawn(() => assert.fail("posted"));
   await assert.rejects(makePool(spawn).run({}, AbortSignal.abort()), (e) => e.kind === "aborted");
-  assert.equal(workers.length, 0);
+  assert.ok(workers.every((one) => one.posted.length === 0));
+});
+
+test("the pool starts its worker at once, so an error before the first job is heard", () => {
+  const { spawn, workers } = fakeSpawn(() => {});
+  makePool(spawn);
+  assert.equal(workers.length, 1);
+});
+
+test("a worker that dies while idle is replaced before the next job, which gets its answer", async () => {
+  const { spawn, workers } = fakeSpawn((message, one) => reply(one, message, "done"));
+  const pool = makePool(spawn);
+  workers[0].onError(new Error("gone"));
+  assert.equal(workers[0].terminated, true);
+  assert.equal(await pool.run({}), "done");
+  assert.equal(workers.length, 2);
+  assert.deepEqual(workers[0].posted, []);
+});
+
+test("a worker that can't be started again fails the job with one plain message", async () => {
+  let started = 0;
+  const spawn = (onMessage, onError) => {
+    started += 1;
+    if (started > 1) throw new Error("blocked");
+    return { post: () => queueMicrotask(() => onError(new Error("gone"))), terminate: () => {} };
+  };
+  const pool = makePool(spawn);
+  await assert.rejects(pool.run({}), (e) => e.kind === "worker" && e.message === WORKER_FAILED);
+  await assert.rejects(pool.run({}), (e) => e.kind === "worker" && e.message === WORKER_FAILED);
+});
+
+test("a job aborted while it waits in the queue rejects at once, before the job ahead ends", async () => {
+  let release;
+  const { spawn } = fakeSpawn((message, one) => {
+    if (message.job.hold) release = () => reply(one, message, "held");
+    else reply(one, message, "next");
+  });
+  const pool = makePool(spawn);
+  const ahead = pool.run({ hold: true });
+  const controller = new AbortController();
+  const queued = pool.run({}, controller.signal);
+  controller.abort();
+  const waited = new Promise((resolve) => setTimeout(() => resolve("waiting"), 20));
+  const first = await Promise.race([queued.then(() => "resolved", (e) => e.kind), waited]);
+  assert.equal(first, "aborted");
+  release();
+  assert.equal(await ahead, "held");
+  assert.equal(await pool.run({}), "next");
 });
 
 test("an answer the page can't read rejects the whole run and replaces the worker", async () => {
