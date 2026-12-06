@@ -13,6 +13,7 @@ export const nodeSpawn = (workerData) => (onMessage, onError) => {
     onMessage(reply);
   });
   worker.on("error", onError);
+  worker.on("exit", onError);
   worker.unref();
   return {
     post: (message) => {
