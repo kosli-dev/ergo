@@ -9,7 +9,7 @@ import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
 import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable, readReportShow } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool } from "./lib.mjs";
+import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, IDLE, stale, canRetry } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -473,44 +473,47 @@ const table = (t) => {
 
 const plainly = (e) => e.stopped || e.kind === "worker" || e.kind === "failed";
 
-const outcomeText = async (report, signal) => {
+const outcomeText = async (report, policy, signal) => {
   try {
-    return { text: await pool.run({ type: "outcome", report, policy: kept.policy }, signal) };
+    return { text: await pool.run({ type: "outcome", report, policy }, signal) };
   } catch (e) {
     if (e.kind === "aborted") throw e;
     return { message: plainly(e) || e.kind === "checker" ? e.message : `The outcome lines can't show this report yet: ${e.message}` };
   }
 };
 
-const currentReport = async (signal, withLines) => {
-  if (!kept.policy) return { message: noPolicy("it can't run yet") };
-  const input = parseJson(reportInput, "input");
+const takeReport = () => ({ engine, policy: kept.policy, yaml: kept.yaml, inputText: reportInput, paramsText: reportParams });
+
+const currentReport = async (taken, signal, withLines) => {
+  if (!taken.policy) return { message: noPolicy("it can't run yet") };
+  const input = parseJson(taken.inputText, "input");
   if (!input.ok) return { message: input.message };
-  const params = parseJson(reportParams, "params");
+  const params = parseJson(taken.paramsText, "params");
   if (!params.ok) return { message: params.message };
   let made;
   try {
-    made = await pool.run({ type: "report", engine, policy: kept.policy, inputText: reportInput, paramsText: reportParams }, signal);
+    made = await pool.run({ type: "report", engine: taken.engine, policy: taken.policy, inputText: taken.inputText, paramsText: taken.paramsText }, signal);
   } catch (e) {
     if (e.kind === "aborted") throw e;
-    return { message: plainly(e) ? e.message : engineMessage(engine, "run", e.message) };
+    return { message: plainly(e) ? e.message : engineMessage(taken.engine, "run", e.message) };
   }
   if (made.report === null) return { message: "Ergo gave no report for this policy and input." };
-  return { report: made.report, ms: made.ms, lines: withLines ? await outcomeText(made.report, signal) : null };
+  return { report: made.report, ms: made.ms, lines: withLines ? await outcomeText(made.report, taken.policy, signal) : null };
 };
 
 const ADD_LABEL = "Add as example";
 
 const addAsExample = async (button) => {
   if (yamlPending) fromYamlBox();
+  const taken = takeReport();
   let made;
   try {
-    made = await currentReport(undefined, true);
+    made = await currentReport(taken, undefined, true);
   } catch {
     return;
   }
   const lines = made.report ? made.lines : made;
-  const added = lines.text === undefined ? { ok: false, message: lines.message } : addExample(kept.yaml, { inputText: reportInput, paramsText: reportParams, outcomeText: lines.text });
+  const added = lines.text === undefined ? { ok: false, message: lines.message } : addExample(taken.yaml, { inputText: taken.inputText, paramsText: taken.paramsText, outcomeText: lines.text });
   if (!added.ok) {
     flash(added.message);
     return;
@@ -557,31 +560,43 @@ const showOutcome = (out, lines) => {
   out.append(tools, el("pre", "lines", lines.text));
 };
 
-let reported = { key: null, running: false, found: null, message: null };
+let reported = IDLE;
 let reportStop = null;
+let reportOut = null;
+
+const retryButton = (onClick) => {
+  const b = el("button", "ghost", "Try again");
+  b.addEventListener("click", onClick);
+  return b;
+};
 
 const reportKey = () => [engine, kept.yaml, reportInput, reportParams, reportShow].join("\n");
 
 const showReport = (out) => {
+  reportOut = out;
   const key = reportKey();
   if (needsRun(reported, key)) {
     reportStop?.abort();
     const stop = (reportStop = new AbortController());
     reported = startRun(key);
-    currentReport(stop.signal, reportShow === "outcome")
+    currentReport(takeReport(), stop.signal, reportShow === "outcome")
       .then(
         (found) => ({ found }),
         (e) => (e.kind === "aborted" ? { aborted: true } : { message: e.message }),
       )
       .then((outcome) => {
         reported = settled(reported, key, outcome);
-        if (out.isConnected) showReport(out);
+        if (reportOut?.isConnected) showReport(reportOut);
       });
   }
   out.replaceChildren();
   if (reported.running) return out.append(el("p", "notice info", "Building the report..."));
   const made = reported.found ?? { message: reported.message };
-  if (!made.report) return out.append(el("p", made.info ? "notice info" : "notice", made.message));
+  if (!made.report) {
+    out.append(el("p", made.info ? "notice info" : "notice", made.message));
+    if (canRetry(reported)) out.append(retryButton(() => ((reported = IDLE), showReport(out))));
+    return;
+  }
   const { report } = made;
   out.append(el("p", "notice info", [report.compliant ? "Every requirement is met." : "At least one requirement is not met.", engineNote(report, made.ms)].filter(Boolean).join(" ")));
   const rounded = [...new Set([...unroundable(reportInput), ...unroundable(reportParams)])];
@@ -665,9 +680,9 @@ const viewReport = (into) => {
   showReport(out);
 };
 
-let ranExamples = { key: null, running: false, found: null, message: null };
+let ranExamples = IDLE;
 let examplesStop = null;
-let varied = { key: null, running: false, found: null, message: null };
+let varied = IDLE;
 let varyStop = null;
 let varyProgress = null;
 let varyStatus = null;
@@ -688,7 +703,6 @@ const examplesRun = (vary, signal, onProgress) =>
 const examplesFound = () => {
   if (!kept.policy) return { message: noPolicy("its examples can't run yet") };
   const key = variedKey();
-  if (varied.running && varied.key !== key) varyStop.abort();
   if (needsRun(ranExamples, key)) {
     examplesStop?.abort();
     const stop = (examplesStop = new AbortController());
@@ -731,7 +745,8 @@ const viewExamples = (into, refocus = false) => {
   allLabel.append(allBox, document.createTextNode("Show every variation"));
   run.append(enginePicker(), allLabel);
   examplesView = { into, run };
-  if (poolNotice) run.append(el("p", "notice info", poolNotice));
+  const notice = poolNotice();
+  if (notice) run.append(el("p", "notice info", notice));
   const typed = examplesFound();
   const trying = varied.running && varied.key === variedKey();
   const tried = !varied.running && varied.key === variedKey() && typed.found ? varied : null;
@@ -753,9 +768,13 @@ const viewExamples = (into, refocus = false) => {
     run.append(tryButton);
     if (trying) varyStatus = status(runningText("read", varyProgress));
     if (tried && tried.message) run.append(el("p", "notice", tried.message));
+    if (tried && canRetry(tried)) run.append(retryButton(() => ((varied = IDLE), startVaried(), viewExamples(into, true))));
   }
   if (ran.running) status(runningText("none", null));
-  else if (ran.message) run.append(el("p", ran.info ? "notice info" : "notice", ran.message));
+  else if (ran.message) {
+    run.append(el("p", ran.info ? "notice info" : "notice", ran.message));
+    if (ran === typed && canRetry(typed)) run.append(retryButton(() => ((ranExamples = IDLE), viewExamples(into, true))));
+  }
   else if (ran.found === null) {
     const none = el("div", "buttons");
     none.append(el("p", "notice info", "This policy has no examples yet. Add as example adds the Report's input and params, and every outcome line, under tests.examples."), addButton());
@@ -862,8 +881,15 @@ const choose = (side, view) => {
   if (last) render(last);
 };
 
+const stopStale = () => {
+  if (stale(reported, reportKey())) reportStop.abort();
+  if (stale(ranExamples, variedKey())) examplesStop.abort();
+  if (stale(varied, variedKey())) varyStop.abort();
+};
+
 const render = (result) => {
   last = result;
+  stopStale();
   drawSource();
   const lines = src.value.split("\n");
   const kinds = new Array(lines.length).fill("");
