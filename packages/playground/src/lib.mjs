@@ -188,8 +188,11 @@ export const canRetry = (state) => !state.running && state.message === WORKER_FA
 /** The outcome a Report panel run settles with, from what building the report gave, `made`: `{message: WORKER_FAILED}` when the worker failed while it built the report or its outcome lines, so `canRetry` offers Try again, and `{found: made}` otherwise. */
 export const reportOutcome = (made) => (made.message === WORKER_FAILED || made.lines?.message === WORKER_FAILED ? { message: WORKER_FAILED } : { found: made });
 
-/** What Add as example writes, from the values `taken` before its report was built, `{yaml, inputText, paramsText}`, the YAML in the page now, `currentYaml`, and the outcome lines, `outcomeText`: what `addExample` gives for the taken YAML. */
-export const exampleFor = (taken, currentYaml, outcomeText) => addExample(taken.yaml, { inputText: taken.inputText, paramsText: taken.paramsText, outcomeText });
+/** What Add as example writes, from the values `taken` before its report was built, `{yaml, inputText, paramsText}`, the YAML in the page now, `currentYaml`, and the outcome lines, `outcomeText`: what `addExample` gives for the YAML, or `{ok: false, message}` when the YAML changed since it was taken, because the outcome lines were worked out from the taken policy. */
+export const exampleFor = (taken, currentYaml, outcomeText) => {
+  if (currentYaml !== taken.yaml) return { ok: false, message: "The YAML changed while the example was being made, so it wasn't added. Click Add as example again." };
+  return addExample(currentYaml, { inputText: taken.inputText, paramsText: taken.paramsText, outcomeText });
+};
 
 /** The text of a run that is out: checking the examples when `vary` is `"none"`, and otherwise trying other inputs, with `progress`, `{done, total}`, when it has come. */
 export const runningText = (vary, progress) => {

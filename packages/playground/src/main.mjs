@@ -513,6 +513,7 @@ const addAsExample = async (button) => {
     return;
   }
   const lines = made.report ? made.lines : made;
+  if (yamlPending) fromYamlBox();
   const added = lines.text === undefined ? { ok: false, message: lines.message } : exampleFor(taken, kept.yaml, lines.text);
   if (!added.ok) {
     flash(added.message);
