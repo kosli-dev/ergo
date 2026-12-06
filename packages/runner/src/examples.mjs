@@ -110,7 +110,7 @@ const CHUNK_BYTES = 16 * 1024 * 1024;
 
 const FIRST_CHUNK = 32;
 
-const reduceChanges = (tester, { policy, vary, firstText, from, count: n }) => {
+const reduceChanges = (tester, { policyText, vary, firstText, from, count: n }) => {
   let failure = null;
   let bytes = 0;
   let run = null;
@@ -118,7 +118,7 @@ const reduceChanges = (tester, { policy, vary, firstText, from, count: n }) => {
     ? undefined
     : (inputText, paramsText) => {
         try {
-          const text = JSON.stringify((run ??= tester.prepare(policy))(inputText, paramsText));
+          const text = JSON.stringify((run ??= tester.prepare(JSON.parse(policyText)))(inputText, paramsText));
           bytes += text.length;
           return text;
         } catch (e) {
@@ -128,7 +128,7 @@ const reduceChanges = (tester, { policy, vary, firstText, from, count: n }) => {
       };
   let chunk;
   try {
-    chunk = tester.checker.changeFindings(JSON.stringify(policy), vary, firstText, from, n, builder);
+    chunk = tester.checker.changeFindings(policyText, vary, firstText, from, n, builder);
   } catch (e) {
     if (e?.stopped) throw e;
     if (failure) throw error("engine", messageOf(failure));
@@ -138,30 +138,30 @@ const reduceChanges = (tester, { policy, vary, firstText, from, count: n }) => {
   return { total: chunk.total, findings: chunk.findings, bytes: builder ? bytes : JSON.stringify(chunk.findings).length };
 };
 
-const firstRound = (tester, { policy, vary }) => {
+const firstRound = (tester, { policyText, vary }) => {
   const checker = usable(tester.checker);
   if (vary !== "none" && !checker.changeFindings) throw error("checker", "This page's Rust engine is too old to run the changes of vary.");
   if (!checker.partRuns) throw error("checker", "This page's Rust engine is too old to check that each option and sentence of a check decides its row.");
-  const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(JSON.stringify(policy), vary));
+  const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText, vary));
   if (!Array.isArray(runs)) throw unreadable();
   const first = attempt("engine", "", () => {
-    const run = runs.length ? tester.prepare(policy) : null;
+    const run = runs.length ? tester.prepare(JSON.parse(policyText)) : null;
     return runs.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
   });
   const firstText = JSON.stringify(first);
-  const total = vary === "none" ? 0 : reduceChanges(tester, { policy, vary, firstText, from: 0, count: 0 }).total;
+  const total = vary === "none" ? 0 : reduceChanges(tester, { policyText, vary, firstText, from: 0, count: 0 }).total;
   return { firstText, total, engine: engineOf(first) };
 };
 
-const partsRound = (tester, { policy, vary, firstText }) => {
-  const parts = attempt("written", "The examples are written wrong: ", () => tester.checker.partRuns(JSON.stringify(policy), vary, firstText));
+const partsRound = (tester, { policyText, vary, firstText }) => {
+  const parts = attempt("written", "The examples are written wrong: ", () => tester.checker.partRuns(policyText, vary, firstText));
   if (!Array.isArray(parts)) throw unreadable();
   const reports = buildParts(tester, parts);
   return { partsText: JSON.stringify(reports), engine: engineOf(reports) };
 };
 
-const resultsRound = (tester, { policy, vary, firstText, changesText, partsText }) =>
-  attempt("written", "The examples are written wrong: ", () => tester.checker.results(JSON.stringify(policy), vary, firstText, changesText, partsText));
+const resultsRound = (tester, { policyText, vary, firstText, changesText, partsText }) =>
+  attempt("written", "The examples are written wrong: ", () => tester.checker.results(policyText, vary, firstText, changesText, partsText));
 
 /** The jobs of a run of `examples` that a worker does, by the `type` of the job: each takes one of the `testers` that `loadEngines` gives and the job, and gives what the page needs next. */
 export const EXAMPLE_JOBS = { first: firstRound, chunk: reduceChanges, parts: partsRound, results: resultsRound };
@@ -218,9 +218,10 @@ export const examples = async (pool, policy, source, { engine, vary = "read", ch
   if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
   const rounded = typeof source === "string" ? roundedNumbers(source) : [];
   if (rounded.length) throw error("written", `The page would round ${rounded.join(", ")}, so the examples wouldn't hold the numbers as written.`);
+  const policyText = JSON.stringify(policy);
   const ask = async (job) => {
     if (signal?.aborted) throw aborted();
-    return pool.run({ engine, policy, vary, ...job }, signal);
+    return pool.run({ engine, policyText, vary, ...job }, signal);
   };
   const first = await ask({ type: "first" });
   if (typeof first?.firstText !== "string" || !count(first.total)) throw unreadable();

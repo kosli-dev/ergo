@@ -11,7 +11,7 @@ const reportJob = (engines, { engine, policy, inputText, paramsText }) => {
 };
 
 /**
- * Does one job for the page, with `engines` from `loadEngines`, and gives its value or throws. A job is `{type, ...}`: `"first"`, `"chunk"`, `"parts"` and `"results"` are the rounds of `examples`, with `engine`, `policy` and `vary`, `"report"` builds the report of `{engine, policy, inputText, paramsText}` as `{report, ms}`, and `"outcome"` writes the outcome lines of `{report, policy}`. It keeps nothing from one job to the next.
+ * Does one job for the page, with `engines` from `loadEngines`, and gives its value or throws. A job is `{type, ...}`: `"first"`, `"chunk"`, `"parts"` and `"results"` are the rounds of `examples`, with `engine`, `policyText` (the policy as JSON text) and `vary`, `"report"` builds the report of `{engine, policy, inputText, paramsText}` as `{report, ms}`, and `"outcome"` writes the outcome lines of `{report, policy}`. It keeps nothing from one job to the next.
  */
 export const handle = (job, engines) => {
   if (job?.type === "report") return reportJob(engines, job);
