@@ -54,7 +54,7 @@ if (runs.length !== 1 || runs[0].name !== "n is 1" || runs[0].when !== null) {
   throw new Error(`unexpected example runs: ${JSON.stringify(runs)}`);
 }
 const runReport = report(JSON.stringify(runs[0].input), JSON.stringify(withExample), JSON.stringify(runs[0].params));
-const found = JSON.parse(exampleResults(JSON.stringify(withExample), JSON.stringify([JSON.parse(runReport)]), "none"));
+const found = JSON.parse(exampleResults(JSON.stringify(withExample), "none", JSON.stringify([JSON.parse(runReport)]), "[]", "[]"));
 if (found.summary.examples !== 1 || found.summary.failed !== 0) {
   throw new Error(`unexpected example results: ${JSON.stringify(found)}`);
 }
