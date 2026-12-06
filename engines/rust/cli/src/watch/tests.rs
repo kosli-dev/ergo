@@ -182,3 +182,57 @@ fn a_failure_is_printed_as_ergo_prints_it_and_the_loop_keeps_watching() {
         "ergo: the policy file policy.yaml isn't valid YAML: x\nergo: no\n"
     );
 }
+
+struct Logged {
+    name: &'static str,
+    log: std::sync::mpsc::Sender<String>,
+}
+
+impl Write for Logged {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.log
+            .send(format!(
+                "{} write {}",
+                self.name,
+                String::from_utf8_lossy(bytes)
+            ))
+            .unwrap();
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.log.send(format!("{} flush", self.name)).unwrap();
+        Ok(())
+    }
+}
+
+#[test]
+fn the_screen_clear_is_flushed_before_a_failure_is_written_to_stderr() {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let mut out = Logged {
+        name: "out",
+        log: sender.clone(),
+    };
+    let mut err = Logged {
+        name: "err",
+        log: sender,
+    };
+    let mut run = || Err(Failure::File("the examples are written wrong".to_string()));
+    let mut wait = || false;
+    forever(
+        &["policy.yaml".to_string()],
+        true,
+        &mut run,
+        &mut out,
+        &mut err,
+        &mut wait,
+    )
+    .unwrap();
+    let log: Vec<String> = receiver.try_iter().collect();
+    let flushed = log.iter().position(|entry| entry == "out flush").unwrap();
+    let failed = log
+        .iter()
+        .position(|entry| entry.starts_with("err write"))
+        .unwrap();
+    assert!(flushed < failed, "{log:?}");
+}

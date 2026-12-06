@@ -79,6 +79,7 @@ pub fn forever(
     loop {
         out.write_all(lead(terminal, first).as_bytes())?;
         first = false;
+        out.flush()?;
         match run() {
             Ok(text) => {
                 out.write_all(text.as_bytes())?;
