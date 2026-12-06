@@ -58,6 +58,16 @@ test("the Rust engine builds the reports of the changes itself, so none of them 
   assert.deepEqual(crossed.filter(changed), []);
 });
 
+test("the Rego engine compiles the policy once for a whole run of several chunks, not once in each chunk", async () => {
+  const rego = engines.testers.opa;
+  let compiles = 0;
+  const counting = { ...rego, compile: (one) => { if (JSON.stringify(one) === JSON.stringify(policy)) compiles++; return rego.compile(one); } };
+  const progress = [];
+  await runOn(counting, policy, undefined, { vary: "read", chunk: 1, onProgress: (done) => progress.push(done) });
+  assert.ok(progress.length > 1);
+  assert.equal(compiles, 1);
+});
+
 test("a report of a change that can't be built is an engine error with its message", async () => {
   const rego = engines.testers.opa;
   const failing = { ...rego, fromCompiled: (one) => { const run = rego.fromCompiled(one); return (inputText, paramsText) => { if (changed(inputText)) throw new Error("out of memory"); return run(inputText, paramsText); }; } };
