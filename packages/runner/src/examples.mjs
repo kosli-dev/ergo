@@ -162,7 +162,7 @@ const firstRound = (tester, { policyText, vary }) => {
     return { compiled, first: runs.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {}))) };
   });
   const firstText = JSON.stringify(first);
-  const total = vary === "none" ? 0 : reduceChanges(tester, { policyText, vary, firstText, compiled, from: 0, count: 0 }).total;
+  const total = vary === "none" ? 0 : reduceChanges(tester, { policyText, vary, firstText, from: 0, count: 0 }).total;
   return { firstText, total, compiled, engine: engineOf(first) };
 };
 

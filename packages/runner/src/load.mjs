@@ -56,7 +56,7 @@ export const loadEngines = ({ opaWasm, rustWasm, sentencesWasm }, { opa, rust, s
       return compile(new TextEncoder().encode(`{"policy":${JSON.stringify(policyValue)}}`).buffer);
     };
     const fromCompiled = (compiled) => {
-      if (compiled === null) throw new Error("ergo.compile gave no compiled policy");
+      if (typeof compiled !== "object" || compiled === null || Array.isArray(compiled) || Object.keys(compiled).length === 0) throw new Error("ergo.compile gave no compiled policy");
       return (inputText, paramsText) => run(reportDocument(inputText, compiled, paramsText));
     };
     engines.testers.opa = { compile: compilePolicy, fromCompiled, checker: engines.checker };
