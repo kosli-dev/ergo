@@ -1,4 +1,4 @@
-import { makePool } from "@kosli/ergo-runner";
+import { makePool, WORKER_FAILED } from "@kosli/ergo-runner";
 import { stringify } from "yaml";
 
 /** Writes a count with its word, in the plural unless the count is 1. `plural(2, "check")` is `2 checks`. */
@@ -163,43 +163,71 @@ export const policyCounts = (policy) => {
   return { requirements: requirements.length, checks: requirements.reduce((n, r) => n + entries(r?.checks).length, 0) };
 };
 
+/** The state of a view's run before any run, or after one was stopped or is tried again: no key, not running, no result. */
+export const IDLE = Object.freeze({ key: null, running: false, found: null, message: null });
+
+/** The state of a view's run that has just started for `key`, the text and engine it runs on. */
 export const startRun = (key) => ({ key, running: true, found: null, message: null });
 
+/** The state after the run for `key` ends with `outcome`, `{found}`, `{message}` or `{aborted: true}`. It changes nothing when `state` is a run for another key or has already ended, and a stopped run leaves `IDLE`. */
 export const settled = (state, key, outcome) => {
   if (state.key !== key || !state.running) return state;
-  if (outcome.aborted) return { key: null, running: false, found: null, message: null };
+  if (outcome.aborted) return IDLE;
   return { key, running: false, found: outcome.found ?? null, message: outcome.message ?? null };
 };
 
+/** Whether a view must start a run for `key`: no run or result in `state` has that key. */
 export const needsRun = (state, key) => state.key !== key;
 
+/** Whether a run in `state` is still out for another key than `key`, so its text or engine changed and it must be stopped. */
+export const stale = (state, key) => state.running && state.key !== key;
+
+/** Whether the run in `state` ended because its worker failed, so a Try again button can set it back to `IDLE` and run the same text again. */
+export const canRetry = (state) => !state.running && state.message === WORKER_FAILED;
+
+/** The text of a run that is out: checking the examples when `vary` is `"none"`, and otherwise trying other inputs, with `progress`, `{done, total}`, when it has come. */
 export const runningText = (vary, progress) => {
   if (vary === "none") return "Checking the examples...";
   return progress ? `Trying other inputs... ${progress.done} of ${progress.total}` : "Trying other inputs...";
 };
 
+/** The notice the Examples view shows when the engines run on this thread because no worker could start. */
 export const NO_WORKERS = "This browser couldn't start background workers, so the page may pause while it checks the examples.";
 
-const workerSpawn = (makeWorker, first) => {
-  let spare = first;
-  return (onMessage, onError) => {
-    const worker = spare ?? makeWorker();
-    spare = null;
-    worker.onmessage = (event) => onMessage(event.data);
-    worker.onerror = onError;
-    worker.onmessageerror = onError;
-    return { post: (message) => worker.postMessage(message), terminate: () => worker.terminate() };
+const workerSpawn = (makeWorker, onAnswer) => (onMessage, onError) => {
+  const worker = makeWorker();
+  worker.onmessage = (event) => {
+    onAnswer();
+    onMessage(event.data);
   };
+  worker.onerror = onError;
+  worker.onmessageerror = onError;
+  return { post: (message) => worker.postMessage(message), terminate: () => worker.terminate() };
 };
 
+/**
+ * Gives `{pool, notice}`: `pool` runs each job on a worker from `makeWorker()`, through `makePool`, and `notice()` is `NO_WORKERS` once the jobs run on this thread, or `null`. When `makeWorker` throws, or the worker fails before it ever answered, as a worker blocked by the page's Content Security Policy does, the job and every job after it run on `onThread()`, a pool like `inThreadPool`. A worker that fails after it answered once fails its job with kind `"worker"`, and the next job starts a new worker.
+ */
 export const choosePool = (makeWorker, onThread) => {
-  let first;
+  let answered = false;
+  let thread = null;
+  const toThread = () => (thread ??= onThread());
+  let workers;
   try {
-    first = makeWorker();
+    workers = makePool(workerSpawn(makeWorker, () => (answered = true)));
   } catch {
-    return { pool: onThread(), notice: NO_WORKERS };
+    toThread();
   }
-  return { pool: makePool(workerSpawn(makeWorker, first)), notice: null };
+  const run = async (job, signal) => {
+    if (thread) return thread.run(job, signal);
+    try {
+      return await workers.run(job, signal);
+    } catch (e) {
+      if (e.kind !== "worker" || e.message !== WORKER_FAILED || answered) throw e;
+      return toThread().run(job, signal);
+    }
+  };
+  return { pool: { size: 1, run }, notice: () => (thread ? NO_WORKERS : null) };
 };
 
 export const varyNotice = (found) => {

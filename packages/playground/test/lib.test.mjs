@@ -308,7 +308,7 @@ test("the running text says the examples are checked, or how many other inputs w
   assert.equal(runningText("read", { done: 120, total: 450 }), "Trying other inputs... 120 of 450");
 });
 
-test("choosePool runs the jobs on this thread with a notice when the browser can't start a worker", () => {
+test("choosePool runs the jobs on this thread with a notice when the browser can't start a worker", async () => {
   const onThread = { size: 1, run: async (job) => ({ on: "thread", job }) };
   const chosen = choosePool(
     () => {
@@ -316,7 +316,7 @@ test("choosePool runs the jobs on this thread with a notice when the browser can
     },
     () => onThread,
   );
-  assert.equal(chosen.pool, onThread);
+  assert.deepEqual(await chosen.pool.run({ type: "report" }), { on: "thread", job: { type: "report" } });
   assert.equal(chosen.notice(), NO_WORKERS);
   assert.equal(NO_WORKERS, "This browser couldn't start background workers, so the page may pause while it checks the examples.");
 });
