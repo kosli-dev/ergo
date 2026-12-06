@@ -699,6 +699,35 @@ fn reduced_one_by_one(plan: &Plan, report: impl Fn(&Example) -> Value) -> Vec<Ch
 }
 
 #[test]
+fn a_change_findings_given_back_is_kept_only_at_the_place_of_its_change_in_the_plan() {
+    let policy = approvals(two_approvers());
+    let (examples, _) = every_report(&policy, Vary::Read);
+    let first = first(&policy, &examples, Vary::Read);
+    let plan = Plan::of(&policy, &examples, Vary::Read, &first);
+    let reduced = reduced_one_by_one(&plan, |run| crate::report(&run.input, &policy, &run.params));
+    for (at, one) in reduced.iter().enumerate() {
+        let back = plan.finding(at, one.base(), one.change(), one.texts().to_vec());
+        assert_eq!(back.as_ref(), Ok(one));
+    }
+    let other = &reduced[1];
+    assert_eq!(
+        plan.finding(0, other.base(), other.change(), Vec::new()),
+        Err("the findings of change 0 don't match the plan".to_string())
+    );
+    assert_eq!(
+        plan.finding(0, 1, reduced[0].change(), Vec::new()),
+        Err("the findings of change 0 don't match the plan".to_string())
+    );
+    assert_eq!(
+        plan.finding(plan.len(), 0, reduced[0].change(), Vec::new()),
+        Err(format!(
+            "the findings of change {} don't match the plan",
+            plan.len()
+        ))
+    );
+}
+
+#[test]
 fn each_change_reduced_alone_gives_its_share_of_the_findings_of_every_report() {
     let policy = approvals(two_approvers());
     let (examples, reports) = every_report(&policy, Vary::Read);
