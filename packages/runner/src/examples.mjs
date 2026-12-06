@@ -19,15 +19,17 @@ const attempt = (kind, prefix, fn) => {
 /**
  * Wraps the functions of the Rust Wasm glue (`ergo-policy-wasm`) that read and check examples: `exampleRuns`, `exampleResults` and `outcome`. `guard` wraps each call, like the one `stopOnPanic` uses for reports, so a panic in one stops them all.
  *
- * Returns `{runs, changeRuns, changeFindings, partRuns, results, outcome}`, where `changeRuns` and `changeFindings` are `undefined` for a glue built before it built the changes of `vary` a few at a time, or `{missing}` with the names the glue lacks, for a Rust engine built before it had them.
+ * Returns `{runs, changeFindings, partRuns, results, outcome}`, where `changeFindings` is `undefined` for a glue built before it built the reports of the changes of `vary` itself, or `{missing}` with the names the glue lacks, for a Rust engine built before it had them.
  */
 export const makeChecker = (glue, guard = (fn) => fn) => {
   const missing = FUNCTIONS.filter((name) => typeof glue[name] !== "function");
   if (missing.length) return { missing };
   return {
     runs: guard((policyText, vary = "read") => JSON.parse(glue.exampleRuns(policyText, vary))),
-    changeRuns: typeof glue.exampleChangeRuns === "function" ? guard((policyText, vary, firstText, from, count) => JSON.parse(glue.exampleChangeRuns(policyText, vary, firstText, from, count))) : undefined,
-    changeFindings: typeof glue.exampleChangeFindings === "function" ? guard((policyText, vary, firstText, from, reportTexts) => JSON.parse(glue.exampleChangeFindings(policyText, vary, firstText, from, reportTexts))) : undefined,
+    changeFindings:
+      typeof glue.exampleChangeFindings === "function" && typeof glue.exampleChangeRuns !== "function"
+        ? guard((policyText, vary, firstText, from, count, build) => JSON.parse(glue.exampleChangeFindings(policyText, vary, firstText, from, count, build)))
+        : undefined,
     partRuns: typeof glue.examplePartRuns === "function" ? guard((policyText, vary, firstText) => JSON.parse(glue.examplePartRuns(policyText, vary, firstText))) : undefined,
     results: guard((policyText, vary, firstText, changesText, partsText) => JSON.parse(glue.exampleResults(policyText, vary, firstText, changesText, partsText))),
     outcome: guard((reportText, policyText) => glue.outcome(reportText, policyText)),
@@ -109,30 +111,49 @@ const CHUNK_BYTES = 16 * 1024 * 1024;
 const FIRST_CHUNK = 32;
 
 const changeFindings = (checker, policyText, vary, firstText, build) => {
-  const found = [];
-  let total = Infinity;
-  let size = FIRST_CHUNK;
-  let built = 0;
+  let failure = null;
   let bytes = 0;
+  const builder =
+    build &&
+    ((inputText, paramsText) => {
+      try {
+        const text = JSON.stringify(build(inputText, paramsText));
+        bytes += text.length;
+        return text;
+      } catch (e) {
+        failure = e;
+        throw e;
+      }
+    });
+  const reduce = (from, n) => {
+    let chunk;
+    try {
+      chunk = checker.changeFindings(policyText, vary, firstText, from, n, builder);
+    } catch (e) {
+      if (e?.stopped) throw e;
+      if (failure) throw error("engine", messageOf(failure));
+      throw error("written", "The examples are written wrong: " + messageOf(e));
+    }
+    if (!count(chunk?.total) || !Array.isArray(chunk.findings) || chunk.findings.length !== n) throw unreadable();
+    return chunk;
+  };
+  const { total } = reduce(0, 0);
+  const found = [];
+  let size = FIRST_CHUNK;
   for (let from = 0; from < total; ) {
-    const chunk = attempt("written", "The examples are written wrong: ", () => checker.changeRuns(policyText, vary, firstText, from, size));
-    if (!count(chunk?.total) || !Array.isArray(chunk.runs) || (from < chunk.total && !chunk.runs.length)) throw unreadable();
-    total = chunk.total;
-    if (!chunk.runs.length) break;
-    const texts = build(chunk.runs).map((report) => JSON.stringify(report));
-    const reduced = attempt("written", "The examples are written wrong: ", () => checker.changeFindings(policyText, vary, firstText, from, texts));
-    if (!Array.isArray(reduced) || reduced.length !== texts.length) throw unreadable();
-    found.push(...reduced);
-    built += texts.length;
-    bytes += texts.reduce((sum, text) => sum + text.length, 0);
-    from += texts.length;
-    size = Math.max(1, Math.floor(CHUNK_BYTES / Math.max(1, bytes / built)));
+    const n = Math.min(size, total - from);
+    const chunk = reduce(from, n);
+    if (chunk.total !== total) throw unreadable();
+    found.push(...chunk.findings);
+    from += n;
+    if (!builder) bytes += JSON.stringify(chunk.findings).length;
+    size = Math.max(1, Math.floor(CHUNK_BYTES / Math.max(1, bytes / from)));
   }
   return found;
 };
 
 /**
- * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, and `checker` comes from `makeChecker`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
+ * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker, reportsInside}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, `checker` comes from `makeChecker`, and `reportsInside` is `true` for the Rust engine, whose `checker` builds the reports of the changes of `vary` itself, so none crosses as text. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
  *
  * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
  *
@@ -148,7 +169,7 @@ export const examples = (tester, policy, source, { vary = "read" } = {}) => {
   if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
   if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
   const checker = usable(tester.checker);
-  if (vary !== "none" && (!checker.changeRuns || !checker.changeFindings)) throw error("checker", "This page's Rust engine is too old to run the changes of vary.");
+  if (vary !== "none" && !checker.changeFindings) throw error("checker", "This page's Rust engine is too old to run the changes of vary.");
   if (!checker.partRuns) throw error("checker", "This page's Rust engine is too old to check that each option and sentence of a check decides its row.");
   const rounded = typeof source === "string" ? roundedNumbers(source) : [];
   if (rounded.length) throw error("written", `The page would round ${rounded.join(", ")}, so the examples wouldn't hold the numbers as written.`);
@@ -163,7 +184,8 @@ export const examples = (tester, policy, source, { vary = "read" } = {}) => {
     });
   const first = build(runs);
   const firstText = JSON.stringify(first);
-  const changes = vary === "none" ? [] : changeFindings(checker, policyText, vary, firstText, build);
+  const buildOne = tester.reportsInside ? undefined : (inputText, paramsText) => (run ??= tester.prepare(policy))(inputText, paramsText);
+  const changes = vary === "none" ? [] : changeFindings(checker, policyText, vary, firstText, buildOne);
   const parts = attempt("written", "The examples are written wrong: ", () => checker.partRuns(policyText, vary, firstText));
   if (!Array.isArray(parts)) throw unreadable();
   const partReports = buildParts(tester, parts);

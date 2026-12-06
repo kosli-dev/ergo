@@ -33,7 +33,7 @@ export const loadEngines = ({ opaWasm, rustWasm, sentencesWasm }, { opa, rust, s
       const timer = timed(rust.report);
       const run = guard(makeRustRunner(timer));
       engines.checker = makeChecker(rust, guard);
-      engines.testers.rust = { prepare: (policyValue) => (inputText, paramsText) => run(inputText, policyValue, paramsText), checker: engines.checker };
+      engines.testers.rust = { prepare: (policyValue) => (inputText, paramsText) => run(inputText, policyValue, paramsText), checker: engines.checker, reportsInside: true };
       loaded("rust", timer, run);
     } catch (e) {
       failed("rust", e);

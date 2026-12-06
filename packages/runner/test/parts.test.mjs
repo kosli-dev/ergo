@@ -52,7 +52,7 @@ test("a part whose report can't be built stops the run with the engine's error, 
 });
 
 test("a Rust engine without the part runs can't check the examples, and says it is too old", () => {
-  const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeRuns: () => JSON.stringify({ total: 0, runs: [] }), exampleChangeFindings: () => "[]", exampleResults: () => "{}", outcome: () => "" });
+  const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings: () => JSON.stringify({ total: 0, findings: [] }), exampleResults: () => "{}", outcome: () => "" });
   assert.throws(
     () => examples({ prepare: () => () => ({}), checker: old }, reviewed(eachAlone), undefined, { vary: "none" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to check that each option and sentence of a check decides its row.",
