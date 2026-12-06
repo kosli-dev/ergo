@@ -4,7 +4,7 @@ import { serve } from "./worker.mjs";
 
 const { wasm, glue } = workerData;
 const [opa, rust] = await Promise.all([import(glue.opa), import(glue.rust)]);
-const engines = loadEngines(wasm, { opa: opa.default ?? opa, rust, sentences: {} });
+const engines = loadEngines(wasm, { opa: opa.default, rust, sentences: {} });
 
 serve(
   engines,
