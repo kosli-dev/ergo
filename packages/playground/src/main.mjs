@@ -2,14 +2,14 @@ import { compile, parse } from "@kosli/ergo-markdown";
 import opa from "@open-policy-agent/opa-wasm";
 import * as rustGlue from "ergo-policy-wasm";
 import * as sentencesGlue from "ergo-policy-sentences-wasm";
-import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, report as runReport, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems, examples as runExamples, testLines, MARKS, outcome as outcomeOf, addExample } from "@kosli/ergo-runner";
+import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, makeParser, handle, inThreadPool, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems, examples as runExamples, testLines, MARKS, addExample } from "@kosli/ergo-runner";
 import { highlightMarkdown, highlightYaml } from "./highlight.mjs";
 import { EMPTY, fromMarkdown, fromYaml, pastedPolicy, loadKept, sampleNames, blocksYaml } from "./twoway.mjs";
 import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
 import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable, readReportShow } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice } from "./lib.mjs";
+import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -66,15 +66,39 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-const engines = loadEngines(
-  { opaWasm: decode(wasm), rustWasm: decode(rustWasm), sentencesWasm: decode(sentencesWasm) },
-  { opa, rust: rustGlue, sentences: sentencesGlue },
-  () => {
-    if ((shows("report") || shows("examples")) && last) render(last);
-  },
-);
-const { runners, testers, timers, errors: runnerErrors } = engines;
-const sentenceParser = engines.parser;
+const sentenceParser = (() => {
+  try {
+    sentencesGlue.initSync({ module: decode(sentencesWasm) });
+    return makeParser(sentencesGlue);
+  } catch {
+    return null;
+  }
+})();
+const engineWasm = { opaWasm: decode(wasm), rustWasm: decode(rustWasm) };
+const workerUrl = (() => {
+  try {
+    return URL.createObjectURL(new Blob([document.getElementById("worker").textContent], { type: "text/javascript" }));
+  } catch {
+    return null;
+  }
+})();
+const onThread = () => {
+  let pageEngines = null;
+  const base = inThreadPool((job) => handle(job, pageEngines));
+  return {
+    size: 1,
+    run: async (job, signal) => {
+      pageEngines ??= loadEngines(engineWasm, { opa, rust: rustGlue, sentences: {} });
+      await pageEngines.ready;
+      return base.run(job, signal);
+    },
+  };
+};
+const { pool, notice: poolNotice } = choosePool(() => {
+  const worker = new Worker(workerUrl);
+  worker.postMessage({ wasm: engineWasm });
+  return worker;
+}, onThread);
 const markdownAnalyser = makeAnalyser(sentenceParser, "code");
 let markdownEntries = null;
 let yamlEntries = null;
@@ -447,38 +471,45 @@ const table = (t) => {
   return wrap;
 };
 
-const currentReport = () => {
-  if (runnerErrors[engine]) return { message: runnerErrors[engine] };
-  if (!runners[engine]) return { message: engineMessage(engine, "loading"), info: true };
+const plainly = (e) => e.stopped || e.kind === "worker" || e.kind === "failed";
+
+const outcomeText = async (report, signal) => {
+  try {
+    return { text: await pool.run({ type: "outcome", report, policy: kept.policy }, signal) };
+  } catch (e) {
+    if (e.kind === "aborted") throw e;
+    return { message: plainly(e) || e.kind === "checker" ? e.message : `The outcome lines can't show this report yet: ${e.message}` };
+  }
+};
+
+const currentReport = async (signal, withLines) => {
   if (!kept.policy) return { message: noPolicy("it can't run yet") };
   const input = parseJson(reportInput, "input");
   if (!input.ok) return { message: input.message };
   const params = parseJson(reportParams, "params");
   if (!params.ok) return { message: params.message };
-  let report;
+  let made;
   try {
-    report = runReport(runners[engine], { policy: kept.policy, inputText: reportInput, paramsText: reportParams });
+    made = await pool.run({ type: "report", engine, policy: kept.policy, inputText: reportInput, paramsText: reportParams }, signal);
   } catch (e) {
-    return { message: e.stopped ? e.message : engineMessage(engine, "run", e.message) };
+    if (e.kind === "aborted") throw e;
+    return { message: plainly(e) ? e.message : engineMessage(engine, "run", e.message) };
   }
-  if (report === null) return { message: "Ergo gave no report for this policy and input." };
-  return { report };
-};
-
-const outcomeText = (report) => {
-  try {
-    return { text: outcomeOf(engines.checker, report, kept.policy) };
-  } catch (e) {
-    return { message: e.stopped || e.kind === "checker" ? e.message : `The outcome lines can't show this report yet: ${e.message}` };
-  }
+  if (made.report === null) return { message: "Ergo gave no report for this policy and input." };
+  return { report: made.report, ms: made.ms, lines: withLines ? await outcomeText(made.report, signal) : null };
 };
 
 const ADD_LABEL = "Add as example";
 
-const addAsExample = (button) => {
+const addAsExample = async (button) => {
   if (yamlPending) fromYamlBox();
-  const made = currentReport();
-  const lines = made.report ? outcomeText(made.report) : made;
+  let made;
+  try {
+    made = await currentReport(undefined, true);
+  } catch {
+    return;
+  }
+  const lines = made.report ? made.lines : made;
   const added = lines.text === undefined ? { ok: false, message: lines.message } : addExample(kept.yaml, { inputText: reportInput, paramsText: reportParams, outcomeText: lines.text });
   if (!added.ok) {
     flash(added.message);
@@ -519,20 +550,40 @@ const copyButton = (text) => {
   return b;
 };
 
-const showOutcome = (out, report) => {
-  const lines = outcomeText(report);
+const showOutcome = (out, lines) => {
   if (lines.text === undefined) return out.append(el("p", "notice", lines.message));
   const tools = el("div", "buttons");
   tools.append(copyButton(lines.text), addButton());
   out.append(tools, el("pre", "lines", lines.text));
 };
 
+let reported = { key: null, running: false, found: null, message: null };
+let reportStop = null;
+
+const reportKey = () => [engine, kept.yaml, reportInput, reportParams, reportShow].join("\n");
+
 const showReport = (out) => {
+  const key = reportKey();
+  if (needsRun(reported, key)) {
+    reportStop?.abort();
+    const stop = (reportStop = new AbortController());
+    reported = startRun(key);
+    currentReport(stop.signal, reportShow === "outcome")
+      .then(
+        (found) => ({ found }),
+        (e) => (e.kind === "aborted" ? { aborted: true } : { message: e.message }),
+      )
+      .then((outcome) => {
+        reported = settled(reported, key, outcome);
+        if (out.isConnected) showReport(out);
+      });
+  }
   out.replaceChildren();
-  const made = currentReport();
+  if (reported.running) return out.append(el("p", "notice info", "Building the report..."));
+  const made = reported.found ?? { message: reported.message };
   if (!made.report) return out.append(el("p", made.info ? "notice info" : "notice", made.message));
   const { report } = made;
-  out.append(el("p", "notice info", [report.compliant ? "Every requirement is met." : "At least one requirement is not met.", engineNote(report, timers[engine]?.ms)].filter(Boolean).join(" ")));
+  out.append(el("p", "notice info", [report.compliant ? "Every requirement is met." : "At least one requirement is not met.", engineNote(report, made.ms)].filter(Boolean).join(" ")));
   const rounded = [...new Set([...unroundable(reportInput), ...unroundable(reportParams)])];
   if (rounded.length) {
     out.append(
@@ -543,7 +594,7 @@ const showReport = (out) => {
       ),
     );
   }
-  if (reportShow === "outcome") return showOutcome(out, report);
+  if (reportShow === "outcome") return showOutcome(out, made.lines);
   for (const t of tables(report)) out.append(table(t));
   const raw = el("details");
   raw.append(el("summary", null, "The full report as JSON"), el("pre", null, JSON.stringify(report, null, 2)));
@@ -614,33 +665,57 @@ const viewReport = (into) => {
   showReport(out);
 };
 
-let ranExamples = { key: null, found: null, message: null };
+let ranExamples = { key: null, running: false, found: null, message: null };
+let examplesStop = null;
+let varied = { key: null, running: false, found: null, message: null };
+let varyStop = null;
+let varyProgress = null;
+let varyStatus = null;
+let examplesView = null;
+
+const variedKey = () => `${engine}\n${kept.yaml}`;
+
+const redrawExamples = () => {
+  if (examplesView?.run.isConnected) viewExamples(examplesView.into);
+};
+
+const examplesRun = (vary, signal, onProgress) =>
+  runExamples(pool, kept.policy, kept.yaml, { engine, vary, signal, onProgress }).then(
+    (found) => ({ found }),
+    (e) => (e.kind === "aborted" ? { aborted: true } : { message: e.stopped || e.kind !== "engine" ? e.message : engineMessage(engine, "run", e.message) }),
+  );
 
 const examplesFound = () => {
-  if (runnerErrors[engine]) return { message: runnerErrors[engine] };
-  if (!testers[engine]) return { message: engineMessage(engine, "loading"), info: true };
   if (!kept.policy) return { message: noPolicy("its examples can't run yet") };
-  const key = `${engine}\n${kept.yaml}`;
-  if (ranExamples.key === key) return ranExamples;
-  try {
-    ranExamples = { key, found: runExamples(testers[engine], kept.policy, kept.yaml, { vary: "none" }), message: null };
-  } catch (e) {
-    ranExamples = { key, found: null, message: e.stopped || e.kind !== "engine" ? e.message : engineMessage(engine, "run", e.message) };
+  const key = variedKey();
+  if (varied.running && varied.key !== key) varyStop.abort();
+  if (needsRun(ranExamples, key)) {
+    examplesStop?.abort();
+    const stop = (examplesStop = new AbortController());
+    ranExamples = startRun(key);
+    examplesRun("none", stop.signal).then((outcome) => {
+      ranExamples = settled(ranExamples, key, outcome);
+      redrawExamples();
+    });
   }
   return ranExamples;
 };
 
-let varied = { key: null, found: null, message: null };
+const showProgress = (progress) => {
+  varyProgress = progress;
+  if (varyStatus?.isConnected) varyStatus.textContent = runningText("read", progress);
+};
 
-const variedKey = () => `${engine}\n${kept.yaml}`;
-
-const runVaried = () => {
+const startVaried = () => {
   const key = variedKey();
-  try {
-    varied = { key, found: runExamples(testers[engine], kept.policy, kept.yaml, { vary: "read" }), message: null };
-  } catch (e) {
-    varied = { key, found: null, message: e.stopped || e.kind !== "engine" ? e.message : engineMessage(engine, "run", e.message) };
-  }
+  varyStop?.abort();
+  const stop = (varyStop = new AbortController());
+  varied = startRun(key);
+  varyProgress = null;
+  examplesRun("read", stop.signal, showProgress).then((outcome) => {
+    varied = settled(varied, key, outcome);
+    redrawExamples();
+  });
 };
 
 const viewExamples = (into, refocus = false) => {
@@ -655,24 +730,32 @@ const viewExamples = (into, refocus = false) => {
   });
   allLabel.append(allBox, document.createTextNode("Show every variation"));
   run.append(enginePicker(), allLabel);
+  examplesView = { into, run };
+  if (poolNotice) run.append(el("p", "notice info", poolNotice));
   const typed = examplesFound();
-  const tried = varied.key === variedKey() && typed.found ? varied : null;
+  const trying = varied.running && varied.key === variedKey();
+  const tried = !varied.running && varied.key === variedKey() && typed.found ? varied : null;
   const ran = tried && tried.found ? tried : typed;
+  const status = (text) => {
+    const p = el("p", "notice info", text);
+    p.setAttribute("role", "status");
+    run.append(p);
+    return p;
+  };
   if (typed.found) {
-    const tryButton = el("button", "ghost", "Try other inputs");
-    tryButton.title = "Runs each example again on inputs changed in ways that must not matter, as ergo test --vary read does";
+    const tryButton = el("button", "ghost", trying ? "Stop" : "Try other inputs");
+    tryButton.title = trying ? "Stops trying other inputs" : "Runs each example again on inputs changed in ways that must not matter, as ergo test --vary read does";
     tryButton.addEventListener("click", () => {
-      tryButton.disabled = true;
-      tryButton.textContent = "Trying other inputs...";
-      setTimeout(() => {
-        runVaried();
-        viewExamples(into, true);
-      }, 0);
+      if (trying) varyStop.abort();
+      else startVaried();
+      viewExamples(into, true);
     });
     run.append(tryButton);
+    if (trying) varyStatus = status(runningText("read", varyProgress));
     if (tried && tried.message) run.append(el("p", "notice", tried.message));
   }
-  if (ran.message) run.append(el("p", ran.info ? "notice info" : "notice", ran.message));
+  if (ran.running) status(runningText("none", null));
+  else if (ran.message) run.append(el("p", ran.info ? "notice info" : "notice", ran.message));
   else if (ran.found === null) {
     const none = el("div", "buttons");
     none.append(el("p", "notice info", "This policy has no examples yet. Add as example adds the Report's input and params, and every outcome line, under tests.examples."), addButton());

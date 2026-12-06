@@ -31,15 +31,21 @@ test("the build writes dist/playground.html", () => {
   assert.ok(html.length > 100000);
 });
 
+test("the page holds the worker's bundle as text that it doesn't run, so the single file can start the worker from it", () => {
+  const worker = /<script type="text\/plain" id="worker">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+  assert.ok(worker.length > 10000);
+  assert.ok(worker.includes("onmessage"));
+});
+
 test("the page has no script tag that ends early", () => {
-  const opens = html.match(/<script>/g).length;
+  const opens = html.match(/<script[ >]/g).length;
   const closes = html.match(/<\/script>/g).length;
   assert.equal(opens, closes);
   assert.equal(html.match(/<\/script/gi).length, closes);
 });
 
 test("every placeholder was filled and the page asks nothing from the network", () => {
-  for (const p of ["__BUNDLE__", "__SAMPLES__", "__WASM__", "__RUST_WASM__", "__SENTENCES_WASM__"]) assert.ok(!html.includes(p), p);
+  for (const p of ["__BUNDLE__", "__WORKER__", "__SAMPLES__", "__WASM__", "__RUST_WASM__", "__SENTENCES_WASM__"]) assert.ok(!html.includes(p), p);
   assert.ok(!/<link /.test(html));
   assert.ok(!/<script[^>]* src=/.test(html));
 });

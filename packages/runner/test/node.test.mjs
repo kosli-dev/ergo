@@ -22,7 +22,7 @@ test("examples on a pool of one Node worker gives what it gives on this thread, 
 });
 
 test("a Node script that waits on the pool's worker for its examples ends with their result, as the worker keeps it running while a job is out", () => {
-  const run = spawnSync(process.execPath, [fileURLToPath(new URL("./node-host.mjs", import.meta.url)), JSON.stringify(policy)], { encoding: "utf8", timeout: 60000 });
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL("./fixtures/node-host.mjs", import.meta.url)), JSON.stringify(policy)], { encoding: "utf8", timeout: 60000 });
   assert.equal(run.stderr, "");
   assert.equal(run.status, 0);
   assert.deepEqual(JSON.parse(run.stdout), { examples: 2, passed: 2, failed: 0, missing: 0, findings: 2 });
