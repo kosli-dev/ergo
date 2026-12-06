@@ -121,7 +121,7 @@ export const nextChunk = ({ count: n, ms, bytes }) => {
   return Math.max(1, Math.min(byTime, byBytes));
 };
 
-const reduceChanges = (tester, { policyText, vary, firstText, from, count: n }) => {
+const reduceChanges = (tester, { policyText, vary, firstText, compiled, from, count: n }) => {
   const started = performance.now();
   let failure = null;
   let bytes = 0;
@@ -130,7 +130,7 @@ const reduceChanges = (tester, { policyText, vary, firstText, from, count: n }) 
     ? undefined
     : (inputText, paramsText) => {
         try {
-          const text = JSON.stringify((run ??= prepare(tester, JSON.parse(policyText)))(inputText, paramsText));
+          const text = JSON.stringify((run ??= tester.fromCompiled(compiled))(inputText, paramsText));
           bytes += text.length;
           return text;
         } catch (e) {
@@ -156,13 +156,14 @@ const firstRound = (tester, { policyText, vary }) => {
   if (!checker.partRuns) throw error("checker", "This page's Rust engine is too old to check that each option and sentence of a check decides its row.");
   const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText, vary));
   if (!Array.isArray(runs)) throw unreadable();
-  const first = attempt("engine", "", () => {
-    const run = runs.length ? prepare(tester, JSON.parse(policyText)) : null;
-    return runs.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
+  const { compiled, first } = attempt("engine", "", () => {
+    const compiled = runs.length ? tester.compile(JSON.parse(policyText)) : null;
+    const run = runs.length ? tester.fromCompiled(compiled) : null;
+    return { compiled, first: runs.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {}))) };
   });
   const firstText = JSON.stringify(first);
-  const total = vary === "none" ? 0 : reduceChanges(tester, { policyText, vary, firstText, from: 0, count: 0 }).total;
-  return { firstText, total, engine: engineOf(first) };
+  const total = vary === "none" ? 0 : reduceChanges(tester, { policyText, vary, firstText, compiled, from: 0, count: 0 }).total;
+  return { firstText, total, compiled, engine: engineOf(first) };
 };
 
 const partsRound = (tester, { policyText, vary, firstText }) => {
@@ -181,7 +182,7 @@ export const EXAMPLE_JOBS = { first: firstRound, chunk: reduceChanges, parts: pa
 /** The error a run of `examples` or a job of a pool rejects with when its `AbortSignal` stops it: kind `"aborted"`. */
 export const aborted = () => error("aborted", "The run was stopped.");
 
-const allChanges = async (ask, size, { firstText, total }, { chunk, signal, onProgress }) => {
+const allChanges = async (ask, size, { firstText, total, compiled }, { chunk, signal, onProgress }) => {
   const slots = [];
   const running = new Set();
   let last = null;
@@ -191,7 +192,7 @@ const allChanges = async (ask, size, { firstText, total }, { chunk, signal, onPr
     const at = from;
     const n = Math.min(last ? nextChunk(last) : chunk, total - at);
     from += n;
-    const job = ask({ type: "chunk", firstText, from: at, count: n }).then((found) => {
+    const job = ask({ type: "chunk", firstText, compiled, from: at, count: n }).then((found) => {
       running.delete(job);
       if (found?.total !== total || !Array.isArray(found.findings) || found.findings.length !== n || !count(found.bytes)) throw unreadable();
       slots[at] = found.findings;
@@ -209,7 +210,7 @@ const allChanges = async (ask, size, { firstText, total }, { chunk, signal, onPr
 };
 
 /**
- * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does, and gives a promise. `pool` runs each job of the run, from `makePool` (in a worker) or `inThreadPool` (on this thread), and `options.engine` names the engine whose tester in the worker's `loadEngines` builds the reports, `"opa"` or `"rust"`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once in each job, with `ergo.compile`, then builds each report in its own evaluation.
+ * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does, and gives a promise. `pool` runs each job of the run, from `makePool` (in a worker) or `inThreadPool` (on this thread), and `options.engine` names the engine whose tester in the worker's `loadEngines` builds the reports, `"opa"` or `"rust"`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once in the first round, with `ergo.compile`, and the first round gives the compiled policy back so that each chunk of changes builds its reports from it, each report in its own evaluation.
  *
  * Resolves to `null` when the policy has no `tests`, and otherwise to `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
  *
