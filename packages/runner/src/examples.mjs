@@ -104,19 +104,6 @@ const buildParts = (tester, parts) => {
   );
 };
 
-/**
- * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, and `checker` comes from `makeChecker`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
- *
- * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
- *
- * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first.
- *
- * A third round builds reports with one option of an `any_of`, or one sentence of a check, left out of the policy: the Rust engine gives each run with the policy to build it with, and this prepares each such policy once. A report that can't be built throws, as in the first round.
- *
- * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this throws an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
- *
- * Throws an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there, is too old to build the third round, or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
- */
 const CHUNK_BYTES = 16 * 1024 * 1024;
 
 const FIRST_CHUNK = 32;
@@ -144,6 +131,19 @@ const changeFindings = (checker, policyText, vary, firstText, build) => {
   return found;
 };
 
+/**
+ * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, and `checker` comes from `makeChecker`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
+ *
+ * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
+ *
+ * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first.
+ *
+ * A third round builds reports with one option of an `any_of`, or one sentence of a check, left out of the policy: the Rust engine gives each run with the policy to build it with, and this prepares each such policy once. A report that can't be built throws, as in the first round.
+ *
+ * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this throws an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
+ *
+ * Throws an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there, is too old to build the third round, or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
+ */
 export const examples = (tester, policy, source, { vary = "read" } = {}) => {
   if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
   if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
