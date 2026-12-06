@@ -70,42 +70,43 @@ fn whens(examples: &[ergo_policy_engine::examples::Example]) -> Vec<Value> {
     when
 }
 
-/// Lists what a report is built for in the second round, runs `from` to `from + count` of them, as JSON text: `{"total", "runs"}`, where `total` is how many runs the second round has and `runs` holds the same `{"name", "when", "input", "params"}` for each run of [`ergo_policy_engine::vary::Plan::runs`] asked for, where `when` is the change made, like `when pull_requests[0].approvers gets a copy of its last item at the end`. `first` is a JSON list of the reports of the first round, those of [`example_runs_text`] with the same `vary`. `total` is 0 for a `vary` of `none` or while an example fails. It fails like [`example_results_text`] when `first` is short.
-pub fn example_change_runs_text(
+/// Builds the reports of runs `from` to `from + count` of the second round, one at a time, with `build`, reduces each to what its change moved and drops it before the next, and returns JSON text: `{"total", "findings"}`, where `total` is how many runs the second round has and `findings` holds one `{"base", "change", "texts"}` for each run, as [`ergo_policy_engine::vary::Plan::findings_on`] gives it, where `texts` lists the text of each row the change moved. `build` takes the input and the params of a run, as JSON text, and gives its report as JSON text, built with `policy`. `first` is a JSON list of the reports of the first round, those of [`example_runs_text`] with the same `vary`. `total` is 0 for a `vary` of `none` or while an example fails, and a `count` of 0 gives only `total`. It fails like [`example_results_text`] when `first` is short, when there is no run at a place asked for, like `there is no change 4`, when `build` fails and when a report isn't valid JSON.
+pub fn example_change_findings_text(
+    policy: &str,
+    vary: &str,
+    first: &str,
+    from: usize,
+    count: usize,
+    build: impl Fn(&str, &str) -> Result<String, String>,
+) -> Result<String, String> {
+    change_findings(policy, vary, first, from, count, |at, _, run| {
+        let text = build(&run.input.to_string(), &run.params.to_string())
+            .map_err(|e| format!("the report of change {at} wasn't built: {e}"))?;
+        serde_json::from_str::<Value>(&text)
+            .map_err(|e| format!("the report of change {at} isn't valid JSON: {e}"))
+    })
+}
+
+/// Does what [`example_change_findings_text`] does, with each report built by the Rust engine, so no report is written as text.
+pub fn example_change_findings_by_rust_text(
     policy: &str,
     vary: &str,
     first: &str,
     from: usize,
     count: usize,
 ) -> Result<String, String> {
-    let vary = vary_of(vary)?;
-    let policy = policy_of(policy)?;
-    let first = reports_of(first)?;
-    let examples = ergo_policy_engine::examples::read(&policy, true)?;
-    first_complete(&examples, vary, &first)?;
-    let plan = ergo_policy_engine::vary::Plan::of(&policy, &examples, vary, &first);
-    let end = from.saturating_add(count).min(plan.len());
-    let runs: Vec<Value> = (from.min(end)..end)
-        .filter_map(|at| {
-            let run = plan.run(at)?;
-            Some(serde_json::json!({
-                "name": run.name,
-                "when": plan.change(at)?.said(),
-                "input": run.input,
-                "params": run.params,
-            }))
-        })
-        .collect();
-    Ok(serde_json::json!({"total": plan.len(), "runs": runs}).to_string())
+    change_findings(policy, vary, first, from, count, |_, policy, run| {
+        Ok(ergo_policy_engine::report(&run.input, policy, &run.params))
+    })
 }
 
-/// Reduces each of `reports`, the reports built for the runs of [`example_change_runs_text`] from `from` on, in order, to what its change moved, and returns them as JSON text: one `{"base", "change", "texts"}` for each report, as [`ergo_policy_engine::vary::Plan::findings_of`] gives it, where `texts` lists the text of each row the change moved. Each report is read, reduced and dropped before the next is read. Fails when a report isn't valid JSON or there is no change at its place.
-pub fn example_change_findings_text(
+fn change_findings(
     policy: &str,
     vary: &str,
     first: &str,
     from: usize,
-    reports: &[String],
+    count: usize,
+    build: impl Fn(usize, &Value, &ergo_policy_engine::examples::Example) -> Result<Value, String>,
 ) -> Result<String, String> {
     let vary = vary_of(vary)?;
     let policy = policy_of(policy)?;
@@ -113,21 +114,21 @@ pub fn example_change_findings_text(
     let examples = ergo_policy_engine::examples::read(&policy, true)?;
     first_complete(&examples, vary, &first)?;
     let plan = ergo_policy_engine::vary::Plan::of(&policy, &examples, vary, &first);
-    let mut found = Vec::with_capacity(reports.len());
-    for (offset, text) in reports.iter().enumerate() {
-        let at = from + offset;
-        let report = serde_json::from_str::<Value>(text)
-            .map_err(|e| format!("the report of change {at} isn't valid JSON: {e}"))?;
+    let missing = |at: usize| format!("there is no change {at}");
+    let mut found = Vec::with_capacity(count.min(plan.len()));
+    for at in from..from.saturating_add(count) {
+        let run = plan.run(at).ok_or_else(|| missing(at))?;
+        let report = build(at, &policy, &run)?;
         let one = plan
-            .findings_of(at, &report)
-            .ok_or_else(|| format!("there is no change {at}"))?;
+            .findings_on(at, &run.input, &report)
+            .ok_or_else(|| missing(at))?;
         found.push(serde_json::json!({
             "base": one.base(),
             "change": one.change(),
             "texts": one.texts(),
         }));
     }
-    Ok(Value::Array(found).to_string())
+    Ok(serde_json::json!({"total": plan.len(), "findings": found}).to_string())
 }
 
 /// Lists what a report is built for in the third round, as JSON text: one `{"name", "when", "input", "params", "policy"}` for each run of [`ergo_policy_engine::examples::part_runs`], where `policy` is the policy with one option of an `any_of`, or one sentence of a check, left out, and the report is built with that policy. `reports` is a JSON list of the reports of the first round, and the list is empty while an example fails.
@@ -334,6 +335,16 @@ extern "C" {
     fn not_a_string(name: &str, value: &JsValue) -> JsValue;
 }
 
+#[wasm_bindgen(
+    inline_js = "export function not_a_function(value) { return typeof value === 'function' ? undefined : new TypeError(`build must be a function, not ${value === null ? 'null' : typeof value}`); } export function build_report(build, input, params) { const text = build(input, params); if (typeof text !== 'string') { throw new TypeError(`build must return a string, not ${text === null ? 'null' : typeof text}`); } return text; } export function error_message(error) { return error instanceof Error ? error.message : String(error); }"
+)]
+extern "C" {
+    fn not_a_function(value: &JsValue) -> Option<JsValue>;
+    #[wasm_bindgen(catch)]
+    fn build_report(build: &JsValue, input: &str, params: &str) -> Result<String, JsValue>;
+    fn error_message(error: &JsValue) -> String;
+}
+
 fn string(value: JsValue, name: &str) -> Result<String, JsValue> {
     value.as_string().ok_or_else(|| not_a_string(name, &value))
 }
@@ -378,40 +389,34 @@ pub fn example_runs(
     example_runs_text(&policy, &vary).map_err(|message| JsError::new(&message).into())
 }
 
-/// Lists runs `from` to `from + count` of the second round of a `vary` of `"read"` or `"all"`, and returns them as JSON text: `{"total", "runs"}`, where `total` is how many runs the second round has and each run is like those of `exampleRuns`, with `when` the change made. `first` is a JSON list of the reports built for the runs of `exampleRuns` with the same `vary`. `total` is 0 for `"none"` or while an example fails. Build the reports of a few runs at a time, give them to `exampleChangeFindings` and keep only what it returns. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `vary` isn't one of the three words, `first` isn't a list or is short, or the examples are written wrong, and the module stays usable.
-#[wasm_bindgen(js_name = exampleChangeRuns)]
-pub fn example_change_runs(
-    #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,
-    #[wasm_bindgen(unchecked_param_type = "string")] vary: JsValue,
-    #[wasm_bindgen(unchecked_param_type = "string")] first: JsValue,
-    from: u32,
-    count: u32,
-) -> Result<String, JsValue> {
-    let policy = string(policy, "policy")?;
-    let vary = string(vary, "vary")?;
-    let first = string(first, "first")?;
-    example_change_runs_text(&policy, &vary, &first, from as usize, count as usize)
-        .map_err(|message| JsError::new(&message).into())
-}
-
-/// Reduces each report of `reports`, a list of JSON texts built for the runs `exampleChangeRuns` gave from `from` on, in order, to what its change moved, and returns them as JSON text: one `{"base", "change", "texts"}` for each report. Join what it returns for every change, in order, and give it to `exampleResults`. Throws a `TypeError` when an argument or a report isn't a string, and an `Error` when one isn't valid JSON, `first` is short, there is no change at the place of a report or the examples are written wrong, and the module stays usable.
+/// Builds the reports of runs `from` to `from + count` of the second round of a `vary` of `"read"` or `"all"`, one at a time, reduces each to what its change moved and drops it before the next, and returns JSON text: `{"total", "findings"}`, where `total` is how many runs the second round has and `findings` holds one `{"base", "change", "texts"}` for each run. Join the `findings` of every call, in order, and give them to `exampleResults`. `first` is a JSON list of the reports built for the runs of `exampleRuns` with the same `vary`. `total` is 0 for `"none"` or while an example fails, and a `count` of 0 gives only `total`. `build(input, params)` takes the input and the params of a run as JSON text and returns its report, built with `policy`, as JSON text, like the `report` of another engine. Left out, the Rust engine builds each report inside the module, so no report crosses as text. `build` must not call this module. Throws a `TypeError` when an argument isn't a string or `build` is neither a function nor left out, and an `Error` when one isn't valid JSON, `vary` isn't one of the three words, `first` isn't a list or is short, a run asked for doesn't exist, `build` throws or returns what isn't a JSON string, or the examples are written wrong, and the module stays usable.
 #[wasm_bindgen(js_name = exampleChangeFindings)]
 pub fn example_change_findings(
     #[wasm_bindgen(unchecked_param_type = "string")] policy: JsValue,
     #[wasm_bindgen(unchecked_param_type = "string")] vary: JsValue,
     #[wasm_bindgen(unchecked_param_type = "string")] first: JsValue,
     from: u32,
-    #[wasm_bindgen(unchecked_param_type = "string[]")] reports: Vec<JsValue>,
+    count: u32,
+    #[wasm_bindgen(
+        unchecked_param_type = "((input: string, params: string) => string) | undefined"
+    )]
+    build: JsValue,
 ) -> Result<String, JsValue> {
     let policy = string(policy, "policy")?;
     let vary = string(vary, "vary")?;
     let first = string(first, "first")?;
-    let reports = reports
-        .into_iter()
-        .map(|report| string(report, "report"))
-        .collect::<Result<Vec<String>, JsValue>>()?;
-    example_change_findings_text(&policy, &vary, &first, from as usize, &reports)
-        .map_err(|message| JsError::new(&message).into())
+    let (from, count) = (from as usize, count as usize);
+    let found = if build.is_undefined() {
+        example_change_findings_by_rust_text(&policy, &vary, &first, from, count)
+    } else {
+        if let Some(error) = not_a_function(&build) {
+            return Err(error);
+        }
+        example_change_findings_text(&policy, &vary, &first, from, count, |input, params| {
+            build_report(&build, input, params).map_err(|error| error_message(&error))
+        })
+    };
+    found.map_err(|message| JsError::new(&message).into())
 }
 
 /// Lists the runs to build a report for in the third round, and returns them as JSON text, like `exampleRuns`, each with one more field, `policy`: the policy with one option of an `any_of`, or one sentence of a check, left out. Build each report with the `policy` of its run, not the policy given here. `reports` is a JSON list of the reports built for the runs of `exampleRuns`, with the same `vary`. The list is empty while an example fails. Throws a `TypeError` when an argument isn't a string, and an `Error` when one isn't valid JSON, `vary` isn't one of the three words, `reports` isn't a list or the examples are written wrong, and the module stays usable.

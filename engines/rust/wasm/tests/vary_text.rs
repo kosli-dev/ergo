@@ -1,7 +1,7 @@
 use ergo_policy_engine::SPEC;
-use ergo_policy_engine::vary::Vary;
+use ergo_policy_engine::vary::{Plan, Vary};
 use ergo_policy_wasm::{
-    example_change_findings_text, example_change_runs_text, example_part_runs_text,
+    example_change_findings_by_rust_text, example_change_findings_text, example_part_runs_text,
     example_results_text, example_runs_text, report_text,
 };
 use serde_json::{Value, json};
@@ -64,29 +64,33 @@ fn a_vary_that_is_not_none_read_or_all_is_named_in_the_message() {
 }
 
 #[test]
-fn the_change_runs_are_the_inputs_changed_once_and_none_without_a_vary() {
+fn the_change_findings_are_those_of_the_inputs_changed_once_and_none_without_a_vary() {
     let policy = vary_policy();
     let first = build(&policy, &parsed(example_runs_text(&policy, "read")));
     let first = Value::Array(first).to_string();
-    let none = parsed(example_change_runs_text(&policy, "none", &first, 0, 10));
-    assert_eq!(none, json!({"total": 0, "runs": []}));
-    let second = parsed(example_change_runs_text(&policy, "read", &first, 0, 10));
-    assert_eq!(second["total"], 4);
-    let middle = parsed(example_change_runs_text(&policy, "read", &first, 1, 2));
+    let none = parsed(example_change_findings_by_rust_text(
+        &policy, "none", &first, 0, 0,
+    ));
+    assert_eq!(none, json!({"total": 0, "findings": []}));
+    let all = parsed(example_change_findings_by_rust_text(
+        &policy, "read", &first, 0, 4,
+    ));
+    assert_eq!(all["total"], 4);
+    let middle = parsed(example_change_findings_by_rust_text(
+        &policy, "read", &first, 1, 2,
+    ));
     assert_eq!(middle["total"], 4);
-    assert_eq!(middle["runs"][0], second["runs"][1]);
-    assert_eq!(middle["runs"][1], second["runs"][2]);
-    assert_eq!(middle["runs"].as_array().unwrap().len(), 2);
-    let past = parsed(example_change_runs_text(&policy, "read", &first, 9, 2));
-    assert_eq!(past, json!({"total": 4, "runs": []}));
-    let whens: Vec<&str> = second["runs"]
+    assert_eq!(middle["findings"][0], all["findings"][1]);
+    assert_eq!(middle["findings"][1], all["findings"][2]);
+    assert_eq!(middle["findings"].as_array().unwrap().len(), 2);
+    let changes: Vec<&str> = all["findings"]
         .as_array()
         .unwrap()
         .iter()
-        .map(|run| run["when"].as_str().unwrap())
+        .map(|one| one["change"].as_str().unwrap())
         .collect();
     assert_eq!(
-        whens,
+        changes,
         [
             "when \"pull_requests copy\" appears as a copy of pull_requests",
             "when pull_requests[0].\"approvers copy\" appears as a copy of pull_requests[0].approvers",
@@ -94,6 +98,78 @@ fn the_change_runs_are_the_inputs_changed_once_and_none_without_a_vary() {
             "when pull_requests[0].approvers gets a copy of its first item at the start"
         ]
     );
+}
+
+#[test]
+fn a_count_of_zero_gives_only_the_total_and_builds_no_report() {
+    let policy = vary_policy();
+    let first = build(&policy, &parsed(example_runs_text(&policy, "read")));
+    let first = Value::Array(first).to_string();
+    let found = parsed(example_change_findings_text(
+        &policy,
+        "read",
+        &first,
+        0,
+        0,
+        |_: &str, _: &str| -> Result<String, String> { panic!("no report is built") },
+    ));
+    assert_eq!(found, json!({"total": 4, "findings": []}));
+}
+
+#[test]
+fn change_findings_fail_when_a_run_asked_for_is_past_the_last() {
+    let policy = vary_policy();
+    let first = build(&policy, &parsed(example_runs_text(&policy, "read")));
+    let first = Value::Array(first).to_string();
+    let past = example_change_findings_by_rust_text(&policy, "read", &first, 3, 2);
+    assert_eq!(past.unwrap_err(), "there is no change 4");
+    let after = example_change_findings_by_rust_text(&policy, "read", &first, 9, 1);
+    assert_eq!(after.unwrap_err(), "there is no change 9");
+}
+
+#[test]
+fn change_findings_fail_when_the_first_reports_are_fewer_than_the_first_round() {
+    let policy = vary_policy();
+    let mut first = build(&policy, &parsed(example_runs_text(&policy, "read")));
+    first.pop();
+    let first = Value::Array(first).to_string();
+    let message = example_change_findings_by_rust_text(&policy, "read", &first, 0, 0).unwrap_err();
+    assert_eq!(message, "reports hold 1 runs, but vary read needs 2");
+}
+
+#[test]
+fn change_findings_fail_when_the_build_fails_or_gives_what_is_not_json() {
+    let policy = vary_policy();
+    let first = build(&policy, &parsed(example_runs_text(&policy, "read")));
+    let first = Value::Array(first).to_string();
+    let failed = example_change_findings_text(&policy, "read", &first, 1, 1, |_, _| {
+        Err("out of memory".to_string())
+    });
+    assert_eq!(
+        failed.unwrap_err(),
+        "the report of change 1 wasn't built: out of memory"
+    );
+    let broken =
+        example_change_findings_text(&policy, "read", &first, 0, 1, |_, _| Ok("{".to_string()));
+    assert!(
+        broken
+            .unwrap_err()
+            .starts_with("the report of change 0 isn't valid JSON: ")
+    );
+}
+
+#[test]
+fn change_findings_built_by_rust_match_those_built_by_a_function() {
+    let policy = vary_policy();
+    let first = build(&policy, &parsed(example_runs_text(&policy, "read")));
+    let first = Value::Array(first).to_string();
+    let by_rust = example_change_findings_by_rust_text(&policy, "read", &first, 0, 4).unwrap();
+    let by_function =
+        example_change_findings_text(&policy, "read", &first, 0, 4, |input, params| {
+            report_text(input, &policy, params)
+        })
+        .unwrap();
+    assert_eq!(by_rust, by_function);
 }
 
 #[test]
@@ -124,7 +200,7 @@ fn results_of_a_vary_fail_when_the_reports_are_fewer_than_both_rounds_run() {
 fn results_of_a_vary_fail_when_the_findings_of_a_change_are_missing() {
     let policy = vary_policy();
     let (first, _, parts) = all_reports_in_one_go(&policy, "read");
-    let mut changes = findings_in_chunks(&policy, "read", &first, usize::MAX);
+    let mut changes = findings_by_function(&policy, "read", &first, usize::MAX);
     changes.pop();
     let message = example_results_text(
         &policy,
@@ -175,81 +251,24 @@ fn part_reports(runs: &Value) -> Vec<Value> {
 fn all_reports_in_one_go(policy: &str, vary: &str) -> (Vec<Value>, Vec<Value>, Vec<Value>) {
     let first = build(policy, &parsed(example_runs_text(policy, vary)));
     let first_text = Value::Array(first.clone()).to_string();
-    let changes = parsed(example_change_runs_text(
-        policy,
-        vary,
-        &first_text,
-        0,
-        usize::MAX,
-    ));
-    let second = build(policy, &changes["runs"]);
+    let read: Value = serde_json::from_str(policy).unwrap();
+    let examples = ergo_policy_engine::examples::read(&read, true).unwrap();
+    let plan = Plan::of(&read, &examples, Vary::named(vary).unwrap(), &first);
+    let second = (0..plan.len())
+        .map(|at| {
+            let run = plan.run(at).unwrap();
+            ergo_policy_engine::report(&run.input, &read, &run.params)
+        })
+        .collect();
     let parts = part_reports(&parsed(example_part_runs_text(policy, vary, &first_text)));
     (first, second, parts)
-}
-
-fn findings_in_chunks(policy: &str, vary: &str, first: &[Value], size: usize) -> Vec<Value> {
-    let first = Value::Array(first.to_vec()).to_string();
-    let mut found = Vec::new();
-    let mut from = 0;
-    loop {
-        let chunk = parsed(example_change_runs_text(policy, vary, &first, from, size));
-        let runs = chunk["runs"].as_array().unwrap();
-        if runs.is_empty() {
-            assert_eq!(chunk["total"], from);
-            return found;
-        }
-        let reports: Vec<String> = build(policy, &chunk["runs"])
-            .iter()
-            .map(Value::to_string)
-            .collect();
-        let findings = parsed(example_change_findings_text(
-            policy, vary, &first, from, &reports,
-        ));
-        found.extend(findings.as_array().unwrap().iter().cloned());
-        from += runs.len();
-    }
-}
-
-#[test]
-fn findings_built_change_by_change_match_the_examples_data_of_all_reports() {
-    let policy = vary_policy();
-    let (first, second, parts) = all_reports_in_one_go(&policy, "read");
-    let mut all = first.clone();
-    all.extend(second);
-    all.extend(parts.clone());
-    let read: Value = serde_json::from_str(&policy).unwrap();
-    let examples = ergo_policy_engine::examples::read(&read, true).unwrap();
-    let data = ergo_policy_engine::examples::data(&read, &examples, Vary::Read, &all);
-    let expected: Vec<Value> = data
-        .findings
-        .iter()
-        .map(|one| json!({"text": one.text, "changes": one.changes}))
-        .collect();
-    assert!(!expected.is_empty());
-    for size in [1, 3, usize::MAX] {
-        let changes = findings_in_chunks(&policy, "read", &first, size);
-        let results = parsed(example_results_text(
-            &policy,
-            "read",
-            &Value::Array(first.clone()).to_string(),
-            &Value::Array(changes).to_string(),
-            &Value::Array(parts.clone()).to_string(),
-        ));
-        assert_eq!(
-            results["findings"],
-            Value::Array(expected.clone()),
-            "size {size}"
-        );
-        assert_eq!(results["missing"], json!(data.missing), "size {size}");
-        assert_eq!(results["summary"]["findings"], json!(data.summary.findings));
-    }
 }
 
 #[test]
 fn results_refuse_findings_out_of_plan_order() {
     let policy = vary_policy();
     let (first, _, parts) = all_reports_in_one_go(&policy, "read");
-    let mut changes = findings_in_chunks(&policy, "read", &first, usize::MAX);
+    let mut changes = findings_by_function(&policy, "read", &first, usize::MAX);
     changes.swap(1, 2);
     let message = example_results_text(
         &policy,
@@ -285,14 +304,23 @@ fn findings_by_function(policy: &str, vary: &str, first: &[Value], size: usize) 
 }
 
 #[test]
-fn change_findings_built_by_a_function_match_those_built_from_reports() {
+fn change_findings_built_by_a_function_match_the_examples_data_of_all_reports() {
     let policy = vary_policy();
-    let (first, _, parts) = all_reports_in_one_go(&policy, "read");
-    let expected = findings_in_chunks(&policy, "read", &first, usize::MAX);
+    let (first, second, parts) = all_reports_in_one_go(&policy, "read");
+    let mut all = first.clone();
+    all.extend(second);
+    all.extend(parts.clone());
+    let read: Value = serde_json::from_str(&policy).unwrap();
+    let examples = ergo_policy_engine::examples::read(&read, true).unwrap();
+    let data = ergo_policy_engine::examples::data(&read, &examples, Vary::Read, &all);
+    let expected: Vec<Value> = data
+        .findings
+        .iter()
+        .map(|one| json!({"text": one.text, "changes": one.changes}))
+        .collect();
     assert!(!expected.is_empty());
     for size in [1, 3, usize::MAX] {
         let changes = findings_by_function(&policy, "read", &first, size);
-        assert_eq!(changes, expected, "size {size}");
         let results = parsed(example_results_text(
             &policy,
             "read",
@@ -300,6 +328,12 @@ fn change_findings_built_by_a_function_match_those_built_from_reports() {
             &Value::Array(changes).to_string(),
             &Value::Array(parts.clone()).to_string(),
         ));
-        assert!(!results["findings"].as_array().unwrap().is_empty());
+        assert_eq!(
+            results["findings"],
+            Value::Array(expected.clone()),
+            "size {size}"
+        );
+        assert_eq!(results["missing"], json!(data.missing), "size {size}");
+        assert_eq!(results["summary"]["findings"], json!(data.summary.findings));
     }
 }
