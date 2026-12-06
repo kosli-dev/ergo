@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale } from "../src/lib.mjs";
+import { WORKER_FAILED } from "@kosli/ergo-runner";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
 
@@ -316,7 +317,7 @@ test("choosePool runs the jobs on this thread with a notice when the browser can
     () => onThread,
   );
   assert.equal(chosen.pool, onThread);
-  assert.equal(chosen.notice, NO_WORKERS);
+  assert.equal(chosen.notice(), NO_WORKERS);
   assert.equal(NO_WORKERS, "This browser couldn't start background workers, so the page may pause while it checks the examples.");
 });
 
@@ -332,7 +333,7 @@ test("choosePool runs the jobs on the worker it started, and on a new worker aft
     return worker;
   };
   const chosen = choosePool(makeWorker, () => assert.fail("a worker started"));
-  assert.equal(chosen.notice, null);
+  assert.equal(chosen.notice(), null);
   assert.equal(started.length, 1);
   const first = chosen.pool.run({ type: "outcome" });
   await ticks();
@@ -349,4 +350,68 @@ test("choosePool runs the jobs on the worker it started, and on a new worker aft
   await ticks();
   assert.equal(started.length, 2);
   assert.deepEqual(started[1].posted, [{ id: 3, job: { type: "outcome" } }]);
+});
+
+const fakeWorkers = () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], terminated: false, postMessage: (m) => worker.posted.push(m), terminate: () => (worker.terminated = true) };
+    started.push(worker);
+    return worker;
+  };
+  return { started, makeWorker };
+};
+
+const thread = { size: 1, run: async (job) => ({ on: "thread", job }) };
+
+test("choosePool runs the job on this thread with the notice when the worker fails before its first answer, as a blocked worker does", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => thread);
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  assert.deepEqual(await job, { on: "thread", job: { type: "report" } });
+  assert.equal(chosen.notice(), NO_WORKERS);
+  assert.deepEqual(await chosen.pool.run({ type: "outcome" }), { on: "thread", job: { type: "outcome" } });
+  assert.equal(started.length, 1);
+});
+
+test("choosePool falls back to this thread when the worker fails while idle before it ever answered", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => thread);
+  started[0].onerror();
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[1].onerror();
+  assert.deepEqual(await job, { on: "thread", job: { type: "report" } });
+  assert.equal(chosen.notice(), NO_WORKERS);
+});
+
+test("choosePool keeps the worker after it answered once, so a later failure is a failed run and not a fallback", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => assert.fail("fell back"));
+  const first = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onmessage({ data: { id: 1, ok: true, value: "made" } });
+  assert.equal(await first, "made");
+  const second = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  await assert.rejects(second, { kind: "worker", message: WORKER_FAILED });
+  assert.equal(chosen.notice(), null);
+});
+
+test("a run that failed because its worker did can be tried again, which clears its result so the same text runs again", () => {
+  const failed = settled(startRun("k"), "k", { message: WORKER_FAILED });
+  assert.equal(canRetry(failed), true);
+  assert.equal(needsRun(IDLE, "k"), true);
+  assert.equal(canRetry(settled(startRun("k"), "k", { message: "The examples are written wrong: x" })), false);
+  assert.equal(canRetry(startRun("k")), false);
+});
+
+test("a run is stale, and must be stopped, when it is still running for text or an engine that has since changed", () => {
+  assert.equal(stale(startRun("old"), "new"), true);
+  assert.equal(stale(startRun("new"), "new"), false);
+  assert.equal(stale(settled(startRun("old"), "old", { found: 1 }), "new"), false);
+  assert.equal(stale(IDLE, "new"), false);
 });
