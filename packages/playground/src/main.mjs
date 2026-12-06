@@ -2,14 +2,14 @@ import { compile, parse } from "@kosli/ergo-markdown";
 import opa from "@open-policy-agent/opa-wasm";
 import * as rustGlue from "ergo-policy-wasm";
 import * as sentencesGlue from "ergo-policy-sentences-wasm";
-import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, makeParser, handle, inThreadPool, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems, examples as runExamples, testLines, MARKS, addExample } from "@kosli/ergo-runner";
+import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, makeParser, handle, inThreadPool, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems, examples as runExamples, testLines, MARKS } from "@kosli/ergo-runner";
 import { highlightMarkdown, highlightYaml } from "./highlight.mjs";
 import { EMPTY, fromMarkdown, fromYaml, pastedPolicy, loadKept, sampleNames, blocksYaml } from "./twoway.mjs";
 import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
 import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable, readReportShow } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, IDLE, stale, canRetry, reportOutcome } from "./lib.mjs";
+import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, IDLE, stale, canRetry, reportOutcome, exampleFor } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -513,7 +513,7 @@ const addAsExample = async (button) => {
     return;
   }
   const lines = made.report ? made.lines : made;
-  const added = lines.text === undefined ? { ok: false, message: lines.message } : addExample(taken.yaml, { inputText: taken.inputText, paramsText: taken.paramsText, outcomeText: lines.text });
+  const added = lines.text === undefined ? { ok: false, message: lines.message } : exampleFor(taken, kept.yaml, lines.text);
   if (!added.ok) {
     flash(added.message);
     return;
