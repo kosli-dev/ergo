@@ -110,91 +110,137 @@ const CHUNK_BYTES = 16 * 1024 * 1024;
 
 const FIRST_CHUNK = 32;
 
-const changeFindings = (checker, policyText, vary, firstText, build) => {
-  let failure = null;
-  let bytes = 0;
-  const builder =
-    build &&
-    ((inputText, paramsText) => {
-      try {
-        const text = JSON.stringify(build(inputText, paramsText));
-        bytes += text.length;
-        return text;
-      } catch (e) {
-        failure = e;
-        throw e;
-      }
-    });
-  const reduce = (from, n) => {
-    let chunk;
-    try {
-      chunk = checker.changeFindings(policyText, vary, firstText, from, n, builder);
-    } catch (e) {
-      if (e?.stopped) throw e;
-      if (failure) throw error("engine", messageOf(failure));
-      throw error("written", "The examples are written wrong: " + messageOf(e));
-    }
-    if (!count(chunk?.total) || !Array.isArray(chunk.findings) || chunk.findings.length !== n) throw unreadable();
-    return chunk;
-  };
-  const { total } = reduce(0, 0);
-  const found = [];
-  let size = FIRST_CHUNK;
-  for (let from = 0; from < total; ) {
-    const n = Math.min(size, total - from);
-    const chunk = reduce(from, n);
-    if (chunk.total !== total) throw unreadable();
-    found.push(...chunk.findings);
-    from += n;
-    if (!builder) bytes += JSON.stringify(chunk.findings).length;
-    size = Math.max(1, Math.floor(CHUNK_BYTES / Math.max(1, bytes / from)));
-  }
-  return found;
+const CHUNK_MS = 300;
+
+/** The number of changes of `vary` for the next chunk, from the chunk before: `{count, ms, bytes}` is how many changes it had, how many milliseconds of work it took and how many bytes of findings it gave. It takes as many as fit in about 300 ms at the same pace, at most four times as many and at least one, and never more than fit in 16 MB of findings. When `ms` isn't a number, the count stays as it was, within the same 16 MB. */
+export const nextChunk = ({ count: n, ms, bytes }) => {
+  const byTime = Number.isFinite(ms) && ms >= 0 ? Math.min(4 * n, Math.floor((n * CHUNK_MS) / Math.max(1, ms))) : n;
+  const byBytes = Math.floor(CHUNK_BYTES / Math.max(1, bytes / n));
+  return Math.max(1, Math.min(byTime, byBytes));
 };
 
-/**
- * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does. `tester` is one of the `testers` that `loadEngines` gives: `{prepare, checker, reportsInside}`, where `prepare(policy)` gives a function that builds the report of an input and params, given as JSON texts, `checker` comes from `makeChecker`, and `reportsInside` is `true` for the Rust engine, whose `checker` builds the reports of the changes of `vary` itself, so none crosses as text. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once, with `ergo.compile`, then builds each report in its own evaluation.
- *
- * Returns `null` when the policy has no `tests`, and otherwise `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
- *
- * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first.
- *
- * A third round builds reports with one option of an `any_of`, or one sentence of a check, left out of the policy: the Rust engine gives each run with the policy to build it with, and this prepares each such policy once. A report that can't be built throws, as in the first round.
- *
- * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this throws an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
- *
- * Throws an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, and `"checker"` when the Rust engine isn't there, is too old to build the third round, or gives results this can't read. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
- */
-export const examples = (tester, policy, source, { vary = "read" } = {}) => {
-  if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
-  if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
+const reduceChanges = (tester, { policyText, vary, firstText, from, count: n }) => {
+  const started = performance.now();
+  let failure = null;
+  let bytes = 0;
+  let run = null;
+  const builder = tester.reportsInside
+    ? undefined
+    : (inputText, paramsText) => {
+        try {
+          const text = JSON.stringify((run ??= tester.prepare(JSON.parse(policyText)))(inputText, paramsText));
+          bytes += text.length;
+          return text;
+        } catch (e) {
+          failure = e;
+          throw e;
+        }
+      };
+  let chunk;
+  try {
+    chunk = tester.checker.changeFindings(policyText, vary, firstText, from, n, builder);
+  } catch (e) {
+    if (e?.stopped) throw e;
+    if (failure) throw error("engine", messageOf(failure));
+    throw error("written", "The examples are written wrong: " + messageOf(e));
+  }
+  if (!count(chunk?.total) || !Array.isArray(chunk.findings) || chunk.findings.length !== n) throw unreadable();
+  return { total: chunk.total, findings: chunk.findings, bytes: builder ? bytes : JSON.stringify(chunk.findings).length, ms: Math.round(performance.now() - started) };
+};
+
+const firstRound = (tester, { policyText, vary }) => {
   const checker = usable(tester.checker);
   if (vary !== "none" && !checker.changeFindings) throw error("checker", "This page's Rust engine is too old to run the changes of vary.");
   if (!checker.partRuns) throw error("checker", "This page's Rust engine is too old to check that each option and sentence of a check decides its row.");
+  const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText, vary));
+  if (!Array.isArray(runs)) throw unreadable();
+  const first = attempt("engine", "", () => {
+    const run = runs.length ? tester.prepare(JSON.parse(policyText)) : null;
+    return runs.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
+  });
+  const firstText = JSON.stringify(first);
+  const total = vary === "none" ? 0 : reduceChanges(tester, { policyText, vary, firstText, from: 0, count: 0 }).total;
+  return { firstText, total, engine: engineOf(first) };
+};
+
+const partsRound = (tester, { policyText, vary, firstText }) => {
+  const parts = attempt("written", "The examples are written wrong: ", () => tester.checker.partRuns(policyText, vary, firstText));
+  if (!Array.isArray(parts)) throw unreadable();
+  const reports = buildParts(tester, parts);
+  return { partsText: JSON.stringify(reports), engine: engineOf(reports) };
+};
+
+const resultsRound = (tester, { policyText, vary, firstText, changesText, partsText }) =>
+  attempt("written", "The examples are written wrong: ", () => tester.checker.results(policyText, vary, firstText, changesText, partsText));
+
+/** The jobs of a run of `examples` that a worker does, by the `type` of the job: each takes one of the `testers` that `loadEngines` gives and the job, and gives what the page needs next. */
+export const EXAMPLE_JOBS = { first: firstRound, chunk: reduceChanges, parts: partsRound, results: resultsRound };
+
+/** The error a run of `examples` or a job of a pool rejects with when its `AbortSignal` stops it: kind `"aborted"`. */
+export const aborted = () => error("aborted", "The run was stopped.");
+
+const allChanges = async (ask, size, { firstText, total }, { chunk, signal, onProgress }) => {
+  const slots = [];
+  const running = new Set();
+  let last = null;
+  let done = 0;
+  let from = 0;
+  const handOut = () => {
+    const at = from;
+    const n = Math.min(last ? nextChunk(last) : chunk, total - at);
+    from += n;
+    const job = ask({ type: "chunk", firstText, from: at, count: n }).then((found) => {
+      running.delete(job);
+      if (found?.total !== total || !Array.isArray(found.findings) || found.findings.length !== n || !count(found.bytes)) throw unreadable();
+      slots[at] = found.findings;
+      last = { count: n, ms: found.ms, bytes: found.bytes };
+      done += n;
+      if (!signal?.aborted) onProgress({ done, total });
+    });
+    running.add(job);
+  };
+  while (from < total || running.size) {
+    while (from < total && running.size < size) handOut();
+    await Promise.race(running);
+  }
+  return slots.flat();
+};
+
+/**
+ * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does, and gives a promise. `pool` runs each job of the run, from `makePool` (in a worker) or `inThreadPool` (on this thread), and `options.engine` names the engine whose tester in the worker's `loadEngines` builds the reports, `"opa"` or `"rust"`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once in each job, with `ergo.compile`, then builds each report in its own evaluation.
+ *
+ * Resolves to `null` when the policy has no `tests`, and otherwise to `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
+ *
+ * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first. The changes go out in chunks, `options.chunk` of them first (32 when left out), up to `pool.size` at a time, and `options.onProgress` gets `{done, total}` as each chunk comes back. The findings keep the order of the changes, whatever order the chunks come back in.
+ *
+ * A third round builds reports with one option of an `any_of`, or one sentence of a check, left out of the policy: the Rust engine gives each run with the policy to build it with, and this prepares each such policy once. A report that can't be built rejects, as in the first round.
+ *
+ * `source` is the YAML text the policy was read from. The page reads numbers into JavaScript numbers, which round some, so when `source` is given and a number under `tests`, `examples` or `example_params` would be rounded or isn't finite, this rejects with an error of kind `"written"` that names it, and runs nothing. A caller that has the text must pass it.
+ *
+ * `options.signal`, an `AbortSignal`, stops the run: no more jobs go out, the pool stops the job it is running, no more progress comes, and the promise rejects with kind `"aborted"`.
+ *
+ * Rejects with an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, `"checker"` when the Rust engine isn't there, is too old to build the third round, or gives results this can't read, and `"worker"` when the pool's worker failed. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
+ */
+export const examples = async (pool, policy, source, { engine, vary = "read", chunk = FIRST_CHUNK, signal, onProgress = () => {} } = {}) => {
+  if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
+  if (policy === null || typeof policy !== "object" || !HAS_TESTS.some((key) => key in policy)) return null;
   const rounded = typeof source === "string" ? roundedNumbers(source) : [];
   if (rounded.length) throw error("written", `The page would round ${rounded.join(", ")}, so the examples wouldn't hold the numbers as written.`);
   const policyText = JSON.stringify(policy);
-  const runs = attempt("written", "The examples are written wrong: ", () => checker.runs(policyText, vary));
-  if (!Array.isArray(runs)) throw unreadable();
-  let run = null;
-  const build = (list) =>
-    attempt("engine", "", () => {
-      if (list.length) run ??= tester.prepare(policy);
-      return list.map((one) => run(JSON.stringify(one.input), JSON.stringify(one.params ?? {})));
-    });
-  const first = build(runs);
-  const firstText = JSON.stringify(first);
-  const buildOne = tester.reportsInside ? undefined : (inputText, paramsText) => (run ??= tester.prepare(policy))(inputText, paramsText);
-  const changes = vary === "none" ? [] : changeFindings(checker, policyText, vary, firstText, buildOne);
-  const parts = attempt("written", "The examples are written wrong: ", () => checker.partRuns(policyText, vary, firstText));
-  if (!Array.isArray(parts)) throw unreadable();
-  const partReports = buildParts(tester, parts);
-  const reports = [...first, ...partReports];
-  const found = attempt("written", "The examples are written wrong: ", () => checker.results(policyText, vary, firstText, JSON.stringify(changes), JSON.stringify(partReports)));
+  const ask = async (job) => {
+    if (signal?.aborted) throw aborted();
+    return pool.run({ engine, policyText, vary, ...job }, signal);
+  };
+  const first = await ask({ type: "first" });
+  if (typeof first?.firstText !== "string" || !count(first.total)) throw unreadable();
+  const changes = first.total ? await allChanges(ask, pool.size, first, { chunk, signal, onProgress }) : [];
+  const parts = await ask({ type: "parts", firstText: first.firstText });
+  if (typeof parts?.partsText !== "string") throw unreadable();
+  const found = await ask({ type: "results", firstText: first.firstText, changesText: JSON.stringify(changes), partsText: parts.partsText });
   if (!readable(found)) throw unreadable();
   if (vary !== "none" && found.findings === undefined) throw error("checker", "This page's Rust engine is too old to report the findings of vary.");
   const findings = found.findings ?? [];
-  return { engine: engineOf(reports), examples: found.examples, missing: found.missing, findings, summary: { ...found.summary, findings: findings.length } };
+  return { engine: first.engine ?? parts.engine ?? null, examples: found.examples, missing: found.missing, findings, summary: { ...found.summary, findings: findings.length } };
 };
 
 /**

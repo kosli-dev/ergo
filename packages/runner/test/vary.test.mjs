@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
-import { loadEngines, examples, testLines, testText, makeChecker } from "../src/index.mjs";
-import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec } from "./support.mjs";
+import { loadEngines, testLines, testText, makeChecker } from "../src/index.mjs";
+import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec, runOn } from "./support.mjs";
 
 const engines = loadEngines({ opaWasm, rustWasm, sentencesWasm }, { opa, rust: rustGlue, sentences: sentencesGlue });
 await engines.ready;
@@ -13,9 +13,9 @@ const withoutEngine = (text) => text.replace(/^engine: .*\n/, "");
 
 const varyText = "✓ two approvers are enough\n✓ one approver is not\n✗ on input two_approvers, pr 7 passes two of approved, but fails it\n  when pull_requests[0].approvers gets a copy of its last item at the end\n  when pull_requests[0].approvers gets a copy of its first item at the start\n✗ on input one_approver, pr 8 fails two of approved, but passes it\n  when pull_requests[0].approvers gets a copy of its last item at the end\n\n∴ 2 examples: 2 passed, 0 failed, 2 findings\n";
 
-test("with a vary of read, a check that ignores a changed input is a finding on both engines, as ergo test says", () => {
+test("with a vary of read, a check that ignores a changed input is a finding on both engines, as ergo test says", async () => {
   for (const name of ["opa", "rust"]) {
-    const found = examples(engines.testers[name], policy, undefined, { vary: "read" });
+    const found = await runOn(engines.testers[name], policy, undefined, { vary: "read" });
     assert.deepEqual(
       found.findings,
       [
@@ -32,15 +32,15 @@ test("with a vary of read, a check that ignores a changed input is a finding on 
   }
 });
 
-test("without a vary the examples run with read, as ergo test does", () => {
+test("without a vary the examples run with read, as ergo test does", async () => {
   for (const name of ["opa", "rust"]) {
-    assert.deepEqual(examples(engines.testers[name], policy), examples(engines.testers[name], policy, undefined, { vary: "read" }), name);
+    assert.deepEqual(await runOn(engines.testers[name], policy), await runOn(engines.testers[name], policy, undefined, { vary: "read" }), name);
   }
 });
 
-test("with a vary of none there are no findings and the text has no mention of them", () => {
+test("with a vary of none there are no findings and the text has no mention of them", async () => {
   for (const name of ["opa", "rust"]) {
-    const found = examples(engines.testers[name], policy, undefined, { vary: "none" });
+    const found = await runOn(engines.testers[name], policy, undefined, { vary: "none" });
     assert.deepEqual(found.findings, [], name);
     assert.equal(found.summary.findings, 0, name);
     assert.equal(withoutEngine(testText(testLines(found, { all: true }))), "✓ two approvers are enough\n✓ one approver is not\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
@@ -49,61 +49,61 @@ test("with a vary of none there are no findings and the text has no mention of t
 
 const changed = (inputText) => inputText.includes("copy");
 
-test("the Rust engine builds the reports of the changes itself, so none of them crosses as text", () => {
+test("the Rust engine builds the reports of the changes itself, so none of them crosses as text", async () => {
   const crossed = [];
   const rust = engines.testers.rust;
   const watched = { ...rust, prepare: (one) => { const run = rust.prepare(one); return (inputText, paramsText) => { crossed.push(inputText); return run(inputText, paramsText); }; } };
-  assert.deepEqual(examples(watched, policy, undefined, { vary: "read" }).findings, examples(engines.testers.opa, policy, undefined, { vary: "read" }).findings);
+  assert.deepEqual((await runOn(watched, policy, undefined, { vary: "read" })).findings, (await runOn(engines.testers.opa, policy, undefined, { vary: "read" })).findings);
   assert.ok(crossed.length > 0);
   assert.deepEqual(crossed.filter(changed), []);
 });
 
-test("a report of a change that can't be built is an engine error with its message", () => {
+test("a report of a change that can't be built is an engine error with its message", async () => {
   const rego = engines.testers.opa;
   const failing = { checker: rego.checker, prepare: (one) => { const run = rego.prepare(one); return (inputText, paramsText) => { if (changed(inputText)) throw new Error("out of memory"); return run(inputText, paramsText); }; } };
-  assert.throws(() => examples(failing, policy, undefined, { vary: "read" }), (e) => e.kind === "engine" && e.message === "out of memory");
+  await assert.rejects(() => runOn(failing, policy, undefined, { vary: "read" }), (e) => e.kind === "engine" && e.message === "out of memory");
 });
 
-test("findings of the changes that fail or can't be read are refused", () => {
+test("findings of the changes that fail or can't be read are refused", async () => {
   const fake = (exampleChangeFindings) => ({ prepare: () => () => ({}), checker: makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings, examplePartRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" }) });
-  assert.throws(() => examples(fake(() => { throw new Error("no change 0"); }), policy, undefined, { vary: "read" }), (e) => e.kind === "written" && e.message === "The examples are written wrong: no change 0");
+  await assert.rejects(() => runOn(fake(() => { throw new Error("no change 0"); }), policy, undefined, { vary: "read" }), (e) => e.kind === "written" && e.message === "The examples are written wrong: no change 0");
   const short = (_p, _v, _f, _from, count) => JSON.stringify({ total: 2, findings: Array(Math.max(0, count - 1)).fill({ base: 0, change: "c", texts: [] }) });
   const moving = (_p, _v, _f, _from, count) => JSON.stringify({ total: 2 + count, findings: Array(count).fill({ base: 0, change: "c", texts: [] }) });
   for (const one of [short, moving]) {
-    assert.throws(() => examples(fake(one), policy, undefined, { vary: "read" }), (e) => e.kind === "checker" && e.message.startsWith("The Rust engine gave results for the examples that this page can't read"));
+    await assert.rejects(() => runOn(fake(one), policy, undefined, { vary: "read" }), (e) => e.kind === "checker" && e.message.startsWith("The Rust engine gave results for the examples that this page can't read"));
   }
 });
 
-test("a glue that still lists the runs of the changes for the page to build is too old for vary", () => {
+test("a glue that still lists the runs of the changes for the page to build is too old for vary", async () => {
   const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeRuns: () => "{}", exampleChangeFindings: () => "[]", examplePartRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" });
   assert.equal(old.changeFindings, undefined);
 });
 
-test("a vary that is not none, read or all is refused, and a Rust engine without the second round says it is too old", () => {
-  assert.throws(() => examples(engines.testers.rust, policy, undefined, { vary: "some" }), (e) => e.kind === "vary" && e.message === "vary must be none, read or all");
+test("a vary that is not none, read or all is refused, and a Rust engine without the second round says it is too old", async () => {
+  await assert.rejects(() => runOn(engines.testers.rust, policy, undefined, { vary: "some" }), (e) => e.kind === "vary" && e.message === "vary must be none, read or all");
   const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" });
-  assert.throws(
-    () => examples({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
+  await assert.rejects(
+    () => runOn({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run the changes of vary.",
   );
 });
 
-test("a bad vary is refused for a policy with no tests too", () => {
-  assert.throws(() => examples(engines.testers.rust, {}, undefined, { vary: "some" }), (e) => e.kind === "vary" && e.message === "vary must be none, read or all");
-  assert.equal(examples(engines.testers.rust, {}, undefined, { vary: "read" }), null);
+test("a bad vary is refused for a policy with no tests too", async () => {
+  await assert.rejects(() => runOn(engines.testers.rust, {}, undefined, { vary: "some" }), (e) => e.kind === "vary" && e.message === "vary must be none, read or all");
+  assert.equal(await runOn(engines.testers.rust, {}, undefined, { vary: "read" }), null);
 });
 
-test("results with no findings are refused for a vary that is not none, as from an engine too old for it", () => {
+test("results with no findings are refused for a vary that is not none, as from an engine too old for it", async () => {
   const results = JSON.stringify({ examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } });
   const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings: () => JSON.stringify({ total: 0, findings: [] }), examplePartRuns: () => "[]", exampleResults: () => results, outcome: () => "" });
-  assert.throws(
-    () => examples({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
+  await assert.rejects(
+    () => runOn({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to report the findings of vary.",
   );
-  assert.deepEqual(examples({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "none" }).findings, []);
+  assert.deepEqual((await runOn({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "none" })).findings, []);
 });
 
-test("a one-finding summary is singular and a finding with no changes is one line", () => {
+test("a one-finding summary is singular and a finding with no changes is one line", async () => {
   const lines = testLines({ engine: null, examples: [], missing: [], findings: [{ text: "on input x, a b", changes: [] }], summary: { examples: 0, passed: 0, failed: 0, missing: 0, findings: 1 } });
   assert.deepEqual(
     lines.map((l) => [l.depth, l.mark, l.text]),

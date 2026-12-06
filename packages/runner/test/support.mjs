@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import opa from "@open-policy-agent/opa-wasm";
+import { examples as runExamples, handle, inThreadPool } from "../src/index.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
@@ -40,3 +41,6 @@ export const policy = {
 };
 
 export const inputText = '{"items": [{"id": "a", "n": 1}, {"id": "b", "n": 3}]}';
+
+
+export const runOn = (tester, policy, source, options) => runExamples(inThreadPool((job) => handle(job, { testers: { here: tester } })), policy, source, { ...options, engine: "here" });

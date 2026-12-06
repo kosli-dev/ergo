@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale, reportOutcome, exampleFor } from "../src/lib.mjs";
+import { WORKER_FAILED } from "@kosli/ergo-runner";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
 
@@ -268,4 +269,193 @@ test("the notice after trying other inputs says there are no findings only when 
   assert.match(varyNotice(found({ missing: 1 })), /every example passes and none is missing/);
   assert.match(varyNotice(found({ failed: 1, passed: 1 })), /every example passes and none is missing/);
   assert.equal(varyNotice({ findings: [{ text: "x", changes: [] }], summary: { examples: 1, passed: 1, failed: 0, missing: 0, findings: 1 } }), null);
+});
+
+test("a run that settles stores its result when its key is still the current run", () => {
+  const state = startRun("rust\nyaml");
+  assert.deepEqual(state, { key: "rust\nyaml", running: true, found: null, message: null });
+  assert.deepEqual(settled(state, "rust\nyaml", { found: { summary: 1 } }), { key: "rust\nyaml", running: false, found: { summary: 1 }, message: null });
+  assert.deepEqual(settled(state, "rust\nyaml", { message: "bad" }), { key: "rust\nyaml", running: false, found: null, message: "bad" });
+});
+
+test("a run that settles after typing or an engine switch started another run stores nothing", () => {
+  const state = startRun("opa\nnew yaml");
+  assert.equal(settled(state, "opa\nold yaml", { found: { summary: 1 } }), state);
+  assert.equal(settled(state, "rust\nnew yaml", { message: "bad" }), state);
+});
+
+test("a run that settles twice keeps its first result", () => {
+  const done = settled(startRun("k"), "k", { found: 1 });
+  assert.equal(settled(done, "k", { found: 2 }), done);
+});
+
+test("a run that was stopped leaves no result and no run, so the next one can start", () => {
+  const stopped = settled(startRun("k"), "k", { aborted: true });
+  assert.deepEqual(stopped, { key: null, running: false, found: null, message: null });
+  assert.equal(needsRun(stopped, "k"), true);
+});
+
+test("a run is needed when no run or result has the current key", () => {
+  assert.equal(needsRun({ key: null }, "k"), true);
+  assert.equal(needsRun(startRun("k"), "k"), false);
+  assert.equal(needsRun(settled(startRun("k"), "k", { found: 1 }), "k"), false);
+  assert.equal(needsRun(startRun("old"), "k"), true);
+});
+
+test("the running text says the examples are checked, or how many other inputs were tried", () => {
+  assert.equal(runningText("none", null), "Checking the examples...");
+  assert.equal(runningText("read", null), "Trying other inputs...");
+  assert.equal(runningText("read", { done: 120, total: 450 }), "Trying other inputs... 120 of 450");
+});
+
+test("choosePool runs the jobs on this thread with a notice when the browser can't start a worker", async () => {
+  const onThread = { size: 1, run: async (job) => ({ on: "thread", job }) };
+  const chosen = choosePool(
+    () => {
+      throw new Error("SecurityError");
+    },
+    () => onThread,
+  );
+  assert.deepEqual(await chosen.pool.run({ type: "report" }), { on: "thread", job: { type: "report" } });
+  assert.equal(chosen.notice(), NO_WORKERS);
+  assert.equal(NO_WORKERS, "This browser couldn't start background workers, so the page may pause while it checks the examples.");
+});
+
+const ticks = async () => {
+  for (let i = 0; i < 3; i++) await Promise.resolve();
+};
+
+test("choosePool runs the jobs on the worker it started, and on a new worker after one fails", async () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], terminated: false, postMessage: (m) => worker.posted.push(m), terminate: () => (worker.terminated = true) };
+    started.push(worker);
+    return worker;
+  };
+  const chosen = choosePool(makeWorker, () => assert.fail("a worker started"));
+  assert.equal(chosen.notice(), null);
+  assert.equal(started.length, 1);
+  const first = chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.equal(started.length, 1);
+  assert.deepEqual(started[0].posted, [{ id: 1, job: { type: "outcome" } }]);
+  started[0].onmessage({ data: { id: 1, ok: true, value: "lines" } });
+  assert.equal(await first, "lines");
+  const second = chosen.pool.run({ type: "outcome" });
+  await ticks();
+  started[0].onerror();
+  await assert.rejects(second, { kind: "worker" });
+  assert.equal(started[0].terminated, true);
+  chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.equal(started.length, 2);
+  assert.deepEqual(started[1].posted, [{ id: 3, job: { type: "outcome" } }]);
+});
+
+const fakeWorkers = () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], terminated: false, postMessage: (m) => worker.posted.push(m), terminate: () => (worker.terminated = true) };
+    started.push(worker);
+    return worker;
+  };
+  return { started, makeWorker };
+};
+
+const thread = { size: 1, run: async (job) => ({ on: "thread", job }) };
+
+test("choosePool runs the job on this thread with the notice when the worker fails before its first answer, as a blocked worker does", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => thread);
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  assert.deepEqual(await job, { on: "thread", job: { type: "report" } });
+  assert.equal(chosen.notice(), NO_WORKERS);
+  assert.deepEqual(await chosen.pool.run({ type: "outcome" }), { on: "thread", job: { type: "outcome" } });
+  assert.equal(started.length, 1);
+});
+
+test("choosePool falls back to this thread when the worker fails while idle before it ever answered", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => thread);
+  started[0].onerror();
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[1].onerror();
+  assert.deepEqual(await job, { on: "thread", job: { type: "report" } });
+  assert.equal(chosen.notice(), NO_WORKERS);
+});
+
+test("choosePool keeps the worker after it answered once, so a later failure is a failed run and not a fallback", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => assert.fail("fell back"));
+  const first = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onmessage({ data: { id: 1, ok: true, value: "made" } });
+  assert.equal(await first, "made");
+  const second = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  await assert.rejects(second, { kind: "worker", message: WORKER_FAILED });
+  assert.equal(chosen.notice(), null);
+});
+
+test("a run that failed because its worker did can be tried again, which clears its result so the same text runs again", () => {
+  const failed = settled(startRun("k"), "k", { message: WORKER_FAILED });
+  assert.equal(canRetry(failed), true);
+  assert.equal(needsRun(IDLE, "k"), true);
+  assert.equal(canRetry(settled(startRun("k"), "k", { message: "The examples are written wrong: x" })), false);
+  assert.equal(canRetry(startRun("k")), false);
+});
+
+test("a report whose worker failed settles as a failed run, so Try again shows and runs the same key again", () => {
+  const failed = settled(startRun("k"), "k", reportOutcome({ message: WORKER_FAILED }));
+  assert.equal(canRetry(failed), true);
+  assert.equal(needsRun(IDLE, "k"), true);
+  const linesFailed = settled(startRun("k"), "k", reportOutcome({ report: { ok: true }, ms: 3, lines: { message: WORKER_FAILED } }));
+  assert.equal(canRetry(linesFailed), true);
+});
+
+test("a report that was made, or refused for another reason, settles as found and offers no Try again", () => {
+  const made = { report: { ok: true }, ms: 3, lines: { text: "- x" } };
+  assert.deepEqual(reportOutcome(made), { found: made });
+  const refused = { message: "The input isn't valid JSON." };
+  assert.deepEqual(reportOutcome(refused), { found: refused });
+  assert.equal(canRetry(settled(startRun("k"), "k", reportOutcome(refused))), false);
+});
+
+test("a run is stale, and must be stopped, when it is still running for text or an engine that has since changed", () => {
+  assert.equal(stale(startRun("old"), "new"), true);
+  assert.equal(stale(startRun("new"), "new"), false);
+  assert.equal(stale(settled(startRun("old"), "old", { found: 1 }), "new"), false);
+  assert.equal(stale(IDLE, "new"), false);
+});
+
+const takenYaml = "checks:\n  - name: one\n    subjects: input.a\n    check: it is 2\n";
+
+test("Add as example refuses, and leaves the YAML as it is now, when the YAML changed while the report was being built", () => {
+  const taken = { yaml: takenYaml, inputText: '{"a": 2}', paramsText: "{}" };
+  const edited = takenYaml.replace("is 2", "is 3");
+  assert.deepEqual(exampleFor(taken, edited, "- x"), { ok: false, message: "The YAML changed while the example was being made, so it wasn't added. Click Add as example again." });
+});
+
+test("Add as example adds the taken input, params and outcome lines to the YAML when it hasn't changed", () => {
+  const taken = { yaml: takenYaml, inputText: '{"a": 2}', paramsText: "{}" };
+  const added = exampleFor(taken, takenYaml, "- x");
+  assert.equal(added.ok, true);
+  assert.equal(added.name, "example 1");
+  assert.match(added.yaml, /check: it is 2\ntests:\n  examples:\n    - name: example 1\n      input:\n        a: 2\n      outcome:\n        - x\n/);
+});
+
+test("choosePool tells the page once when the jobs move to this thread, so a view drawn before it can show the notice", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const moved = [];
+  const chosen = choosePool(makeWorker, () => thread, () => moved.push(chosen.notice()));
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  await job;
+  await chosen.pool.run({ type: "outcome" });
+  assert.deepEqual(moved, [NO_WORKERS]);
 });
