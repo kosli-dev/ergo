@@ -261,3 +261,45 @@ fn results_refuse_findings_out_of_plan_order() {
     .unwrap_err();
     assert_eq!(message, "the findings of change 1 don't match the plan");
 }
+
+fn findings_by_function(policy: &str, vary: &str, first: &[Value], size: usize) -> Vec<Value> {
+    let first = Value::Array(first.to_vec()).to_string();
+    let build = |input: &str, params: &str| report_text(input, policy, params);
+    let total = parsed(example_change_findings_text(
+        policy, vary, &first, 0, 0, build,
+    ))["total"]
+        .as_u64()
+        .unwrap() as usize;
+    let mut found = Vec::new();
+    let mut from = 0;
+    while from < total {
+        let count = size.min(total - from);
+        let chunk = parsed(example_change_findings_text(
+            policy, vary, &first, from, count, build,
+        ));
+        assert_eq!(chunk["total"], total);
+        found.extend(chunk["findings"].as_array().unwrap().iter().cloned());
+        from += count;
+    }
+    found
+}
+
+#[test]
+fn change_findings_built_by_a_function_match_those_built_from_reports() {
+    let policy = vary_policy();
+    let (first, _, parts) = all_reports_in_one_go(&policy, "read");
+    let expected = findings_in_chunks(&policy, "read", &first, usize::MAX);
+    assert!(!expected.is_empty());
+    for size in [1, 3, usize::MAX] {
+        let changes = findings_by_function(&policy, "read", &first, size);
+        assert_eq!(changes, expected, "size {size}");
+        let results = parsed(example_results_text(
+            &policy,
+            "read",
+            &Value::Array(first.clone()).to_string(),
+            &Value::Array(changes).to_string(),
+            &Value::Array(parts.clone()).to_string(),
+        ));
+        assert!(!results["findings"].as_array().unwrap().is_empty());
+    }
+}
