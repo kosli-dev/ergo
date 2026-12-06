@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { examples, handle, answer, serve, serveFirst, makePool, inThreadPool, WORKER_FAILED } from "../src/index.mjs";
+import { nextChunk } from "../src/examples.mjs";
 
 const fakeSpawn = (respond) => {
   const workers = [];
@@ -233,4 +234,32 @@ test("serveFirst loads the engines from the Wasm in the first message and answer
     { id: 1, ok: true, value: "1 2" },
     { id: 2, ok: true, value: "3 4" },
   ]);
+});
+
+test("the next chunk takes as many changes as fit in about 300 ms of the last chunk's work, at most four times as many, and at least one", () => {
+  assert.equal(nextChunk({ count: 32, ms: 100, bytes: 3200 }), 96);
+  assert.equal(nextChunk({ count: 200, ms: 600, bytes: 3200 }), 100);
+  assert.equal(nextChunk({ count: 32, ms: 0, bytes: 3200 }), 128);
+  assert.equal(nextChunk({ count: 3, ms: 5000, bytes: 30 }), 1);
+});
+
+test("the next chunk never holds more than 16 MB of findings, and keeps its size when the last chunk gave no time", () => {
+  const mb = 1024 * 1024;
+  assert.equal(nextChunk({ count: 10, ms: 10, bytes: 10 * 8 * mb }), 2);
+  assert.equal(nextChunk({ count: 10, ms: 10, bytes: 10 * 32 * mb }), 1);
+  assert.equal(nextChunk({ count: 10, ms: undefined, bytes: 100 }), 10);
+});
+
+test("examples sizes each chunk from the time the worker took for the one before", async () => {
+  const counts = [];
+  const { spawn } = fakeSpawn((message, one) => {
+    const { job } = message;
+    if (job.type === "first") return reply(one, message, firstOf(60));
+    if (job.type === "parts") return reply(one, message, { partsText: "[]", engine: null });
+    if (job.type === "results") return reply(one, message, { examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } });
+    counts.push(job.count);
+    reply(one, message, { total: 60, findings: Array(job.count).fill(null), bytes: job.count, ms: job.count * 20 });
+  });
+  await examples(makePool(spawn), policy, undefined, { engine: "rust", chunk: 32 });
+  assert.deepEqual(counts, [32, 15, 13]);
 });
