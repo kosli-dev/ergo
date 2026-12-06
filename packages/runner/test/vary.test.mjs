@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
-import { loadEngines, testLines, testText, makeChecker } from "../src/index.mjs";
+import { loadEngines, testLines, testText, makeChecker, handle } from "../src/index.mjs";
 import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec, runOn } from "./support.mjs";
 
 const engines = loadEngines({ opaWasm, rustWasm, sentencesWasm }, { opa, rust: rustGlue, sentences: sentencesGlue });
@@ -72,6 +72,15 @@ test("a report of a change that can't be built is an engine error with its messa
   const rego = engines.testers.opa;
   const failing = { ...rego, fromCompiled: (one) => { const run = rego.fromCompiled(one); return (inputText, paramsText) => { if (changed(inputText)) throw new Error("out of memory"); return run(inputText, paramsText); }; } };
   await assert.rejects(() => runOn(failing, policy, undefined, { vary: "read" }), (e) => e.kind === "engine" && e.message === "out of memory");
+});
+
+test("a chunk job whose compiled policy is not an object is an engine error that says so, never findings", () => {
+  const policyText = JSON.stringify(policy);
+  const first = handle({ type: "first", engine: "opa", policyText, vary: "read" }, engines);
+  const job = { type: "chunk", engine: "opa", policyText, vary: "read", firstText: first.firstText, from: 0, count: 1 };
+  for (const compiled of [undefined, {}, [], "text", 7, true]) {
+    assert.throws(() => handle({ ...job, compiled }, engines), (e) => e.kind === "engine" && e.message === "ergo.compile gave no compiled policy", String(compiled));
+  }
 });
 
 test("findings of the changes that fail or can't be read are refused", async () => {
