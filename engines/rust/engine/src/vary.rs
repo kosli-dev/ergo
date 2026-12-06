@@ -760,6 +760,11 @@ impl<'a> Plan<'a> {
         self.changes.is_empty()
     }
 
+    /// Change `at`, in the order of [Plan::runs]. `None` when there is no change `at`.
+    pub fn change(&self, at: usize) -> Option<&Change> {
+        self.changes.get(at).map(|(_, change)| change)
+    }
+
     /// The run of change `at`, as [Plan::runs] gives it, built alone. `None` when there is no change `at`.
     pub fn run(&self, at: usize) -> Option<Example> {
         let (index, change) = self.changes.get(at)?;
