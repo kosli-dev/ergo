@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale, reportOutcome } from "../src/lib.mjs";
 import { WORKER_FAILED } from "@kosli/ergo-runner";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
@@ -407,6 +407,22 @@ test("a run that failed because its worker did can be tried again, which clears 
   assert.equal(needsRun(IDLE, "k"), true);
   assert.equal(canRetry(settled(startRun("k"), "k", { message: "The examples are written wrong: x" })), false);
   assert.equal(canRetry(startRun("k")), false);
+});
+
+test("a report whose worker failed settles as a failed run, so Try again shows and runs the same key again", () => {
+  const failed = settled(startRun("k"), "k", reportOutcome({ message: WORKER_FAILED }));
+  assert.equal(canRetry(failed), true);
+  assert.equal(needsRun(IDLE, "k"), true);
+  const linesFailed = settled(startRun("k"), "k", reportOutcome({ report: { ok: true }, ms: 3, lines: { message: WORKER_FAILED } }));
+  assert.equal(canRetry(linesFailed), true);
+});
+
+test("a report that was made, or refused for another reason, settles as found and offers no Try again", () => {
+  const made = { report: { ok: true }, ms: 3, lines: { text: "- x" } };
+  assert.deepEqual(reportOutcome(made), { found: made });
+  const refused = { message: "The input isn't valid JSON." };
+  assert.deepEqual(reportOutcome(refused), { found: refused });
+  assert.equal(canRetry(settled(startRun("k"), "k", reportOutcome(refused))), false);
 });
 
 test("a run is stale, and must be stopped, when it is still running for text or an engine that has since changed", () => {
