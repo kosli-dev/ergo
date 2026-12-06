@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS } from "../src/lib.mjs";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
 
@@ -268,4 +268,85 @@ test("the notice after trying other inputs says there are no findings only when 
   assert.match(varyNotice(found({ missing: 1 })), /every example passes and none is missing/);
   assert.match(varyNotice(found({ failed: 1, passed: 1 })), /every example passes and none is missing/);
   assert.equal(varyNotice({ findings: [{ text: "x", changes: [] }], summary: { examples: 1, passed: 1, failed: 0, missing: 0, findings: 1 } }), null);
+});
+
+test("a run that settles stores its result when its key is still the current run", () => {
+  const state = startRun("rust\nyaml");
+  assert.deepEqual(state, { key: "rust\nyaml", running: true, found: null, message: null });
+  assert.deepEqual(settled(state, "rust\nyaml", { found: { summary: 1 } }), { key: "rust\nyaml", running: false, found: { summary: 1 }, message: null });
+  assert.deepEqual(settled(state, "rust\nyaml", { message: "bad" }), { key: "rust\nyaml", running: false, found: null, message: "bad" });
+});
+
+test("a run that settles after typing or an engine switch started another run stores nothing", () => {
+  const state = startRun("opa\nnew yaml");
+  assert.equal(settled(state, "opa\nold yaml", { found: { summary: 1 } }), state);
+  assert.equal(settled(state, "rust\nnew yaml", { message: "bad" }), state);
+});
+
+test("a run that settles twice keeps its first result", () => {
+  const done = settled(startRun("k"), "k", { found: 1 });
+  assert.equal(settled(done, "k", { found: 2 }), done);
+});
+
+test("a run that was stopped leaves no result and no run, so the next one can start", () => {
+  const stopped = settled(startRun("k"), "k", { aborted: true });
+  assert.deepEqual(stopped, { key: null, running: false, found: null, message: null });
+  assert.equal(needsRun(stopped, "k"), true);
+});
+
+test("a run is needed when no run or result has the current key", () => {
+  assert.equal(needsRun({ key: null }, "k"), true);
+  assert.equal(needsRun(startRun("k"), "k"), false);
+  assert.equal(needsRun(settled(startRun("k"), "k", { found: 1 }), "k"), false);
+  assert.equal(needsRun(startRun("old"), "k"), true);
+});
+
+test("the running text says the examples are checked, or how many other inputs were tried", () => {
+  assert.equal(runningText("none", null), "Checking the examples...");
+  assert.equal(runningText("read", null), "Trying other inputs...");
+  assert.equal(runningText("read", { done: 120, total: 450 }), "Trying other inputs... 120 of 450");
+});
+
+test("choosePool runs the jobs on this thread with a notice when the browser can't start a worker", () => {
+  const onThread = { size: 1, run: async (job) => ({ on: "thread", job }) };
+  const chosen = choosePool(
+    () => {
+      throw new Error("SecurityError");
+    },
+    () => onThread,
+  );
+  assert.equal(chosen.pool, onThread);
+  assert.equal(chosen.notice, NO_WORKERS);
+  assert.equal(NO_WORKERS, "This browser couldn't start background workers, so the page may pause while it checks the examples.");
+});
+
+const ticks = async () => {
+  for (let i = 0; i < 3; i++) await Promise.resolve();
+};
+
+test("choosePool runs the jobs on the worker it started, and on a new worker after one fails", async () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], terminated: false, postMessage: (m) => worker.posted.push(m), terminate: () => (worker.terminated = true) };
+    started.push(worker);
+    return worker;
+  };
+  const chosen = choosePool(makeWorker, () => assert.fail("a worker started"));
+  assert.equal(chosen.notice, null);
+  assert.equal(started.length, 1);
+  const first = chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.equal(started.length, 1);
+  assert.deepEqual(started[0].posted, [{ id: 1, job: { type: "outcome" } }]);
+  started[0].onmessage({ data: { id: 1, ok: true, value: "lines" } });
+  assert.equal(await first, "lines");
+  const second = chosen.pool.run({ type: "outcome" });
+  await ticks();
+  started[0].onerror();
+  await assert.rejects(second, { kind: "worker" });
+  assert.equal(started[0].terminated, true);
+  chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.equal(started.length, 2);
+  assert.deepEqual(started[1].posted, [{ id: 3, job: { type: "outcome" } }]);
 });

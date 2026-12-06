@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { examples, handle, answer, serve, makePool, inThreadPool, WORKER_FAILED } from "../src/index.mjs";
+import { examples, handle, answer, serve, serveFirst, makePool, inThreadPool, WORKER_FAILED } from "../src/index.mjs";
 
 const fakeSpawn = (respond) => {
   const workers = [];
@@ -162,4 +162,28 @@ test("serve answers each message once the engines are ready", async () => {
   ready();
   await done;
   assert.deepEqual(posted, [{ id: 7, ok: true, value: "1 2" }]);
+});
+
+test("serveFirst loads the engines from the Wasm in the first message and answers each message after it", async () => {
+  const loadedWith = [];
+  const posted = [];
+  let listener;
+  serveFirst(
+    (wasm) => {
+      loadedWith.push(wasm);
+      return { ...engines, ready: Promise.resolve() };
+    },
+    (listen) => (listener = listen),
+    (one) => posted.push(one),
+  );
+  await listener({ wasm: { rustWasm: "bytes" } });
+  assert.deepEqual(loadedWith, [{ rustWasm: "bytes" }]);
+  assert.deepEqual(posted, []);
+  await listener({ id: 1, job: { type: "outcome", report: 1, policy: 2 } });
+  await listener({ id: 2, job: { type: "outcome", report: 3, policy: 4 } });
+  assert.equal(loadedWith.length, 1);
+  assert.deepEqual(posted, [
+    { id: 1, ok: true, value: "1 2" },
+    { id: 2, ok: true, value: "3 4" },
+  ]);
 });
