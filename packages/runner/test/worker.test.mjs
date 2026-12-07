@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { examples, handle, answer, serve, serveFirst, makePool, inThreadPool, WORKER_FAILED } from "../src/index.mjs";
+import { examples, handle, answer, serve, serveFirst, makePool, inThreadPool, poolSize, WORKER_FAILED } from "../src/index.mjs";
 import { nextChunk } from "../src/examples.mjs";
 
 const fakeSpawn = (respond) => {
@@ -263,6 +263,10 @@ test("examples sizes each chunk from the time the worker took for the one before
   });
   await examples(makePool(spawn), policy, undefined, { engine: "rust", chunk: 32 }).catch(() => {});
   assert.deepEqual(counts, [32, 15, 13]);
+});
+
+test("a pool has as many workers as the machine runs threads at once, from one to eight", () => {
+  assert.deepEqual([0, 1, 3, 8, 16, -2, 2.5, NaN, undefined].map(poolSize), [1, 1, 3, 8, 8, 1, 2, 1, 1]);
 });
 
 const runReply = (message, one, total, onChunk) => {

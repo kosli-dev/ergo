@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import { examples, loadEngines, makePool } from "../src/index.mjs";
-import { nodeSpawn } from "../src/node.mjs";
+import { availableParallelism } from "node:os";
+import { nodePool, nodeSpawn } from "../src/node.mjs";
 import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec, runOn } from "./support.mjs";
 
 const { testers, ready } = loadEngines({ opaWasm, rustWasm, sentencesWasm }, { opa, rust: rustGlue, sentences: sentencesGlue });
@@ -18,6 +19,14 @@ test("examples on a pool of one Node worker gives what it gives on this thread, 
   const pool = makePool(nodeSpawn({ wasm: { opaWasm, rustWasm }, glue }));
   for (const engine of ["rust", "opa"]) {
     assert.deepEqual(await examples(pool, policy, undefined, { engine }), await runOn(testers[engine], policy), engine);
+  }
+});
+
+test("examples on the Node pool, with a worker for each thread the machine runs at once up to eight, gives what it gives on this thread", async () => {
+  const pool = nodePool({ wasm: { opaWasm, rustWasm }, glue });
+  assert.equal(pool.size, Math.min(8, availableParallelism()));
+  for (const engine of ["rust", "opa"]) {
+    assert.deepEqual(await examples(pool, policy, undefined, { engine, vary: "all", chunk: 1 }), await runOn(testers[engine], policy, undefined, { vary: "all" }), engine);
   }
 });
 
