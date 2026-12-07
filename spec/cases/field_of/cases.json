@@ -33069,7 +33069,10 @@
         "rules": [
           "sentence.for.alias",
           "tally.field",
-          "for.inputs"
+          "for.inputs",
+          "for.failure_inputs",
+          "location.each",
+          "location.worked_out"
         ],
         "input": {
           "builds": [
@@ -33095,12 +33098,59 @@
           {
             "cause": "value",
             "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "sum of d of tests whose kind is \"unit\"",
+                        "value": 10
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0",
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          5,
+                          5
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "sum of d of tests whose kind is \"unit\" is 10",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d of tests whose kind is \"unit\" is 2"
+              }
+            ],
             "inputs": [
               {
                 "locations": [
                   "/builds/0/envs/0"
                 ],
                 "name": "envs[]",
+                "outcome": "usable",
                 "value": [
                   5
                 ]
@@ -33111,6 +33161,7 @@
                   "/builds/0/tests/1"
                 ],
                 "name": "tests[]",
+                "outcome": "usable",
                 "value": [
                   {
                     "kind": "unit",
@@ -33123,8 +33174,153 @@
                 ]
               }
             ],
+            "message": "item 1 of envs: sum of d of tests whose kind is \"unit\" is 10",
             "passed": false,
             "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field in front of a list with a whose, named like a for alias, reads the field the alias stands for on each kept item, so a missing one fails it",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of d.n of tests whose kind is \"unit\" is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias holds no n, so d.n is missing for each of the two unit tests and the count fails as absent, though the tests' own d are there",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "tally.count",
+          "problems.where_said",
+          "for.failure_inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {}
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "count of d.n of tests whose kind is \"unit\"",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0",
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d.n of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          null,
+                          null
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "d.n is missing",
+                    "name": "item 1 of envs",
+                    "value": {}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d.n of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of envs: d.n is missing",
+            "passed": false,
+            "requirement": "a_count",
             "subject": {
               "id": "b1",
               "type": "build"

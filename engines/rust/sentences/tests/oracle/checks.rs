@@ -360,6 +360,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of d.n of tests whose kind is \"unit\" is 2",
+        "count of d.n of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
         "every vals named by e of tests whose kind is \"unit\" is 1",
         "every vals named by e of tests whose kind is \"unit\" is 1",
         &[],
