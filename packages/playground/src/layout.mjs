@@ -2,7 +2,7 @@
 export const VIEWS = ["yaml", "report", "examples", "policy", "markdown", "blocks", "doc"];
 
 /** The name each view shows. */
-export const LABELS = { yaml: "YAML", report: "Report", examples: "Examples", policy: "Policy", markdown: "Markdown (experimental)", blocks: "Blocks", doc: "Document" };
+export const LABELS = { yaml: "YAML", report: "Report", examples: "Examples (experimental)", policy: "Policy", markdown: "Markdown (experimental)", blocks: "Blocks", doc: "Document" };
 
 /** The views shown when nothing else was chosen: YAML on the left and the Report on the right. */
 export const DEFAULT_LAYOUT = { left: "yaml", right: "report" };
