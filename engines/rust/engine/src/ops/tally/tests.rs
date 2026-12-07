@@ -2735,8 +2735,14 @@ fn a_sum_of_a_bare_field_named_like_a_for_alias_adds_up_the_alias_once_for_each_
             "sum of d of tests whose kind is \"unit\" is 10",
             Cause::Satisfied,
         ),
-        ("sum of d of tests whose kind is \"unit\" is 2", Cause::Value),
-        ("sum of d of tests whose kind is \"x\" is 0", Cause::Satisfied),
+        (
+            "sum of d of tests whose kind is \"unit\" is 2",
+            Cause::Value,
+        ),
+        (
+            "sum of d of tests whose kind is \"x\" is 0",
+            Cause::Satisfied,
+        ),
     ] {
         assert_eq!(
             verdict_in(&scope, sentence, &input, &[("d", alias.clone())]).cause,
@@ -2792,7 +2798,7 @@ fn alias_read<T>(sentence: &str, alias: Value, read: impl Fn(&Check, &Counted, &
 
 #[test]
 fn a_sum_of_a_field_named_like_a_for_alias_points_at_the_alias_once_and_its_kept_values_once_each()
- {
+{
     let inputs = alias_read(
         "sum of d of tests whose kind is \"unit\" is 2",
         json!(5),
@@ -2852,7 +2858,12 @@ fn a_sum_of_a_field_named_like_a_for_alias_says_the_alias_once_and_never_the_kep
             "d is \"s\", which isn't a number",
         ),
         ("d", json!(null), Cause::Null, "d is null"),
-        ("d", json!([1]), Cause::Unusable, "d is [1], which isn't a number"),
+        (
+            "d",
+            json!([1]),
+            Cause::Unusable,
+            "d is [1], which isn't a number",
+        ),
         ("d.n", json!({"n": 1}), Cause::Satisfied, ""),
         ("d.n", json!({}), Cause::Absent, "d.n is missing"),
         ("d.n", json!({"n": null}), Cause::Null, "d.n is null"),
