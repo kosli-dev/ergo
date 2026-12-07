@@ -2917,6 +2917,42 @@ fn a_that_on_a_sum_of_a_field_named_like_a_for_alias_reads_the_alias() {
 }
 
 #[test]
+fn a_that_on_a_sum_of_a_field_named_like_a_for_alias_fails_on_an_alias_it_cannot_read_and_says_it_once()
+ {
+    let unit = "of tests whose kind is \"unit\" is 10";
+    for (field, alias, cause, said) in [
+        ("d", json!(null), Cause::Null, "d is null"),
+        (
+            "d",
+            json!("s"),
+            Cause::Unusable,
+            "d is \"s\", which isn't a number",
+        ),
+        (
+            "d",
+            json!([5]),
+            Cause::Unusable,
+            "d is [5], which isn't a number",
+        ),
+        ("d.a", json!({}), Cause::Absent, "d.a is missing"),
+        ("d.a", json!({"a": null}), Cause::Null, "d.a is null"),
+        (
+            "d.a",
+            json!(5),
+            Cause::NotAnObject,
+            "d is 5, which isn't an object",
+        ),
+    ] {
+        let sentence = format!("sum of {field} that is at least 3 {unit}");
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
 fn a_whose_that_reads_a_hidden_alias_makes_its_count_read_it() {
     let scope = Scope::new().with_for_alias("g");
     let check = lowered_in(&scope, "count of rs whose n is count of g is 1");

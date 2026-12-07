@@ -1392,6 +1392,10 @@ fn lower_counted(
             }
         };
         let that = lower_whose(&field.that, &mut problems);
+        let that = match (&alias, kind) {
+            (Some(alias), Kind::Sum) => that.iter().map(|check| on_alias(check, alias)).collect(),
+            _ => that,
+        };
         let name = s::print_kept(field, &derived.path, &derived.whose, names);
         text = format!(
             "{} of {}{name}",
@@ -1427,6 +1431,16 @@ fn lower_counted(
             keep,
         })
     }))
+}
+
+fn on_alias(check: &Check, alias: &Path) -> Check {
+    match check.left_path() {
+        Some(left) if left.start == path::Start::Subject => check.with_left(Path {
+            start: alias.start.clone(),
+            steps: alias.steps.iter().chain(&left.steps).cloned().collect(),
+        }),
+        _ => check.clone(),
+    }
 }
 
 fn lower_side(
