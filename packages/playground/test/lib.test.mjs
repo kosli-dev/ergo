@@ -352,6 +352,25 @@ test("choosePool runs the jobs on the worker it started, and on a new worker aft
   assert.deepEqual(started[1].posted, [{ id: 3, job: { type: "outcome" } }]);
 });
 
+test("choosePool starts as many workers as its size, and sends each one the first message before any job", async () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], postMessage: (m) => worker.posted.push(m), terminate: () => {} };
+    started.push(worker);
+    return worker;
+  };
+  const chosen = choosePool(makeWorker, () => assert.fail("on this thread"), () => {}, { size: 2, first: Promise.resolve({ wasm: "modules" }) });
+  assert.equal(chosen.pool.size, 2);
+  assert.equal(started.length, 2);
+  chosen.pool.run({ type: "report" });
+  chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.deepEqual(started.map((one) => one.posted), [
+    [{ wasm: "modules" }, { id: 1, job: { type: "report" } }],
+    [{ wasm: "modules" }, { id: 2, job: { type: "outcome" } }],
+  ]);
+});
+
 const fakeWorkers = () => {
   const started = [];
   const makeWorker = () => {
