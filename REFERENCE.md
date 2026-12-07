@@ -96,7 +96,7 @@ the report starts with:
   "description": "Production changes are reviewed and approved",
   "engine": {
     "name": "ergo-rego",
-    "version": "0.9.0-dev"
+    "version": "0.9.1-dev"
   },
   "ergo": "v0.9",
   "meta": {
@@ -2482,7 +2482,7 @@ The report of a policy, an input and params is:
   "description": "",
   "engine": {
     "name": "ergo-rego",
-    "version": "0.9.0-dev"
+    "version": "0.9.1-dev"
   },
   "ergo": "v0.9",
   "meta": {},
