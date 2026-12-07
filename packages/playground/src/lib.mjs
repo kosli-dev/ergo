@@ -211,13 +211,20 @@ const workerSpawn = (makeWorker, onAnswer, first) => (onMessage, onError) => {
   };
   worker.onerror = onError;
   worker.onmessageerror = onError;
-  if (!first) return { post: (message) => worker.postMessage(message), terminate: () => worker.terminate() };
-  let sent = first.then((message) => worker.postMessage(message));
-  return { post: (message) => (sent = sent.then(() => worker.postMessage(message))), terminate: () => worker.terminate() };
+  const send = (message) => {
+    try {
+      worker.postMessage(message);
+    } catch {
+      onError();
+    }
+  };
+  if (!first) return { post: send, terminate: () => worker.terminate() };
+  let sent = first.then(send);
+  return { post: (message) => (sent = sent.then(() => send(message))), terminate: () => worker.terminate() };
 };
 
 /**
- * Gives `{pool, notice}`: `pool` runs each job on a worker from `makeWorker()`, through `makePool`, and `notice()` is `NO_WORKERS` once the jobs run on this thread, or `null`. When `makeWorker` throws, or the worker fails before it ever answered, as a worker blocked by the page's Content Security Policy does, the job and every job after it run on `onThread()`, a pool like `inThreadPool`. When a job moves to this thread, `onMove()` is called once, after `notice()` gives `NO_WORKERS`, so a view drawn before can show it. A worker that fails after it answered once fails its job with kind `"worker"`, and the next job starts a new worker.
+ * Gives `{pool, notice}`: `pool` runs each job on a worker from `makeWorker()`, through `makePool`, and `notice()` is `NO_WORKERS` once the jobs run on this thread, or `null`. When `makeWorker` throws, or the worker fails before it ever answered, as a worker blocked by the page's Content Security Policy does, the job and every job after it run on `onThread()`, a pool like `inThreadPool`. When a job moves to this thread, `onMove()` is called once, after `notice()` gives `NO_WORKERS`, so a view drawn before can show it. A worker that fails after it answered once, or can't take a job's message, fails that job with kind `"worker"`, and the next job starts a new worker.
  *
  * `options.size` is how many workers the pool runs, one when left out, and `options.first`, when given, is a promise of the message each worker gets before any job, like `{wasm}` with the modules from `compileWasm`, so a worker that starts later, or replaces one, gets the same modules and compiles nothing.
  */
