@@ -23,7 +23,7 @@ test("examples on a pool of one Node worker gives what it gives on this thread, 
 });
 
 test("examples on the Node pool, with a worker for each thread the machine runs at once up to eight, gives what it gives on this thread", async () => {
-  const pool = nodePool({ wasm: { opaWasm, rustWasm }, glue });
+  const pool = await nodePool({ wasm: { opaWasm, rustWasm }, glue });
   assert.equal(pool.size, Math.min(8, availableParallelism()));
   for (const engine of ["rust", "opa"]) {
     assert.deepEqual(await examples(pool, policy, undefined, { engine, vary: "all", chunk: 1 }), await runOn(testers[engine], policy, undefined, { vary: "all" }), engine);

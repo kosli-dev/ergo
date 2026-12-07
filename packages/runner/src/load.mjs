@@ -4,7 +4,8 @@ import { makeChecker } from "./examples.mjs";
 import { makeRunner, parseTime, reportDocument } from "./report.mjs";
 
 /** Compiles the bytes of each Wasm file in `wasm`, like `{opaWasm, rustWasm}`, once, and resolves to the same keys with a `WebAssembly.Module` each, which `loadEngines` takes in place of the bytes and which a worker can be sent. Bytes that don't compile stay as they are, so `loadEngines` says why that engine didn't load. */
-export const compileWasm = async (wasm) => wasm;
+export const compileWasm = async (wasm) =>
+  Object.fromEntries(await Promise.all(Object.entries(wasm).map(async ([name, bytes]) => [name, await WebAssembly.compile(bytes).catch(() => bytes)])));
 
 /**
  * Loads the engines from their Wasm files. `wasm` holds the bytes of each file: `opaWasm` (the Rego engine compiled by OPA, with an entry point whose name ends in `/report` that takes `{input, policy, params}` and gives `ergo.report`, and one whose name ends in `/compile` that takes `{policy}` and gives `ergo.compile`), `rustWasm` (`ergo-policy-wasm`) and `sentencesWasm` (`ergo-policy-sentences-wasm`). `glue` holds what runs them: `opa` (the `@open-policy-agent/opa-wasm` module), `rust` (the JavaScript glue of `ergo-policy-wasm`) and `sentences` (the glue of `ergo-policy-sentences-wasm`). `onChange` is called each time an engine loads or fails to load.
