@@ -6221,7 +6221,10 @@ fn the_key_from_params_a_sum_of_a_field_named_like_the_line_alias_reads_it_throu
         ),
         (
             json!({"k": 3}),
-            vec![(Cause::Unusable, "$params.k is 3, which isn't text".to_string())],
+            vec![(
+                Cause::Unusable,
+                "$params.k is 3, which isn't text".to_string(),
+            )],
         ),
     ] {
         let mut found =

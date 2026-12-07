@@ -885,6 +885,9 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         .collect();
     let mut any_undecided = !emptied.is_empty();
     let alias = added_alias_read(counted, &outer);
+    let alias_at = alias
+        .as_ref()
+        .and_then(|(_, read)| read.location.as_ref().map(path::Location::render));
     for item in &walked.items {
         at.subject = item.item.clone();
         at.label = None;
@@ -917,10 +920,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         }
         match &alias {
             Some((_, read)) => {
-                kept_values.push((
-                    read.value.cloned().unwrap_or(Value::Null),
-                    read.location.as_ref().map(|at| at.render()),
-                ));
+                kept_values.push((read.value.cloned().unwrap_or(Value::Null), alias_at.clone()));
                 match (read.outcome.cause(), read.value) {
                     (None, Some(value)) => numbers.push(value.clone()),
                     (cause, _) => causes.push(cause.unwrap_or(Cause::Unusable)),
