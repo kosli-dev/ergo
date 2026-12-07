@@ -71,7 +71,7 @@ pub struct Keep {
     pub name: String,
     pub list: Path,
     pub whose: Vec<Check>,
-    pub alias: Option<String>,
+    pub alias: Option<Path>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -208,8 +208,8 @@ fn reads_derived(derived: &Derived, hidden: &[&str]) -> bool {
                 || counted
                     .keep
                     .as_ref()
-                    .and_then(|keep| keep.alias.as_deref())
-                    .is_some_and(|alias| hidden.contains(&alias))
+                    .and_then(|keep| keep.alias.as_ref())
+                    .is_some_and(|alias| reads_hidden_path(alias, hidden))
                 || all_whose(counted)
                     .into_iter()
                     .any(|check| check_reads_hidden(check, hidden))
@@ -860,7 +860,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             .iter()
             .flat_map(|listed| listed.causes.iter().copied()),
     );
-    let mut kept_values: Vec<(Value, String)> = Vec::new();
+    let mut kept_values: Vec<(Value, Option<String>)> = Vec::new();
     let mut numbers: Vec<Value> = Vec::new();
     let mut at = outer.clone();
     let emptied: Vec<&Check> = whose
@@ -869,6 +869,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         .filter(|check| walk::empty_root(check, &outer))
         .collect();
     let mut any_undecided = !emptied.is_empty();
+    let alias = summed_alias(counted, &outer);
     for item in &walked.items {
         at.subject = item.item.clone();
         at.label = None;
@@ -899,10 +900,24 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         if undecided || verdicts.iter().any(|(_, cause)| *cause == Cause::Value) {
             continue;
         }
-        kept_values.push((item.shown(), item.end_location.render()));
-        match item.end {
-            Some(end) => numbers.push(end.clone()),
-            None => causes.push(item_miss(item, &at)),
+        match &alias {
+            Some(read) => {
+                kept_values.push((
+                    read.value.cloned().unwrap_or(Value::Null),
+                    read.location.as_ref().map(|at| at.render()),
+                ));
+                match (read.outcome.cause(), read.value) {
+                    (None, Some(value)) => numbers.push(value.clone()),
+                    (cause, _) => causes.push(cause.unwrap_or(Cause::Unusable)),
+                }
+            }
+            None => {
+                kept_values.push((item.shown(), Some(item.end_location.render())));
+                match item.end {
+                    Some(end) => numbers.push(end.clone()),
+                    None => causes.push(item_miss(item, &at)),
+                }
+            }
         }
     }
     if any_undecided {
@@ -937,7 +952,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             Input {
                 name: keep.name.clone(),
                 value: Value::Array(kept_values.iter().map(|(value, _)| value.clone()).collect()),
-                locations: kept_values.into_iter().map(|(_, at)| at).collect(),
+                locations: kept_values.into_iter().filter_map(|(_, at)| at).collect(),
                 part: path::part_tag(&keep.list, &outer).map(|(name, id)| Part { name, id }),
                 state: crate::path::Outcome::Found,
                 null_at: None,
@@ -953,6 +968,11 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         located,
         result,
     }
+}
+
+fn summed_alias<'a>(counted: &Counted, outer: &Ctx<'a>) -> Option<path::Read<'a>> {
+    let alias = counted.keep.as_ref()?.alias.as_ref()?;
+    (counted.kind == Kind::Sum).then(|| path::read(alias, outer))
 }
 
 fn item_miss(item: &walk::WalkItem, at: &Ctx) -> Cause {
@@ -1314,15 +1334,13 @@ fn lower_counted(
     let mut path = path;
     if let Some(field) = field {
         let written = crate::lower::field_path(field);
-        if let Err(found) = scope.left_path(&written) {
-            problems.extend(found);
+        let outside = scope.left_path(&written);
+        if let Err(found) = &outside {
+            problems.extend(found.iter().cloned());
         }
         let dotted = matches!(field.path.start, s::Start::Field { dot: true, .. });
-        let aliased = matches!(kind, Kind::Count) && crate::lower::names_a_for_alias(field, scope);
-        let alias = match &field.path.start {
-            s::Start::Field { key, .. } if aliased => Some(key.clone()),
-            _ => None,
-        };
+        let aliased = crate::lower::names_a_for_alias(field, scope);
+        let alias = outside.ok().filter(|_| aliased);
         let read = match item.left_path(&written) {
             _ if aliased => Some(Vec::new()),
             Ok(read) if read.start == path::Start::Subject => Some(read.steps),
