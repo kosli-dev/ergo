@@ -4,6 +4,10 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ## 0.7.1 (not released yet)
 
+### Fixed
+
+- When the policy is written wrong, `ergo test` says so once, for the policy, with its hints, runs no example, prints `N examples: not run` in place of `N examples: 0 passed, N failed`, and exits 2, as it does for examples written wrong, in place of 1 ([outcome.policy_wrong](../../spec/semantics.md#examples)). It used to repeat the problem under every example. `Results` in `ergo-policy-engine` has a new `policy_problems` list, `Summary` a new `not_run` count, and `results_text` gives the code 2 for it. The `exampleResults` of `ergo-policy-wasm` returns `policy_problems` and `summary.not_run`. Reports don't change.
+
 ## 0.7.0
 
 ### New

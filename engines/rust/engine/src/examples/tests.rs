@@ -2330,7 +2330,12 @@ fn written_wrong_policy() -> Value {
 #[test]
 fn a_policy_written_wrong_is_said_once_and_its_examples_are_not_run() {
     let found = data_of(&written_wrong_policy());
-    assert_eq!(found.policy_problems.len(), 1, "{:?}", found.policy_problems);
+    assert_eq!(
+        found.policy_problems.len(),
+        1,
+        "{:?}",
+        found.policy_problems
+    );
     assert!(
         found.policy_problems[0].starts_with("the policy is written wrong: "),
         "{:?}",
@@ -2355,7 +2360,11 @@ fn a_policy_written_wrong_prints_one_problem_and_not_run_and_exits_with_2() {
     let found = data_of(&written_wrong_policy());
     let (text, code) = results_text(&found, None, None);
     assert_eq!(code, 2);
-    assert_eq!(text.matches("the policy is written wrong").count(), 1, "{text}");
+    assert_eq!(
+        text.matches("the policy is written wrong").count(),
+        1,
+        "{text}"
+    );
     assert!(text.ends_with("2 examples: not run\n"), "{text}");
     assert!(!text.contains("failed"), "{text}");
 }

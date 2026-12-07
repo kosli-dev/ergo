@@ -298,7 +298,11 @@ fn test_says_once_that_the_policy_is_written_wrong_and_runs_no_example_exiting_t
     let Ok(Outcome::PrintAndFail(text, 2)) = run(&args(&["test", &policy])) else {
         panic!();
     };
-    assert_eq!(text.matches("the policy is written wrong").count(), 1, "{text}");
+    assert_eq!(
+        text.matches("the policy is written wrong").count(),
+        1,
+        "{text}"
+    );
     assert!(text.ends_with("\n2 examples: not run\n"), "{text}");
     assert!(!text.contains("failed:"), "{text}");
 }

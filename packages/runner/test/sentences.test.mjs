@@ -5,7 +5,7 @@ import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm } from "
 
 const { parser } = loadEngines({ opaWasm, rustWasm, sentencesWasm }, { opa, rust: rustGlue, sentences: sentencesGlue });
 
-const yaml = (assert) => `ergo_spec: v0.9
+const yaml = (assert) => `ergo_spec: v0.10-dev
 subjects:
   item:
     from: items

@@ -9,7 +9,7 @@ use ergo_policy_engine::{report, violations};
 use serde_json::json;
 
 let policy = json!({
-    "ergo_spec": "v0.9",
+    "ergo_spec": "v0.10-dev",
     "subjects": {"deployment": {"from": "deployments", "identified_by": "its position"}},
     "requirements": {
         "approved": {

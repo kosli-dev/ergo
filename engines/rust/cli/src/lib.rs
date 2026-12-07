@@ -173,7 +173,8 @@ Exit codes:
   0  the output was printed: the policy is met, or --fail isn't given
   1  with --fail, a check failed; with test, an example failed, a check is
      missing or a change made a finding
-  2  the command line is wrong, a file can't be read, or the output couldn't be written
+  2  the command line is wrong, a file can't be read, the output couldn't be written,
+     or, with test, the policy or its examples are written wrong
   3  with --fail, the policy is written wrong or has no requirements
 ";
 

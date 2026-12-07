@@ -266,7 +266,11 @@ fn a_policy_written_wrong_gives_one_problem_and_runs_no_example() {
         "[]",
     ));
     assert_eq!(results["examples"], json!([]));
-    assert_eq!(results["policy_problems"].as_array().unwrap().len(), 1, "{results}");
+    assert_eq!(
+        results["policy_problems"].as_array().unwrap().len(),
+        1,
+        "{results}"
+    );
     assert!(
         results["policy_problems"][0]
             .as_str()

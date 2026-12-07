@@ -1,5 +1,5 @@
 ---
-ergo_spec: v0.9
+ergo_spec: v0.10-dev
 params:
   allowed_licenses: [MIT]
 ---
