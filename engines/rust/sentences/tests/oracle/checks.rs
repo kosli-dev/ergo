@@ -366,6 +366,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of d that is at least 3 of tests whose kind is \"unit\" is 2",
+        "count of d that is at least 3 of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct d of tests whose kind is \"unit\" is 1",
+        "count of distinct d of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
         "sum of d named by $params.k of tests whose kind is \"unit\" is 10",
         "sum of d named by $params.k of tests whose kind is \"unit\" is 10",
         &[],
