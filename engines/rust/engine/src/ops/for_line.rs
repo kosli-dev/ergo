@@ -4470,8 +4470,13 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
     for (check, keyed_form) in forms {
         let mut roots: Vec<&Path> = check.paths();
         roots.extend(walk::listed_refs(check));
+        let added: Vec<&Path> = counted_terms(check)
+            .into_iter()
+            .filter_map(super::tally::Counted::added_alias)
+            .collect();
         let keys: Vec<&Path> = roots
             .iter()
+            .chain(&added)
             .flat_map(|root| {
                 let keyed = *keyed_form
                     && (matches!(root.start, Start::Alias(_)) || counts_root(check, root));
