@@ -2,7 +2,7 @@ import { compile, parse } from "@kosli/ergo-markdown";
 import opa from "@open-policy-agent/opa-wasm";
 import * as rustGlue from "ergo-policy-wasm";
 import * as sentencesGlue from "ergo-policy-sentences-wasm";
-import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, makeParser, handle, inThreadPool, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems, examples as runExamples, testLines, MARKS } from "@kosli/ergo-runner";
+import { ENGINES, ENGINE_LABELS, readEngine, engineNote, engineMessage, loadEngines, compileWasm, poolSize, makeParser, handle, inThreadPool, tables, sentences, parseJson, unroundable, makeAnalyser, decorateLines, entryAt, hoverOf, sentenceProblems, examples as runExamples, testLines, MARKS } from "@kosli/ergo-runner";
 import { highlightMarkdown, highlightYaml } from "./highlight.mjs";
 import { EMPTY, fromMarkdown, fromYaml, pastedPolicy, loadKept, sampleNames, blocksYaml } from "./twoway.mjs";
 import { markdownSentences, blockKindAt } from "./locate.mjs";
@@ -94,11 +94,10 @@ const onThread = () => {
     },
   };
 };
-const { pool, notice: poolNotice } = choosePool(() => {
-  const worker = new Worker(workerUrl);
-  worker.postMessage({ wasm: engineWasm });
-  return worker;
-}, onThread, () => redrawExamples());
+const { pool, notice: poolNotice } = choosePool(() => new Worker(workerUrl), onThread, () => redrawExamples(), {
+  size: poolSize(navigator.hardwareConcurrency - 1),
+  first: compileWasm(engineWasm).then((compiled) => ({ wasm: compiled })),
+});
 const markdownAnalyser = makeAnalyser(sentenceParser, "code");
 let markdownEntries = null;
 let yamlEntries = null;

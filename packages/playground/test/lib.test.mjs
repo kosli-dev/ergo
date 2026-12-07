@@ -352,6 +352,25 @@ test("choosePool runs the jobs on the worker it started, and on a new worker aft
   assert.deepEqual(started[1].posted, [{ id: 3, job: { type: "outcome" } }]);
 });
 
+test("choosePool starts as many workers as its size, and sends each one the first message before any job", async () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], postMessage: (m) => worker.posted.push(m), terminate: () => {} };
+    started.push(worker);
+    return worker;
+  };
+  const chosen = choosePool(makeWorker, () => assert.fail("on this thread"), () => {}, { size: 2, first: Promise.resolve({ wasm: "modules" }) });
+  assert.equal(chosen.pool.size, 2);
+  assert.equal(started.length, 2);
+  chosen.pool.run({ type: "report" });
+  chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.deepEqual(started.map((one) => one.posted), [
+    [{ wasm: "modules" }, { id: 1, job: { type: "report" } }],
+    [{ wasm: "modules" }, { id: 2, job: { type: "outcome" } }],
+  ]);
+});
+
 const fakeWorkers = () => {
   const started = [];
   const makeWorker = () => {
@@ -458,4 +477,33 @@ test("choosePool tells the page once when the jobs move to this thread, so a vie
   await job;
   await chosen.pool.run({ type: "outcome" });
   assert.deepEqual(moved, [NO_WORKERS]);
+});
+
+test("choosePool fails a job whose message the worker can't take with one plain message, and the next job reaches a fresh worker", async () => {
+  for (const first of [undefined, Promise.resolve({ wasm: "modules" })]) {
+    const started = [];
+    const makeWorker = () => {
+      const worker = { posted: [], terminated: false, terminate: () => (worker.terminated = true) };
+      worker.postMessage = (message) => {
+        if (message.job?.clone === false) throw new Error("could not be cloned");
+        worker.posted.push(message);
+      };
+      started.push(worker);
+      return worker;
+    };
+    const chosen = choosePool(makeWorker, () => assert.fail("fell back"), () => {}, { first });
+    const made = chosen.pool.run({ type: "report" });
+    await ticks();
+    started[0].onmessage({ data: { id: 1, ok: true, value: "made" } });
+    assert.equal(await made, "made");
+    const failing = chosen.pool.run({ type: "report", clone: false });
+    const waited = new Promise((resolve) => setTimeout(() => resolve("pending"), 20));
+    assert.deepEqual(await Promise.race([failing.then(() => "resolved", (e) => [e.kind, e.message]), waited]), ["worker", WORKER_FAILED]);
+    assert.equal(started[0].terminated, true);
+    const after = chosen.pool.run({ type: "report" });
+    await ticks();
+    const last = started.at(-1);
+    last.onmessage({ data: { id: last.posted.at(-1).id, ok: true, value: "again" } });
+    assert.equal(await after, "again");
+  }
 });
