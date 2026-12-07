@@ -6,7 +6,7 @@ Each version says whether reports changed, so that anyone who only stores report
 
 ### New
 
-- Experimental: when a report built for an example has a failed `$well_formed` row, a runner says once that the policy is written wrong, with the message of each such row and its hints, and runs no example. The summary says `N examples: not run`, and the run fails with the code a runner gives when the examples are written wrong. A runner used to say it again under every example and count each as failed ([outcome.policy_wrong](semantics.md#examples), [outcome.coverage](semantics.md#examples)). Reports don't change: a report ignores `tests`.
+- Experimental: when a report built for an example has a failed `$well_formed` row, a runner says once that the policy is written wrong, with the message of each such row, and runs no example. The summary says `N examples: not run`, and the run fails. The exit code isn't part of the rule. A runner used to say it again under every example and count each as failed ([outcome.policy_wrong](semantics.md#examples), [outcome.coverage](semantics.md#examples)). Reports don't change: a report ignores `tests`.
 
 ## 0.9
 
