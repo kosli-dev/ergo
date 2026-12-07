@@ -641,7 +641,7 @@ fn counted_entries(
             Ok(n) => Value::Number(n.clone()),
             Err(_) => Value::Null,
         },
-        locations: list.locations.clone(),
+        locations: once(&list.locations),
         part: list.part.clone(),
         state: crate::path::Outcome::Found,
         null_at: None,
