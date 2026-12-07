@@ -310,6 +310,23 @@ test("a run on a pool of several hands out at least three chunks per worker when
   }
 });
 
+test("the parts job goes out next to the chunks, and the results job only after both", async () => {
+  const held = [];
+  const posted = [];
+  const { spawn } = fakeSpawn((message, one) => {
+    posted.push(message.job.type);
+    runReply(message, one, 4, () => held.push(() => reply(one, message, { total: 4, findings: [null], bytes: 1, ms: 1 })));
+  });
+  const run = examples(makePool(spawn, 2), policy, undefined, { engine: "rust", chunk: 1 });
+  await new Promise((resolve) => setTimeout(resolve));
+  while (held.length) {
+    held.shift()();
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  await run;
+  assert.deepEqual(posted, ["first", "chunk", "chunk", "parts", "chunk", "chunk", "results"]);
+});
+
 test("a chunk that fails rejects the whole run and terminates the other busy workers", async () => {
   const { spawn, workers } = fakeSpawn((message, one) =>
     runReply(message, one, 4, () => {
