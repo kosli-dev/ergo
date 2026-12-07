@@ -431,3 +431,13 @@ test("examples accept numbers a JavaScript number holds exactly, and numbers out
   const text = `${roundedPolicy(ok)}meta: {other: 123456789012345}\n`;
   for (const name of ["opa", "rust"]) assert.equal((await runOn(engines.testers[name], parseYaml(text), text)).examples.length, 1, name);
 });
+
+test("a number outside tests is ignored when the policy is written wrong too, so the run says not run and never refuses the number", async () => {
+  const ok = bigExample.replace("9007199254740993", "1.5e2");
+  const text = `${roundedPolicy(ok)}other: 9007199254740993\n`;
+  for (const name of ["opa", "rust"]) {
+    const found = await runOn(engines.testers[name], parseYaml(text), text);
+    assert.deepEqual(found.examples, [], name);
+    assert.equal(found.summary.not_run, 1, name);
+  }
+});
