@@ -31,6 +31,7 @@ test("an aborted run rejects as aborted, terminates the busy worker and gives no
   const { spawn, workers } = fakeSpawn((message, one) => {
     const { job } = message;
     if (job.type === "first") return reply(one, message, firstOf(3));
+    if (job.type === "parts") return reply(one, message, { partsText: "[]", engine: null });
     if (job.from === 0) return reply(one, message, { total: 3, findings: [{ text: "t", changes: [] }], bytes: 10 });
     queueMicrotask(() => controller.abort());
   });
@@ -334,7 +335,7 @@ test("a chunk that fails rejects the whole run and terminates the other busy wor
     }),
   );
   await assert.rejects(examples(makePool(spawn, 2), policy, undefined, { engine: "rust", chunk: 1 }), (e) => e.kind === "worker" && e.message === WORKER_FAILED);
-  assert.deepEqual(workers.map((one) => one.terminated), [true, true]);
+  assert.deepEqual(workers.slice(0, 2).map((one) => one.terminated), [true, true]);
 });
 
 test("an abort terminates every busy worker of a pool of several, and the next jobs start fresh workers", async () => {

@@ -251,8 +251,8 @@ export const examples = async (pool, policy, source, { engine, vary = "read", ch
 const rounds = async (ask, size, vary, options) => {
   const first = await ask({ type: "first" });
   if (typeof first?.firstText !== "string" || !count(first.total)) throw unreadable();
-  const changes = first.total ? await allChanges(ask, size, first, options) : [];
-  const parts = await ask({ type: "parts", firstText: first.firstText });
+  const out = first.total ? allChanges(ask, size, first, options) : Promise.resolve([]);
+  const [changes, parts] = await Promise.all([out, ask({ type: "parts", firstText: first.firstText })]);
   if (typeof parts?.partsText !== "string") throw unreadable();
   const found = await ask({ type: "results", firstText: first.firstText, changesText: JSON.stringify(changes), partsText: parts.partsText });
   if (!readable(found)) throw unreadable();
