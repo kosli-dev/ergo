@@ -402,6 +402,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "sum of d that is at least 3 of $params.tests whose kind is \"unit\" is 10",
+        "sum of d that is at least 3 of $params.tests whose kind is \"unit\" is 10",
+        &[],
+        &[],
+    ),
+    (
         "sum of d that is at least 3 of tests whose kind is \"unit\" is 10",
         "sum of d that is at least 3 of tests whose kind is \"unit\" is 10",
         &[],
