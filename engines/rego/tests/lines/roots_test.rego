@@ -498,6 +498,8 @@ test_a_walked_sum_of_a_field_named_like_the_line_alias_never_reads_its_kept_item
 		[on_params, {"tests": null}, {}, "null", ["$params.tests is null"]],
 		[on_params, {"tests": "s"}, {}, "unusable", [`$params.tests is "s", which isn't a list or an object`]],
 		[on_input, {}, {"builds": builds}, "", []],
+		[`sum of d that is at least 3 of $params.tests whose kind is "unit" is 10`, {"tests": tests}, {}, "", []],
+		[`sum of d that is at least 3 of $params.tests whose kind is "unit" is 10`, {"tests": null}, {}, "null", ["$params.tests is null"]],
 	] {
 		[sentence, params, doc, flaw, said] := row
 		subj := {"envs": [5]}
