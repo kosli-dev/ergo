@@ -2462,7 +2462,7 @@ fn counted_roots(check: &Check, ctx: &Ctx) -> Vec<(String, Vec<(Cause, String)>)
                     .iter()
                     .filter_map(|term| match term {
                         tally::Term::Counted(counted) => {
-                            Some((&counted.path, counted.kind == tally::Kind::Sum))
+                            Some((&counted.path, counted.adds_its_list()))
                         }
                         _ => None,
                     })

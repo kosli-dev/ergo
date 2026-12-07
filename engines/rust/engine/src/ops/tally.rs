@@ -73,6 +73,12 @@ impl Counted {
         let alias = self.keep.as_ref()?.alias.as_ref()?;
         (self.kind == Kind::Sum).then_some(alias)
     }
+
+    /// Whether a `sum of` adds up the values its list ends at, and not a
+    /// `for` alias.
+    pub fn adds_its_list(&self) -> bool {
+        self.kind == Kind::Sum && self.added_alias().is_none()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

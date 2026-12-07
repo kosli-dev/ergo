@@ -4138,7 +4138,7 @@ fn counts_root(check: &Check, root: &Path) -> bool {
 fn sums_root(check: &Check, root: &Path) -> bool {
     counted_terms(check)
         .iter()
-        .any(|counted| counted.path == *root && counted.kind == super::tally::Kind::Sum)
+        .any(|counted| counted.path == *root && counted.adds_its_list())
 }
 
 fn summed_root_faults(root: &Path, ctx: &Ctx) -> Vec<(Cause, String)> {
