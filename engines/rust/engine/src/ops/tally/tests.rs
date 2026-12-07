@@ -2791,6 +2791,36 @@ fn alias_read<T>(sentence: &str, alias: Value, read: impl Fn(&Check, &Counted, &
 }
 
 #[test]
+fn a_sum_of_a_field_named_like_a_for_alias_points_at_the_alias_once_and_its_kept_values_once_each()
+ {
+    let inputs = alias_read(
+        "sum of d of tests whose kind is \"unit\" is 2",
+        json!(5),
+        |check, _, ctx| crate::ops::run(check, ctx).inputs,
+    );
+    let at = "/things/0/envs/0".to_string();
+    let named: Vec<(&str, &Value, &[String])> = inputs
+        .iter()
+        .map(|i| (i.name.as_str(), &i.value, i.locations.as_slice()))
+        .collect();
+    assert_eq!(
+        named[..2],
+        [
+            (
+                "sum of d of tests whose kind is \"unit\"",
+                &json!(10),
+                std::slice::from_ref(&at)
+            ),
+            (
+                "d of tests whose kind is \"unit\"",
+                &json!([5, 5]),
+                [at.clone(), at.clone()].as_slice()
+            ),
+        ]
+    );
+}
+
+#[test]
 fn a_sum_of_a_field_named_like_a_for_alias_never_reads_the_kept_items_as_numbers_to_add() {
     for sentence in [
         "sum of d of tests whose kind is \"unit\" is 2",
