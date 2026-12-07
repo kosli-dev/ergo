@@ -487,6 +487,27 @@ test_a_sum_of_a_root_in_a_whose_with_a_value_it_cant_add_fails_before_any_item_s
 	}
 }
 
+test_a_walked_sum_of_a_field_named_like_the_line_alias_never_reads_its_kept_items_as_numbers_up_front if {
+	tests := [{"kind": "unit", "d": 1}, {"kind": "unit", "d": 1}]
+	builds := [{"id": "b1", "envs": [5]}]
+	on_params := `sum of d of $params.tests whose kind is "unit" is 10`
+	on_input := `sum of d of $input.builds whose id is "b1" is 5`
+	every row in [
+		[on_params, {"tests": tests}, {}, "", []],
+		[on_params, {}, {}, "absent", ["$params.tests is missing"]],
+		[on_params, {"tests": null}, {}, "null", ["$params.tests is null"]],
+		[on_params, {"tests": "s"}, {}, "unusable", [`$params.tests is "s", which isn't a list or an object`]],
+		[on_input, {}, {"builds": builds}, "", []],
+	] {
+		[sentence, params, doc, flaw, said] := row
+		subj := {"envs": [5]}
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		check := ergo._s_written_check({"for": "every envs as d", "assert": sentence})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params with data.ergo_document as doc
+		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params with data.ergo_document as doc
+	}
+}
+
 test_a_walked_count_or_sum_under_a_for_line_says_up_front_only_the_items_its_that_reads_with_no_alias_of_the_line if {
 	every row in [
 		["count of zw.k that exists is at most x.n", {"zw": [{"k": 1}, {"v": 2}]}, "", []],

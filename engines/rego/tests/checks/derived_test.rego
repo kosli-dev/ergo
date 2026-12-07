@@ -321,3 +321,12 @@ test_a_sum_that_reads_an_alias_adds_up_the_alias_once_for_each_kept_item if {
 	ergo._tally(subj, deep).value == 6 with input as {"ergo/names": {"d": {"n": 3}}}
 	ergo._tally(subj, deep).states == {"absent"} with input as {"ergo/names": {"d": {}}}
 }
+
+test_a_sum_that_reads_an_alias_through_a_key_from_params_adds_up_what_the_key_names_in_the_alias if {
+	subj := {"tests": [{"kind": "unit", "d": 1}, {"kind": "lint", "d": 1}, {"kind": "unit", "d": 1}]}
+	side := {"sum_of": ["tests"], "alias_of": ["$d", {"ref": ["$$params", "k"]}], "whose": [], "text": "sum of d named by $params.k of tests", "kept": {"path": ["tests"], "whose": [{"op": "equals", "path": ["kind"], "value": "unit"}], "name": "d named by $params.k of tests"}}
+	ergo._tally(subj, side).value == 10 with input as {"ergo/names": {"d": {"a": 5}}} with data.ergo_params as {"k": "a"}
+	ergo._tally(subj, side).states == {"null"} with input as {"ergo/names": {"d": {"a": null}}} with data.ergo_params as {"k": "a"}
+	ergo._tally(subj, side).states == {"unusable"} with input as {"ergo/names": {"d": {"a": "s"}}} with data.ergo_params as {"k": "a"}
+	ergo._tally(subj, side).states == {"absent"} with input as {"ergo/names": {"d": {"a": 5}}} with data.ergo_params as {"k": "b"}
+}
