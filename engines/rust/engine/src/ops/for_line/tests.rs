@@ -6099,6 +6099,30 @@ fn a_sentence_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of
     }
 }
 
+#[test]
+fn a_sum_of_a_field_named_like_the_line_alias_reads_the_alias_and_a_count_of_it_does_not() {
+    let scope = crate::lower::Scope::new().with_for_alias("d");
+    let lowered = |text: &str| {
+        crate::lower::lower_assertion(
+            &ergo_policy_sentences::parse_check(text).unwrap().assertions[0],
+            &scope,
+        )
+        .unwrap()
+    };
+    for text in [
+        "sum of d of tests whose kind is \"unit\" is 2",
+        "sum of d.n of tests whose kind is \"unit\" is 2",
+    ] {
+        assert!(super::reads_alias(&lowered(text), "d"), "{text}");
+    }
+    for text in [
+        "count of d of tests whose kind is \"unit\" is 2",
+        "sum of .d of tests whose kind is \"unit\" is 2",
+    ] {
+        assert!(!super::reads_alias(&lowered(text), "d"), "{text}");
+    }
+}
+
 fn faults_before_any_item(
     for_line: &str,
     sentence: &str,
