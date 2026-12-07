@@ -328,6 +328,11 @@ jobs:
           chmod +x "$RUNNER_TEMP/ergo-bin/ergo"
           .github/build-ergo.sh
           ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo" .github/docs-run-release.sh CLI.md README.md
+      - name: Check the home page's ergo test output by running it
+        run: |
+          export ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo"
+          site/check_tests_example_test.sh
+          python3 site/check_tests_example.py
 
   rust-report-facts:
     if: github.event_name == 'pull_request' && github.event.action != 'edited'

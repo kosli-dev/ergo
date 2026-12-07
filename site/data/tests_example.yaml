@@ -1,0 +1,15 @@
+tests: |-
+  tests:
+    examples:
+      - name: a prod deployment needs an approval
+        input:
+          deployments:
+            - {id: d-2, environment: prod}
+        outcome:
+          - prod_deploy:
+              - deployment d-2 fails approved
+output: |-
+  passed: a prod deployment needs an approval
+  missing: no example shows approved of prod_deploy passing
+  1 example: 1 passed, 0 failed, 1 missing
+exit: 1

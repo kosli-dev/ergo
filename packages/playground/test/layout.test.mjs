@@ -38,7 +38,7 @@ test("no pick ever shows a view in both panes", () => {
 
 test("every view has a tab label", () => {
   assert.deepEqual(Object.keys(LABELS).sort(), [...VIEWS].sort());
-  assert.deepEqual(VIEWS.map((v) => LABELS[v]), ["YAML", "Report", "Examples", "Policy", "Markdown (experimental)", "Blocks", "Document"]);
+  assert.deepEqual(VIEWS.map((v) => LABELS[v]), ["YAML", "Report", "Examples (experimental)", "Policy", "Markdown (experimental)", "Blocks", "Document"]);
 });
 
 test("a saved layout comes back as it was saved", () => {

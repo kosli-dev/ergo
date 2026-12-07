@@ -68,6 +68,8 @@ CI does all of this from the working tree and from the release on every pull req
 
 The policies, inputs and reports in the hero, the "problem" section and the policy next to the notes come from `data/examples.yaml`. `site/check_examples.py` runs each policy and fails when the report says something else than the page: a row's subject, check, result or cause, or a value it shows. The page can leave out an input, like `require`. An input with `list: <field>` is shown on its own line as that field of each of its items, like `approvers: ann, bob`, so the line comes from the value the check compared. The Ergo policies leave out `ergo_spec`, and the page adds the spec of the `ergo.rego` it runs with.
 
+The "Write the examples first" section shows a `tests` block and what `ergo test` prints for it, from `data/tests_example.yaml`. `site/check_tests_example.py` adds the block to the deploy policy, runs the `ergo` in `ERGO_BIN` and fails when its output or exit code differs from the page. CI runs it in the `docs-run-ergo` job, which has the `ergo` command.
+
 ## Files
 
 | What                                   | Where                                                                                                                               |
