@@ -227,6 +227,8 @@ The report holds every row, passed or failed. To tell someone only what went wro
 
 This is experimental, and it is in the `ergo` command from 0.5.0. The releases before that don't have it, so if `ergo test` isn't a command you have, your release is older. A policy can carry examples under a top-level `tests` field. An example is an input and the outcome its report must have, written in the words the report uses. `ergo test policy.yaml` runs them, and `ergo report --format outcome` prints the outcome of a report, so you can paste it into an example. Here is a policy with one example. The `ergo_spec` is `v0.7`, the first one that reads `tests`:
 
+<!-- ergo-run: readme-test role=file path=policy.yaml normalise=ergo_spec -->
+
 ```yaml
 ergo_spec: v0.9
 subjects:
@@ -253,16 +255,20 @@ tests:
             - deployment d2 fails not_self_approved
 ```
 
-`ergo test policy.yaml` prints:
+<!-- ergo-run: readme-test role=command run=`code=0; ergo test policy.yaml || code=$?; test $code -eq 1` -->
+
+`ergo test policy.yaml` prints, and exits 1:
+
+<!-- ergo-run: readme-test role=output -->
 
 ```
 passed: nobody approves their own deployment
-warning: no example shows approver_set of approved failing
-warning: no example shows approver_set of approved passing
-1 example: 1 passed, 0 failed
+missing: no example shows approver_set of approved failing
+missing: no example shows approver_set of approved passing
+1 example: 1 passed, 0 failed, 2 missing
 ```
 
-An example keeps only the lines it is about. The warnings say that no example covers `approver_set`, so you know what the examples leave untested. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
+An example keeps only the lines it is about. The `missing` lines say that no example shows `approver_set` failing or passing, so you know what the examples leave untested, and each one fails the run. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
 
 ## Going further
 
