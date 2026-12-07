@@ -884,7 +884,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         .filter(|check| walk::empty_root(check, &outer))
         .collect();
     let mut any_undecided = !emptied.is_empty();
-    let alias = summed_alias(counted, &outer);
+    let alias = added_alias_read(counted, &outer);
     for item in &walked.items {
         at.subject = item.item.clone();
         at.label = None;
@@ -916,7 +916,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             continue;
         }
         match &alias {
-            Some(read) => {
+            Some((_, read)) => {
                 kept_values.push((
                     read.value.cloned().unwrap_or(Value::Null),
                     read.location.as_ref().map(|at| at.render()),
@@ -985,8 +985,13 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
     }
 }
 
-fn summed_alias<'a>(counted: &Counted, outer: &Ctx<'a>) -> Option<path::Read<'a>> {
-    counted.added_alias().map(|alias| path::read(alias, outer))
+fn added_alias_read<'c, 'a>(
+    counted: &'c Counted,
+    outer: &Ctx<'a>,
+) -> Option<(&'c Path, path::Read<'a>)> {
+    counted
+        .added_alias()
+        .map(|alias| (alias, path::read(alias, outer)))
 }
 
 fn alias_clause(alias: &Path, read: &path::Read) -> Option<Clause> {
@@ -2090,7 +2095,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             found.extend(listed.found);
             any_undecided |= listed.undecided;
         }
-        let alias = summed_alias(counted, &outer);
+        let alias = added_alias_read(counted, &outer);
         let mut alias_kept = false;
         for item in &walked.items {
             at.subject = item.item.clone();
@@ -2208,9 +2213,8 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             with_text_lists(roots, &every_whose, &outer)
         };
         out.extend(
-            counted
-                .added_alias()
-                .zip(alias.as_ref())
+            alias
+                .as_ref()
                 .filter(|_| alias_kept)
                 .and_then(|(path, read)| alias_clause(path, read)),
         );
