@@ -268,6 +268,7 @@ test("the notice after trying other inputs says there are no findings only when 
   assert.equal(varyNotice(found({})), "No findings: the examples held on every other input.");
   assert.match(varyNotice(found({ missing: 1 })), /every example passes and none is missing/);
   assert.match(varyNotice(found({ failed: 1, passed: 1 })), /every example passes and none is missing/);
+  assert.match(varyNotice(found({ passed: 0, not_run: 2 })), /every example passes and none is missing/);
   assert.equal(varyNotice({ findings: [{ text: "x", changes: [] }], summary: { examples: 1, passed: 1, failed: 0, missing: 0, findings: 1 } }), null);
 });
 

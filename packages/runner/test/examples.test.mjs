@@ -29,7 +29,7 @@ test("the two examples of CLI.md's policy pass on both engines, as ergo test say
       ["a deployment needs an approver", true],
       ["nobody approves their own deployment", true],
     ], name);
-    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0, not_run: 0 }, name);
     assert.deepEqual(found.missing, [], name);
     assert.equal(withoutEngine(await textOf(name, policyOf("approvals"))), "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
   }
@@ -66,13 +66,49 @@ test("a failed example gives its no line says, what it expected and what the rep
   }
 });
 
+const wrong = () => ({ ...policyOf("approvals"), ergo_spec: "v0.0" });
+
+test("a policy written wrong is said once and none of its examples is run, on both engines", async () => {
+  for (const name of ["opa", "rust"]) {
+    const found = await runOn(engines.testers[name], wrong());
+    assert.deepEqual(found.examples, [], name);
+    assert.equal(found.policy_problems.length, 1, name);
+    assert.match(found.policy_problems[0], /^the policy is written wrong: /, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 0, failed: 0, missing: 0, findings: 0, not_run: 2 }, name);
+    const text = withoutEngine(await textOf(name, wrong()));
+    assert.equal(text.match(/the policy is written wrong/g).length, 1, name);
+    assert.ok(text.endsWith("\n∴ 2 examples: not run\n"), name);
+    assert.ok(text.startsWith("✗ the policy is written wrong: "), name);
+  }
+});
+
+test("the lines of a policy written wrong put each hint one level under its problem", () => {
+  const found = { engine: null, examples: [], missing: [], policy_problems: ["the policy is written wrong: a: b", "  hint: c"], summary: { examples: 1, passed: 0, failed: 0, missing: 0, findings: 0, not_run: 1 } };
+  assert.equal(testText(testLines(found)), "✗ the policy is written wrong: a: b\n  hint: c\n\n∴ 1 example: not run\n");
+});
+
+test("results that say not run but don't hold together are refused, so no example counts as passed", async () => {
+  const good = { examples: [], missing: [], policy_problems: ["the policy is written wrong: a: b"], summary: { examples: 2, passed: 0, failed: 0, missing: 0, findings: 0, not_run: 2 } };
+  const refused = [
+    { ...good, summary: { ...good.summary, not_run: 1 } },
+    { ...good, summary: { ...good.summary, passed: 1 } },
+    { ...good, policy_problems: [7] },
+    { ...good, examples: [{ name: "a", passed: true }] },
+    { ...good, policy_problems: [], summary: { ...good.summary, not_run: 2 } },
+  ];
+  for (const found of refused) {
+    const tester = { checker: { ...engines.testers.rust.checker, results: () => found } };
+    await assert.rejects(() => runOn({ ...engines.testers.rust, checker: tester.checker }, policyOf("approvals")), { kind: "checker" });
+  }
+});
+
 const withTicket = () => parseYaml(yamlOf("approvals").replace("      not_self_approved: approver does not equal author\n", "      not_self_approved: approver does not equal author\n      has_ticket: ticket is a non-empty string\n"));
 
 test("when every example passed, each check no example shows failing or passing is missing, with the fail mark, on both engines", async () => {
   for (const name of ["opa", "rust"]) {
     const found = await runOn(engines.testers[name], withTicket());
     assert.deepEqual(found.missing, ["no example shows has_ticket of approved failing", "no example shows has_ticket of approved passing"], name);
-    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2, findings: 0 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2, findings: 0, not_run: 0 }, name);
     assert.equal(
       withoutEngine(await textOf(name, withTicket())),
       "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 missing\n",
@@ -366,7 +402,7 @@ test("Add as example refuses what it can't add without changing the YAML, and sa
   refused("{}", { outcomeText: "a: 1\n" }, "The outcome lines aren't a list, so they can't be an example.");
 });
 
-const roundedPolicy = (tests) => `checks: {limit: n is at most limit}\ntests:\n${tests}`;
+const roundedPolicy = (tests) => `ergo_spec: ${spec}\nsubjects: {item: {from: items, identified_by: id}}\nrequirements: {small: {subject: item, checks: {limit: n is at most limit}}}\ntests:\n${tests}`;
 const bigExample = "  examples:\n    - name: one over the limit passes\n      input: {items: [{id: a, n: 9007199254740993, limit: 9007199254740992}]}\n      outcome: [{small: [item a passes limit]}]\n";
 
 test("examples refuse a number the page would round in tests, on both engines, and never pass the example", async () => {
@@ -392,6 +428,6 @@ test("examples refuse a number the page would round in tests, on both engines, a
 
 test("examples accept numbers a JavaScript number holds exactly, and numbers outside tests", async () => {
   const ok = bigExample.replace("9007199254740993", "1.5e2");
-  const text = `${roundedPolicy(ok)}other: 9007199254740993\n`;
+  const text = `${roundedPolicy(ok)}meta: {other: 123456789012345}\n`;
   for (const name of ["opa", "rust"]) assert.equal((await runOn(engines.testers[name], parseYaml(text), text)).examples.length, 1, name);
 });
