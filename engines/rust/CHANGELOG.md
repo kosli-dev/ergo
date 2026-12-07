@@ -2,7 +2,11 @@
 
 Each release names the version of the spec it follows. The spec's own changes are in [spec/CHANGELOG.md](../../spec/CHANGELOG.md), and those of `ergo.rego` in [CHANGELOG.md](../../CHANGELOG.md).
 
-## 0.7.1 (not released yet)
+## 0.8.0 (not released yet)
+
+### Changed
+
+- Breaking: when the policy is written wrong, `ergo test` says so once, for the policy, with its hints, runs no example, prints `N examples: not run` in place of `N examples: 0 passed, N failed`, and exits 2, not 1, as it does for examples written wrong ([outcome.policy_wrong](../../spec/semantics.md#examples)). It used to repeat the problem under every example. While the policy is written wrong, `ergo test` no longer lists the outcome lines it can't read, like `can't read the line ...` and `no requirement is called ...`: they appear once the policy is fixed. In `ergo-policy-engine`, `Results` has a new `policy_problems` list, `Summary` a new `not_run` count, and `results_text` gives the code 2 for it. The `exampleResults` of `ergo-policy-wasm` returns `policy_problems` and `summary.not_run`. Reports don't change.
 
 ## 0.7.0
 

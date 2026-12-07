@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale, reportOutcome, exampleFor } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, canVary, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale, reportOutcome, exampleFor } from "../src/lib.mjs";
 import { WORKER_FAILED } from "@kosli/ergo-runner";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
@@ -268,7 +268,15 @@ test("the notice after trying other inputs says there are no findings only when 
   assert.equal(varyNotice(found({})), "No findings: the examples held on every other input.");
   assert.match(varyNotice(found({ missing: 1 })), /every example passes and none is missing/);
   assert.match(varyNotice(found({ failed: 1, passed: 1 })), /every example passes and none is missing/);
+  assert.equal(varyNotice(found({ passed: 0, not_run: 2 })), null);
   assert.equal(varyNotice({ findings: [{ text: "x", changes: [] }], summary: { examples: 1, passed: 1, failed: 0, missing: 0, findings: 1 } }), null);
+});
+
+test("other inputs are offered unless the first run says not run, because they can't say more than it does", () => {
+  const found = (summary) => ({ findings: [], summary: { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0, ...summary } });
+  assert.equal(canVary(found({})), true);
+  assert.equal(canVary(found({ passed: 0, not_run: 0, failed: 2 })), true);
+  assert.equal(canVary(found({ passed: 0, not_run: 2 })), false);
 });
 
 test("a run that settles stores its result when its key is still the current run", () => {

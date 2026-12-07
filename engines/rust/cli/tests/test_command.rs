@@ -292,6 +292,22 @@ fn test_refuses_examples_written_wrong() {
 }
 
 #[test]
+fn test_says_once_that_the_policy_is_written_wrong_and_runs_no_example_exiting_two() {
+    let wrong = POLICY.replace("{{spec}}", "v0.0");
+    let policy = file("test-wrong", "policy.yaml", &format!("{wrong}{EXAMPLES}"));
+    let Ok(Outcome::PrintAndFail(text, 2)) = run(&args(&["test", &policy])) else {
+        panic!();
+    };
+    assert_eq!(
+        text.matches("the policy is written wrong").count(),
+        1,
+        "{text}"
+    );
+    assert!(text.ends_with("\n2 examples: not run\n"), "{text}");
+    assert!(!text.contains("failed:"), "{text}");
+}
+
+#[test]
 fn test_refuses_a_key_written_twice_under_tests() {
     let cases = [
         (

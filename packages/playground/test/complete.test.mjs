@@ -132,7 +132,7 @@ const ofMarkdown = (source, line, col, extras = {}) => {
 };
 
 const doc = (sentence) => `---
-ergo_spec: v0.9
+ergo_spec: v0.10-dev
 ---
 
 # P

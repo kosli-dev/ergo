@@ -550,6 +550,27 @@ fn written_wrong(report: &Value) -> bool {
     })
 }
 
+fn policy_problems(report: &Value, policy: &Value) -> Vec<String> {
+    let mut problems = Vec::new();
+    let rows = report["results"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    for row in rows {
+        if row["check"] == "$well_formed" && row["passed"] != true {
+            let requirement = row["requirement"].as_str().unwrap_or_default();
+            let message = row["message"].as_str().unwrap_or_default();
+            problems.push(format!(
+                "the policy is written wrong: {requirement}: {message}"
+            ));
+            for hint in crate::pretty::hints(policy, row) {
+                problems.push(format!("  {hint}"));
+            }
+        }
+    }
+    problems
+}
+
 fn not_a_status_line(text: &str) -> String {
     format!(
         "can't read the line '{text}': it isn't compliant, not compliant or a requirement of the policy followed by is met, is not met or is not applicable"
@@ -605,18 +626,7 @@ pub(crate) fn checking_in(
         .as_array()
         .map(Vec::as_slice)
         .unwrap_or_default();
-    for row in rows {
-        if row["check"] == "$well_formed" && row["passed"] != true {
-            let requirement = row["requirement"].as_str().unwrap_or_default();
-            let message = row["message"].as_str().unwrap_or_default();
-            checked.problems.push(format!(
-                "the policy is written wrong: {requirement}: {message}"
-            ));
-            for hint in crate::pretty::hints(policy, row) {
-                checked.problems.push(format!("  {hint}"));
-            }
-        }
-    }
+    checked.problems = policy_problems(report, policy);
     if !checked.problems.is_empty() {
         checked
             .problems
@@ -882,6 +892,8 @@ pub struct Summary {
     pub missing: usize,
     /// How many entries [Results::findings] has.
     pub findings: usize,
+    /// How many examples were not run because the policy is written wrong, all of them or none.
+    pub not_run: usize,
 }
 
 /// What checking the examples of a policy found, before any text is made from it.
@@ -895,6 +907,8 @@ pub struct Results {
     pub findings: Vec<Finding>,
     /// The counts.
     pub summary: Summary,
+    /// Why the policy is written wrong, each problem with its hints, said once. When it isn't empty no example was run, so [Results::examples] is empty.
+    pub policy_problems: Vec<String>,
 }
 
 fn listed(tried: &[VariationResult], style: Option<&Style>, most: Option<usize>) -> Vec<String> {
@@ -1240,7 +1254,7 @@ pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     Ok(results_text(&found, None, Some(VARIATIONS_SHOWN)))
 }
 
-/// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 1 when an example failed, or when every example passed and a check is missing, and 0 otherwise.
+/// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 2 when the policy is written wrong and no example ran, 1 when an example failed, or when every example passed and a check is missing, and 0 otherwise.
 pub fn results(policy: &Value, examples: &[Example], reports: &[Value]) -> (String, u8) {
     results_styled(
         policy,
@@ -1334,6 +1348,22 @@ fn data_with<'a>(
     first: &[Value],
     rest: impl FnOnce() -> (Vec<Finding>, &'a [Value]),
 ) -> Results {
+    if let Some(report) = first.iter().find(|report| written_wrong(report)) {
+        return Results {
+            examples: Vec::new(),
+            missing: Vec::new(),
+            findings: Vec::new(),
+            summary: Summary {
+                examples: examples.len(),
+                passed: 0,
+                failed: 0,
+                missing: 0,
+                findings: 0,
+                not_run: examples.len(),
+            },
+            policy_problems: policy_problems(report, policy),
+        };
+    }
     let (found, shown) = checked_examples(policy, examples, first);
     let failed = found.iter().filter(|one| !one.passed).count();
     let mut missing = Vec::new();
@@ -1379,10 +1409,12 @@ fn data_with<'a>(
             failed,
             missing: missing.len(),
             findings: findings.len(),
+            not_run: 0,
         },
         examples: found,
         missing,
         findings,
+        policy_problems: Vec::new(),
     }
 }
 
@@ -1411,8 +1443,37 @@ pub fn results_styled(
     results_text(&data(policy, examples, vary, reports), style, most)
 }
 
+fn policy_text(found: &Results, style: Option<&Style>) -> (String, u8) {
+    let mut text = String::new();
+    for problem in &found.policy_problems {
+        match style {
+            None => text.push_str(&format!("{problem}\n")),
+            Some(_) if problem.starts_with("  ") => {
+                text.push_str(&format!("{}\n", escape(problem)));
+            }
+            Some(style) => text.push_str(&format!("{}\n", style.line(Mark::Fail, problem))),
+        }
+    }
+    let summary = format!(
+        "{} example{}: not run",
+        found.summary.examples,
+        if found.summary.examples == 1 { "" } else { "s" }
+    );
+    match style {
+        None => text.push_str(&format!("{summary}\n")),
+        Some(style) => {
+            text.push('\n');
+            text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
+        }
+    }
+    (text, 2)
+}
+
 /// The text [results_styled] writes for `found`, with the exit code.
 pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>) -> (String, u8) {
+    if !found.policy_problems.is_empty() {
+        return policy_text(found, style);
+    }
     let mut text = String::new();
     for example in &found.examples {
         let lines: Vec<String> = example

@@ -44,6 +44,26 @@ const usable = (checker) => {
 
 const count = (n) => Number.isInteger(n) && n >= 0;
 
+const strings = (list) => Array.isArray(list) && list.every((one) => typeof one === "string");
+
+const notRun = (found) =>
+  found.examples.length === 0 &&
+  strings(found.policy_problems) &&
+  found.policy_problems.length > 0 &&
+  found.summary.not_run > 0 &&
+  found.summary.not_run === found.summary.examples &&
+  found.summary.passed === 0 &&
+  found.summary.failed === 0 &&
+  found.summary.missing === 0 &&
+  (found.findings ?? []).length === 0 &&
+  found.summary.findings === 0;
+
+const ran = (found) =>
+  (found.policy_problems === undefined || (Array.isArray(found.policy_problems) && found.policy_problems.length === 0)) &&
+  (found.summary.not_run ?? 0) === 0 &&
+  found.summary.examples === found.examples.length &&
+  found.summary.failed === found.examples.filter((one) => !one.passed).length;
+
 const readable = (found) =>
   Array.isArray(found?.examples) &&
   found.examples.every((one) => typeof one?.name === "string" && typeof one.passed === "boolean") &&
@@ -55,8 +75,8 @@ const readable = (found) =>
   count(found.summary.missing) &&
   found.summary.missing === found.missing.length &&
   (found.findings === undefined || (Array.isArray(found.findings) && found.findings.every(finding) && found.summary.findings === found.findings.length)) &&
-  found.summary.examples === found.examples.length &&
-  found.summary.failed === found.examples.filter((one) => !one.passed).length;
+  (found.summary.not_run === undefined || count(found.summary.not_run)) &&
+  (notRun(found) || ran(found));
 
 const finding = (one) => typeof one?.text === "string" && Array.isArray(one.changes) && one.changes.every((change) => typeof change === "string");
 
@@ -213,7 +233,7 @@ const allChanges = async (ask, size, { firstText, total, compiled }, { chunk, si
 /**
  * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does, and gives a promise. `pool` runs each job of the run, from `makePool` (in a worker) or `inThreadPool` (on this thread), and `options.engine` names the engine whose tester in the worker's `loadEngines` builds the reports, `"opa"` or `"rust"`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once in the first round, with `ergo.compile`, and the first round gives the compiled policy back so that each chunk of changes builds its reports from it, each report in its own evaluation.
  *
- * Resolves to `null` when the policy has no `tests`, and otherwise to `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
+ * Resolves to `null` when the policy has no `tests`, and otherwise to `{engine, examples, missing, findings, policy_problems, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings, not_run}`. When the policy is written wrong, `policy_problems` says why once, each problem with its hints, `examples` is empty and `not_run` counts every example, because none was run. A missing check or a finding fails the run, as an example that failed does.
  *
  * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first. The changes go out in chunks, `options.chunk` of them first (32 when left out), up to `pool.size` at a time, and on a pool of more than one worker no chunk holds more than a third of one worker's even share of the changes, rounded up, and `options.onProgress` gets `{done, total}` as each chunk comes back. The findings keep the order of the changes, whatever order the chunks come back in.
  *
@@ -258,7 +278,7 @@ const rounds = async (ask, size, vary, options) => {
   if (!readable(found)) throw unreadable();
   if (vary !== "none" && found.findings === undefined) throw error("checker", "This page's Rust engine is too old to report the findings of vary.");
   const findings = found.findings ?? [];
-  return { engine: first.engine ?? parts.engine ?? null, examples: found.examples, missing: found.missing, findings, summary: { ...found.summary, findings: findings.length } };
+  return { engine: first.engine ?? parts.engine ?? null, examples: found.examples, missing: found.missing, findings, policy_problems: found.policy_problems ?? [], summary: { ...found.summary, findings: findings.length } };
 };
 
 /**
@@ -323,6 +343,7 @@ export const testLines = (found, { all = false, engine = "" } = {}) => {
   const lines = [];
   const named = found.engine ? [found.engine.name, found.engine.version].filter((part) => typeof part === "string").join(" ") : engine;
   if (named) lines.push(line(0, null, `engine: ${named}`));
+  for (const problem of found.policy_problems ?? []) lines.push(problem.startsWith("  ") ? line(1, null, problem.trimStart()) : line(0, "fail", problem));
   for (const one of found.examples) {
     lines.push(line(0, one.passed ? "pass" : "fail", one.name));
     if (!one.passed) lines.push(...one.problems.map((problem) => line(1, null, problem)));
@@ -333,7 +354,8 @@ export const testLines = (found, { all = false, engine = "" } = {}) => {
   }
   lines.push(...found.missing.map((one) => line(0, "fail", one)));
   for (const one of found.findings ?? []) lines.push(line(0, "fail", one.text), ...one.changes.map((change) => line(1, null, change)));
-  const { examples: total, passed, failed, missing, findings = 0 } = found.summary;
+  const { examples: total, passed, failed, missing, findings = 0, not_run: notRan = 0 } = found.summary;
+  if (notRan > 0) return [...lines, line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: not run`)];
   lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed${missing ? `, ${missing} missing` : ""}${findings ? `, ${findings} finding${findings === 1 ? "" : "s"}` : ""}`));
   return lines;
 };

@@ -252,10 +252,10 @@ fn engine_rego_gives_the_same_hint_as_the_rust_engine_for_a_sentence_that_does_n
     );
     assert_ne!(unread, POLICY);
     let policy = file("unread", "policy.yaml", &unread);
-    let hint = "    hint: /requirements/approved/checks/approver_set stops reading at column 15 (\"non\"), where it expected boolean, list, non-empty, number, object or string\n";
+    let hint = "  hint: /requirements/approved/checks/approver_set stops reading at column 15 (\"non\"), where it expected boolean, list, non-empty, number, object or string\n";
     let rust = text(run(&args(&["test", &policy])));
     assert!(rust.0.contains(hint), "{}", rust.0);
-    assert_eq!(rust.1, 1);
+    assert_eq!(rust.1, 2);
     let Some(ergo_rego) = built_ergo_rego() else {
         return;
     };
