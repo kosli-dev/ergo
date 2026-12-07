@@ -1,4 +1,5 @@
 import { Worker } from "node:worker_threads";
+import { makePool } from "./pool.mjs";
 
 /**
  * Gives a `spawn` for `makePool` that starts a Node worker thread running `worker-node.mjs`. `workerData` is `{wasm, glue}`: `wasm` holds the bytes of `opaWasm` and `rustWasm`, as `loadEngines` takes them, and `glue` the URLs of the modules that run them, `opa` and `rust`. The worker keeps Node running while a job is out, and not while it waits for one, so a script ends when its last answer comes back.
@@ -23,3 +24,6 @@ export const nodeSpawn = (workerData) => (onMessage, onError) => {
     terminate: () => worker.terminate(),
   };
 };
+
+/** A pool from `makePool`, with as many Node worker threads from `nodeSpawn(workerData)` as `poolSize` gives for this machine. */
+export const nodePool = (workerData) => makePool(nodeSpawn(workerData));

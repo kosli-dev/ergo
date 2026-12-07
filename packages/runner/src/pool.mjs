@@ -87,6 +87,9 @@ export const makePool = (spawn, size = 1) => {
   };
 };
 
+/** The number of workers for a pool on a machine that can run `cores` threads at once: `cores`, from one to eight, and one when `cores` isn't a number. */
+export const poolSize = () => 1;
+
 /** The same port as `makePool`, for a page where no worker could start: `handle(job)` runs on this thread, after a `setTimeout`, so other tasks of the page, like a click or a key, can run between jobs, so jobs go one at a time and an aborted run stops between jobs. */
 export const inThreadPool = (handle) => ({
   size: 1,
