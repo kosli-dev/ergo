@@ -366,6 +366,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "sum of d named by $params.k of tests whose kind is \"unit\" is 10",
+        "sum of d named by $params.k of tests whose kind is \"unit\" is 10",
+        &[],
+        &[],
+    ),
+    (
+        "sum of d of $input.builds whose id is \"b1\" is 5",
+        "sum of d of $input.builds whose id is \"b1\" is 5",
+        &[],
+        &[],
+    ),
+    (
+        "sum of d of $params.tests whose kind is \"unit\" is 10",
+        "sum of d of $params.tests whose kind is \"unit\" is 10",
+        &[],
+        &[],
+    ),
+    (
         "sum of d named by $params.k of tests whose kind is \"x\" is 0",
         "sum of d named by $params.k of tests whose kind is \"x\" is 0",
         &[],

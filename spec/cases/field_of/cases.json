@@ -33528,5 +33528,280 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sum of a field in front of a list from $params with a whose, named like a for alias, adds up the alias, which shadows a field with the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d of $params.tests whose kind is \"unit\" is 10"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "tests": [
+        {
+          "kind": "unit",
+          "d": 1
+        },
+        {
+          "kind": "unit",
+          "d": 1
+        }
+      ]
+    },
+    "cases": [
+      {
+        "description": "the alias is 5 on each of the two unit tests in the params, so the sum is 10 and the check passes, though the tests' own d are 1",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "$params.tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field in front of a list from $input with a whose, named like a for alias, adds up the alias, which shadows a field with the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d of $input.builds whose id is \"b1\" is 5"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is 5 on the one kept build, which has no d of its own, so the sum is 5 and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0"
+                ],
+                "name": "$input.builds[]",
+                "value": [
+                  {
+                    "id": "b1",
+                    "envs": [
+                      5
+                    ]
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field read through a key from $params in front of a list with a whose, named like a for alias, adds up the alias read through the key",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d named by $params.k of tests whose kind is \"unit\" is 10"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "a"
+    },
+    "cases": [
+      {
+        "description": "the alias read through the key a is 5 on each of the two unit tests, so the sum is 10 and the check passes, though the tests' own d are 1",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "a": 5
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "a": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
