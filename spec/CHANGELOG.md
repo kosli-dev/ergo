@@ -29,6 +29,15 @@ Each version says whether reports changed, so that anyone who only stores report
 
 - A path read through a `named by` key that is the `for` line's alias, like `$params.m named by x.k`, is read with each item, the part before the key included, so on an empty list with `, if any,` a sentence that reads it is left out, whether or not `$params.m` can be read ([for.roots](semantics.md#for)). A case said it was read once, before any item, and failed when it couldn't be read. Reports change for such a sentence in the Rust engine.
 
+### Upgrading
+
+From 0.8 to 0.9:
+
+- Change `ergo_spec: v0.8` to `ergo_spec: v0.9` in every policy.
+- A path read through a `named by` key that is a `for` alias is read with each item, so over an empty list with `, if any,` a sentence that reads it is left out. Check a policy that relies on the old reading.
+- Write a position in front of a field of a list with a `whose` as a `for` line with the pick, like `for: first of items whose ok is true as x`.
+- A runner that takes `tests.examples` fails a run on a missing check, a part no example shows deciding its row, and a finding of `--vary`. Add an example that shows each missing check failing and passing, or an example whose `when` line makes the same change where a finding is expected.
+
 ## 0.8
 
 ### New

@@ -69,10 +69,10 @@ _first_seen(xs) := [p[1] | some p in sort([[s[1], s[0]] | some j, s in sorted; _
 
 _once(xs) := [x | some i, x in xs; not x in array.slice(xs, 0, i)]
 
-version := "0.8.1-dev"
+version := "0.9.0-dev"
 
 _engine := {"name": "ergo-rego", "version": version}
 
-_spec := "v0.9-dev"
+_spec := "v0.9"
 
 _is_version(v) if regex.match(`^v[0-9]+\.[0-9]+(-dev)?$`, v)

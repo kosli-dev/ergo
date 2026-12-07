@@ -2,7 +2,7 @@
 
 Ergo checks that your deployments, pull requests or expenses follow rules written as plain sentences, like `approved_by is a non-empty string`, and gives back a report that says what it checked, what it found and why each check passed or failed. Whoever owns a rule can write it, and whoever has to trust the result can read the report without knowing how it was computed.
 
-`ergo.rego` is at 0.8.0, the spec at 0.8 and the `ergo` command at 0.6.0. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
+`ergo.rego` is at 0.9.0, the spec at 0.9 and the `ergo` command at 0.7.0. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
 
 ## What Ergo does
 
@@ -70,7 +70,7 @@ Here is a policy that says "_every production deployment must have an approver_"
 <!-- ergo-run: first-policy role=file path=policy.yaml -->
 
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments whose environment is "prod"
@@ -123,7 +123,7 @@ The report records every check Ergo ran, including the ones that passed. It come
   "compliant": false,
   "description": "",
   "engine": { ... },
-  "ergo": "v0.8",
+  "ergo": "v0.9",
   "meta": {},
   "requirements": { ... },
   "results": [ ... ],
@@ -228,7 +228,7 @@ The report holds every row, passed or failed. To tell someone only what went wro
 This is experimental, and it is in the `ergo` command from 0.5.0. The releases before that don't have it, so if `ergo test` isn't a command you have, your release is older. A policy can carry examples under a top-level `tests` field. An example is an input and the outcome its report must have, written in the words the report uses. `ergo test policy.yaml` runs them, and `ergo report --format outcome` prints the outcome of a report, so you can paste it into an example. Here is a policy with one example. The `ergo_spec` is `v0.7`, the first one that reads `tests`:
 
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments

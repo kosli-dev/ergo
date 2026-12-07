@@ -2,7 +2,7 @@
 
 Each release names the version of the spec it follows. The spec's own changes are in [spec/CHANGELOG.md](../../spec/CHANGELOG.md), and those of `ergo.rego` in [CHANGELOG.md](../../CHANGELOG.md).
 
-## 0.7.0 (not released yet)
+## 0.7.0
 
 ### New
 
@@ -53,9 +53,10 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ### Upgrading
 
+- Change `ergo_spec` in every policy to `v0.9`: this release reads spec 0.9 only, and refuses a policy that names another version.
 - A page that used `exampleSecondRuns` of the Wasm build, which no longer exists, asks `exampleChangeFindings(policy, vary, first, from, count, build)` for what the changes of the second round moved a few at a time, keeps the `findings` of each call and joins them in order. `count` 0 gives only `total`, how many changes there are. `build(input, params)` returns the report of a run as JSON text, and is left out to build it with the Rust engine. A page that used `exampleChangeRuns`, which no longer exists, gives its report function as `build` instead. `examplePartRuns` takes the reports of the first round only, and `exampleResults` is now `exampleResults(policy, vary, first, changes, parts)`, with the reports of the first round, the joined findings and the reports of the part runs apart. It fails when the findings don't hold one entry for each change, in order. `packages/runner` does all of this for you.
 - Code that calls `examples::data`, `examples::results_styled` or `examples::run` of `ergo-policy-engine` passes a `Vary`, `Vary::None` to keep what they did, and adds `findings` to a `Summary` it builds by hand. Code that builds a `TestOptions` of `ergo-policy-cli` by hand adds its `vary` field, `Vary::None` to keep what it did.
-- Fix or acknowledge each finding `ergo test` now lists, or add `--vary none` to the command to change nothing, as before. A page that calls `exampleRuns` and `exampleResults` without a `vary` now needs the second round, `exampleSecondRuns`, or passes `"none"`, and so does a caller of `examples` of `packages/runner`.
+- Fix or acknowledge each finding `ergo test` now lists, or add `--vary none` to the command to change nothing, as before. A page that calls `exampleRuns` and `exampleResults` without a `vary` now needs the second round, `exampleChangeFindings`, or passes `"none"`, and so does a caller of `examples` of `packages/runner`.
 - In code that builds a `TestOptions` of `ergo-policy-cli` by hand, add its new `watch` field, `false` for a single run, and remove its `strict` field.
 - Remove `--strict` from every `ergo test` command, in CI too: the run now fails on a missing check without it, and exits 2 with it. A run that passed with warnings before now exits 1, so write an example that shows each missing check failing and passing. A page that reads `warnings` from `exampleResults` reads `missing`. Code that calls `examples::run`, `examples::results` or `examples::results_styled` of `ergo-policy-engine` drops the `strict` argument, reads `Results::missing` in place of `Results::warnings`, and adds `missing` to a `Summary` it builds by hand. Code that matches every `pretty::Mark` drops `Mark::Warn`.
 - In code that builds a `CheckLine` of `ergo-policy-engine` by hand, add its new `cause` field, `None` for a line with no `with cause`. Check anything that matches the `the report says` text of `ergo test`: it now names the cause of a failed row.

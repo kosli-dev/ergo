@@ -2,7 +2,7 @@
 
 This file is about `ergo.rego` only. The Rust engine's changes are in [engines/rust/CHANGELOG.md](engines/rust/CHANGELOG.md), and the spec's in [spec/CHANGELOG.md](spec/CHANGELOG.md). Each release names the version of the spec it follows.
 
-## 0.8.1 (not released yet)
+## 0.9.0
 
 ### New
 
@@ -11,6 +11,12 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 - `every` and `some` run a field in front of a list with a `whose`, as spec 0.9 says ([walk.kept](spec/semantics.md#every-and-some)): `every status of tests whose kind is "unit" is "passed"` checks the `status` of each unit test, and the row's `inputs` show `status of tests whose kind is "unit"`. A `that` between the field and `of` reads both sides of its condition on the field of each kept item. The field is read as the rest of the dot path is: a list along it is walked, like `every commits.sha of prs whose state is "merged" exists`, and a `named by` key in it, like `every m named by $params.k of tests whose kind is "unit" is 1`, is read once, before any item.
 - A field in front of a list with `of` reads, as spec 0.9 says ([sentence.of.form](spec/syntax.md#a-field-in-front-of-a-list)). `every status of tests is "passed"` is `every tests.status is "passed"`, and with a `whose` after the list, like `every status of tests whose kind is "unit" is "passed"`, the check is written wrong with `a field of the items a whose keeps isn't supported yet: put the list on a for line` until `ergo.rego` runs it.
 - A position in front of a field of a list with a `whose`, like `first of status of tests whose kind is "unit" is "passed"`, is written wrong, with `a pick goes on a for line, like "for: first of items whose ok is true as x"`, as spec 0.9 says ([sentence.of.pick](spec/syntax.md#a-field-in-front-of-a-list)). It used to say `doesn't parse`.
+
+### Changed
+
+- `ergo.rego` reads spec 0.9 and refuses a policy with any other `ergo_spec`. A policy at `v0.8` fails with `unsupported version v0.8, expected v0.9`.
+- Roots are read once, before any item, in more shapes than before, so a check, a `for` line or a chain that reads a root through a `named by` key, from the subject, `$params`, `$input`, a parent or an earlier alias, now fails or passes over an empty list as [for.roots](spec/semantics.md#for) says. The Fixed part lists each shape. A policy with such a check can give a different verdict or a different `cause`, `inputs` or message for the same input.
+- A field in front of a list with `of`, with or without a `whose`, is read where it was refused, and a position in front of such a field is written wrong. A `named by` key or a field named like a `for` alias is read as the alias.
 
 ### Fixed
 
@@ -36,6 +42,15 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 - A root read through the item's own key, like `$params.m named by key`, is read once, before any item, in the `whose` of a `count of`, a `sum of` and a `for` line, whatever the phrase after it, as [tally.whose](spec/semantics.md#counts-and-sums-in-sentences) and [for.roots](spec/semantics.md#for) say. With no params and `tests` holding `[]`, `count of tests whose $params.m named by key is 1 is 0` and `for: every tests whose v equals $params.m named by key, if any, as t` used to pass, and now fail as `absent` with `$params.m is missing`, as `null` with `$params.m is null`, or as `unusable` with `$params.m is 3, which isn't an object`. A root that can't be read now gives the row its own cause there, so with `m` `3` and an item with no `key`, the row fails as `unusable`, where it failed as `absent`. Changes the report of such a check.
 - A root read through the item's own key and a `named by` key from the subject, in either order, is read once, before any item, as [tally.walk](spec/semantics.md#counts-and-sums-in-sentences) and [for.roots](spec/semantics.md#for) say. With no params, the subject's `key` holding `"a"` and `tests` holding `[]`, `count of tests whose v equals $params.m named by key named by pr.key is 0` and `count of tests whose v equals $params.m named by pr.key named by key is 0` used to pass, and now fail as `absent` with `$params.m is missing`, and as `null` or `unusable` when `m` is `null` or `3`. Changes the report of such a check.
 - A `named by` key that is the `for` line's alias holding text, in a count's `whose` or a sum's `that`, is read with the key each item holds, so such checks no longer fail as `unusable` when the root can be read. A root that can't be read is said once with its own cause (`absent`, `null` or `value`), as in the Rust engine. Changes the report of such a check.
+
+### Upgrading
+
+From 0.8.0 to 0.9.0, with spec 0.9:
+
+- Change `ergo_spec: v0.8` to `ergo_spec: v0.9` in every policy, and in the `ergo_spec` your code writes into a policy.
+- Run your policies again and compare the reports. Any check that reads a root through a `named by` key, a subject key, `$params`, `$input`, a parent or a `for` alias, over a list that can be empty, can give another verdict, `cause` or message. Check what reads `cause`, `inputs` or messages of such rows.
+- Rewrite a position in front of a field of a list with a `whose`, like `first of status of tests whose kind is "unit" is "passed"`, as a `for` line with the pick, like `for: first of tests whose kind is "unit" as t`.
+- Expect three open type 1 entries in `spec/OPEN.md` (a type 1 difference changes a verdict), whose spec cases are listed as known failures, so the nightly run stays red until they are fixed. In `ergo.rego`, a `that` of a `count of` that reads an earlier `for` alias as a `named by` key fails over an empty later list with `, if any,`, where [for.roots](spec/semantics.md#for) says it passes. In both engines, a root on the value side of a one-line `every` or `some` with a `whose`, read through the item's own key, is wrong over an empty list. In the Rust engine only, a `sum of` a field in front of a list with a `whose`, named like a `for` alias, is refused.
 
 ## 0.8.0
 
