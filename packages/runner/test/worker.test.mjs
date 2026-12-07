@@ -382,3 +382,15 @@ test("an abort never starts a queued job of the same run on a fresh worker, even
     for (const one of held) await assert.rejects(one, (e) => e.kind === "aborted");
   }
 });
+
+test("a pool whose third worker can't start terminates the two it started before it throws", () => {
+  const started = [];
+  const spawn = () => {
+    if (started.length === 2) throw new Error("blocked");
+    const one = { terminated: false, post: () => {}, terminate: () => (one.terminated = true) };
+    started.push(one);
+    return one;
+  };
+  assert.throws(() => makePool(spawn, 4), /blocked/);
+  assert.deepEqual(started.map((one) => one.terminated), [true, true]);
+});
