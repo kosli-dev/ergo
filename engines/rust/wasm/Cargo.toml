@@ -1,6 +1,6 @@
 [package]
 name = "ergo-policy-wasm"
-description = "Experimental: builds Ergo reports in a browser, from JSON text"
+description = "Builds Ergo reports in a browser, from JSON text"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

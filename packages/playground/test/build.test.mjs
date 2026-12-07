@@ -60,7 +60,7 @@ test("the page holds only ASCII in its samples", () => {
 });
 
 test("the page says the Markdown format is experimental", () => {
-  assert.match(html, /<p class="notice" id="notice" role="note"><b>Experimental\.<\/b> The Markdown format may change or go away\. The Rust engine can give a different report from ergo\.rego\.<\/p>/);
+  assert.match(html, /<p class="notice" id="notice" role="note"><b>Experimental\.<\/b> The Markdown format may change or go away\.<\/p>/);
 });
 
 test("the playground says what it's for, not that a policy is a document", () => {

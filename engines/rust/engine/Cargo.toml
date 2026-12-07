@@ -1,6 +1,6 @@
 [package]
 name = "ergo-policy-engine"
-description = "Experimental: builds Ergo reports"
+description = "Builds Ergo reports"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

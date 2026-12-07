@@ -1,7 +1,5 @@
 # ergo-policy-sentences
 
-**Experimental.** This crate may change without notice.
-
 Part of [Ergo](https://github.com/kosli-dev/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is for tools that only need to read Ergo's sentences, like an editor or a linter.
 
 Reads Ergo's check sentences, `for` lines, `from` lines, paths, and an example's `when` and `for` lines into a tree, and prints a tree back as a canonical sentence. It doesn't build reports, and its only dependency is `regex-syntax`, which it uses to check the patterns of `matches`, so an editor or a linter can use it without the engine. It builds for `wasm32-unknown-unknown`.

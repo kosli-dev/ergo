@@ -2,7 +2,7 @@
 export const ENGINES = ["opa", "rust"];
 
 /** The name each engine shows. */
-export const ENGINE_LABELS = { opa: "Rego engine", rust: "Rust engine (experimental)" };
+export const ENGINE_LABELS = { opa: "Rego engine", rust: "Rust engine" };
 
 const RUST_ENGINE_NAME = "ergo-rust";
 

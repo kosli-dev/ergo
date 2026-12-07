@@ -35,7 +35,7 @@ Ergo reads no clock and nothing random, and sorts everything it writes. The same
 Two engines build Ergo reports, and you choose one:
 
 - [Ergo with OPA](OPA.md): `ergo.rego` runs on [Open Policy Agent](https://www.openpolicyagent.org/). It is one file with no dependencies.
-- [Ergo CLI](CLI.md): the `ergo` command runs the Rust engine. It is experimental.
+- [Ergo CLI](CLI.md): the `ergo` command runs the Rust engine.
 
 The goal is that both give the same report for the same policy, input and params, apart from `engine`, which says which one made it. Both run every case in [`spec/cases`](spec/cases), and on every case they agree on the verdicts: which checks pass and fail, and whether each requirement is met. A nightly run checks this. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs. Tools that read a report rely on `cause` and `inputs`, so check [`engines/rust/known-failures.txt`](engines/rust/known-failures.txt), [`spec/OPEN.md`](spec/OPEN.md) and [#573](https://github.com/kosli-dev/ergo/issues/573) for today's status. Every rule Ergo follows is written down in the [spec](spec/README.md), with cases that pin it, and both the policy and the report have a JSON Schema. A policy says which spec version it's written for, and a report says which engine made it and which version it follows, so other tools can read the reports.
 
@@ -47,7 +47,7 @@ What each engine gives you today:
 | YAML policy, input and params            | Yes, if the host loads them              | Yes                                      |
 | Examples in a policy                     | No                                       | Yes, `ergo test`                         |
 | `--format pretty` and `--format outcome` | No                                       | Partly, `ergo report` only               |
-| `ergo.compile`                           | Yes, experimental                        | No                                       |
+| `ergo.compile`                           | Yes                                      | No                                       |
 | In a browser                             | Yes, OPA Wasm                            | Yes, `ergo-policy-wasm`                  |
 | Reading one sentence on its own          | No                                       | Yes, `ergo-policy-sentences`             |
 
@@ -57,7 +57,7 @@ Notes:
 - YAML: OPA loads YAML files as data, so `ergo.rego` reads a YAML policy, input and params only when the host loads those files, as `opa` does with `-d` and `-i`, and OPA reads YAML from version 1.21. The `ergo` command reads it the same way.
 - Examples in a policy: `ergo.rego` has no examples of its own, but `ergo test --engine rego` runs them on `ergo.rego` (issue #815 is open).
 - `--format pretty` and `--format outcome`: these are `ergo` options, so they also work with `--engine rego`. `ergo violations` refuses both, and `ergo test` prints in the pretty style.
-- `ergo.compile`: it is experimental, and `ergo test --engine rego` uses it.
+- `ergo.compile`: its output only works with the exact `ergo.rego` that made it and can change between versions, so don't keep it across an upgrade. `ergo test --engine rego` uses it.
 - In a browser: `ergo.rego` runs with `@open-policy-agent/opa-wasm`. `ergo-policy-wasm` is not published, and the playground uses it.
 - Reading one sentence: both engines say what is wrong with a sentence in the `$well_formed` row, in the same words, like `checks.<name>: doesn't parse` or `unclosed quote at column 16`. Only the Rust engine also offers the sentence reader on its own, as the crate `ergo-policy-sentences` and as Wasm in `ergo-policy-sentences-wasm`, which the playground uses and which is not published. In both, a column comes only with a few kinds of error, like an unclosed quote, and not with `doesn't parse`.
 

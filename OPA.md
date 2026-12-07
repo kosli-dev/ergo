@@ -216,7 +216,7 @@ The `ergo` command prints that as a `hint:` line, with either engine. The hint c
 
 ## Compiling a policy
 
-**Experimental:** `ergo.compile` may change or go away in any version of Ergo.
+The output of `ergo.compile` only works with the exact `ergo.rego` that made it, and it can change between versions, so don't keep it across an upgrade. The function itself stays.
 
 `ergo.report` reads every sentence of the policy each time it runs. When the same policy runs many times, like in a test suite, you can do that once with `ergo.compile(policy)`, save what it returns as JSON, and pass that to `ergo.report` in place of the policy. The report is the same. This is Ergo's own step, not OPA's: OPA still compiles `ergo.rego` as usual.
 

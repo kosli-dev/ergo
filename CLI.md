@@ -1,6 +1,6 @@
 # Ergo CLI
 
-**Experimental.** The `ergo` command runs the Rust engine of Ergo. It reads a policy, an input and params from files, or from standard input, and prints the report or the violations as JSON. It aims at the same report as [`ergo.rego`](OPA.md), apart from `engine`, which says which one made it. On every spec case the verdicts agree. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs: see [#573](https://github.com/kosli-dev/ergo/issues/573), [`known-failures.txt`](engines/rust/known-failures.txt) and [`spec/OPEN.md`](spec/OPEN.md). What a policy can say, and what a report holds, is the same for both engines, so it is in the [README](README.md) and the [reference](REFERENCE.md).
+The `ergo` command runs the Rust engine of Ergo. It reads a policy, an input and params from files, or from standard input, and prints the report or the violations as JSON. It aims at the same report as [`ergo.rego`](OPA.md), apart from `engine`, which says which one made it. On every spec case the verdicts agree. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs: see [#573](https://github.com/kosli-dev/ergo/issues/573), [`known-failures.txt`](engines/rust/known-failures.txt) and [`spec/OPEN.md`](spec/OPEN.md). What a policy can say, and what a report holds, is the same for both engines, so it is in the [README](README.md) and the [reference](REFERENCE.md).
 
 This page follows the latest release of the CLI.
 
@@ -72,7 +72,7 @@ These differences are known:
 
 ### Run a policy on `ergo.rego`
 
-**Experimental, from 0.5.0.** `ergo report` and `ergo violations` build the report with the Rust engine. To get the one `ergo.rego` makes, the one you use in production, add `--engine rego` and the path of `ergo.rego`:
+`ergo report` and `ergo violations` build the report with the Rust engine. To get the one `ergo.rego` makes, the one you use in production, add `--engine rego` and the path of `ergo.rego`:
 
 ```sh
 ergo report --policy policy.yaml --input deployments.json --engine rego --ergo-rego ergo.rego
@@ -175,7 +175,7 @@ Empty standard input is read as an empty file is: it is an error for `json`, and
 
 ### A view for a terminal
 
-**Experimental, from 0.5.0.** `ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of [step 6 of the next section](#6-cover-a-policy-you-already-have) in `policy.yaml`, and the `deployments.json` of that step, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy policy.yaml --input deployments.json` prints:
+`ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of [step 6 of the next section](#6-cover-a-policy-you-already-have) in `policy.yaml`, and the `deployments.json` of that step, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy policy.yaml --input deployments.json` prints:
 
 <!-- ergo-run: cli-pretty role=command run=`ergo report --format pretty --policy policy.yaml --input deployments.json` -->
 

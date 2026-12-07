@@ -1,7 +1,5 @@
 # ergo-policy-cli
 
-**Experimental.** This crate may change without notice. Use [`ergo.rego`](https://github.com/kosli-dev/ergo) for real policies.
-
 Part of [Ergo](https://github.com/kosli-dev/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate installs the `ergo` command, which runs the Rust engine, [`ergo-policy-engine`](https://crates.io/crates/ergo-policy-engine).
 
 ```sh
