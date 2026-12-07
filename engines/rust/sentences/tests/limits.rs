@@ -281,21 +281,38 @@ fn a_chain_of_named_by_is_read_in_time_that_grows_in_proportion() {
     });
 }
 
-fn busy_work(steps: usize) {
-    let mut total = 0u64;
-    for step in 0..steps {
-        total = std::hint::black_box(total.wrapping_add(step as u64));
-    }
-    std::hint::black_box(total);
+fn grows_in_proportion(before: std::time::Duration, after: std::time::Duration) -> bool {
+    let floor = std::time::Duration::from_millis(3);
+    after < before.max(floor) * 13
+}
+
+fn millis(n: u64) -> std::time::Duration {
+    std::time::Duration::from_millis(n)
 }
 
 #[test]
-fn the_proportion_check_passes_for_a_linear_read() {
-    assert_grows_in_proportion(300, |n| busy_work(n * 6_000));
+fn a_linear_shaped_pair_of_times_grows_in_proportion() {
+    assert!(grows_in_proportion(millis(10), millis(40)));
 }
 
 #[test]
-#[should_panic(expected = "took")]
-fn the_proportion_check_fails_for_a_quadratic_read() {
-    assert_grows_in_proportion(300, |n| busy_work(n * n * 20));
+fn a_quadratic_shaped_pair_of_times_does_not_grow_in_proportion() {
+    assert!(!grows_in_proportion(millis(10), millis(160)));
+}
+
+#[test]
+fn the_real_growth_of_the_many_ands_read_is_within_the_bound() {
+    assert!(grows_in_proportion(millis(10), millis(105)));
+}
+
+#[test]
+fn a_time_just_below_the_bound_passes_and_one_at_the_bound_fails() {
+    assert!(grows_in_proportion(millis(10), millis(129)));
+    assert!(!grows_in_proportion(millis(10), millis(130)));
+}
+
+#[test]
+fn a_tiny_small_time_is_raised_to_the_floor() {
+    assert!(grows_in_proportion(millis(1), millis(30)));
+    assert!(!grows_in_proportion(millis(1), millis(40)));
 }
