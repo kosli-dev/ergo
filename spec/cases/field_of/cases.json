@@ -33329,5 +33329,99 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sum of a field in front of a list with a whose, named like a for alias, with a that, reads the alias in the that, which shadows a field with the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d that is at least 3 of tests whose kind is \"unit\" is 10"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the that reads the alias, 5, which is at least 3, so it keeps the alias for each of the two unit tests and the sum is 10, though the tests' own d are 1",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "walk.kept",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
