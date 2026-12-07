@@ -170,11 +170,11 @@ _walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | so
 
 _walked_tally_items(subj, y, w) := w.items if object.get(y, "whose", []) == []
 
-else := w.items if _alias_key_root_unconfirmed(subj, y)
-
 else := [] if _whose_reads_unbound(y)
 
-else := [e | some e in w.items; _tally_judgement(y, e, [_cond_flaw(c) | some c in y.whose]).read]
+else := w.items if _alias_key_root_unconfirmed(subj, y)
+
+else :=[e | some e in w.items; _tally_judgement(y, e, [_cond_flaw(c) | some c in y.whose]).read]
 
 _alias_key_root_unconfirmed(subj, y) if {
 	some c in y.whose
