@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
-import { loadEngines, testLines, testText, makeChecker } from "../src/index.mjs";
+import { loadEngines, testLines, testText, makeChecker, handle } from "../src/index.mjs";
 import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, spec, runOn } from "./support.mjs";
 
 const engines = loadEngines({ opaWasm, rustWasm, sentencesWasm }, { opa, rust: rustGlue, sentences: sentencesGlue });
@@ -52,20 +52,39 @@ const changed = (inputText) => inputText.includes("copy");
 test("the Rust engine builds the reports of the changes itself, so none of them crosses as text", async () => {
   const crossed = [];
   const rust = engines.testers.rust;
-  const watched = { ...rust, prepare: (one) => { const run = rust.prepare(one); return (inputText, paramsText) => { crossed.push(inputText); return run(inputText, paramsText); }; } };
+  const watched = { ...rust, fromCompiled: (one) => { const run = rust.fromCompiled(one); return (inputText, paramsText) => { crossed.push(inputText); return run(inputText, paramsText); }; } };
   assert.deepEqual((await runOn(watched, policy, undefined, { vary: "read" })).findings, (await runOn(engines.testers.opa, policy, undefined, { vary: "read" })).findings);
   assert.ok(crossed.length > 0);
   assert.deepEqual(crossed.filter(changed), []);
 });
 
+test("the Rego engine compiles the policy once for a whole run of several chunks, not once in each chunk", async () => {
+  const rego = engines.testers.opa;
+  let compiles = 0;
+  const counting = { ...rego, compile: (one) => { if (JSON.stringify(one) === JSON.stringify(policy)) compiles++; return rego.compile(one); } };
+  const progress = [];
+  await runOn(counting, policy, undefined, { vary: "read", chunk: 1, onProgress: (done) => progress.push(done) });
+  assert.ok(progress.length > 1);
+  assert.equal(compiles, 1);
+});
+
 test("a report of a change that can't be built is an engine error with its message", async () => {
   const rego = engines.testers.opa;
-  const failing = { checker: rego.checker, prepare: (one) => { const run = rego.prepare(one); return (inputText, paramsText) => { if (changed(inputText)) throw new Error("out of memory"); return run(inputText, paramsText); }; } };
+  const failing = { ...rego, fromCompiled: (one) => { const run = rego.fromCompiled(one); return (inputText, paramsText) => { if (changed(inputText)) throw new Error("out of memory"); return run(inputText, paramsText); }; } };
   await assert.rejects(() => runOn(failing, policy, undefined, { vary: "read" }), (e) => e.kind === "engine" && e.message === "out of memory");
 });
 
+test("a chunk job whose compiled policy is not an object is an engine error that says so, never findings", () => {
+  const policyText = JSON.stringify(policy);
+  const first = handle({ type: "first", engine: "opa", policyText, vary: "read" }, engines);
+  const job = { type: "chunk", engine: "opa", policyText, vary: "read", firstText: first.firstText, from: 0, count: 1 };
+  for (const compiled of [undefined, {}, [], "text", 7, true]) {
+    assert.throws(() => handle({ ...job, compiled }, engines), (e) => e.kind === "engine" && e.message === "ergo.compile gave no compiled policy", String(compiled));
+  }
+});
+
 test("findings of the changes that fail or can't be read are refused", async () => {
-  const fake = (exampleChangeFindings) => ({ prepare: () => () => ({}), checker: makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings, examplePartRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" }) });
+  const fake = (exampleChangeFindings) => ({ compile: () => null, fromCompiled: () => () => ({}), checker: makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings, examplePartRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" }) });
   await assert.rejects(() => runOn(fake(() => { throw new Error("no change 0"); }), policy, undefined, { vary: "read" }), (e) => e.kind === "written" && e.message === "The examples are written wrong: no change 0");
   const short = (_p, _v, _f, _from, count) => JSON.stringify({ total: 2, findings: Array(Math.max(0, count - 1)).fill({ base: 0, change: "c", texts: [] }) });
   const moving = (_p, _v, _f, _from, count) => JSON.stringify({ total: 2 + count, findings: Array(count).fill({ base: 0, change: "c", texts: [] }) });
@@ -83,7 +102,7 @@ test("a vary that is not none, read or all is refused, and a Rust engine without
   await assert.rejects(() => runOn(engines.testers.rust, policy, undefined, { vary: "some" }), (e) => e.kind === "vary" && e.message === "vary must be none, read or all");
   const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleResults: () => "{}", outcome: () => "" });
   await assert.rejects(
-    () => runOn({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
+    () => runOn({ compile: () => null, fromCompiled: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run the changes of vary.",
   );
 });
@@ -97,10 +116,10 @@ test("results with no findings are refused for a vary that is not none, as from 
   const results = JSON.stringify({ examples: [], missing: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0 } });
   const old = makeChecker({ report: () => "null", exampleRuns: () => "[]", exampleChangeFindings: () => JSON.stringify({ total: 0, findings: [] }), examplePartRuns: () => "[]", exampleResults: () => results, outcome: () => "" });
   await assert.rejects(
-    () => runOn({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
+    () => runOn({ compile: () => null, fromCompiled: () => () => ({}), checker: old }, policy, undefined, { vary: "read" }),
     (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to report the findings of vary.",
   );
-  assert.deepEqual((await runOn({ prepare: () => () => ({}), checker: old }, policy, undefined, { vary: "none" })).findings, []);
+  assert.deepEqual((await runOn({ compile: () => null, fromCompiled: () => () => ({}), checker: old }, policy, undefined, { vary: "none" })).findings, []);
 });
 
 test("a one-finding summary is singular and a finding with no changes is one line", async () => {

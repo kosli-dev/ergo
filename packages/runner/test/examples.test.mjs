@@ -170,7 +170,7 @@ test("the Rego engine compiles the policy once, then builds one report for each 
 
 test("a policy with no tests gives no results and runs nothing", async () => {
   let ran = 0;
-  const tester = { prepare: () => { ran++; return () => null; }, checker: engines.testers.rust.checker };
+  const tester = { compile: () => { ran++; return null; }, fromCompiled: () => { ran++; return () => null; }, checker: engines.testers.rust.checker };
   const { tests, ...plain } = policyOf("approvals");
   assert.ok(tests);
   assert.equal(await runOn(tester, plain), null);
@@ -192,17 +192,17 @@ test("tests that are missing a part, null or of the wrong type are refused as wr
 });
 
 test("an engine that throws on a run is an error for the whole run, never a pass", async () => {
-  const tester = { prepare: () => () => { throw new Error("boom"); }, checker: engines.testers.rust.checker };
+  const tester = { compile: () => null, fromCompiled: () => () => { throw new Error("boom"); }, checker: engines.testers.rust.checker };
   await assert.rejects(() => runOn(tester, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "boom");
 });
 
 test("an engine that throws while it prepares the policy is an error for the whole run", async () => {
-  const tester = { prepare: () => { throw new Error("no compile"); }, checker: engines.testers.rust.checker };
+  const tester = { compile: () => { throw new Error("no compile"); }, fromCompiled: () => () => null, checker: engines.testers.rust.checker };
   await assert.rejects(() => runOn(tester, policyOf("approvals")), (e) => e.kind === "engine" && e.message === "no compile");
 });
 
 test("a run that gives no report fails its example", async () => {
-  const tester = { prepare: () => () => null, checker: engines.testers.rust.checker };
+  const tester = { compile: () => null, fromCompiled: () => () => null, checker: engines.testers.rust.checker };
   const found = await runOn(tester, policyOf("approvals"), undefined, { vary: "none" });
   assert.deepEqual(found.examples.map((e) => e.passed), [false, false]);
   assert.equal(found.engine, null);
@@ -210,7 +210,7 @@ test("a run that gives no report fails its example", async () => {
 
 test("results the checker gives in a shape the page can't read are an error, never a pass", async () => {
   const runs = () => [{ name: "a", when: null, input: {}, params: {} }];
-  const tester = (results) => ({ prepare: () => () => ({}), checker: { runs, partRuns: () => [], results } });
+  const tester = (results) => ({ compile: () => null, fromCompiled: () => () => ({}), checker: { runs, partRuns: () => [], results } });
   const policy = { tests: {} };
   for (const results of [
     () => null,
@@ -226,19 +226,19 @@ test("results the checker gives in a shape the page can't read are an error, nev
   ]) {
     await assert.rejects(() => runOn(tester(results), policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
   }
-  await assert.rejects(() => runOn({ prepare: () => () => ({}), checker: { runs: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker");
-  await assert.rejects(() => runOn({ prepare: () => () => ({}), checker: { runs, partRuns: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
+  await assert.rejects(() => runOn({ compile: () => null, fromCompiled: () => () => ({}), checker: { runs: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker");
+  await assert.rejects(() => runOn({ compile: () => null, fromCompiled: () => () => ({}), checker: { runs, partRuns: () => null, results: () => null } }, policy, undefined, { vary: "none" }), (e) => e.kind === "checker" && /can't read/.test(e.message));
 });
 
 test("a Rust engine with no example functions can't run examples, and says it is too old", async () => {
   const checker = makeChecker({ report: () => "null" });
-  const tester = { prepare: () => () => ({}), checker };
+  const tester = { compile: () => null, fromCompiled: () => () => ({}), checker };
   await assert.rejects(() => runOn(tester, policyOf("approvals")), (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run examples.");
   assert.throws(() => outcome(checker, {}, {}), (e) => e.kind === "checker" && e.message === "This page's Rust engine is too old to run examples.");
 });
 
 test("with no Rust engine, the examples can't be read or checked on either engine", async () => {
-  const tester = { prepare: () => () => ({}), checker: null };
+  const tester = { compile: () => null, fromCompiled: () => () => ({}), checker: null };
   await assert.rejects(() => runOn(tester, policyOf("approvals")), (e) => e.kind === "checker" && e.message === "The Rust engine didn't load, and it reads and checks the examples for both engines.");
   assert.throws(() => outcome(null, {}, {}), (e) => e.kind === "checker");
 });

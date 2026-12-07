@@ -33,7 +33,7 @@ export const loadEngines = ({ opaWasm, rustWasm, sentencesWasm }, { opa, rust, s
       const timer = timed(rust.report);
       const run = guard(makeRustRunner(timer));
       engines.checker = makeChecker(rust, guard);
-      engines.testers.rust = { prepare: (policyValue) => (inputText, paramsText) => run(inputText, policyValue, paramsText), checker: engines.checker, reportsInside: true };
+      engines.testers.rust = { compile: (policyValue) => policyValue, fromCompiled: (policyValue) => (inputText, paramsText) => run(inputText, policyValue, paramsText), checker: engines.checker, reportsInside: true };
       loaded("rust", timer, run);
     } catch (e) {
       failed("rust", e);
@@ -51,13 +51,15 @@ export const loadEngines = ({ opaWasm, rustWasm, sentencesWasm }, { opa, rust, s
     const evaluate = timed((doc) => policy.evaluate(doc, reportEntry));
     const run = makeRunner(evaluate);
     const compile = makeRunner((doc) => policy.evaluate(doc, compileEntry));
-    const prepare = (policyValue) => {
+    const compilePolicy = (policyValue) => {
       if (compileEntry === undefined) throw new Error("this page's Rego engine was built without ergo.compile, which runs the examples");
-      const compiled = compile(new TextEncoder().encode(`{"policy":${JSON.stringify(policyValue)}}`).buffer);
-      if (compiled === null) throw new Error("ergo.compile gave no compiled policy");
+      return compile(new TextEncoder().encode(`{"policy":${JSON.stringify(policyValue)}}`).buffer);
+    };
+    const fromCompiled = (compiled) => {
+      if (typeof compiled !== "object" || compiled === null || Array.isArray(compiled) || Object.keys(compiled).length === 0) throw new Error("ergo.compile gave no compiled policy");
       return (inputText, paramsText) => run(reportDocument(inputText, compiled, paramsText));
     };
-    engines.testers.opa = { prepare, checker: engines.checker };
+    engines.testers.opa = { compile: compilePolicy, fromCompiled, checker: engines.checker };
     loaded("opa", evaluate, (inputText, policyValue, paramsText) => run(reportDocument(inputText, policyValue, paramsText)));
   })();
   return engines;
