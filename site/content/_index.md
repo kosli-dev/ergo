@@ -64,12 +64,12 @@ examples_first:
   lede: Write what the report must say before you write the checks. The outcome lines use the report's own words, so whoever owns the control can read them and confirm they say what was meant. `ergo test` runs them and names every check that no example shows failing or passing.
   notes:
     - title: Say what must happen
-      body: "Whoever owns the control writes each outcome line, like `deployment d-2 fails approved`, and reads it back to confirm it says what was meant."
+      body: "Whoever owns the control writes each outcome line, like `deployment d-2 fails approved`."
     - title: Add the inputs
       body: "The engineer writes the inputs and the checks. `ergo test` fails when an outcome line doesn't match the report."
     - title: See what no example shows
       body: "No example here has a deployment that passes `approved`, so `ergo test` prints one `missing:` line and exits 1."
-  playground: In the playground the examples run as you type, and Try other inputs looks for checks that depend on order or counts.
+  playground: In the playground the examples run as you type, and "Try other inputs" looks for checks that depend on order or counts.
   command: ergo test policy.yaml
 
 shape:
