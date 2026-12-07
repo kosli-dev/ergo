@@ -33423,5 +33423,110 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sum of a field read through a key from $params in front of a list with a whose, named like a for alias, reads the key once before any item, so a missing key fails it even when no item is kept",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d named by $params.k of tests whose kind is \"x\" is 0"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "there are no params, so $params.k is missing and the check fails as absent, though no test is kept and the sum would be 0",
+        "rules": [
+          "for.roots",
+          "path.start",
+          "for.failure_inputs",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "a": 5
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "$params.k is missing",
+                "name": "sum of d named by $params.k of tests whose kind is \"x\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "a": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
