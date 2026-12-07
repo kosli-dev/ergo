@@ -50,6 +50,7 @@ const notRun = (found) =>
   found.examples.length === 0 &&
   strings(found.policy_problems) &&
   found.policy_problems.length > 0 &&
+  found.summary.not_run > 0 &&
   found.summary.not_run === found.summary.examples &&
   found.summary.passed === 0 &&
   found.summary.failed === 0 &&
@@ -58,7 +59,7 @@ const notRun = (found) =>
   found.summary.findings === 0;
 
 const ran = (found) =>
-  (found.policy_problems === undefined || found.policy_problems.length === 0) &&
+  (found.policy_problems === undefined || (Array.isArray(found.policy_problems) && found.policy_problems.length === 0)) &&
   (found.summary.not_run ?? 0) === 0 &&
   found.summary.examples === found.examples.length &&
   found.summary.failed === found.examples.filter((one) => !one.passed).length;
