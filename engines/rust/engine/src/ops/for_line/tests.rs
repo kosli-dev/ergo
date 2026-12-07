@@ -6204,6 +6204,34 @@ fn faults_before_any_later_item(
 }
 
 #[test]
+fn the_key_from_params_a_sum_of_a_field_named_like_the_line_alias_reads_it_through_is_a_root_read_before_any_item()
+ {
+    use crate::cause::Cause;
+    let sentence = "sum of d named by $params.k of tests whose kind is \"x\" is 0";
+    let subject = json!({"envs": [{"a": 5}], "tests": [{"kind": "unit", "d": 1}]});
+    for (params, said) in [
+        (json!({"k": "a"}), vec![]),
+        (
+            json!({}),
+            vec![(Cause::Absent, "$params.k is missing".to_string())],
+        ),
+        (
+            json!({"k": null}),
+            vec![(Cause::Null, "$params.k is null".to_string())],
+        ),
+        (
+            json!({"k": 3}),
+            vec![(Cause::Unusable, "$params.k is 3, which isn't text".to_string())],
+        ),
+    ] {
+        let mut found =
+            faults_before_any_item("every envs as d", sentence, subject.clone(), params.clone());
+        found.dedup();
+        assert_eq!(found, said, "{params}");
+    }
+}
+
+#[test]
 fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_before_any_item() {
     for sentence in [
         "count of zw whose k is in $params.m named by x is at most x.n",
