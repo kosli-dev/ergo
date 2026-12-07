@@ -95,6 +95,11 @@ test("results that say not run but don't hold together are refused, so no exampl
     { ...good, policy_problems: [7] },
     { ...good, examples: [{ name: "a", passed: true }] },
     { ...good, policy_problems: [], summary: { ...good.summary, not_run: 2 } },
+    { ...good, policy_problems: null },
+    { ...good, policy_problems: "" },
+    { ...good, policy_problems: { length: 0 } },
+    { ...good, policy_problems: { length: 1, every: () => true } },
+    { ...good, examples: [], policy_problems: ["x"], summary: { examples: 0, passed: 0, failed: 0, missing: 0, findings: 0, not_run: 0 } },
   ];
   for (const found of refused) {
     const tester = { checker: { ...engines.testers.rust.checker, results: () => found } };
