@@ -2368,3 +2368,77 @@ fn a_policy_written_wrong_prints_one_problem_and_not_run_and_exits_with_2() {
     assert!(text.ends_with("2 examples: not run\n"), "{text}");
     assert!(!text.contains("failed"), "{text}");
 }
+
+fn bad_sentence_policy() -> Value {
+    let mut policy = cli_policy(pass_examples());
+    policy["requirements"]["approved"]["checks"]["approver_set"] =
+        json!("approver is a non empty string");
+    policy
+}
+
+#[test]
+fn a_policy_written_wrong_on_a_terminal_marks_the_problem_and_the_summary_and_leaves_the_hint_plain()
+ {
+    let found = data_of(&bad_sentence_policy());
+    assert!(
+        found.policy_problems.len() > 1,
+        "{:?}",
+        found.policy_problems
+    );
+    let (text, code) = results_text(&found, Some(&style(Show::Failed)), None);
+    assert_eq!(code, 2);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines[0], format!("✗ {}", found.policy_problems[0]));
+    assert_eq!(lines[1], found.policy_problems[1]);
+    assert!(lines[1].starts_with("  hint: "), "{text}");
+    assert_eq!(lines[lines.len() - 2], "");
+    assert_eq!(lines[lines.len() - 1], "∴ 2 examples: not run");
+    let coloured = Style {
+        color: true,
+        glyphs: true,
+        show: Show::Failed,
+    };
+    let (text, _) = results_text(&found, Some(&coloured), None);
+    assert!(
+        text.starts_with(&format!("\x1b[31m✗ {}\x1b[0m\n", found.policy_problems[0])),
+        "{text}"
+    );
+}
+
+#[test]
+fn every_requirement_written_wrong_is_named_once_in_the_order_of_the_report() {
+    let mut policy = cli_policy(pass_examples());
+    policy["requirements"] = json!({
+        "zeta": {"subject": "nowhere", "checks": {"c": "x is 1"}},
+        "alpha": {"subject": "nowhere", "checks": {"c": "x is 1"}},
+        "mid": {"subject": "deployment", "checks": {"c": "x is 1"}}
+    });
+    let found = data_of(&policy);
+    assert_eq!(
+        found.policy_problems,
+        [
+            "the policy is written wrong: alpha: subject: not in subjects",
+            "the policy is written wrong: zeta: subject: not in subjects",
+        ]
+    );
+    assert!(found.examples.is_empty());
+    assert_eq!(found.summary.not_run, 2);
+}
+
+#[test]
+fn a_policy_written_wrong_runs_no_when_example_and_says_so_once() {
+    let mut policy = cli_policy(vary_examples());
+    policy["ergo_spec"] = json!("v0.0");
+    let found = data_of(&policy);
+    assert_eq!(
+        found.policy_problems.len(),
+        1,
+        "{:?}",
+        found.policy_problems
+    );
+    assert!(found.examples.is_empty());
+    assert_eq!(found.summary.not_run, 2);
+    let (text, code) = results_text(&found, None, None);
+    assert_eq!(code, 2);
+    assert!(text.ends_with("2 examples: not run\n"), "{text}");
+}
