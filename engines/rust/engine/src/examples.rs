@@ -882,6 +882,8 @@ pub struct Summary {
     pub missing: usize,
     /// How many entries [Results::findings] has.
     pub findings: usize,
+    /// How many examples were not run because the policy is written wrong, all of them or none.
+    pub not_run: usize,
 }
 
 /// What checking the examples of a policy found, before any text is made from it.
@@ -895,6 +897,8 @@ pub struct Results {
     pub findings: Vec<Finding>,
     /// The counts.
     pub summary: Summary,
+    /// Why the policy is written wrong, each problem with its hints, said once. When it isn't empty no example was run, so [Results::examples] is empty.
+    pub policy_problems: Vec<String>,
 }
 
 fn listed(tried: &[VariationResult], style: Option<&Style>, most: Option<usize>) -> Vec<String> {
@@ -1379,10 +1383,12 @@ fn data_with<'a>(
             failed,
             missing: missing.len(),
             findings: findings.len(),
+            not_run: 0,
         },
         examples: found,
         missing,
         findings,
+        policy_problems: Vec::new(),
     }
 }
 
