@@ -22,7 +22,7 @@ pub enum Format {
     Json,
     /// Experimental: as outcome lines in YAML, as a policy's examples write them.
     Outcome,
-    /// Experimental: as text for a person at a terminal.
+    /// As text for a person at a terminal.
     Pretty,
 }
 

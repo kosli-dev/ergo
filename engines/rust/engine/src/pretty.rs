@@ -1,4 +1,4 @@
-//! Experimental: shows a report for a person at a terminal.
+//! Shows a report for a person at a terminal.
 
 use serde_json::{Map, Value};
 
