@@ -1,10 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadEngines, report, tables } from "../src/index.mjs";
+import { loadEngines, compileWasm, report, tables } from "../src/index.mjs";
 import { opa, opaWasm, rustGlue, rustWasm, sentencesGlue, sentencesWasm, policy, inputText } from "./support.mjs";
 
 const wasm = { opaWasm, rustWasm, sentencesWasm };
 const glue = { opa, rust: rustGlue, sentences: sentencesGlue };
+
+test("compileWasm compiles each Wasm file once into a module the engines load from, and keeps bytes that don't compile", async () => {
+  const empty = new Uint8Array();
+  const compiled = await compileWasm({ opaWasm, rustWasm, broken: empty });
+  assert.ok(compiled.opaWasm instanceof WebAssembly.Module);
+  assert.ok(compiled.rustWasm instanceof WebAssembly.Module);
+  assert.equal(compiled.broken, empty);
+  const engines = loadEngines({ ...compiled, sentencesWasm }, glue);
+  await engines.ready;
+  assert.deepEqual(engines.errors, {});
+  assert.deepEqual(Object.keys(engines.testers).sort(), ["opa", "rust"]);
+});
 
 test("loadEngines gives a parser and both engines, and each runs a report with no page", async () => {
   let changes = 0;
