@@ -279,3 +279,22 @@ fn a_chain_of_named_by_is_read_in_time_that_grows_in_proportion() {
         assert_eq!(from(&line).path.steps.len(), n);
     });
 }
+
+fn busy_work(steps: usize) {
+    let mut total = 0u64;
+    for step in 0..steps {
+        total = std::hint::black_box(total.wrapping_add(step as u64));
+    }
+    std::hint::black_box(total);
+}
+
+#[test]
+fn the_proportion_check_passes_for_a_linear_read() {
+    assert_grows_in_proportion(300, |n| busy_work(n * 15_000));
+}
+
+#[test]
+#[should_panic(expected = "took")]
+fn the_proportion_check_fails_for_a_quadratic_read() {
+    assert_grows_in_proportion(300, |n| busy_work(n * n * 50));
+}
