@@ -13,7 +13,7 @@ const fromReply = (reply) => {
 };
 
 /**
- * A pool of `size` workers, one when left out, each made with `spawn(onMessage, onError)`, which starts a worker and gives `{post, terminate}`. The pool starts them at once, so an error while a worker starts is heard, and gives `{size, run(job, signal)}`: `run` posts `{id, job}` to a worker that has no job, or waits in turn for the first one to be free, and resolves to the `value` of the answer `{id, ok, value}`, or rejects with an error from `{id, ok: false, message, kind, stopped}`. A worker does one job at a time.
+ * A pool of `size` workers, one when left out, each made with `spawn(onMessage, onError)`, which starts a worker and gives `{post, terminate}`. The pool starts them at once, so an error while a worker starts is heard, and when one can't start it terminates the ones it started and throws. It gives `{size, run(job, signal)}`: `run` posts `{id, job}` to a worker that has no job, or waits in turn for the first one to be free, and resolves to the `value` of the answer `{id, ok, value}`, or rejects with an error from `{id, ok: false, message, kind, stopped}`. A worker does one job at a time.
  *
  * When `signal` aborts a job that is running, the pool terminates its worker, because a Wasm call can't be stopped half way, and rejects with kind `"aborted"`. A job aborted while it waits for a worker rejects at once. When a worker fails, sends an answer that isn't one of these, or says the Rust engine stopped after a panic, the pool rejects with kind `"worker"` (or the panic's error) and terminates it. A worker that fails while it has no job is terminated too. The next job in its place starts a fresh worker, and when that can't start, the job rejects with kind `"worker"`.
  */
@@ -32,7 +32,12 @@ export const makePool = (spawn, size = 1) => {
     return one;
   };
   const places = Array.from({ length: size }, () => ({ worker: null, current: null }));
-  for (const place of places) place.worker = start(place);
+  try {
+    for (const place of places) place.worker = start(place);
+  } catch (e) {
+    for (const place of places) place.worker?.terminate();
+    throw e;
+  }
   const begin = (place, { job, signal, resolve, reject }) => {
     if (signal?.aborted) return reject(aborted());
     try {
