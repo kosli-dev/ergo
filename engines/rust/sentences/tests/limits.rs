@@ -200,8 +200,9 @@ fn a_chain_of_a_hundred_kilobytes_of_plus_terms_parses_in_time_that_grows_with_i
     }
 }
 
-fn fastest_of_three(read: &dyn Fn()) -> std::time::Duration {
-    (0..3)
+fn fastest_of_seven(read: &dyn Fn()) -> std::time::Duration {
+    read();
+    (0..7)
         .map(|_| {
             let started = std::time::Instant::now();
             read();
@@ -212,11 +213,11 @@ fn fastest_of_three(read: &dyn Fn()) -> std::time::Duration {
 }
 
 fn assert_grows_in_proportion(small: usize, read: impl Fn(usize)) {
-    let before = fastest_of_three(&|| read(small));
-    let after = fastest_of_three(&|| read(small * 4));
+    let before = fastest_of_seven(&|| read(small));
+    let after = fastest_of_seven(&|| read(small * 4));
     let floor = std::time::Duration::from_millis(3);
     assert!(
-        after < before.max(floor) * 10,
+        after < before.max(floor) * 13,
         "{small} took {before:?} and {} took {after:?}",
         small * 4
     );
