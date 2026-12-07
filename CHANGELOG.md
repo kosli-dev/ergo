@@ -2,6 +2,12 @@
 
 This file is about `ergo.rego` only. The Rust engine's changes are in [engines/rust/CHANGELOG.md](engines/rust/CHANGELOG.md), and the spec's in [spec/CHANGELOG.md](spec/CHANGELOG.md). Each release names the version of the spec it follows.
 
+## 0.9.1 (not released yet)
+
+### Fixed
+
+- A `sum of` a field in front of a list with a `whose`, named like a `for` alias, adds up the alias for each kept item over a list from `$params` or `$input` too, and through a `named by` key, as [sentence.for.alias](spec/syntax.md#the-for-line) and [tally.field](spec/semantics.md#counts-and-sums-in-sentences) say. Under `for: every envs as d`, with `envs` `[5]` and two unit tests in the params, `sum of d of $params.tests whose kind is "unit" is 10` passes, and so do `sum of d of $input.builds whose id is "b1" is 5` and, with `d` `{"a": 5}` and `k` `"a"`, `sum of d named by $params.k of tests whose kind is "unit" is 10`. Before, they failed as `unusable`, saying each kept item isn't a number. This changes the report of a policy that has one.
+
 ## 0.9.0
 
 ### New
