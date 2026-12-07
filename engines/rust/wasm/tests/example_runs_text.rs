@@ -129,7 +129,7 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
     let results = parsed(example_results_text(&policy, "none", &reports, "[]", "[]"));
     assert_eq!(
         results["summary"],
-        json!({"examples": 2, "passed": 1, "failed": 1, "missing": 0, "findings": 0})
+        json!({"examples": 2, "passed": 1, "failed": 1, "missing": 0, "findings": 0, "not_run": 0})
     );
     assert_eq!(
         results["examples"][0]["name"],
@@ -179,7 +179,7 @@ fn when_every_example_passed_the_results_list_each_check_no_example_shows_as_mis
     );
     assert_eq!(
         results["summary"],
-        json!({"examples": 1, "passed": 1, "failed": 0, "missing": 3, "findings": 0})
+        json!({"examples": 1, "passed": 1, "failed": 0, "missing": 3, "findings": 0, "not_run": 0})
     );
 }
 
@@ -252,4 +252,36 @@ fn an_outcome_that_cannot_be_shown_yet_says_why_and_bad_json_is_named() {
             .unwrap_err()
             .contains("written wrong")
     );
+}
+
+#[test]
+fn a_policy_written_wrong_gives_one_problem_and_runs_no_example() {
+    let policy = policy_with(json!([plain(), plain_other(), varied()])).replace(SPEC, "v0.0");
+    let runs = parsed(example_runs_text(&policy, "none"));
+    let results = parsed(example_results_text(
+        &policy,
+        "none",
+        &reports_for(&policy, &runs),
+        "[]",
+        "[]",
+    ));
+    assert_eq!(results["examples"], json!([]));
+    assert_eq!(results["policy_problems"].as_array().unwrap().len(), 1, "{results}");
+    assert!(
+        results["policy_problems"][0]
+            .as_str()
+            .unwrap()
+            .starts_with("the policy is written wrong: "),
+        "{results}"
+    );
+    assert_eq!(
+        results["summary"],
+        json!({"examples": 3, "passed": 0, "failed": 0, "missing": 0, "findings": 0, "not_run": 3})
+    );
+}
+
+fn plain_other() -> Value {
+    let mut other = plain();
+    other["name"] = json!("another one");
+    other
 }
