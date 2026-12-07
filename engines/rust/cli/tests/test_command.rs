@@ -63,7 +63,10 @@ fn help_lists_test_and_format_outcome_as_experimental_and_what_fails_test() {
 #[test]
 fn help_does_not_call_format_pretty_experimental() {
     let usage = ergo_policy_cli::USAGE;
-    assert!(usage.contains("\n--format pretty prints the failed requirements first"), "{usage}");
+    assert!(
+        usage.contains("\n--format pretty prints the failed requirements first"),
+        "{usage}"
+    );
     assert!(!usage.contains("Experimental: --format pretty"), "{usage}");
 }
 

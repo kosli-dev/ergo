@@ -95,7 +95,9 @@ pub fn missing_entry_point(names: &[&str], stderr: &str) -> Option<String> {
 pub fn no_entry_point(ergo_rego: &str, entry_point: &str) -> String {
     let message = format!("the ergo.rego at {ergo_rego} has no {entry_point}");
     if entry_point == "ergo.compile" {
-        format!("{message}; ergo test needs it, and OPA.md says its output only works with the ergo.rego that made it")
+        format!(
+            "{message}; ergo test needs it, and OPA.md says its output only works with the ergo.rego that made it"
+        )
     } else {
         message
     }
