@@ -300,18 +300,23 @@ test("a report goes to a free worker while a chunk holds another", async () => {
   assert.equal(await report, "report");
 });
 
-test("a run on a pool of several hands out at least three chunks per worker when there are enough changes", async () => {
-  for (const size of [2, 4]) {
+test("a run on a pool of several never puts more than a third of one worker's share of the changes in a chunk", async () => {
+  for (const [size, total] of [
+    [2, 48],
+    [4, 48],
+    [8, 25],
+    [4, 50],
+  ]) {
     const counts = [];
     const { spawn } = fakeSpawn((message, one) =>
-      runReply(message, one, 48, () => {
+      runReply(message, one, total, () => {
         counts.push(message.job.count);
-        reply(one, message, { total: 48, findings: Array(message.job.count).fill(null), bytes: message.job.count, ms: 1 });
+        reply(one, message, { total, findings: Array(message.job.count).fill(null), bytes: message.job.count, ms: 1 });
       }),
     );
     await examples(makePool(spawn, size), policy, undefined, { engine: "rust" });
-    assert.ok(counts.length >= 3 * size, `${size}: ${counts}`);
-    assert.equal(counts.reduce((a, b) => a + b, 0), 48);
+    assert.ok(counts.every((count) => count <= Math.ceil(total / (3 * size))), `${size}: ${counts}`);
+    assert.equal(counts.reduce((a, b) => a + b, 0), total);
   }
 });
 
@@ -339,7 +344,10 @@ test("a chunk that fails rejects the whole run and terminates the other busy wor
     }),
   );
   await assert.rejects(examples(makePool(spawn, 2), policy, undefined, { engine: "rust", chunk: 1 }), (e) => e.kind === "worker" && e.message === WORKER_FAILED);
-  assert.deepEqual(workers.slice(0, 2).map((one) => one.terminated), [true, true]);
+  assert.ok(workers.length > 2);
+  const answered = ["first", "parts", "results"];
+  const kept = workers.filter((one) => !one.terminated);
+  assert.deepEqual(kept.flatMap((one) => one.posted.map((message) => message.job.type)).filter((type) => !answered.includes(type)), []);
 });
 
 test("an abort terminates every busy worker of a pool of several, and the next jobs start fresh workers", async () => {
