@@ -1,4 +1,4 @@
-export { loadEngines } from "./load.mjs";
+export { loadEngines, compileWasm } from "./load.mjs";
 export { report, tables, parseJson, unroundable, parseTime, makeRunner, reportDocument, reportTables } from "./report.mjs";
 export { sentences, yamlSentences } from "./locate.mjs";
 export { makeParser, readSentence, problemRange, treeTokens, describe, forAliases, lastKeyOfText, pathText } from "./sentences.mjs";
