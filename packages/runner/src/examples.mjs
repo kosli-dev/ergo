@@ -188,9 +188,10 @@ const allChanges = async (ask, size, { firstText, total, compiled }, { chunk, si
   let last = null;
   let done = 0;
   let from = 0;
+  const most = size > 1 ? Math.ceil(total / (3 * size)) : total;
   const handOut = () => {
     const at = from;
-    const n = Math.min(last ? nextChunk(last) : chunk, total - at);
+    const n = Math.min(last ? nextChunk(last) : chunk, most, total - at);
     from += n;
     const job = ask({ type: "chunk", firstText, compiled, from: at, count: n }).then((found) => {
       running.delete(job);
@@ -214,7 +215,7 @@ const allChanges = async (ask, size, { firstText, total, compiled }, { chunk, si
  *
  * Resolves to `null` when the policy has no `tests`, and otherwise to `{engine, examples, missing, findings, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings}`. A missing check or a finding fails the run, as an example that failed does.
  *
- * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first. The changes go out in chunks, `options.chunk` of them first (32 when left out), up to `pool.size` at a time, and `options.onProgress` gets `{done, total}` as each chunk comes back. The findings keep the order of the changes, whatever order the chunks come back in.
+ * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first. The changes go out in chunks, `options.chunk` of them first (32 when left out), up to `pool.size` at a time, and on a pool of more than one worker at least three chunks for each worker when there are enough changes, and `options.onProgress` gets `{done, total}` as each chunk comes back. The findings keep the order of the changes, whatever order the chunks come back in.
  *
  * A third round builds reports with one option of an `any_of`, or one sentence of a check, left out of the policy: the Rust engine gives each run with the policy to build it with, and this prepares each such policy once. A report that can't be built rejects, as in the first round.
  *
@@ -222,7 +223,7 @@ const allChanges = async (ask, size, { firstText, total, compiled }, { chunk, si
  *
  * `options.signal`, an `AbortSignal`, stops the run: no more jobs go out, the pool stops the job it is running, no more progress comes, and the promise rejects with kind `"aborted"`.
  *
- * Rejects with an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, `"checker"` when the Rust engine isn't there, is too old to build the third round, or gives results this can't read, and `"worker"` when the pool's worker failed. An error that has `stopped` comes from a panic of the Rust engine. It never gives an example as passed when it couldn't tell.
+ * Rejects with an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, `"checker"` when the Rust engine isn't there, is too old to build the third round, or gives results this can't read, and `"worker"` when the pool's worker failed. An error that has `stopped` comes from a panic of the Rust engine. When one job fails, the run stops its other jobs that are still out, as an abort does, and rejects with that job's error. It never gives an example as passed when it couldn't tell.
  */
 export const examples = async (pool, policy, source, { engine, vary = "read", chunk = FIRST_CHUNK, signal, onProgress = () => {} } = {}) => {
   if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
@@ -230,13 +231,27 @@ export const examples = async (pool, policy, source, { engine, vary = "read", ch
   const rounded = typeof source === "string" ? roundedNumbers(source) : [];
   if (rounded.length) throw error("written", `The page would round ${rounded.join(", ")}, so the examples wouldn't hold the numbers as written.`);
   const policyText = JSON.stringify(policy);
+  const stop = new AbortController();
+  const onAbort = () => stop.abort();
+  signal?.addEventListener("abort", onAbort);
   const ask = async (job) => {
-    if (signal?.aborted) throw aborted();
-    return pool.run({ engine, policyText, vary, ...job }, signal);
+    if (stop.signal.aborted) throw aborted();
+    return pool.run({ engine, policyText, vary, ...job }, stop.signal);
   };
+  try {
+    return await rounds(ask, pool.size, vary, { chunk, signal: stop.signal, onProgress });
+  } catch (e) {
+    stop.abort();
+    throw e;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+  }
+};
+
+const rounds = async (ask, size, vary, options) => {
   const first = await ask({ type: "first" });
   if (typeof first?.firstText !== "string" || !count(first.total)) throw unreadable();
-  const changes = first.total ? await allChanges(ask, pool.size, first, { chunk, signal, onProgress }) : [];
+  const changes = first.total ? await allChanges(ask, size, first, options) : [];
   const parts = await ask({ type: "parts", firstText: first.firstText });
   if (typeof parts?.partsText !== "string") throw unreadable();
   const found = await ask({ type: "results", firstText: first.firstText, changesText: JSON.stringify(changes), partsText: parts.partsText });
