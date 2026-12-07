@@ -21,6 +21,7 @@ Each version says whether reports changed, so that anyone who only stores report
 - Experimental: a runner can run each input of the examples again with changes that must not matter, `--vary read` or `--vary all`, and fail the run on a finding, a row that a change moved ([vary.changes](semantics.md#examples), [vary.where](semantics.md#examples), [vary.inputs](semantics.md#examples), [vary.finding](semantics.md#examples), [vary.acknowledged](semantics.md#examples), [vary.shown](semantics.md#examples)). The changes turn a list and put it in reverse order, copy its first or last item, and copy an object's first field. `read`, the default, changes only what the report of the input read, `all` every list and object, and `none` nothing. With `count of approvers is 2` and two approvers, a copy of the last approver gives `on input two_approvers, pr 7 passes two of approved, but fails it`. Findings are listed only when every example passed. An example on the same input acknowledges a finding, so it isn't listed, when one of its `when` lines makes the same kind of change at the same place and its outcome covers the row: `goes in reverse order` for another order, `gets` for one more item and `appears as` for one more field. A finding on a variation is acknowledged by an example with the same lines and one more of the right kind, or by the example itself when one of its own lines is of that kind at that place. Reports don't change: a report ignores `tests`.
 
 - "Which problems a message says" is written as four short rules, `problems.same_path`, `problems.where_said`, `problems.all_said` and `problems.item_order`, with numbered steps, "Follows from" links and examples written from cases. Nothing in what an engine MUST or SHOULD do changes, and reports don't change.
+- "Messages" and "Requirements" are written as short rules, with the old ids kept as the main rule of each split, new ids on the cases that pin them, and no example values in the rule text. Nothing in what an engine MUST or SHOULD do changes, and reports don't change. One case is new, `a for alias that is empty`, for a sentence the old `names.empty` already had.
 
 ### Changed
 
@@ -28,6 +29,15 @@ Each version says whether reports changed, so that anyone who only stores report
 - Experimental: each option of an `any_of` with two or more, and each sentence of a check, or of an option, with two or more, that no example that passed shows deciding its row fails the run, and a runner lists it as missing, like `missing: no example shows option authors of reviewed of four_eyes passing alone` or `missing: no example shows sentence 2 of signed of trusted failing alone` ([outcome.parts](semantics.md#examples)). A part decides the row when leaving it out of the policy makes a check line of that example disagree on whether its row passed, or fails a row its lines cover that no `fails` line names, on the input or on any variation of an example with a `when` line. What `because` and `with cause` say plays no part. So a policy whose examples passed can fail until it has an example where each option holds alone and each sentence fails alone. Reports don't change: a report ignores `tests`.
 
 - A path read through a `named by` key that is the `for` line's alias, like `$params.m named by x.k`, is read with each item, the part before the key included, so on an empty list with `, if any,` a sentence that reads it is left out, whether or not `$params.m` can be read ([for.roots](semantics.md#for)). A case said it was read once, before any item, and failed when it couldn't be read. Reports change for such a sentence in the Rust engine.
+
+### Upgrading
+
+From 0.8 to 0.9:
+
+- Change `ergo_spec: v0.8` to `ergo_spec: v0.9` in every policy.
+- A path read through a `named by` key that is a `for` alias is read with each item, so over an empty list with `, if any,` a sentence that reads it is left out. Check a policy that relies on the old reading.
+- Write a position in front of a field of a list with a `whose` as a `for` line with the pick, like `for: first of items whose ok is true as x`.
+- A runner that takes `tests.examples` fails a run on a missing check, a part no example shows deciding its row, and a finding of `--vary`. Add an example that shows each missing check failing and passing, or an example whose `when` line makes the same change where a finding is expected.
 
 ## 0.8
 

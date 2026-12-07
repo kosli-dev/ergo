@@ -9,7 +9,7 @@ const parser = makeParser(pkg);
 const corpus = JSON.parse(readFileSync(new URL("../../../spec/sentences-corpus.json", import.meta.url), "utf8")).sentence_corpus;
 
 const policy = (checks, forLine = "") => `---
-ergo_spec: v0.9-dev
+ergo_spec: v0.9
 ---
 
 # Items

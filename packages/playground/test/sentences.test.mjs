@@ -10,7 +10,7 @@ import { highlightMarkdown, highlightYaml } from "../src/highlight.mjs";
 pkg.initSync({ module: readFileSync(new URL("../../../engines/rust/sentences-wasm/pkg/ergo_policy_sentences_wasm_bg.wasm", import.meta.url)) });
 const parser = makeParser(pkg);
 const policy = (checks, forLine = "") => `---
-ergo_spec: v0.9-dev
+ergo_spec: v0.9
 ---
 
 # Items

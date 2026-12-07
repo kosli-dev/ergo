@@ -2,7 +2,7 @@
 
 Ergo checks that your deployments, pull requests or expenses follow rules written as plain sentences, like `approved_by is a non-empty string`, and gives back a report that says what it checked, what it found and why each check passed or failed. Whoever owns a rule can write it, and whoever has to trust the result can read the report without knowing how it was computed.
 
-`ergo.rego` is at 0.8.0, the spec at 0.8 and the `ergo` command at 0.6.0. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
+`ergo.rego` is at 0.9.0, the spec at 0.9 and the `ergo` command at 0.7.0. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
 
 ## What Ergo does
 
@@ -70,7 +70,7 @@ Here is a policy that says "_every production deployment must have an approver_"
 <!-- ergo-run: first-policy role=file path=policy.yaml -->
 
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments whose environment is "prod"
@@ -123,7 +123,7 @@ The report records every check Ergo ran, including the ones that passed. It come
   "compliant": false,
   "description": "",
   "engine": { ... },
-  "ergo": "v0.8",
+  "ergo": "v0.9",
   "meta": {},
   "requirements": { ... },
   "results": [ ... ],
@@ -227,8 +227,10 @@ The report holds every row, passed or failed. To tell someone only what went wro
 
 This is experimental, and it is in the `ergo` command from 0.5.0. The releases before that don't have it, so if `ergo test` isn't a command you have, your release is older. A policy can carry examples under a top-level `tests` field. An example is an input and the outcome its report must have, written in the words the report uses. `ergo test policy.yaml` runs them, and `ergo report --format outcome` prints the outcome of a report, so you can paste it into an example. Here is a policy with one example. The `ergo_spec` is `v0.7`, the first one that reads `tests`:
 
+<!-- ergo-run: readme-test role=file path=policy.yaml normalise=ergo_spec -->
+
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments
@@ -253,16 +255,20 @@ tests:
             - deployment d2 fails not_self_approved
 ```
 
-`ergo test policy.yaml` prints:
+<!-- ergo-run: readme-test role=command run=`code=0; ergo test policy.yaml || code=$?; test $code -eq 1` -->
+
+`ergo test policy.yaml` prints, and exits 1:
+
+<!-- ergo-run: readme-test role=output -->
 
 ```
 passed: nobody approves their own deployment
-warning: no example shows approver_set of approved failing
-warning: no example shows approver_set of approved passing
-1 example: 1 passed, 0 failed
+missing: no example shows approver_set of approved failing
+missing: no example shows approver_set of approved passing
+1 example: 1 passed, 0 failed, 2 missing
 ```
 
-An example keeps only the lines it is about. The warnings say that no example covers `approver_set`, so you know what the examples leave untested. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
+An example keeps only the lines it is about. The `missing` lines say that no example shows `approver_set` failing or passing, so you know what the examples leave untested, and each one fails the run. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
 
 ## Going further
 
