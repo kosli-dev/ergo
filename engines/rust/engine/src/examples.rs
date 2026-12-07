@@ -1254,7 +1254,7 @@ pub fn run(policy: &Value, vary: Vary) -> Result<(String, u8), String> {
     Ok(results_text(&found, None, Some(VARIATIONS_SHOWN)))
 }
 
-/// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 1 when an example failed, or when every example passed and a check is missing, and 0 otherwise.
+/// Checks each example of a policy against its reports, which are in the order of [runs]: one report for an example without a `when` line, and one for each variation of an example with one, which passes only when its outcome agrees with every one of them. An example whose change failed has no report and fails with that message. Gives the text to print with the exit code: 2 when the policy is written wrong and no example ran, 1 when an example failed, or when every example passed and a check is missing, and 0 otherwise.
 pub fn results(policy: &Value, examples: &[Example], reports: &[Value]) -> (String, u8) {
     results_styled(
         policy,

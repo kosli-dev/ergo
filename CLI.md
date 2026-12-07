@@ -685,7 +685,7 @@ the policy is written wrong: approved: checks.approver_set: doesn't parse
 1 example: not run
 ```
 
-When the policy is written wrong there is no report, so `ergo test` says so once, for the policy, with a hint where it has one, runs no example and counts them all as `not run`, as [step 2](#2-run-ergo-test-and-see-it-fail) shows. It exits 2, as it does for examples written wrong, so it never looks like a pass.
+When the policy is written wrong, its report has a failed `$well_formed` row, so `ergo test` says so once, for the policy, with a hint where it has one, runs no example and counts them all as `not run`, as [step 2](#2-run-ergo-test-and-see-it-fail) shows. While it is, the lines that can't be read, like `can't read the line ...` and `no requirement is called ...`, aren't listed, and they appear once the policy is fixed. It exits 2, as it does for examples written wrong, so it never looks like a pass.
 
 In the `actual:` block, a failed row that an expected `fails` line names is written the way that line is written: with `with cause` when the line has it, with `because` when the line has it, and with neither when it has neither. A heading that names a check its requirement doesn't have, like a typo in a check name, lists every row of its requirement under `actual:`. Any other heading shows only the rows its lines cover, as before.
 
