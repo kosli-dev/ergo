@@ -263,3 +263,74 @@ test("examples sizes each chunk from the time the worker took for the one before
   await examples(makePool(spawn), policy, undefined, { engine: "rust", chunk: 32 }).catch(() => {});
   assert.deepEqual(counts, [32, 15, 13]);
 });
+
+const runReply = (message, one, total, onChunk) => {
+  const { job } = message;
+  if (job.type === "first") return reply(one, message, firstOf(total));
+  if (job.type === "parts") return reply(one, message, { partsText: "[]", engine: null });
+  if (job.type === "results") return reply(one, message, { examples: [], missing: [], findings: [], summary: { examples: 0, passed: 0, failed: 0, missing: 0, findings: 0 } });
+  onChunk(message, one);
+};
+
+test("a pool of several starts each of its workers at once and runs as many jobs at the same time", async () => {
+  const held = [];
+  const { spawn, workers } = fakeSpawn((message, one) => held.push(() => reply(one, message, message.job.n)));
+  const pool = makePool(spawn, 3);
+  assert.equal(pool.size, 3);
+  assert.equal(workers.length, 3);
+  const jobs = [1, 2, 3].map((n) => pool.run({ n }));
+  await null;
+  assert.deepEqual(workers.map((one) => one.posted.length), [1, 1, 1]);
+  held.forEach((release) => release());
+  assert.deepEqual(await Promise.all(jobs), [1, 2, 3]);
+});
+
+test("a report goes to a free worker while a chunk holds another", async () => {
+  const { spawn, workers } = fakeSpawn((message, one) => !message.job.hold && reply(one, message, "report"));
+  const pool = makePool(spawn, 2);
+  pool.run({ hold: true });
+  const report = pool.run({ type: "report" });
+  await null;
+  assert.deepEqual(workers.map((one) => one.posted.length), [1, 1]);
+  assert.equal(await report, "report");
+});
+
+test("a run on a pool of several hands out at least three chunks per worker when there are enough changes", async () => {
+  for (const size of [2, 4]) {
+    const counts = [];
+    const { spawn } = fakeSpawn((message, one) =>
+      runReply(message, one, 48, () => {
+        counts.push(message.job.count);
+        reply(one, message, { total: 48, findings: Array(message.job.count).fill(null), bytes: message.job.count, ms: 1 });
+      }),
+    );
+    await examples(makePool(spawn, size), policy, undefined, { engine: "rust" });
+    assert.ok(counts.length >= 3 * size, `${size}: ${counts}`);
+    assert.equal(counts.reduce((a, b) => a + b, 0), 48);
+  }
+});
+
+test("a chunk that fails rejects the whole run and terminates the other busy workers", async () => {
+  const { spawn, workers } = fakeSpawn((message, one) =>
+    runReply(message, one, 4, () => {
+      if (message.job.from === 0) queueMicrotask(() => one.onError(new Error("unreachable")));
+    }),
+  );
+  await assert.rejects(examples(makePool(spawn, 2), policy, undefined, { engine: "rust", chunk: 1 }), (e) => e.kind === "worker" && e.message === WORKER_FAILED);
+  assert.deepEqual(workers.map((one) => one.terminated), [true, true]);
+});
+
+test("an abort terminates every busy worker of a pool of several, and the next jobs start fresh workers", async () => {
+  const controller = new AbortController();
+  const { spawn, workers } = fakeSpawn((message, one) => {
+    if (message.job.hold) return;
+    reply(one, message, "fresh");
+  });
+  const pool = makePool(spawn, 2);
+  const held = [pool.run({ hold: true }, controller.signal), pool.run({ hold: true }, controller.signal)];
+  controller.abort();
+  for (const one of held) await assert.rejects(one, (e) => e.kind === "aborted");
+  assert.deepEqual(workers.map((one) => one.terminated), [true, true]);
+  assert.deepEqual(await Promise.all([pool.run({}), pool.run({})]), ["fresh", "fresh"]);
+  assert.equal(workers.length, 4);
+});
