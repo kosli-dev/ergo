@@ -291,11 +291,11 @@ fn busy_work(steps: usize) {
 
 #[test]
 fn the_proportion_check_passes_for_a_linear_read() {
-    assert_grows_in_proportion(300, |n| busy_work(n * 15_000));
+    assert_grows_in_proportion(300, |n| busy_work(n * 6_000));
 }
 
 #[test]
 #[should_panic(expected = "took")]
 fn the_proportion_check_fails_for_a_quadratic_read() {
-    assert_grows_in_proportion(300, |n| busy_work(n * n * 50));
+    assert_grows_in_proportion(300, |n| busy_work(n * n * 20));
 }
