@@ -66,6 +66,15 @@ pub struct Counted {
     pub keep: Option<Keep>,
 }
 
+impl Counted {
+    /// The `for` alias a `sum of` adds up for each kept item, when the field
+    /// in front of its list is named like that alias.
+    pub fn added_alias(&self) -> Option<&Path> {
+        let alias = self.keep.as_ref()?.alias.as_ref()?;
+        (self.kind == Kind::Sum).then_some(alias)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Keep {
     pub name: String,
@@ -971,8 +980,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
 }
 
 fn summed_alias<'a>(counted: &Counted, outer: &Ctx<'a>) -> Option<path::Read<'a>> {
-    let alias = counted.keep.as_ref()?.alias.as_ref()?;
-    (counted.kind == Kind::Sum).then(|| path::read(alias, outer))
+    counted.added_alias().map(|alias| path::read(alias, outer))
 }
 
 fn item_miss(item: &walk::WalkItem, at: &Ctx) -> Cause {

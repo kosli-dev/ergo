@@ -106,6 +106,7 @@ pub(crate) fn all_paths(check: &Check) -> Vec<&Path> {
                 if let Side::Derived(derived) = side {
                     for term in &derived.terms {
                         if let Term::Counted(counted) = term {
+                            paths.extend(counted.added_alias());
                             for inner in &counted.whose {
                                 paths.extend(item_paths(inner));
                             }

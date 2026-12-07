@@ -2746,6 +2746,76 @@ fn a_sum_of_a_bare_field_named_like_a_for_alias_adds_up_the_alias_once_for_each_
     }
 }
 
+fn alias_said(sentence: &str, alias: Value) -> (Cause, String) {
+    let input = json!({"things": [{"id": "t", "envs": [alias], "tests": [
+        {"kind": "unit", "d": 1},
+        {"kind": "unit", "d": 1},
+        {"kind": "e2e", "d": 7},
+    ]}]});
+    let check = lowered_in(&Scope::new().with_for_alias("d"), sentence);
+    let Term::Counted(counted) = &derived_left(&check).terms[0] else {
+        panic!("{sentence} has no count or sum");
+    };
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: None,
+        aliases: [(
+            "d".to_string(),
+            Located {
+                value: &input["things"][0]["envs"][0],
+                location: Location::input_root()
+                    .key("things")
+                    .index(0)
+                    .key("envs")
+                    .index(0),
+            },
+        )]
+        .into(),
+    };
+    (
+        crate::ops::run(&check, &ctx).cause,
+        clause::text(&counted_said(counted, &ctx).0),
+    )
+}
+
+#[test]
+fn a_sum_of_a_field_named_like_a_for_alias_says_the_alias_once_and_never_the_kept_items() {
+    let unit = "of tests whose kind is \"unit\" is 2";
+    for (field, alias, cause, said) in [
+        ("d", json!(5), Cause::Value, ""),
+        (
+            "d",
+            json!("s"),
+            Cause::Unusable,
+            "d is \"s\", which isn't a number",
+        ),
+        ("d", json!(null), Cause::Null, "d is null"),
+        ("d", json!([1]), Cause::Unusable, "d is [1], which isn't a number"),
+        ("d.n", json!({"n": 1}), Cause::Satisfied, ""),
+        ("d.n", json!({}), Cause::Absent, "d.n is missing"),
+        ("d.n", json!({"n": null}), Cause::Null, "d.n is null"),
+        (
+            "d.n",
+            json!({"n": "s"}),
+            Cause::Unusable,
+            "d.n is \"s\", which isn't a number",
+        ),
+    ] {
+        let sentence = format!("sum of {field} {unit}");
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
 #[test]
 fn a_whose_that_reads_a_hidden_alias_makes_its_count_read_it() {
     let scope = Scope::new().with_for_alias("g");
