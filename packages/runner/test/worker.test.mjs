@@ -356,3 +356,29 @@ test("an abort terminates every busy worker of a pool of several, and the next j
   assert.deepEqual(await Promise.all([pool.run({}), pool.run({})]), ["fresh", "fresh"]);
   assert.equal(workers.length, 4);
 });
+
+const browserSignal = () => {
+  const listeners = new Set();
+  const signal = { aborted: false, addEventListener: (_, f) => listeners.add(f), removeEventListener: (_, f) => listeners.delete(f) };
+  const abort = () => {
+    signal.aborted = true;
+    for (const f of [...listeners]) if (listeners.has(f)) f();
+  };
+  return { signal, abort };
+};
+
+test("an abort never starts a queued job of the same run on a fresh worker, even when the signal skips listeners added while it fires, as a browser does", async () => {
+  for (const size of [1, 2, 4, 8]) {
+    const { signal, abort } = browserSignal();
+    const { spawn, workers } = fakeSpawn(() => {});
+    const pool = makePool(spawn, size);
+    const held = Array.from({ length: size }, () => pool.run({ hold: true }, signal));
+    const queued = pool.run({ queued: true }, signal);
+    abort();
+    assert.deepEqual(workers.flatMap((one) => one.posted).filter((message) => message.job.queued), [], `${size}`);
+    assert.equal(workers.length, size, `${size}`);
+    const waited = new Promise((resolve) => setTimeout(() => resolve("pending"), 20));
+    assert.equal(await Promise.race([queued.then(() => "resolved", (e) => e.kind), waited]), "aborted", `${size}`);
+    for (const one of held) await assert.rejects(one, (e) => e.kind === "aborted");
+  }
+});
