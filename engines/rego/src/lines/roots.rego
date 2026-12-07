@@ -48,6 +48,7 @@ _undecided_tallies(subj, c) := {y |
 	_reads_unbound_alias(c)
 	not _tally_root_failed(subj, c, p)
 	not _whose_reads_unbound(y)
+	not _adds_alias(y)
 	_undecided_states(subj, y) != set()
 }
 
@@ -168,7 +169,7 @@ _walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | so
 	items := _walked_tally_items(subj, y, w)
 }
 
-_walked_tally_items(subj, y, w) := [] if is_array(y.alias_of)
+_walked_tally_items(subj, y, w) := [] if _adds_alias(y)
 
 else := w.items if object.get(y, "whose", []) == []
 
@@ -177,6 +178,8 @@ else := w.items if _alias_key_root_unconfirmed(subj, y)
 else := [] if _whose_reads_unbound(y)
 
 else := [e | some e in w.items; _tally_judgement(y, e, [_cond_flaw(c) | some c in y.whose]).read]
+
+_adds_alias(y) if is_array(object.get(y, "alias_of", null))
 
 _alias_key_root_unconfirmed(subj, y) if {
 	some c in y.whose
