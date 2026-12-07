@@ -478,3 +478,32 @@ test("choosePool tells the page once when the jobs move to this thread, so a vie
   await chosen.pool.run({ type: "outcome" });
   assert.deepEqual(moved, [NO_WORKERS]);
 });
+
+test("choosePool fails a job whose message the worker can't take with one plain message, and the next job reaches a fresh worker", async () => {
+  for (const first of [undefined, Promise.resolve({ wasm: "modules" })]) {
+    const started = [];
+    const makeWorker = () => {
+      const worker = { posted: [], terminated: false, terminate: () => (worker.terminated = true) };
+      worker.postMessage = (message) => {
+        if (message.job?.clone === false) throw new Error("could not be cloned");
+        worker.posted.push(message);
+      };
+      started.push(worker);
+      return worker;
+    };
+    const chosen = choosePool(makeWorker, () => assert.fail("fell back"), () => {}, { first });
+    const made = chosen.pool.run({ type: "report" });
+    await ticks();
+    started[0].onmessage({ data: { id: 1, ok: true, value: "made" } });
+    assert.equal(await made, "made");
+    const failing = chosen.pool.run({ type: "report", clone: false });
+    const waited = new Promise((resolve) => setTimeout(() => resolve("pending"), 20));
+    assert.deepEqual(await Promise.race([failing.then(() => "resolved", (e) => [e.kind, e.message]), waited]), ["worker", WORKER_FAILED]);
+    assert.equal(started[0].terminated, true);
+    const after = chosen.pool.run({ type: "report" });
+    await ticks();
+    const last = started.at(-1);
+    last.onmessage({ data: { id: last.posted.at(-1).id, ok: true, value: "again" } });
+    assert.equal(await after, "again");
+  }
+});
