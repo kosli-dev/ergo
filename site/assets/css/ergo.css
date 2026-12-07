@@ -249,6 +249,7 @@ p code, li code, dd code, td code {
 .declare { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .declare__notes .display-m { margin-bottom: 32px; }
 .declare__code { min-width: 0; }
+.declare__code .code + .code { margin-top: 16px; }
 .declare__head { margin: 0 0 8px; font: 500 14px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--paper); }
 .declare__intro { margin: 0 0 28px; color: var(--muted); font-size: 16px; }
 .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
