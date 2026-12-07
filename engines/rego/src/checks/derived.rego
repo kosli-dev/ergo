@@ -350,7 +350,9 @@ _tally_aliased(w, side, subj) := w if not side.alias_of
 
 else := object.union(w, {"items": [object.union(object.remove(e, ["v", "iv"]), {"v": v, "iv": v}) | some e in w.items; v := _tally_alias_value(side.alias_of, subj)]})
 
-_tally_alias_value(p, subj) := object.get({"v": _start_of(subj, p)}, array.concat(["v"], array.slice(p, 1, count(p))), _absent)
+_tally_alias_value(p, subj) := v if {
+	v := _resolved(subj, p)
+} else := _absent
 
 _tally_read(subj, side, f, w, extra, seen) := r if {
 	flaws := [_cond_flaw(c) | some c in side.whose]

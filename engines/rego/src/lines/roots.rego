@@ -168,7 +168,9 @@ _walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | so
 	items := _walked_tally_items(subj, y, w)
 }
 
-_walked_tally_items(subj, y, w) := w.items if object.get(y, "whose", []) == []
+_walked_tally_items(subj, y, w) := [] if is_array(y.alias_of)
+
+else := w.items if object.get(y, "whose", []) == []
 
 else := w.items if _alias_key_root_unconfirmed(subj, y)
 
