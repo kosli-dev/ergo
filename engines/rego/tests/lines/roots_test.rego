@@ -562,6 +562,30 @@ test_a_walked_count_whose_that_reads_the_line_alias_says_its_items_up_front_unle
 	}
 }
 
+test_a_count_whose_that_reads_the_line_alias_judges_none_of_its_items_before_any_item_even_after_a_key_it_cant_confirm if {
+	every row in [
+		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, {"v": 2}], set()],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": 3}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in $params.m named by y named by x.k is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, 5], set()],
+		["sum of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, {"k": "s"}], set()],
+		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, 5], {"not_an_object"}],
+		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, {"v": 2}], {"absent"}],
+	] {
+		[sentence, bound, params, zw, states] := row
+		subj := {"ys": [bound], "xs": [], "zw": zw}
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}, "y": bound}}
+		check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": sentence})
+		tallies := {t | some c in ergo._for_sentence_conds(check); some t in ergo._walked_tallies(c)} with input as names with data.ergo_params as params
+		count(tallies) == 1
+		every t in tallies {
+			ergo._walked_tally_states(subj, t) == states with input as names with data.ergo_params as params
+		}
+	}
+}
+
 test_a_count_beside_a_plus_in_a_sentence_under_a_for_line_reads_its_root_before_any_item if {
 	every row in [
 		[{"zs": "s"}, "unusable", [`zs is "s", which isn't a list or an object`]],
