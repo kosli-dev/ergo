@@ -1,8 +1,6 @@
 # Ergo in Rust
 
-**Experimental.** Nothing here is released, and every crate, function and output may change without notice. Use `ergo.rego` for real policies.
-
-A second engine for Ergo, in Rust, that aims at the same report as `ergo.rego` for every case in [`spec/cases`](../../spec/cases). On every case the verdicts agree, which a nightly run checks. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs. [`known-failures.txt`](known-failures.txt) lists the cases, [`spec/OPEN.md`](../../spec/OPEN.md) the differences, and [#573](https://github.com/kosli-dev/ergo/issues/573) shows the nightly status. It's in progress: see [#691](https://github.com/kosli-dev/ergo/issues/691).
+A second engine for Ergo, in Rust. Both engines follow the same spec, and it aims at the same report as `ergo.rego` for every case in [`spec/cases`](../../spec/cases). On every case the verdicts agree, which a nightly run checks. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs. [`known-failures.txt`](known-failures.txt) lists the cases, [`spec/OPEN.md`](../../spec/OPEN.md) the differences, and [#573](https://github.com/kosli-dev/ergo/issues/573) shows the nightly status.
 
 It has five crates. The first three, `ergo-policy-sentences`, `ergo-policy-engine` and `ergo-policy-cli`, are published on crates.io from `rust-v*` tags, see [CONTRIBUTING.md](../../CONTRIBUTING.md#releases). The two Wasm crates are not published:
 

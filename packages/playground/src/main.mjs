@@ -23,6 +23,7 @@ const bands = $("bands");
 const hl = $("hl");
 
 const markdown = markdownOn(window.location.search);
+$("notice").hidden = !markdown;
 const listed = sampleNames(samples, markdown);
 let current = listed[0];
 let last = null;

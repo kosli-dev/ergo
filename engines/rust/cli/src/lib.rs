@@ -154,7 +154,7 @@ broke it, the first 3, then \"and N more\". With --show all on a terminal it
 lists every variation. --max-count <N|all> says how many, and only test
 takes it.
 
-Experimental: --format pretty prints the failed requirements first, with their
+--format pretty prints the failed requirements first, with their
 failed rows and the report's own messages, then the requirements that are met,
 a count of the rows, and a last line that says compliant or not compliant.
 --show failed (the default) lists the failed rows, --show all every row. On a

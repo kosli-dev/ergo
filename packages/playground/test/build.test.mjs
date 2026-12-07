@@ -59,8 +59,9 @@ test("the page holds only ASCII in its samples", () => {
   assert.ok(!/[^\x00-\x7f]/.test(html.slice(start, end)));
 });
 
-test("the page says the Markdown format is experimental", () => {
-  assert.match(html, /<p class="notice" id="notice" role="note"><b>Experimental\.<\/b> The Markdown format may change or go away\. The Rust engine can give a different report from ergo\.rego\.<\/p>/);
+test("the page says the Markdown format is experimental, hidden until the address has ?markdown", () => {
+  assert.match(html, /<p class="notice" id="notice" role="note" hidden><b>Experimental\.<\/b> The Markdown format may change or go away\.<\/p>/);
+  assert.match(readFileSync(join(here, "..", "src", "main.mjs"), "utf8"), /\$\("notice"\)\.hidden = !markdown;/);
 });
 
 test("the playground says what it's for, not that a policy is a document", () => {

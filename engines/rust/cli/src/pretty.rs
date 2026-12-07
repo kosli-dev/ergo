@@ -1,4 +1,4 @@
-//! Experimental: what `--color` says, and how the locale and the terminal decide the colour and the glyphs.
+//! What `--color` says, and how the locale and the terminal decide the colour and the glyphs.
 
 /// What `--color` says.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]

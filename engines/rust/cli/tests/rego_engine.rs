@@ -773,7 +773,7 @@ fn engine_rego_names_ergo_compile_when_opa_cannot_find_it_in_ergo_rego() {
             &with_opa(&ergo_rego, opa)
         ),
         Err(Failure::Engine(format!(
-            "the ergo.rego at {ergo_rego} has no ergo.compile; ergo test needs it, and OPA.md calls it experimental"
+            "the ergo.rego at {ergo_rego} has no ergo.compile; ergo test needs it, and OPA.md says its output only works with the ergo.rego that made it"
         )))
     );
 }
