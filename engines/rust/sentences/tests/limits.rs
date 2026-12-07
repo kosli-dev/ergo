@@ -215,9 +215,8 @@ fn fastest_of_seven(read: &dyn Fn()) -> std::time::Duration {
 fn assert_grows_in_proportion(small: usize, read: impl Fn(usize)) {
     let before = fastest_of_seven(&|| read(small));
     let after = fastest_of_seven(&|| read(small * 4));
-    let floor = std::time::Duration::from_millis(3);
     assert!(
-        after < before.max(floor) * 13,
+        grows_in_proportion(before, after),
         "{small} took {before:?} and {} took {after:?}",
         small * 4
     );
