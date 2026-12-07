@@ -9,7 +9,7 @@ import { markdownSentences, blockKindAt } from "./locate.mjs";
 import { completionAt } from "./complete.mjs";
 import { LABELS, noteView, showsLegend, pick, readLayout, layoutText, markdownOn, pickable, readReportShow } from "./layout.mjs";
 import { savedEdit, saveEdit, forgetEdit } from "./saved.mjs";
-import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, settled, startRun, needsRun, runningText, choosePool, IDLE, stale, canRetry, reportOutcome, exampleFor } from "./lib.mjs";
+import { layoutRows, policySheet, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, canVary, settled, startRun, needsRun, runningText, choosePool, IDLE, stale, canRetry, reportOutcome, exampleFor } from "./lib.mjs";
 
 const { samples, wasm, rustWasm, sentencesWasm } = window.EDITOR;
 const decode = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -757,7 +757,7 @@ const viewExamples = (into, refocus = false) => {
     run.append(p);
     return p;
   };
-  if (typed.found) {
+  if (typed.found && canVary(typed.found)) {
     const tryButton = el("button", "ghost", trying ? "Stop" : "Try other inputs");
     tryButton.title = trying ? "Stops trying other inputs" : "Runs each example again on inputs changed in ways that must not matter, as ergo test --vary read does";
     tryButton.addEventListener("click", () => {

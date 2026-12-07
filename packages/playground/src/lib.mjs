@@ -261,9 +261,12 @@ export const choosePool = (makeWorker, onThread, onMove = () => {}, { size = 1, 
   };
 };
 
+/** Whether trying other inputs can say more than the first run: it can't when that run says not run. */
+export const canVary = (found) => !(found.summary.not_run > 0);
+
 export const varyNotice = (found) => {
   const { failed, missing, findings, not_run: notRun = 0 } = found.summary;
-  if (findings > 0) return null;
-  if (failed > 0 || missing > 0 || notRun > 0) return "Findings are shown when every example passes and none is missing.";
+  if (findings > 0 || notRun > 0) return null;
+  if (failed > 0 || missing > 0) return "Findings are shown when every example passes and none is missing.";
   return "No findings: the examples held on every other input.";
 };
