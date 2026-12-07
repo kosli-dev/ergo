@@ -6123,6 +6123,24 @@ fn a_sum_of_a_field_named_like_the_line_alias_reads_the_alias_and_a_count_of_it_
     }
 }
 
+#[test]
+fn a_sum_of_a_field_named_like_the_line_alias_adds_the_alias_and_not_the_list_it_walks() {
+    let scope = crate::lower::Scope::new().with_for_alias("d");
+    let sums = |text: &str| {
+        let check = crate::lower::lower_assertion(
+            &ergo_policy_sentences::parse_check(text).unwrap().assertions[0],
+            &scope,
+        )
+        .unwrap();
+        let path = super::counted_terms(&check)[0].path.clone();
+        super::sums_root(&check, &path)
+    };
+    assert!(!sums("sum of d of tests whose kind is \"unit\" is 2"));
+    assert!(!sums("sum of d.n of tests whose kind is \"unit\" is 2"));
+    assert!(sums("sum of .d of tests whose kind is \"unit\" is 2"));
+    assert!(sums("sum of tests.d is 2"));
+}
+
 fn faults_before_any_item(
     for_line: &str,
     sentence: &str,

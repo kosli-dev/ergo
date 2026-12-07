@@ -983,6 +983,20 @@ fn summed_alias<'a>(counted: &Counted, outer: &Ctx<'a>) -> Option<path::Read<'a>
     counted.added_alias().map(|alias| path::read(alias, outer))
 }
 
+fn alias_clause(alias: &Path, read: &path::Read) -> Option<Clause> {
+    let cause = match (read.outcome.cause(), read.value) {
+        (Some(cause), _) => cause,
+        (None, Some(Value::Number(_))) => return None,
+        (None, Some(Value::Null)) => Cause::Null,
+        (None, _) => Cause::Unusable,
+    };
+    let value = read.value.unwrap_or(&Value::Null);
+    Some(Clause::said(
+        cause,
+        super::message::stated(&name::name(alias), cause, value, "a number"),
+    ))
+}
+
 fn item_miss(item: &walk::WalkItem, at: &Ctx) -> Cause {
     if item.miss == Cause::Absent && walk::lost_verdict(item, at).cause == Cause::Null {
         Cause::Null
@@ -2070,6 +2084,8 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             found.extend(listed.found);
             any_undecided |= listed.undecided;
         }
+        let alias = summed_alias(counted, &outer);
+        let mut alias_kept = false;
         for item in &walked.items {
             at.subject = item.item.clone();
             at.label = None;
@@ -2108,6 +2124,10 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                 .iter()
                 .all(|check| walk::focus_verdict(check, item, &at, &focus).0.cause != Cause::Value);
             if undecided || !kept {
+                continue;
+            }
+            if alias.is_some() {
+                alias_kept = true;
                 continue;
             }
             let rest = crate::name::name(&item.rest_path());
@@ -2181,6 +2201,13 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
         } else {
             with_text_lists(roots, &every_whose, &outer)
         };
+        out.extend(
+            counted
+                .added_alias()
+                .zip(alias.as_ref())
+                .filter(|_| alias_kept)
+                .and_then(|(path, read)| alias_clause(path, read)),
+        );
         for (said, _, record) in found {
             rich.extend(record);
             out.push(said);

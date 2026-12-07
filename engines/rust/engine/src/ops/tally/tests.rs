@@ -2747,6 +2747,15 @@ fn a_sum_of_a_bare_field_named_like_a_for_alias_adds_up_the_alias_once_for_each_
 }
 
 fn alias_said(sentence: &str, alias: Value) -> (Cause, String) {
+    alias_read(sentence, alias, |check, counted, ctx| {
+        (
+            crate::ops::run(check, ctx).cause,
+            clause::text(&counted_said(counted, ctx).0),
+        )
+    })
+}
+
+fn alias_read<T>(sentence: &str, alias: Value, read: impl Fn(&Check, &Counted, &Ctx) -> T) -> T {
     let input = json!({"things": [{"id": "t", "envs": [alias], "tests": [
         {"kind": "unit", "d": 1},
         {"kind": "unit", "d": 1},
@@ -2778,10 +2787,27 @@ fn alias_said(sentence: &str, alias: Value) -> (Cause, String) {
         )]
         .into(),
     };
-    (
-        crate::ops::run(&check, &ctx).cause,
-        clause::text(&counted_said(counted, &ctx).0),
-    )
+    read(&check, counted, &ctx)
+}
+
+#[test]
+fn a_sum_of_a_field_named_like_a_for_alias_never_reads_the_kept_items_as_numbers_to_add() {
+    for sentence in [
+        "sum of d of tests whose kind is \"unit\" is 2",
+        "sum of d.n of tests whose kind is \"unit\" is 2",
+    ] {
+        let names = alias_read(sentence, json!(5), |check, _, ctx| {
+            let mut rooted = check.clone();
+            if let Check::Tally(tally) = &mut rooted
+                && let Side::Derived(derived) = &mut tally.left
+                && let Term::Counted(counted) = &mut derived.terms[0]
+            {
+                counted.path.start = path::root(false);
+            }
+            crate::ops::message::counted_root_names(&rooted, &outer_ctx(ctx))
+        });
+        assert_eq!(names, Vec::<String>::new(), "{sentence}");
+    }
 }
 
 #[test]
