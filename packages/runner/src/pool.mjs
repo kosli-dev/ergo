@@ -34,6 +34,7 @@ export const makePool = (spawn, size = 1) => {
   const places = Array.from({ length: size }, () => ({ worker: null, current: null }));
   for (const place of places) place.worker = start(place);
   const begin = (place, { job, signal, resolve, reject }) => {
+    if (signal?.aborted) return reject(aborted());
     try {
       place.worker ??= start(place);
     } catch {
