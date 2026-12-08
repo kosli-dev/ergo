@@ -250,11 +250,6 @@ _for_bindable(v, c, a) if {
 }
 
 _for_walks_alias(c, a) if {
-	_walks(c)
-	c.path[0] == concat("", ["$", a])
-}
-
-_for_walks_alias(c, a) if {
 	some k in ["left", "right"]
 	side := object.get(c, k, null)
 	is_object(side)
