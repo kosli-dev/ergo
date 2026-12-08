@@ -31,8 +31,8 @@ pub enum Mark {
     Fail,
     /// Something that isn't judged, like a subject out of scope, dim.
     Skip,
-    /// The last line of `ergo test`, in bold.
-    Therefore,
+    /// The summary of `ergo test` when every example passed but something is left to do, in bold yellow.
+    Caution,
     /// The verdict line of a compliant report, in bold green.
     Compliant,
     /// The verdict line of a report that isn't compliant, in bold red.
@@ -85,8 +85,8 @@ impl Style {
             (Mark::Fail, false) => "FAIL",
             (Mark::Skip, true) => "–",
             (Mark::Skip, false) => "-",
-            (Mark::Therefore | Mark::Compliant | Mark::NotCompliant, true) => "∴",
-            (Mark::Therefore | Mark::Compliant | Mark::NotCompliant, false) => "->",
+            (Mark::Caution | Mark::Compliant | Mark::NotCompliant, true) => "∴",
+            (Mark::Caution | Mark::Compliant | Mark::NotCompliant, false) => "->",
         }
     }
 
@@ -99,7 +99,7 @@ impl Style {
             Mark::Pass => format!("{} {text}", paint(glyph, "32", self.color)),
             Mark::Fail => whole("31"),
             Mark::Skip => whole("2"),
-            Mark::Therefore => whole("1"),
+            Mark::Caution => whole("1;33"),
             Mark::Compliant => whole("1;32"),
             Mark::NotCompliant => whole("1;31"),
         }

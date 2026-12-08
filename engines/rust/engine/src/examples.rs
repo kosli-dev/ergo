@@ -1463,7 +1463,7 @@ fn policy_text(found: &Results, style: Option<&Style>) -> (String, u8) {
         None => text.push_str(&format!("{summary}\n")),
         Some(style) => {
             text.push('\n');
-            text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
+            text.push_str(&format!("{}\n", style.line(Mark::NotCompliant, &summary)));
         }
     }
     (text, 2)
@@ -1544,7 +1544,11 @@ pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>)
         found.summary.failed
     );
     if found.summary.missing > 0 {
-        summary.push_str(&format!(", {} missing", found.summary.missing));
+        summary.push_str(&format!(
+            ", {} check{} without an example",
+            found.summary.missing,
+            if found.summary.missing == 1 { "" } else { "s" }
+        ));
     }
     if found.summary.findings > 0 {
         summary.push_str(&format!(
@@ -1559,7 +1563,14 @@ pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>)
             if !text.is_empty() {
                 text.push('\n');
             }
-            text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
+            let mark = if found.summary.failed > 0 {
+                Mark::NotCompliant
+            } else if found.summary.missing > 0 || found.summary.findings > 0 {
+                Mark::Caution
+            } else {
+                Mark::Compliant
+            };
+            text.push_str(&format!("{}\n", style.line(mark, &summary)));
         }
     }
     let code =
