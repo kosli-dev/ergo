@@ -13103,6 +13103,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "sum of e of tests whose kind is \"unit\" is at most d",
+        "sum of e of tests whose kind is \"unit\" is at most d",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

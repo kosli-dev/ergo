@@ -137,6 +137,8 @@ known_differences := {
 	"field_of / a count of a field named like a for alias, in front of a list from $params, with a whose that can't decide a test with no kind, says the test once before any item, on an empty list with if any too / envs is empty and the test with no kind can't be decided, so the check fails as absent",
 	"field_of / a count of a field named like a for alias, in front of a list from $input, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too / envs is empty and the test whose kind is null can't be decided, so the check fails as null",
 	"field_of / a count of a field named like a for alias, in front of a list from $input, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too / envs is empty and the test with no kind can't be decided, so the check fails as absent",
+	"field_of / a sum of a field of a list compared with a for alias, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too / envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+	"field_of / a sum of a field of a list compared with a for alias, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too / envs is empty and the test with no kind can't be decided, so the check fails as absent",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))

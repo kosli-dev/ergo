@@ -51315,5 +51315,254 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sum of a field of a list compared with a for alias, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of e of tests whose kind is \"unit\" is at most d",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "e": 1,
+                  "kind": "unit"
+                },
+                {
+                  "e": 1,
+                  "kind": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/kind"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "e": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/e"
+                    ],
+                    "name": "sum of e of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e of tests whose kind is \"unit\" is at most d"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "sum of e of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e",
+                  "/builds/0/tests/1/e"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is null",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "e": 1,
+                  "kind": "unit"
+                },
+                {
+                  "e": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "e": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/e"
+                    ],
+                    "name": "sum of e of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e of tests whose kind is \"unit\" is at most d"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "sum of e of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e",
+                  "/builds/0/tests/1/e"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is missing",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
