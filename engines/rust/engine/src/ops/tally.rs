@@ -67,17 +67,16 @@ pub struct Counted {
 }
 
 impl Counted {
-    /// The `for` alias a `sum of` adds up for each kept item, when the field
-    /// in front of its list is named like that alias.
-    pub fn added_alias(&self) -> Option<&Path> {
-        let alias = self.keep.as_ref()?.alias.as_ref()?;
-        (self.kind == Kind::Sum).then_some(alias)
+    /// The `for` alias a `count of` or `sum of` reads for each kept item,
+    /// when the field in front of its list is named like that alias.
+    pub fn read_alias(&self) -> Option<&Path> {
+        self.keep.as_ref()?.alias.as_ref()
     }
 
     /// Whether a `sum of` adds up the values its list ends at, and not a
     /// `for` alias.
     pub fn adds_its_list(&self) -> bool {
-        self.kind == Kind::Sum && self.added_alias().is_none()
+        self.kind == Kind::Sum && self.read_alias().is_none()
     }
 }
 
@@ -884,7 +883,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         .filter(|check| walk::empty_root(check, &outer))
         .collect();
     let mut any_undecided = !emptied.is_empty();
-    let alias = added_alias_read(counted, &outer);
+    let alias = alias_read(counted, &outer);
     let alias_at = alias
         .as_ref()
         .and_then(|(_, read)| read.location.as_ref().map(path::Location::render));
@@ -920,10 +919,11 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         }
         match &alias {
             Some((_, read)) => {
-                kept_values.push((read.value.cloned().unwrap_or(Value::Null), alias_at.clone()));
-                match (read.outcome.cause(), read.value) {
-                    (None, Some(value)) => numbers.push(value.clone()),
-                    (cause, _) => causes.push(cause.unwrap_or(Cause::Unusable)),
+                let value = read.value.cloned().unwrap_or(Value::Null);
+                kept_values.push((value.clone(), alias_at.clone()));
+                match alias_cause(counted.kind, read) {
+                    None => numbers.push(value),
+                    Some(cause) => causes.push(cause),
                 }
             }
             None => {
@@ -985,22 +985,23 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
     }
 }
 
-fn added_alias_read<'c, 'a>(
-    counted: &'c Counted,
-    outer: &Ctx<'a>,
-) -> Option<(&'c Path, path::Read<'a>)> {
+fn alias_read<'c, 'a>(counted: &'c Counted, outer: &Ctx<'a>) -> Option<(&'c Path, path::Read<'a>)> {
     counted
-        .added_alias()
+        .read_alias()
         .map(|alias| (alias, path::read(alias, outer)))
 }
 
-fn alias_clause(alias: &Path, read: &path::Read) -> Option<Clause> {
-    let cause = match (read.outcome.cause(), read.value) {
-        (Some(cause), _) => cause,
-        (None, Some(Value::Number(_))) => return None,
-        (None, Some(Value::Null)) => Cause::Null,
-        (None, _) => Cause::Unusable,
-    };
+fn alias_cause(kind: Kind, read: &path::Read) -> Option<Cause> {
+    match (kind, read.outcome.cause(), read.value) {
+        (Kind::Count, Some(Cause::Null), Some(_)) | (Kind::Count, None, _) => None,
+        (_, Some(cause), _) => Some(cause),
+        (Kind::Sum, None, Some(Value::Number(_))) => None,
+        (Kind::Sum, None, _) => Some(Cause::Unusable),
+    }
+}
+
+fn alias_clause(kind: Kind, alias: &Path, read: &path::Read) -> Option<Clause> {
+    let cause = alias_cause(kind, read)?;
     let value = read.value.unwrap_or(&Value::Null);
     Some(Clause::said(
         cause,
@@ -1392,9 +1393,9 @@ fn lower_counted(
             }
         };
         let that = lower_whose(&field.that, &mut problems);
-        let that = match (&alias, kind) {
-            (Some(alias), Kind::Sum) => that.iter().map(|check| on_alias(check, alias)).collect(),
-            _ => that,
+        let that = match &alias {
+            Some(alias) => that.iter().map(|check| on_alias(check, alias)).collect(),
+            None => that,
         };
         let name = s::print_kept(field, &derived.path, &derived.whose, names);
         text = format!(
@@ -2109,7 +2110,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             found.extend(listed.found);
             any_undecided |= listed.undecided;
         }
-        let alias = added_alias_read(counted, &outer);
+        let alias = alias_read(counted, &outer);
         let mut alias_kept = false;
         for item in &walked.items {
             at.subject = item.item.clone();
@@ -2230,7 +2231,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             alias
                 .as_ref()
                 .filter(|_| alias_kept)
-                .and_then(|(path, read)| alias_clause(path, read)),
+                .and_then(|(path, read)| alias_clause(counted.kind, path, read)),
         );
         for (said, _, record) in found {
             rich.extend(record);

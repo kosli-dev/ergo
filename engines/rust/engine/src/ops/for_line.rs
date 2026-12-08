@@ -106,7 +106,7 @@ pub(crate) fn all_paths(check: &Check) -> Vec<&Path> {
                 if let Side::Derived(derived) = side {
                     for term in &derived.terms {
                         if let Term::Counted(counted) = term {
-                            paths.extend(counted.added_alias());
+                            paths.extend(counted.read_alias());
                             for inner in &counted.whose {
                                 paths.extend(item_paths(inner));
                             }
@@ -4472,7 +4472,7 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
         roots.extend(walk::listed_refs(check));
         let added: Vec<&Path> = counted_terms(check)
             .into_iter()
-            .filter_map(super::tally::Counted::added_alias)
+            .filter_map(super::tally::Counted::read_alias)
             .collect();
         let keys: Vec<&Path> = roots
             .iter()

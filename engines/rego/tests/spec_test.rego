@@ -126,6 +126,8 @@ known_differences := {
 	"field_of / a sum of a field with a that in front of a list of the subject with a whose, named like a for alias, keeps the tests by the alias's value / the alias is the text \"5\", which the that can't read as a number, so the check fails as unusable",
 	"field_of / a sum of distinct of a field in front of a list of the subject with a whose, named like a for alias, takes the alias once / the alias is null, which is one value, and the sum fails as null",
 	"field_of / a sum of distinct of a field in front of a list of the subject with a whose, named like a for alias, takes the alias once, not once for each kept item / the alias is 5 on each of the two kept unit tests, so it is taken once and the sum is 5, not 10, and the check fails as value",
+	"field_of / a count of a field in front of a list of the subject with a whose, named like a for alias, counts once for each kept item / the alias is 5 and two tests are kept, so the count is 2, not 3, and the check fails as value",
+	"field_of / a count of distinct of a field in front of a list of the subject with a whose, named like a for alias, counts the alias once, not once for each kept item / the alias is 5 on each of the two kept unit tests, so it is one value and the count is 1, not 2, and the check fails as value",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))

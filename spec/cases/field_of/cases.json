@@ -39795,13 +39795,46 @@
             "failures": [
               {
                 "cause": "value",
-                "failures": [],
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "count of d of tests whose kind is \"unit\"",
+                        "value": 2
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0",
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          5,
+                          5
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "count of d of tests whose kind is \"unit\" is 2",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
                 "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
                 ],
-                "message": "count of d of tests whose kind is \"unit\" is 2",
+                "message": "",
                 "name": "count of d of tests whose kind is \"unit\" is 3"
               }
             ],
@@ -39840,7 +39873,7 @@
                 ]
               }
             ],
-            "message": "count of d of tests whose kind is \"unit\" is 2",
+            "message": "item 1 of envs: count of d of tests whose kind is \"unit\" is 2",
             "passed": false,
             "requirement": "a_count",
             "subject": {
@@ -40772,13 +40805,46 @@
             "failures": [
               {
                 "cause": "value",
-                "failures": [],
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "count of distinct d of tests whose kind is \"unit\"",
+                        "value": 1
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0",
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          5,
+                          5
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "count of distinct d of tests whose kind is \"unit\" is 1",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
                 "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
                 ],
-                "message": "count of distinct d of tests whose kind is \"unit\" is 1",
+                "message": "",
                 "name": "count of distinct d of tests whose kind is \"unit\" is 2"
               }
             ],
@@ -40817,7 +40883,7 @@
                 ]
               }
             ],
-            "message": "count of distinct d of tests whose kind is \"unit\" is 1",
+            "message": "item 1 of envs: count of distinct d of tests whose kind is \"unit\" is 1",
             "passed": false,
             "requirement": "a_count",
             "subject": {
@@ -41249,13 +41315,46 @@
             "failures": [
               {
                 "cause": "unusable",
-                "failures": [],
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of d that is at least 3 of tests whose kind is \"unit\"",
+                        "value": null
+                      },
+                      {
+                        "locations": [],
+                        "name": "d that is at least 3 of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": []
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "unusable",
+                        "value": "5"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "d is \"5\", which isn't a number",
+                    "name": "item 1 of envs",
+                    "value": "5"
+                  }
+                ],
                 "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
                 ],
-                "message": "item 1 of tests is {\"d\": 1, \"kind\": \"unit\"}, which isn't a number; item 3 of tests is {\"d\": 1, \"kind\": \"unit\"}, which isn't a number",
+                "message": "",
                 "name": "count of d that is at least 3 of tests whose kind is \"unit\" is 2"
               }
             ],
@@ -41294,7 +41393,7 @@
                 ]
               }
             ],
-            "message": "item 1 of tests is {\"d\": 1, \"kind\": \"unit\"}, which isn't a number; item 3 of tests is {\"d\": 1, \"kind\": \"unit\"}, which isn't a number",
+            "message": "item 1 of envs: d is \"5\", which isn't a number",
             "passed": false,
             "requirement": "a_count",
             "subject": {
@@ -41343,13 +41442,46 @@
             "failures": [
               {
                 "cause": "unusable",
-                "failures": [],
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of d that is at least 3 of tests whose kind is \"unit\"",
+                        "value": null
+                      },
+                      {
+                        "locations": [],
+                        "name": "d that is at least 3 of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": []
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "unusable",
+                        "value": {}
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "d is {}, which isn't a number",
+                    "name": "item 1 of envs",
+                    "value": {}
+                  }
+                ],
                 "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
                 ],
-                "message": "item 1 of tests is {\"d\": 1, \"kind\": \"unit\"}, which isn't a number; item 3 of tests is {\"d\": 1, \"kind\": \"unit\"}, which isn't a number",
+                "message": "",
                 "name": "count of d that is at least 3 of tests whose kind is \"unit\" is 2"
               }
             ],
@@ -41388,7 +41520,7 @@
                 ]
               }
             ],
-            "message": "item 1 of tests is {\"d\": 1, \"kind\": \"unit\"}, which isn't a number; item 3 of tests is {\"d\": 1, \"kind\": \"unit\"}, which isn't a number",
+            "message": "item 1 of envs: d is {}, which isn't a number",
             "passed": false,
             "requirement": "a_count",
             "subject": {
