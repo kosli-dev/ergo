@@ -362,6 +362,7 @@ _root_state(subj, c, p, lists) := "value" if {
 } else := _root_list_state(subj, p, lists)
 
 _counted_alias(c, p) if {
+	_alias_start(p)
 	walk(c, [_, y])
 	is_object(y)
 	"count_of" in object.keys(y)
