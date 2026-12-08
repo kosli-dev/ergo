@@ -279,15 +279,59 @@ Every row has a cause. When a check reads several values, the row takes the firs
 
 ## Values
 
-**[value.equal]** Two values are equal when they have the same type and the same content. Numbers are compared by value, so `1` equals `1.0` and `1e0`. Strings are equal when they hold the same code points. Lists are equal when they have the same length and equal items in the same order, and objects when they have the same keys with equal values. `"1"` doesn't equal `1`, and `[1, 2]` doesn't equal `[2, 1]`.
+**[value.equal]** Two values MUST be equal when they have the same type and the same content, and MUST NOT be equal otherwise:
+
+- Two numbers are equal when they have the same value, however they are written, with a fraction or an exponent or without.
+- Two strings are equal when they hold the same code points.
+- Two lists are equal when they have the same length and equal items in the same order.
+- Two objects are equal when they have the same keys with equal values.
+
+So a number never equals a string that holds the same digits, and a list never equals the same items in another order. Which cause a check gives when the types differ is its operator's rule.
+
+Follows from:
+
+- [value.number](#values): numbers are compared on every digit.
+- [equals.fail](#equals), [in.fail](#in), [compare.fail](#compare): values of different types fail as `unusable`.
+
+<!-- examples: value.equal -->
+
+**Examples**
+
+| Check                | Input                                                        | Result                             |
+|----------------------|--------------------------------------------------------------|------------------------------------|
+| `.a equals b`        | `{"things": [{"a": {"n": 1}, "b": {"n": 1.0}, "id": "t1"}]}` | satisfied                          |
+| `x equals y`         | `{"things": [{"id": "t1", "x": 1, "y": "1"}]}`               | unusable, x is 1, which isn't text |
+| `x does not equal y` | `{"things": [{"id": "t1", "x": 1, "y": 1.0}]}`               | value, x is 1, and y is 1          |
+
+<!-- end examples -->
 
 **[value.ref]** A value that's a ref is read from the input or the params, and the check runs with the value it reads. If the ref ends anything but `found`, the check fails with the ref's outcome as its cause, whatever the subject holds. A ref that reads `null` fails it as `null`, even when the field is `null` too. A value read through a ref is data, so nothing inside it is read as a ref.
 
-**[value.refs]** A check that has refs gets `$refs` in its definition in the report: one entry for each ref, named as in [syntax.md](syntax.md#naming-a-path), with the value it read, or `null`. They're sorted by name. A ref is every path from `$params` or `$input` the check reads, wherever it is in the sentence: on either side of `is`, `is at least` or another comparison, after `is in` or `contains`, after `count of` or `sum of`, the list `every` or `some` walks, a piece of `followed by`, a key after `named by`, in a `whose`, on a `for` line and in an `any_of` option. So `v is $params.x.y`, `count of $params.q is 1` and a `for` line's `every $params.q is 1` each list their path, like `{"name": "$params.q", "value": [1, 2], "locations": ["$params:/q"]}`. A path that walks a list on the way, like `$input.sbom.components.name` after `is in`, or `$params.objs.x` that `every`, `some`, `count of`, `sum of` or a `for` line walks, is listed as [walk.right.inputs](#compare) says, like `{"name": "$params.objs[].x", "value": ["y"], "locations": ["$params:/objs/0/x"]}`, and has no entry of its own as written. The same path read without a walk, like `v is $params.objs.x`, has an entry for that read too. A path with `named by` is listed as the path before `named by`, with its whole value and where that was read, wherever it is in the sentence, since the part it picks can differ for each subject: with params `{"m": {"x": "a", "y": "b"}}`, `v is $params.m named by k` lists `{"name": "$params.m", "value": {"x": "a", "y": "b"}, "locations": ["$params:/m"]}`. The part each subject picks stays in its row's `inputs`, and a key read from `$params` or `$input` after `named by` is listed as a ref of its own. When the path before `named by` is missing, `null` or of the wrong type, it is listed as any path is: `null` and where the read stopped, or what it read. A path written in a check's `meta` or `description` isn't listed. The `$applies` entry of a `from` line's conditions lists fewer for now: a list or patterns after a phrase like `is in`, `contains all of` or `matches`, a key after `named by` and a piece of `followed by`, so `things whose n is at least $params.p` gives it no `$refs`.
+**[value.refs]** A check that reads a ref MUST have `$refs` in its definition in the report: one entry for each ref, sorted by name. Each entry MUST hold the ref's name, as [syntax.md](syntax.md#naming-a-path) names a path, the value it read or `null` when it read nothing, and an `outcome`, so that [violations](#violations) can copy it. A ref is every path from `$params` or `$input` that the check reads, wherever it is in the sentence:
 
-**[value.number]** Two numbers are compared on every digit, however many they have, so `1234567890.1209567990` is more than `1234567890.1209567890`, and `0.1` equals `0.10000000000000000000`. That goes for every check that compares numbers, a list item, a copy that `distinct` drops and a number a message quotes, and a row gets the same answer whatever the other rows hold. A number in the policy has at most 15 significant digits, or it's written wrong ([sentence.value.scalar](syntax.md#values)), so only the input and the params hold longer ones. An implementation has to read them without losing digits: one in JavaScript or Python reads the JSON from its text, like the `source` that newer versions of `JSON.parse` pass to a reviver, or Python's `json.loads` with `parse_float=decimal.Decimal`.
+- on either side of `is`, of a comparison, or of a phrase that takes a list or patterns, like `is in`, `contains` or `matches`;
+- after `count of` or `sum of`, and the list that `every` or `some` walks;
+- a piece of `followed by`, and a key after `named by`;
+- in a `whose`, on a `for` line and in an `any_of` option.
 
-The spec only covers numbers in the input and the params that are `0` or have a magnitude between `2.2250738585072014e-308` and `1.7976931348623157e308`, the range of a 64-bit float. Ergo doesn't control the input or the params, so the spec doesn't say what happens to any other number. An implementation compares such a number and writes it in the report as its runtime does, or fails the check as `unusable` when it can't read or compare the number exactly, like one whose exponent is too long to hold. So reports may differ between implementations. `ergo.rego` compares it exactly up to an exponent of ±1e6, see [OPEN.md](OPEN.md#numbers-with-huge-exponents), and copies it as written, while one in JavaScript reads `1e400` as `Infinity` and `1e-400` as `0`.
+A path written in a check's `meta` or `description` isn't a ref. For now, the `$applies` entry of a `from` line's conditions MUST list only a list or patterns after a phrase like `is in`, `contains all of` or `matches`, a key after `named by` and a piece of `followed by`, so a path that a condition compares with has no entry there.
+
+Follows from:
+
+- [location.refs](#where-a-value-was-read): where each entry was read.
+- [row.parts.outcome](#what-a-row-shows): what an `outcome` holds.
+
+**[value.refs.listed]** A ref that walks a list on the way MUST be listed as [walk.right.inputs](#compare) names and fills a walked path, wherever it is walked: after a phrase like `is in`, by `every`, `some`, `count of` or `sum of`, or on a `for` line. It has no entry of its own as written. The same path read elsewhere in the check without a walk has an entry for that read too.
+
+A ref with `named by` MUST be listed as the path before `named by`, with its whole value and where it was read, wherever it is in the sentence, because the part it picks can differ for each subject. The part each subject picks stays in its row's `inputs`. A key after `named by` that is read from `$params` or `$input` is a ref of its own. When the path before `named by` is missing, `null` or of the wrong type, it is listed as any other ref is.
+
+**[value.number]** Numbers MUST be compared and sorted on every digit, however many they have, wherever Ergo does it: in a check, between the items of a list, for a copy that `distinct` drops and between subject ids. A row MUST get the same answer whatever the other rows hold. A number a message quotes SHOULD keep every digit too.
+
+A number in the policy has at most 15 significant digits, or it's written wrong ([sentence.value.scalar](syntax.md#values)), so only the input and the params hold longer ones. An implementation MUST read them without losing digits, like `JSON.parse` in JavaScript with the `source` it passes to a reviver, or `json.loads` in Python with `parse_float=decimal.Decimal`.
+
+This holds for numbers in the input and the params that are 0 or have a magnitude in the range of a 64-bit float, from 2.2250738585072014e-308 to 1.7976931348623157e308. Ergo doesn't control the input or the params, so for any other number an implementation MAY compare it and write it in the report as its runtime does, like JavaScript's `Infinity` above that range, or fail the check as `unusable` when it can't read or compare it exactly. So reports can differ there.
+
+Known gaps: [OPEN.md](OPEN.md#numbers-with-huge-exponents)
 
 ## What a row shows
 

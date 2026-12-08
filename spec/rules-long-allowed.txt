@@ -62,9 +62,6 @@ sentence.written_wrong.slot
 tally.elapsed
 tally.walk
 tally.whose
-value.equal
-value.number
-value.refs
 walk.failed_items.side
 walk.flaws
 walk.inputs
