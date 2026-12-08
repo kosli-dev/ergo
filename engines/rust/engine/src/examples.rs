@@ -980,11 +980,14 @@ fn varied(
         }
         return (checked, tried);
     }
-    checked.problems.push(format!(
-        "the outcome doesn't agree on {broke} of {} variation{}",
-        variations.len(),
-        if variations.len() == 1 { "" } else { "s" }
-    ));
+    checked.problems.push(if variations.len() == 1 {
+        "the outcome doesn't agree on the variation".to_string()
+    } else {
+        format!(
+            "the outcome doesn't agree on {broke} of {} variations",
+            variations.len()
+        )
+    });
     (checked, tried)
 }
 
