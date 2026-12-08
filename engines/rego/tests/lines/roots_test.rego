@@ -745,7 +745,7 @@ test_an_item_a_count_whose_cant_decide_in_a_sentence_under_a_for_line_is_read_be
 		["count of member of zm whose k is at least 1 is at most x.n", "null", ["member b of zm: k is null"]],
 		["1 plus count of zw whose $params.q is at most k is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
 		["count of zw.k that is at least $params.q is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
-		["count of zw whose k is at least zr is at most x.n", "absent", ["item 1 of zw: zr is missing", "item 2 of zw: zr is missing"]],
+		["count of zw whose k is at least zr is at most x.n", "absent", ["item 1 of zw: zr is missing; item 2 of zw: zr is missing"]],
 		["count of zw whose k is at least x.n is 0", "", []],
 		["count of zw whose k exists is at most x.n", "", []],
 	] {
@@ -809,7 +809,7 @@ test_a_count_whose_that_reads_a_root_before_a_key_the_counted_item_holds_takes_t
 	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is at least $params.m named by key is at most x.n"})
 	ergo._walk_root_flaw(check, subj) == "unusable" with input as names with data.ergo_params as {"m": "s"}
-	ergo._walk_root_msgs(check, subj) == [`$params.m is "s", which isn't an object`, "item 1 of zw: key is missing"] with input as names with data.ergo_params as {"m": "s"}
+	ergo._walk_root_msgs(check, subj) == [`$params.m is "s", which isn't an object; item 1 of zw: key is missing`] with input as names with data.ergo_params as {"m": "s"}
 }
 
 test_a_count_whose_that_reads_a_root_before_a_key_the_counted_item_holds_reads_that_root_when_the_counted_list_is_empty if {
@@ -824,8 +824,8 @@ test_an_item_a_count_that_cant_decide_is_said_once_when_the_walk_to_its_value_al
 	subj := {"xs": []}
 	names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 	every row in [
-		["count of $params.zw.k that is at most zr is at most x.n", [{"k": 1}, 3], ["item 1 of $params.zw: k is 1, which isn't an object", "item 2 of $params.zw is 3, which isn't an object"]],
-		["count of $params.zw.k that is after zr is at most x.n", [{"k": 1}, {"v": 2}], ["item 1 of $params.zw: k is 1, which isn't an object", "item 2 of $params.zw: k is missing"]],
+		["count of $params.zw.k that is at most zr is at most x.n", [{"k": 1}, 3], ["item 1 of $params.zw: k is 1, which isn't an object; item 2 of $params.zw is 3, which isn't an object"]],
+		["count of $params.zw.k that is after zr is at most x.n", [{"k": 1}, {"v": 2}], ["item 1 of $params.zw: k is 1, which isn't an object; item 2 of $params.zw: k is missing"]],
 	] {
 		[assertion, zw, said] := row
 		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": assertion})
@@ -1216,14 +1216,14 @@ test_a_that_that_keeps_an_earlier_alias_it_cant_read_leaves_the_tests_to_the_ali
 	}
 }
 
-test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_as_separate_parts if {
+test_a_sentence_whose_that_keeps_an_earlier_alias_it_cant_read_says_only_the_alias_as_its_second_root if {
 	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
 	c := ergo._for_sentence_conds(check)[0]
-	every row in [[5, "d is 5, which isn't text"], [null, "d is null"]] {
-		[alias, text] := row
+	every row in [[5, "", []], [null, "null", ["\u0002d is null"]]] {
+		[alias, root, texts] := row
 		subj := {"envs": [alias], "xs": [], "tests": [{"kind": "unit"}]}
 		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
-		ergo._second_root(subj, c) == "absent" with input as {"ergo/names": names}
-		ergo._second_root_texts(subj, c, "absent") == [concat("", ["\u0002", text]), "item 1 of tests: e is missing"] with input as {"ergo/names": names}
+		ergo._second_root(subj, c) == root with input as {"ergo/names": names}
+		ergo._second_root_texts(subj, c, root) == texts with input as {"ergo/names": names}
 	}
 }
