@@ -528,7 +528,7 @@ fn every_example_passed_and_a_check_no_example_shows_is_listed_as_missing_and_fa
 passed: nobody approves their own deployment
 missing: no example shows has_ticket of approved failing
 missing: no example shows has_ticket of approved passing
-2 examples: 2 passed, 0 failed, 2 missing
+2 examples: 2 passed, 0 failed, 2 checks without an example
 "#
             .to_string(),
             1
@@ -546,7 +546,7 @@ fn on_a_terminal_a_missing_check_gets_the_fail_mark() {
                 r#"✗ no example shows has_ticket of approved failing
 ✗ no example shows has_ticket of approved passing
 
-∴ 2 examples: 2 passed, 0 failed, 2 missing
+∴ 2 examples: 2 passed, 0 failed, 2 checks without an example
 "#
             ),
             "{text}"
@@ -2441,4 +2441,67 @@ fn a_policy_written_wrong_runs_no_when_example_and_says_so_once() {
     let (text, code) = results_text(&found, None, None);
     assert_eq!(code, 2);
     assert!(text.ends_with("2 examples: not run\n"), "{text}");
+}
+
+fn colour(show: Show) -> Style {
+    Style {
+        color: true,
+        glyphs: true,
+        show,
+    }
+}
+
+#[test]
+fn the_summary_is_green_when_every_example_passed_and_nothing_is_missing() {
+    let (text, code) = text_of(&cli_policy(pass_examples()), Some(&colour(Show::Failed)), Some(3));
+    assert_eq!(code, 0);
+    assert!(
+        text.ends_with("\x1b[1;32m∴ 2 examples: 2 passed, 0 failed\x1b[0m\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_is_yellow_when_every_example_passed_and_a_check_has_no_example() {
+    let (text, code) = text_of(&ticket_policy(pass_examples()), Some(&colour(Show::Failed)), Some(3));
+    assert_eq!(code, 1);
+    assert!(
+        text.ends_with(
+            "\x1b[1;33m∴ 2 examples: 2 passed, 0 failed, 2 checks without an example\x1b[0m\n"
+        ),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_is_red_when_an_example_failed() {
+    let (text, code) = text_of(&cli_policy(fail_examples()), Some(&colour(Show::Failed)), Some(3));
+    assert_eq!(code, 1);
+    assert!(
+        text.ends_with("\x1b[1;31m∴ 2 examples: 1 passed, 1 failed\x1b[0m\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_says_a_check_without_an_example_in_the_singular_for_one() {
+    let found = Results {
+        summary: Summary {
+            examples: 1,
+            passed: 1,
+            failed: 0,
+            missing: 1,
+            findings: 0,
+            not_run: 0,
+        },
+        examples: Vec::new(),
+        missing: vec!["no example shows c of r failing".to_string()],
+        findings: Vec::new(),
+        policy_problems: Vec::new(),
+    };
+    let (text, _) = results_text(&found, None, None);
+    assert!(
+        text.ends_with("1 example: 1 passed, 0 failed, 1 check without an example\n"),
+        "{text}"
+    );
 }
