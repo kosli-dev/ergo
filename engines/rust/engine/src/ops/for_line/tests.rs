@@ -6491,8 +6491,7 @@ fn a_that_that_reads_a_bound_earlier_alias_is_compared_for_that_item_and_not_bef
         );
         assert_eq!(row["cause"], "unusable", "{sentence}");
         assert_eq!(
-            row["message"],
-            "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
+            row["message"], "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
             "{sentence}"
         );
     }
