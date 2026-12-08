@@ -412,7 +412,7 @@ fn engine_rego_runs_a_list_in_reverse_order_and_a_field_that_appears_as_the_rust
     assert_eq!(
         rust,
         (
-            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n      item 2 of commits is {\"sha\": \"b\", \"verified\": true}\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing fails\n  the change changes nothing: every variation is the input as written\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\n4 examples: 1 passed, 3 failed\n".to_string(),
+            "passed: the policy reads the last commit, so the order counts\nfailed: a fails line disagrees when a field the policy never reads appears\n  the outcome doesn't agree on the variation\n  pull_requests[0].approved_at is now added as \"2026-01-01\"\n    the report says pull request 7 passes signed\n      item 2 of commits is {\"sha\": \"b\", \"verified\": true}\n  expected:\n    - signed:\n        - pull request 7 fails signed\nfailed: an order that changes nothing fails\n  the change changes nothing: every variation is the input as written\nfailed: a field that is there doesn't fit\n  the change doesn't fit the input: pull_requests[0].number is already there\n4 examples: 1 passed, 3 failed\n".to_string(),
             1
         )
     );
@@ -553,7 +553,7 @@ fn engine_rego_makes_a_when_line_once_under_the_last_for_alias_it_reads_as_the_r
     assert_eq!(
         rust,
         (
-            "failed: the outer list goes in reverse order once\n  the outcome doesn't agree on 1 of 1 variation\n  pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests is now in reverse order\n    the report says signed is not met\n    no line says pull request 8 fails signed because item 2 of commits: c.verified is false\n    no line says pull request 7 fails signed because item 2 of commits: c.verified is false\n  expected:\n    - signed is met\npassed: each inner list goes in reverse order once\n2 examples: 1 passed, 1 failed\n".to_string(),
+            "failed: the outer list goes in reverse order once\n  the outcome doesn't agree on the variation\n  pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests is now in reverse order\n    the report says signed is not met\n    no line says pull request 8 fails signed because item 2 of commits: c.verified is false\n    no line says pull request 7 fails signed because item 2 of commits: c.verified is false\n  expected:\n    - signed is met\npassed: each inner list goes in reverse order once\n2 examples: 1 passed, 1 failed\n".to_string(),
             1
         )
     );

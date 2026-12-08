@@ -209,6 +209,7 @@ fn test_on_a_terminal_without_colour_writes_no_escape_byte_at_all() {
         stdout: true,
         no_color: false,
         locale: Some("en_US.UTF-8".to_string()),
+        truecolor: false,
     };
     let arguments: Vec<String> = ["test", &policy, "--color", "never", "--show", "all"]
         .iter()
