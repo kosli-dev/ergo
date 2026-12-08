@@ -1205,6 +1205,17 @@ test_a_that_that_reads_an_earlier_alias_says_a_test_with_no_field_as_an_item_and
 	}
 }
 
+test_a_that_that_keeps_an_earlier_alias_it_cant_read_leaves_the_tests_to_the_alias_and_their_own_read if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
+	c := ergo._for_sentence_conds(check)[0]
+	every row in [[5, 0], [null, 0], [true, 0], ["a", 1]] {
+		[alias, undecided] := row
+		subj := {"envs": [alias], "xs": [], "tests": [{"kind": "unit"}]}
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
+		count(ergo._undecided_paths(subj, c)) == undecided with input as {"ergo/names": names}
+	}
+}
+
 test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_as_separate_parts if {
 	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
 	c := ergo._for_sentence_conds(check)[0]
