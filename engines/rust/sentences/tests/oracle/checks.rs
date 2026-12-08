@@ -13109,6 +13109,60 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of d of $params.tests whose kind is \"unit\" is 3",
+        "count of d of $params.tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
+    (
+        "count of d of tests whose kind is \"unit\" is 1",
+        "count of d of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of d that is at least 3 of $input.tests whose kind is \"unit\" is 2",
+        "count of d that is at least 3 of $input.tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of d.n of tests whose kind is \"unit\" is 3",
+        "count of d.n of tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
+    (
+        "count of d.n that is at least 3 of tests whose kind is \"unit\" is 2",
+        "count of d.n that is at least 3 of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of e that is at least 3 of tests whose kind is \"unit\" is at most d",
+        "count of e that is at least 3 of tests whose kind is \"unit\" is at most d",
+        &[],
+        &[],
+    ),
+    (
+        "count of e that is at least d of tests whose kind is \"unit\" is 2",
+        "count of e that is at least d of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of d that is at least 3 of tests whose kind is \"unit\" is 2",
+        "sum of d that is at least 3 of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of e that is at least 3 of tests whose kind is \"unit\" is at most d",
+        "sum of e that is at least 3 of tests whose kind is \"unit\" is at most d",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18211,6 +18265,36 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("some envs as d", "some envs as d", &[], &[]),
+    (
+        "every envs as d, every xs as x",
+        "every envs as d, every xs as x",
+        &[],
+        &[],
+    ),
+    (
+        "every envs as d, every xs, if any, as x",
+        "every envs as d, every xs, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, every envs as d",
+        "every xs as x, every envs as d",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, some envs as d",
+        "every xs as x, some envs as d",
+        &[],
+        &[],
+    ),
+    (
+        "some envs as d, every xs as x",
+        "some envs as d, every xs as x",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
