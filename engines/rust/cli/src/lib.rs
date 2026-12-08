@@ -416,11 +416,16 @@ pub fn run_with(
     terminal: &Terminal,
 ) -> Result<Outcome, Failure> {
     let options = match args::parse(arguments)? {
-        Parsed::Help => return Ok(Outcome::Print(usage(terminal))),
+        Parsed::Help => {
+            let depth = banner::depth(args::color_choice(arguments), terminal);
+            return Ok(Outcome::Print(banner::help(&usage(terminal), depth)));
+        }
         Parsed::Version => {
-            return Ok(Outcome::Print(version::line(
+            let depth = banner::depth(args::color_choice(arguments), terminal);
+            return Ok(Outcome::Print(banner::version_line(
                 env!("CARGO_PKG_VERSION"),
                 option_env!("ERGO_BUILD_COMMIT"),
+                depth,
             )));
         }
         Parsed::Run(options) => options,
