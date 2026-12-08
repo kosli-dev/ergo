@@ -1161,3 +1161,20 @@ test_a_that_that_reads_an_earlier_alias_fails_the_second_root_on_a_test_it_cant_
 		}
 	}
 }
+
+test_a_that_that_reads_an_earlier_alias_names_the_test_it_cant_decide_not_the_check if {
+	every sentence in [
+		"sum of e that is d of tests whose kind is \"unit\" is x",
+		"count of e that is at least d of tests whose kind is \"unit\" is x",
+	] {
+		check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": sentence})
+		c := ergo._for_sentence_conds(check)[0]
+		every row in [[{"e": "x"}, "e is \"x\", which isn't a number"], [{"e": null}, "e is null"], [{"e": {}}, "e is {}, which isn't a number"]] {
+			[test, text] := row
+			subj := {"envs": [5], "xs": [], "tests": [{"kind": "e2e", "e": 1}, object.union({"kind": "unit"}, test)]}
+			names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", 5, "/envs/0")
+			root := ergo._second_root(subj, c) with input as {"ergo/names": names}
+			ergo._second_root_texts(subj, c, root) == [concat("", ["item 2 of tests: ", text])] with input as {"ergo/names": names}
+		}
+	}
+}
