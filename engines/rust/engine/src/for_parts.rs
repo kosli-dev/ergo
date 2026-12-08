@@ -1382,7 +1382,7 @@ fn undecided_alone(line: &For, i: usize, row_inputs: &[Value], ctx: &Ctx) -> Opt
         cause,
         &inputs,
         &[],
-        tally,
+        &for_line::without_an_alias_that(tally, ctx),
         ctx,
     ))
 }

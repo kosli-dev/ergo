@@ -4425,37 +4425,8 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
     said
 }
 
-fn without_an_alias_that(tally: &Tally, ctx: &Ctx) -> Tally {
-    let side = |side: &Side| match side {
-        Side::Plain(_) => side.clone(),
-        Side::Derived(derived) => Side::Derived(super::tally::Derived {
-            terms: derived
-                .terms
-                .iter()
-                .map(|term| match term {
-                    Term::Counted(counted)
-                        if counted.keep.is_some()
-                            && counted
-                                .whose
-                                .iter()
-                                .any(|that| reads_unbound_alias(that, ctx)) =>
-                    {
-                        Term::Counted(super::tally::Counted {
-                            whose: Vec::new(),
-                            ..counted.clone()
-                        })
-                    }
-                    other => other.clone(),
-                })
-                .collect(),
-            ..derived.clone()
-        }),
-    };
-    Tally {
-        left: side(&tally.left),
-        right: tally.right.as_ref().map(side),
-        ..tally.clone()
-    }
+pub(crate) fn without_an_alias_that(tally: &Tally, ctx: &Ctx) -> Tally {
+    tally.without_that(|that| reads_unbound_alias(that, ctx))
 }
 
 fn sentence_root_clauses(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<Clause> {

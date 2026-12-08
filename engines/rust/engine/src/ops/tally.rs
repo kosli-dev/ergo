@@ -1886,6 +1886,21 @@ pub fn derived_clauses(derived: &Derived, ctx: &Ctx) -> Vec<Vec<Clause>> {
 }
 
 impl Tally {
+    /// The check with the `that` of each `count of` or `sum of` a field left
+    /// out when `reads` says it reads something that isn't there yet.
+    #[must_use]
+    pub fn without_that(&self, reads: impl Fn(&Check) -> bool) -> Tally {
+        let side = |side: &Side| match side {
+            Side::Plain(_) => side.clone(),
+            Side::Derived(derived) => Side::Derived(derived.without_that(&reads)),
+        };
+        Tally {
+            left: side(&self.left),
+            right: self.right.as_ref().map(side),
+            ..self.clone()
+        }
+    }
+
     /// Returns true when it reads a `count of` or a `sum of`, like
     /// `count of rs whose v is "a" is 1`.
     #[must_use]
