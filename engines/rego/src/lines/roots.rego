@@ -175,10 +175,13 @@ _walked_state_of(x, w, states) := "unusable" if {
 	_m_leaf_needs(x, [_walk_value(e.v, e, w) | some e in w.items])
 }
 
-_walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | some x in _walk_stop(w)}) | {st | some e in items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in items], subj, "read")) if {
+_walked_tally_states(subj, y) := ({x.cause | some x in r.fails} | {st | some e in r.items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in r.items], subj, "read")) if {
 	f := _basic_form(y)
+	r := _that_read(subj, y)
+}
+
+_that_read(subj, y) := {"fails": array.concat(w.fails, _walk_stop(w)), "items": _walked_tally_items(y, w)} if {
 	w := _root_tally_walk(subj, y)
-	items := _walked_tally_items(y, w)
 }
 
 _root_tally_walk(subj, y) := _tally_walk(subj, object.union(y, {"kept": object.union(y.kept, {"path": _kept_root(y)})})) if {
@@ -228,9 +231,9 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 	some y in sort(ys)
 	_worst_of(_walked_tally_states(subj, y) & _failed_read_states) == st
 	f := _basic_form(y)
-	w := _root_tally_walk(subj, y)
+	r := _that_read(subj, y)
 	roots := _dotted_roots([y[f]])
-	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in array.concat(w.fails, _walk_stop(w))], [z | some e in _walked_tally_items(y, w); some z in _m_tally_item(f, e, roots)])
+	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in r.fails], [z | some e in r.items; some z in _m_tally_item(f, e, roots)])
 	x[0] == st
 ]
 
