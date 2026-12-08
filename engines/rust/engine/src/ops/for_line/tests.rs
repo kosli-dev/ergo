@@ -6334,6 +6334,60 @@ fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_said_befor
 }
 
 #[test]
+fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_said_before_any_item_when_only_the_that_reads_the_alias()
+ {
+    use crate::cause::Cause;
+    let tests = json!([{"kind": "unit", "d": 1, "e": 1}, {"kind": null, "d": 1, "e": 1}]);
+    let untold = json!([{"kind": "unit", "d": 1, "e": 1}, {"d": 1, "e": 1}]);
+    let null = (Cause::Null, "item 2 of tests: kind is null".to_string());
+    let absent = (
+        Cause::Absent,
+        "item 2 of tests: kind is missing".to_string(),
+    );
+    for (sentence, listed, said) in [
+        (
+            "count of d that is at least 3 of tests whose kind is \"unit\" is 2",
+            &tests,
+            &null,
+        ),
+        (
+            "sum of d that is at least 3 of tests whose kind is \"unit\" is 2",
+            &tests,
+            &null,
+        ),
+        (
+            "count of d.n that is at least 3 of tests whose kind is \"unit\" is 2",
+            &tests,
+            &null,
+        ),
+        (
+            "count of e that is at least d of tests whose kind is \"unit\" is 2",
+            &tests,
+            &null,
+        ),
+        (
+            "count of d that is at least 3 of tests whose kind is \"unit\" is 2",
+            &untold,
+            &absent,
+        ),
+        (
+            "count of e that is at least d of tests whose kind is \"unit\" is 2",
+            &untold,
+            &absent,
+        ),
+    ] {
+        for envs in [json!([]), json!([5]), json!([null]), json!(["x"])] {
+            let found = undecided_before_any_item(
+                "every envs, if any, as d",
+                sentence,
+                json!({"envs": envs, "tests": listed}),
+            );
+            assert_eq!(found, vec![said.clone()], "{sentence} with {envs}");
+        }
+    }
+}
+
+#[test]
 fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_not_said_before_any_item_when_the_whose_reads_the_alias()
  {
     let found = undecided_before_any_item(
