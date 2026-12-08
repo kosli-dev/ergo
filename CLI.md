@@ -267,7 +267,9 @@ A sentence that doesn't parse gives only `doesn't parse` in the report, from bot
 ∴ not compliant
 ```
 
-The first line of `ergo --help` and of the usage printed for a call with no arguments has the therefore sign, or `->` when the locale isn't UTF-8. `--version`, the JSON and the outcome lines and the violations never do, and have no colour.
+The first line of `ergo --help` and of the usage printed for a call with no arguments has the therefore sign, or `->` when the locale isn't UTF-8. The JSON and the outcome lines and the violations never do, and have no colour.
+
+The banner is the one place with the Ergo mark, `[∴]`. On a terminal, `ergo --version` prints `[∴] ergo <version> (commit ...)` and `ergo --help` starts with `[∴] ergo: what follows from the evidence`, in place of the plain therefore sign. The brackets are cream (`#F7F7F0`, white in 256 colours), the square behind the ∴ is lime (`#DEFE6D`, colour 191 in 256 colours) and the dots are dark (`#090F19`, black in 256 colours). It uses these 24-bit values when `COLORTERM` is `truecolor` or `24bit`, and the 256-colour ones otherwise. It follows the colour and glyph rules above: `--color never`, `NO_COLOR` without `--color always`, a pipe without `--color always` and a locale that isn't UTF-8 all give the plain text, `ergo <version> (commit ...)` and the plain first line of the usage. The mark is never in `ergo test`, in a report or in `--format outcome`, and the therefore sign of the `ergo test` summary has the colour of the summary, so the lime is never read as a pass.
 
 ## Test a policy with examples (experimental)
 
@@ -521,7 +523,7 @@ Step 6 and the sections after it show what `ergo test` prints for a policy that 
 
 When the policy exists and has no examples, run it on an input and paste what it prints under `outcome:`. `ergo report --format outcome` prints a report as outcome lines in YAML. A pasted `because` pins the exact wording of the message, so a change of wording fails the example. Write `with cause` in its place to pin only the reason. With the policy below in `policy.yaml`, and `deployments.json` holding:
 
-<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test role=file path=deployments.json -->
+<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test,cli-test-all role=file path=deployments.json -->
 
 ```json
 {
@@ -549,7 +551,7 @@ When the policy exists and has no examples, run it on an input and paste what it
 
 Each example keeps only the lines it is about. Here is the policy with two examples:
 
-<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test role=file path=policy.yaml normalise=ergo_spec -->
+<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test,cli-test-all role=file path=policy.yaml normalise=ergo_spec -->
 
 ```yaml
 ergo_spec: v0.9
@@ -599,7 +601,11 @@ passed: nobody approves their own deployment
 2 examples: 2 passed, 0 failed
 ```
 
-On a terminal, or with `--color always`, `ergo test` marks its lines as [`--format pretty`](#a-view-for-a-terminal) does, with the same colour and glyph rules. It lists the failed examples and the missing checks, each marked as failed, then an empty line and a summary that starts with the therefore sign, and `--show all` lists every example, with the name of its input in brackets when it uses one from `tests.inputs`, and under a passed example the lines of the report that its outcome covers. The summary is red when an example failed, yellow when every example passed but a check has no example, and green when every example passed and nothing is missing, so the exit code and the colour say the same. With `--show all`, `ergo test policy.yaml` on a terminal prints:
+On a terminal, or with `--color always`, `ergo test` marks its lines as [`--format pretty`](#a-view-for-a-terminal) does, with the same colour and glyph rules. It lists the failed examples and the missing checks, each marked as failed, then an empty line and a summary that starts with the therefore sign, and `--show all` lists every example, with the name of its input in brackets when it uses one from `tests.inputs`, and under a passed example the lines of the report that its outcome covers. The summary is red when an example failed, yellow when every example passed but a check has no example, and green when every example passed and nothing is missing, so the exit code and the colour say the same. With `--show all`, `ergo test policy.yaml` on a terminal prints the lines below, which are from a real run with `--color always` and the colour codes taken out:
+
+<!-- ergo-run: cli-test-all role=command run=`LC_ALL=C.UTF-8 ergo test policy.yaml --show all --color always | perl -pe 's/\e\[[0-9;]*m//g'` -->
+
+<!-- ergo-run: cli-test-all role=output -->
 
 ```
 ✓ a deployment needs an approver
