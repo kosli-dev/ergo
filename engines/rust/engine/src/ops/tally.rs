@@ -351,7 +351,10 @@ impl Tally {
             if !reads_hidden(&unread) {
                 let worked = work_derived(&unread, ctx);
                 if worked.result.is_err() {
-                    entries.extend(worked.entries.into_iter().take(1));
+                    entries.extend(worked.entries.into_iter().take(1).map(|entry| Input {
+                        locations: Vec::new(),
+                        ..entry
+                    }));
                 }
             }
         }
