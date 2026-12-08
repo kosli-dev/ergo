@@ -265,7 +265,7 @@ tests:
 passed: nobody approves their own deployment
 missing: no example shows approver_set of approved failing
 missing: no example shows approver_set of approved passing
-1 example: 1 passed, 0 failed, 2 missing
+1 example: 1 passed, 0 failed, 2 checks without an example
 ```
 
 An example keeps only the lines it is about. The `missing` lines say that no example shows `approver_set` failing or passing, so you know what the examples leave untested, and each one fails the run. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
