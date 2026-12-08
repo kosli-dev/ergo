@@ -39,7 +39,8 @@ _named_root_states(subj, c) := (_plain_root_states(subj, c) | {st |
 }
 
 _undecided_tallies(subj, c) := {y |
-	some y in _line_tallies(c)
+	some t in _line_tallies(c)
+	some y in _undecided_forms(t)
 	object.get(y, "whose", []) != []
 	p := y[_basic_form(y)]
 	is_array(p)
@@ -48,9 +49,20 @@ _undecided_tallies(subj, c) := {y |
 	_reads_unbound_alias(c)
 	not _tally_root_failed(subj, c, p)
 	not _whose_reads_unbound(y)
-	not _adds_alias(y)
 	_undecided_states(subj, y) != set()
 }
+
+_undecided_forms(t) := [_kept_form(t)] if _adds_alias(t)
+
+else := [t, _kept_form(t)] if is_object(t.kept)
+
+else := [t]
+
+_kept_form(t) := {"count_of": _kept_root(t), "whose": t.kept.whose, "text": t.text}
+
+_kept_root(t) := _rooted_side(t.kept.path) if t[_basic_form(t)][0] == _root_marker
+
+else := t.kept.path
 
 _undecided_states(subj, y) := {cause |
 	w := _tally_walk(subj, y)
