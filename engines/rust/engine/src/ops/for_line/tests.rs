@@ -6467,6 +6467,38 @@ fn a_that_that_reads_the_alias_reads_only_the_field_before_any_item() {
 }
 
 #[test]
+fn a_that_that_reads_a_bound_earlier_alias_is_compared_for_that_item_and_not_before_any_item() {
+    let subject = json!({"envs": [5], "xs": [], "tests": [{"kind": "unit", "e": "x"}]});
+    for sentence in [
+        "sum of e that is d of tests whose kind is \"unit\" is x",
+        "count of e that is at least d of tests whose kind is \"unit\" is x",
+    ] {
+        assert_eq!(
+            faults_before_any_item(
+                "every envs as d, every xs, if any, as x",
+                sentence,
+                subject.clone(),
+                json!({}),
+            ),
+            vec![],
+            "{sentence}"
+        );
+        let row = row_with(
+            "every envs as d, every xs, if any, as x",
+            json!(sentence),
+            subject.clone(),
+            json!({}),
+        );
+        assert_eq!(row["cause"], "unusable", "{sentence}");
+        assert_eq!(
+            row["message"],
+            "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
 fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_not_said_before_any_item_when_the_whose_reads_the_alias()
  {
     let found = undecided_before_any_item(
