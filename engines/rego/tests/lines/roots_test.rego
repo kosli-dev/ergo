@@ -510,6 +510,34 @@ test_a_walked_sum_of_a_field_named_like_the_line_alias_never_reads_its_kept_item
 	}
 }
 
+test_a_count_or_sum_of_a_field_in_front_of_a_list_says_up_front_the_items_its_whose_cannot_decide_when_the_whose_reads_no_alias if {
+	tests := [{"kind": "unit", "d": 1, "e": 1}, {"kind": null, "d": 1, "e": 1}]
+	untold := [{"kind": "unit", "d": 1, "e": 1}, {"d": 1, "e": 1}]
+	null_said := ["item 2 of tests: kind is null"]
+	every row in [
+		[`sum of d of tests whose kind is "unit" is 10`, tests, {}, "null", null_said],
+		[`count of d of tests whose kind is "unit" is 0`, tests, {}, "null", null_said],
+		[`count of distinct d of tests whose kind is "unit" is 0`, tests, {}, "null", null_said],
+		[`sum of d.n of tests whose kind is "unit" is 10`, tests, {}, "null", null_said],
+		[`sum of d that is at least 3 of tests whose kind is "unit" is 10`, tests, {}, "null", null_said],
+		[`sum of e of tests whose kind is "unit" is at most d`, tests, {}, "null", null_said],
+		[`count of tests whose kind is "unit" is at most d`, tests, {}, "null", null_said],
+		[`sum of d of tests whose kind is "unit" is 10`, untold, {}, "absent", ["item 2 of tests: kind is missing"]],
+		[`sum of d of $params.tests whose kind is "unit" is 10`, [], {"tests": tests}, "null", ["item 2 of $params.tests: kind is null"]],
+		[`sum of e of tests whose kind is d is 10`, tests, {}, "", []],
+		[`sum of d of tests whose kind is "unit" is 10`, [{"kind": "unit", "d": 1}], {}, "", []],
+	] {
+		[sentence, listed, params, flaw, said] := row
+		every envs in [[], [5]] {
+			subj := {"envs": envs, "tests": listed}
+			names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+			check := ergo._s_written_check({"for": "every envs, if any, as d", "assert": sentence})
+			ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params
+			ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params
+		}
+	}
+}
+
 test_a_walked_count_or_sum_under_a_for_line_says_up_front_only_the_items_its_that_reads_with_no_alias_of_the_line if {
 	every row in [
 		["count of zw.k that exists is at most x.n", {"zw": [{"k": 1}, {"v": 2}]}, "", []],
