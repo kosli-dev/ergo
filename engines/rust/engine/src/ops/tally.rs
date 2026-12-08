@@ -64,9 +64,14 @@ pub struct Counted {
     pub distinct: bool,
     pub whose: Vec<Check>,
     pub keep: Option<Keep>,
+    pub uncompared: bool,
 }
 
 impl Counted {
+    fn waits(&self, item: &walk::WalkItem) -> bool {
+        self.uncompared && item.end.is_some()
+    }
+
     /// The `for` alias a `count of` or `sum of` reads for each kept item,
     /// when the field in front of its list is named like that alias.
     pub fn read_alias(&self) -> Option<&Path> {
@@ -109,6 +114,7 @@ impl Derived {
                     {
                         Term::Counted(Counted {
                             whose: Vec::new(),
+                            uncompared: true,
                             ..counted.clone()
                         })
                     }
@@ -978,7 +984,10 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             }
         }
         any_undecided |= undecided;
-        if undecided || verdicts.iter().any(|(_, cause)| *cause == Cause::Value) {
+        if undecided
+            || verdicts.iter().any(|(_, cause)| *cause == Cause::Value)
+            || counted.waits(item)
+        {
             continue;
         }
         match &alias {
@@ -1494,6 +1503,7 @@ fn lower_counted(
             distinct: derived.distinct,
             whose,
             keep,
+            uncompared: false,
         })
     }))
 }
@@ -2228,7 +2238,7 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                 .whose
                 .iter()
                 .all(|check| walk::focus_verdict(check, item, &at, &focus).0.cause != Cause::Value);
-            if undecided || !kept {
+            if undecided || !kept || counted.waits(item) {
                 continue;
             }
             if alias.is_some() {
