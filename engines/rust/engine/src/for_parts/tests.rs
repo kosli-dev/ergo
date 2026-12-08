@@ -431,10 +431,7 @@ fn a_test_the_whose_of_a_count_cannot_decide_is_the_only_item_said_before_any_it
         assert_eq!(
             said,
             vec![
-                format!(
-                    "assertion {assertion} [null] \"\" ({} null)",
-                    json!(side)
-                ),
+                format!("assertion {assertion} [null] \"\" ({} null)", json!(side)),
                 "  item item 2 of tests [null] \"kind is null\" (\"tests[1].kind\" \"null\")"
                     .to_string(),
             ],
