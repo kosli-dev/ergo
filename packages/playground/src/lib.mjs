@@ -1,65 +1,5 @@
+import { makePool, WORKER_FAILED, addExample } from "@kosli/ergo-runner";
 import { stringify } from "yaml";
-
-/** Turns an RFC 3339 time into its exact number of nanoseconds, as a raw JSON number. Throws when the browser can't hold such a number exactly. */
-export const parseTime = (v) => {
-  if (!JSON.rawJSON) throw new Error("this browser can't hold a time in nanoseconds exactly, so compare_time can't run here");
-  const [, time, fraction = "", zone] = /^(.{19})(?:\.(\d+))?(.*)$/.exec(v);
-  return JSON.rawJSON(String(BigInt(Date.parse(time + zone)) / 1000n * 1000000000n + BigInt(fraction.padEnd(9, "0").slice(0, 9))));
-};
-
-/** Wraps an evaluate function so it returns the first result, or `null` when there is none. */
-export const makeRunner = (evaluate) => (doc) => {
-  const out = evaluate(doc);
-  return out?.length && out[0].result !== undefined ? out[0].result : null;
-};
-
-/** Builds the bytes of the document the report is made from: `{"input": ..., "policy": ..., "params": ...}`. The input and the params stay as typed, so big numbers aren't rounded. */
-export const reportDocument = (inputText, policy, paramsText) =>
-  new TextEncoder().encode(`{"input":${inputText.trim()},"policy":${JSON.stringify(policy)},"params":${paramsText.trim()}}`).buffer;
-
-const NUMBER = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/y;
-
-const decimal = (text) => {
-  const m = /^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/.exec(text);
-  if (!m) return null;
-  const digits = (m[2] + (m[3] ?? "")).replace(/^0+/, "");
-  const exponent = Number(m[4] ?? 0) - (m[3] ?? "").length;
-  const trimmed = digits.replace(/0+$/, "");
-  if (!trimmed) return "0";
-  return `${m[1]}${trimmed}e${exponent + digits.length - trimmed.length}`;
-};
-
-/**
- * Lists the numbers in a JSON text that a JavaScript number can't hold exactly. Numbers inside strings are ignored.
- *
- * @example
- * unroundable('{"a":0.1,"b":12345678901234567890}') // ["12345678901234567890"]
- */
-export const unroundable = (text) => {
-  const found = [];
-  let i = 0;
-  while (i < text.length) {
-    const ch = text[i];
-    if (ch === '"') {
-      i++;
-      while (i < text.length && text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
-      i++;
-      continue;
-    }
-    if (ch === "-" || (ch >= "0" && ch <= "9")) {
-      NUMBER.lastIndex = i;
-      const m = NUMBER.exec(text);
-      if (m) {
-        const n = Number(m[0]);
-        if (!Number.isFinite(n) || decimal(m[0]) !== decimal(String(n))) found.push(m[0]);
-        i += m[0].length;
-        continue;
-      }
-    }
-    i++;
-  }
-  return found;
-};
 
 /** Writes a count with its word, in the plural unless the count is 1. `plural(2, "check")` is `2 checks`. */
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -215,51 +155,118 @@ export const docGroups = (nodes) => {
   return out;
 };
 
-/** Reads JSON text. Returns `{ok: true, value}`, or `{ok: false, message}` with a message that names what was being read (`what`). Never throws. */
-export const parseJson = (text, what) => {
-  let value;
-  try {
-    value = JSON.parse(text);
-  } catch (e) {
-    return { ok: false, message: `The ${what} isn't valid JSON yet. ${e.message}` };
-  }
-  return { ok: true, value };
+const entries = (value) => (value && typeof value === "object" && !Array.isArray(value) ? Object.values(value) : []);
+
+/** Counts the requirements of a policy and the checks under them, for the top of the page. Counts nothing where the policy has no object to count in. */
+export const policyCounts = (policy) => {
+  const requirements = entries(policy?.requirements);
+  return { requirements: requirements.length, checks: requirements.reduce((n, r) => n + entries(r?.checks).length, 0) };
 };
 
-const subjectLabel = (subject) => {
-  const parents = Object.entries(subject.in ?? {}).map(([k, v]) => `${k} ${JSON.stringify(v)}`);
-  return [JSON.stringify(subject.id), ...(parents.length ? [`in ${parents.join(", ")}`] : [])].join(" ");
+/** The state of a view's run before any run, or after one was stopped or is tried again: no key, not running, no result. */
+export const IDLE = Object.freeze({ key: null, running: false, found: null, message: null });
+
+/** The state of a view's run that has just started for `key`, the text and engine it runs on. */
+export const startRun = (key) => ({ key, running: true, found: null, message: null });
+
+/** The state after the run for `key` ends with `outcome`, `{found}`, `{message}` or `{aborted: true}`. It changes nothing when `state` is a run for another key or has already ended, and a stopped run leaves `IDLE`. */
+export const settled = (state, key, outcome) => {
+  if (state.key !== key || !state.running) return state;
+  if (outcome.aborted) return IDLE;
+  return { key, running: false, found: outcome.found ?? null, message: outcome.message ?? null };
 };
 
-/** Turns a report into one table per requirement: its status, the checks, a row for each subject with a cell for each check (`passed` and `cause`), and the results that belong to no subject under `general`. */
-export const reportTables = (report) => {
-  const rows = report?.results ?? [];
-  return Object.entries(report?.requirements ?? {}).map(([name, requirement]) => {
-    const mine = rows.filter((r) => r.requirement === name);
-    const checks = [];
-    const subjects = [];
-    const general = [];
-    for (const row of mine) {
-      const cell = { passed: row.passed === true, cause: String(row.cause ?? "") };
-      if (row.subject?.id === null || row.subject?.id === undefined) {
-        general.push({ check: row.check, ...cell });
-        continue;
-      }
-      if (!checks.includes(row.check)) checks.push(row.check);
-      const label = subjectLabel(row.subject);
-      const open = subjects.find((s) => s.subject === label && !(row.check in s.cells));
-      if (open) open.cells[row.check] = cell;
-      else subjects.push({ subject: label, cells: { [row.check]: cell } });
+/** Whether a view must start a run for `key`: no run or result in `state` has that key. */
+export const needsRun = (state, key) => state.key !== key;
+
+/** Whether a run in `state` is still out for another key than `key`, so its text or engine changed and it must be stopped. */
+export const stale = (state, key) => state.running && state.key !== key;
+
+/** Whether the run in `state` ended because its worker failed, so a Try again button can set it back to `IDLE` and run the same text again. */
+export const canRetry = (state) => !state.running && state.message === WORKER_FAILED;
+
+/** The outcome a Report panel run settles with, from what building the report gave, `made`: `{message: WORKER_FAILED}` when the worker failed while it built the report or its outcome lines, so `canRetry` offers Try again, and `{found: made}` otherwise. */
+export const reportOutcome = (made) => (made.message === WORKER_FAILED || made.lines?.message === WORKER_FAILED ? { message: WORKER_FAILED } : { found: made });
+
+/** What Add as example writes, from the values `taken` before its report was built, `{yaml, inputText, paramsText}`, the YAML in the page now, `currentYaml`, and the outcome lines, `outcomeText`: what `addExample` gives for the YAML, or `{ok: false, message}` when the YAML changed since it was taken, because the outcome lines were worked out from the taken policy. */
+export const exampleFor = (taken, currentYaml, outcomeText) => {
+  if (currentYaml !== taken.yaml) return { ok: false, message: "The YAML changed while the example was being made, so it wasn't added. Click Add as example again." };
+  return addExample(currentYaml, { inputText: taken.inputText, paramsText: taken.paramsText, outcomeText });
+};
+
+/** The text of a run that is out: checking the examples when `vary` is `"none"`, and otherwise trying other inputs, with `progress`, `{done, total}`, when it has come. */
+export const runningText = (vary, progress) => {
+  if (vary === "none") return "Checking the examples...";
+  return progress ? `Trying other inputs... ${progress.done} of ${progress.total}` : "Trying other inputs...";
+};
+
+/** The notice the Examples view shows when the engines run on this thread because no worker could start. */
+export const NO_WORKERS = "This browser couldn't start background workers, so the page may pause while it checks the examples.";
+
+const workerSpawn = (makeWorker, onAnswer, first) => (onMessage, onError) => {
+  const worker = makeWorker();
+  worker.onmessage = (event) => {
+    onAnswer();
+    onMessage(event.data);
+  };
+  worker.onerror = onError;
+  worker.onmessageerror = onError;
+  const send = (message) => {
+    try {
+      worker.postMessage(message);
+    } catch {
+      onError();
     }
-    return {
-      name,
-      status: requirement.status ?? "",
-      checks,
-      rows: subjects,
-      general,
-    };
-  });
+  };
+  if (!first) return { post: send, terminate: () => worker.terminate() };
+  let sent = first.then(send);
+  return { post: (message) => (sent = sent.then(() => send(message))), terminate: () => worker.terminate() };
 };
 
-/** Says whether the YAML box must keep what the user typed: true while the problems of the last YAML edit are not empty. */
-export const keepsRefusedYaml = (problems) => problems.length > 0;
+/**
+ * Gives `{pool, notice}`: `pool` runs each job on a worker from `makeWorker()`, through `makePool`, and `notice()` is `NO_WORKERS` once the jobs run on this thread, or `null`. When `makeWorker` throws, or the worker fails before it ever answered, as a worker blocked by the page's Content Security Policy does, the job and every job after it run on `onThread()`, a pool like `inThreadPool`. When a job moves to this thread, `onMove()` is called once, after `notice()` gives `NO_WORKERS`, so a view drawn before can show it. A worker that fails after it answered once, or can't take a job's message, fails that job with kind `"worker"`, and the next job starts a new worker.
+ *
+ * `options.size` is how many workers the pool runs, one when left out, and `options.first`, when given, is a promise of the message each worker gets before any job, like `{wasm}` with the modules from `compileWasm`, so a worker that starts later, or replaces one, gets the same modules and compiles nothing.
+ */
+export const choosePool = (makeWorker, onThread, onMove = () => {}, { size = 1, first } = {}) => {
+  let answered = false;
+  let thread = null;
+  const toThread = () => (thread ??= onThread());
+  let workers;
+  try {
+    workers = makePool(workerSpawn(makeWorker, () => (answered = true), first), size);
+  } catch {
+    toThread();
+  }
+  const run = async (job, signal) => {
+    if (thread) return thread.run(job, signal);
+    try {
+      return await workers.run(job, signal);
+    } catch (e) {
+      if (e.kind !== "worker" || e.message !== WORKER_FAILED || answered) throw e;
+      if (thread) return thread.run(job, signal);
+      toThread();
+      onMove();
+      return thread.run(job, signal);
+    }
+  };
+  return {
+    pool: {
+      get size() {
+        return thread ? thread.size : workers.size;
+      },
+      run,
+    },
+    notice: () => (thread ? NO_WORKERS : null),
+  };
+};
+
+/** Whether trying other inputs can say more than the first run: it can't when that run says not run. */
+export const canVary = (found) => !(found.summary.not_run > 0);
+
+export const varyNotice = (found) => {
+  const { failed, missing, findings, not_run: notRun = 0 } = found.summary;
+  if (findings > 0 || notRun > 0) return null;
+  if (failed > 0 || missing > 0) return "Findings are shown when every example passes and none is missing.";
+  return "No findings: the examples held on every other input.";
+};

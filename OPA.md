@@ -79,9 +79,9 @@ The report is the one the [README](README.md#the-report) shows, and its `engine`
   "compliant": false,
   "engine": {
     "name": "ergo-rego",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
-  "ergo": "v0.9-dev",
+  "ergo": "v0.10-dev",
   ...
 }
 ```
@@ -162,7 +162,7 @@ Params are the third argument to `ergo.report`. Ergo doesn't look for them anywh
 `ergo.rego` compares numbers in the input and the params on every digit, however many they have. OPA on its own treats some decimals as the same when they only differ after the 15th significant digit, like `1234567890.1209567890` and `1234567890.1209567990`, so Ergo checks the digits itself whenever OPA says two numbers are equal. With this policy and these params:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   row:
     from: rows
@@ -216,14 +216,14 @@ The `ergo` command prints that as a `hint:` line, with either engine. The hint c
 
 ## Compiling a policy
 
-**Experimental:** `ergo.compile` may change or go away in any version of Ergo.
+The output of `ergo.compile` only works with the exact `ergo.rego` that made it, and it can change between versions, so don't keep it across an upgrade. The function itself stays.
 
 `ergo.report` reads every sentence of the policy each time it runs. When the same policy runs many times, like in a test suite, you can do that once with `ergo.compile(policy)`, save what it returns as JSON, and pass that to `ergo.report` in place of the policy. The report is the same. This is Ergo's own step, not OPA's: OPA still compiles `ergo.rego` as usual.
 
 Treat a compiled policy like a compiler's object file. Make it in the build that uses it, don't commit it, and make it again whenever the policy or your copy of `ergo.rego` changes. Its shape is Ergo's own and changes between versions. A compiled policy holds the `engine` that compiled it, the same name and version a report gives. When it's missing or isn't the one running, `ergo.report` reads the policy the compiled one came from and fails every requirement's `$well_formed` row with an input like:
 
 ```json
-{"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.8.1-dev"], "locations": []}
+{"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.9.1-dev"], "locations": []}
 ```
 
 or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Ergo reads a compiled policy as written and trusts it. One with a top-level field missing, except `engine`, fails like a policy Ergo can't read: `ergo/compiled` is then a top-level field a policy doesn't take, so the row lists `policy "ergo/compiled"` with `["unknown field"]`, next to `policy ergo_spec` and `requirements`, both `["missing"]`. One that was edited by hand or by a tool gives no guarantee, and the only protection is outside Ergo, like a hash of the file that the build checks. Compiling a compiled policy gives it back unchanged, even one from another engine.
@@ -231,7 +231,7 @@ or `["missing"]` when the compiled policy has no `engine`. That only tells relea
 A `make` rule keeps it fresh, since it runs again when either file changes. With this `policy.yaml`:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   deployment:
     from: deployments
@@ -300,7 +300,7 @@ The [reference](REFERENCE.md#policies-written-before-01) says what spec 0.1 stop
 
 ### Moving a policy to sentences
 
-`ergo.as_sentences(policy)` rewrites a policy written the old way into sentences, wherever a sentence reads back as exactly what was written. It always sets `ergo_spec: v0.9-dev` on what it returns. Anything it can't rewrite stays as it was, and under 0.1 that is written wrong, so you rewrite those parts by hand. With this `policy.yaml`:
+`ergo.as_sentences(policy)` rewrites a policy written the old way into sentences, wherever a sentence reads back as exactly what was written. It always sets `ergo_spec: v0.10-dev` on what it returns. Anything it can't rewrite stays as it was, and under 0.1 that is written wrong, so you rewrite those parts by hand. With this `policy.yaml`:
 
 <!-- ergo-run: as-sentences role=file path=policy.yaml -->
 ```yaml
@@ -334,7 +334,7 @@ prints:
 
 <!-- ergo-run: as-sentences role=output -->
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 requirements:
   approved:
     checks:

@@ -1,6 +1,6 @@
 [package]
 name = "ergo-policy-engine"
-description = "Experimental: builds Ergo reports"
+description = "Builds Ergo reports"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,7 +11,7 @@ keywords = ["ergo", "policy", "compliance", "evidence", "report"]
 categories = ["development-tools"]
 
 [dependencies]
-ergo-policy-sentences = { path = "../sentences", version = "0.6.1-dev" }
+ergo-policy-sentences = { path = "../sentences", version = "0.8.0-dev" }
 regex = "1"
 saphyr-parser = "0.4"
 serde_json = { version = "1", features = ["arbitrary_precision"] }

@@ -1,5 +1,6 @@
 //! Experimental: turns a report into outcome lines, the form a policy's examples write what they expect in.
 
+use crate::Shape;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 
@@ -64,7 +65,7 @@ pub fn read_id(text: &str) -> Option<(Value, &str)> {
     (end > 0).then(|| (word_value(&text[..end]), &text[end..]))
 }
 
-/// A check line, read: `<subject> <id> passes <check>`, or `fails <check>` with an optional `because <message>`.
+/// A check line, read: `<subject> <id> passes <check>`, or `fails <check>`, which may carry `with cause <cause>` before the optional `because <message>`.
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct CheckLine {
     /// The subject's name, as the policy writes it.
@@ -75,6 +76,8 @@ pub struct CheckLine {
     pub passes: bool,
     /// The check's name.
     pub check: String,
+    /// The cause after `with cause`, if the line has one.
+    pub cause: Option<String>,
     /// The message after `because`, if the line has one.
     pub because: Option<String>,
     /// The type and id of each subject the line names after `in`, parent first.
@@ -159,19 +162,61 @@ fn verb(rest: &str) -> Option<(bool, &str)> {
     }
 }
 
+const CAUSES: [&str; 6] = [
+    "not_an_object",
+    "ambiguous",
+    "unusable",
+    "absent",
+    "null",
+    "value",
+];
+
+type Named<'a> = (&'a str, Option<String>, Option<String>);
+
+fn cause_named(said: &str) -> Result<(String, Option<String>), Option<String>> {
+    let (word, because) = match said.split_once(" because ") {
+        Some((word, because)) => (word, Some(because.to_string())),
+        None => (said, None),
+    };
+    if CAUSES.contains(&word) {
+        Ok((word.to_string(), because))
+    } else {
+        Err(Some(
+            "it names no cause after with cause: write not_an_object, ambiguous, unusable, absent, null or value".to_string(),
+        ))
+    }
+}
+
 fn check_named<'a>(
     rest: &str,
     passes: bool,
     checks: &[&'a str],
-) -> Option<(&'a str, Option<String>)> {
-    longest_first(checks).into_iter().find_map(|check| {
-        if rest == check {
-            Some((check, None))
-        } else {
-            let because = rest.strip_prefix(check)?.strip_prefix(" because ")?;
-            (!passes).then(|| (check, Some(because.to_string())))
+) -> Result<Named<'a>, Option<String>> {
+    for check in longest_first(checks) {
+        let Some(after) = rest.strip_prefix(check) else {
+            continue;
+        };
+        if after.is_empty() {
+            return Ok((check, None, None));
         }
-    })
+        if after == " with cause" || after.starts_with(" with cause ") {
+            if passes {
+                return Err(Some(
+                    "a line that passes has no cause, so with cause goes only after fails"
+                        .to_string(),
+                ));
+            }
+            let said = after.strip_prefix(" with cause ").unwrap_or_default();
+            let (cause, because) = cause_named(said)?;
+            return Ok((check, Some(cause), because));
+        }
+        if let Some(because) = after.strip_prefix(" because ")
+            && !passes
+        {
+            return Ok((check, None, Some(because.to_string())));
+        }
+    }
+    Err(None)
 }
 
 fn names_applies(rest: &str) -> bool {
@@ -197,6 +242,7 @@ fn read_with_id(
         id: Some(id.clone()),
         passes,
         check: check.to_string(),
+        cause: None,
         because: because.map(str::to_string),
         parents: parents.clone(),
     };
@@ -226,10 +272,12 @@ fn read_with_id(
     if names_applies(rest) {
         return Err(SCOPE_WORDS.to_string());
     }
-    let Some((check, because)) = check_named(rest, passes, checks) else {
-        return Err(format!("it names no check of {requirement}"));
-    };
-    Ok(line(passes, check, because.as_deref()))
+    let (check, cause, because) = check_named(rest, passes, checks)
+        .map_err(|why| why.unwrap_or_else(|| format!("it names no check of {requirement}")))?;
+    Ok(CheckLine {
+        cause,
+        ..line(passes, check, because.as_deref())
+    })
 }
 
 fn read_without_id(
@@ -259,14 +307,14 @@ fn read_without_id(
     if names_applies(rest) {
         return Err(SCOPE_WORDS.to_string());
     }
-    let Some((check, because)) = check_named(rest, passes, &ADDED) else {
-        return Err("it names no check Ergo adds".to_string());
-    };
+    let (check, cause, because) = check_named(rest, passes, &ADDED)
+        .map_err(|why| why.unwrap_or_else(|| "it names no check Ergo adds".to_string()))?;
     Ok(CheckLine {
         subject: subject.to_string(),
         id: None,
         passes,
         check: check.to_string(),
+        cause,
         because,
         parents,
     })
@@ -302,14 +350,11 @@ pub fn read_check_line(
     with_id
 }
 
-fn parents_of(
-    row: &Value,
-    policy: &Value,
-    positions: &Positions,
-) -> Result<Vec<(String, Value)>, String> {
+fn parents_of(row: &Value, shape: &Shape) -> Result<Vec<(String, Value)>, String> {
+    let positions = &shape.positions;
     let subject = &row["subject"];
     let kind = subject["type"].as_str().unwrap_or_default();
-    let order = crate::ancestors(policy, kind);
+    let order = shape.ancestors(kind);
     let given = match subject.get("in") {
         None => Some(Map::new()),
         Some(Value::Object(given)) if !given.is_empty() => Some(given.clone()),
@@ -344,7 +389,8 @@ fn parents_of(
         .collect()
 }
 
-fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<CheckLine, String> {
+fn row_parts(row: &Value, shape: &Shape) -> Result<CheckLine, String> {
+    let positions = &shape.positions;
     let check = row["check"].as_str().unwrap_or_default();
     let requirement = row["requirement"].as_str().unwrap_or_default();
     let passed = row["passed"] == true;
@@ -373,7 +419,7 @@ fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<Check
             "ids that are objects or lists"
         });
     }
-    let parents = parents_of(row, policy, positions)?;
+    let parents = parents_of(row, shape)?;
     if check == APPLIES && !passed && row["cause"] != "value" {
         return Err(format!(
             "lines for an $applies row that failed with {}, not value, aren't supported yet, as for {} in {requirement}",
@@ -386,6 +432,7 @@ fn row_parts(row: &Value, policy: &Value, positions: &Positions) -> Result<Check
         id: (!added).then(|| id.clone()),
         passes: passed,
         check: check.to_string(),
+        cause: None,
         because: row["message"]
             .as_str()
             .filter(|message| !passed && !message.is_empty())
@@ -433,18 +480,18 @@ fn id_written(
 
 /// The subject of a report row as `subject_words` writes it, with the parents in the order the policy reads them in. A row whose parents the policy can't place gets the ones the row gives, in the order of their names, an id that isn't a scalar is written as JSON, and the id of a subject identified by its position is written as its parts joined by dots.
 pub fn row_subject_words(row: &Value, policy: &Value) -> String {
-    row_subject_words_quoted(row, policy, &json_quoted)
+    row_subject_words_quoted(row, &Shape::of(policy), &json_quoted)
 }
 
 /// `row_subject_words`, with an id that needs quotes written by `quote` in place of JSON.
 pub(crate) fn row_subject_words_quoted(
     row: &Value,
-    policy: &Value,
+    shape: &Shape,
     quote: &dyn Fn(&str) -> String,
 ) -> String {
     let subject = &row["subject"];
     let kind = subject["type"].as_str().unwrap_or_default();
-    let positions = crate::ids_by_position(policy);
+    let positions = &shape.positions;
     let plain = |name: &str, id: &Value| {
         id_written(id, positions.contains(name), false, &json_quoted)
             .map_or_else(|| Value::String(id.to_string()), |_| id.clone())
@@ -454,7 +501,7 @@ pub(crate) fn row_subject_words_quoted(
         Value::String(own) if own == kind && kind.starts_with('$') => None,
         id => Some(plain(kind, id)),
     };
-    let parents = parents_of(row, policy, &positions).unwrap_or_else(|_| {
+    let parents = parents_of(row, shape).unwrap_or_else(|_| {
         subject["in"]
             .as_object()
             .into_iter()
@@ -462,7 +509,7 @@ pub(crate) fn row_subject_words_quoted(
             .map(|(name, id)| (name.clone(), plain(name, id)))
             .collect()
     });
-    written_subject(kind, id.as_ref(), &parents, None, false, &positions, quote)
+    written_subject(kind, id.as_ref(), &parents, None, false, positions, quote)
 }
 
 /// The subject a check line names, with its id, if it has one, and each parent after `in`, like `artifact web in deployment d1`, with the id of a subject in `positions` written as a position.
@@ -509,13 +556,18 @@ fn write(line: &CheckLine, own: &str, quoted: bool, positions: &Positions) -> St
         &json_quoted,
     );
     let check = &line.check;
+    let cause = line
+        .cause
+        .as_ref()
+        .map(|cause| format!(" with cause {cause}"))
+        .unwrap_or_default();
     let said = match (check == APPLIES, line.passes, &line.because) {
         (true, true, _) => "is in scope".to_string(),
         (true, false, Some(message)) => format!("is out of scope because {message}"),
         (true, false, None) => "is out of scope".to_string(),
         (false, true, _) => format!("passes {check}"),
-        (false, false, Some(message)) => format!("fails {check} because {message}"),
-        (false, false, None) => format!("fails {check}"),
+        (false, false, Some(message)) => format!("fails {check}{cause} because {message}"),
+        (false, false, None) => format!("fails {check}{cause}"),
     };
     if who.is_empty() {
         said
@@ -538,6 +590,7 @@ pub(crate) fn same_line(a: &CheckLine, b: &CheckLine) -> bool {
         && same_ids(a.id.as_ref(), b.id.as_ref())
         && a.passes == b.passes
         && a.check == b.check
+        && a.cause == b.cause
         && a.because == b.because
         && a.parents.len() == b.parents.len()
         && a.parents
@@ -551,65 +604,117 @@ pub fn row_line(row: &Value, policy: &Value) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    let own = own_subject(row, policy);
-    let positions = crate::ids_by_position(policy);
+    let shape = Shape::of(policy);
+    let own = own_subject(row, &shape);
     Ok(Some(write(
-        &row_parts(row, policy, &positions)?,
+        &row_parts(row, &shape)?,
         own,
         false,
-        &positions,
+        &shape.positions,
     )))
 }
 
-/// The line for any report row, even one `--format outcome` leaves out, like a subject in scope: the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
-pub(crate) fn said(row: &Value, policy: &Value) -> Result<String, String> {
-    let positions = crate::ids_by_position(policy);
-    let line = row_parts(row, policy, &positions)?;
-    Ok(read_back(row, policy, &line, &positions)
-        .unwrap_or_else(|_| write(&line, own_subject(row, policy), false, &positions)))
+/// The line for any report row, even one `--format outcome` leaves out, like a subject in scope, the one that reads back as the row, as [line_for] gives it, or else the row's line as it is, or why it can't be written yet.
+pub(crate) fn said(row: &Value, shape: &Shape) -> Result<String, String> {
+    said_line(row, shape, true)
 }
 
-fn own_subject<'a>(row: &Value, policy: &'a Value) -> &'a str {
-    let requirement = row["requirement"].as_str().unwrap_or_default();
-    policy["requirements"][requirement]["subject"]
-        .as_str()
-        .unwrap_or_default()
+fn said_line(row: &Value, shape: &Shape, with_cause: bool) -> Result<String, String> {
+    let positions = &shape.positions;
+    let parts = row_parts(row, shape)?;
+    let line = CheckLine {
+        cause: row["cause"]
+            .as_str()
+            .filter(|_| with_cause && !parts.passes && parts.check != APPLIES)
+            .map(str::to_string),
+        ..parts
+    };
+    Ok(read_back(row, shape, &line)
+        .unwrap_or_else(|_| write(&line, own_subject(row, shape), false, positions)))
+}
+
+fn own_subject<'a>(row: &Value, shape: &'a Shape) -> &'a str {
+    shape.own(row["requirement"].as_str().unwrap_or_default())
 }
 
 /// The line for a report row that reads back as that row against the subject and check names in `policy`: it quotes an id that would read as part of a longer subject name, and leaves out a `because` that would read as part of a longer check name. `None` for a passed row of a check Ergo adds, a subject in scope included, or why no such line can be written.
 pub fn line_for(row: &Value, policy: &Value) -> Result<Option<String>, String> {
+    line_for_in(row, &Shape::of(policy))
+}
+
+pub(crate) fn line_for_in(row: &Value, shape: &Shape) -> Result<Option<String>, String> {
     if left_out(row) {
         return Ok(None);
     }
-    let positions = crate::ids_by_position(policy);
-    read_back(
-        row,
-        policy,
-        &row_parts(row, policy, &positions)?,
-        &positions,
-    )
-    .map(Some)
+    read_back(row, shape, &row_parts(row, shape)?).map(Some)
 }
 
-fn read_back(
+fn line_in_form(
     row: &Value,
-    policy: &Value,
-    line: &CheckLine,
-    positions: &Positions,
-) -> Result<String, String> {
+    shape: &Shape,
+    forms: &[(String, CheckLine)],
+) -> Result<Option<String>, String> {
+    if left_out(row) {
+        return Ok(None);
+    }
+    let parts = row_parts(row, shape)?;
     let requirement = row["requirement"].as_str().unwrap_or_default();
-    let own = own_subject(row, policy);
-    let subjects = names(&policy["subjects"]);
-    let checks = names(&policy["requirements"][requirement]["checks"]);
+    let form = forms.iter().find(|(name, line)| {
+        name == requirement
+            && !line.passes
+            && !parts.passes
+            && parts.check != APPLIES
+            && line.subject == parts.subject
+            && same_ids(line.id.as_ref(), parts.id.as_ref())
+            && line.check == parts.check
+            && line.parents.len() == parts.parents.len()
+            && line
+                .parents
+                .iter()
+                .zip(&parts.parents)
+                .all(|((x, i), (y, j))| x == y && same_id(i, j))
+    });
+    let Some((_, form)) = form else {
+        return read_back(row, shape, &parts).map(Some);
+    };
+    let line = CheckLine {
+        cause: form
+            .cause
+            .as_ref()
+            .and_then(|_| row["cause"].as_str().map(str::to_string)),
+        because: form.because.as_ref().and(parts.because.clone()),
+        ..parts
+    };
+    read_back(row, shape, &line).map(Some)
+}
+
+fn read_back(row: &Value, shape: &Shape, line: &CheckLine) -> Result<String, String> {
+    let positions = &shape.positions;
+    let requirement = row["requirement"].as_str().unwrap_or_default();
+    let own = own_subject(row, shape);
+    let subjects = shape.subjects();
+    let checks = shape.checks(requirement);
     let without_because = CheckLine {
         because: None,
         ..line.clone()
+    };
+    let without_cause = CheckLine {
+        cause: None,
+        ..line.clone()
+    };
+    let without_both = CheckLine {
+        cause: None,
+        ..without_because.clone()
     };
     for (want, quoted) in [
         (line, false),
         (line, true),
         (&without_because, false),
         (&without_because, true),
+        (&without_cause, false),
+        (&without_cause, true),
+        (&without_both, false),
+        (&without_both, true),
     ] {
         let text = write(want, own, quoted, positions);
         let read = read_check_line(&text, requirement, own, &subjects, &checks, positions);
@@ -708,6 +813,21 @@ pub struct Region {
     pub requirements: BTreeSet<String>,
     /// Checks, as requirement and check, as a check line covers one.
     pub checks: BTreeSet<(String, String)>,
+    /// Requirements whose every row is shown, as a group of lines, because a heading names a check the requirement lacks, like a typo in a check name. A line that is unreadable for another reason adds none.
+    pub listed: BTreeSet<String>,
+    /// The failing lines an example expects, as requirement and line: a failed row they name is written in the form of its line, with `with cause` and `because` only when the line has them.
+    pub forms: Vec<(String, CheckLine)>,
+}
+
+impl Region {
+    /// Whether the lines cover the check `check` of the requirement `requirement`, as [outcome.coverage] says.
+    pub fn covers(&self, requirement: &str, check: &str) -> bool {
+        self.compliant
+            || self.requirements.contains(requirement)
+            || self
+                .checks
+                .contains(&(requirement.to_string(), check.to_string()))
+    }
 }
 
 /// The whole outcome of a report made from `policy`, as `ergo report --format outcome` prints it, or why a row can't be shown yet.
@@ -780,7 +900,7 @@ fn items(
     strict: bool,
 ) -> Result<Vec<Item>, String> {
     let mut items = Vec::new();
-    let positions = crate::ids_by_position(policy);
+    let shape = Shape::of(policy);
     if region.compliant {
         items.push(Item::Line(
             if report["compliant"] == true {
@@ -808,9 +928,11 @@ fn items(
     let requirements = report["requirements"].as_object().into_iter().flatten();
     for (name, entry) in requirements {
         let whole = region.compliant || region.requirements.contains(name);
-        let covers =
-            |check: &str| whole || region.checks.contains(&(name.clone(), check.to_string()));
-        if !whole && !region.checks.iter().any(|(r, _)| r == name) {
+        let listed = region.listed.contains(name);
+        let covers = |check: &str| {
+            whole || listed || region.checks.contains(&(name.clone(), check.to_string()))
+        };
+        if !whole && !listed && !region.checks.iter().any(|(r, _)| r == name) {
             continue;
         }
         let mut lines = Vec::new();
@@ -821,7 +943,7 @@ fn items(
             {
                 continue;
             }
-            if let (true, Ok(text)) = (strict, said(row, policy)) {
+            if let (true, Ok(text)) = (strict, said_line(row, &shape, false)) {
                 let twin = said_before
                     .iter()
                     .find(|(other, said)| *said != text && same_row_of(other, row));
@@ -829,19 +951,19 @@ fn items(
                     return Err(format!(
                         "the rows of {} in {name} for {} don't all say the same, so no line agrees with every one of them: {said}, and {text}",
                         row["check"].as_str().unwrap_or_default(),
-                        row_parts(other, policy, &positions).map_or(String::new(), |line| {
+                        row_parts(other, &shape).map_or(String::new(), |line| {
                             subject_words(
                                 &line.subject,
                                 line.id.as_ref(),
                                 &line.parents,
-                                &positions,
+                                &shape.positions,
                             )
                         })
                     ));
                 }
                 said_before.push((row, text));
             }
-            match line_for(row, policy) {
+            match line_in_form(row, &shape, &region.forms) {
                 Ok(Some(line)) => lines.push(line),
                 Ok(None) => {}
                 Err(problem) if strict => return Err(problem),
@@ -917,7 +1039,7 @@ fn position_part(text: &str) -> Option<(Value, &str)> {
     (end > 0).then_some((part, &text[end..]))
 }
 
-fn json_quoted(text: &str) -> String {
+pub(crate) fn json_quoted(text: &str) -> String {
     Value::String(text.to_string()).to_string()
 }
 

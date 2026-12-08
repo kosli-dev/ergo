@@ -816,6 +816,8 @@ pub enum Choices {
 /// every d.approvers becomes d.author
 /// d.approvers gets "ann"
 /// d.approved_at goes missing
+/// pr.commits goes in reverse order
+/// d.approved_at appears as "2026-01-01"
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -849,14 +851,27 @@ pub enum WhenLine {
         /// The value added.
         value: WhenValue,
     },
+    /// `<list> goes in reverse order`.
+    GoesInReverseOrder {
+        /// The list whose items are put in reverse order.
+        path: Path,
+    },
+    /// `<path> appears as <value>`: a field that isn't there is added.
+    AppearsAs {
+        /// The field added, in an object that is there.
+        path: Path,
+        /// The value of the field.
+        value: WhenValue,
+    },
 }
 
-/// The `when-value` rule: a value as the right side of a check reads it.
+/// The `when-value` rule: a value as the right side of a check reads it, or a value of `tests.values` named after `the value`.
 ///
 /// ```text
 /// "ann"
 /// null
 /// d.author
+/// the value author_approval
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -865,6 +880,8 @@ pub enum WhenValue {
     Value(Value),
     /// A path, read on the input as written.
     Path(Path),
+    /// `the value <name>`: the value of that name in the policy's `tests.values`.
+    Named(String),
 }
 
 /// The `example-for-line` rule: the items an example's `when` line changes, each with an alias.

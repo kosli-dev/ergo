@@ -36,6 +36,24 @@ $expected
 and is:
 $(cat dist/ergo.rego)"
 
+echo "build-ergo.sh never leaves dist/ergo.rego missing or empty while it rebuilds it"
+sh "$script" "$dir"
+: > watching
+(
+  while [ -e watching ]; do
+    [ -s dist/ergo.rego ] || { echo gone > vanished; break; }
+  done
+) &
+watcher=$!
+n=0
+while [ "$n" -lt 60 ] && [ ! -e vanished ]; do
+  sh "$script" "$dir"
+  n=$((n + 1))
+done
+/bin/rm -f watching
+wait "$watcher"
+[ ! -e vanished ] || fail "dist/ergo.rego was missing or empty while a rebuild ran"
+
 echo "build-ergo.sh gives the same bytes when it builds twice"
 cp dist/ergo.rego first.rego
 sh "$script" "$dir"

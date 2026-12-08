@@ -25,7 +25,11 @@ if [ "${1:-}" = "--release" ]; then
 fi
 
 cd "${1:-$(dirname "$0")/..}"
-/bin/rm -f "$out" "$map"
+tmp_out=""
+tmp_map=""
+tmp_body=""
+tmp_body_map=""
+trap 'status=$?; rm -f "$tmp_out" "$tmp_map" "$tmp_body" "$tmp_body_map"; [ "$status" -eq 0 ] || rm -f "$out" "$map"' EXIT
 [ -f "$src/package.rego" ] || { echo "No $src/package.rego in $PWD." >&2; exit 1; }
 parts=$(find "$src" -name '*.rego' ! -path "$src/package.rego" | LC_ALL=C sort)
 [ -n "$parts" ] || { echo "No parts in $src." >&2; exit 1; }
@@ -46,11 +50,10 @@ awk -v file="$src/package.rego" '
 ' "$src/package.rego"
 
 mkdir -p dist
-tmp_out=$(mktemp)
-tmp_map=$(mktemp)
+tmp_out=$(mktemp dist/.ergo.rego.XXXXXX)
+tmp_map=$(mktemp dist/.ergo.rego.map.XXXXXX)
 tmp_body=$(mktemp)
 tmp_body_map=$(mktemp)
-trap 'rm -f "$tmp_out" "$tmp_map" "$tmp_body" "$tmp_body_map"' EXIT
 
 if [ -z "$release" ]; then
   printf '%s\n' \
@@ -107,5 +110,6 @@ fi
 cat "$tmp_body" >> "$tmp_out"
 cat "$tmp_body_map" >> "$tmp_map"
 
+chmod 644 "$tmp_out" "$tmp_map"
 /bin/mv -f "$tmp_out" "$out"
 /bin/mv -f "$tmp_map" "$map"

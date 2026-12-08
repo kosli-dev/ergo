@@ -330,7 +330,7 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	f := _basic_form(side)
 	lw := _walk(_walk_start({"path": side.kept.path}, subj), _walk_keys({"path": side.kept.path}, subj), true)
 	k := _tally_keep(side.kept, lw)
-	w := _walk(object.union(_walk_start({"path": side[f]}, subj), {"keep": [k.n, k.ks]}), _walk_keys(_tally_walked(side, side[f]), subj), true)
+	w := _tally_aliased(_walk(object.union(_walk_start({"path": side[f]}, subj), {"keep": [k.n, k.ks]}), _walk_keys(_tally_walked(side, side[f]), subj), true), side, subj)
 	kept_states := k.states | {fl | some c in _marked_whose(side.kept.whose); fl := _root_read_flaw(subj, c); fl != ""}
 	flaws := [_cond_flaw(c) | some c in side.whose]
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
@@ -346,6 +346,14 @@ _tally(subj, side) := {"states": {"not_an_object"}, "list": _path_name(path), "v
 	})
 }
 
+_tally_aliased(w, side, subj) := w if not side.alias_of
+
+else := object.union(w, {"items": [object.union(object.remove(e, ["v", "iv"]), {"v": v, "iv": v}) | some e in w.items; v := _tally_alias_value(side.alias_of, subj)]})
+
+_tally_alias_value(p, subj) := v if {
+	v := _resolved(subj, p)
+} else := _absent
+
 _tally_read(subj, side, f, w, extra, seen) := r if {
 	flaws := [_cond_flaw(c) | some c in side.whose]
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
@@ -356,7 +364,7 @@ _tally_read(subj, side, f, w, extra, seen) := r if {
 	walk_states := {x.cause | some x in w.fails} | {x.cause | some x in stop}
 	judged_states := {c | some j in judged; some c in j.states}
 	flaw_states := {fl | some fl in flaws; fl != ""}
-	states := ((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_alias_or_parent_key_states(side)) | extra
+	states := ((((((walk_states | judged_states) | _tally_number_states(f, _tally_distinct(side, read, subj, "read"))) | flaw_states) | _tally_alone_states(subj, side, w)) | _tally_keyed_root_states(subj, side, w.items)) | _whose_root_key_states(side)) | extra
 	r := object.union(object.union(object.union({"states": states}, seen), _tally_value(f, _tally_distinct(side, kept, subj, "kept"), states)), _tally_stop_outcome(subj, side[f], stop))
 }
 
@@ -370,13 +378,24 @@ _tally_keep(kept, lw) := {"n": max(lw.walked), "ks": ks, "states": states} if {
 	states := ({c | some j in judged; some c in j.states} | {fl | some fl in flaws; fl != ""}) | ({x.cause | some x in lw.fails} | {x.cause | some x in _walk_stop(lw)})
 }
 
-_tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _tally_keyed_root_states(subj, kside, lw.items)) | _whose_alias_or_parent_key_states(kside)
+_tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _tally_keyed_root_states(subj, kside, lw.items)) | _whose_root_key_states(kside)
 
-_whose_alias_or_parent_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _alias_or_parent_keys_unread(c)}
+_whose_root_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _root_keys_unread(c)}
 
-_alias_or_parent_keys_unread(c) := [[name, v] |
-	some name in sort({step.named_by | walk(c, [_, step]); _name_step(step)})
-	v := input["ergo/names"][name]
+_root_keys_unread(c) := array.concat(
+	[[name, v] |
+		some name in sort({step.named_by | walk(c, [_, step]); _name_step(step)})
+		v := input["ergo/names"][name]
+		not is_string(v)
+	],
+	_subject_keys_unread(c),
+)
+
+_subject_keys_unread(c) := [[_fk_text(step), v] |
+	some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
+	subject := _fb({}, step)
+	is_object(subject)
+	v := object.get(subject, _fk(step), _absent)
 	not is_string(v)
 ]
 
@@ -453,10 +472,20 @@ _keyed_focus_value(e) := e.iv if e.r == []
 
 else := e.v if not e.v in {_absent, _unusable_mark}
 
-_keyed_key_state(item, p) := _key_state(object.get(item, _fk(p[count(p) - 1]), _absent)) if {
+_keyed_key_state(item, p) := _key_state(object.get(item, _fk(_keyed_item_step(p)), _absent)) if {
 	is_object(item)
-	not is_string(object.get(item, _fk(p[count(p) - 1]), null))
+	not is_string(object.get(item, _fk(_keyed_item_step(p)), null))
 } else := "satisfied"
+
+_keyed_item_at(p) := min({i |
+	some i, step in p
+	i > 1
+	_field_step(step)
+	not _from_root(step)
+	_fk(step) == step.named_by_field
+})
+
+_keyed_item_step(p) := p[_keyed_item_at(p)]
 
 _tally_walked(side, p) := {"path": p, "member": true} if side.member == true
 

@@ -2,6 +2,7 @@
 
 use crate::Failure;
 use crate::pretty::Color;
+use ergo_policy_engine::examples::Vary;
 use ergo_policy_engine::pretty::Show;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -21,7 +22,7 @@ pub enum Format {
     Json,
     /// Experimental: as outcome lines in YAML, as a policy's examples write them.
     Outcome,
-    /// Experimental: as text for a person at a terminal.
+    /// As text for a person at a terminal.
     Pretty,
 }
 
@@ -73,14 +74,12 @@ pub enum Engine {
 }
 
 /// What `ergo test` is asked to run.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub struct TestOptions {
     /// Path of the policy file that holds the examples, or `-` for standard input.
     pub policy: String,
     /// How standard input is written, when the policy is `-`.
     pub stdin_format: Option<StdinFormat>,
-    /// Whether a warning fails the run.
-    pub strict: bool,
     /// The engine that builds each example's report.
     pub engine: Engine,
     /// Path of `ergo.rego`, when `--ergo-rego` is given.
@@ -91,6 +90,10 @@ pub struct TestOptions {
     pub color: Color,
     /// How many variations of an example with a `when` line the output lists before `and N more`, from `--max-count`: 3 when it isn't given, and `None` for `all`.
     pub max_count: Option<usize>,
+    /// Whether to run the examples again each time a file read changes, from `--watch`.
+    pub watch: bool,
+    /// Which lists and objects of each input are changed to look for findings, from `--vary`: [Vary::Read] when it isn't given.
+    pub vary: Vary,
 }
 
 /// The result of reading the command line.
@@ -104,6 +107,24 @@ pub enum Parsed {
     Run(Options),
     /// Experimental: run a policy's examples.
     Test(TestOptions),
+}
+
+/// What `--color` says in `arguments`, wherever it stands, for the commands that stop reading at `--help` or `--version`. `auto` when it isn't there or says something else.
+pub fn color_choice(arguments: &[String]) -> Color {
+    let value =
+        arguments
+            .iter()
+            .enumerate()
+            .find_map(|(at, argument)| match argument.split_once('=') {
+                Some(("--color", value)) => Some(value),
+                _ if argument == "--color" => arguments.get(at + 1).map(String::as_str),
+                _ => None,
+            });
+    match value {
+        Some("always") => Color::Always,
+        Some("never") => Color::Never,
+        _ => Color::Auto,
+    }
 }
 
 /// Reads the arguments after the program name.
@@ -131,14 +152,14 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
         };
         match name {
             "--help" | "-h" => return Ok(Parsed::Help),
-            "--compact" | "--fail" | "--strict" => {
+            "--compact" | "--fail" | "--watch" => {
                 if attached.is_some() {
                     return Err(usage(format!("{name} takes no value")));
                 }
                 switches.insert(name);
             }
             "--policy" | "--input" | "--params" | "--format" | "--engine" | "--ergo-rego"
-            | "--show" | "--color" | "--stdin-format" | "--max-count" => {
+            | "--show" | "--color" | "--stdin-format" | "--max-count" | "--vary" => {
                 let value = match attached {
                     Some(value) => Some(value),
                     None => rest.next().filter(|v| !v.starts_with("--")).cloned(),
@@ -192,15 +213,21 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
                 usage("--max-count must be a whole number of at least 1, or all".to_string())
             })?),
         };
+        let vary = match values.get("--vary").map(String::as_str) {
+            None => Vary::default(),
+            Some(value) => Vary::named(value)
+                .ok_or_else(|| usage("--vary must be none, read or all".to_string()))?,
+        };
         let shared = [
             "--engine",
             "--show",
             "--color",
             "--stdin-format",
             "--max-count",
+            "--vary",
         ];
         let report_only = values.keys().copied().filter(|v| !shared.contains(v));
-        let report_only = report_only.chain(switches.iter().copied().filter(|s| *s != "--strict"));
+        let report_only = report_only.chain(switches.iter().copied().filter(|s| *s != "--watch"));
         if let Some(flag) = report_only.min() {
             return Err(usage(format!(
                 "{flag} only goes with report and violations"
@@ -214,21 +241,28 @@ pub fn parse(arguments: &[String]) -> Result<Parsed, Failure> {
             return Err(usage(format!("unexpected argument '{extra}'")));
         }
         check_stdin(usize::from(policy == "-"), stdin_format)?;
+        let watch = switches.contains("--watch");
+        if watch && policy == "-" {
+            return Err(usage(
+                "--watch can't watch the policy on standard input".to_string(),
+            ));
+        }
         return Ok(Parsed::Test(TestOptions {
             policy,
             stdin_format,
-            strict: switches.contains("--strict"),
             engine,
             ergo_rego,
             show,
             color,
             max_count,
+            watch,
+            vary,
         }));
     };
     if let Some(extra) = positional.first() {
         return Err(usage(format!("unexpected argument '{extra}'")));
     }
-    for flag in ["--strict", "--max-count"] {
+    for flag in ["--max-count", "--watch", "--vary"] {
         if switches.contains(flag) || values.contains_key(flag) {
             return Err(usage(format!("{flag} only goes with test")));
         }

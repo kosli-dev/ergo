@@ -15988,6 +15988,7 @@
       {
         "description": "fails as unusable and says the right side isn't a list",
         "rules": ["walk.right", "message.cause"],
+        "shown": ["walk.right"],
         "input": [{"id": "a"}],
         "results": [
           {
@@ -41471,7 +41472,8 @@
           "description": "is left out of the row's message and of the option's, and each sentence keeps its whole message",
           "rules": [
             "message.join",
-            "row.parts"
+            "row.parts",
+            "row.parts.message"
           ],
           "input": {
             "things": [
@@ -44097,7 +44099,8 @@
           "description": "the text holds which isn't",
           "rules": [
             "row.parts",
-            "message.value"
+            "message.value",
+            "row.parts.outcome"
           ],
           "input": {
             "things": [
@@ -44304,7 +44307,8 @@
           "description": "the text holds a semicolon and which isn't",
           "rules": [
             "row.parts",
-            "message.value"
+            "message.value",
+            "row.parts.outcome"
           ],
           "input": {
             "things": [
@@ -45274,8 +45278,10 @@
             "row.parts",
             "problems.same_path",
             "problems.all_said",
-            "problems.item_order"
+            "problems.item_order",
+            "row.parts.items"
           ],
+          "shown": ["row.parts.items"],
           "input": {
             "things": [
               {

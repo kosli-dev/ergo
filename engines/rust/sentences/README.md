@@ -1,7 +1,5 @@
 # ergo-policy-sentences
 
-**Experimental.** This crate may change without notice.
-
 Part of [Ergo](https://github.com/kosli-dev/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is for tools that only need to read Ergo's sentences, like an editor or a linter.
 
 Reads Ergo's check sentences, `for` lines, `from` lines, paths, and an example's `when` and `for` lines into a tree, and prints a tree back as a canonical sentence. It doesn't build reports, and its only dependency is `regex-syntax`, which it uses to check the patterns of `matches`, so an editor or a linter can use it without the engine. It builds for `wasm32-unknown-unknown`.
@@ -22,7 +20,7 @@ pub fn for_problems(line: &ForLine, aliases: &[&str]) -> Vec<String>;
 pub fn from_problems(line: &FromLine) -> Vec<String>;
 pub fn when_problems(line: &WhenLine) -> Vec<String>;
 pub fn example_for_problems(line: &ExampleForLine) -> Vec<String>;
-pub fn unread_aliases(line: &ExampleForLine, when: &WhenLine) -> Vec<String>;
+pub fn unread_aliases(line: &ExampleForLine, when: &[WhenLine]) -> Vec<String>;
 
 pub fn print_check(check: &Check, aliases: &[&str]) -> String;
 pub fn print_assertion(assertion: &Assertion, aliases: &[&str]) -> String;
@@ -74,7 +72,7 @@ An editor reads each line with the `parse_` function for its kind, shows the `Sy
 - A line that the grammar reads can still be written wrong. `check_problems`, `for_problems` and `from_problems` give the rules that need only the tree and, for the first two, the names in `aliases`, in `ergo.rego`'s words and sorted: `min above max`, `invalid pattern`, `<n> can't be a list position`, `number out of range: <n>`, `"is not null" is written "exists"`, the `takes a number`, `takes text` and `takes a time or a number` rules, the `within` rules, `unknown name $<word>` for a `$` name other than `$params` and `$input`, a misplaced `it`, `if any can't go with some`, a `for` alias that is a word or is given twice, `"sorted by"` reading an alias, and every `compared with itself`. `check_problems` and `for_problems` add `compared with itself`, for the names in `aliases` too, only when nothing else is wrong or every other problem is an `unknown name`, as `ergo.rego` does. Rules that need the policy's names, like an alias named like a subject, stay in the engine.
 - When a line fails to read, the messages also hold the rules above that the loose reading of the line finds, as `ergo.rego` lists them.
 - When a line is only a path, the message is what's wrong with the path, like `and is a word of the grammar: write .and`, or `nothing after the path at column N` when nothing is. A `from` line that reads as a `for` item says `an item starts with "every", "some" or a position`. Both are what `ergo.rego` says.
-- `parse_when` and `parse_example_for` read an example's `when` and `for` lines, which `ergo.rego` doesn't read, with a check's messages where the same rule applies. They refuse `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` with a message that names each, like `in a when line, write one of instead of some`. `when_problems` and `example_for_problems` give the rules that need only the tree, like `unknown name $foo`, `d is given twice` or `a when line changes the input, never $params`, and `unread_aliases` names each alias of a `for` line that neither its second item nor the `when` line reads.
+- `parse_when` and `parse_example_for` read an example's `when` and `for` lines, which `ergo.rego` doesn't read, with a check's messages where the same rule applies. They refuse `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` with a message that names each, like `in a when line, write one of instead of some`. `when_problems` and `example_for_problems` give the rules that need only the tree, like `unknown name $foo`, `d is given twice` or `a when line changes the input, never $params`, and `unread_aliases` names each alias of a `for` line that neither its second item nor a `when` line reads.
 - Reading takes time in proportion to the length of the line, so a long pasted line doesn't stall an editor.
 - `invalid pattern` follows RE2, which `ergo.rego` uses: `regex-syntax` does the parsing, with fixes for the places where RE2 differs (`\Q...\E`, a `{` that is not a repeat, flags other than `i`, `m`, `s` and `U`, a repeat of a repeat, and repeat counts above 1000). `rust_pattern` gives the pattern as the `regex` crate should read it, or `None` when RE2 rejects it, with RE2's ASCII-only `\d`, `\w`, `\s` and `\b`. The engine matches with it.
 
@@ -112,7 +110,7 @@ Every type derives `Debug`, `Clone`, `PartialEq`, `Eq` and `Hash`, and `SyntaxEr
 | `FromLine`       | `from-line`                     | `every a.b named by each of $params.l whose c is 1`          |
 | `FromCondition`  | `from-condition`                | `c is 1`, `some d.e, if any, exists`                         |
 | `WhenLine`       | `when-line`                     | `every d.approvers becomes d.author`, `x goes missing`       |
-| `WhenValue`      | `when-value`                    | `"ann"`, `null`, `d.author`                                  |
+| `WhenValue`      | `when-value`                    | `"ann"`, `null`, `d.author`, `the value author_approval`     |
 | `Choices`        | `change-word`                   | `every`, `one of`                                            |
 | `ExampleForLine` | `example-for-line`              | `every deployments as d, one of d.reviews as r`              |
 | `ExampleForItem` | `example-for-item`              | `one of deployments as d`, `last of deployments as d`        |

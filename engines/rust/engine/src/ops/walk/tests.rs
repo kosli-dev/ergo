@@ -3008,3 +3008,104 @@ fn every_distinct_over_a_field_of_the_kept_items_checks_each_value_of_the_field_
         assert_eq!(kept_row.rich, dotted_row.rich, "{kept}");
     }
 }
+
+#[test]
+fn a_root_read_through_the_items_key_is_read_before_any_item_when_the_list_is_empty() {
+    let Check::Walk(walk) =
+        lowered("every items whose $params.m named by key is 1, if any, exists")
+    else {
+        panic!("not a walk");
+    };
+    let subject = json!({"items": []});
+    let input = json!({});
+    for (params, said) in [
+        (json!({}), vec![(Cause::Absent, "$params.m is missing")]),
+        (json!({"m": null}), vec![(Cause::Null, "$params.m is null")]),
+        (
+            json!({"m": 3}),
+            vec![(Cause::Unusable, "$params.m is 3, which isn't an object")],
+        ),
+        (json!({"m": {}}), vec![]),
+    ] {
+        let context = ctx(&subject, &input, Some(&params));
+        let roots = whose_roots(&walk, &outer(&context), false);
+        let got: Vec<(Cause, &str)> = roots.iter().map(|r| (r.cause, r.text.as_str())).collect();
+        assert_eq!(got, said, "{params}");
+    }
+}
+
+#[test]
+fn a_root_on_the_value_side_of_a_whose_is_left_to_each_item_when_the_list_is_empty() {
+    for sentence in [
+        "every items whose v is $params.m named by key, if any, exists",
+        "every items whose v is at least $params.m named by key, if any, exists",
+        "every items whose v is one of $params.m named by key, if any, exists",
+        "every items whose tags contains $params.m named by key, if any, exists",
+    ] {
+        let Check::Walk(walk) = lowered(sentence) else {
+            panic!("not a walk");
+        };
+        let subject = json!({"items": []});
+        let input = json!({});
+        for params in [json!({}), json!({"m": null}), json!({"m": 3})] {
+            let context = ctx(&subject, &input, Some(&params));
+            let roots = whose_roots(&walk, &outer(&context), false);
+            let got: Vec<&str> = roots.iter().map(|r| r.text.as_str()).collect();
+            assert!(got.is_empty(), "{sentence} {params} {got:?}");
+        }
+    }
+}
+
+#[test]
+fn a_field_that_starts_at_a_for_alias_reads_the_alias_and_lists_no_entry_for_the_field() {
+    let mut walk = every(&["tests"], Vec::new(), equals(json!("ok")), false);
+    walk.field = Some(Field {
+        name: "e.sha of tests".to_string(),
+        path: at(Start::Alias("e".to_string()), &["sha"]),
+        that: 0,
+    });
+    let subject = json!({"tests": [{"sha": "bad"}, {"sha": "bad"}]});
+    let input = json!({});
+    let params = json!({});
+    let env = json!({"sha": "ok"});
+    let mut context = ctx(&subject, &input, Some(&params));
+    context.aliases.insert(
+        "e".to_string(),
+        Located {
+            value: &env,
+            location: Location::input_root().key("envs").index(0),
+        },
+    );
+    let out = run(&walk, &context);
+    let names: Vec<&str> = out.verdict.inputs.iter().map(|i| i.name.as_str()).collect();
+    assert_eq!(
+        (out.verdict.cause, names),
+        (Cause::Satisfied, vec!["tests[]"])
+    );
+}
+
+#[test]
+fn a_field_that_starts_at_a_for_alias_reads_a_named_by_key_from_each_kept_item() {
+    let mut walk = every(&["tests"], Vec::new(), equals(json!(1)), false);
+    walk.field = Some(Field {
+        name: "e named by k of tests".to_string(),
+        path: Path {
+            start: Start::Alias("e".to_string()),
+            steps: vec![Step::Field(Box::new(at(Start::Subject, &["k"])))],
+        },
+        that: 0,
+    });
+    let subject = json!({"tests": [{"k": "a"}]});
+    let input = json!({});
+    let params = json!({});
+    let env = json!({"a": 1, "b": 2});
+    let mut context = ctx(&subject, &input, Some(&params));
+    context.aliases.insert(
+        "e".to_string(),
+        Located {
+            value: &env,
+            location: Location::input_root().key("envs").index(0),
+        },
+    );
+    assert_eq!(run(&walk, &context).verdict.cause, Cause::Satisfied);
+}

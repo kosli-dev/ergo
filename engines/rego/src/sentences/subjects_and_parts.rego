@@ -974,6 +974,9 @@ _p_item_side(f, side, pc, mode) := _p_item_path(side, pc) if {
 	f == "right"
 	mode == "i"
 	is_object(side)
+} else := _p_subject_key(_p_path(side, pc, mode), pc) if {
+	mode == "i"
+	is_array(side)
 } else := _p_side(side, pc, mode)
 
 _p_item_path(path, pc) := _p_subject_key(_p_path(_p_own_named(path), pc, "o"), pc) if {
@@ -983,10 +986,18 @@ _p_item_path(path, pc) := _p_subject_key(_p_path(_p_own_named(path), pc, "o"), p
 	path[0] in object.keys(pc.own)
 } else := _p_subject_key(_p_path(path, pc, "i"), pc)
 
-_p_subject_key(p, pc) := array.concat(array.concat(array.slice(p, 0, i), [{"named_by_field": concat("", [_subject_key, pc.subject, _subject_key, p[i + 1]])}]), array.slice(p, i + 2, count(p))) if {
+_p_subject_key(p, pc) := [_p_subject_key_step(p, j, pc.subject) | some j, _ in p; not _p_subject_key_at(p, j - 1, pc.subject)] if {
 	is_string(object.get(pc, "subject", null))
-	i := min({j | some j, step in p; step == {"named_by_field": pc.subject}; j + 1 < count(p); is_string(p[j + 1])})
 } else := p
+
+_p_subject_key_at(p, j, subject) if {
+	p[j] == {"named_by_field": subject}
+	is_string(p[j + 1])
+}
+
+_p_subject_key_step(p, j, subject) := {"named_by_field": concat("", [_subject_key, subject, _subject_key, p[j + 1]])} if _p_subject_key_at(p, j, subject)
+
+else := p[j]
 
 _p_item_right(side, pc) := object.union(side, {"add": [_p_item_right_one(o, pc) | some o in side.add]}) if is_array(object.get(side, "add", null))
 
@@ -1052,4 +1063,4 @@ _p_cond_flat(c, pc, mode) := object.union(c, {f: _p_cond_side(f, c[f], pc, mode)
 _p_cond_side(f, side, pc, mode) := _p_item_path(side, pc) if {
 	f == "right"
 	mode == "i"
-} else := _p_path(side, pc, mode)
+} else := _p_subject_key(_p_path(side, pc, mode), pc)

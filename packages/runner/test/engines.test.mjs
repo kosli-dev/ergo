@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DEFAULT_ENGINE, ENGINES, ENGINE_LABELS, engineMessage, engineNote, formatMs, loadEngine, makeRustRunner, readEngine, stopOnPanic, timed } from "../src/engines.mjs";
 
 test("the two engines are labelled Rego engine and Rust engine", () => {
-  assert.deepEqual(ENGINES.map((e) => ENGINE_LABELS[e]), ["Rego engine", "Rust engine (experimental)"]);
+  assert.deepEqual(ENGINES.map((e) => ENGINE_LABELS[e]), ["Rego engine", "Rust engine"]);
   assert.deepEqual(Object.keys(ENGINE_LABELS).sort(), [...ENGINES].sort());
 });
 

@@ -1501,6 +1501,7 @@
       {
         "description": "fails as unusable when the types differ",
         "rules": ["sentence.phrase.is", "sentence.value.path", "value.equal"],
+        "shown": ["value.equal"],
         "input": {"things": [{"id": "t1", "x": 1, "y": "1"}]},
         "results": [
           {
@@ -1937,6 +1938,7 @@
       {
         "description": "fails as value on 1 and 1.0",
         "rules": ["sentence.phrase.is", "sentence.value.path", "value.equal"],
+        "shown": ["value.equal"],
         "input": {"things": [{"id": "t1", "x": 1, "y": 1.0}]},
         "results": [
           {
@@ -5098,6 +5100,7 @@
       {
         "description": "fails as value on an empty string",
         "rules": ["sentence.phrase.type", "non_empty_string.pass"],
+        "shown": ["non_empty_string.pass"],
         "input": {"things": [{"id": "t1", "x": ""}]},
         "results": [
           {
@@ -9809,6 +9812,7 @@
       {
         "description": "fails as value on \"Z\", which comes before \"a\"",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
+        "shown": ["compare.alphabetical"],
         "input": {"things": [{"id": "t1", "x": "Z"}]},
         "results": [
           {
@@ -9909,6 +9913,7 @@
       {
         "description": "fails as unusable on a number",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
+        "shown": ["compare.alphabetical"],
         "input": {"things": [{"id": "t1", "x": 5}]},
         "results": [
           {
@@ -10099,6 +10104,7 @@
       {
         "description": "orders a character above U+FFFF after one below it",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
+        "shown": ["compare.alphabetical"],
         "input": {"things": [{"id": "t1", "x": "！", "y": "😀"}]},
         "results": [
           {
@@ -19404,6 +19410,7 @@
       {
         "description": "passes on an empty list",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.pass", "path.inputs"],
+        "shown": ["empty_string_or_list.pass"],
         "input": {"things": [{"id": "t1", "x": []}]},
         "results": [
           {
@@ -19431,6 +19438,7 @@
       {
         "description": "passes on an empty string",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.pass"],
+        "shown": ["empty_string_or_list.pass"],
         "input": {"things": [{"id": "t1", "x": ""}]},
         "results": [
           {
@@ -19846,6 +19854,7 @@
       {
         "description": "passes on a string with a character, even a space",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.pass"],
+        "shown": ["empty_string_or_list.pass"],
         "input": {"things": [{"id": "t1", "x": "  "}]},
         "results": [
           {
@@ -23694,7 +23703,7 @@
       },
       {
         "description": "fails as value and names the one assertion that failed",
-        "rules": ["sentence.assert.list", "sentence.assert.and", "all_of.pass", "all_of.cause", "all_of.inputs", "all_of.failed_assertions"],
+        "rules": ["sentence.assert.list", "sentence.assert.and", "all_of.pass", "all_of.cause", "all_of.inputs", "all_of.failed_assertions", "row.parts.locations"],
         "input": {"prs": [{"id": "p1", "username": "bob", "author": "ann", "ts": "2026-09-01T00:00:00Z", "last_commit": "2026-10-01T00:00:00Z"}]},
         "results": [
           {
@@ -25125,7 +25134,7 @@
       },
       {
         "description": "fails as absent on the right when the field is missing, whatever the left side is",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "x": "a", "l": ["a"]}, {"id": "t2", "x": 3, "l": "a"}]},
         "results": [
           {
@@ -26093,7 +26102,7 @@
       },
       {
         "description": "fails as null on the right when the field is null, whatever the left side is",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "x": "a", "y": null, "l": ["a"], "w": null, "p": null}, {"id": "t2", "y": null, "l": "a", "w": null, "p": null}]},
         "results": [
           {
@@ -27061,7 +27070,7 @@
       },
       {
         "description": "fails as unusable on the right when it isn't a list, whatever the left side is, but any value is a value to look for after contains",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "x": "a", "y": 3, "l": ["a"], "w": 3, "p": 3}, {"id": "t2", "y": "a", "l": "a", "w": ["a"], "p": "a"}]},
         "results": [
           {
@@ -28037,7 +28046,7 @@
       },
       {
         "description": "fails as unusable on the right when it's an empty list after contains all of or none of, or holds a pattern that isn't valid",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "x": "a", "y": [], "l": ["a"], "p": ["^a", "("]}, {"id": "t2", "x": "a", "y": [], "l": ["a"], "p": ["^a", 1]}]},
         "results": [
           {
@@ -28979,7 +28988,7 @@
       },
       {
         "description": "looks at the left side only when the right side can be used",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "y": ["a"], "l": null, "w": "a", "p": ["^a"]}, {"id": "t2", "x": 3, "y": ["a"], "l": "a", "w": "a", "p": ["^a"]}, {"id": "t3", "y": ["a"], "l": ["a"], "w": "a", "p": ["^a"]}]},
         "results": [
           {
@@ -45710,7 +45719,7 @@
       },
       {
         "description": "fail as unusable whatever the left side is when the right is empty",
-        "rules": ["sentence.phrase.field", "compare.list", "contains_some.values"],
+        "rules": ["sentence.phrase.field", "compare.list", "contains_some.values", "compare.list.order"],
         "input": {"things": [{"id": "t1", "l": ["a"], "m": []}, {"id": "t1", "l": "a", "m": []}]},
         "results": [
           {
@@ -46242,7 +46251,7 @@
       },
       {
         "description": "fail as absent when the right is missing, whatever the left side is",
-        "rules": ["sentence.phrase.field", "compare.list", "path.absent"],
+        "rules": ["sentence.phrase.field", "compare.list", "path.absent", "compare.list.order"],
         "input": {"things": [{"id": "t1", "l": ["a"]}, {"id": "t1", "l": 1}]},
         "results": [
           {
@@ -47473,7 +47482,7 @@
     "cases": [
       {
         "description": "read the pieces in order, and each check passes or fails on its own",
-        "rules": ["sentence.operand.followed_by", "compare.join", "compare.inputs"],
+        "rules": ["sentence.operand.followed_by", "compare.join", "compare.inputs", "compare.join.inputs"],
         "input": {"things": [{"id": "t1", "v": "x1.2-dev", "t": "1.2", "u": "-dev"}]},
         "results": [
           {
@@ -51964,7 +51973,7 @@
       },
       {
         "description": "fail as unusable when the pieces or the left side have the wrong type",
-        "rules": ["sentence.operand.followed_by", "compare.join"],
+        "rules": ["sentence.operand.followed_by", "compare.join", "compare.join.message"],
         "input": {"things": [{"id": "t1", "v": 1, "t": "1", "l": "a"}, {"id": "t1", "v": "a", "t": 1, "l": ["a"]}, {"id": "t1", "v": "a", "t": "1", "l": ["a", 1]}]},
         "results": [
           {
@@ -54706,7 +54715,7 @@
     "cases": [
       {
         "description": "name the piece, and the left side only when it isn't a list of text",
-        "rules": ["compare.join", "contains.fail", "message.cause"],
+        "rules": ["compare.join", "contains.fail", "message.cause", "compare.join.message"],
         "input": {"l": [1, 2], "o": {"a": 1}, "things": [{"id": "t1", "items": [{"p": 5, "tags": ["a"]}, {"p": ["ax"], "tags": 3}], "l": [1, 2], "m": {"a": "b"}, "nl": null, "p": 5, "tags": ["a"], "v": "x"}]},
         "results": [
           {
@@ -61533,7 +61542,7 @@
     "cases": [
       {
         "description": "on the left of a compare, on the right and in a followed by piece",
-        "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs"],
+        "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs", "compare.join.inputs"],
         "input": {"things": [{"id": "t", "ab": "x", "m": {"x": "x"}, "p": "x", "q": "x"}]},
         "results": [
           {
@@ -64293,7 +64302,7 @@
     "cases": [
       {
         "description": "doesn't list the walked list in the assertion when it reads fine",
-        "rules": ["row.parts", "tally.inputs"],
+        "rules": ["row.parts", "tally.inputs", "row.parts.inputs", "row.parts.lists"],
         "input": {"things": [{"id": "t1", "o": {"x": [{"k": 1}, {"k": 2}]}, "m": {"x": [1, 2]}}]},
         "results": [
           {
@@ -87964,6 +87973,1020 @@
       }
     ]
   },
+  {
+    "description": "a named by key from the subject that isn't text, on the left of a whose with exists, is read before any item, so it fails the check on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "chain": "count of tests whose $params.m named by pr.key named by pr.j exists is 0",
+            "count": "count of tests whose $params.m named by pr.key exists is 0",
+            "for_whose": {
+              "assert": "t.v is 1",
+              "for": "every tests whose $params.m named by pr.key exists, if any, as t"
+            }
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": {
+          "b": 1
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable naming the key, for a count, a chain of two keys and a for line with if any, when the key holds an object and tests is empty",
+        "rules": [
+          "tally.whose",
+          "for.roots",
+          "sentence.path.subject.step"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "j": "b",
+              "key": {},
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "chain",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose $params.m named by pr.key named by pr.j exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.key named by pr.j",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/j"
+                    ],
+                    "name": "j",
+                    "outcome": "usable",
+                    "value": "b"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": {}
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/chain"
+                ],
+                "message": "pr.key is {}, which isn't text",
+                "name": "count of tests whose $params.m named by pr.key named by pr.j exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose $params.m named by pr.key named by pr.j exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.key named by pr.j",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/j"
+                ],
+                "name": "j",
+                "outcome": "usable",
+                "value": "b"
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": {}
+              }
+            ],
+            "message": "pr.key is {}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose $params.m named by pr.key exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.key",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": {}
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "pr.key is {}, which isn't text",
+                "name": "count of tests whose $params.m named by pr.key exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose $params.m named by pr.key exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.key",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": {}
+              }
+            ],
+            "message": "pr.key is {}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "for_whose",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "pr.key is {}, which isn't text",
+                "name": "tests"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "pr.key is {}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as absent naming the root, with or without exists, when the params have no m and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by key named by pr.key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.m named by key named by pr.key",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m is missing",
+                "name": "count of tests whose v equals $params.m named by key named by pr.key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by key named by pr.key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.m named by key named by pr.key",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose $params.m named by key named by pr.key exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.m named by key named by pr.key",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/exists"
+                ],
+                "message": "$params.m is missing",
+                "name": "count of tests whose $params.m named by key named by pr.key exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose $params.m named by key named by pr.key exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.m named by key named by pr.key",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.whose",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through the item's key and then a named by key from the subject is read once, before any item, so a root it doesn't have fails the check on an empty list too",
+    "params": {},
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by key named by pr.key is 0",
+            "exists": "count of tests whose $params.m named by key named by pr.key exists is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as absent naming the root when the params have no m and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.m named by pr.key named by key",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m is missing",
+                "name": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.m named by pr.key named by key",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.whose",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through a named by key from the subject and then the item's key is read once, before any item, so a root it doesn't have fails the check on an empty list too",
+    "params": {},
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as absent naming the root through the subject's key when the params' m has no such key and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.key named by key",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m named by pr.key is missing",
+                "name": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.key named by key",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m named by pr.key is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.whose",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through a named by key from the subject and then the item's key is read once, before any item, so a root that has no key for the subject's key fails the check on an empty list too",
+    "params": {
+      "m": {}
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as absent naming the root when the params have no m and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by key named by $params.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m is missing",
+                "name": "count of tests whose v equals $params.m named by key named by $params.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by key named by $params.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.whose",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through the item's key and then a named by key from $params is read once, before any item, so a root it doesn't have fails the check on an empty list too",
+    "params": {
+      "k": "a"
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by key named by $params.k is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as absent naming the root when the params have no m and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by $params.k named by key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.m named by $params.k named by key",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m is missing",
+                "name": "count of tests whose v equals $params.m named by $params.k named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by $params.k named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.m named by $params.k named by key",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.whose",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through a named by key from $params and then the item's key is read once, before any item, so a root it doesn't have fails the check on an empty list too",
+    "params": {
+      "k": "a"
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by $params.k named by key is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "description": "a named by key from the subject in a whose is read before any item, so it fails on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "c": "count of tests whose m named by pr.key is 1 is 0"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as absent when the subject has no key and tests is empty",
+        "rules": [
+          "sentence.path.subject.step",
+          "tally.whose"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose m named by pr.key is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "key",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "pr.key is missing",
+                "name": "count of tests whose m named by pr.key is 1 is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose m named by pr.key is 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "key",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "pr.key is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {"description": "two named by keys from the subject, one after the other, are both read from the subject and never from the item", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"count": "count of tests whose v equals $params.m named by pr.key named by pr.j is 1", "some": "some tests whose v equals $params.m named by pr.key named by pr.j exists"}}}}, "params": {"m": {"a": {"y": {"j": 1}}}}, "cases": [{"description": "fails as absent when the param has no field named by the subject's j, even when the item's own pr names one", "rules": ["sentence.path.subject.step", "path.field_step"], "input": {"prs": [{"id": "p", "key": "a", "j": "q", "tests": [{"v": 1, "pr": "y"}]}]}, "results": [{"cause": "absent", "check": "count", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/tests/0"], "name": "count of tests whose v equals $params.m named by pr.key named by pr.j", "value": null}, {"locations": ["$params:/m/a"], "name": "$params.m named by pr.key named by pr.j", "outcome": "absent", "value": null}, {"locations": ["/prs/0/j"], "name": "j", "outcome": "usable", "value": "q"}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "a"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/count"], "message": "$params.m named by pr.key named by pr.j is missing", "name": "count of tests whose v equals $params.m named by pr.key named by pr.j is 1"}], "inputs": [{"locations": ["/prs/0/tests/0"], "name": "count of tests whose v equals $params.m named by pr.key named by pr.j", "value": null}, {"locations": ["/prs/0/tests/0"], "name": "tests[]", "outcome": "usable", "value": [{"pr": "y", "v": 1}]}, {"locations": ["$params:/m/a"], "name": "$params.m named by pr.key named by pr.j", "outcome": "absent", "value": null}, {"locations": ["/prs/0/j"], "name": "j", "outcome": "usable", "value": "q"}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "a"}], "message": "$params.m named by pr.key named by pr.j is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "some", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["$params:/m/a"], "name": "$params.m named by pr.key named by pr.j", "outcome": "absent", "value": null}, {"locations": ["/prs/0/j"], "name": "j", "outcome": "usable", "value": "q"}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "a"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/some"], "message": "$params.m named by pr.key named by pr.j is missing", "name": "some tests whose v equals $params.m named by pr.key named by pr.j exists"}], "inputs": [{"locations": ["$params:/m/a"], "name": "$params.m named by pr.key named by pr.j", "outcome": "absent", "value": null}, {"locations": ["/prs/0/j"], "name": "j", "outcome": "usable", "value": "q"}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "a"}, {"locations": ["/prs/0/tests/0"], "name": "tests[]", "outcome": "usable", "value": [{"pr": "y", "v": 1}]}], "message": "$params.m named by pr.key named by pr.j is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $params read through the item's own key, in a whose, is read once before any item, so a root that is missing fails the check on an empty list too", "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"count": "count of tests whose $params.m named by key is 1 is 0", "count_right": "count of tests whose v equals $params.m named by key is 0", "for": {"assert": "t exists", "for": "every tests whose $params.m named by key is 1, if any, as t"}, "for_right": {"assert": "t exists", "for": "every tests whose v equals $params.m named by key, if any, as t"}}, "subject": "pr"}}, "subjects": {"pr": {"from": "prs", "identified_by": "id"}}}, "params": {}, "cases": [{"description": "fails as absent naming the root when tests is empty, with the root on either side of the phrase", "rules": ["tally.walk", "tally.whose", "for.roots"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "absent", "check": "count", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests whose $params.m named by key is 1", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/count"], "message": "$params.m is missing", "name": "count of tests whose $params.m named by key is 1 is 0"}], "inputs": [{"locations": [], "name": "count of tests whose $params.m named by key is 1", "value": null}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "count_right", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests whose v equals $params.m named by key", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/count_right"], "message": "$params.m is missing", "name": "count of tests whose v equals $params.m named by key is 0"}], "inputs": [{"locations": [], "name": "count of tests whose v equals $params.m named by key", "value": null}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "for", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "kind": "list", "message": "$params.m is missing", "name": "tests"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "for_right", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "kind": "list", "message": "$params.m is missing", "name": "tests"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $params read through a named by key from the subject is read once, before any item, so a key it doesn't have fails the check on an empty list too", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"count": "count of tests whose v equals $params.m named by pr.key is 0", "sum": "sum of tests.v that equals $params.m named by pr.key is 0", "count_that": "count of tests.v that equals $params.m named by pr.key is 0", "every_that": "every tests.v that equals $params.m named by pr.key, if any, exists"}}}}, "params": {"m": {"a": 1}}, "cases": [{"description": "fails as absent for a count, a sum, a count that and an every that, when the key is text the root doesn't have and tests is empty", "rules": ["tally.whose", "sentence.path.subject.step", "path.field_step"], "input": {"prs": [{"id": "p", "key": "b", "tests": []}]}, "results": [{"cause": "absent", "check": "count", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests whose v equals $params.m named by pr.key", "value": null}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/count"], "message": "$params.m named by pr.key is missing", "name": "count of tests whose v equals $params.m named by pr.key is 0"}], "inputs": [{"locations": [], "name": "count of tests whose v equals $params.m named by pr.key", "value": null}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "count_that", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests.v that equals $params.m named by pr.key", "value": null}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/count_that"], "message": "$params.m named by pr.key is missing", "name": "count of tests.v that equals $params.m named by pr.key is 0"}], "inputs": [{"locations": [], "name": "count of tests.v that equals $params.m named by pr.key", "value": null}, {"locations": [], "name": "tests[].v", "outcome": "usable", "value": []}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "every_that", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/every_that"], "message": "$params.m named by pr.key is missing", "name": "every tests.v that equals $params.m named by pr.key, if any, exists"}], "inputs": [{"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": [], "name": "tests[].v", "outcome": "usable", "value": []}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "sum", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "sum of tests.v that equals $params.m named by pr.key", "value": null}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/sum"], "message": "$params.m named by pr.key is missing", "name": "sum of tests.v that equals $params.m named by pr.key is 0"}], "inputs": [{"locations": [], "name": "sum of tests.v that equals $params.m named by pr.key", "value": null}, {"locations": [], "name": "tests[].v", "outcome": "usable", "value": []}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"cases": [{"description": "fails as absent naming the root when the key is text the root doesn't have and tests is empty", "input": {"prs": [{"id": "p", "key": "zz", "tests": []}]}, "results": [{"cause": "absent", "check": "left", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests whose $params.m named by pr.key is 1", "value": null}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "zz"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/left"], "message": "$params.m named by pr.key is missing", "name": "count of tests whose $params.m named by pr.key is 1 is 0"}], "inputs": [{"locations": [], "name": "count of tests whose $params.m named by pr.key is 1", "value": null}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "zz"}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}], "rules": ["tally.whose", "sentence.path.subject.step", "path.field_step"]}], "description": "a root from $params read through a named by key from the subject, on the left of a whose, is read once, before any item, so a key it doesn't have fails the check on an empty list too", "params": {"m": {"a": 1}}, "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"left": "count of tests whose $params.m named by pr.key is 1 is 0"}, "min_subjects": 0, "subject": "pr"}}, "subjects": {"pr": {"from": "prs", "identified_by": "id"}}}},
+  {"description": "a root from $input or the subject itself read through a named by key from the subject, after a whose or a that, is read once, before any item, so a key it doesn't have fails the check on an empty list too", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"input_count": "count of tests whose v equals $input.m named by pr.key is 0", "named_count": "count of tests whose v equals pr named by pr.key is 0", "named_count_that": "count of tests.v that equals pr named by pr.key is 0", "input_every_that": "every tests.v that equals $input.m named by pr.key, if any, exists", "named_some": "some tests whose v equals pr named by pr.key exists", "sum_whose": "sum of tests.v whose $params.m named by pr.key is 1 is 0", "for_whose": {"for": "every tests whose $params.m named by pr.key is 1, if any, as t", "assert": "t exists"}}}}}, "params": {"m": {"a": 1}}, "cases": [{"description": "fails as absent naming the root, when the key is text the root doesn't have and tests is empty", "rules": ["tally.whose", "for.roots", "sentence.path.subject.step", "path.field_step"], "input": {"m": {"a": 1}, "prs": [{"id": "p", "key": "b", "a": 1, "tests": []}]}, "results": [{"cause": "absent", "check": "for_whose", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "kind": "list", "message": "$params.m named by pr.key is missing", "name": "tests"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "input_count", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests whose v equals $input.m named by pr.key", "value": null}, {"locations": ["/m"], "name": "$input.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/input_count"], "message": "$input.m named by pr.key is missing", "name": "count of tests whose v equals $input.m named by pr.key is 0"}], "inputs": [{"locations": [], "name": "count of tests whose v equals $input.m named by pr.key", "value": null}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": ["/m"], "name": "$input.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "message": "$input.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "input_every_that", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/m"], "name": "$input.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/input_every_that"], "message": "$input.m named by pr.key is missing", "name": "every tests.v that equals $input.m named by pr.key, if any, exists"}], "inputs": [{"locations": ["/m"], "name": "$input.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": [], "name": "tests[].v", "outcome": "usable", "value": []}], "message": "$input.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "named_count", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests whose v equals pr named by pr.key", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/named_count"], "message": "pr named by pr.key is missing", "name": "count of tests whose v equals pr named by pr.key is 0"}], "inputs": [{"locations": [], "name": "count of tests whose v equals pr named by pr.key", "value": null}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "message": "pr named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "named_count_that", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests.v that equals pr named by pr.key", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/named_count_that"], "message": "pr named by pr.key is missing", "name": "count of tests.v that equals pr named by pr.key is 0"}], "inputs": [{"locations": [], "name": "count of tests.v that equals pr named by pr.key", "value": null}, {"locations": [], "name": "tests[].v", "outcome": "usable", "value": []}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "message": "pr named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "named_some", "failures": [{"cause": "absent", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/prs/0/tests"], "name": "tests", "outcome": "usable", "value": []}], "kind": "list", "message": "tests is []", "name": "tests"}], "inputs": [{"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/named_some"], "message": "pr named by pr.key is missing", "name": "some tests whose v equals pr named by pr.key exists"}], "inputs": [{"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "pr named by pr.key is missing; tests is []", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "sum_whose", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "sum of tests.v whose $params.m named by pr.key is 1", "value": null}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/sum_whose"], "message": "$params.m named by pr.key is missing", "name": "sum of tests.v whose $params.m named by pr.key is 1 is 0"}], "inputs": [{"locations": [], "name": "sum of tests.v whose $params.m named by pr.key is 1", "value": null}, {"locations": [], "name": "tests[].v", "outcome": "usable", "value": []}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}, {"description": "passes when the key is text the root has and tests is empty, except the some, which fails on the empty list", "rules": ["tally.whose", "sentence.path.subject.step"], "input": {"m": {"a": 1}, "prs": [{"id": "p", "key": "a", "a": 1, "tests": []}]}, "results": [{"cause": "satisfied", "check": "for_whose", "inputs": [{"locations": [], "name": "tests[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "satisfied", "check": "input_count", "inputs": [{"locations": [], "name": "count of tests whose v equals $input.m named by pr.key", "value": 0}, {"locations": [], "name": "tests[]", "value": []}, {"locations": ["/m/a"], "name": "$input.m named by pr.key", "value": 1}, {"locations": ["/prs/0/key"], "name": "key", "value": "a"}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "satisfied", "check": "input_every_that", "inputs": [{"locations": ["/m/a"], "name": "$input.m named by pr.key", "value": 1}, {"locations": ["/prs/0/key"], "name": "key", "value": "a"}, {"locations": [], "name": "tests[].v", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "satisfied", "check": "named_count", "inputs": [{"locations": [], "name": "count of tests whose v equals pr named by pr.key", "value": 0}, {"locations": [], "name": "tests[]", "value": []}, {"locations": ["/prs/0/key"], "name": "key", "value": "a"}, {"locations": ["/prs/0/a"], "name": "pr named by pr.key", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "satisfied", "check": "named_count_that", "inputs": [{"locations": [], "name": "count of tests.v that equals pr named by pr.key", "value": 0}, {"locations": [], "name": "tests[].v", "value": []}, {"locations": ["/prs/0/key"], "name": "key", "value": "a"}, {"locations": ["/prs/0/a"], "name": "pr named by pr.key", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "value", "check": "named_some", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/prs/0/tests"], "name": "tests", "outcome": "usable", "value": []}], "kind": "list", "message": "tests is []", "name": "tests"}], "inputs": [{"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "a"}, {"locations": ["/prs/0/a"], "name": "pr named by pr.key", "outcome": "usable", "value": 1}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/named_some"], "message": "", "name": "some tests whose v equals pr named by pr.key exists"}], "inputs": [{"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "a"}, {"locations": ["/prs/0/a"], "name": "pr named by pr.key", "outcome": "usable", "value": 1}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "tests is []", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "satisfied", "check": "sum_whose", "inputs": [{"locations": [], "name": "sum of tests.v whose $params.m named by pr.key is 1", "value": 0}, {"locations": [], "name": "tests[].v", "value": []}, {"locations": ["$params:/m/a"], "name": "$params.m named by pr.key", "value": 1}, {"locations": ["/prs/0/key"], "name": "key", "value": "a"}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $input or the subject itself read through a named by key from the subject, in an every, a some or a for line, is said once before the items, and each item the clause can't read is said after it", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"input_every_that": "every tests.v that equals $input.m named by pr.key, if any, exists", "named_some": "some tests whose v equals pr named by pr.key exists", "for_whose": {"for": "every tests whose $params.m named by pr.key is 1, if any, as t", "assert": "t exists"}}}}}, "params": {"m": {"a": 1}}, "cases": [{"description": "says the root once and then each item the clause can't read, when tests has items", "rules": ["tally.whose", "problems.all_said", "problems.where_said", "problems.item_order"], "input": {"m": {"a": 1}, "prs": [{"id": "p", "key": "b", "a": 1, "tests": [{"v": 1}, {}]}]}, "results": [{"cause": "absent", "check": "for_whose", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "tests[]", "outcome": "usable", "value": [{"v": 1}, {}]}], "kind": "list", "message": "$params.m named by pr.key is missing", "name": "tests"}], "inputs": [{"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "tests[]", "outcome": "usable", "value": [{"v": 1}, {}]}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "input_every_that", "failures": [{"cause": "absent", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/tests/1"], "name": "tests[1].v", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/prs/0/tests/1"], "message": "v is missing", "name": "item 2 of tests", "value": {}}], "inputs": [{"locations": ["/m"], "name": "$input.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/input_every_that"], "message": "$input.m named by pr.key is missing", "name": "every tests.v that equals $input.m named by pr.key, if any, exists"}], "inputs": [{"locations": ["/m"], "name": "$input.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0/tests/0/v", "/prs/0/tests/1"], "name": "tests[].v", "outcome": "usable", "value": [1, null]}], "message": "$input.m named by pr.key is missing; item 2 of tests: v is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "named_some", "failures": [{"cause": "absent", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/tests/1"], "name": "tests[1].v", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/prs/0/tests/1"], "message": "v is missing", "name": "item 2 of tests", "value": {}}], "inputs": [{"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/named_some"], "message": "pr named by pr.key is missing", "name": "some tests whose v equals pr named by pr.key exists"}], "inputs": [{"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "tests[]", "outcome": "usable", "value": [{"v": 1}, {}]}], "message": "pr named by pr.key is missing; item 2 of tests: v is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $input or the subject itself read through a named by key from the subject, in a count of or a sum of over items, is said once on the assertion, and each item the clause can't read is said after it", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"input_count": "count of tests whose v equals $input.m named by pr.key is 0", "named_count": "count of tests whose v equals pr named by pr.key is 0", "named_count_that": "count of tests.v that equals pr named by pr.key is 0", "sum_whose": "sum of tests.v whose $params.m named by pr.key is 1 is 0"}}}}, "params": {"m": {"a": 1}}, "cases": [{"description": "puts the root on the assertion and gives an item entry only to the item the clause can't read", "rules": ["tally.whose", "row.parts", "problems.all_said", "problems.item_order"], "input": {"m": {"a": 1}, "prs": [{"id": "p", "key": "b", "a": 1, "tests": [{"v": 1}, {}]}]}, "results": [{"cause": "absent", "check": "input_count", "failures": [{"cause": "absent", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/tests/1"], "name": "tests[1].v", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/prs/0/tests/1"], "message": "v is missing", "name": "item 2 of tests", "value": {}}], "inputs": [{"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "count of tests whose v equals $input.m named by pr.key", "value": null}, {"locations": ["/m"], "name": "$input.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/input_count"], "message": "$input.m named by pr.key is missing", "name": "count of tests whose v equals $input.m named by pr.key is 0"}], "inputs": [{"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "count of tests whose v equals $input.m named by pr.key", "value": null}, {"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "tests[]", "outcome": "usable", "value": [{"v": 1}, {}]}, {"locations": ["/m"], "name": "$input.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "message": "$input.m named by pr.key is missing; item 2 of tests: v is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "named_count", "failures": [{"cause": "absent", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/tests/1"], "name": "tests[1].v", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/prs/0/tests/1"], "message": "v is missing", "name": "item 2 of tests", "value": {}}], "inputs": [{"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "count of tests whose v equals pr named by pr.key", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/named_count"], "message": "pr named by pr.key is missing", "name": "count of tests whose v equals pr named by pr.key is 0"}], "inputs": [{"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "count of tests whose v equals pr named by pr.key", "value": null}, {"locations": ["/prs/0/tests/0", "/prs/0/tests/1"], "name": "tests[]", "outcome": "usable", "value": [{"v": 1}, {}]}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "message": "pr named by pr.key is missing; item 2 of tests: v is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "named_count_that", "failures": [{"cause": "absent", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/tests/1"], "name": "tests[1].v", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/prs/0/tests/1"], "message": "v is missing", "name": "item 2 of tests", "value": {}}], "inputs": [{"locations": ["/prs/0/tests/0/v", "/prs/0/tests/1"], "name": "count of tests.v that equals pr named by pr.key", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/named_count_that"], "message": "pr named by pr.key is missing", "name": "count of tests.v that equals pr named by pr.key is 0"}], "inputs": [{"locations": ["/prs/0/tests/0/v", "/prs/0/tests/1"], "name": "count of tests.v that equals pr named by pr.key", "value": null}, {"locations": ["/prs/0/tests/0/v", "/prs/0/tests/1"], "name": "tests[].v", "outcome": "usable", "value": [1, null]}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}, {"locations": ["/prs/0"], "name": "pr named by pr.key", "outcome": "absent", "value": null}], "message": "pr named by pr.key is missing; item 2 of tests: v is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "sum_whose", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/tests/0/v", "/prs/0/tests/1"], "name": "sum of tests.v whose $params.m named by pr.key is 1", "value": null}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/sum_whose"], "message": "$params.m named by pr.key is missing", "name": "sum of tests.v whose $params.m named by pr.key is 1 is 0"}], "inputs": [{"locations": ["/prs/0/tests/0/v", "/prs/0/tests/1"], "name": "sum of tests.v whose $params.m named by pr.key is 1", "value": null}, {"locations": ["/prs/0/tests/0/v", "/prs/0/tests/1"], "name": "tests[].v", "outcome": "usable", "value": [1, null]}, {"locations": ["$params:/m"], "name": "$params.m named by pr.key", "outcome": "absent", "value": null}, {"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "b"}], "message": "$params.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"cases": [{"description": "says the item whose field doesn't have the key, and only that item, when tests is empty", "input": {"prs": [{"id": "p", "key": "a", "tests": [], "xs": [{"m": {"a": 1}}, {"m": {"b": 2}}]}]}, "results": [{"cause": "absent", "check": "alias", "failures": [{"cause": "absent", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [], "name": "count of tests whose v equals x.m named by pr.key", "value": null}], "kind": "item", "locations": ["/prs/0/xs/1"], "message": "x.m named by pr.key is missing", "name": "item 2 of xs", "value": {"m": {"b": 2}}}], "inputs": [{"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "a"}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/alias/assert"], "message": "", "name": "count of tests whose v equals x.m named by pr.key is 0"}], "inputs": [{"locations": ["/prs/0/key"], "name": "key", "outcome": "usable", "value": "a"}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": ["/prs/0/xs/0", "/prs/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"m": {"a": 1}}, {"m": {"b": 2}}]}], "message": "item 2 of xs: x.m named by pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}], "rules": ["for.roots", "tally.whose", "problems.where_said"]}, {"description": "fails as absent when the subject has no key, even when xs is empty and the line says if any", "input": {"prs": [{"id": "p", "tests": [], "xs": []}]}, "results": [{"cause": "absent", "check": "alias", "failures": [{"cause": "absent", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/alias/assert"], "message": "pr.key is missing", "name": "count of tests whose v equals x.m named by pr.key is 0"}], "inputs": [{"locations": ["/prs/0"], "name": "key", "outcome": "absent", "value": null}, {"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": [], "name": "xs[]", "outcome": "usable", "value": []}], "message": "pr.key is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}], "rules": ["for.roots", "tally.whose", "path.field_step"]}], "description": "a root read from an alias of the line through a named by key from the subject is read once per item, before the items of the count's list, so a key an item's field doesn't have fails the check when tests is empty", "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"alias": {"assert": "count of tests whose v equals x.m named by pr.key is 0", "for": "every xs, if any, as x"}}, "min_subjects": 0, "subject": "pr"}}, "subjects": {"pr": {"from": "prs", "identified_by": "id"}}}},
+  {"cases": [{"description": "passes on an empty xs with if any though the item of tests has no v, and fails with xs is [] and no item of tests without if any", "input": {"ts": [{"id": "a", "tests": [{"key": "a"}], "xs": []}]}, "results": [{"cause": "satisfied", "check": "sum", "inputs": [{"locations": ["/ts/0/tests/0"], "name": "tests[].v", "value": [null]}, {"locations": [], "name": "xs[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "a", "type": "t"}}, {"cause": "satisfied", "check": "that", "inputs": [{"locations": ["/ts/0/tests/0"], "name": "tests[].v", "value": [null]}, {"locations": [], "name": "xs[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "a", "type": "t"}}, {"cause": "value", "check": "that_all", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/ts/0/xs"], "name": "xs", "outcome": "usable", "value": []}], "kind": "list", "message": "xs is []", "name": "xs"}], "inputs": [{"locations": ["/ts/0/tests/0"], "name": "tests[].v", "value": [null], "outcome": "usable"}, {"locations": [], "name": "xs[]", "outcome": "usable", "value": []}], "message": "xs is []", "passed": false, "requirement": "r", "subject": {"id": "a", "type": "t"}}, {"cause": "satisfied", "check": "whose", "inputs": [{"locations": ["/ts/0/tests/0"], "name": "tests[]", "value": [{"key": "a"}]}, {"locations": [], "name": "xs[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "a", "type": "t"}}], "rules": ["for.roots", "for.if_any", "for.pass"]}], "description": "a count of or sum of whose whose or that reads the line's alias, with or without a named by key, depends on the item, so it is judged with each item of the line, and on an empty list with if any it has nothing to check", "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"sum": {"assert": "sum of tests.v that equals x.m is 0", "for": "every xs, if any, as x"}, "that": {"assert": "count of tests.v that equals x.m named by key is 0", "for": "every xs, if any, as x"}, "that_all": {"assert": "count of tests.v that equals x.m named by key is 0", "for": "every xs as x"}, "whose": {"assert": "count of tests whose v equals x.m named by key is 0", "for": "every xs, if any, as x"}}, "min_subjects": 0, "subject": "t"}}, "subjects": {"t": {"from": "ts", "identified_by": "id"}}}},
+  {"description": "a parent's name as a named by key after the line's alias, under for every xs, if any, is read once before any item, so it fails on an empty list too", "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id"}, "pr": {"from": "every art.prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"count": {"for": "every xs, if any, as x", "assert": "count of tests whose v equals x.m named by art is 0"}, "some": {"for": "every xs, if any, as x", "assert": "some tests whose v equals x.m named by art exists"}}}}}, "cases": [{"description": "fails as unusable naming the parent, which isn't text, when xs and tests are empty", "rules": ["for.roots", "tally.whose"], "input": {"arts": [{"id": "a", "prs": [{"id": "p", "xs": [], "tests": []}]}]}, "results": [{"cause": "unusable", "check": "count", "failures": [{"cause": "unusable", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/count/assert"], "message": "art is {\"id\": \"a\", \"prs\": [{\"id\": \"p\", \"tests\": [], \"xs\": []}]}, which isn't text", "name": "count of tests whose v equals x.m named by art is 0"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": [], "name": "xs[]", "outcome": "usable", "value": []}], "message": "art is {\"id\": \"a\", \"prs\": [{\"id\": \"p\", \"tests\": [], \"xs\": []}]}, which isn't text", "passed": false, "requirement": "r", "subject": {"id": "p", "in": {"art": "a"}, "type": "pr"}}, {"cause": "unusable", "check": "some", "failures": [{"cause": "unusable", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/some/assert"], "message": "art is {\"id\": \"a\", \"prs\": [{\"id\": \"p\", \"tests\": [], \"xs\": []}]}, which isn't text", "name": "some tests whose v equals x.m named by art exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": [], "name": "xs[]", "outcome": "usable", "value": []}], "message": "art is {\"id\": \"a\", \"prs\": [{\"id\": \"p\", \"tests\": [], \"xs\": []}]}, which isn't text", "passed": false, "requirement": "r", "subject": {"id": "p", "in": {"art": "a"}, "type": "pr"}}]}]},
+  {"description": "a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"ep": "every tests whose $params.m named by key is 1, if any, exists", "ei": "every tests whose $input.m named by key is 1, if any, exists"}}}}, "params": {}, "cases": [{"description": "fails as absent naming $params.m and $input.m when neither is there and tests is empty", "rules": ["tally.walk", "for.roots", "problems.same_path"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "absent", "check": "ei", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": [""], "name": "$input.m", "outcome": "absent", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ei"], "message": "$input.m is missing", "name": "every tests whose $input.m named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": [""], "name": "$input.m", "outcome": "absent", "value": null}], "message": "$input.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "ep", "failures": [{"cause": "absent", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ep"], "message": "$params.m is missing", "name": "every tests whose $params.m named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}, {"description": "fails as null naming $input.m when it is null and tests is empty", "rules": ["tally.walk", "for.roots", "problems.same_path"], "input": {"m": null, "prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "null", "check": "ei", "failures": [{"cause": "null", "failures": [], "inputs": [{"locations": ["/m"], "name": "$input.m", "outcome": "null", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ei"], "message": "$input.m is null", "name": "every tests whose $input.m named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": ["/m"], "name": "$input.m", "outcome": "null", "value": null}], "message": "$input.m is null", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "ep", "failures": [{"cause": "absent", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ep"], "message": "$params.m is missing", "name": "every tests whose $params.m named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}, {"description": "fails as unusable naming $input.m when it is 3 and tests is empty", "rules": ["tally.walk", "for.roots", "problems.same_path"], "input": {"m": 3, "prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "unusable", "check": "ei", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": ["/m"], "name": "$input.m", "outcome": "unusable", "value": 3}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ei"], "message": "$input.m is 3, which isn't an object", "name": "every tests whose $input.m named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}, {"locations": ["/m"], "name": "$input.m", "outcome": "unusable", "value": 3}], "message": "$input.m is 3, which isn't an object", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "ep", "failures": [{"cause": "absent", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ep"], "message": "$params.m is missing", "name": "every tests whose $params.m named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $params read through the item's own key, in a one-line every with if any, is null, so it fails as null on an empty list", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"ep": "every tests whose $params.m named by key is 1, if any, exists"}}}}, "params": {"m": null}, "cases": [{"description": "fails as null naming $params.m when tests is empty", "rules": ["tally.walk", "for.roots", "problems.same_path"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "null", "check": "ep", "failures": [{"cause": "null", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ep"], "message": "$params.m is null", "name": "every tests whose $params.m named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is null", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $params read through the item's own key, in a one-line every with if any, is not an object, so it fails as unusable on an empty list", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"ep": "every tests whose $params.m named by key is 1, if any, exists"}}}}, "params": {"m": 3}, "cases": [{"description": "fails as unusable naming $params.m when tests is empty", "rules": ["tally.walk", "for.roots", "problems.same_path"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "unusable", "check": "ep", "failures": [{"cause": "unusable", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ep"], "message": "$params.m is 3, which isn't an object", "name": "every tests whose $params.m named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is 3, which isn't an object", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $params read through the item's own key on the value side of a whose, in a one-line every with if any, is read before any item, so it fails on an empty list when it is missing", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"ei": "every tests whose v is in $params.m named by key, if any, exists", "ec": "every tests whose tags contains $params.m named by key, if any, exists"}}}}, "params": {}, "cases": [{"description": "fails as absent naming $params.m when tests is empty", "rules": ["tally.walk", "for.roots"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "absent", "check": "ec", "failures": [{"cause": "absent", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ec"], "message": "$params.m is missing", "name": "every tests whose tags contains $params.m named by key, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "absent", "check": "ei", "failures": [{"cause": "absent", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ei"], "message": "$params.m is missing", "name": "every tests whose v is in $params.m named by key, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is missing", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $params read through the item's own key on the value side of a whose, in a one-line every with if any, is read before any item, so it fails as unusable on an empty list when it is not an object", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"ei": "every tests whose v is in $params.m named by key, if any, exists", "ec": "every tests whose tags contains $params.m named by key, if any, exists"}}}}, "params": {"m": 3}, "cases": [{"description": "fails as unusable naming $params.m when tests is empty", "rules": ["tally.walk", "for.roots"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "unusable", "check": "ec", "failures": [{"cause": "unusable", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ec"], "message": "$params.m is 3, which isn't an object", "name": "every tests whose tags contains $params.m named by key, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is 3, which isn't an object", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}, {"cause": "unusable", "check": "ei", "failures": [{"cause": "unusable", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/ei"], "message": "$params.m is 3, which isn't an object", "name": "every tests whose v is in $params.m named by key, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is 3, which isn't an object", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+{"description": "a field called like the subject, right after whose, is the item's own field, not a root from the subject, so an empty list with if any has nothing to check and passes", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"es": "every tests whose pr.m named by key is 1, if any, exists"}}}}, "params": {}, "cases": [{"description": "passes with nothing to check when the field after whose is missing and tests is empty", "rules": ["sentence.path.start", "sentence.path.subject"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "satisfied", "check": "es", "inputs": [{"locations": [], "name": "tests[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}, {"description": "passes with nothing to check when the field after whose is null and tests is empty", "rules": ["sentence.path.start", "sentence.path.subject"], "input": {"prs": [{"id": "p", "tests": [], "m": null}]}, "results": [{"cause": "satisfied", "check": "es", "inputs": [{"locations": [], "name": "tests[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}, {"description": "passes with nothing to check when the field after whose is 3 and tests is empty", "rules": ["sentence.path.start", "sentence.path.subject"], "input": {"prs": [{"id": "p", "tests": [], "m": 3}]}, "results": [{"cause": "satisfied", "check": "es", "inputs": [{"locations": [], "name": "tests[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+{"description": "a field called like the subject, right after whose, is the item's own field, so an empty list without if any fails as the list is empty and says nothing about that field", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"es": "every tests whose pr.m named by key is 1 exists"}}}}, "params": {}, "cases": [{"description": "fails as an empty list without if any, whatever the field after whose is", "rules": ["sentence.path.start", "sentence.path.subject"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "value", "check": "es", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/prs/0/tests"], "name": "tests", "outcome": "usable", "value": []}], "kind": "list", "message": "tests is []", "name": "tests"}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/es"], "message": "", "name": "every tests whose pr.m named by key is 1 exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "tests is []", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $params read through the item's own key after a field, in a one-line every with if any, fails as unusable on an empty list when the step before the field is a list", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"el": "every tests whose $params.m.d named by key is 1, if any, exists"}}}}, "params": {"m": []}, "cases": [{"description": "fails as unusable naming $params.m when it is [] and tests is empty", "rules": ["tally.walk", "for.roots"], "input": {"prs": [{"id": "p", "tests": []}]}, "results": [{"cause": "unusable", "check": "el", "failures": [{"cause": "unusable", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/el"], "message": "$params.m is [], which isn't an object", "name": "every tests whose $params.m.d named by key is 1, if any, exists"}], "inputs": [{"locations": [], "name": "tests[]", "outcome": "usable", "value": []}], "message": "$params.m is [], which isn't an object", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a root from $params read through the line alias's key depends on the item, so the check is left out when xs is empty, whether or not the root can be read", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"alias": {"for": "every xs, if any, as x", "assert": "count of tests whose $params.m named by x.k exists is 0"}}}}}, "params": {}, "cases": [{"description": "passes when xs and tests are empty and the params have no m", "rules": ["for.if_any", "for.second_items", "for.roots"], "input": {"prs": [{"id": "p", "tests": [], "xs": []}]}, "results": [{"cause": "satisfied", "check": "alias", "inputs": [{"locations": [], "name": "tests[]", "value": []}, {"locations": [], "name": "xs[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
   {"description": "the examples the rules for where a name resolves were decided on", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"username_in_focus": "count of approvers.username whose state is \"APPROVED\" is 1", "approvers_in_focus": "count of approvers whose state is \"APPROVED\" is 1", "right_side_from_the_subject": "every approvers.username does not equal author", "count_right_side": "count of approvers is at least min_approvals", "two_fields_of_an_item_after_every": "every approvers.approved_at is after assigned_at", "two_fields_of_an_item_in_a_whose": "count of deployments whose finished_at is after started_at is 1", "subject_field_in_a_clause": "count of approvers whose username does not equal pr.author is 1", "bare_name_in_a_clause": "count of approvers whose username does not equal author is 1", "whole_subject": "pr is an object", "two_clauses_and_a_new_assertion": "count of approvers whose state is \"APPROVED\" and whose username does not equal pr.author is at least 1 and author is \"ann\""}}}}, "cases": [{"description": "each check reads its names where the rules say, on the pull request of the decision", "rules": ["sentence.resolve.root", "sentence.resolve.focus", "sentence.resolve.clause", "sentence.path.subject.step", "sentence.assert.and", "walk.items", "tally.whose", "message.items"], "input": {"prs": [{"id": "p1", "author": "ann", "min_approvals": 2, "approvers": [{"username": "bob", "state": "APPROVED", "assigned_at": "2026-01-02T00:00:00Z", "approved_at": "2026-01-03T00:00:00Z"}, {"username": "ann", "state": "APPROVED", "assigned_at": "2026-01-04T00:00:00Z", "approved_at": "2026-01-03T00:00:00Z"}], "deployments": [{"started_at": "2026-01-02T00:00:00Z", "finished_at": "2026-01-03T00:00:00Z"}, {"started_at": "2026-01-05T00:00:00Z", "finished_at": "2026-01-04T00:00:00Z"}]}]}, "results": [
     {
       "cause": "value",
@@ -96284,7 +97307,7 @@
       }
     }
   ]}]},
-  {"description": "a list of the params on the right of every, with an item that has no value", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.n is in $params.envs.name"}}}}, "params": {"envs": [{"name": "a"}, {}]}, "cases": [{"description": "says once which item of the params has no value, with no item of the subject", "rules": ["walk.right", "walk.right.fail", "message.items"], "input": {"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}, "results": [
+  {"description": "a list of the params on the right of every, with an item that has no value", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.n is in $params.envs.name"}}}}, "params": {"envs": [{"name": "a"}, {}]}, "cases": [{"description": "says once which item of the params has no value, with no item of the subject", "rules": ["walk.right", "walk.right.fail", "message.items"], "shown": ["walk.right.fail"], "input": {"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
@@ -106324,5 +107347,838 @@
         ]
       }
     ]
+  },
+  {"cases": [{"description": "passes on an empty xs with if any and a good root, because z.k is left out with the line", "input": {"ts": [{"id": "t", "xs": [], "zw": [{"k": 1}]}]}, "results": [{"cause": "satisfied", "check": "c", "inputs": [{"locations": [], "name": "xs[]", "value": []}, {"locations": ["/ts/0/zw/0"], "name": "zw[]", "value": [{"k": 1}]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}], "rules": ["for.roots", "for.if_any"]}], "description": "a first of line after a line over an empty list with if any, whose whose reads a root through the line alias's key, passes when the root is there and the sentence reads the second alias, which is left out", "params": {"m": {"a": [1]}}, "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "z.k is 1", "for": "every xs, if any, as x, first of zw whose k is in $params.m named by x as z"}}, "min_subjects": 0, "subject": "t"}}, "subjects": {"t": {"from": "ts", "identified_by": "id"}}}},
+  {"cases": [{"description": "fails as unusable on an empty xs with if any when y is 3", "input": {"ts": [{"id": "t", "xs": [], "ys": [3], "zw": [{"k": 1}]}]}, "results": [{"cause": "unusable", "check": "c", "failures": [{"cause": "unusable", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "the check is false", "name": "count of zw.k that is in $params.m named by y named by x is at most 5"}], "inputs": [{"locations": ["/ts/0/zw/0/k"], "name": "count of zw.k that is in $params.m named by y named by x", "value": null}, {"locations": [], "name": "xs[]", "outcome": "usable", "value": []}, {"locations": ["/ts/0/ys/0"], "name": "ys[]", "outcome": "usable", "value": [3]}, {"locations": ["/ts/0/zw/0/k"], "name": "zw[].k", "outcome": "usable", "value": [1]}], "message": "the check is false; item 1 of ys: y is 3, which isn't text", "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}}], "rules": ["for.roots"]}], "description": "a root read through the key of an earlier line's alias that is not text fails the check, once, before any item, even when the later line has no item", "params": {"m": {"a": {"a": [1]}}}, "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "count of zw.k that is in $params.m named by y named by x is at most 5", "for": "every ys as y, every xs, if any, as x"}}, "min_subjects": 0, "subject": "t"}}, "subjects": {"t": {"from": "ts", "identified_by": "id"}}}},
+  {"cases": [{"description": "fails on an empty xs with if any when item 2 of zw is not an object", "input": {"ts": [{"id": "t", "xs": [], "ys": ["a"], "zw": [{"k": 1}, 5]}]}, "results": [{"cause": "not_an_object", "check": "c", "failures": [{"cause": "not_an_object", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "item 1 of ys: item 2 of zw is 5, which isn't an object; item 1 of ys: the check is false", "name": "count of zw.k that is in $params.m named by y is at most x.n"}], "inputs": [{"locations": [], "name": "xs[]", "outcome": "usable", "value": []}, {"locations": ["/ts/0/ys/0"], "name": "ys[]", "outcome": "usable", "value": ["a"]}, {"locations": ["/ts/0/zw/0/k", "/ts/0/zw/1"], "name": "zw[].k", "outcome": "usable", "value": [1, null]}], "message": "item 1 of ys: item 2 of zw is 5, which isn't an object; item 1 of ys: the check is false", "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}}], "rules": ["for.roots", "tally.walk"]}], "description": "a that of a count of that reads an earlier line's alias as the key, and the later line's alias only on the right of the comparison, can't decide an item, so it fails even when the later line has no item", "params": {"m": {"a": [1]}}, "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "count of zw.k that is in $params.m named by y is at most x.n", "for": "every ys as y, every xs, if any, as x"}}, "min_subjects": 0, "subject": "t"}}, "subjects": {"t": {"from": "ts", "identified_by": "id"}}}},
+  {"cases": [{"description": "passes on an empty xs with if any when item 2 of zw is not an object", "input": {"ts": [{"id": "t", "xs": [], "ys": ["a"], "zw": [{"k": 1}, 5]}]}, "results": [{"cause": "satisfied", "check": "c", "inputs": [{"locations": [], "name": "xs[]", "value": []}, {"locations": ["/ts/0/ys/0"], "name": "ys[]", "value": ["a"]}, {"locations": ["/ts/0/zw/0/k", "/ts/0/zw/1"], "name": "zw[].k", "value": [1, null]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}], "rules": ["for.roots", "for.if_any"]}, {"description": "passes on an empty xs with if any when item 2 of zw has no k", "input": {"ts": [{"id": "t", "xs": [], "ys": ["a"], "zw": [{"k": 1}, {"v": 2}]}]}, "results": [{"cause": "satisfied", "check": "c", "inputs": [{"locations": [], "name": "xs[]", "value": []}, {"locations": ["/ts/0/ys/0"], "name": "ys[]", "value": ["a"]}, {"locations": ["/ts/0/zw/0/k", "/ts/0/zw/1"], "name": "zw[].k", "value": [1, null]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}], "rules": ["for.roots", "for.if_any"]}], "description": "a that of a count of that reads the line's alias as a named by key, after an earlier line's alias, has nothing to check on an empty later list with if any, so it passes whatever the items of the counted list are", "params": {"m": {"a": {"a": [1]}}}, "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "count of zw.k that is in $params.m named by y named by x is at most 5", "for": "every ys as y, every xs, if any, as x"}}, "min_subjects": 0, "subject": "t"}}, "subjects": {"t": {"from": "ts", "identified_by": "id"}}}},
+  {
+    "cases": [
+      {
+        "description": "fails as absent with the item in front when xs has one item and the params have no m",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "tests": [
+                {
+                  "key": "a",
+                  "v": 1
+                }
+              ],
+              "xs": [
+                "a"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "alias_first",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/tests/0"
+                        ],
+                        "name": "count of tests whose v equals $params.m named by x named by key",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/xs/0"
+                    ],
+                    "message": "$params.m is missing",
+                    "name": "item 1 of xs",
+                    "value": "a"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/alias_first/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose v equals $params.m named by x named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/tests/0"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "key": "a",
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "item 1 of xs: $params.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "key_first",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/tests/0"
+                        ],
+                        "name": "count of tests whose v equals $params.m named by key named by x",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/xs/0"
+                    ],
+                    "message": "$params.m is missing",
+                    "name": "item 1 of xs",
+                    "value": "a"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/key_first/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose v equals $params.m named by key named by x is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/tests/0"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "key": "a",
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "item 1 of xs: $params.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.walk"
+        ]
+      }
+    ],
+    "description": "a root from $params read through the line alias and the item's key, in either order, is read with each item, so a root it doesn't have fails the check when xs has an item, naming the item",
+    "params": {},
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "alias_first": {
+              "assert": "count of tests whose v equals $params.m named by x named by key is 0",
+              "for": "every xs, if any, as x"
+            },
+            "key_first": {
+              "assert": "count of tests whose v equals $params.m named by key named by x is 0",
+              "for": "every xs, if any, as x"
+            }
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "passes when xs is empty and the params have no m",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "tests": [
+                {
+                  "key": "a",
+                  "v": 1
+                }
+              ],
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "alias_first",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/tests/0"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "key": "a",
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "key_first",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/tests/0"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "key": "a",
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.walk"
+        ]
+      }
+    ],
+    "description": "a root from $params read through the line alias and the item's key, in either order, is not read at all when xs is empty with if any, so the check passes whether or not the root can be read",
+    "params": {},
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "alias_first": {
+              "assert": "count of tests whose v equals $params.m named by x named by key is 0",
+              "for": "every xs, if any, as x"
+            },
+            "key_first": {
+              "assert": "count of tests whose v equals $params.m named by key named by x is 0",
+              "for": "every xs, if any, as x"
+            }
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as null naming the root when the params' m is null and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.key named by key",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m is null",
+                "name": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.key named by key",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.walk",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params that is null, read through a named by key from the subject and then the item's key, fails the check on an empty list too",
+    "params": {
+      "m": null
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as unusable naming the value the subject's key finds when it is 3 and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m/a"
+                    ],
+                    "name": "$params.m named by pr.key named by key",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m named by pr.key is 3, which isn't an object",
+                "name": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m/a"
+                ],
+                "name": "$params.m named by pr.key named by key",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m named by pr.key is 3, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.walk",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through a named by key from the subject that finds a value that isn't an object, and then the item's key, fails the check on an empty list too",
+    "params": {
+      "m": {
+        "a": 3
+      }
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as unusable naming the value the subject's key finds when it is an empty list and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "key": "a",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m/a"
+                    ],
+                    "name": "$params.m named by pr.key named by key",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/key"
+                    ],
+                    "name": "key",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m named by pr.key is [], which isn't an object",
+                "name": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by pr.key named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m/a"
+                ],
+                "name": "$params.m named by pr.key named by key",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/key"
+                ],
+                "name": "key",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m named by pr.key is [], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.walk",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through a named by key from the subject that finds a list, and then the item's key, fails the check on an empty list too",
+    "params": {
+      "m": {
+        "a": []
+      }
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by pr.key named by key is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
+        "description": "fails as unusable naming the value the first key finds when it is 3 and tests is empty",
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "k1": "a",
+              "k2": "b",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m/a"
+                    ],
+                    "name": "$params.m named by pr.k1 named by pr.k2 named by key",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/k1"
+                    ],
+                    "name": "k1",
+                    "outcome": "usable",
+                    "value": "a"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/k2"
+                    ],
+                    "name": "k2",
+                    "outcome": "usable",
+                    "value": "b"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "key",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "$params.m named by pr.k1 is 3, which isn't an object",
+                "name": "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/m/a"
+                ],
+                "name": "$params.m named by pr.k1 named by pr.k2 named by key",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/k1"
+                ],
+                "name": "k1",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/prs/0/k2"
+                ],
+                "name": "k2",
+                "outcome": "usable",
+                "value": "b"
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "key",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.m named by pr.k1 is 3, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "tally.walk",
+          "sentence.path.subject.step",
+          "path.field_step"
+        ]
+      }
+    ],
+    "description": "a root from $params read through two named by keys from the subject and then the item's key fails the check on an empty list too, when the first one finds a value that isn't an object",
+    "params": {
+      "m": {
+        "a": 3
+      }
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "count": "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key is 0"
+          },
+          "min_subjects": 0,
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
   }
 ]

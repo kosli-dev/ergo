@@ -13,6 +13,10 @@ When an implementation and the spec disagree, the implementation is wrong. A cha
 
 The spec covers reading values, causes, expressions, every operator of the model, requirements, scope, statuses, row order and violations. Params passed in and values JSON can't hold are still described only in [REFERENCE.md](../REFERENCE.md). [OPEN.md](OPEN.md) lists the questions the spec hasn't settled. The spec will change while it's 0.x.
 
+## Two kinds of rules
+
+The spec holds two kinds of rules. Engine rules decide the report, like `present.missing`, and every engine must follow them: the Rego engine, the Rust engine, or one written in another language. Runner rules decide how the examples of a policy run and what a runner prints for them. They are the rules named `examples.*` (all but `examples.ignored`), `when.*`, `vary.*` and `outcome.*` in the Examples sections of `semantics.md` and `syntax.md`, like `when.limit`, and most of them say "a runner ...". A tool that runs examples must follow them, and an engine that only builds reports doesn't need them. Anything else, like `ergo test --watch`, belongs to one tool and isn't in the spec.
+
 ## Versions
 
 The spec has one version, for the policy, the report and what one means for the other. A change that turns a cause from `absent` into `null` touches neither schema, but it changes the report, so it needs a version too. A policy names the version it's written for in `ergo_spec` ([policy.version](syntax.md#policies)), and a report the version it follows ([report.version](semantics.md#statuses)).

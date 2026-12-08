@@ -47,16 +47,27 @@ fn args(args: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn help_lists_test_format_outcome_and_strict_as_experimental() {
+fn help_lists_test_and_format_outcome_as_experimental_and_what_fails_test() {
     let usage = ergo_policy_cli::USAGE;
     for needle in [
-        "\n       ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]\n       ergo report --format pretty ... [--show failed|all] [--color auto|always|never]\n       ergo test <policy file> [--strict] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml]\n       ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]\n",
+        "\n       ergo report --format outcome|pretty --policy <file> --input <file> [--params <file>] [--fail]\n       ergo report --format pretty ... [--show failed|all] [--color auto|always|never]\n       ergo test <policy file> [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml] [--vary none|read|all]\n       ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]\n",
         "\n  test         experimental: run the examples in a policy\n",
+        "\nExperimental: --format outcome prints the report as outcome lines in YAML,\nready to paste into an example. test also fails when every example passed\nand no example shows a check failing, or none shows it passing.\n",
         "\n--engine rego builds the report with ergo.rego through opa, in place of the\nRust engine, for report, violations and test. The path of ergo.rego is\n--ergo-rego, or ERGO_REGO when that flag isn't given, and it is never looked\nfor on its own. opa is the one on the PATH, or ERGO_OPA when it's set.\n",
-        "\n  1  with --fail, a check failed; with test, an example failed, or --strict and a warning\n",
+        "\n  1  with --fail, a check failed; with test, an example failed, a check is\n     missing or a change made a finding\n",
     ] {
         assert!(usage.contains(needle), "{usage}");
     }
+}
+
+#[test]
+fn help_does_not_call_format_pretty_experimental() {
+    let usage = ergo_policy_cli::USAGE;
+    assert!(
+        usage.contains("\n--format pretty prints the failed requirements first"),
+        "{usage}"
+    );
+    assert!(!usage.contains("Experimental: --format pretty"), "{usage}");
 }
 
 #[test]
@@ -207,7 +218,7 @@ fn format_takes_json_or_outcome_and_outcome_only_with_report() {
             vec!["report", "--format", "outcome", "--compact"],
             "--compact can't go with --format outcome",
         ),
-        (vec!["report", "--strict"], "--strict only goes with test"),
+        (vec!["report", "--strict"], "unknown flag '--strict'"),
     ];
     for (start, message) in cases {
         let mut all = start.clone();
@@ -225,14 +236,8 @@ fn test_runs_every_example_and_passes_when_each_says_what_its_report_says() {
     let policy = file("test-pass", "policy.yaml", &format!("{POLICY}{EXAMPLES}"));
     assert_eq!(
         run(&args(&["test", &policy])),
-        Ok(Outcome::Print(
-            "passed: a deployment needs an approver\npassed: nobody approves their own deployment\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string()
-        ))
-    );
-    assert_eq!(
-        run(&args(&["test", &policy, "--strict"])),
         Ok(Outcome::PrintAndFail(
-            "passed: a deployment needs an approver\npassed: nobody approves their own deployment\nwarning: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed\n".to_string(),
+            "passed: a deployment needs an approver\npassed: nobody approves their own deployment\nmissing: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed, 1 check without an example\n".to_string(),
             1
         ))
     );
@@ -250,6 +255,7 @@ fn test_shows_a_failed_example_with_its_lines_next_to_the_report_and_exits_one()
         Ok(Outcome::PrintAndFail(
             "failed: a deployment needs an approver
   the report says deployment d2 passes approver_set
+    approver is \"bob\"
   expected:
     - approved:
         - deployment d1 fails approver_set because approver is missing
@@ -259,9 +265,6 @@ fn test_shows_a_failed_example_with_its_lines_next_to_the_report_and_exits_one()
         - deployment d1 fails approver_set because approver is missing
         - deployment d2 passes approver_set
 passed: nobody approves their own deployment
-warning: no example shows approver_set of approved failing
-warning: no example shows approver_set of approved passing
-warning: no example shows not_self_approved of approved passing
 2 examples: 1 passed, 1 failed
 "
             .to_string(),
@@ -274,11 +277,11 @@ warning: no example shows not_self_approved of approved passing
 fn test_counts_one_example_as_one_example() {
     let one = EXAMPLES.split("    - name: nobody").next().unwrap();
     let policy = file("test-one", "policy.yaml", &format!("{POLICY}{one}"));
-    let Ok(Outcome::Print(text)) = run(&args(&["test", &policy])) else {
+    let Ok(Outcome::PrintAndFail(text, 1)) = run(&args(&["test", &policy])) else {
         panic!();
     };
     assert!(
-        text.ends_with("\n1 example: 1 passed, 0 failed\n"),
+        text.ends_with("\n1 example: 1 passed, 0 failed, 2 checks without an example\n"),
         "{text}"
     );
 }
@@ -296,6 +299,22 @@ fn test_refuses_examples_written_wrong() {
             "the examples in the policy file {policy} are written wrong: two examples are called a deployment needs an approver"
         )))
     );
+}
+
+#[test]
+fn test_says_once_that_the_policy_is_written_wrong_and_runs_no_example_exiting_two() {
+    let wrong = POLICY.replace("{{spec}}", "v0.0");
+    let policy = file("test-wrong", "policy.yaml", &format!("{wrong}{EXAMPLES}"));
+    let Ok(Outcome::PrintAndFail(text, 2)) = run(&args(&["test", &policy])) else {
+        panic!();
+    };
+    assert_eq!(
+        text.matches("the policy is written wrong").count(),
+        1,
+        "{text}"
+    );
+    assert!(text.ends_with("\n2 examples: not run\n"), "{text}");
+    assert!(!text.contains("failed:"), "{text}");
 }
 
 #[test]
@@ -346,7 +365,7 @@ fn test_refuses_a_key_written_twice_under_tests() {
     );
     assert!(matches!(
         run(&args(&["test", &policy])),
-        Ok(Outcome::Print(_))
+        Ok(Outcome::PrintAndFail(_, 1))
     ));
 }
 
@@ -386,7 +405,7 @@ fn test_refuses_an_outcome_written_wrong_as_it_refuses_a_missing_one() {
 }
 
 #[test]
-fn test_takes_one_policy_file_and_strict() {
+fn test_takes_one_policy_file_and_no_strict() {
     let cases = [
         (vec!["test"], "test needs a policy file"),
         (
@@ -398,8 +417,12 @@ fn test_takes_one_policy_file_and_strict() {
             "--input only goes with report and violations",
         ),
         (
+            vec!["test", "a.yaml", "--strict"],
+            "unknown flag '--strict'",
+        ),
+        (
             vec!["test", "a.yaml", "--strict=yes"],
-            "--strict takes no value",
+            "unknown flag '--strict'",
         ),
     ];
     for (all, message) in cases {
@@ -518,7 +541,7 @@ fn round_trip(name: &str, policy_text: &str, input: &serde_json::Value) -> Round
     let tested = file(name, "tested.yaml", &with_example);
     let got = run(&args(&["test", &tested]));
     assert!(
-        matches!(&got, Ok(Outcome::Print(text)) if text.starts_with("passed: round trip\n")),
+        matches!(&got, Ok(Outcome::Print(text) | Outcome::PrintAndFail(text, 1)) if text.starts_with("passed: round trip\n")),
         "{name}: printed\n{printed}\nbut ergo test gave {got:?}"
     );
     RoundTrip::PastedBack
@@ -869,8 +892,9 @@ fn test_runs_an_example_on_the_input_its_text_names_in_tests_inputs() {
     );
     assert_eq!(
         run(&args(&["test", &policy])),
-        Ok(Outcome::Print(
-            "passed: nobody approves their own deployment\nwarning: no example shows approver_set of approved failing\nwarning: no example shows approver_set of approved passing\nwarning: no example shows not_self_approved of approved passing\n1 example: 1 passed, 0 failed\n".to_string()
+        Ok(Outcome::PrintAndFail(
+            "passed: nobody approves their own deployment\nmissing: no example shows approver_set of approved failing\nmissing: no example shows approver_set of approved passing\nmissing: no example shows not_self_approved of approved passing\n1 example: 1 passed, 0 failed, 3 checks without an example\n".to_string(),
+            1
         ))
     );
     let typo = file(
@@ -970,7 +994,7 @@ fn test_checks_the_outcome_of_an_example_with_a_when_line_on_each_variation() {
     assert_eq!(
         run(&args(&["test", &policy])),
         Ok(Outcome::PrintAndFail(
-            "passed: nobody approves their own deployment\nfailed: an approver is optional\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approver is now missing, and deployments[1].approver is now missing\n    the report says deployment d1 fails approver_set because approver is missing\n    the report says deployment d2 fails approver_set because approver is missing\n  expected:\n    - approved:\n        - deployment d1 passes approver_set\n        - deployment d2 passes approver_set\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\nwarning: no example shows approver_set of approved failing\nwarning: no example shows approver_set of approved passing\nwarning: no example shows not_self_approved of approved passing\n3 examples: 1 passed, 2 failed\n".to_string(),
+            "passed: nobody approves their own deployment\nfailed: an approver is optional\n  the outcome doesn't agree on the variation\n  deployments[0].approver is now missing, and deployments[1].approver is now missing\n    the report says deployment d1 fails approver_set with cause absent because approver is missing\n    the report says deployment d2 fails approver_set with cause absent because approver is missing\n  expected:\n    - approved:\n        - deployment d1 passes approver_set\n        - deployment d2 passes approver_set\nfailed: a reviewer can be added\n  the change doesn't fit the input: deployments[0].reviewers is missing\n3 examples: 1 passed, 2 failed\n".to_string(),
             1
         ))
     );

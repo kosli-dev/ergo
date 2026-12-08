@@ -4,7 +4,7 @@
 
 Ergo checks that your deployments, pull requests or expenses follow rules written as plain sentences, like `approved_by is a non-empty string`, and gives back a report that says what it checked, what it found and why each check passed or failed. Whoever owns a rule can write it, and whoever has to trust the result can read the report without knowing how it was computed.
 
-`ergo.rego` is at 0.8.0, the spec at 0.8 and the `ergo` command at 0.6.0. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
+`ergo.rego` is at 0.9.0, the spec at 0.9 and the `ergo` command at 0.7.0. Any 0.x release may still change what a policy says or what a report shows, and [`CHANGELOG.md`](CHANGELOG.md) says when it does.
 
 ## What Ergo does
 
@@ -37,7 +37,7 @@ Ergo reads no clock and nothing random, and sorts everything it writes. The same
 Two engines build Ergo reports, and you choose one:
 
 - [Ergo with OPA](OPA.md): `ergo.rego` runs on [Open Policy Agent](https://www.openpolicyagent.org/). It is one file with no dependencies.
-- [Ergo CLI](CLI.md): the `ergo` command runs the Rust engine. It is experimental.
+- [Ergo CLI](CLI.md): the `ergo` command runs the Rust engine.
 
 The goal is that both give the same report for the same policy, input and params, apart from `engine`, which says which one made it. Both run every case in [`spec/cases`](spec/cases), and on every case they agree on the verdicts: which checks pass and fail, and whether each requirement is met. A nightly run checks this. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs. Tools that read a report rely on `cause` and `inputs`, so check [`engines/rust/known-failures.txt`](engines/rust/known-failures.txt), [`spec/OPEN.md`](spec/OPEN.md) and [#573](https://github.com/kosli-dev/ergo/issues/573) for today's status. Every rule Ergo follows is written down in the [spec](spec/README.md), with cases that pin it, and both the policy and the report have a JSON Schema. A policy says which spec version it's written for, and a report says which engine made it and which version it follows, so other tools can read the reports.
 
@@ -49,7 +49,7 @@ What each engine gives you today:
 | YAML policy, input and params            | Yes, if the host loads them              | Yes                                      |
 | Examples in a policy                     | No                                       | Yes, `ergo test`                         |
 | `--format pretty` and `--format outcome` | No                                       | Partly, `ergo report` only               |
-| `ergo.compile`                           | Yes, experimental                        | No                                       |
+| `ergo.compile`                           | Yes                                      | No                                       |
 | In a browser                             | Yes, OPA Wasm                            | Yes, `ergo-policy-wasm`                  |
 | Reading one sentence on its own          | No                                       | Yes, `ergo-policy-sentences`             |
 
@@ -59,7 +59,7 @@ Notes:
 - YAML: OPA loads YAML files as data, so `ergo.rego` reads a YAML policy, input and params only when the host loads those files, as `opa` does with `-d` and `-i`, and OPA reads YAML from version 1.21. The `ergo` command reads it the same way.
 - Examples in a policy: `ergo.rego` has no examples of its own, but `ergo test --engine rego` runs them on `ergo.rego` (issue #815 is open).
 - `--format pretty` and `--format outcome`: these are `ergo` options, so they also work with `--engine rego`. `ergo violations` refuses both, and `ergo test` prints in the pretty style.
-- `ergo.compile`: it is experimental, and `ergo test --engine rego` uses it.
+- `ergo.compile`: its output only works with the exact `ergo.rego` that made it and can change between versions, so don't keep it across an upgrade. `ergo test --engine rego` uses it.
 - In a browser: `ergo.rego` runs with `@open-policy-agent/opa-wasm`. `ergo-policy-wasm` is not published, and the playground uses it.
 - Reading one sentence: both engines say what is wrong with a sentence in the `$well_formed` row, in the same words, like `checks.<name>: doesn't parse` or `unclosed quote at column 16`. Only the Rust engine also offers the sentence reader on its own, as the crate `ergo-policy-sentences` and as Wasm in `ergo-policy-sentences-wasm`, which the playground uses and which is not published. In both, a column comes only with a few kinds of error, like an unclosed quote, and not with `doesn't parse`.
 
@@ -72,7 +72,7 @@ Here is a policy that says "_every production deployment must have an approver_"
 <!-- ergo-run: first-policy role=file path=policy.yaml -->
 
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments whose environment is "prod"
@@ -125,7 +125,7 @@ The report records every check Ergo ran, including the ones that passed. It come
   "compliant": false,
   "description": "",
   "engine": { ... },
-  "ergo": "v0.8",
+  "ergo": "v0.9",
   "meta": {},
   "requirements": { ... },
   "results": [ ... ],
@@ -229,8 +229,10 @@ The report holds every row, passed or failed. To tell someone only what went wro
 
 This is experimental, and it is in the `ergo` command from 0.5.0. The releases before that don't have it, so if `ergo test` isn't a command you have, your release is older. A policy can carry examples under a top-level `tests` field. An example is an input and the outcome its report must have, written in the words the report uses. `ergo test policy.yaml` runs them, and `ergo report --format outcome` prints the outcome of a report, so you can paste it into an example. Here is a policy with one example. The `ergo_spec` is `v0.7`, the first one that reads `tests`:
 
+<!-- ergo-run: readme-test role=file path=policy.yaml normalise=ergo_spec -->
+
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments
@@ -255,16 +257,20 @@ tests:
             - deployment d2 fails not_self_approved
 ```
 
-`ergo test policy.yaml` prints:
+<!-- ergo-run: readme-test role=command run=`code=0; ergo test policy.yaml || code=$?; test $code -eq 1` -->
+
+`ergo test policy.yaml` prints, and exits 1:
+
+<!-- ergo-run: readme-test role=output -->
 
 ```
 passed: nobody approves their own deployment
-warning: no example shows approver_set of approved failing
-warning: no example shows approver_set of approved passing
-1 example: 1 passed, 0 failed
+missing: no example shows approver_set of approved failing
+missing: no example shows approver_set of approved passing
+1 example: 1 passed, 0 failed, 2 checks without an example
 ```
 
-An example keeps only the lines it is about. The warnings say that no example covers `approver_set`, so you know what the examples leave untested. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
+An example keeps only the lines it is about. The `missing` lines say that no example shows `approver_set` failing or passing, so you know what the examples leave untested, and each one fails the run. If the policy changes so that `d2` passes `not_self_approved`, the example fails, and `ergo test` exits 1 and prints the lines it expected next to the lines the report has. [Test a policy with examples](CLI.md#test-a-policy-with-examples-experimental) shows how to write an outcome from a real run, and [the reference](REFERENCE.md#examples) says what an outcome checks.
 
 ## Going further
 

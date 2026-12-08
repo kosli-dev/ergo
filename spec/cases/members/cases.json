@@ -2633,7 +2633,8 @@
         "description": "leaves the object out of the assertion's inputs, as a walked list is left out",
         "rules": [
           "walk.member",
-          "row.parts"
+          "row.parts",
+          "row.parts.inputs"
         ],
         "input": {
           "things": [
@@ -3533,8 +3534,11 @@
         "rules": [
           "tally.member",
           "walk.member.not_an_object",
-          "row.parts"
+          "row.parts",
+          "row.parts.lists",
+          "row.parts.outcome"
         ],
+        "shown": ["row.parts.lists"],
         "input": {
           "things": [
             {
@@ -4485,7 +4489,8 @@
         "description": "fails as unusable when an item's r.evidence isn't an object, and says the second list's input is unusable",
         "rules": [
           "walk.member.not_an_object",
-          "row.parts"
+          "row.parts",
+          "row.parts.outcome"
         ],
         "input": {
           "things": [
@@ -4767,7 +4772,8 @@
           "row.inputs_once",
           "location.merged",
           "tally.member",
-          "row.parts"
+          "row.parts",
+          "row.parts.outcome"
         ],
         "input": {
           "things": [
@@ -4899,7 +4905,8 @@
           "row.inputs_once",
           "location.merged",
           "tally.member",
-          "row.parts"
+          "row.parts",
+          "row.parts.outcome"
         ],
         "input": {
           "things": [
@@ -5004,7 +5011,8 @@
         "rules": [
           "walk.member.not_an_object",
           "tally.member",
-          "row.parts"
+          "row.parts",
+          "row.parts.locations"
         ],
         "input": {
           "things": [

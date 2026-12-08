@@ -71,6 +71,45 @@ fn an_outcome_that_says_what_the_report_says_has_no_problem() {
 }
 
 #[test]
+fn a_line_with_a_cause_agrees_when_the_row_has_that_cause_with_or_without_its_message() {
+    assert_eq!(
+        problems(json!([{"approved": [
+            "deployment d1 fails approver_set with cause absent",
+            "deployment d2 fails approver_set with cause value because approver is \"\""
+        ]}])),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn a_line_with_another_cause_names_the_cause_the_report_says() {
+    assert_eq!(
+        problems(json!([{"approved": [
+            "deployment d1 fails approver_set with cause value",
+            "deployment d2 fails approver_set with cause absent"
+        ]}])),
+        vec![
+            "the report says deployment d1 fails approver_set with cause absent because approver is missing",
+            "the report says deployment d2 fails approver_set with cause value because approver is \"\"",
+        ]
+    );
+}
+
+#[test]
+fn a_line_with_a_cause_that_passes_or_names_no_cause_cannot_be_read() {
+    assert_eq!(
+        problems(json!([{"approved": [
+            "deployment d1 passes approver_set with cause absent",
+            "deployment d2 fails approver_set with cause empty"
+        ]}])),
+        vec![
+            "can't read the line 'deployment d1 passes approver_set with cause absent': a line that passes has no cause, so with cause goes only after fails",
+            "can't read the line 'deployment d2 fails approver_set with cause empty': it names no cause after with cause: write not_an_object, ambiguous, unusable, absent, null or value",
+        ]
+    );
+}
+
+#[test]
 fn a_line_that_disagrees_with_its_row_names_what_the_report_says() {
     assert_eq!(
         problems(json!([
@@ -86,8 +125,9 @@ fn a_line_that_disagrees_with_its_row_names_what_the_report_says() {
         vec![
             "the report says not compliant",
             "the report says reviewed is met",
-            "the report says deployment d1 fails approver_set because approver is missing",
+            "the report says deployment d1 fails approver_set with cause absent because approver is missing",
             "the report says deployment d1 passes has approvals",
+            "  approvals is 1",
             "the report has no row for deployment d9 and has approvals in approved",
             "no line says pull \"request 7\" fails peer_approved because approved is false",
         ]
@@ -347,6 +387,7 @@ fn examples_are_read_in_order_with_their_params() {
                 input: json!({}),
                 params: json!({"max": 1}),
                 outcome: json!(["compliant"]),
+                input_name: None,
                 variations: None,
             },
             Example {
@@ -354,6 +395,7 @@ fn examples_are_read_in_order_with_their_params() {
                 input: json!({}),
                 params: json!({"other": 2}),
                 outcome: json!(["compliant"]),
+                input_name: None,
                 variations: None,
             },
         ])
@@ -377,8 +419,7 @@ fn a_line_must_agree_with_every_row_that_shares_its_check_and_subject() {
         )
         .problems,
         vec![
-            "the report says deployment d1 fails approver_set because approver is missing",
-            "no line says deployment d1 fails approver_set because approver is missing",
+            "the report says deployment d1 fails approver_set with cause absent because approver is missing",
         ]
     );
     assert_eq!(
@@ -388,12 +429,15 @@ fn a_line_must_agree_with_every_row_that_shares_its_check_and_subject() {
             &policy()
         )
         .problems,
-        vec!["the report says deployment d1 passes approver_set"]
+        vec![
+            "the report says deployment d1 passes approver_set",
+            "  approver is \"ann\""
+        ]
     );
 }
 
 #[test]
-fn only_the_lines_of_an_example_that_passed_count_for_the_warnings() {
+fn while_an_example_fails_no_check_is_listed_as_missing() {
     let mut policy = policy();
     policy["requirements"] = json!({"reviewed": policy["requirements"]["reviewed"].clone()});
     policy["tests"]["examples"] = json!([
@@ -402,13 +446,9 @@ fn only_the_lines_of_an_example_that_passed_count_for_the_warnings() {
         {"name": "passes", "input": {"prs": [{"number": 7, "approved": true}]},
          "outcome": [{"reviewed": ["pull request 7 passes peer_approved"]}]}
     ]);
-    let (text, code) = examples::run(&policy, false).unwrap();
+    let (text, code) = examples::run(&policy, examples::Vary::None).unwrap();
     assert_eq!(code, 1);
-    assert!(
-        text.contains("\nwarning: no example shows peer_approved of reviewed failing\n"),
-        "{text}"
-    );
-    assert!(!text.contains("passing\n"), "{text}");
+    assert!(!text.contains("no example shows"), "{text}");
 }
 
 #[test]
@@ -515,11 +555,11 @@ fn an_example_with_a_for_line_and_no_when_line_is_refused() {
 fn a_for_or_when_line_that_is_not_text_is_refused() {
     assert_eq!(
         read_with(json!({"when": 5})),
-        Err("example a: when isn't text".to_string())
+        Err("example a: when isn't a line or a list of lines".to_string())
     );
     assert_eq!(
         read_with(json!({"when": null})),
-        Err("example a: when isn't text".to_string())
+        Err("example a: when isn't a line or a list of lines".to_string())
     );
     assert_eq!(
         read_with(json!({"for": ["every xs as x"], "when": "x goes missing"})),
@@ -630,7 +670,9 @@ fn a_line_that_disagrees_with_a_row_no_line_reads_back_as_is_still_a_problem() {
     for outcome in failing {
         let got = colliding_problems(false, outcome.clone());
         assert!(
-            got.contains(&"the report says t 7 fails c because ok is false".to_string()),
+            got.contains(
+                &"the report says t 7 fails c with cause value because ok is false".to_string()
+            ),
             "{outcome}: {got:?}"
         );
     }
@@ -709,8 +751,9 @@ fn a_heading_that_is_one_requirement_on_its_own_and_another_with_a_status_is_ref
             {"name": "e", "input": {"ts": [{"id": "t1", "ok": true}]}, "outcome": outcome.clone()}
         ]);
         assert_eq!(
-            examples::run(&policy, false).map(|(_, code)| code),
-            Ok(0),
+            examples::run(&policy, examples::Vary::None)
+                .map(|(text, _)| text.starts_with("passed: e\n")),
+            Ok(true),
             "{outcome}"
         );
     }
@@ -762,6 +805,7 @@ fn a_line_for_a_child_subject_matches_the_row_with_its_id_and_the_ids_of_its_par
         ]}])),
         vec![
             "the report says artifact web in release r2 passes passed",
+            "  status is \"passed\"",
             "the report has no row for artifact web in release r9 and passed in tested",
             "no line says artifact web in release r1 fails passed because status is \"failed\"",
         ]
@@ -936,18 +980,20 @@ fn a_line_for_a_child_subject_must_agree_with_every_row_that_shares_its_check_an
     assert_eq!(
         artifact_problems(twins.clone(), "artifact web in deployment 7 passes c"),
         vec![
-            "the report says artifact web in deployment 7 fails c because x is 2",
-            "no line says artifact web in deployment 7 fails c because x is 2",
+            "the report says artifact web in deployment 7 fails c with cause value because x is 2",
         ]
     );
     assert_eq!(
         artifact_problems(twins, "artifact web in deployment 7 fails c"),
-        vec!["the report says artifact web in deployment 7 passes c"]
+        vec![
+            "the report says artifact web in deployment 7 passes c",
+            "  x is 1"
+        ]
     );
 }
 
 #[test]
-fn the_lines_for_a_child_subject_count_for_the_warnings() {
+fn the_lines_for_a_child_subject_count_for_the_missing_checks() {
     let mut policy = artifacts();
     let example = |name: &str, x: i64, line: &str| {
         json!({"name": name,
@@ -956,18 +1002,18 @@ fn the_lines_for_a_child_subject_count_for_the_warnings() {
     };
     policy["tests"]["examples"] =
         json!([example("fails", 2, "artifact web in deployment 7 fails c")]);
-    let (text, code) = examples::run(&policy, false).unwrap();
-    assert_eq!(code, 0, "{text}");
+    let (text, code) = examples::run(&policy, examples::Vary::None).unwrap();
+    assert_eq!(code, 1, "{text}");
     assert_eq!(
         text,
-        "passed: fails\nwarning: no example shows c of q passing\n1 example: 1 passed, 0 failed\n"
+        "passed: fails\nmissing: no example shows c of q passing\n1 example: 1 passed, 0 failed, 1 check without an example\n"
     );
     policy["tests"]["examples"] = json!([
         example("fails", 2, "artifact web in deployment 7 fails c"),
         example("passes", 1, "artifact web in deployment 7 passes c")
     ]);
     assert_eq!(
-        examples::run(&policy, true).unwrap(),
+        examples::run(&policy, examples::Vary::None).unwrap(),
         (
             "passed: fails\npassed: passes\n2 examples: 2 passed, 0 failed\n".to_string(),
             0
@@ -1027,10 +1073,6 @@ fn a_scope_line_agrees_with_the_applies_row_of_its_subject() {
             "the report says deployment d3 is out of scope because env is \"dev\"",
         ),
         (
-            "deployment d1 is out of scope",
-            "the report says deployment d1 is in scope",
-        ),
-        (
             "deployment d9 is in scope",
             "the report has no row for deployment d9 and $applies in approved",
         ),
@@ -1038,6 +1080,16 @@ fn a_scope_line_agrees_with_the_applies_row_of_its_subject() {
         let problems = scoped_problems(two_deployments.clone(), json!([{"approved": [line]}]));
         assert_eq!(problems, vec![problem.to_string()], "{line}");
     }
+    assert_eq!(
+        scoped_problems(
+            two_deployments,
+            json!([{"approved": ["deployment d1 is out of scope"]}])
+        ),
+        vec![
+            "the report says deployment d1 is in scope",
+            "  env is \"prod\""
+        ]
+    );
 }
 
 #[test]
@@ -1187,7 +1239,7 @@ fn the_printed_outcome_with_checks_ergo_adds_and_subjects_out_of_scope_passes_wh
 }
 
 #[test]
-fn the_lines_of_checks_ergo_adds_and_of_scope_count_for_no_warning() {
+fn the_lines_of_checks_ergo_adds_and_of_scope_count_for_no_missing_check() {
     let mut policy = scoped();
     policy["tests"]["examples"] = json!([
         {"name": "no deployment", "input": {"deployments": []},
@@ -1195,11 +1247,11 @@ fn the_lines_of_checks_ergo_adds_and_of_scope_count_for_no_warning() {
         {"name": "dev is left out", "input": {"deployments": [{"id": "d3", "env": "dev"}]},
          "outcome": [{"approved": ["deployment d3 is out of scope"]}]}
     ]);
-    let (text, code) = examples::run(&policy, false).unwrap();
-    assert_eq!(code, 0, "{text}");
+    let (text, code) = examples::run(&policy, examples::Vary::None).unwrap();
+    assert_eq!(code, 1, "{text}");
     assert_eq!(
         text,
-        "passed: no deployment\npassed: dev is left out\nwarning: no example shows approver_set of approved failing\nwarning: no example shows approver_set of approved passing\nwarning: no example shows scanned of tested failing\nwarning: no example shows scanned of tested passing\n2 examples: 2 passed, 0 failed\n"
+        "passed: no deployment\npassed: dev is left out\nmissing: no example shows approver_set of approved failing\nmissing: no example shows approver_set of approved passing\nmissing: no example shows scanned of tested failing\nmissing: no example shows scanned of tested passing\n2 examples: 2 passed, 0 failed, 4 checks without an example\n"
     );
 }
 
@@ -1322,6 +1374,7 @@ fn an_example_takes_a_meta_object_that_ergo_never_reads() {
                 input: json!({}),
                 params: json!({}),
                 outcome: json!(["compliant"]),
+                input_name: None,
                 variations: None,
             }]),
             "{meta}"
@@ -1351,7 +1404,10 @@ fn an_example_with_for_or_when_is_refused_with_the_reason_whatever_its_input_is(
             json!({"for": "every deployments as d"}),
             "example e has for but no when",
         ),
-        (json!({"when": null}), "example e: when isn't text"),
+        (
+            json!({"when": null}),
+            "example e: when isn't a line or a list of lines",
+        ),
     ] {
         let mut policy = policy();
         let mut e = example("e");
@@ -1490,6 +1546,10 @@ fn a_key_written_twice_under_tests_is_named_with_its_place() {
     assert_eq!(
         examples::repeated(&[path(&["tests", "params", "a"])]),
         Err("the key a is written twice in tests.params".to_string())
+    );
+    assert_eq!(
+        examples::repeated(&[path(&["tests", "values", "own"])]),
+        Err("the key own is written twice in tests.values".to_string())
     );
     assert_eq!(
         examples::repeated(&[path(&["tests"])]),

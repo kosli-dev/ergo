@@ -415,14 +415,22 @@ _s_aliased(a, names) := object.union(object.union(a, {k: _s_marked(a[k], names, 
 	{"phrase": _s_marked_phrase(a.phrase, names)},
 	object.union(
 		{"terms": [_s_marked_kept_term(t, names) | some t in a.terms] | is_array(object.get(a, "terms", null))},
-		{"where": [_s_marked_cond(c, names) | some c in a.where] | is_array(object.get(a, "where", null))},
+		object.union(
+			{"where": [_s_marked_cond(c, names) | some c in a.where] | is_array(object.get(a, "where", null))},
+			{"field_of": _s_aliased_field_of(a.field_of, names) | is_object(object.get(a, "field_of", null))},
+		),
 	),
 ))
 
-_s_marked_kept_term(t, names) := object.union(_s_marked_term(t, names), {"field_of_where": [_s_marked_cond(c, names) | some c in t.field_of_where]}) if {
-	is_object(t)
-	is_array(object.get(t, "field_of_where", null))
-}
+_s_aliased_field_of(p, names) := object.union(p, {"alias": true}) if {
+	_s_markable(p, names.for)
+	object.get(p, "dot", false) != true
+} else := p
+
+_s_marked_kept_term(t, names) := object.union(_s_marked_term(t, names), object.union(
+	{"field_of_where": [_s_marked_cond(c, names) | some c in t.field_of_where] | is_array(object.get(t, "field_of_where", null))},
+	{"field_of": _s_aliased_field_of(t.field_of, names) | is_object(object.get(t, "field_of", null))},
+)) if is_object(t)
 
 else := _s_marked_term(t, names)
 

@@ -3,10 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { compile } from "@kosli/ergo-markdown";
 import * as pkg from "../../../engines/rust/sentences-wasm/pkg/ergo_policy_sentences_wasm.js";
-import { makeParser, treeTokens } from "../src/sentences.mjs";
+import { makeParser, treeTokens, yamlSentences, makeAnalyser } from "@kosli/ergo-runner";
 import { suggest, fieldsAfter, completionAt } from "../src/complete.mjs";
-import { markdownSentences, yamlSentences, blockKindAt } from "../src/locate.mjs";
-import { makeAnalyser } from "../src/analyse.mjs";
+import { markdownSentences, blockKindAt } from "../src/locate.mjs";
 
 pkg.initSync({ module: readFileSync(new URL("../../../engines/rust/sentences-wasm/pkg/ergo_policy_sentences_wasm_bg.wasm", import.meta.url)) });
 const parser = makeParser(pkg);
@@ -133,7 +132,7 @@ const ofMarkdown = (source, line, col, extras = {}) => {
 };
 
 const doc = (sentence) => `---
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 ---
 
 # P

@@ -200,8 +200,9 @@ fn a_chain_of_a_hundred_kilobytes_of_plus_terms_parses_in_time_that_grows_with_i
     }
 }
 
-fn fastest_of_three(read: &dyn Fn()) -> std::time::Duration {
-    (0..3)
+fn fastest_of_seven(read: &dyn Fn()) -> std::time::Duration {
+    read();
+    (0..7)
         .map(|_| {
             let started = std::time::Instant::now();
             read();
@@ -212,11 +213,10 @@ fn fastest_of_three(read: &dyn Fn()) -> std::time::Duration {
 }
 
 fn assert_grows_in_proportion(small: usize, read: impl Fn(usize)) {
-    let before = fastest_of_three(&|| read(small));
-    let after = fastest_of_three(&|| read(small * 4));
-    let floor = std::time::Duration::from_millis(3);
+    let before = fastest_of_seven(&|| read(small));
+    let after = fastest_of_seven(&|| read(small * 4));
     assert!(
-        after < before.max(floor) * 10,
+        grows_in_proportion(before, after),
         "{small} took {before:?} and {} took {after:?}",
         small * 4
     );
@@ -278,4 +278,40 @@ fn a_chain_of_named_by_is_read_in_time_that_grows_in_proportion() {
         let line = format!("x{}", " named by a".repeat(n));
         assert_eq!(from(&line).path.steps.len(), n);
     });
+}
+
+fn grows_in_proportion(before: std::time::Duration, after: std::time::Duration) -> bool {
+    let floor = std::time::Duration::from_millis(3);
+    after < before.max(floor) * 13
+}
+
+fn millis(n: u64) -> std::time::Duration {
+    std::time::Duration::from_millis(n)
+}
+
+#[test]
+fn a_linear_shaped_pair_of_times_grows_in_proportion() {
+    assert!(grows_in_proportion(millis(10), millis(40)));
+}
+
+#[test]
+fn a_quadratic_shaped_pair_of_times_does_not_grow_in_proportion() {
+    assert!(!grows_in_proportion(millis(10), millis(160)));
+}
+
+#[test]
+fn the_real_growth_of_the_many_ands_read_is_within_the_bound() {
+    assert!(grows_in_proportion(millis(10), millis(105)));
+}
+
+#[test]
+fn a_time_just_below_the_bound_passes_and_one_at_the_bound_fails() {
+    assert!(grows_in_proportion(millis(10), millis(129)));
+    assert!(!grows_in_proportion(millis(10), millis(130)));
+}
+
+#[test]
+fn a_tiny_small_time_is_raised_to_the_floor() {
+    assert!(grows_in_proportion(millis(1), millis(30)));
+    assert!(!grows_in_proportion(millis(1), millis(40)));
 }

@@ -174,7 +174,7 @@ fn real_opa_on_an_ergo_rego_without_ergo_compile_says_ergo_test_needs_it() {
     assert_eq!(
         run_in(&args(&["test", "--engine", "rego", &policy]), &environment),
         Err(Failure::Engine(format!(
-            "the ergo.rego at {ergo_rego} has no ergo.compile; ergo test needs it, and OPA.md calls it experimental"
+            "the ergo.rego at {ergo_rego} has no ergo.compile; ergo test needs it, and OPA.md says its output only works with the ergo.rego that made it"
         )))
     );
 }

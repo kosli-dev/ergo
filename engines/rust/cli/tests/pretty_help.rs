@@ -21,6 +21,16 @@ fn the_commands_list_has_report_and_violations_each_on_its_own_line() {
 }
 
 #[test]
+fn help_says_what_test_watch_does() {
+    let text = help(Some("en_US.UTF-8"));
+    assert!(text.contains("ergo test <policy file> [--watch]"), "{text}");
+    assert!(
+        text.contains("test --watch runs the examples again each time a file it read changes"),
+        "{text}"
+    );
+}
+
+#[test]
 fn the_first_line_of_help_has_the_therefore_sign_in_a_utf8_locale() {
     let text = help(Some("en_US.UTF-8"));
     assert!(
@@ -57,5 +67,14 @@ fn outside_a_utf8_locale_the_help_has_no_glyph_at_all() {
         let glyphs: Vec<char> = text.chars().filter(|c| !c.is_ascii()).collect();
         assert!(glyphs.is_empty(), "{locale:?}: {glyphs:?}");
     }
-    assert!(help(Some("en_US.UTF-8")).contains("(✓ ✗ ⚠ – ∴) are written"));
+    assert!(help(Some("en_US.UTF-8")).contains("(✓ ✗ – ∴) are written"));
+}
+
+#[test]
+fn the_help_names_no_warning_mark_since_test_has_no_warnings() {
+    for locale in [Some("en_US.UTF-8"), Some("C")] {
+        let text = help(locale);
+        assert!(!text.contains('⚠') && !text.contains("warn"), "{text}");
+    }
+    assert!(help(Some("C")).contains("(the check, cross, dash and therefore marks)"));
 }

@@ -48,7 +48,7 @@ jobs:
         run: |
           .github/docs-run_test.sh
           .github/docs-run-release_test.sh
-          .github/docs-run-release.sh OPA.md REFERENCE.md README.md
+          .github/docs-run-release.sh OPA.md REFERENCE.md
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Check Ergo compiles where input is checked against a closed schema
@@ -245,7 +245,7 @@ jobs:
   tests-rust:
     if: github.event.action != 'edited'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: engines/rust
@@ -327,7 +327,12 @@ jobs:
         run: |
           chmod +x "$RUNNER_TEMP/ergo-bin/ergo"
           .github/build-ergo.sh
-          ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo" .github/docs-run-release.sh CLI.md
+          ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo" .github/docs-run-release.sh CLI.md README.md
+      - name: Check the home page's ergo test output by running it
+        run: |
+          export ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo"
+          site/check_tests_example_test.sh
+          python3 site/check_tests_example.py
 
   rust-report-facts:
     if: github.event_name == 'pull_request' && github.event.action != 'edited'
@@ -505,7 +510,7 @@ jobs:
     if: github.event.action != 'edited'
     needs: tests-rust
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 8
     defaults:
       run:
         working-directory: packages

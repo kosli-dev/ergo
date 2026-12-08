@@ -1,5 +1,5 @@
 ---
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 ---
 
 # Releases

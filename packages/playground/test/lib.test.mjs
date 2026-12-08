@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, parseJson, reportTables, makeRunner, plural, reportDocument, unroundable, keepsRefusedYaml } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText, markOf, kindAt, docGroups, plural, policyCounts, varyNotice, canVary, settled, startRun, needsRun, runningText, choosePool, NO_WORKERS, IDLE, canRetry, stale, reportOutcome, exampleFor } from "../src/lib.mjs";
+import { WORKER_FAILED } from "@kosli/ergo-runner";
 
 const block = (kind, startLine, endLine, name) => ({ kind, startLine, endLine, ...(name ? { name } : {}) });
 
@@ -120,88 +121,6 @@ test("a node that overlaps only prose, or nothing, gets no colour", () => {
   assert.equal(markOf({}, [block("check", 1, 2)]), null);
 });
 
-test("JSON that does not parse is reported with what it was", () => {
-  const out = parseJson("{", "input");
-  assert.equal(out.ok, false);
-  assert.match(out.message, /^The input isn't valid JSON yet\./);
-});
-
-test("any JSON is accepted, as Ergo takes any input and params", () => {
-  assert.deepEqual(parseJson("[]", "params"), { ok: true, value: [] });
-  assert.deepEqual(parseJson("null", "input"), { ok: true, value: null });
-  assert.deepEqual(parseJson('"x"', "params"), { ok: true, value: "x" });
-  assert.deepEqual(parseJson('{"a": 1}', "params"), { ok: true, value: { a: 1 } });
-});
-
-test("the report's document holds the input and params as written, so no number is rounded", () => {
-  const doc = reportDocument('{"n": 9007199254740993, "d": 1.0000000000000001}', { p: 1 }, "[1e400]");
-  assert.ok(doc instanceof ArrayBuffer);
-  assert.equal(
-    new TextDecoder().decode(doc),
-    '{"input":{"n": 9007199254740993, "d": 1.0000000000000001},"policy":{"p":1},"params":[1e400]}',
-  );
-});
-
-test("numbers a JavaScript number can't hold as written are found, and strings are skipped", () => {
-  assert.deepEqual(
-    unroundable('{"a": 9007199254740993, "b": 1.0000000000000001, "c": 1e400, "s": "9007199254740993"}'),
-    ["9007199254740993", "1.0000000000000001", "1e400"],
-  );
-  assert.deepEqual(unroundable('{"a": 9007199254740992, "b": 1.50, "c": 1e2, "d": -0.1, "e": 2.5e-3}'), []);
-  assert.deepEqual(unroundable('{"s": "a\\"b 99999999999999999999", "n": 1}'), []);
-});
-
-test("the runner passes input, policy and params together and returns null when there is no result", () => {
-  let seen;
-  const run = makeRunner((doc) => {
-    seen = doc;
-    return [{ result: { compliant: true } }];
-  });
-  const doc = reportDocument('{"a": 1}', { p: 1 }, '{"q": 1}');
-  assert.deepEqual(run(doc), { compliant: true });
-  assert.equal(seen, doc);
-  assert.equal(makeRunner(() => [])(doc), null);
-  assert.equal(makeRunner(() => [{}])(doc), null);
-});
-
-const report = {
-  requirements: { cake: { status: "not_met" } },
-  results: [
-    { requirement: "cake", check: "$well_formed", subject: { type: "batch", id: null }, passed: true, cause: "satisfied" },
-    { requirement: "cake", check: "nut_free", subject: { type: "batch", id: "b1" }, passed: true, cause: "satisfied" },
-    { requirement: "cake", check: "temp_ok", subject: { type: "batch", id: "b1" }, passed: false, cause: "value" },
-    { requirement: "cake", check: "nut_free", subject: { type: "batch", id: "b2" }, passed: false, cause: "absent" },
-    { requirement: "other", check: "x", subject: { type: "batch", id: "z" }, passed: true, cause: "satisfied" },
-  ],
-};
-
-test("the report becomes one table per requirement with subjects as rows and checks as columns", () => {
-  const [cake] = reportTables(report);
-  assert.equal(cake.name, "cake");
-  assert.equal(cake.status, "not_met");
-  assert.deepEqual(cake.checks, ["nut_free", "temp_ok"]);
-  assert.deepEqual(cake.rows.map((r) => r.subject), ['"b1"', '"b2"']);
-  assert.deepEqual(cake.rows[0].cells.temp_ok, { passed: false, cause: "value" });
-  assert.equal(cake.rows[1].cells.temp_ok, undefined);
-});
-
-test("rows about the requirement itself are kept apart from the subjects", () => {
-  const [cake] = reportTables(report);
-  assert.deepEqual(cake.general, [{ check: "$well_formed", passed: true, cause: "satisfied" }]);
-});
-
-test("a subject inside a parent says which parent", () => {
-  const [t] = reportTables({
-    requirements: { r: {} },
-    results: [{ requirement: "r", check: "c", subject: { type: "pr", id: "7", in: { artifact: "sha-1" } }, passed: true, cause: "satisfied" }],
-  });
-  assert.equal(t.rows[0].subject, '"7" in artifact "sha-1"');
-});
-
-test("no report gives no tables", () => {
-  assert.deepEqual(reportTables(null), []);
-});
-
 test("a count says one thing or several things", () => {
   assert.equal(plural(1, "check"), "1 check");
   assert.equal(plural(0, "check"), "0 checks");
@@ -298,55 +217,6 @@ test("the front matter's row shows the spec version the policy reads", () => {
   assert.deepEqual(rows[0].head, [{ kind: "name", text: "ergo_spec" }, { kind: "value", text: "v0.2" }]);
 });
 
-test("a subject's label shows its id as JSON, so 1 and \"1\" are two rows", () => {
-  const [t] = reportTables({
-    requirements: { r: { status: "not_met" } },
-    results: [
-      { requirement: "r", check: "ok", subject: { id: 1 }, passed: false, cause: "value" },
-      { requirement: "r", check: "ok", subject: { id: "1" }, passed: true, cause: "satisfied" },
-    ],
-  });
-  assert.deepEqual(t.rows, [
-    { subject: "1", cells: { ok: { passed: false, cause: "value" } } },
-    { subject: '"1"', cells: { ok: { passed: true, cause: "satisfied" } } },
-  ]);
-});
-
-test("two subjects with the same id stay two rows, so a failure is never overwritten", () => {
-  const [t] = reportTables({
-    requirements: { r: { status: "not_met" } },
-    results: [
-      { requirement: "r", check: "a", subject: { id: "x" }, passed: false, cause: "value" },
-      { requirement: "r", check: "b", subject: { id: "x" }, passed: true, cause: "satisfied" },
-      { requirement: "r", check: "a", subject: { id: "x" }, passed: true, cause: "satisfied" },
-      { requirement: "r", check: "b", subject: { id: "x" }, passed: true, cause: "satisfied" },
-    ],
-  });
-  assert.equal(t.rows.length, 2);
-  assert.deepEqual(t.rows[0].cells.a, { passed: false, cause: "value" });
-  assert.deepEqual(t.rows[1].cells.a, { passed: true, cause: "satisfied" });
-});
-
-test("a subject's $applies row and its check rows share one row, whatever order they come in", () => {
-  const [t] = reportTables({
-    requirements: { r: { status: "not_met" } },
-    results: [
-      { requirement: "r", check: "$applies", subject: { id: 1 }, passed: true, cause: "satisfied" },
-      { requirement: "r", check: "$applies", subject: { id: "1" }, passed: true, cause: "satisfied" },
-      { requirement: "r", check: "ok", subject: { id: 1 }, passed: false, cause: "absent" },
-      { requirement: "r", check: "ok", subject: { id: "1" }, passed: true, cause: "satisfied" },
-    ],
-  });
-  assert.deepEqual(
-    t.rows.map((r) => [r.subject, Object.keys(r.cells), r.cells.ok.passed]),
-    [
-      ["1", ["$applies", "ok"], false],
-      ['"1"', ["$applies", "ok"], true],
-    ],
-  );
-});
-
-
 test("a list that starts with a check is a check list, even inside a requirement that starts on the same line", () => {
   assert.equal(kindAt(tree(6, 9), [block("requirement", 6, 12), block("check", 6, 7)]), "check");
 });
@@ -382,10 +252,266 @@ test("a level 2 heading ends the group before it", () => {
   assert.deepEqual(docGroups([a, two, after]), [{ heading: a, nodes: [a] }, two, after]);
 });
 
-test("the YAML box is not redrawn from the model while an edit of it is refused", () => {
-  assert.equal(keepsRefusedYaml([{ path: "tests", message: "the Markdown can't hold tests yet" }]), true);
+test("the counts at the top are the requirements and checks of the policy", () => {
+  const policy = { requirements: { a: { checks: { x: "x is 1", y: "y is 1" } }, b: {}, c: { checks: { z: "z is 1" } } } };
+  assert.deepEqual(policyCounts(policy), { requirements: 3, checks: 3 });
 });
 
-test("the YAML box is redrawn from the model when no edit is refused", () => {
-  assert.equal(keepsRefusedYaml([]), false);
+test("a policy that isn't read, or has odd requirements, counts nothing it can't see", () => {
+  assert.deepEqual(policyCounts(null), { requirements: 0, checks: 0 });
+  assert.deepEqual(policyCounts({ requirements: "x" }), { requirements: 0, checks: 0 });
+  assert.deepEqual(policyCounts({ requirements: { a: null, b: { checks: [1] } } }), { requirements: 2, checks: 0 });
+});
+
+test("the notice after trying other inputs says there are no findings only when every example passed and none is missing", () => {
+  const found = (summary) => ({ findings: [], summary: { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0, ...summary } });
+  assert.equal(varyNotice(found({})), "No findings: the examples held on every other input.");
+  assert.match(varyNotice(found({ missing: 1 })), /every example passes and none is missing/);
+  assert.match(varyNotice(found({ failed: 1, passed: 1 })), /every example passes and none is missing/);
+  assert.equal(varyNotice(found({ passed: 0, not_run: 2 })), null);
+  assert.equal(varyNotice({ findings: [{ text: "x", changes: [] }], summary: { examples: 1, passed: 1, failed: 0, missing: 0, findings: 1 } }), null);
+});
+
+test("other inputs are offered unless the first run says not run, because they can't say more than it does", () => {
+  const found = (summary) => ({ findings: [], summary: { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0, ...summary } });
+  assert.equal(canVary(found({})), true);
+  assert.equal(canVary(found({ passed: 0, not_run: 0, failed: 2 })), true);
+  assert.equal(canVary(found({ passed: 0, not_run: 2 })), false);
+});
+
+test("a run that settles stores its result when its key is still the current run", () => {
+  const state = startRun("rust\nyaml");
+  assert.deepEqual(state, { key: "rust\nyaml", running: true, found: null, message: null });
+  assert.deepEqual(settled(state, "rust\nyaml", { found: { summary: 1 } }), { key: "rust\nyaml", running: false, found: { summary: 1 }, message: null });
+  assert.deepEqual(settled(state, "rust\nyaml", { message: "bad" }), { key: "rust\nyaml", running: false, found: null, message: "bad" });
+});
+
+test("a run that settles after typing or an engine switch started another run stores nothing", () => {
+  const state = startRun("opa\nnew yaml");
+  assert.equal(settled(state, "opa\nold yaml", { found: { summary: 1 } }), state);
+  assert.equal(settled(state, "rust\nnew yaml", { message: "bad" }), state);
+});
+
+test("a run that settles twice keeps its first result", () => {
+  const done = settled(startRun("k"), "k", { found: 1 });
+  assert.equal(settled(done, "k", { found: 2 }), done);
+});
+
+test("a run that was stopped leaves no result and no run, so the next one can start", () => {
+  const stopped = settled(startRun("k"), "k", { aborted: true });
+  assert.deepEqual(stopped, { key: null, running: false, found: null, message: null });
+  assert.equal(needsRun(stopped, "k"), true);
+});
+
+test("a run is needed when no run or result has the current key", () => {
+  assert.equal(needsRun({ key: null }, "k"), true);
+  assert.equal(needsRun(startRun("k"), "k"), false);
+  assert.equal(needsRun(settled(startRun("k"), "k", { found: 1 }), "k"), false);
+  assert.equal(needsRun(startRun("old"), "k"), true);
+});
+
+test("the running text says the examples are checked, or how many other inputs were tried", () => {
+  assert.equal(runningText("none", null), "Checking the examples...");
+  assert.equal(runningText("read", null), "Trying other inputs...");
+  assert.equal(runningText("read", { done: 120, total: 450 }), "Trying other inputs... 120 of 450");
+});
+
+test("choosePool runs the jobs on this thread with a notice when the browser can't start a worker", async () => {
+  const onThread = { size: 1, run: async (job) => ({ on: "thread", job }) };
+  const chosen = choosePool(
+    () => {
+      throw new Error("SecurityError");
+    },
+    () => onThread,
+  );
+  assert.deepEqual(await chosen.pool.run({ type: "report" }), { on: "thread", job: { type: "report" } });
+  assert.equal(chosen.notice(), NO_WORKERS);
+  assert.equal(NO_WORKERS, "This browser couldn't start background workers, so the page may pause while it checks the examples.");
+});
+
+const ticks = async () => {
+  for (let i = 0; i < 3; i++) await Promise.resolve();
+};
+
+test("choosePool runs the jobs on the worker it started, and on a new worker after one fails", async () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], terminated: false, postMessage: (m) => worker.posted.push(m), terminate: () => (worker.terminated = true) };
+    started.push(worker);
+    return worker;
+  };
+  const chosen = choosePool(makeWorker, () => assert.fail("a worker started"));
+  assert.equal(chosen.notice(), null);
+  assert.equal(started.length, 1);
+  const first = chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.equal(started.length, 1);
+  assert.deepEqual(started[0].posted, [{ id: 1, job: { type: "outcome" } }]);
+  started[0].onmessage({ data: { id: 1, ok: true, value: "lines" } });
+  assert.equal(await first, "lines");
+  const second = chosen.pool.run({ type: "outcome" });
+  await ticks();
+  started[0].onerror();
+  await assert.rejects(second, { kind: "worker" });
+  assert.equal(started[0].terminated, true);
+  chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.equal(started.length, 2);
+  assert.deepEqual(started[1].posted, [{ id: 3, job: { type: "outcome" } }]);
+});
+
+test("choosePool starts as many workers as its size, and sends each one the first message before any job", async () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], postMessage: (m) => worker.posted.push(m), terminate: () => {} };
+    started.push(worker);
+    return worker;
+  };
+  const chosen = choosePool(makeWorker, () => assert.fail("on this thread"), () => {}, { size: 2, first: Promise.resolve({ wasm: "modules" }) });
+  assert.equal(chosen.pool.size, 2);
+  assert.equal(started.length, 2);
+  chosen.pool.run({ type: "report" });
+  chosen.pool.run({ type: "outcome" });
+  await ticks();
+  assert.deepEqual(started.map((one) => one.posted), [
+    [{ wasm: "modules" }, { id: 1, job: { type: "report" } }],
+    [{ wasm: "modules" }, { id: 2, job: { type: "outcome" } }],
+  ]);
+});
+
+const fakeWorkers = () => {
+  const started = [];
+  const makeWorker = () => {
+    const worker = { posted: [], terminated: false, postMessage: (m) => worker.posted.push(m), terminate: () => (worker.terminated = true) };
+    started.push(worker);
+    return worker;
+  };
+  return { started, makeWorker };
+};
+
+const thread = { size: 1, run: async (job) => ({ on: "thread", job }) };
+
+test("choosePool runs the job on this thread with the notice when the worker fails before its first answer, as a blocked worker does", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => thread);
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  assert.deepEqual(await job, { on: "thread", job: { type: "report" } });
+  assert.equal(chosen.notice(), NO_WORKERS);
+  assert.deepEqual(await chosen.pool.run({ type: "outcome" }), { on: "thread", job: { type: "outcome" } });
+  assert.equal(started.length, 1);
+});
+
+test("choosePool falls back to this thread when the worker fails while idle before it ever answered", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => thread);
+  started[0].onerror();
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[1].onerror();
+  assert.deepEqual(await job, { on: "thread", job: { type: "report" } });
+  assert.equal(chosen.notice(), NO_WORKERS);
+});
+
+test("choosePool keeps the worker after it answered once, so a later failure is a failed run and not a fallback", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const chosen = choosePool(makeWorker, () => assert.fail("fell back"));
+  const first = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onmessage({ data: { id: 1, ok: true, value: "made" } });
+  assert.equal(await first, "made");
+  const second = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  await assert.rejects(second, { kind: "worker", message: WORKER_FAILED });
+  assert.equal(chosen.notice(), null);
+});
+
+test("a run that failed because its worker did can be tried again, which clears its result so the same text runs again", () => {
+  const failed = settled(startRun("k"), "k", { message: WORKER_FAILED });
+  assert.equal(canRetry(failed), true);
+  assert.equal(needsRun(IDLE, "k"), true);
+  assert.equal(canRetry(settled(startRun("k"), "k", { message: "The examples are written wrong: x" })), false);
+  assert.equal(canRetry(startRun("k")), false);
+});
+
+test("a report whose worker failed settles as a failed run, so Try again shows and runs the same key again", () => {
+  const failed = settled(startRun("k"), "k", reportOutcome({ message: WORKER_FAILED }));
+  assert.equal(canRetry(failed), true);
+  assert.equal(needsRun(IDLE, "k"), true);
+  const linesFailed = settled(startRun("k"), "k", reportOutcome({ report: { ok: true }, ms: 3, lines: { message: WORKER_FAILED } }));
+  assert.equal(canRetry(linesFailed), true);
+});
+
+test("a report that was made, or refused for another reason, settles as found and offers no Try again", () => {
+  const made = { report: { ok: true }, ms: 3, lines: { text: "- x" } };
+  assert.deepEqual(reportOutcome(made), { found: made });
+  const refused = { message: "The input isn't valid JSON." };
+  assert.deepEqual(reportOutcome(refused), { found: refused });
+  assert.equal(canRetry(settled(startRun("k"), "k", reportOutcome(refused))), false);
+});
+
+test("a run is stale, and must be stopped, when it is still running for text or an engine that has since changed", () => {
+  assert.equal(stale(startRun("old"), "new"), true);
+  assert.equal(stale(startRun("new"), "new"), false);
+  assert.equal(stale(settled(startRun("old"), "old", { found: 1 }), "new"), false);
+  assert.equal(stale(IDLE, "new"), false);
+});
+
+const takenYaml = "checks:\n  - name: one\n    subjects: input.a\n    check: it is 2\n";
+
+test("Add as example refuses, and leaves the YAML as it is now, when the YAML changed while the report was being built", () => {
+  const taken = { yaml: takenYaml, inputText: '{"a": 2}', paramsText: "{}" };
+  const edited = takenYaml.replace("is 2", "is 3");
+  assert.deepEqual(exampleFor(taken, edited, "- x"), { ok: false, message: "The YAML changed while the example was being made, so it wasn't added. Click Add as example again." });
+});
+
+test("Add as example adds the taken input, params and outcome lines to the YAML when it hasn't changed", () => {
+  const taken = { yaml: takenYaml, inputText: '{"a": 2}', paramsText: "{}" };
+  const added = exampleFor(taken, takenYaml, "- x");
+  assert.equal(added.ok, true);
+  assert.equal(added.name, "example 1");
+  assert.match(added.yaml, /check: it is 2\ntests:\n  examples:\n    - name: example 1\n      input:\n        a: 2\n      outcome:\n        - x\n/);
+});
+
+test("choosePool tells the page once when the jobs move to this thread, so a view drawn before it can show the notice", async () => {
+  const { started, makeWorker } = fakeWorkers();
+  const moved = [];
+  const chosen = choosePool(makeWorker, () => thread, () => moved.push(chosen.notice()));
+  const job = chosen.pool.run({ type: "report" });
+  await ticks();
+  started[0].onerror();
+  await job;
+  await chosen.pool.run({ type: "outcome" });
+  assert.deepEqual(moved, [NO_WORKERS]);
+});
+
+test("choosePool fails a job whose message the worker can't take with one plain message, and the next job reaches a fresh worker", async () => {
+  for (const first of [undefined, Promise.resolve({ wasm: "modules" })]) {
+    const started = [];
+    const makeWorker = () => {
+      const worker = { posted: [], terminated: false, terminate: () => (worker.terminated = true) };
+      worker.postMessage = (message) => {
+        if (message.job?.clone === false) throw new Error("could not be cloned");
+        worker.posted.push(message);
+      };
+      started.push(worker);
+      return worker;
+    };
+    const chosen = choosePool(makeWorker, () => assert.fail("fell back"), () => {}, { first });
+    const made = chosen.pool.run({ type: "report" });
+    await ticks();
+    started[0].onmessage({ data: { id: 1, ok: true, value: "made" } });
+    assert.equal(await made, "made");
+    const failing = chosen.pool.run({ type: "report", clone: false });
+    const waited = new Promise((resolve) => setTimeout(() => resolve("pending"), 20));
+    assert.deepEqual(await Promise.race([failing.then(() => "resolved", (e) => [e.kind, e.message]), waited]), ["worker", WORKER_FAILED]);
+    assert.equal(started[0].terminated, true);
+    const after = chosen.pool.run({ type: "report" });
+    await ticks();
+    const last = started.at(-1);
+    last.onmessage({ data: { id: last.posted.at(-1).id, ok: true, value: "again" } });
+    assert.equal(await after, "again");
+  }
 });

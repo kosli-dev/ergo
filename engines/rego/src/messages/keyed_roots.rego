@@ -92,61 +92,12 @@ _keyed_plain(path) if {
 	}
 }
 
-_keyed_root_path(p) if {
-	is_array(p)
-	_keyed_off_start(p)
-	k := count(p) - 1
-	k > 1
-	_field_step(p[k])
-	not _from_root(p[k])
-	_fk(p[k]) == p[k].named_by_field
-	every step in array.slice(p, 1, k) {
-		is_string(step)
-	}
-}
-
-_keyed_off_start(p) if _part_start(p)
-
-_keyed_off_start(p) if _starts_at_name(p)
-
-_keyed_off_start(p) if _builtin(p)
-
-_keyed_root_fault(subj, p) := fs[0] if {
-	k := count(p) - 1
-	fs := [f | some j in numbers.range(2, k); f := _keyed_prefix_fault(subj, p, j, k)]
-	count(fs) > 0
-}
-
-_keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": concat("", [_input_name(_keyed_named(p, j, k, st)), " is ", _m_state_word(st)])} if {
-	shown := _as_subject_part(array.slice(p, 0, j))
-	st := _any_read_state(subj, shown)
-	st in {"absent", "null"}
-} else := {"cause": "unusable", "text": _m_isnt(_input_name(shown), v, "an object")} if {
-	shown := _as_subject_part(array.slice(p, 0, j))
-	_any_read_state(subj, shown) == "value"
-	v := _value_at(subj, shown)
-	not is_object(v)
-	_keyed_prefix_stops(j, k, v)
-}
-
-_keyed_named(p, j, k, st) := _as_subject_part(array.slice(p, 0, k)) if {
-	st == "absent"
-	_builtin(p)
-} else := _as_subject_part(array.slice(p, 0, j))
-
-_keyed_prefix_stops(j, k, _) if j == k
-
-_keyed_prefix_stops(j, k, v) if {
-	j < k
-	not is_array(v)
-}
-
 _keyed_item(e, k) := {"text": _m_isnt(_m_item_name(e.i, _dotted_roots([k.path])), e.iv, "an object"), "causes": {"not_an_object"}} if not is_object(e.iv)
 
 _keyed_item(e, k) := {"text": _keyed_item_text(_m_item_name(e.i, _dotted_roots([k.path])), [p[1] | some p in own]), "causes": {p[0] | some p in own}} if {
 	is_object(e.iv)
 	operand := _keyed_operand(e.iv, k.clause)
-	own := array.concat(operand, [p | p := _keyed_key(e.iv, k.clause.right[count(k.clause.right) - 1])])
+	own := array.concat(operand, [p | p := _keyed_key(e.iv, _keyed_item_step(k.clause.right))])
 }
 
 _keyed_operand(item, c) := [] if {

@@ -1,6 +1,6 @@
 # Ergo CLI
 
-**Experimental.** The `ergo` command runs the Rust engine of Ergo. It reads a policy, an input and params from files, or from standard input, and prints the report or the violations as JSON. It aims at the same report as [`ergo.rego`](OPA.md), apart from `engine`, which says which one made it. On every spec case the verdicts agree. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs: see [#573](https://github.com/kosli-dev/ergo/issues/573), [`known-failures.txt`](engines/rust/known-failures.txt) and [`spec/OPEN.md`](spec/OPEN.md). What a policy can say, and what a report holds, is the same for both engines, so it is in the [README](README.md) and the [reference](REFERENCE.md).
+The `ergo` command runs the Rust engine of Ergo. It reads a policy, an input and params from files, or from standard input, and prints the report or the violations as JSON. It aims at the same report as [`ergo.rego`](OPA.md), apart from `engine`, which says which one made it. On every spec case the verdicts agree. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs: see [#573](https://github.com/kosli-dev/ergo/issues/573), [`known-failures.txt`](engines/rust/known-failures.txt) and [`spec/OPEN.md`](spec/OPEN.md). What a policy can say, and what a report holds, is the same for both engines, so it is in the [README](README.md) and the [reference](REFERENCE.md).
 
 This page follows the latest release of the CLI.
 
@@ -15,24 +15,27 @@ cargo install --locked ergo-policy-cli
 Or download it, without Rust, for Linux (x86_64) or macOS (arm64) from the [latest release of the CLI](https://github.com/kosli-dev/ergo/releases?q=rust&expanded=true), unpack it and put `ergo` on your `PATH`:
 
 ```sh
-curl -L https://github.com/kosli-dev/ergo/releases/download/rust-v0.6.0/ergo-0.6.0-macos-arm64.tar.gz | tar xz
-./ergo --version
+curl -L https://github.com/kosli-dev/ergo/releases/download/rust-v0.7.0/ergo-0.7.0-macos-arm64.tar.gz | tar xz
+mkdir -p ~/.local/bin && mv ergo ~/.local/bin/
+ergo --version
 ```
 
-On Linux, the file is `ergo-0.6.0-linux-x86_64.tar.gz`.
+Make sure `~/.local/bin` is on your `PATH`. If `which ergo` doesn't print `~/.local/bin/ergo`, another `ergo` comes first on your `PATH`, and that one runs.
+
+On Linux, the file is `ergo-0.7.0-linux-x86_64.tar.gz`.
 
 To build it from this repo with Docker instead, see [`engines/rust/README.md`](engines/rust/README.md#building-the-cli).
 
 ## Run a policy
 
-Write the policy of the [README](README.md#a-first-policy) in `policy.yaml`, and its input in `deployments.json`. `ergo` reads the policy, the input and the params from files, each one `.json`, `.yaml` or `.yml`, or from standard input with `-` (see [Read from standard input](#read-from-standard-input)). Ask for the report, or only for what went wrong:
+Write the policy of the [README](README.md#a-first-policy) in `approvals.ergo.yaml`, and its input in `deployments.json`. Any file name works. Name a policy after what it checks, like `approvals.ergo.yaml`, not after the word policy, and end it with `.ergo.yaml` so that a person or a tool can tell it is an Ergo policy. `ergo` reads the policy, the input and the params from files, each one `.json`, `.yaml` or `.yml`, or from standard input with `-` (see [Read from standard input](#read-from-standard-input)). Ask for the report, or only for what went wrong:
 
 ```sh
-ergo report --policy policy.yaml --input deployments.json
-ergo violations --policy policy.yaml --input deployments.json
+ergo report --policy approvals.ergo.yaml --input deployments.json
+ergo violations --policy approvals.ergo.yaml --input deployments.json
 ```
 
-The report is the one the [README](README.md#the-report) shows, apart from `engine`, which says `{"name": "ergo-rust", "version": "0.6.0"}`. The violations are the same too.
+The report is the one the [README](README.md#the-report) shows, apart from `engine`, which says `{"name": "ergo-rust", "version": "0.7.0"}`. The violations are the same too.
 
 > **Multi-document YAML isn't supported.** A YAML file can hold several documents, split by `---`, as the output of `helm template` and many other tools does. `ergo` reads only the first document, and nothing in the report says there was another. Checks on the later documents give no result, and the report can say `compliant` because of it. With this `input.yaml`:
 >
@@ -72,21 +75,21 @@ These differences are known:
 
 ### Run a policy on `ergo.rego`
 
-**Experimental, from 0.5.0.** `ergo report` and `ergo violations` build the report with the Rust engine. To get the one `ergo.rego` makes, the one you use in production, add `--engine rego` and the path of `ergo.rego`:
+`ergo report` and `ergo violations` build the report with the Rust engine. To get the one `ergo.rego` makes, the one you use in production, add `--engine rego` and the path of `ergo.rego`:
 
 ```sh
-ergo report --policy policy.yaml --input deployments.json --engine rego --ergo-rego ergo.rego
-ergo violations --policy policy.yaml --input deployments.json --engine rego --ergo-rego ergo.rego
+ergo report --policy approvals.ergo.yaml --input deployments.json --engine rego --ergo-rego ergo.rego
+ergo violations --policy approvals.ergo.yaml --input deployments.json --engine rego --ergo-rego ergo.rego
 ```
 
 It needs [`opa`](https://www.openpolicyagent.org/docs/#1-download-opa) and `ergo.rego`. `ergo` runs `opa eval` once, calling only `ergo.report` and, for `violations`, `ergo.violations`, and prints what `ergo.rego` built: the `engine` of the report says `ergo-rego` and its version, and `violations` are the ones `ergo.rego` builds. `--compact`, `--fail`, the exit codes, and `--format outcome` for `report` work as they do on the Rust engine. The rules for `--ergo-rego`, `ERGO_REGO`, `ERGO_OPA` and the temporary folder are the ones [for `ergo test --engine rego`](#run-the-examples-on-ergorego), including that `ergo` never looks for `ergo.rego` on its own and never downloads it. It exits 2, and never falls back to the Rust engine, when it can't read `ergo.rego`, can't run `opa`, `opa` fails or prints something that isn't one report, `ergo.rego` has no entry point that `ergo` calls, or `ergo.rego` doesn't support the policy's `ergo_spec`. The policy's `ergo_spec` must be one that the `ergo.rego` you pass supports, so a policy written for a newer spec than the release you downloaded is refused. It finds that out from the problem `ergo.rego` gives in the `$well_formed` row, which has the words `unsupported version `: an `ergo.rego` that words it another way isn't recognised, and `ergo` then prints its report as it is, with exit 0, or 3 with `--fail`, in place of exiting 2.
 
-When `ergo.rego` can't be found, because there is no `--ergo-rego` and no `ERGO_REGO`, or the path can't be read, `ergo` says how to get the release. Without a path, `ergo report --policy policy.yaml --input deployments.json --engine rego` exits 2 and prints:
+When `ergo.rego` can't be found, because there is no `--ergo-rego` and no `ERGO_REGO`, or the path can't be read, `ergo` says how to get the release. Without a path, `ergo report --policy approvals.ergo.yaml --input deployments.json --engine rego` exits 2 and prints:
 
 ```
 ergo: --engine rego needs ergo.rego, and it was not found in --ergo-rego or ERGO_REGO.
-Get the release you run in production and pass its path. For ergo.rego 0.8.0, the latest release when this ergo was built:
-  curl -fsSL -o ergo.rego https://github.com/kosli-dev/ergo/releases/download/rego-v0.8.0/ergo.rego
+Get the release you run in production and pass its path. For ergo.rego 0.9.0, the latest release when this ergo was built:
+  curl -fsSL -o ergo.rego https://github.com/kosli-dev/ergo/releases/download/rego-v0.9.0/ergo.rego
   ergo report --engine rego --ergo-rego ergo.rego ...
 ```
 
@@ -94,13 +97,13 @@ The `curl` line names the latest release of `ergo.rego` when this version of `er
 
 A newer `ergo.rego` works with an older `ergo`. `ergo` never decides which versions of `ergo.rego` are allowed, and it passes on the fields of the report that it doesn't read, so a field a newer release adds is printed as it is. When `ergo` can't use what `opa` printed, it exits 2 and says so, and it never guesses.
 
-A policy written for a newer spec than the `ergo.rego` you pass is refused. For `ok.yaml` with `ergo_spec: v0.8` and the `ergo.rego` of release `rego-v0.6.0` in `../rel`, `ergo report --policy ok.yaml --input input.json --engine rego --ergo-rego ../rel/ergo.rego` exits 2 and prints:
+A policy written for a newer spec than the `ergo.rego` you pass is refused. For `ok.yaml` with `ergo_spec: v0.9` and the `ergo.rego` of release `rego-v0.6.0` in `../rel`, `ergo report --policy ok.yaml --input input.json --engine rego --ergo-rego ../rel/ergo.rego` exits 2 and prints:
 
 ```
-ergo: the ergo.rego at ../rel/ergo.rego refuses the policy file ok.yaml: policy ergo_spec: unsupported version v0.8, expected v0.6
+ergo: the ergo.rego at ../rel/ergo.rego refuses the policy file ok.yaml: policy ergo_spec: unsupported version v0.9, expected v0.6
 ```
 
-An `ergo.rego` that has no `ergo.report`, or for `violations` no `ergo.violations`, is refused with the name of the entry point that is missing, and `ergo test` does the same for `ergo.compile`. With the release's `ergo.rego` copied to `ergo.rego` and its `report` renamed, `ergo report --policy policy.yaml --input input.json --engine rego --ergo-rego ergo.rego` exits 2 and prints:
+An `ergo.rego` that has no `ergo.report`, or for `violations` no `ergo.violations`, is refused with the name of the entry point that is missing, and `ergo test` does the same for `ergo.compile`. With the release's `ergo.rego` copied to `ergo.rego` and its `report` renamed, `ergo report --policy approvals.ergo.yaml --input input.json --engine rego --ergo-rego ergo.rego` exits 2 and prints:
 
 ```
 ergo: the ergo.rego at ergo.rego has no ergo.report
@@ -112,10 +115,10 @@ The report that `ergo` prints with `--engine rego` is the one `opa` gave, with a
 
 A value of `-` for `--policy`, `--input` or `--params`, or for the policy of `ergo test`, reads standard input, so the output of another tool can be piped in. Standard input has no file extension, so `--stdin-format json` or `--stdin-format yaml` says how it is written. `ergo` never guesses, because JSON is also valid YAML but the two read some values differently: `010` is 8 in YAML and a syntax error in JSON.
 
-Take this `policy.yaml`:
+Take this `approvals.ergo.yaml`:
 
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments whose environment is "prod"
@@ -146,7 +149,7 @@ kind: Other
 ```
 
 ```sh
-cat input.yaml | ergo report --format pretty --color never --policy policy.yaml --input - --stdin-format yaml
+cat input.yaml | ergo report --format pretty --color never --policy approvals.ergo.yaml --input - --stdin-format yaml
 ```
 
 ```
@@ -175,9 +178,9 @@ Empty standard input is read as an empty file is: it is an error for `json`, and
 
 ### A view for a terminal
 
-**Experimental, from 0.5.0.** `ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of the [next section](#test-a-policy-with-examples-experimental) in `policy.yaml`, and the `deployments.json` of that section, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy policy.yaml --input deployments.json` prints:
+`ergo report --format pretty` prints the report for a person to read, and the default stays JSON. With the policy of [step 6 of the next section](#6-cover-a-policy-you-already-have) in `approvals.ergo.yaml`, and the `deployments.json` of that step, which holds two deployments, `d1` approved by `bob` for `ann`, and `d2` approved by `cat` for `cat`, `ergo report --format pretty --policy approvals.ergo.yaml --input deployments.json` prints:
 
-<!-- ergo-run: cli-pretty role=command run=`ergo report --format pretty --policy policy.yaml --input deployments.json` -->
+<!-- ergo-run: cli-pretty role=command run=`ergo report --format pretty --policy approvals.ergo.yaml --input deployments.json` -->
 
 <!-- ergo-run: cli-pretty role=output -->
 
@@ -195,7 +198,7 @@ It works on a report from either engine, so `--engine rego --ergo-rego ergo.rego
 
 `--show all` lists every row under its requirement, in the order of the report. For the same policy and input it prints:
 
-<!-- ergo-run: cli-pretty-all role=command run=`ergo report --format pretty --show all --policy policy.yaml --input deployments.json` -->
+<!-- ergo-run: cli-pretty-all role=command run=`ergo report --format pretty --show all --policy approvals.ergo.yaml --input deployments.json` -->
 
 <!-- ergo-run: cli-pretty-all role=output -->
 
@@ -231,9 +234,9 @@ A row for a child subject names its parents, like `✗ artifact web in deploymen
 
 **Control characters.** A name, an id or a message that comes from the policy, the input or the engine can hold control characters, like an escape code that clears the screen. The view writes every control character (U+0000 to U+001F, U+007F and U+0080 to U+009F, so a newline too), the line and paragraph separators (U+2028, U+2029) and the characters that change the direction of text (U+061C, U+200E, U+200F, U+202A to U+202E and U+2066 to U+2069) as a visible `\u{1b}`, with the code in hexadecimal, and only then adds its own colour codes. `ergo test` on a terminal does the same, and so does the engine line of `ergo test` when it is piped. Error messages on stderr are escaped the same way, except that their own line breaks stay.
 
-**Colour.** Colour is written only when stdout is a terminal. It is off when the `NO_COLOR` environment variable is set and not empty, and `--color auto|always|never` overrides both: `always` writes the codes even into a pipe or a file, and `never` writes none. The colours are plain ANSI codes: red for a failed requirement or row, whole line, green for the `✓` of a requirement or row that passed, dim for `–` lines, which are out of scope or not applicable, and bold for the last line, which also takes the colour of the verdict: green for `∴ compliant` and red for `∴ not compliant`. `⚠` is yellow.
+**Colour.** Colour is written only when stdout is a terminal. It is off when the `NO_COLOR` environment variable is set and not empty, and `--color auto|always|never` overrides both: `always` writes the codes even into a pipe or a file, and `never` writes none. The colours are plain ANSI codes: red for a failed requirement or row, whole line, green for the `✓` of a requirement or row that passed, dim for `–` lines, which are out of scope or not applicable, and bold for the last line, which also takes the colour of the verdict: green for `∴ compliant` and red for `∴ not compliant`.
 
-**Glyphs.** The marks `✓`, `✗`, `⚠`, `–` and `∴` are written when the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set and not empty contains `UTF-8` or `utf8`, in any case. Without one, or with no variable set, the plain words stand in for them: `ok`, `FAIL`, `warn`, `-` and `->`. With `LC_ALL=C`, the same report prints:
+**Glyphs.** The marks `✓`, `✗`, `–` and `∴` are written when the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set and not empty contains `UTF-8` or `utf8`, in any case. Without one, or with no variable set, the plain words stand in for them: `ok`, `FAIL`, `-` and `->`. With `LC_ALL=C`, the same report prints:
 
 ```
 FAIL approved is not met
@@ -251,7 +254,7 @@ The glyphs don't depend on colour, and colour doesn't depend on them. Nothing he
 
 A sentence that doesn't parse gives only `doesn't parse` in the report, from both engines. `--format pretty` and `ergo test` add a `hint:` line for each such sentence the report names, with where the reading stopped and the words it expected there. They read the policy's sentences with the Rust sentence parser, so they do this with `--engine rego` too. A sentence the parser can read but the report calls `doesn't parse`, like one that only a newer `ergo.rego` reads, gets no hint, and neither do two sentences that would read the same in the report. The JSON of `report` and `violations` doesn't change, and a hint never changes an exit code. With `approved: approved_by is a non empty string` and `fresh: {assert: deployed_at is at most 7 days after built_at}` under a requirement `prod_deploy` of a `deployment` subject, `ergo report --format pretty --color never` prints:
 
-<!-- ergo-run: cli-hints role=command run=`printf 'ergo_spec: %s\nsubjects:\n  deployment:\n    from: deployments\n    identified_by: id\nrequirements:\n  prod_deploy:\n    subject: deployment\n    checks:\n      approved: approved_by is a non empty string\n      fresh: {assert: deployed_at is at most 7 days after built_at}\n' "$(sed -n 's/^_spec := "\(.*\)"$/\1/p' ergo.rego)" > policy.yaml && echo '{"deployments": []}' > input.json && ergo report --format pretty --color never --policy policy.yaml --input input.json` -->
+<!-- ergo-run: cli-hints role=command run=`printf 'ergo_spec: %s\nsubjects:\n  deployment:\n    from: deployments\n    identified_by: id\nrequirements:\n  prod_deploy:\n    subject: deployment\n    checks:\n      approved: approved_by is a non empty string\n      fresh: {assert: deployed_at is at most 7 days after built_at}\n' "$(sed -n 's/^_spec := "\(.*\)"$/\1/p' ergo.rego)" > approvals.ergo.yaml && echo '{"deployments": []}' > input.json && ergo report --format pretty --color never --policy approvals.ergo.yaml --input input.json` -->
 
 <!-- ergo-run: cli-hints role=output -->
 
@@ -267,15 +270,263 @@ A sentence that doesn't parse gives only `doesn't parse` in the report, from bot
 ∴ not compliant
 ```
 
-The first line of `ergo --help` and of the usage printed for a call with no arguments has the therefore sign, or `->` when the locale isn't UTF-8. `--version`, the JSON and the outcome lines and the violations never do, and have no colour.
+The first line of `ergo --help` and of the usage printed for a call with no arguments has the therefore sign, or `->` when the locale isn't UTF-8. The JSON and the outcome lines and the violations never do, and have no colour.
+
+The banner is the one place with the Ergo mark, `[∴]`. On a terminal, `ergo --version` prints `[∴] ergo <version> (commit ...)` and `ergo --help` starts with `[∴] ergo: what follows from the evidence`, in place of the plain therefore sign. The brackets are cream (`#F7F7F0`, white in 256 colours), the square behind the ∴ is lime (`#DEFE6D`, colour 191 in 256 colours) and the dots are dark (`#090F19`, black in 256 colours). It uses these 24-bit values when `COLORTERM` is `truecolor` or `24bit`, and the 256-colour ones otherwise. It follows the colour and glyph rules above: `--color never`, `NO_COLOR` without `--color always`, a pipe without `--color always` and a locale that isn't UTF-8 all give the plain text, `ergo <version> (commit ...)` and the plain first line of the usage. The mark is never in `ergo test`, in a report or in `--format outcome`, and the therefore sign of the `ergo test` summary has the colour of the summary, so the lime is never read as a pass.
 
 ## Test a policy with examples (experimental)
 
 **Experimental, from 0.5.0.** A policy can carry examples: inputs, each with the outcome its report must have, written in the words the report uses. `ergo test` runs them. The form of an outcome, and what it checks, is in the [reference](REFERENCE.md#examples).
 
-`ergo report --format outcome` prints a report as outcome lines in YAML, so you write an example by running the policy on its input and pasting what it prints under `outcome:`. With the policy below in `policy.yaml`, and `deployments.json` holding:
+A policy is easiest to get right when the examples come first. You write what the report must say, see the examples fail, and then write the checks until they pass. The steps below do that on one input, two deployments: `d1` was approved by someone else, and `d2` by its own author.
 
-<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test role=file path=deployments.json -->
+The examples are written together. The control owner says the rules and the examples in words, and reads the outcome lines and the `when` lines back to check they say what was meant. The engineer writes the inputs, which are usually machine JSON, and the sentences.
+
+### 1. Write the examples first
+
+Start with the requirement and no checks, and an example whose outcome names the check you want. For a check that fails, write only that it fails, like `deployment d2 fails not_self_approved`: you know it should fail, but not yet why.
+
+<!-- ergo-run: cli-first-red role=file path=approvals.ergo.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks: {}
+
+tests:
+  examples:
+    - name: someone else approves
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+          - {id: d2, author: cat, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 passes not_self_approved
+            - deployment d2 fails not_self_approved
+```
+
+### 2. Run `ergo test` and see it fail
+
+With no check in the policy, there is no report to compare. `ergo test` says once that the policy is written wrong and runs no example:
+
+<!-- ergo-run: cli-first-red role=command run=`code=0; ergo test approvals.ergo.yaml || code=$?; test $code -eq 2` -->
+
+`ergo test approvals.ergo.yaml` prints, and exits 2:
+
+<!-- ergo-run: cli-first-red role=output -->
+
+```
+the policy is written wrong: approved: checks: empty
+1 example: not run
+```
+
+Once the policy has a check, the examples run and `ergo test` says which outcome line it can't find or read.
+
+### 3. Write the check
+
+Add `not_self_approved: approver does not equal author` and run it again:
+
+<!-- ergo-run: cli-first-green role=file path=approvals.ergo.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks:
+      not_self_approved: approver does not equal author
+
+tests:
+  examples:
+    - name: someone else approves
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+          - {id: d2, author: cat, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 passes not_self_approved
+            - deployment d2 fails not_self_approved
+```
+
+<!-- ergo-run: cli-first-green role=command run=`ergo test approvals.ergo.yaml` -->
+
+`ergo test approvals.ergo.yaml` prints, and exits 0:
+
+<!-- ergo-run: cli-first-green role=output -->
+
+```
+passed: someone else approves
+1 example: 1 passed, 0 failed
+```
+
+### 4. Add an example with a `when` line
+
+A `when` line changes the input of the example, and the outcome must hold on the changed input. This one makes the approver of `d1` the same person as its author, so the outcome says it fails. `for: every deployments as d` writes the example once for each deployment, and the `when` line changes that deployment:
+
+<!-- ergo-run: cli-first-when role=file path=approvals.ergo.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks:
+      not_self_approved: approver does not equal author
+
+tests:
+  examples:
+    - name: someone else approves
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+          - {id: d2, author: cat, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 passes not_self_approved
+            - deployment d2 fails not_self_approved
+
+    - name: self approval with a when
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: bob}
+      for: every deployments as d
+      when: d.approver becomes d.author
+      outcome:
+        - approved:
+            - deployment d1 fails not_self_approved
+```
+
+<!-- ergo-run: cli-first-when role=command run=`ergo test approvals.ergo.yaml` -->
+
+`ergo test approvals.ergo.yaml` prints, and exits 0:
+
+<!-- ergo-run: cli-first-when role=output -->
+
+```
+passed: someone else approves
+passed: self approval with a when
+2 examples: 2 passed, 0 failed
+```
+
+### 5. Show each option and each sentence deciding its row
+
+A check with options or several sentences needs an example where each one decides it: each option of an `any_of` passing alone, and each sentence failing alone. Otherwise an option could stop working and every example would still pass, because another option holds in each of them. With this policy in `approvals.ergo.yaml`:
+
+<!-- ergo-run: cli-parts-missing role=file path=approvals.ergo.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  pull_request:
+    from: pull_requests
+    identified_by: id
+requirements:
+  four_eyes:
+    subject: pull_request
+    checks:
+      reviewed:
+        any_of:
+          authors: every authors is a non-empty string
+          approvers: count of approvers is at least 1
+
+tests:
+  examples:
+    - name: known authors and an approver
+      input:
+        pull_requests:
+          - {id: 7, authors: [ann], approvers: [bob]}
+          - {id: 8, authors: [""], approvers: []}
+      outcome:
+        - four_eyes:
+            - pull_request 7 passes reviewed
+            - pull_request 8 fails reviewed
+```
+
+<!-- ergo-run: cli-parts-missing role=command run=`code=0; ergo test approvals.ergo.yaml || code=$?; test $code -eq 1` -->
+
+`ergo test approvals.ergo.yaml` prints, and exits 1:
+
+<!-- ergo-run: cli-parts-missing role=output -->
+
+```
+passed: known authors and an approver
+missing: no example shows option approvers of reviewed of four_eyes passing alone
+missing: no example shows option authors of reviewed of four_eyes passing alone
+1 example: 1 passed, 0 failed, 2 checks without an example
+```
+
+`ergo test` builds the report again with each option left out of the policy. An option is shown when, without it, a check line of an example that passed no longer agrees on whether its row passed, or a row it covers fails with no line naming it. What `because` and `with cause` say doesn't count. Here `7` holds both options and `8` neither, so leaving out one option changes nothing. Add a pull request where only the authors hold and one where only the approvers do:
+
+<!-- ergo-run: cli-parts-green role=file path=approvals.ergo.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  pull_request:
+    from: pull_requests
+    identified_by: id
+requirements:
+  four_eyes:
+    subject: pull_request
+    checks:
+      reviewed:
+        any_of:
+          authors: every authors is a non-empty string
+          approvers: count of approvers is at least 1
+
+tests:
+  examples:
+    - name: known authors and an approver
+      input:
+        pull_requests:
+          - {id: 7, authors: [ann], approvers: [bob]}
+          - {id: 8, authors: [""], approvers: []}
+          - {id: 9, authors: [cat], approvers: []}
+          - {id: 10, authors: [""], approvers: [dan]}
+      outcome:
+        - four_eyes:
+            - pull_request 7 passes reviewed
+            - pull_request 8 fails reviewed
+            - pull_request 9 passes reviewed
+            - pull_request 10 passes reviewed
+```
+
+<!-- ergo-run: cli-parts-green role=command run=`ergo test approvals.ergo.yaml` -->
+
+`ergo test approvals.ergo.yaml` prints, and exits 0:
+
+<!-- ergo-run: cli-parts-green role=output -->
+
+```
+passed: known authors and an approver
+1 example: 1 passed, 0 failed
+```
+
+A sentence is one assertion, so `a and b` on one line counts as two, like two lines of an `assert` list. Each one needs an example where it fails and the others hold, like `missing: no example shows sentence 2 of signed of trusted failing alone`, and a sentence inside an option is named as `sentence 1 of option authors`.
+
+Step 6 and the sections after it show what `ergo test` prints for a policy that already exists, and for examples that fail. [The reference](REFERENCE.md#examples) has the form of every line.
+
+### 6. Cover a policy you already have
+
+When the policy exists and has no examples, run it on an input and paste what it prints under `outcome:`. `ergo report --format outcome` prints a report as outcome lines in YAML. A pasted `because` pins the exact wording of the message, so a change of wording fails the example. Write `with cause` in its place to pin only the reason. With the policy below in `approvals.ergo.yaml`, and `deployments.json` holding:
+
+<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test,cli-test-all role=file path=deployments.json -->
 
 ```json
 {
@@ -286,9 +537,9 @@ The first line of `ergo --help` and of the usage printed for a call with no argu
 }
 ```
 
-<!-- ergo-run: cli-outcome role=command run=`ergo report --policy policy.yaml --input deployments.json --format outcome` -->
+<!-- ergo-run: cli-outcome role=command run=`ergo report --policy approvals.ergo.yaml --input deployments.json --format outcome` -->
 
-`ergo report --policy policy.yaml --input deployments.json --format outcome` prints:
+`ergo report --policy approvals.ergo.yaml --input deployments.json --format outcome` prints:
 
 <!-- ergo-run: cli-outcome role=output -->
 
@@ -303,10 +554,10 @@ The first line of `ergo --help` and of the usage printed for a call with no argu
 
 Each example keeps only the lines it is about. Here is the policy with two examples:
 
-<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test role=file path=policy.yaml normalise=ergo_spec -->
+<!-- ergo-run: cli-pretty,cli-pretty-all,cli-outcome,cli-test,cli-test-all role=file path=approvals.ergo.yaml normalise=ergo_spec -->
 
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments
@@ -341,9 +592,9 @@ tests:
             - deployment d2 fails not_self_approved
 ```
 
-<!-- ergo-run: cli-test role=command run=`ergo test policy.yaml` -->
+<!-- ergo-run: cli-test role=command run=`ergo test approvals.ergo.yaml` -->
 
-`ergo test policy.yaml` prints:
+`ergo test approvals.ergo.yaml` prints:
 
 <!-- ergo-run: cli-test role=output -->
 
@@ -353,16 +604,24 @@ passed: nobody approves their own deployment
 2 examples: 2 passed, 0 failed
 ```
 
-On a terminal, or with `--color always`, `ergo test` marks its lines as [`--format pretty`](#a-view-for-a-terminal) does, with the same colour and glyph rules. It lists the failed examples and the warnings, then an empty line and a summary that starts with the therefore sign, and `--show all` lists every example. With `--show all`, `ergo test policy.yaml` on a terminal prints:
+On a terminal, or with `--color always`, `ergo test` marks its lines as [`--format pretty`](#a-view-for-a-terminal) does, with the same colour and glyph rules. It lists the failed examples and the missing checks, each marked as failed, then an empty line and a summary that starts with the therefore sign, and `--show all` lists every example, with the name of its input in brackets when it uses one from `tests.inputs`, and under a passed example the lines of the report that its outcome covers. The summary is red when an example failed, yellow when every example passed but a check has no example, and green when every example passed and nothing is missing, so the exit code and the colour say the same. With `--show all`, `ergo test approvals.ergo.yaml` on a terminal prints the lines below, which are from a real run with `--color always` and the colour codes taken out:
+
+<!-- ergo-run: cli-test-all role=command run=`LC_ALL=C.UTF-8 ergo test approvals.ergo.yaml --show all --color always | perl -pe 's/\e\[[0-9;]*m//g'` -->
+
+<!-- ergo-run: cli-test-all role=output -->
 
 ```
 ✓ a deployment needs an approver
+  deployment d1 fails approver_set because approver is missing
+  deployment d2 passes approver_set
 ✓ nobody approves their own deployment
+  deployment d1 passes not_self_approved
+  deployment d2 fails not_self_approved
 
 ∴ 2 examples: 2 passed, 0 failed
 ```
 
-`--color always` gives the marked form even when stdout isn't a terminal. On a terminal, `--color never` keeps the glyph marks and only drops the colour, since the glyphs depend on the locale and the colour on `--color` and `NO_COLOR`. When stdout isn't a terminal and `--color always` isn't given, which is a pipe, a file or a CI log, the output is the plain lines above, `passed:`, `failed:`, `warning:` and `2 examples: 2 passed, 0 failed`, word for word, whatever `--show` says. The exit codes don't change.
+`--color always` gives the marked form even when stdout isn't a terminal. On a terminal, `--color never` keeps the glyph marks and only drops the colour, since the glyphs depend on the locale and the colour on `--color` and `NO_COLOR`. When stdout isn't a terminal and `--color always` isn't given, which is a pipe, a file or a CI log, the output is the plain lines above, `passed:`, `failed:`, `missing:` and `2 examples: 2 passed, 0 failed`, word for word, whatever `--show` says. The exit codes don't change.
 
 A line covers its check, so every failure of that check must be listed. If the first example's `d2` had `approver: ""` and the example listed only `d1`, it would fail, and `ergo test` shows its lines next to the report's:
 
@@ -377,30 +636,112 @@ failed: a deployment needs an approver
         - deployment d1 fails approver_set because approver is missing
         - deployment d2 fails approver_set because approver is ""
 passed: nobody approves their own deployment
-warning: no example shows approver_set of approved failing
-warning: no example shows approver_set of approved passing
 2 examples: 1 passed, 1 failed
 ```
 
-A policy with a sentence that doesn't parse fails its examples, and `ergo test` shows a `hint:` line under it, as [`--format pretty`](#a-view-for-a-terminal) does. With `approver_set: approver is a non empty string` and one example, `ergo test` prints:
+When an expected line says `fails` and the row passed, the report's line has no message to show, so `ergo test` adds a line under it with what the row read, named as the report names it and written as a failed row's message writes its values, in the order of the row's `inputs`, with `is missing` for a field the row found missing. An `is out of scope` line on an in-scope row gets it too. With `d2` set to `approver: cat` and `author: ann`, and `deployment d2 fails not_self_approved` expected, it prints:
+
+<!-- ergo-run: cli-test-read role=file path=read.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  approved:
+    subject: deployment
+    checks:
+      approver_set: approver is a non-empty string
+      not_self_approved: approver does not equal author
+
+tests:
+  examples:
+    - name: nobody approves their own deployment
+      input:
+        deployments:
+          - {id: d1, author: ann, approver: ann}
+          - {id: d2, author: ann, approver: cat}
+      outcome:
+        - approved:
+            - deployment d1 fails not_self_approved
+            - deployment d2 fails not_self_approved
+```
+
+<!-- ergo-run: cli-test-read role=command run=`code=0; ergo test read.yaml || code=$?; test $code -eq 1` -->
+
+<!-- ergo-run: cli-test-read role=output -->
 
 ```
-failed: a deployment needs an approver
-  the policy is written wrong: approved: checks.approver_set: doesn't parse
-    hint: /requirements/approved/checks/approver_set stops reading at column 15 ("non"), where it expected boolean, list, non-empty, number, object or string
-warning: no example shows approver_set of approved failing
-warning: no example shows approver_set of approved passing
+failed: nobody approves their own deployment
+  the report says deployment d2 passes not_self_approved
+    approver is "cat", and author is "ann"
+  expected:
+    - approved:
+        - deployment d1 fails not_self_approved
+        - deployment d2 fails not_self_approved
+  actual:
+    - approved:
+        - deployment d1 fails not_self_approved
+        - deployment d2 passes not_self_approved
 1 example: 0 passed, 1 failed
 ```
 
-The last lines warn about each check that no example shows failing, or none shows passing, counting only the examples that passed. `--strict` makes a warning fail the run, for CI. `ergo test` exits 0 when every example passed, 1 when one failed or, with `--strict`, when there's a warning, and 2 when the policy file can't be read or its examples are written wrong, like two examples with the same name, a field under `tests` it doesn't know, an `input` written as text that names no input in `tests.inputs`, `examples` or `example_params` still at the top level of the policy (they are `tests.examples` and `tests.params` now), no examples at all, where the Rust engine also names each top-level field it doesn't take, like `test` written in place of `tests`, and `--engine rego` doesn't, or an outcome that is empty, isn't a list, or has a heading with no status and no lines. It reads an example's `when` and `for` lines ([REFERENCE.md](REFERENCE.md#examples)) and exits 2 for one that isn't text, doesn't read or is written wrong, with its message after `when: ` or `for: `, like `example a: when: in a when line, write one of instead of some`, for a `for` line with no `when` line, and for a `for` line alias that nothing reads, like `example a: for: nothing reads the alias d`. An example with a `when` line runs once for each variation of its input that the line makes, and never on the input as written. It passes when its outcome agrees on every one of them. When it doesn't, the example fails with how many variations disagree, like `the outcome doesn't agree on 2 of 3 variations`, then the variations that broke it, in the order they are made, each on its own line as what changed, like `deployments[0].approvers is now ["ann", "bob", "cat"]`, where a list over 5 items after a `gets` shows the added item between its neighbours and counts the others, like `[2 items, "dan", "ann", "eve", "fay"]`, with each thing that didn't agree on a line under it, like `the report says deployment d1 fails not_by_author because ...` or `no line says deployment d2 fails has_ticket because ticket is missing`, and last the example's expected lines ([REFERENCE.md](REFERENCE.md#examples) shows one). It lists the first three, and `and N more` counts the others that broke it. [`--max-count`](#run-a-policy) says how many, like `--max-count 10` or `--max-count all`. The variations that agree aren't listed, but on a terminal `--show all` lists every variation of every example, marked `✓` or `✗` in the order they are made, and `--max-count` caps those too, with `and N more` counting the rest. Piped, the output lists only the variations that broke an example, whatever `--show` says. An example whose change doesn't fit its input, changes nothing, or makes more than 100 variations fails with that message, like `the change doesn't fit the input: deployments[0].aprovers is missing`, and the run exits 1, not 2, because that depends on the input. With `--engine rego`, every variation's report comes from `ergo.rego`, in the same single run of `opa`. When every example fails on its change, no report is built, so the `engine:` line isn't printed. It also refuses a YAML policy file that writes a key twice in the same mapping anywhere inside `tests`, like two `outcome` keys in one example, because the second would replace the first and the example would lose its lines without a word. A JSON policy file isn't checked for that yet, and neither is a mapping that writes a key twice outside `tests` and that an alias brings into it. `ergo report --format outcome` exits 2 for a report it can't show yet, and with `--fail` it exits 3 for a policy written wrong, as it does without `--format`.
+A row with no `inputs` gets no extra line, and a row that failed under a `passes` line already says its values after `because`. Under a `when` variation the line sits one level below the `the report says` line. In the `actual:` block, the lines stay outcome lines.
+
+A policy with a sentence that doesn't parse is written wrong, and `ergo test` shows a `hint:` line under it, as [`--format pretty`](#a-view-for-a-terminal) does. With `approver_set: approver is a non empty string` and one example, `ergo test` prints, and exits 2:
+
+```
+the policy is written wrong: approved: checks.approver_set: doesn't parse
+  hint: /requirements/approved/checks/approver_set stops reading at column 15 ("non"), where it expected boolean, list, non-empty, number, object or string
+1 example: not run
+```
+
+When the policy is written wrong, its report has a failed `$well_formed` row, so `ergo test` says so once, for the policy, with a hint where it has one, runs no example and counts them all as `not run`, as [step 2](#2-run-ergo-test-and-see-it-fail) shows. While it is, the lines that can't be read, like `can't read the line ...` and `no requirement is called ...`, aren't listed, and they appear once the policy is fixed. It exits 2, as it does for examples written wrong, so it never looks like a pass.
+
+In the `actual:` block, a failed row that an expected `fails` line names is written the way that line is written: with `with cause` when the line has it, with `because` when the line has it, and with neither when it has neither. A heading that names a check its requirement doesn't have, like a typo in a check name, lists every row of its requirement under `actual:`. Any other heading shows only the rows its lines cover, as before.
+
+When every example passed, the last lines name each check that no example shows failing, or none shows passing, like `missing: no example shows approver_set of approved failing`, then each option and each sentence that no example shows deciding its row, like `missing: no example shows option authors of reviewed of four_eyes passing alone` ([step 5](#5-show-each-option-and-each-sentence-deciding-its-row)), and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 checks without an example`. Each one fails the run, because a check no example shows failing may be one that can't fail, like `approver does not equal approver` written by mistake. While an example fails, `ergo test` lists none of them, because it counts only the examples that passed, and a check can look missing just because the example that shows it failed. `ergo test` exits 0 when every example passed and no check is missing, 1 when an example failed or a check is missing, and 2 when the policy file can't be read, the policy is written wrong, or its examples are written wrong, like two examples with the same name, a field under `tests` it doesn't know, an `input` written as text that names no input in `tests.inputs`, a `when` line that names no value in `tests.values` after `the value`, like `no value named author_aproval in tests.values`, a name in `tests.values` that a line can't write, `examples` or `example_params` still at the top level of the policy (they are `tests.examples` and `tests.params` now), no examples at all, where the Rust engine also names each top-level field it doesn't take, like `test` written in place of `tests`, and `--engine rego` doesn't, or an outcome that is empty, isn't a list, or has a heading with no status and no lines. It reads an example's `when`, a line or a list of lines, and its `for` line ([REFERENCE.md](REFERENCE.md#examples)) and exits 2 for a `when` that is not a line or a list of lines, and for an empty list, like `example a: when lists no lines`, and for a line that isn't text, doesn't read or is written wrong, with its message after `when: `, `when line 2: ` for a line of a list, or `for: `, like `example a: when: in a when line, write one of instead of some`, for a `for` line with no `when` line, and for a `for` line alias that nothing reads, like `example a: for: nothing reads the alias d`. An example with a `when` line runs once for each variation of its input that its lines make, and never on the input as written. It passes when its outcome agrees on every one of them. When it doesn't, the example fails with how many variations disagree, like `the outcome doesn't agree on 2 of 3 variations`, or `the outcome doesn't agree on the variation` when it has only one, then the variations that broke it, in the order they are made, each on its own line as what changed, like `deployments[0].approvers is now ["ann", "bob", "cat"]`, where a list over 5 items after a `gets` shows the added item between its neighbours and counts the others, like `[2 items, "dan", "ann", "eve", "fay"]`, a list put in reverse order as `pull_requests[0].commits is now in reverse order`, after every other change of its variation, and a field that appears as `pull_requests[0].approved_at is now added as "2026-01-01"`, with each thing that didn't agree on a line under it, like `the report says deployment d1 fails not_by_author with cause value because ...` or `no line says deployment d2 fails has_ticket because ticket is missing`, and last the example's expected lines ([REFERENCE.md](REFERENCE.md#examples) shows one). It lists the first three, and `and N more` counts the others that broke it. [`--max-count`](#run-a-policy) says how many, like `--max-count 10` or `--max-count all`. What the report says names the row's cause after `with cause`, and an outcome line can name it too, like `deployment d1 fails not_by_author with cause value`, which `ergo report --format outcome` doesn't print. In an example with a `when` line, name the cause and leave out `because`: the message usually changes from one variation to the next, and a `because` must match it whole on each. The variations that agree aren't listed, but on a terminal `--show all` lists every variation of every example, marked `✓` or `✗` in the order they are made, and `--max-count` caps those too, with `and N more` counting the rest. Piped, the output lists only the variations that broke an example, whatever `--show` says. An example whose change doesn't fit its input, changes nothing, or makes more than 100 variations fails with that message, like `the change doesn't fit the input: deployments[0].aprovers is missing`, and the run exits 1, not 2, because that depends on the input. With `--engine rego`, every variation's report comes from `ergo.rego`, in the same single run of `opa`. When every example fails on its change, no report is built, so the `engine:` line isn't printed. It also refuses a YAML policy file that writes a key twice in the same mapping anywhere inside `tests`, like two `outcome` keys in one example, because the second would replace the first and the example would lose its lines without a word. A JSON policy file isn't checked for that yet, and neither is a mapping that writes a key twice outside `tests` and that an alias brings into it. `ergo report --format outcome` exits 2 for a report it can't show yet, and with `--fail` it exits 3 for a policy written wrong, as it does without `--format`.
+
+`ergo test approvals.ergo.yaml --watch` runs every example, and again each time a file it read changes: the policy file it was given and, with `--engine rego`, the `ergo.rego` file. It keeps going until you press Ctrl-C, and has no exit code of its own while it runs. On a terminal it clears the screen before each run, and piped it prints an empty line between runs. Each run ends with a line that names the files, like `watching approvals.ergo.yaml, Ctrl-C to stop`, or `watching approvals.ergo.yaml and ergo.rego, Ctrl-C to stop`. A file that doesn't read, like a YAML file saved half way, prints the error `ergo test` prints without `--watch` and the watch goes on, so the next save is read as usual. A run starts a fraction of a second after the save. It reads the policy again on every run, so a file that goes missing for a moment, as it does when an editor saves by replacing it, only costs one error line. A policy on standard input can't be watched, so `--watch` with `-` exits 2 with `--watch can't watch the policy on standard input`, and `--watch` is refused with `report` and `violations`. A watch never exits by itself, so `.github/docs-run.sh` can't run it and this output is from a real run, piped, with the `approvals.ergo.yaml` above. The file was saved three times after the start: with `deployment d2 passes approver_set` written `fails`, with only the text `tests: [`, and as it was at first.
+
+```
+passed: a deployment needs an approver
+passed: nobody approves their own deployment
+2 examples: 2 passed, 0 failed
+watching approvals.ergo.yaml, Ctrl-C to stop
+
+failed: a deployment needs an approver
+  the report says deployment d2 passes approver_set
+    approver is "bob"
+  expected:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+        - deployment d2 fails approver_set
+  actual:
+    - approved:
+        - deployment d1 fails approver_set because approver is missing
+        - deployment d2 passes approver_set
+passed: nobody approves their own deployment
+2 examples: 1 passed, 1 failed
+watching approvals.ergo.yaml, Ctrl-C to stop
+
+ergo: the policy file approvals.ergo.yaml isn't valid YAML: while parsing a node, did not find expected node content at byte 8 line 2 column 1
+watching approvals.ergo.yaml, Ctrl-C to stop
+
+passed: a deployment needs an approver
+passed: nobody approves their own deployment
+2 examples: 2 passed, 0 failed
+watching approvals.ergo.yaml, Ctrl-C to stop
+```
 
 A child subject's line names its parent after its id, with `in`, every time, and a grandchild's names its grandparent after that. With this policy in `artifacts.yaml`:
 
 <!-- ergo-run: cli-artifacts-outcome,cli-artifacts-test role=file path=artifacts.yaml normalise=ergo_spec -->
 
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments
@@ -472,7 +813,7 @@ The checks Ergo adds, `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids` and
 <!-- ergo-run: cli-production-outcome,cli-production-test role=file path=production.yaml normalise=ergo_spec -->
 
 ```yaml
-ergo_spec: v0.8
+ergo_spec: v0.9
 subjects:
   deployment:
     from: deployments whose environment is "prod"
@@ -541,23 +882,23 @@ and `production.json` holding:
     - artifact web in deployment d1 passes tests_passed
 ```
 
-`--format outcome` prints a check Ergo adds only when it fails, and a subject's scope only when it is out of scope. `ergo test production.yaml` prints:
+`--format outcome` prints a check Ergo adds only when it fails, and a subject's scope only when it is out of scope. `ergo test production.yaml` prints, and exits 1, because no example shows `approver_set` or `tests_passed`:
 
-<!-- ergo-run: cli-production-test role=command run=`ergo test production.yaml` -->
+<!-- ergo-run: cli-production-test role=command run=`code=0; ergo test production.yaml || code=$?; test $code -eq 1` -->
 
 <!-- ergo-run: cli-production-test role=output -->
 
 ```
 passed: only production deployments need an approver
 passed: a production deployment with no artifacts fails
-warning: no example shows approver_set of approved failing
-warning: no example shows approver_set of approved passing
-warning: no example shows tests_passed of tested failing
-warning: no example shows tests_passed of tested passing
-2 examples: 2 passed, 0 failed
+missing: no example shows approver_set of approved failing
+missing: no example shows approver_set of approved passing
+missing: no example shows tests_passed of tested failing
+missing: no example shows tests_passed of tested passing
+2 examples: 2 passed, 0 failed, 4 checks without an example
 ```
 
-The lines of Ergo's own checks and of scope count for no warning. A line that says a subject is out of scope only agrees when Ergo read its condition and the value didn't match. When Ergo can't tell, like for a deployment with no `environment`, the row is a failure that no line can name yet, so `ergo report --policy production.yaml --input unknown.json --format outcome`, with `unknown.json` holding `{"deployments": [{"id": "d5", "approver": "bob", "artifacts": []}]}`, exits 2 with:
+The lines of Ergo's own checks and of scope count for no check, and Ergo's own checks are never missing. A line that says a subject is out of scope only agrees when Ergo read its condition and the value didn't match. When Ergo can't tell, like for a deployment with no `environment`, the row is a failure that no line can name yet, so `ergo report --policy production.yaml --input unknown.json --format outcome`, with `unknown.json` holding `{"deployments": [{"id": "d5", "approver": "bob", "artifacts": []}]}`, exits 2 with:
 
 ```
 ergo: lines for an $applies row that failed with absent, not value, aren't supported yet, as for deployment d5 in approved
@@ -566,7 +907,7 @@ ergo: lines for an $applies row that failed with absent, not value, aren't suppo
 A subject identified by `its position` has a list as its id when its `from` line reads two lists or more, and a line writes it as its parts joined by `.`, as `--format pretty` does. With this policy in `positions.yaml`:
 
 ```yaml
-ergo_spec: v0.8-dev
+ergo_spec: v0.9
 subjects:
   build:
     from: every groups.builds
@@ -595,12 +936,228 @@ A key in a position is written as a path writes it, so a key with a `.` or a spa
 
 `--format outcome` also refuses a report with a row whose id is an object, or a list that isn't a position, a policy written wrong, two rows of one check and one subject that say different things, like two deployments `d1` where one passes and one fails, and a report whose heading could name two requirements, like `x is met:` for `x` when the policy also has a requirement called `x is met`, because `ergo test` would refuse that heading or no line would agree with both rows. An example whose lines cover a row that can't be written fails and says it can't check it yet. It also refuses a `$min_subjects` row with only some of its parents in `in`, like a test run inside an artifact inside a deployment that has no `artifacts` field, a row of a check Ergo adds whose subject name a longer one of the policy starts the same way as, like subjects `sign` and `sign in`, and two out-of-scope rows for one id with different `because` messages, though `deployment d3 is out of scope` with no `because` passes in `ergo test`.
 
-### Run the examples on `ergo.rego`
+### Run each input with changes that must not matter (`--vary`)
 
-**Experimental, from 0.5.0.** `ergo test` builds each example's report with the Rust engine. A policy that runs on `ergo.rego` can be tested on it instead, with `--engine rego`, so a difference between the two engines shows up as a failing example. It needs [`opa`](https://www.openpolicyagent.org/docs/#1-download-opa) and a copy of `ergo.rego`, like the one you use in production. Only where the reports come from changes: the lines, the warnings and the exit codes stay the same. With `ergo.rego` and `policy.yaml`, the policy with two examples above, in the current folder, `ergo test --engine rego --ergo-rego ergo.rego policy.yaml` prints:
+**Experimental.** `ergo test` runs each input your examples use again, once for each change that must not matter to a policy: a list turned so its first items go to the end, or in reverse order, a copy of its first or last item, and a copy of an object's first field. Lists that subjects identified by a field are read from get no copied item, and objects whose members are such subjects get no copied field, because the copy would repeat an id. `--vary read`, the default, changes only the lists and objects the report of the input read, `--vary all` changes every one, and `--vary none` changes nothing. An input of an example with a `when` line is run too, and so is each of its variations, changed only on the path to what the `when` line changed.
+
+A row that a change moves is a finding: a row that passes and then fails, or the other way round, or fails with another cause, or fails on other items, a new row that fails, or a row that disappears. The message isn't compared, so `item 2 of approvers` becoming `item 1 of approvers` after a turn isn't a finding. A finding fails the run, with exit code 1, and `ergo test` lists the findings only when every example passed, as it does the missing checks. With this policy in `vary.yaml`:
+
+<!-- ergo-run: cli-vary,cli-vary-none role=file path=vary.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  pr:
+    from: pull_requests
+    identified_by: number
+requirements:
+  approved:
+    subject: pr
+    checks:
+      two: count of approvers is 2
+tests:
+  inputs:
+    two_approvers:
+      pull_requests:
+        - number: 7
+          approvers: [ann, bob]
+    one_approver:
+      pull_requests:
+        - number: 8
+          approvers: [ann]
+  examples:
+    - name: two approvers are enough
+      input: two_approvers
+      outcome:
+        - approved:
+            - pr 7 passes two
+    - name: one approver is not
+      input: one_approver
+      outcome:
+        - approved:
+            - pr 8 fails two
+```
+
+`ergo test vary.yaml` exits 1 and prints:
+
+<!-- ergo-run: cli-vary role=command run=`code=0; ergo test vary.yaml || code=$?; test $code -eq 1` -->
+
+<!-- ergo-run: cli-vary role=output -->
 
 ```
-engine: ergo-rego 0.8.0
+passed: two approvers are enough
+passed: one approver is not
+finding: on input two_approvers, pr 7 passes two of approved, but fails it
+  when pull_requests[0].approvers gets a copy of its last item at the end
+  when pull_requests[0].approvers gets a copy of its first item at the start
+finding: on input one_approver, pr 8 fails two of approved, but passes it
+  when pull_requests[0].approvers gets a copy of its last item at the end
+2 examples: 2 passed, 0 failed, 2 findings
+```
+
+The check counts approvers, so one more approver breaks the first example and fixes the second: the author meant `count of approvers is at least 2`. Each change is said once under the row it moved. `--vary` finds only what the inputs show, so with every commit verified it can't show that a check depends on the order of the commits.
+
+`ergo test --vary none vary.yaml` changes nothing, so it finds nothing, exits 0 and prints:
+
+<!-- ergo-run: cli-vary-none role=command run=`ergo test --vary none vary.yaml` -->
+
+<!-- ergo-run: cli-vary-none role=output -->
+
+```
+passed: two approvers are enough
+passed: one approver is not
+2 examples: 2 passed, 0 failed
+```
+
+A finding that is right, because the policy is meant to depend on that change, is acknowledged by an example. An example on the same input acknowledges a finding when one of its `when` lines makes the same kind of change at the same place, and its outcome lines cover the row the finding names: `goes in reverse order` for a list in another order, `gets` for one more item in a list, like `pr.approvers gets "dan"` for a copied approver, and `appears as` for one more field in an object. On a variation of an example with a `when` line, the example that acknowledges has the same `for` line and the same `when` lines, and a line of the right kind at that place, among them or one more. With this policy in `signed.yaml`, where only the last commit has to be verified:
+
+<!-- ergo-run: cli-vary-ack-one,cli-vary-ack role=file path=signed.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  pr:
+    from: pull_requests
+    identified_by: number
+requirements:
+  signed:
+    subject: pr
+    checks:
+      last:
+        for: last of commits as c
+        assert: c.verified is true
+tests:
+  inputs:
+    two_commits:
+      pull_requests:
+        - number: 7
+          commits:
+            - {sha: a, verified: true}
+            - {sha: b, verified: true}
+  examples:
+    - name: a verified last commit passes
+      input: two_commits
+      outcome:
+        - signed:
+            - pr 7 passes last
+    - name: an unverified last commit fails
+      input: two_commits
+      for: every pull_requests as pr, last of pr.commits as c
+      when: c.verified becomes false
+      outcome:
+        - signed:
+            - pr 7 fails last
+```
+
+`ergo test signed.yaml` exits 1 and prints:
+
+<!-- ergo-run: cli-vary-ack-one role=command run=`code=0; ergo test signed.yaml || code=$?; test $code -eq 1` -->
+
+<!-- ergo-run: cli-vary-ack-one role=output -->
+
+```
+passed: a verified last commit passes
+passed: an unverified last commit fails
+finding: on the variation of example an unverified last commit fails where pull_requests[0].commits[1].verified is now false; pr 7 fails last of signed, but passes it
+  when the first item of pull_requests[0].commits moves to the end
+2 examples: 2 passed, 0 failed, 1 finding
+```
+
+The check reads the last commit, so it depends on the order of the commits. If that is what the policy means, add this example at the end of `examples`. It has the same `for` line and `when` line, and one more that puts the commits in reverse order:
+
+<!-- ergo-run: cli-vary-ack role=file path=turned.yaml -->
+
+```yaml
+    - name: the commits in another order
+      input: two_commits
+      for: every pull_requests as pr, last of pr.commits as c
+      when:
+        - c.verified becomes false
+        - pr.commits goes in reverse order
+      outcome:
+        - signed:
+            - pr 7 passes last
+```
+
+It acknowledges the finding, and the one on its own variation, where the commits in order again make the row fail, because its own reversal is at that place. `ergo test signed.yaml` then exits 0 and prints:
+
+<!-- ergo-run: cli-vary-ack role=command run=`cat turned.yaml >> signed.yaml && ergo test signed.yaml` -->
+
+<!-- ergo-run: cli-vary-ack role=output -->
+
+```
+passed: a verified last commit passes
+passed: an unverified last commit fails
+passed: the commits in another order
+3 examples: 3 passed, 0 failed
+```
+
+A reversal of `pr.commits` acknowledges nothing at `pull_requests` or at any other list.
+
+On the inputs as written, `--vary read` and `--vary all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort. On a variation of an example with a `when` line, `all` changes every list and object, not only those on the path to what the `when` line changed, so it can find more there. A tie fails the check with cause `ambiguous`, on purpose. With this policy in `tie.yaml`:
+
+<!-- ergo-run: cli-vary-tie role=file path=tie.yaml normalise=ergo_spec -->
+
+```yaml
+ergo_spec: v0.9
+subjects:
+  rel:
+    from: every rels
+    identified_by: id
+requirements:
+  r:
+    subject: rel
+    checks:
+      c:
+        for: first of xs sorted by rel as x
+        assert: x.id is "b"
+tests:
+  inputs:
+    b_first:
+      rels:
+        - id: s1
+          xs: [{id: a, rel: 3}, {id: b, rel: 1}]
+    a_first:
+      rels:
+        - id: s2
+          xs: [{id: a, rel: 1}, {id: b, rel: 3}]
+  examples:
+    - name: b sorts first
+      input: b_first
+      outcome:
+        - r:
+            - rel s1 passes c
+    - name: a sorts first
+      input: a_first
+      outcome:
+        - r:
+            - rel s2 fails c
+```
+
+`ergo test --vary read tie.yaml` turns `xs` and finds nothing. `ergo test --vary all tie.yaml` also copies the item the `for` line picks, so two items tie on `rel`, and it exits 1 and prints:
+
+<!-- ergo-run: cli-vary-tie role=command run=`code=; ergo test --vary read tie.yaml >/dev/null && code=0 && { ergo test --vary all tie.yaml || code=$?; }; test "$code" = 1` -->
+
+<!-- ergo-run: cli-vary-tie role=output -->
+
+```
+passed: b sorts first
+passed: a sorts first
+finding: on input b_first, rel s1 passes c of r, but fails it
+  when rels[0].xs gets a copy of its last item at the end
+finding: on input a_first, rel s2 fails c of r with cause value, but fails it with cause ambiguous
+  when rels[0].xs gets a copy of its first item at the start
+2 examples: 2 passed, 0 failed, 2 findings
+```
+
+Anything else `--vary all` finds that `--vary read` doesn't, on an input as written, is a bug: please report it.
+
+### Run the examples on `ergo.rego`
+
+**Experimental, from 0.5.0.** `ergo test` builds each example's report with the Rust engine. A policy that runs on `ergo.rego` can be tested on it instead, with `--engine rego`, so a difference between the two engines shows up as a failing example. It needs [`opa`](https://www.openpolicyagent.org/docs/#1-download-opa) and a copy of `ergo.rego`, like the one you use in production. Only where the reports come from changes: the lines, the missing checks and the exit codes stay the same. With `ergo.rego` and `approvals.ergo.yaml`, the policy with two examples above, in the current folder, `ergo test --engine rego --ergo-rego ergo.rego approvals.ergo.yaml` prints:
+
+```
+engine: ergo-rego 0.9.0
 passed: a deployment needs an approver
 passed: nobody approves their own deployment
 2 examples: 2 passed, 0 failed
@@ -612,10 +1169,10 @@ The first line names the engine the reports came from, as their `engine` field g
 - `opa` is the one on your `PATH`, or the command in the `ERGO_OPA` environment variable when it's set.
 - `ergo` reads the policy file and passes what it read to `opa`, so a YAML policy is read the way the Rust engine reads it. That is the way OPA 1.21 and later read YAML, apart from the differences listed above.
 
-`ergo test --engine rego` exits 2, and never falls back to the Rust engine, when it can't read `ergo.rego`, can't run `opa`, `opa` fails, or `opa` prints something that isn't one report per example. It also exits 2 when `ergo.rego` doesn't support the policy's `ergo_spec`, with the problem `ergo.rego` gives. For `policy.yaml` with `ergo_spec: v0.6` saved as `old.yaml`, `ergo test --engine rego --ergo-rego ergo.rego old.yaml` exits 2 with:
+`ergo test --engine rego` exits 2, and never falls back to the Rust engine, when it can't read `ergo.rego`, can't run `opa`, `opa` fails, or `opa` prints something that isn't one report per example. It also exits 2 when `ergo.rego` doesn't support the policy's `ergo_spec`, with the problem `ergo.rego` gives. For `approvals.ergo.yaml` with `ergo_spec: v0.6` saved as `old.yaml`, `ergo test --engine rego --ergo-rego ergo.rego old.yaml` exits 2 with:
 
 ```
-ergo: the ergo.rego at ergo.rego refuses the policy file old.yaml: policy ergo_spec: unsupported version v0.6, expected v0.8
+ergo: the ergo.rego at ergo.rego refuses the policy file old.yaml: policy ergo_spec: unsupported version v0.6, expected v0.9
 ```
 
 ## Updating

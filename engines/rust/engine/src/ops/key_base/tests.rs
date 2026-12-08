@@ -688,3 +688,198 @@ fn a_counted_item_clause_is_kept_even_when_its_text_is_a_base_problem() {
         "w is 2; o is 5, which isn't an object; o is 5, which isn't an object; $params.k is missing"
     );
 }
+
+#[test]
+fn a_root_read_through_a_key_from_params_and_then_the_items_key_has_its_base_read_before_any_item()
+{
+    let subject = json!({"tests": []});
+    let mut path = keyed(Start::Params, &["m"], "k");
+    path.steps.push(Step::Field(Box::new(Path {
+        start: Start::Own,
+        steps: vec![Step::Key("key".to_string())],
+    })));
+    let params = json!({"k": "a"});
+    let (name, text, cause) = base_of(&path, true, &ctx(&subject, &params, &[])).unwrap();
+    assert_eq!(
+        (name.as_str(), text.as_str(), cause),
+        ("$params.m", "$params.m is missing", Cause::Absent)
+    );
+    let params = json!({"k": "a", "m": {}});
+    let (_, text, cause) = base_of(&path, true, &ctx(&subject, &params, &[])).unwrap();
+    assert_eq!(
+        (text.as_str(), cause),
+        ("$params.m named by $params.k is missing", Cause::Absent)
+    );
+    let params = json!({"k": "a", "m": {"a": {}}});
+    assert!(base_of(&path, true, &ctx(&subject, &params, &[])).is_none());
+}
+
+fn subject_key() -> Step {
+    Step::Field(Box::new(Path {
+        start: Start::Part(Box::new(crate::path::PartStart {
+            name: "pr".to_string(),
+            base: Start::Alias(crate::path::OUTER.to_string()),
+            steps: vec![],
+            id: None,
+        })),
+        steps: vec![Step::Key("key".to_string())],
+    }))
+}
+
+#[test]
+fn a_root_read_through_the_subjects_key_and_then_the_items_key_is_read_up_to_the_items_key_before_any_item()
+ {
+    let subject = json!({"key": "a", "tests": []});
+    let path = chain(vec![subject_key(), items_key()]);
+    for (params, text, cause) in [
+        (
+            json!({"m": {}}),
+            "$params.m named by pr.key is missing",
+            Cause::Absent,
+        ),
+        (
+            json!({"m": {"a": null}}),
+            "$params.m named by pr.key is null",
+            Cause::Null,
+        ),
+        (json!({}), "$params.m is missing", Cause::Absent),
+    ] {
+        let found = base_of(
+            &path,
+            true,
+            &ctx(&subject, &params, &[(crate::path::OUTER, &subject)]),
+        )
+        .map(|(_, t, c)| (t, c));
+        assert_eq!(found, Some((text.to_string(), cause)));
+    }
+    let params = json!({"m": {"a": {}}});
+    assert!(
+        base_of(
+            &path,
+            true,
+            &ctx(&subject, &params, &[(crate::path::OUTER, &subject)])
+        )
+        .is_none()
+    );
+}
+
+fn chain(steps: Vec<Step>) -> Path {
+    let mut all = vec![Step::Key("m".to_string())];
+    all.extend(steps);
+    Path {
+        start: Start::Params,
+        steps: all,
+    }
+}
+
+fn items_key() -> Step {
+    Step::Field(Box::new(Path {
+        start: Start::Own,
+        steps: vec![Step::Key("key".to_string())],
+    }))
+}
+
+fn alias_key() -> Step {
+    Step::Ref(Box::new(Path {
+        start: Start::Alias("x".to_string()),
+        steps: vec![],
+    }))
+}
+
+fn params_key() -> Step {
+    Step::Ref(Box::new(Path {
+        start: Start::Params,
+        steps: vec![Step::Key("k".to_string())],
+    }))
+}
+
+#[test]
+fn a_root_read_through_the_items_key_and_then_an_unbound_line_alias_is_not_read_before_any_item() {
+    let subject = json!({"key": "a", "tests": []});
+    let params = json!({"k": "a"});
+    for steps in [
+        vec![items_key(), alias_key()],
+        vec![items_key(), params_key(), alias_key()],
+        vec![params_key(), items_key(), alias_key()],
+    ] {
+        assert!(base_of(&chain(steps), true, &ctx(&subject, &params, &[])).is_none());
+    }
+}
+
+#[test]
+fn a_root_read_through_a_key_from_params_and_the_items_key_takes_the_roots_cause_whatever_the_key()
+{
+    let subject = json!({"key": "a", "tests": []});
+    let path = chain(vec![params_key(), items_key()]);
+    for (params, text, cause) in [
+        (
+            json!({"k": "a", "m": null}),
+            "$params.m is null",
+            Cause::Null,
+        ),
+        (
+            json!({"k": "a", "m": 3}),
+            "$params.m is 3, which isn't an object",
+            Cause::Unusable,
+        ),
+        (json!({"k": ""}), "$params.m is missing", Cause::Absent),
+        (json!({}), "$params.m is missing", Cause::Absent),
+        (json!({"k": null}), "$params.m is missing", Cause::Absent),
+        (json!({"k": 3}), "$params.m is missing", Cause::Absent),
+    ] {
+        let (_, found, found_cause) = base_of(&path, true, &ctx(&subject, &params, &[])).unwrap();
+        assert_eq!((found.as_str(), found_cause), (text, cause));
+    }
+}
+
+#[test]
+fn a_bound_line_alias_in_front_of_the_items_key_reads_the_root_before_any_item() {
+    let subject = json!({"key": "a", "tests": []});
+    let params = json!({"k": "a"});
+    let x = json!("a");
+    for steps in [
+        vec![alias_key(), items_key()],
+        vec![alias_key(), params_key(), items_key()],
+        vec![params_key(), alias_key(), items_key()],
+        vec![items_key(), alias_key()],
+    ] {
+        let path = chain(steps.clone());
+        let (_, text, cause) = base_of(&path, true, &ctx(&subject, &params, &[("x", &x)])).unwrap();
+        assert_eq!(
+            (text.as_str(), cause),
+            ("$params.m is missing", Cause::Absent)
+        );
+        assert!(base_of(&chain(steps), true, &ctx(&subject, &params, &[])).is_none());
+    }
+}
+
+#[test]
+fn a_root_read_through_the_subjects_key_fails_as_unusable_where_a_step_before_the_items_key_isnt_an_object()
+ {
+    let subject = json!({"key": "a", "tests": []});
+    let x = json!("c");
+    for (steps, params, text) in [
+        (
+            vec![subject_key(), params_key(), items_key()],
+            json!({"m": {"a": "s"}, "k": "c"}),
+            "$params.m named by pr.key is \"s\", which isn't an object",
+        ),
+        (
+            vec![subject_key(), alias_key(), items_key()],
+            json!({"m": {"a": 3}}),
+            "$params.m named by pr.key is 3, which isn't an object",
+        ),
+    ] {
+        let found = base_of(
+            &chain(steps),
+            true,
+            &ctx(
+                &subject,
+                &params,
+                &[(crate::path::OUTER, &subject), ("x", &x)],
+            ),
+        )
+        .map(|(_, t, c)| (t, c));
+        assert_eq!(found, Some((text.to_string(), Cause::Unusable)));
+    }
+}

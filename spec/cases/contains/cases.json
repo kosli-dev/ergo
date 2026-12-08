@@ -1047,6 +1047,7 @@
       {
         "description": "fails as unusable, because an empty list would pass anything",
         "rules": ["contains.value", "sentence.print.canonical"],
+        "shown": ["contains.value"],
         "input": {"things": [{"id": "t1", "x": ["a"]}]},
         "results": [
           {
@@ -1125,6 +1126,7 @@
       {
         "description": "fails as unusable",
         "rules": ["contains.value"],
+        "shown": ["contains.value"],
         "input": {"things": [{"id": "t1", "x": ["a"]}]},
         "results": [
           {
@@ -5463,7 +5465,8 @@
           "compare.join",
           "value.refs",
           "value.ref",
-          "any_of.refs"
+          "any_of.refs",
+          "compare.join.inputs"
         ],
         "input": {
           "things": [

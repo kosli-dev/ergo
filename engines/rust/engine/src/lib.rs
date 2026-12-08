@@ -46,6 +46,7 @@ mod sentence_problems;
 mod subjects;
 mod value;
 mod variations;
+pub mod vary;
 pub mod yaml;
 
 use policy::{Policy, Problems};
@@ -72,26 +73,30 @@ fn report_with(
             )
         })
         .collect();
-    sorted(report::assemble_with(
+    sorted_and_plain(report::assemble_with(
         &read,
         &reading,
         extra_problems,
-        &evaluations,
+        evaluations,
         input,
         params,
     ))
 }
 
-fn sorted(value: Value) -> Value {
+fn sorted_and_plain(mut value: Value) -> Value {
+    sort_and_make_plain(&mut value);
+    value
+}
+
+fn sort_and_make_plain(value: &mut Value) {
     match value {
         Value::Object(map) => {
-            let mut entries: Vec<(String, Value)> = map.into_iter().collect();
-            entries.sort_by(|a, b| a.0.cmp(&b.0));
-            Value::Object(entries.into_iter().map(|(k, v)| (k, sorted(v))).collect())
+            map.sort_keys();
+            map.values_mut().for_each(sort_and_make_plain);
         }
-        Value::Array(items) => Value::Array(items.into_iter().map(sorted).collect()),
-        Value::Number(number) => Value::Number(value::plain_number(&number)),
-        other => other,
+        Value::Array(items) => items.iter_mut().for_each(sort_and_make_plain),
+        Value::Number(number) => *number = value::plain_number(number),
+        _ => {}
     }
 }
 
@@ -158,11 +163,100 @@ pub fn ancestors(policy: &Value, subject: &str) -> Vec<String> {
     chain
 }
 
+pub(crate) fn ids_by_place(policy: &Value) -> BTreeSet<String> {
+    let read = Policy::read(policy);
+    places_in(&reading::Reading::of(&read))
+}
+
+pub(crate) fn places_in(reading: &reading::Reading) -> BTreeSet<String> {
+    reading
+        .infos
+        .keys()
+        .filter(|name| {
+            reading.lowered(name).is_some_and(|lowered| {
+                matches!(
+                    lowered.id,
+                    Some(reading::Id::Position | reading::Id::Location)
+                )
+            })
+        })
+        .cloned()
+        .collect()
+}
+
+pub(crate) struct Shape {
+    pub(crate) positions: BTreeSet<String>,
+    chains: BTreeMap<String, Vec<String>>,
+    subjects: Vec<String>,
+    requirements: BTreeMap<String, (String, Vec<String>)>,
+}
+
+impl Shape {
+    pub(crate) fn of(policy: &Value) -> Shape {
+        Shape::read(policy, &reading::Reading::of(&Policy::read(policy)))
+    }
+
+    pub(crate) fn read(policy: &Value, reading: &reading::Reading) -> Shape {
+        let positions = positions_in(reading);
+        let chains = reading
+            .infos
+            .keys()
+            .map(|name| {
+                let mut chain = subjects::chain_of(reading, name);
+                chain.reverse();
+                (name.clone(), chain)
+            })
+            .collect();
+        let owned = |names: Vec<&str>| names.into_iter().map(str::to_string).collect();
+        let subjects = owned(outcome::names(&policy["subjects"]));
+        let requirements = policy["requirements"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(name, requirement)| {
+                let own = requirement["subject"].as_str().unwrap_or_default();
+                let checks = owned(outcome::names(&requirement["checks"]));
+                (name.clone(), (own.to_string(), checks))
+            })
+            .collect();
+        Shape {
+            positions,
+            chains,
+            subjects,
+            requirements,
+        }
+    }
+
+    pub(crate) fn subjects(&self) -> Vec<&str> {
+        self.subjects.iter().map(String::as_str).collect()
+    }
+
+    pub(crate) fn own(&self, requirement: &str) -> &str {
+        self.requirements
+            .get(requirement)
+            .map_or("", |(own, _)| own.as_str())
+    }
+
+    pub(crate) fn checks(&self, requirement: &str) -> Vec<&str> {
+        self.requirements
+            .get(requirement)
+            .map(|(_, checks)| checks.iter().map(String::as_str).collect())
+            .unwrap_or_default()
+    }
+
+    pub(crate) fn ancestors(&self, subject: &str) -> Vec<String> {
+        self.chains.get(subject).cloned().unwrap_or_default()
+    }
+}
+
 /// The subjects of `policy` whose id comes from `its position`, their own or
 /// the one of the subject they narrow.
 pub fn ids_by_position(policy: &Value) -> BTreeSet<String> {
     let read = Policy::read(policy);
-    let reading = reading::Reading::of(&read);
+    positions_in(&reading::Reading::of(&read))
+}
+
+fn positions_in(reading: &reading::Reading) -> BTreeSet<String> {
     reading
         .infos
         .keys()
@@ -181,7 +275,7 @@ pub fn ids_by_position(policy: &Value) -> BTreeSet<String> {
 /// empty when the report is compliant. Numbers are written plain, as in the
 /// report, and the same report always gives the same bytes.
 pub fn violations(report: &Value) -> Value {
-    sorted(report::violations(report))
+    sorted_and_plain(report::violations(report))
 }
 
 #[cfg(test)]

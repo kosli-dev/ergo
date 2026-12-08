@@ -117,8 +117,28 @@ def read_value(input, value, aliases):
     return value["value"]
 
 
+def absent(input, path, aliases):
+    place, steps = start(path, aliases)
+    if path.get("position") or not steps:
+        raise Misfit()
+    for key in steps[:-1]:
+        place = step(input, place, key)
+    parent, last = get(input, place), steps[-1]
+    if not isinstance(last, str) or not isinstance(parent, dict) or last in parent:
+        raise Misfit()
+    return place + [last]
+
+
 def change(input, when, aliases):
     word, path = when["word"], when["path"]
+    if word == "reverse":
+        place = plain(input, path, aliases)
+        if not isinstance(get(input, place), list):
+            raise Misfit()
+        return ("leaf", [[("reverse", place)]])
+    if word == "appears":
+        value = read_value(input, when["value"], aliases)
+        return ("leaf", [[("add", absent(input, path, aliases), value)]])
     if word == "gets":
         value = read_value(input, when["value"], aliases)
         place = plain(input, path, aliases)
@@ -138,17 +158,36 @@ def change(input, when, aliases):
     return ("leaf", [[edit(place)] for place in places])
 
 
-def tree(input, for_items, when, aliases):
-    if not for_items:
-        return change(input, when, aliases)
-    item, rest = for_items[0], for_items[1:]
-    if item["kind"] in ("every", "one of"):
+def level(for_items, when):
+    paths = [when["path"]]
+    if "value" in when and "path" in when["value"]:
+        paths.append(when["value"]["path"])
+    at = 0
+    for n, item in enumerate(for_items):
+        if any(reads(path, item["alias"]) for path in paths):
+            at = n + 1
+    return at
+
+
+def tree(input, for_items, lines, aliases, at=0, carried=()):
+    here = [n for n, when in enumerate(lines) if n in carried or level(for_items, when) == at]
+    nodes = []
+    if at < len(for_items):
+        item = for_items[at]
+        if item["kind"] not in ("every", "one of"):
+            places = walk(input, item["path"], aliases, empty=True)
+            place = places[position(item["kind"], len(places))]
+            return tree(input, for_items, lines, {**aliases, item["alias"]: place}, at + 1, here)
         places = walk(input, item["path"], aliases, item.get("member", False))
-        nodes = [tree(input, rest, when, {**aliases, item["alias"]: p}) for p in places]
-        return ("all" if item["kind"] == "every" else "any", nodes)
-    places = walk(input, item["path"], aliases, empty=True)
-    place = places[position(item["kind"], len(places))]
-    return tree(input, rest, when, {**aliases, item["alias"]: place})
+        once = item["kind"] == "one of" or len(places) == 1
+        inner = here if once else []
+        inside = [tree(input, for_items, lines, {**aliases, item["alias"]: p}, at + 1, inner) for p in places]
+        nodes.append(("all" if item["kind"] == "every" else "any", inside))
+        if once:
+            here = []
+    for n in here:
+        nodes.append(change(input, lines[n], aliases))
+    return ("all", nodes)
 
 
 def count(node):
@@ -175,27 +214,41 @@ def choices(node):
     return made
 
 
+def inside(outer, inner):
+    if outer[1] == inner[1]:
+        return {outer[0], inner[0]} == {"insert", "reverse"}
+    return outer[0] not in ("set", "remove")
+
+
+TURN = {"set": 0, "add": 0, "insert": 1, "reverse": 2, "remove": 3}
+
+
 def apply(input, edits):
-    places = sorted((edit[1] for edit in edits), key=lambda p: [(isinstance(s, str), s) for s in p])
-    for a in places:
-        for b in places:
-            if a is not b and b[: len(a)] == a:
+    for a in edits:
+        for b in edits:
+            if a is not b and b[1][: len(a[1])] == a[1] and not inside(a, b):
                 raise Misfit()
-    changed = copy.deepcopy(input)
-    for edit in edits:
-        if edit[0] == "set":
-            get(changed, edit[1][:-1])[edit[1][-1]] = copy.deepcopy(edit[2])
-        elif edit[0] == "insert":
-            get(changed, edit[1]).insert(edit[2], copy.deepcopy(edit[3]))
     removed = [edit[1] for edit in edits if edit[0] == "remove"]
-    for place in sorted(removed, key=lambda p: [(isinstance(s, str), s) for s in p], reverse=True):
-        del get(changed, place[:-1])[place[-1]]
+    order = sorted(edits, key=lambda e: [(isinstance(s, str), s) for s in e[1]], reverse=True)
+    order.sort(key=lambda e: (-len(e[1]), TURN[e[0]]))
+    changed = copy.deepcopy(input)
+    for edit in order:
+        word, place = edit[0], edit[1]
+        if word in ("set", "add"):
+            get(changed, place[:-1])[place[-1]] = copy.deepcopy(edit[2])
+        elif word == "insert":
+            gone = [r for r in removed if r[:-1] == place and isinstance(r[-1], int) and r[-1] < edit[2]]
+            get(changed, place).insert(edit[2] - len(gone), copy.deepcopy(edit[3]))
+        elif word == "reverse":
+            get(changed, place).reverse()
+        else:
+            del get(changed, place[:-1])[place[-1]]
     return changed
 
 
 def expected(input, for_items, when):
     try:
-        node = tree(input, for_items, when, {})
+        node = tree(input, for_items, when if isinstance(when, list) else [when], {})
         total = count(node)
         if total > MOST:
             return {"limit": f"this when makes {total} variations; at most {MOST}"}
@@ -231,6 +284,10 @@ def when_text(when):
     text += path_text(when["path"])
     if when["word"] == "missing":
         return text + " goes missing"
+    if when["word"] == "reverse":
+        return text + " goes in reverse order"
+    if when["word"] == "appears":
+        return f"{text} appears as {value_text(when['value'])}"
     return f"{text} {when['word']} {value_text(when['value'])}"
 
 
@@ -338,6 +395,16 @@ def whens(aliases):
     return out
 
 
+def new_forms(aliases):
+    out = []
+    for when in whens(aliases):
+        if when["word"] == "missing" and not when.get("choices") and not when.get("member"):
+            out.append({"word": "reverse", "path": when["path"]})
+        if when["word"] == "becomes" and not when.get("choices") and not when.get("member"):
+            out.append({"word": "appears", "path": when["path"], "value": when["value"]})
+    return out
+
+
 def reads(path, alias):
     return path["start"] == alias
 
@@ -351,6 +418,10 @@ def all_read(for_items, when):
         if not any(reads(path, item["alias"]) for path in paths + later):
             return False
     return True
+
+
+def many(when):
+    return when.get("choices") == "one of" or when["word"] == "gets"
 
 
 def near_the_limit():
@@ -390,9 +461,46 @@ def main():
     misfits = [one for one in small if "fit" in expected(*one)]
     apart = [one for one in small if len(one[1]) == 2 and not reads(one[1][1]["path"], one[1][0]["alias"])]
     picked = random.sample(fits, 300) + random.sample(misfits, 150) + near_the_limit() + random.sample(apart, 40)
+    more = random.Random(853)
+    new = []
+    for input in INPUTS:
+        for for_items in FOR_LINES:
+            for when in new_forms([item["alias"] for item in for_items]):
+                if all_read(for_items, when):
+                    new.append((input, for_items, when))
+    for word in ("reverse", "appears"):
+        same_word = [one for one in new if one[2]["word"] == word]
+        word_fits = [one for one in same_word if "fit" not in expected(*one)]
+        word_misfits = [one for one in same_word if "fit" in expected(*one)]
+        picked += more.sample(word_fits, min(40, len(word_fits))) + more.sample(word_misfits, 20)
+    outside = []
+    for input in INPUTS:
+        for for_items in FOR_LINES[1:]:
+            aliases = [item["alias"] for item in for_items]
+            anchor = {"word": "becomes", "path": p(aliases[-1]), "value": {"value": "new"}}
+            for when in whens(aliases[:-1]) + new_forms(aliases[:-1]):
+                outside.append((input, for_items, [anchor, when]))
+    outer = random.Random(8530)
+    outside_fits = [one for one in outside if "fit" not in expected(*one)]
+    outside_misfits = [one for one in outside if "fit" in expected(*one)]
+    picked += outer.sample(outside_fits, 60) + outer.sample(outside_misfits, 20)
+    several = []
+    for input in INPUTS:
+        for for_items in FOR_LINES[1:]:
+            aliases = [item["alias"] for item in for_items]
+            inner = [when for when in whens(aliases) if many(when)]
+            for outer_line in [when for when in whens(aliases[:-1]) if many(when)]:
+                for inner_line in inner:
+                    several.append((input, for_items, [outer_line, inner_line]))
+                    several.append((input, for_items, [inner_line, outer_line]))
+    mixed = random.Random(8531)
+    several_fits = [one for one in several if "fit" not in expected(*one)]
+    several_misfits = [one for one in several if "fit" in expected(*one)]
+    picked += mixed.sample(several_fits, 60) + mixed.sample(several_misfits, 10)
     cases = []
     for input, for_items, when in picked:
-        case = {"input": input, "when": when_text(when), "expected": expected(input, for_items, when)}
+        text = [when_text(line) for line in when] if isinstance(when, list) else when_text(when)
+        case = {"input": input, "when": text, "expected": expected(input, for_items, when)}
         if for_items:
             case["for"] = for_text(for_items)
         cases.append(case)

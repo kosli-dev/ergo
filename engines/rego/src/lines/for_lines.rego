@@ -269,12 +269,14 @@ _for_said_parts(check, subj) := {"all": line, "said": said} if {
 	top := _for_conds_said(subj, object.get(check, "whose", []))
 	own := _for_conds_said(subj, _for_line_whose_conds(check))
 	ps := [_for_sentence_parts(subj, {"op": "for", "checks": [c]}) | some c in check.checks]
-	line := _once(array.concat(_said_by_text([x | some p in ps; some x in p.count]), array.concat(array.concat(array.concat(top, own), [x | some p in ps; some x in p.nested]), [x | some p in ps; some x in p.conds])))
+	line := _once(array.concat(array.concat(array.concat(_for_line_keys_said(check), _for_keyed_roots_said(check, subj)), _said_by_text([x | some p in ps; some x in p.count])), array.concat(array.concat(array.concat(top, own), [x | some p in ps; some x in p.nested]), [x | some p in ps; some x in p.conds])))
 	said := [_once(array.concat(_said_by_text(p.count), array.concat(array.concat(top, p.nested), p.conds))) | some p in ps]
 }
 
+_for_line_keys_said(check) := _once([_name_key_said(x) | some c in _for_line_whose_conds(check); some x in _subject_keys_unread(c)])
+
 _for_sentence_parts(subj, one) := {
-	"count": [x | some c in _walk_count_conds(one); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")],
+	"count": array.concat(_for_root_keys_said(one), [x | some c in _walk_count_conds(one); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")]),
 	"nested": _for_conds_said(subj, _for_nested_conds(one)),
 	"conds": [x | some c in _for_sentence_conds(one); some x in array.concat(_m_cond_root_said(subj, c), _m_walked_root_said(c))],
 }
@@ -288,20 +290,24 @@ _for_unbound(check, names) := object.union(object.remove(names, aliases), {"$at"
 	at := object.get(names, "$at", {})
 }
 
-_for_second_roots(check, subj) := [{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_aliased(m) | some m in said]} |
+_for_second_roots(check, subj) := [ys[k[2]] |
+	some i in _once([y.i | some y in ys])
+	some k in sort([[object.get(_m_clause_ranks, y.fl, 6), y.raw, j] | some j, y in ys; y.i == i])
+] if ys := _once([{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_aliased(m) | some m in said]} |
 	count(check.items) == 2
 	item := check.items[0]
 	w := _for_walk(item, subj, _for_names)
 	outer := _walk_root_msgs(check, subj)
 	whose := _marked_whose(object.get(check.items[1], "whose", []))
-	conds := array.concat(whose, _for_sentence_conds(check))
+	sentence := _for_sentence_conds(check)
+	conds := array.concat(whose, array.concat(sentence, _for_nested_conds(check)))
 	some e in w.items
 	wh := _for_whose(item, e, _for_names)
 	wh.undecided == []
 	wh.kept
 	names := _bound(_for_names, item.as, e.v, _walk_at(w, e))
 	some j, c in conds
-	keys := _for_second_keys_said(check, subj, c, j < count(whose)) with input as {"ergo/names": names}
+	keys := _for_second_keys_said(check, subj, c, _for_second_keyed(j, count(whose), count(whose) + count(sentence))) with input as {"ergo/names": names}
 	root := _second_root(subj, c) with input as {"ergo/names": names}
 	fl := _second_flaw(root, keys)
 	fl != ""
@@ -309,17 +315,29 @@ _for_second_roots(check, subj) := [{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_ali
 	said := array.concat([k[1] | some k in keys], _second_root_texts(subj, c, root)) with input as {"ergo/names": names}
 	ms := [_m_under(_m_for_item_name(check, e.i), _m_aliased(m)) | some m in said; not m in outer]
 	ms != []
-]
+])
 
 _for_second_keys_said(check, subj, c, true) := [_name_key_said(k) |
-	some k in _alias_or_parent_keys_unread(c)
+	some k in _root_keys_unread(c)
 	k[0] == check.items[0].as
 	not _for_second_has_items(check, subj)
 ]
 
 _for_second_keys_said(_, _, _, false) := []
 
-_for_second_has_items(check, subj) if _for_walk(object.remove(check.items[1], ["whose", "pick"]), subj, _for_names).items != []
+_for_second_keyed(j, nw, ns) := j < nw if j < ns
+
+else := true
+
+_for_second_has_items(check, subj) if {
+	item := object.remove(check.items[1], ["pick"])
+	some e in _for_walk(object.remove(item, ["whose"]), subj, _for_names).items
+	_for_second_whose_keeps(_for_whose(object.union({"whose": []}, item), e, _for_names))
+}
+
+_for_second_whose_keeps(wh) if wh.kept
+
+_for_second_whose_keeps(wh) if wh.undecided != []
 
 _second_root(subj, c) := root if {
 	root := _root_read_flaw(subj, c)
@@ -1432,11 +1450,22 @@ _tally_named(check, side) if {
 	_for_alias_path(check, p)
 }
 
+_tally_named(_, side) if {
+	some t in _tally_parts(side)
+	_tally_field_aliased(t)
+}
+
+_tally_field_aliased(t) if t.kept.path == t[_basic_form(t)]
+
+_tally_shown_list(t, part) := t.listed if _tally_field_aliased(part)
+
+else := t
+
 _tally_kept_inputs(check, subj, part) := _basic_inputs(subj, part) if not _tally_named(check, part)
 
 _tally_kept_inputs(check, subj, part) := array.concat(
 	array.concat(
-		[_tally_list_input(_tally(subj, part)) | not _for_alias_path(check, part[_basic_form(part)])],
+		[_tally_list_input(_tally_shown_list(_tally(subj, part), part)) | not _for_alias_path(check, part[_basic_form(part)])],
 		[{"name": _input_name(shown), "value": _value_at(subj, shown), "locations": _locations_of(subj, shown)} | shown := _before_alias_name(check, subj, part[_basic_form(part)])],
 	),
 	_merged_inputs(array.concat(

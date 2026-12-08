@@ -1,6 +1,6 @@
 [package]
 name = "ergo-policy-cli"
-description = "Experimental: prints Ergo reports and violations from policy, input and params files"
+description = "Prints Ergo reports and violations from policy, input and params files"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -15,5 +15,5 @@ name = "ergo"
 path = "src/main.rs"
 
 [dependencies]
-ergo-policy-engine = { path = "../engine", version = "0.6.1-dev" }
+ergo-policy-engine = { path = "../engine", version = "0.8.0-dev" }
 serde_json = { version = "1", features = ["arbitrary_precision"] }

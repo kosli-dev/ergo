@@ -57,6 +57,7 @@ fn terminal(stdout: bool, locale: &str) -> Terminal {
         stdout,
         no_color: false,
         locale: Some(locale.to_string()),
+        truecolor: false,
     }
 }
 
@@ -86,12 +87,12 @@ fn piped_output_is_the_plain_lines_whatever_the_locale_and_show() {
 }
 
 #[test]
-fn on_a_terminal_failed_examples_and_warnings_get_marks_and_the_summary_has_the_therefore_sign() {
+fn on_a_terminal_failed_examples_get_marks_and_the_summary_has_the_therefore_sign() {
     let (out, code) = text(&["--color", "never"], &terminal(true, "en_US.UTF-8"));
     assert_eq!(code, 1);
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(lines[0], "✗ this one is written wrong on purpose");
-    assert!(lines.contains(&"⚠ no example shows not_self_approved of approved passing"));
+    assert!(!out.contains("no example shows"), "{out}");
     assert!(!out.contains("passed:") && !out.contains("✓"), "{out}");
     assert!(
         out.ends_with("\n\n∴ 3 examples: 2 passed, 1 failed\n"),
@@ -128,7 +129,7 @@ fn show_all_lists_every_example_on_a_terminal() {
     );
     assert!(
         out.starts_with(
-            "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ this one is written wrong on purpose\n"
+            "✓ a deployment needs an approver\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n  deployment d1 passes approver_set\n  deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\"\n✗ this one is written wrong on purpose\n"
         ),
         "{out}"
     );
@@ -146,7 +147,7 @@ fn a_terminal_without_utf8_gets_words_and_colour_codes_when_asked() {
         "{out}"
     );
     assert!(
-        out.ends_with("\x1b[1m-> 3 examples: 2 passed, 1 failed\x1b[0m\n"),
+        out.ends_with("\x1b[1;31m-> 3 examples: 2 passed, 1 failed\x1b[0m\n"),
         "{out}"
     );
 }

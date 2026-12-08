@@ -33,6 +33,7 @@
       {
         "description": "passes on an empty string",
         "rules": ["present.pass"],
+        "shown": ["present.pass"],
         "input": {"things": [{"id": "t1", "x": ""}]},
         "results": [
           {
@@ -59,6 +60,7 @@
       {
         "description": "passes on false",
         "rules": ["present.pass"],
+        "shown": ["present.pass"],
         "input": {"things": [{"id": "t1", "x": false}]},
         "results": [
           {
@@ -137,6 +139,7 @@
       {
         "description": "passes on an empty object",
         "rules": ["present.pass"],
+        "shown": ["present.pass"],
         "input": {"things": [{"id": "t1", "x": {}}]},
         "results": [
           {

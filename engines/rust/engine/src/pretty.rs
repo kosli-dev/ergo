@@ -1,4 +1,4 @@
-//! Experimental: shows a report for a person at a terminal.
+//! Shows a report for a person at a terminal.
 
 use serde_json::{Map, Value};
 
@@ -16,7 +16,7 @@ pub enum Show {
 pub struct Style {
     /// Whether to write ANSI colour codes.
     pub color: bool,
-    /// Whether to write `✓`, `✗`, `⚠`, `–` and `∴`, and not `ok`, `FAIL`, `warn`, `-` and `->`.
+    /// Whether to write `✓`, `✗`, `–` and `∴`, and not `ok`, `FAIL`, `-` and `->`.
     pub glyphs: bool,
     /// Which rows to list.
     pub show: Show,
@@ -29,12 +29,10 @@ pub enum Mark {
     Pass,
     /// Something failed, in red.
     Fail,
-    /// A warning, in yellow.
-    Warn,
     /// Something that isn't judged, like a subject out of scope, dim.
     Skip,
-    /// The last line of `ergo test`, in bold.
-    Therefore,
+    /// The summary of `ergo test` when every example passed but something is left to do, in bold yellow.
+    Caution,
     /// The verdict line of a compliant report, in bold green.
     Compliant,
     /// The verdict line of a report that isn't compliant, in bold red.
@@ -85,12 +83,10 @@ impl Style {
             (Mark::Pass, false) => "ok",
             (Mark::Fail, true) => "✗",
             (Mark::Fail, false) => "FAIL",
-            (Mark::Warn, true) => "⚠",
-            (Mark::Warn, false) => "warn",
             (Mark::Skip, true) => "–",
             (Mark::Skip, false) => "-",
-            (Mark::Therefore | Mark::Compliant | Mark::NotCompliant, true) => "∴",
-            (Mark::Therefore | Mark::Compliant | Mark::NotCompliant, false) => "->",
+            (Mark::Caution | Mark::Compliant | Mark::NotCompliant, true) => "∴",
+            (Mark::Caution | Mark::Compliant | Mark::NotCompliant, false) => "->",
         }
     }
 
@@ -102,9 +98,8 @@ impl Style {
         match mark {
             Mark::Pass => format!("{} {text}", paint(glyph, "32", self.color)),
             Mark::Fail => whole("31"),
-            Mark::Warn => whole("33"),
             Mark::Skip => whole("2"),
-            Mark::Therefore => whole("1"),
+            Mark::Caution => whole("1;33"),
             Mark::Compliant => whole("1;32"),
             Mark::NotCompliant => whole("1;31"),
         }
@@ -147,9 +142,10 @@ fn read_row(
     if row["subject"]["type"].as_str().is_none() {
         return Err(format!("the subject of row {number} has no type"));
     }
-    let subject = crate::outcome::row_subject_words_quoted(row, policy, &|text| {
-        format!("\"{}\"", escape(text))
-    });
+    let subject =
+        crate::outcome::row_subject_words_quoted(row, &crate::Shape::of(policy), &|text| {
+            format!("\"{}\"", escape(text))
+        });
     let message = match &row["message"] {
         Value::Null => None,
         Value::String(message) => Some(message.clone()),

@@ -11,7 +11,7 @@ fn policy(requirements: Value) -> Value {
 
 fn report_of(policy: Value, params: Value) -> Value {
     let read = Policy::read(&policy);
-    assemble(&read, &BTreeMap::new(), &BTreeMap::new(), &params)
+    assemble(&read, &BTreeMap::new(), BTreeMap::new(), &params)
 }
 
 fn row_of_check<'a>(report: &'a Value, requirement: &str, check: &str) -> &'a Value {
@@ -57,7 +57,7 @@ fn a_row_prints_as_the_schema_wants() {
     r.failed_assertions = Some(json!([{"assertion": "a", "cause": "value"}]));
     r.failures = Some(json!([{"kind": "assertion"}]));
     assert_eq!(
-        r.to_json(),
+        r.into_json(),
         json!({
             "requirement": "s",
             "subject": {"type": "thing", "id": 1, "in": {"artifact": "sha-1"}},
@@ -74,14 +74,14 @@ fn a_row_prints_as_the_schema_wants() {
 fn only_a_min_subjects_row_keeps_its_failed_items() {
     let mut r = row("s", "$min_subjects", Cause::Value);
     r.failed_items = Some(json!([]));
-    assert_eq!(r.to_json()["failed_items"], json!([]));
+    assert_eq!(r.into_json()["failed_items"], json!([]));
 }
 
 #[test]
 fn a_passed_row_has_no_failures() {
     let mut r = row("s", "c", Cause::Satisfied);
     r.failures = Some(json!([]));
-    assert!(r.to_json().get("failures").is_none());
+    assert!(r.into_json().get("failures").is_none());
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn a_row_passes_only_with_the_cause_satisfied() {
         assert!(!row("s", "c", cause).passed());
     }
     assert_eq!(
-        row("s", "c", Cause::Satisfied).to_json()["passed"],
+        row("s", "c", Cause::Satisfied).into_json()["passed"],
         json!(true)
     );
 }
@@ -106,13 +106,13 @@ fn a_row_passes_only_with_the_cause_satisfied() {
 #[test]
 fn a_row_without_a_parent_has_no_in() {
     assert!(
-        row("s", "c", Cause::Value).to_json()["subject"]
+        row("s", "c", Cause::Value).into_json()["subject"]
             .get("in")
             .is_none()
     );
     assert!(
         row("s", "c", Cause::Value)
-            .to_json()
+            .into_json()
             .get("failed_items")
             .is_none()
     );
@@ -123,7 +123,7 @@ fn a_requirement_written_right_has_a_satisfied_well_formed_row_of_count_and_requ
     let (read, requirement) = requirement_of(good());
     let well_formed = well_formed_row(&read, "s", &requirement, None);
     assert_eq!(
-        well_formed.to_json(),
+        well_formed.into_json(),
         json!({
             "requirement": "s",
             "subject": {"type": "thing", "id": null},
@@ -221,7 +221,7 @@ fn extra_problems_given_for_a_requirement_fail_its_well_formed_row_and_nothing_e
     let mut problems = Problems::new();
     crate::policy::add_problem(&mut problems, "checks.c".to_string(), "doesn't parse");
     extra.insert("s".to_string(), problems);
-    let report = assemble(&read, &extra, &BTreeMap::new(), &Value::Null);
+    let report = assemble(&read, &extra, BTreeMap::new(), &Value::Null);
     let s = row_of_check(&report, "s", "$well_formed");
     assert_eq!(s["passed"], json!(false));
     assert_eq!(

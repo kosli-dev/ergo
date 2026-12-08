@@ -19,7 +19,8 @@ Ergo is a Rego library that turns policy evaluation into a structured report. Us
 - `CODE_OF_CONDUCT.md` is the Contributor Covenant 2.1, unchanged apart from the contact address.
 - `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md` are the forms GitHub shows for new issues and pull requests.
 - `examples/` holds worked examples. Each one has an input, the same policy in plain Rego and with Ergo, and tests that pin what both versions report.
-- `engines/rust/` is a second engine, in Rust. It's experimental and in progress. It's a Cargo workspace with five crates: `ergo-policy-sentences` reads sentences and nothing else, `ergo-policy-engine` builds the report, `ergo-policy-cli` is the `ergo` command that prints a report or the violations from JSON or YAML files, and `ergo-policy-wasm` and `ergo-policy-sentences-wasm` wrap them for a browser. Its tests run every case in `spec/cases`, and `engines/rust/known-failures.txt` lists the ones it still fails.
+- `engines/rust/` is a second engine, in Rust. It's a Cargo workspace with five crates: `ergo-policy-sentences` reads sentences and nothing else, `ergo-policy-engine` builds the report, `ergo-policy-cli` is the `ergo` command that prints a report or the violations from JSON or YAML files, and `ergo-policy-wasm` and `ergo-policy-sentences-wasm` wrap them for a browser. Its tests run every case in `spec/cases`, and `engines/rust/known-failures.txt` lists the ones it still fails.
+- The spec has engine rules and runner rules (see `spec/README.md`). A runner rule lands in the shared Rust code (`engines/rust/engine/src/examples.rs` and `outcome.rs`), in the Wasm result (`engines/rust/wasm`) and in `packages/runner`, in the same pull request, never in the CLI alone. The runner exists only in Rust: `ergo test --engine rego` builds the reports with `ergo.rego` and checks the examples in Rust, and `ergo.rego` never reads examples.
 - `packages/` holds Node tools that build on Ergo, in one pnpm workspace. Someone who only copies `ergo.rego` never needs them.
 - `packages/markdown/` compiles a policy written in Markdown into a policy object. It's an experiment, not published.
 - `packages/playground/` builds the playground, the web page the site links to as "Try Ergo". It opens on a policy in YAML beside its report, from the Rego engine (`ergo.rego`) or the Rust engine, run in the page. Other tabs show the policy, and let you write it in Markdown, with what the compiler read and the document as a reader sees it. It also reads each sentence with the Rust sentence parser, `ergo-policy-sentences-wasm`, to underline what's written wrong, colour the words, say how a sentence reads and suggest what to type next.
@@ -164,8 +165,9 @@ Every change to what Ergo does starts with a unit test that fails. That covers n
 1. Find the unit. Pick the smallest rule or function that decides what you're changing: given a few values (a subject, a check, a path's read, an item, a key's outcome), it gives a record, an entry, an input or a clause. The test goes beside it: for Rust in that file's `tests.rs`, for Rego in `engines/rego/tests/<area>/<topic>_test.rego`.
 2. Write the test first, with a name that says the behaviour, and run only it. It must fail, and fail for the reason you expect: read the assertion. A test that passes at once means the engine already does it, or the test is wrong.
 3. Make it pass with the smallest change. Then run the file's or folder's tests, and every unit test.
-4. Repeat for the next behaviour. Commit each red test and its fix.
-5. At the end of a round, and only then, run the spec cases of the topics you touched, and then everything. A case that fails there is a missing unit test: write it, see it fail, then fix. Don't fix straight from a case, and don't change a case to match the engine without a decision.
+4. Refactor. With the tests green, zoom out on the unit and its neighbours. Does it recompute something its caller already has, or copy something it could borrow? Fix it in its own commit with no change in behaviour, or name it in the round's report. Prefer pure functions: compute the value once and pass it down, and don't add a cache, a shared variable or a value that mutates to remember a result.
+5. Repeat for the next behaviour. Commit each red test and its fix.
+6. At the end of a round, and only then, run the spec cases of the topics you touched, and then everything. A case that fails there is a missing unit test: write it, see it fail, then fix. Don't fix straight from a case, and don't change a case to match the engine without a decision. When they are green, refactor at this level too: follow one run, one `ergo test` or one `report`, through several units, and list what it does per row, per call and per variation. Work that a run repeats and could do once is fixed in its own commit with no change in behaviour, or named in the round's report with its size. Waste like this shows only across units, so no unit test catches it.
 
 Rego commands, from the repo root. The parts load as one package, so there's no build while you work:
 
@@ -240,6 +242,15 @@ The report must stay byte-identical for the same policy and input, whatever orde
   4. When it can't tell, it fails closed: it exits 2 and names what it couldn't find or understand, like "`ergo.rego` has no `ergo.report`". It never guesses a verdict and never prints a result that looks like a good one.
   5. A version number in a message is a hint and never a check, like the pinned release in the `curl` line of the message for a missing `ergo.rego`.
 - Don't cut a message as text. Today messages are built from finished text and then split again on `; `, `, and ` and `item `, which is why a quoted `; ` or a name that looks like an item gives a wrong reading (#694 moves messages to parts). `.github/message-cuts.sh` counts those cuts in `engines/rust/engine/src` and `engines/rego/src`, per named pattern and per file. CI runs `.github/message-cuts.sh --against origin/main` on pull requests, which counts the same cuts in the base branch's tree and fails when any pattern, or the total, is higher in your tree, and prints the lines you added. Your own net change decides, so two pull requests that each remove a cut never conflict. When a cut is truly needed, list its pattern name in `.github/message-cuts.allow` (empty by default) and say why in the pull request. `.github/message-cuts_test.sh` tests it.
+
+## Leave it better than you found it
+
+A change that touches code listed in a clean-up issue does that clean-up for what it touched, so the work is spread over the useful changes and never needs a stretch of its own. Today that means two issues. When a change touches a function that still cuts finished message text (#694), it builds that message from clauses. When it touches a file, function or area that the Epic #644 lists, it does that task for it.
+
+- The clean-up is its own commit, before the failing test of the change, with no change in behaviour: every report stays byte-identical and the spec cases pass before and after.
+- If converting what the change touches is more than a few dozen lines, leave it and say so in the pull request.
+- Say what the pull request left behind, like `cuts: Rust 27 to 25, Rego 82 to 80`, and tick the box in #644 for a task it did. `.github/message-cuts.sh --against origin/main` already fails a pull request that adds a cut.
+- Measure Wasm memory for anything that runs on every row, as for any change.
 
 ## Spec rules
 

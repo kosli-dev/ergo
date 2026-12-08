@@ -221,12 +221,23 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
     if !super::walk::reads_outside(path) && path.start != path::Start::Params {
         return None;
     }
+    if path.steps[at..].iter().any(|step| {
+        matches!(step, Step::Ref(key) | Step::Field(key) if super::for_line::path_reads_unbound_alias(key, ctx))
+    }) {
+        return None;
+    }
     match &path.steps[at] {
         Step::Ref(key) => {
-            key_flaw(key, ctx)?;
+            if key_flaw(key, ctx).is_none()
+                && !(item_keys && subject_keys_then_an_items_key(&path.steps[at..], ctx))
+            {
+                return None;
+            }
         }
         Step::Field(key)
-            if !item_keys || !matches!(key.start, path::Start::Subject | path::Start::Own) =>
+            if !item_keys
+                || !(matches!(key.start, path::Start::Subject | path::Start::Own)
+                    || subject_keys_then_an_items_key(&path.steps[at..], ctx)) =>
         {
             return None;
         }
@@ -242,7 +253,67 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
     if keys.is_empty() || keys.len() != at {
         return None;
     }
-    base_flaw(&path.start, &keys, false, ctx).map(|(text, cause, input)| (input.name, text, cause))
+    if let Some((text, cause, input)) = base_flaw(&path.start, &keys, false, ctx) {
+        return Some((input.name, text, cause));
+    }
+    let end = at + items_key_at(&path.steps[at..], ctx).filter(|_| item_keys)?;
+    for stop in at + 1..end {
+        let before = Path {
+            start: path.start.clone(),
+            steps: path.steps[..stop].to_vec(),
+        };
+        if let Some(value) = path::read(&before, ctx).value.filter(|v| !v.is_object()) {
+            let named = name::name(&before);
+            let text = message::isnt(&named, value, "an object");
+            return Some((named, text, Cause::Unusable));
+        }
+    }
+    let prefix = Path {
+        start: path.start.clone(),
+        steps: path.steps[..end].to_vec(),
+    };
+    let named = name::name(&prefix);
+    match path::read(&prefix, ctx) {
+        path::Read {
+            outcome: Outcome::Absent,
+            ..
+        } => Some((named.clone(), format!("{named} is missing"), Cause::Absent)),
+        path::Read {
+            outcome: Outcome::Null,
+            ..
+        } => Some((named.clone(), format!("{named} is null"), Cause::Null)),
+        path::Read {
+            value: Some(value), ..
+        } if !value.is_object() => {
+            let text = message::isnt(&named, value, "an object");
+            Some((named, text, Cause::Unusable))
+        }
+        _ => None,
+    }
+}
+
+fn subject_keys_then_an_items_key(steps: &[Step], ctx: &Ctx) -> bool {
+    items_key_at(steps, ctx).is_some()
+}
+
+fn items_key_at(steps: &[Step], ctx: &Ctx) -> Option<usize> {
+    let at = steps.iter().position(|step| {
+        matches!(step, Step::Field(key) if matches!(key.start, path::Start::Subject | path::Start::Own))
+    })?;
+    steps[..at]
+        .iter()
+        .all(|step| match step {
+            Step::Key(_) => true,
+            Step::Field(key) => {
+                path::names_the_subject(&key.start)
+                    && matches!(path::resolve(step, ctx), Ok(path::Resolved::Key(_)))
+            }
+            Step::Ref(key) => {
+                !super::for_line::path_reads_unbound_alias(key, ctx) && key_flaw(key, ctx).is_none()
+            }
+            _ => false,
+        })
+        .then_some(at)
 }
 
 /// The key and base problems of every path `check` reads.

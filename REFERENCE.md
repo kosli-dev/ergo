@@ -17,7 +17,7 @@ This page describes everything Ergo accepts and everything it returns, the same 
 A policy is an object with two sections and the version of the [spec](spec/README.md#versions) it's written for, and it can [describe itself](#describing-a-policy) too. `subjects` says what the policy checks and where to find it in the input, and `requirements` says what must be true of it. Each section maps names to definitions. A policy is plain data, so it usually lives in a YAML or JSON file with top-level `ergo_spec`, `subjects` and `requirements` keys:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   deployment: { ... }
   commit: { ... }
@@ -28,11 +28,11 @@ requirements:
 
 An engine takes the policy, the input and the [params](#params), and reads only those, so the same arguments always give the same report. How to hand them over is on the page of each engine.
 
-`ergo_spec` is the version of the spec the policy is written for, and this copy of Ergo follows `v0.9-dev`. A policy without it, or with `null`, a number like `0.1`, or another version, is written wrong, so every requirement's `$well_formed` row fails and lists it with the policy's other problems, as an input named `policy ergo_spec`. Its value says what's wrong: `missing`, `not a string`, `not a version V0.1` for a string that isn't shaped like a version, or `unsupported version v0.1, expected v0.9-dev` for one this copy of Ergo doesn't follow. When the policy is in a file, pass `ergo_spec` from that file, like `data.ergo_spec` above, and don't write it in the Rego that hands the policy over: a fixed value there would say the file follows `v0.9-dev` whatever it was written for. A policy written in Rego says it in the policy itself, like `{"ergo_spec": "v0.9-dev", "subjects": ...}`.
+`ergo_spec` is the version of the spec the policy is written for, and this copy of Ergo follows `v0.10-dev`. A policy without it, or with `null`, a number like `0.1`, or another version, is written wrong, so every requirement's `$well_formed` row fails and lists it with the policy's other problems, as an input named `policy ergo_spec`. Its value says what's wrong: `missing`, `not a string`, `not a version V0.1` for a string that isn't shaped like a version, or `unsupported version v0.1, expected v0.10-dev` for one this copy of Ergo doesn't follow. When the policy is in a file, pass `ergo_spec` from that file, like `data.ergo_spec` above, and don't write it in the Rego that hands the policy over: a fixed value there would say the file follows `v0.10-dev` whatever it was written for. A policy written in Rego says it in the policy itself, like `{"ergo_spec": "v0.10-dev", "subjects": ...}`.
 
 Because each name is an object key, two requirements can't share a name, and every row in the report points back to exactly one requirement.
 
-A policy with no requirements is never compliant: it doesn't check anything, so it can't vouch for anything either. The same goes for a policy that isn't an object, or whose `requirements` isn't one. Its report then has a requirement of Ergo's own, `$policy`, with one `$well_formed` row that fails and says what is wrong, so the violations don't come back empty. For the policy `{"ergo_spec": "v0.9-dev"}` and the input `{}`, the row is:
+A policy with no requirements is never compliant: it doesn't check anything, so it can't vouch for anything either. The same goes for a policy that isn't an object, or whose `requirements` isn't one. Its report then has a requirement of Ergo's own, `$policy`, with one `$well_formed` row that fails and says what is wrong, so the violations don't come back empty. For the policy `{"ergo_spec": "v0.10-dev"}` and the input `{}`, the row is:
 
 ```json
 {
@@ -64,7 +64,7 @@ A policy with no requirements is never compliant: it doesn't check anything, so 
 A policy can have a `description` and a `meta` of its own, next to its sections. They work like a [requirement's](#requirements): `description` says what the policy asks for, `meta` keeps anything else, like the id of the control the policy checks, and Ergo copies both to the top of the report and never reads them. This is where a control with several requirements keeps its text:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 description: Production changes are reviewed and approved
 meta: {control: DEV-0401, title: Security testing and code review}
 subjects:
@@ -96,9 +96,9 @@ the report starts with:
   "description": "Production changes are reviewed and approved",
   "engine": {
     "name": "ergo-rego",
-    "version": "0.8.1-dev"
+    "version": "0.9.1-dev"
   },
-  "ergo": "v0.9-dev",
+  "ergo": "v0.10-dev",
   "meta": {
     "control": "DEV-0401",
     "title": "Security testing and code review"
@@ -118,6 +118,8 @@ A sentence reads them with `$params`, like `region is in $params.regions`. Param
 ### Examples
 
 **Experimental.** A policy can carry examples, to test it in any engine without writing Rego. Only the [`ergo` command](CLI.md#test-a-policy-with-examples-experimental) runs them for now, with `ergo test`, which builds the reports with the Rust engine, or with `ergo.rego` through `opa` with `--engine rego`, and `ergo report --format outcome` prints a report in the same form, ready to paste. Everything for testing sits under one field, `tests`, and a report ignores it, even when it is written wrong, so a mistake in an example never fails the policy. `ergo test` refuses a `tests` with a field it doesn't know, so a mistyped name isn't skipped without a word, and a policy that still writes `examples` or `example_params` at the top level, which are now `tests.examples` and `tests.params`. The report lists those two as unknown fields too, like any other top-level field a policy doesn't take.
+
+To write the examples before the checks, follow [the steps in CLI.md](CLI.md#1-write-the-examples-first), which start from examples that fail and end with a policy that passes them.
 
 `tests.examples` is a list. Each example has a `name`, any text, unique in the policy, an optional `description`, an optional `meta`, an object Ergo never reads, or `null`, which counts as none, as on a requirement, an `input` and an `outcome`, the lines its report must have. `tests.params` gives the params of every example, and an example's own `params` replace them completely. With neither, the example runs with `{}`. With the policy `approved` that checks `approver_set: approver is a non-empty string` on each `deployment`:
 
@@ -158,13 +160,16 @@ An outcome is a list of lines:
 | `deployment d1 passes approver_set`                  | the row passed                                         | the check                      |
 | `deployment d1 fails approver_set`                   | the row failed                                         | the check                      |
 | `deployment d1 fails approver_set because <message>` | the row failed, and its whole `message` is `<message>` | the check                      |
+| `deployment d1 fails approver_set with cause absent` | the row failed, and its `cause` is `absent`            | the check                      |
 | `artifact web in deployment d1 passes tests_passed`  | the row of the `web` in `d1` passed                    | the check                      |
 | `fails $min_subjects because <message>`              | the requirement's own `$min_subjects` row failed       | the check                      |
 | `artifact in deployment d4 fails $min_subjects`      | the `$min_subjects` row of artifacts in `d4` failed    | the check                      |
 | `deployment d3 is out of scope because <message>`    | `d3` is out of scope, and why                          | the requirement's `$applies`   |
 | `deployment d1 is in scope`                          | `d1` is in scope                                       | the requirement's `$applies`   |
 
-Inside what the lines cover, every failed row must be listed with a `fails` line, so an example can't pass by missing a failure. Outside it, nothing is checked. A subject out of scope isn't a failure, so it never needs a line, and a line names it only to check it. When `$well_formed` fails, every example fails. A heading that could name two requirements is written wrong: with requirements `x` and `x is met`, write `x is met is met:` for the status of `x is met`, and the line `x is met` with the heading `x:` for `x`. `ergo report --format outcome` refuses a report it would have to print with such a heading, so what it prints always pastes back.
+A `fails` line can name the row's [cause](#causes) after `with cause`, before any `because`: `deployment d1 fails approver_set with cause absent`, or `deployment d1 fails approver_set with cause absent because approver is missing`. The cause is `not_an_object`, `ambiguous`, `unusable`, `absent`, `null` or `value`, and the line agrees only when the row's `cause` is that word. It goes on the lines without an id too, like `fails $min_subjects with cause value`. `ergo test` refuses `with cause` after `passes` and a word that isn't one of these causes. A check whose name holds ` with cause ` is read as one that holds ` because `: the line names the longest check that fits. `ergo report --format outcome` doesn't print the cause, but `ergo test` names it in what the report says.
+
+Inside what the lines cover, every failed row must be listed with a `fails` line, so an example can't pass by missing a failure. Outside it, nothing is checked. A subject out of scope isn't a failure, so it never needs a line, and a line names it only to check it. When `$well_formed` fails, a runner says once that the policy is written wrong and runs no example. A heading that could name two requirements is written wrong: with requirements `x` and `x is met`, write `x is met is met:` for the status of `x is met`, and the line `x is met` with the heading `x:` for `x`. `ergo report --format outcome` refuses a report it would have to print with such a heading, so what it prints always pastes back.
 
 The subject's name is written as the policy writes it, spaces included, like `pull request 7`. The id is written as JSON: a plain word needs no quotes, and a word that reads as a number, `true`, `false` or `null` is that value. So `pull request 7` is the number 7, `pull request "7"` is the string `"7"`, and an id with a space, or any other whitespace, goes in quotes, like `artifact "web app"`. A number matches an id of the same value, so `pull request 7` and `pull request 7.0` both match the id `7.0`. This doesn't hold for a subject identified by `its position`, where `2.0` reads as the two parts `[2, 0]` and finds no row. A line is read against every subject name in the policy, longest first, even one no requirement uses, so with subjects `pull` and `pull request`, the `pull` whose id is `request` is written `pull "request"`. The id of a subject identified by `its position` that is a list is written as its parts joined by `.`, like `test 1.2` or `test 3 in build 1.2`, with a key in quotes when a path would quote it or it holds a `.`, like `evidence 1."2"`. Only for such a subject does a word with a `.` outside quotes read as a list. Each part is a number when it reads as a JSON number and a key otherwise, so `1.true` is the number 1 and then the key `true`, while a one-part `true` is the boolean.
 
@@ -196,7 +201,7 @@ tests:
       when: every d.approvers becomes d.author
       outcome:
         - four_eyes:
-            - deployment d1 fails not_by_author
+            - deployment d1 fails not_by_author with cause value
 ```
 
 The first example runs on three inputs, with `approvers` holding `[ann, bob, cat]`, `[bob, ann, cat]` and `[bob, cat, ann]`, and the second on one, with `[ann, ann]`. Both pass. With `every` in place of `some` in the check, the first one fails on all three:
@@ -205,17 +210,17 @@ The first example runs on three inputs, with `approvers` holding `[ann, bob, cat
 failed: the author may approve too, if someone else does
   the outcome doesn't agree on 3 of 3 variations
   deployments[0].approvers is now ["ann", "bob", "cat"]
-    the report says deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is "ann", and author is "ann"
   deployments[0].approvers is now ["bob", "ann", "cat"]
-    the report says deployment d1 fails not_by_author because item 2 of approvers: approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_by_author with cause value because item 2 of approvers: approver is "ann", and author is "ann"
   deployments[0].approvers is now ["bob", "cat", "ann"]
-    the report says deployment d1 fails not_by_author because item 3 of approvers: approver is "ann", and author is "ann"
+    the report says deployment d1 fails not_by_author with cause value because item 3 of approvers: approver is "ann", and author is "ann"
   expected:
     - four_eyes:
         - deployment d1 passes not_by_author
 ```
 
-Each variation that broke the example is shown by the place that changed, as a path from the input, and its new value, with each thing that didn't agree under it: a line that didn't agree, with what the report says, and a failed row that no line names, with its message. A list over 5 items after a `gets` shows only the added item and the items next to it, and counts the others when there are two or more, like `[2 items, "dan", "ann", "eve", "fay"]` for `ann` added to `[bob, cat, dan, eve, fay]`. `ergo test` shows the first three and then `and N more`, and its `--max-count` option shows more ([CLI.md](CLI.md#run-a-policy)).
+Each variation that broke the example is shown by the place that changed, as a path from the input, and its new value, with each thing that didn't agree under it: a line that didn't agree, with what the report says, its cause included, and for a row that passed under a `fails` line or an `is out of scope` line, a line under it with what the row read, like `approver is "cat", and author is "ann"`, where a field that is missing reads `is missing` and a real `null` reads `is null`, and a failed row that no line names, with its message. A list over 5 items after a `gets` shows only the added item and the items next to it, and counts the others when there are two or more, like `[2 items, "dan", "ann", "eve", "fay"]` for `ann` added to `[bob, cat, dan, eve, fay]`. `ergo test` shows the first three and then `and N more`, and its `--max-count` option shows more ([CLI.md](CLI.md#run-a-policy)).
 
 | Line                              | Variations                                                          |
 | --------------------------------- | ------------------------------------------------------------------- |
@@ -227,14 +232,72 @@ Each variation that broke the example is shown by the place that changed, as a p
 | `one of <path> goes missing`      | one for each item, with only that item removed                      |
 | `first of <path> becomes <value>` | 1: that one item changes, and the same goes for the other positions |
 | `<list> gets <value>`             | one for each place in the list, start to end: n + 1 for n items     |
+| `<list> goes in reverse order`    | 1: the items of the list are in reverse order                       |
+| `<path> appears as <value>`       | 1: a field that isn't there is added to its object                  |
 
 On the `for` line, `every` changes every item in each variation, `one of` changes one item per variation and leaves the others as written, and a position changes only that item. When the `for` line and the `when` line both make choices, every combination is made, with the first item changing slowest: with a second deployment whose `approvers` are `[eve]`, `for: every deployments as d` with `when: one of d.approvers becomes d.author` makes 2 × 1 variations, and `for: one of deployments as d` makes 2 + 1. Every path and value is read once, on the input as written.
 
-The example passes when its outcome holds on every variation. The outcome lines are the same as without `when`, so a heading without a status checks only the checks its lines name. Leave out `because` there: the message usually changes from one variation to the next, and a `because` must match it whole on each.
+The example passes when its outcome holds on every variation. The outcome lines are the same as without `when`, so a heading without a status checks only the checks its lines name. Name the cause there and leave out `because`, like `deployment d1 fails not_by_author with cause value`: the message usually changes from one variation to the next, and a `because` must match it whole on each.
 
-A change that doesn't fit the input fails the example, and never passes without a word: a path that isn't there, like `deployments[0].aprovers is missing`, a `gets` on a value that isn't a list, an `every` or `one of` over an empty list, a value read from a path that ends at `null`, like `d.approvers becomes d.reviewers` with `reviewers` `null`, or a place changed twice in one variation. So `becomes` doesn't add a field: an input that needs it gives it as `null`. To set a place to `null`, write `null` as the value, like `d.approvers becomes null`. An example whose variations all equal the input as written fails too, with `the change changes nothing: every variation is the input as written`. An example makes at most 100 variations, and one that would make more fails with the count, like `this when makes 101 variations; at most 100`. The limit is a rule of the spec, so there is no option to raise it. A `when` line says what the outcome must be after a change. `--vary`, an option planned to make changes that must not matter, like lists in another order, isn't built yet, so every change is a `when` line written by hand.
+A change that doesn't fit the input fails the example, and never passes without a word: a path that isn't there, like `deployments[0].aprovers is missing`, a `gets` on a value that isn't a list, an `every` or `one of` over an empty list, a value read from a path that ends at `null`, like `d.approvers becomes d.reviewers` with `reviewers` `null`, an `appears as` on a field that is already there, like `deployments[0].approved_at is already there`, or a place changed twice in one variation. So `becomes` doesn't add a field: `appears as` does, and an input can also give it as `null`. To set a place to `null`, write `null` as the value, like `d.approvers becomes null`. An example whose variations all equal the input as written fails too, with `the change changes nothing: every variation is the input as written`, like a `goes in reverse order` on a list that is the same in reverse order, such as `[]`, `[a]` or `[a, b, a]`, when no other change makes a variation differ. Such a list goes in reverse order and stays as it was, so `for: every pull_requests as pr` with `pr.commits goes in reverse order` fits when one pull request has a single commit and another has two. An example makes at most 100 variations, and one that would make more fails with the count, like `this when makes 101 variations; at most 100`. The limit is a rule of the spec, so there is no option to raise it. A `when` line says what the outcome must be after a change. `ergo test` also runs each input with changes that must not matter, like a list in another order, and fails on a row that one moves, unless it runs with `--vary none` (see `CLI.md`). An example acknowledges such a finding when one of its `when` lines makes the same kind of change at the same place, `goes in reverse order` for another order, `gets` for one more item and `appears as` for one more field, and its outcome covers the row.
 
-A `when` line is one of `<path> becomes <value>`, `<path> goes missing` and `<path> gets <value>`. `becomes` and `goes missing` take `every` or `one of` in front: `every d.approvers becomes d.author` changes every approver, and `one of d.approvers becomes d.author` one at a time. `gets` adds the value to a list and takes neither. The value is read as the right side of a check is: `"ann"` is text, `null`, `true`, `false` and numbers are values, and `d.author`, `."ann"` and `$params.x` are paths. Paths start at the input, as in a `from` line. The path a line changes, and the path of a `for` item, go into the input, so `$params.x becomes 1` and `$input goes missing` are refused. `$input.deployments goes missing` reads, because it goes into the input. A value can read `$params` or `$input`, like `d.author becomes $params.name`. A position, like `first of d.approvers becomes "x"`, changes that one item and takes the place of `every` and `one of`, so `every first of d.approvers` is refused. A `for` line holds one or two items, each `every` or `one of` a list, or a position like `last of`, then `as` and an alias that the `when` line, or the second item, reads. `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` are refused there with a message that names them, like `in a when line, write one of instead of some`, and so are a `for` line with no `when` line and an alias nothing reads.
+A `when` line is one of `<path> becomes <value>`, `<path> goes missing`, `<path> gets <value>`, `<path> goes in reverse order` and `<path> appears as <value>`. `becomes` and `goes missing` take `every` or `one of` in front: `every d.approvers becomes d.author` changes every approver, and `one of d.approvers becomes d.author` one at a time. `gets` adds the value to a list, `goes in reverse order` puts the items of a list in reverse order, and `appears as` adds a field that isn't there, with the value read as after `becomes`. These three take neither: put lists inside lists on the `for` line. The value is read as the right side of a check is: `"ann"` is text, `null`, `true`, `false` and numbers are values, and `d.author`, `."ann"` and `$params.x` are paths. Paths start at the input, as in a `from` line. The path a line changes, and the path of a `for` item, go into the input, so `$params.x becomes 1` and `$input goes missing` are refused. `$input.deployments goes missing` reads, because it goes into the input. A value can read `$params` or `$input`, like `d.author becomes $params.name`. A position, like `first of d.approvers becomes "x"`, changes that one item and takes the place of `every` and `one of`, so `every first of d.approvers` is refused. A `for` line holds one or two items, each `every` or `one of` a list, or a position like `last of`, then `as` and an alias that a `when` line, or the second item, reads. `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` are refused there with a message that names them, like `in a when line, write one of instead of some`, and so are a `for` line with no `when` line and an alias nothing reads.
+
+`when` can also be a list of lines, which change the input together. Each variation takes one choice from every line and makes all of them, so the counts multiply, with the first line changing slowest. With the input `two_other_approvers` above, this makes 2 × 1 variations, `approvers` `[ann, cat]` with `environment` `dev`, and `[bob, ann]` with `dev`:
+
+```yaml
+      for: every deployments as d
+      when:
+        - one of d.approvers becomes d.author
+        - d.environment becomes "dev"
+```
+
+Every line is read on the input as written, so the second line never sees the change of the first. A place that two lines change, or a place inside one that another line changes, like `d.reviews goes missing` with `d.reviews gets "x"`, doesn't fit. Only `becomes` and `goes missing` conflict with a change inside their place: `gets`, `appears as` and `goes in reverse order` keep what the place holds, so the changes inside it fit with them and are made first. A `gets` and a reversal of one list fit together too, but two changes of the same kind on one place, like two `gets` on one list, don't. The place a `gets` chose is counted among the items as written, so an item that goes missing doesn't move it, and a list goes in reverse order last of all. With `commits` holding `a` then `b`, both verified, the lines below set `b` to not verified and then put it first, so a policy that reads the last commit sees `a`. An example with them shows what the policy gives when the commits come in the other order:
+
+```yaml
+      for: every pull_requests as pr, last of pr.commits as c
+      when:
+        - c.verified becomes false
+        - pr.commits goes in reverse order
+```
+
+`ergo test` shows it as `pull_requests[0].commits[1].verified is now false, and pull_requests[0].commits is now in reverse order`, and a field that appears as `pull_requests[0].approved_at is now added as "2026-01-01"`. The limit of 100 counts the variations of all the lines together. The `for` line's aliases can be read in any line, and an alias that no line reads is still refused. `ergo test` refuses an empty list and a line that isn't text, and names a line of a list by its number, like `when line 2: unknown name $foo`.
+
+A line that reads an alias of the `for` line, in its path or its value, is made once for each item that alias takes, and when it reads both aliases, once for each item of the second. A line that reads no alias is made once for the whole example. With two pull requests, the lines below change the last commit of each and put `pull_requests` in reverse order once, in one variation:
+
+```yaml
+      for: every pull_requests as pr, last of pr.commits as c
+      when:
+        - c.verified becomes false
+        - pull_requests goes in reverse order
+```
+
+`ergo test` shows it as `pull_requests[0].commits[1].verified is now false, and pull_requests[1].commits[1].verified is now false, and pull_requests is now in reverse order`. With `every` on two items or more, the choices of a line made once come after those made for each item, so they change fastest, and its places are said after theirs. With `one of`, a position, or `every` on one item, the variations and their order stay what they would be if every line were made for each item, with the first line changing slowest. In the same way, `pr.commits goes in reverse order` under `for: every pull_requests as pr, every pr.commits as c` reverses the commits of each pull request once. A line whose value reads an alias, like `deployments[0].x becomes d.author` under `for: every deployments as d`, is made under each deployment, so with two deployments or more it changes its place more than once and doesn't fit.
+
+An object or a list can't be written in a line. Give it a name under `tests.values`, which every example shares, and write `the value` and the name where the value goes. With `peer_reviewed`, whose check `peer` is `review.state is "APPROVED"` and `review.author.login does not equal author.login` under `for: some reviews as review`, on each `pull request` identified by `number`:
+
+```yaml
+tests:
+  inputs:
+    approved_by_bob:
+      pull_requests:
+        - number: 101
+          author: {login: ann}
+          reviews:
+            - {author: {login: bob}, state: APPROVED}
+  values:
+    author_approval: {author: {login: ann}, state: APPROVED}
+  examples:
+    - name: an approval by the author beside one by someone else still passes
+      input: approved_by_bob
+      for: every pull_requests as pr
+      when: pr.reviews gets the value author_approval
+      outcome:
+        - peer_reviewed:
+            - pull request 101 passes peer
+```
+
+The example passes on its two variations, with the author's review first and then last. The value is used as it is written, any value, `null` included. The name is written like an alias: a bare word that isn't `params`, `input` or a word of the grammar. `ergo test` refuses a name that isn't in `tests.values`, like `no value named author_aproval in tests.values`, and a name in `tests.values` that a line can't write, like `author approval`. A value that no line names is fine, and several lines can each name their own. With `z: {verified: true}` under `tests.values`, and the commits and the `for` line of the reversal above, `when: [c.verified becomes false, pr.commits gets the value z]` makes 3 variations: the last commit is changed first, and then `z` goes before, between and after the two.
 
 ## Subjects
 
@@ -323,7 +386,7 @@ A position or a location gives every subject an id, a `null` item too, so one ba
 A `from` line is a path, and `whose` or `that` with conditions joined by `and` keeps the subjects they hold for. Each condition starts with its own `whose` or `that`, so a second one is `and whose` or `and that`, and `and` followed by a bare condition is written wrong. Paths and conditions are written as in [checks](#checks). `identified_by` is a path written the same way:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   emergency change:
     from: deployments whose environment is "prod" and whose change_type is "emergency"
@@ -419,7 +482,7 @@ and the `$applies` entry's `expression` is the conditions as written, `environme
   The path to the list is read as one path and never walks a list, so the keys must be a list in one place. With this policy:
 
   ```yaml
-  ergo_spec: v0.9-dev
+  ergo_spec: v0.10-dev
   subjects:
     scan:
       from: $input.scans named by each of $input.required.kind
@@ -838,7 +901,7 @@ and the `$applies` entry's `expression` is the conditions as written, `environme
 When requirements check different parts of the same list, give each part its own subject, built on one that says where the list is. Say the SBOM lists components, some pinned by the lockfile and some exempt from the licence rules:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   component:
     from: components
@@ -890,7 +953,7 @@ A from line that's another subject's name reads that subject's `from` and `ident
 Data often keeps what a check needs deep inside the subject. Kosli, for one, puts every attestation at `compliance_status.attestations_statuses.<name>.attestation_data`, so a policy that reads three attestations repeats that path in every check. A subject can give a path a name once, with `has`, and the checks use the name. Each entry of `has` is a **part**, and its key is the part's alias. An alias is a short word that stands for something longer, as `as pr` does on a `for` line.
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   round:
     from: trail
@@ -1100,7 +1163,7 @@ The subject is what each row is about, so it's the first choice to make, and it 
 With the commit as the subject, the check looks through its pull requests:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   commit:
     from: commits
@@ -1124,7 +1187,7 @@ The requirement is `not_met`: `a2` has no pull request.
 With the pull request as the subject, the same sentence turns into "some pull request was approved":
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   pull request:
     from: every commits[0].pull_requests
@@ -1149,7 +1212,7 @@ The requirement is `met`. Pull request 7 is approved, and `a2` is never looked a
 Read the pull requests as a child subject of the commit instead, and `require: some` is decided for each commit. With this policy and `{"commits": [{"sha": "a1", "pull_requests": [{"number": 7, "approved_by": "bob"}, {"number": 8}]}, {"sha": "a2", "pull_requests": [{"number": 9}]}]}`:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   commit:
     from: commits
@@ -1189,7 +1252,7 @@ A policy can hold several requirements with different subjects over the same inp
 A check is a sentence: one line of English. [spec/syntax.md](spec/syntax.md) has the full grammar. Write the sentence on its own, or under `assert` when the check has a `description` or `meta`:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   deployment:
     from: deployments
@@ -1294,7 +1357,7 @@ The time phrases can take a written time or number too, like `opened is before "
 The negative phrases need what the positive ones need, so a field that can't be read fails them with the same cause. With this policy:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   artifact:
     from: artifacts
@@ -1331,7 +1394,7 @@ every check fails on `api`, with `value`. `web` passes all four, `notes` being `
 Text can be joined on the right side with `followed by`, from written strings and fields, as many pieces as you like: `rego.version is tag.version followed by "-dev"`, or `rego.spec is "v" followed by tag.version`. It goes after `is`, `equals`, `is not`, `does not equal`, `starts with`, `ends with`, `does not start with`, `does not end with`, `contains`, `does not contain` and the alphabetical phrases, and the sentence asks what the phrase asks of the joined text. There is no `preceded by`, because `"v" followed by x` says it. Every piece must be a string: a written one that isn't, like `followed by 1`, is written wrong, and a field that isn't one fails the check as `unusable`. With this policy:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   release:
     from: releases
@@ -1355,7 +1418,7 @@ and this input:
 ]}
 ```
 
-both checks pass for `0.4`, fail as `value` for `0.5`, whose `rego.version` doesn't end with `-dev` and whose `rego.spec` isn't `v0.9-dev`, fail as `unusable` for `5`, because `tag.version` is a number, and fail as `absent` for the last one, because it has no `tag.version`. The row of each check shows the left side and then each piece that is a field, in order: for `0.5` the `dev_version` row has `rego.version` with `"0.5"` and `tag.version` with `"0.5"`, and the joined text isn't one of them. A piece from `$params` or `$input` is shown there too, and is in the check's `$refs`. When a piece can't be read, the check fails with the cause of the first piece that can't, left to right, even when the left side is missing too. `followed by` isn't run yet after `every` or `some`, in a `whose` or in a `from` line, where it is written wrong with `"followed by" isn't supported yet after every or some, or in a whose`. It is run in an assertion and under a `for` line, where a piece can be the alias. Text that spells the words, like `"a followed by b"`, is one string.
+both checks pass for `0.4`, fail as `value` for `0.5`, whose `rego.version` doesn't end with `-dev` and whose `rego.spec` isn't `v0.10-dev`, fail as `unusable` for `5`, because `tag.version` is a number, and fail as `absent` for the last one, because it has no `tag.version`. The row of each check shows the left side and then each piece that is a field, in order: for `0.5` the `dev_version` row has `rego.version` with `"0.5"` and `tag.version` with `"0.5"`, and the joined text isn't one of them. A piece from `$params` or `$input` is shown there too, and is in the check's `$refs`. When a piece can't be read, the check fails with the cause of the first piece that can't, left to right, even when the left side is missing too. `followed by` isn't run yet after `every` or `some`, in a `whose` or in a `from` line, where it is written wrong with `"followed by" isn't supported yet after every or some, or in a whose`. It is run in an assertion and under a `for` line, where a piece can be the alias. Text that spells the words, like `"a followed by b"`, is one string.
 
 After `contains` and `does not contain`, the left side must be a list of text. `labels contains "team-" followed by owner.team` fails as `unusable` with `labels is 5, which isn't a list` when `labels` holds `5`, and with `labels is [1, 2], which isn't a list of text` when it holds `[1, 2]`. A piece that can't be read is named where the read stopped, and the left side only when it is wrong too: with `owner` holding `"ops"`, the message is `owner is "ops", which isn't an object` when `labels` holds `["team-ops"]`, and `owner is "ops", which isn't an object, and labels is 5, which isn't a list` when it holds `5`.
 
@@ -1370,7 +1433,7 @@ After `contains` and `does not contain`, the left side must be a list of text. `
 After `is in`, `is not in`, `contains`, `does not contain`, `contains all of`, `contains none of`, `contains some of`, `does not contain all of`, `matches` and `does not match`, the thing on the right can be a field too, read like the field after `is at least`: from the subject, from the name of a `for` line or from the item of a one-line `every` or `some` and a `whose`. With this policy and this input:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   deployment:
     from: deployments
@@ -1434,7 +1497,7 @@ on the row, and the same `$params.staff` entry after `approver.username` in the 
 A path on the right that goes through a list of objects is walked the way a path after `every` is, and the phrase compares with the list of what the path ends at in each item. With this policy and this input:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   pin:
     from: pins
@@ -1475,7 +1538,7 @@ The path is in the check's `$refs` as `$input.sbom.components[].name`, with the 
 `contains` and `does not contain` look for one value in a list, so the path after them never walks a list. A list it ends at is one value, so a list of pairs can be searched for a pair. A list it meets on the way fails the row as `unusable` and names that list. On an input that is a list, a path from `$input` whose first step is a name, like `$input.k`, fails as `not_an_object` with `$input is [...], which isn't an object`, said once without an item inside a `whose`; `$input[0].k` reads the first item, and `$input` alone is the whole input, looked for as one value. To check a list of values, use `contains all of`, `contains some of` or `contains none of`. With this policy and this input:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   repo:
     from: repos
@@ -1522,12 +1585,12 @@ requirements:
 
 The thing on the right is a value when it's in quotes, a number, `true`, `false` or `null`, and a field otherwise. A list of values is separated by `, `. A string can be in single quotes, which keep backslashes as written, so `'^\s*FROM'` needs no doubled backslash.
 
-A path is keys joined by `.`, like `build.commit.sha`. A key with anything but letters, digits, `_` and `-` goes in double quotes, like `labels."app.kubernetes.io/name"`. `$params.regions` reads the params and `$input.repo` the input. `artifacts named by $params.name` reads the key the param holds, and so does `artifacts[$params.name]`. `named by` a bare field reads the key the subject holds, as below. `item 2 of commits`, `first of commits` and `commits[1]` read one item of a list. A position above 9007199254740991, the largest whole number a 64-bit float holds exactly, is written wrong, with `9007199254740992 can't be a list position`. A param or input value after `named by` or in brackets has to hold a string: a number never picks a position, so `commits[$params.n]` with `n` holding `1` fails the check as `unusable`, and so does a boolean, a list or an object. A `null` one fails it as `null` and a missing one as `absent`. When the other side of the check can't be read either, the worse of the two causes wins, as it does for any two paths: `k is m named by $params.k` with no `k` on the subject and `$params.k` `null` fails as `absent`, with `k is missing, and m named by $params.k is null`. The same goes for an `add`, a `count of` or a `sum of`, like `k is 1 plus m named by $input.k`, for a one-line `every` or `some`, for a `for` line, where the key is named once before the items, and for the condition of a `from` line. In the `whose` of a `count of`, each item fails with the worse of its own cause and the key's: `count of rs whose zz is m named by $input.k is 1` with `$input.k` `null` and no `zz` on the items fails as `absent`, with `item 1 of rs: zz is missing; item 2 of rs: zz is missing`. The key is read before any item, so an empty list doesn't let the check pass: with `es` `[]`, `count of es whose zz is m named by $input.k is 0` fails as `absent` with `$input.k is missing` when the key is missing, as `null` with `$input.k is null` when it is `null`, and as `unusable` with `$input.k is 3, which isn't text` when it holds `3`, `true`, a list or an object. The same goes for `every es whose zz is m named by $input.k, if any, exists`, for `some`, for a key on the right of the phrase, like `every es.v, if any, is m named by $input.k`, and for the `whose` of a `for` item, which adds `es is []`, like `$input.k is 3, which isn't text; es is []`. So does a `that`, like `count of es.v that is m named by $input.k is 0`, and the condition of a `from` line, so `things whose every es.v, if any, is m named by $input.k` fails `$applies` as `unusable` for a thing whose `es` is `[]`. A key that isn't text wins over a list that is missing or `null`, so with no `es` the `count of` fails as `unusable` with `$input.k is 3, which isn't text` too. When one key is missing or `null` and another isn't text, the worse cause wins: `every es whose zz is m named by $input.k and whose v is m named by $input.j, if any, exists` with no `k` and `j` holding `3` fails as `unusable` with `$input.j is 3, which isn't text`. Keys that fail the same way are named in the order the sentence reads them, like `$input.k is 3, which isn't text; $input.j is 3, which isn't text`. Params that aren't an object, like `3`, fail every check, and on an empty list the engines differ in what they say about the key, as [spec/OPEN.md](spec/OPEN.md#where-ergorego-and-the-rust-engine-differ) lists. A phrase that reads the path as a list, like `count of rs whose zz is in m named by $input.k is 1`, reads it before any item, so the key decides when the list can be read: it fails as `null` with `rs` there, and as `absent` with `rs is missing` with no `rs` and the key `null`. When the input is a list, `$input.k` can't be read, so a check that reads a key from it, like `k is m named by $input.k`, fails as `not_an_object` whatever the sentence: a one-line `every` or `some`, a `count of` or `sum of` with or without `whose` or `that`, `some rs whose v is m named by $input.k exists`, a `plus`, a `for` line, an option of an `any_of`, a child subject's checks and the condition of a `from` line, whose `$applies` row fails as `not_an_object` too. A `from` line that reads such a key, like `$input[0].m named by $input.k`, fails its `$min_subjects` row as `not_an_object`. The message is `$input is [...], which isn't an object`, with the input written out, said once with no item in front. On the input `[{"k": "a", "m": {"a": "a"}, "rs": [{"v": "a"}]}]`, `every rs.v is m named by $input.k` says `$input is [{"k": "a", "m": {"a": "a"}, "rs": [{"v": "a"}]}], which isn't an object`. Under a `for` line, a `sum of`, a `count of` or a `plus` then names each item that isn't an object, like `; item 1 of xs is 1, which isn't an object` when `xs` holds `[1]`. `k is $input.m named by $params.k` and `k is $input named by $params.k` fail as `not_an_object` whatever `k` holds, missing included, in a check that doesn't go through a list item by item, like one with `is`, `is in`, `contains`, `exists` or `is after`, or an `any_of` of those, whatever the other checks of the requirement are. In a one-line `every` or `some`, a `for` line, a `count of` or `sum of`, a child subject's checks or the `whose` of a `from` line, they fail with the key's cause, and what they give may change. An `any_of` or a multi-sentence check that holds one of those is left out too, and its plain options keep the key's cause, like `a: $params.k is 3, which isn't text`. A few forms give the same cause with a different message in each engine, and [spec/OPEN.md](spec/OPEN.md#where-ergorego-and-the-rust-engine-differ) lists them. A path can't start with a word the sentences use, like `empty`, `count` or `true`. Put a dot in front, `.empty is 1`, to read a field with that name. The subject's own name is the [subject itself](#the-subject-itself), so a field called like the subject is written with a dot too.
+A path is keys joined by `.`, like `build.commit.sha`. A key with anything but letters, digits, `_` and `-` goes in double quotes, like `labels."app.kubernetes.io/name"`. `$params.regions` reads the params and `$input.repo` the input. `artifacts named by $params.name` reads the key the param holds, and so does `artifacts[$params.name]`. `named by` a bare field reads the key the subject holds, as below. `item 2 of commits`, `first of commits` and `commits[1]` read one item of a list. A position above 9007199254740991, the largest whole number a 64-bit float holds exactly, is written wrong, with `9007199254740992 can't be a list position`. A param or input value after `named by` or in brackets has to hold a string: a number never picks a position, so `commits[$params.n]` with `n` holding `1` fails the check as `unusable`, and so does a boolean, a list or an object. A `null` one fails it as `null` and a missing one as `absent`. When the other side of the check can't be read either, the worse of the two causes wins, as it does for any two paths: `k is m named by $params.k` with no `k` on the subject and `$params.k` `null` fails as `absent`, with `k is missing, and m named by $params.k is null`. The same goes for an `add`, a `count of` or a `sum of`, like `k is 1 plus m named by $input.k`, for a one-line `every` or `some`, for a `for` line, where the key is named once before the items, and for the condition of a `from` line. In the `whose` of a `count of`, each item fails with the worse of its own cause and the key's: `count of rs whose zz is m named by $input.k is 1` with `$input.k` `null` and no `zz` on the items fails as `absent`, with `item 1 of rs: zz is missing; item 2 of rs: zz is missing`. The key is read before any item, so an empty list doesn't let the check pass: with `es` `[]`, `count of es whose zz is m named by $input.k is 0` fails as `absent` with `$input.k is missing` when the key is missing, as `null` with `$input.k is null` when it is `null`, and as `unusable` with `$input.k is 3, which isn't text` when it holds `3`, `true`, a list or an object. The same goes for `every es whose zz is m named by $input.k, if any, exists`, for `some`, for a key on the right of the phrase, like `every es.v, if any, is m named by $input.k`, and for the `whose` of a `for` item, which adds `es is []`, like `$input.k is 3, which isn't text; es is []`. So does a `that`, like `count of es.v that is m named by $input.k is 0`, and the condition of a `from` line, so `things whose every es.v, if any, is m named by $input.k` fails `$applies` as `unusable` for a thing whose `es` is `[]`. A key that isn't text wins over a list that is missing or `null`, so with no `es` the `count of` fails as `unusable` with `$input.k is 3, which isn't text` too. A path read from outside the item through a `named by` key from the subject is read before any item too, so with the params `{"m": {"a": 1}}`, the subject's `key` holding `"b"` and `tests` `[]`, `count of tests whose v equals $params.m named by pr.key is 0` fails as `absent` with `$params.m named by pr.key is missing`. When one key is missing or `null` and another isn't text, the worse cause wins: `every es whose zz is m named by $input.k and whose v is m named by $input.j, if any, exists` with no `k` and `j` holding `3` fails as `unusable` with `$input.j is 3, which isn't text`. Keys that fail the same way are named in the order the sentence reads them, like `$input.k is 3, which isn't text; $input.j is 3, which isn't text`. Params that aren't an object, like `3`, fail every check, and on an empty list the engines differ in what they say about the key, as [spec/OPEN.md](spec/OPEN.md#where-ergorego-and-the-rust-engine-differ) lists. A phrase that reads the path as a list, like `count of rs whose zz is in m named by $input.k is 1`, reads it before any item, so the key decides when the list can be read: it fails as `null` with `rs` there, and as `absent` with `rs is missing` with no `rs` and the key `null`. When the input is a list, `$input.k` can't be read, so a check that reads a key from it, like `k is m named by $input.k`, fails as `not_an_object` whatever the sentence: a one-line `every` or `some`, a `count of` or `sum of` with or without `whose` or `that`, `some rs whose v is m named by $input.k exists`, a `plus`, a `for` line, an option of an `any_of`, a child subject's checks and the condition of a `from` line, whose `$applies` row fails as `not_an_object` too. A `from` line that reads such a key, like `$input[0].m named by $input.k`, fails its `$min_subjects` row as `not_an_object`. The message is `$input is [...], which isn't an object`, with the input written out, said once with no item in front. On the input `[{"k": "a", "m": {"a": "a"}, "rs": [{"v": "a"}]}]`, `every rs.v is m named by $input.k` says `$input is [{"k": "a", "m": {"a": "a"}, "rs": [{"v": "a"}]}], which isn't an object`. Under a `for` line, a `sum of`, a `count of` or a `plus` then names each item that isn't an object, like `; item 1 of xs is 1, which isn't an object` when `xs` holds `[1]`. `k is $input.m named by $params.k` and `k is $input named by $params.k` fail as `not_an_object` whatever `k` holds, missing included, in a check that doesn't go through a list item by item, like one with `is`, `is in`, `contains`, `exists` or `is after`, or an `any_of` of those, whatever the other checks of the requirement are. In a one-line `every` or `some`, a `for` line, a `count of` or `sum of`, a child subject's checks or the `whose` of a `from` line, they fail with the key's cause, and what they give may change. An `any_of` or a multi-sentence check that holds one of those is left out too, and its plain options keep the key's cause, like `a: $params.k is 3, which isn't text`. A few forms give the same cause with a different message in each engine, and [spec/OPEN.md](spec/OPEN.md#where-ergorego-and-the-rust-engine-differ) lists them. A path can't start with a word the sentences use, like `empty`, `count` or `true`. Put a dot in front, `.empty is 1`, to read a field with that name. The subject's own name is the [subject itself](#the-subject-itself), so a field called like the subject is written with a dot too.
 
 `named by` a bare field picks the key from the subject, so a limit can depend on a field like the severity. With the params `{"max_days": {"critical": 1, "high": 5}}`, this policy:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   vuln:
     from: vulns
@@ -2247,7 +2310,7 @@ this input:
 and this policy:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   region:
     from: every deployment.regions
@@ -2333,7 +2396,7 @@ this input:
 and this policy:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   pipeline:
     from: every pipelines
@@ -2419,9 +2482,9 @@ The report of a policy, an input and params is:
   "description": "",
   "engine": {
     "name": "ergo-rego",
-    "version": "0.8.1-dev"
+    "version": "0.9.1-dev"
   },
-  "ergo": "v0.9-dev",
+  "ergo": "v0.10-dev",
   "meta": {},
   "requirements": { ... },
   "results": [ ... ],
@@ -2715,7 +2778,7 @@ A failed row says why in two places: its `message`, for a person, and its `failu
 With this policy:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   grant:
     from: grants
@@ -2816,7 +2879,7 @@ Its `failures` has one `option` entry for each option, and each has an `assertio
 Take this policy:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   deployment:
     description: Something we ship
@@ -2885,7 +2948,7 @@ Each entry has:
 A subject that is written wrong still has its entry, so nothing disappears from the report. A subject whose `from` starts at another subject lists that subject even when the line is written wrong, like `every parent.items`, and a subject that narrows another has that subject's id then. A `from` that doesn't parse, or isn't a string, lists no other subject. An unknown name, like `$foo` in `parent.items whose zz is $foo`, only makes the line written wrong with `unknown name $foo`, so that line still lists `parent`. If the line has a syntax error too, like `parent.items whose zz is $foo foo bar`, it says `doesn't parse` and lists no other subject. With this policy and the same input, where `deployment` writes its `from` and `identified_by` as lists:
 
 ```yaml
-ergo_spec: v0.9-dev
+ergo_spec: v0.10-dev
 subjects:
   deployment:
     from: [deployments]

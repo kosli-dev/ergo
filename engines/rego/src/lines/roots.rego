@@ -39,7 +39,8 @@ _named_root_states(subj, c) := (_plain_root_states(subj, c) | {st |
 }
 
 _undecided_tallies(subj, c) := {y |
-	some y in _line_tallies(c)
+	some t in _line_tallies(c)
+	some y in _undecided_forms(t)
 	object.get(y, "whose", []) != []
 	p := y[_basic_form(y)]
 	is_array(p)
@@ -48,11 +49,47 @@ _undecided_tallies(subj, c) := {y |
 	_reads_unbound_alias(c)
 	not _tally_root_failed(subj, c, p)
 	not _whose_reads_unbound(y)
+	not _rooted_aside(subj, y)
 	_undecided_states(subj, y) != set()
 }
 
-_undecided_states(subj, y) := {cause |
-	w := _tally_walk(subj, y)
+_rooted_aside(subj, y) if {
+	_kept_rooted(y) != y
+	count({e | some [e, _] in _undecided_items(subj, y); _tally_mark(true, e) == set()}) == 0
+}
+
+_rooted_aside(subj, y) if {
+	_kept_rooted(y) != y
+	some c in y.whose
+	_undecided_cond(subj, c) == c
+	some p in _root_reads(c)
+	not _root_found(subj, p)
+}
+
+_rooted_aside(subj, y) if {
+	_kept_rooted(y) != y
+	some c in y.whose
+	_undecided_cond(subj, c) == c
+	some p in _root_reads(c)
+	_root_kind(subj, c, p)
+}
+
+_undecided_forms(t) := [_kept_form(t)] if _tally_reads_alias(t)
+
+else := [t, _kept_form(t)] if is_object(t.kept)
+
+else := [t]
+
+_kept_form(t) := {"count_of": _kept_root(t), "whose": t.kept.whose, "text": t.text}
+
+_kept_root(t) := _rooted_side(t.kept.path) if t[_basic_form(t)][0] == _root_marker
+
+else := t.kept.path
+
+_undecided_states(subj, y) := {cause | some [_, cause] in _undecided_items(subj, y)} | _tally_keyed_root_states(subj, _undecided_alone(subj, y), [])
+
+_undecided_items(subj, y) := {[e, cause] |
+	w := _root_tally_walk(subj, y)
 	alone := _undecided_alone(subj, y)
 	flaws := [_cond_flaw(c) | some c in alone.whose]
 	some e in w.items
@@ -60,7 +97,7 @@ _undecided_states(subj, y) := {cause |
 	some i, c in alone.whose
 	cause := _tally_focus_cause(c, e, flaws[i])
 	cause in _failed_read_states
-} | _tally_keyed_root_states(subj, _undecided_alone(subj, y), [])
+}
 
 _undecided_alone(subj, y) := object.union(y, {"whose": [_undecided_cond(subj, c) | some c in y.whose]})
 
@@ -83,10 +120,18 @@ _root_found(subj, p) if {
 
 _undecided_paths(subj, c) := {y[_basic_form(y)] | some y in _undecided_tallies(subj, c)}
 
-_undecided_root(subj, c, p) := _undecided_alone(subj, y) if {
+_undecided_root(subj, c, p) := _undecided_alone(subj, _kept_rooted(y)) if {
 	some y in _undecided_tallies(subj, c)
 	y[_basic_form(y)] == p
 }
+
+_kept_rooted(y) := object.union(y, {"kept": object.union(y.kept, {"path": _kept_root(y)})}) if {
+	is_object(y.kept)
+	object.get(y, "whose", []) != []
+	not _tally_reads_alias(y)
+}
+
+else := y
 
 _tally_root_failed(subj, c, p) if _tally_root_fault(subj, c, p).state != ""
 
@@ -162,9 +207,38 @@ _walked_state_of(x, w, states) := "unusable" if {
 	_m_leaf_needs(x, [_walk_value(e.v, e, w) | some e in w.items])
 }
 
-_walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | some x in _walk_stop(w)}) | {st | some e in w.items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in w.items], subj, "read")) if {
+_walked_tally_states(subj, y) := ({x.cause | some x in r.fails} | {st | some e in r.items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in r.items], subj, "read")) if {
 	f := _basic_form(y)
-	w := _tally_walk(subj, y)
+	r := _that_read(subj, y)
+}
+
+_that_read(subj, y) := {"fails": array.concat(w.fails, _walk_stop(w)), "items": _walked_tally_items(y, w)} if {
+	w := _root_tally_walk(subj, y)
+}
+
+_root_tally_walk(subj, y) := _tally_walk(subj, _kept_rooted(y))
+
+_walked_tally_items(y, w) := [] if _tally_reads_alias(y)
+
+else := w.items if object.get(y, "whose", []) == []
+
+else := [e | some e in w.items; _walk_marked(e.v)] if {
+	_whose_reads_unbound(y)
+	is_object(y.kept)
+}
+
+else := [] if _whose_reads_unbound(y)
+
+else := w.items if _whose_reads_a_name_step(y)
+
+else := [e | some e in w.items; _tally_judgement(y, e, [_cond_flaw(c) | some c in y.whose]).read]
+
+_tally_reads_alias(y) if is_array(object.get(y, "alias_of", null))
+
+_whose_reads_a_name_step(y) if {
+	some c in y.whose
+	walk(c, [_, p])
+	_has_name_step(p)
 }
 
 _walked_tallies(c) := {y |
@@ -183,9 +257,9 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 	some y in sort(ys)
 	_worst_of(_walked_tally_states(subj, y) & _failed_read_states) == st
 	f := _basic_form(y)
-	w := _tally_walk(subj, y)
+	r := _that_read(subj, y)
 	roots := _dotted_roots([y[f]])
-	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in array.concat(w.fails, _walk_stop(w))], [z | some e in w.items; some z in _m_tally_item(f, e, roots)])
+	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in r.fails], [z | some e in r.items; some z in _m_tally_item(f, e, roots)])
 	x[0] == st
 ]
 
@@ -306,7 +380,10 @@ _presence_path(c, x) if {
 	c.path == x
 }
 
-_root_state(subj, c, p, lists) := "not_an_object" if {
+_root_state(subj, c, p, lists) := "value" if {
+	_counted_alias(c, p)
+	_any_read_state(subj, p) == "null"
+} else := "not_an_object" if {
 	_input_one_root(c, p)
 	is_array(data.ergo_document)
 } else := _worst_of(_undecided_states(subj, _undecided_root(subj, c, p))) if {
@@ -325,6 +402,14 @@ _root_state(subj, c, p, lists) := "not_an_object" if {
 	object.get(c, "ergo/for", false) == true
 	_has_field_step(p)
 } else := _root_list_state(subj, p, lists)
+
+_counted_alias(c, p) if {
+	_alias_start(p)
+	walk(c, [_, y])
+	is_object(y)
+	"count_of" in object.keys(y)
+	object.get(y, "alias_of", null) == p
+}
 
 _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	_text_list_root(c, p)
@@ -423,19 +508,21 @@ _key_root_texts(c) := array.concat(
 		v := _ref_read(p)
 		not is_string(v)
 	],
-	[_key_isnt_text(x[0], x[1]) | some x in _alias_or_parent_keys_unread(c); x[1] != null],
+	[_key_isnt_text(x[0], x[1]) | some x in _root_keys_unread(c); not x[1] in {null, _absent}],
 )
 
 _key_isnt_text(name, v) := _m_isnt(name, v, "text")
 
 _key_root_said(c) := array.concat(
 	[["unusable", t] | some t in _key_root_texts(c)],
-	[_name_key_said(x) | some x in _alias_or_parent_keys_unread(c); x[1] == null],
+	[_name_key_said(x) | some x in _root_keys_unread(c); x[1] in {null, _absent}],
 )
 
 _name_key_said([n, null]) := ["null", concat("", [n, " is null"])]
 
-_name_key_said([n, v]) := ["unusable", _key_isnt_text(n, v)] if v != null
+_name_key_said([n, v]) := ["absent", concat("", [n, " is missing"])] if v == _absent
+
+_name_key_said([n, v]) := ["unusable", _key_isnt_text(n, v)] if not v in {null, _absent}
 
 _walk_key_texts(check, r) := _once([m |
 	some c in _key_conds(check, r)
@@ -535,12 +622,21 @@ _root_list_state(subj, p, lists) := _any_read_state(subj, array.slice(shown, 0, 
 	i := min({j | some j in numbers.range(1, count(shown)); _any_read_state(subj, array.slice(shown, 0, j)) in _failed_read_states})
 } else := _root_read_state(subj, p)
 
-_root_read_state(subj, p) := _key_state(v) if {
+_root_read_state(subj, p) := _worst_of(states) if {
+	states := {_key_state(v) |
+		some step in p
+		_field_step(step)
+		_from_root(step)
+		v := object.get(_fb({}, step), _fk(step), _absent)
+		not is_string(v)
+	}
+	count(states) > 0
+} else := _root_keyed_state(resolved) if {
 	some step in p
 	_field_step(step)
 	_from_root(step)
-	v := object.get(_fb({}, step), _fk(step), _absent)
-	not is_string(v)
+	resolved := [_root_key_seg(seg) | some seg in p]
+	not _has_field_step(resolved)
 } else := "" if {
 	some step in p
 	_field_step(step)
@@ -548,17 +644,38 @@ _root_read_state(subj, p) := _key_state(v) if {
 } else := _ref_state([_ref_key_seg(seg) | some seg in p]) if {
 	_builtin(p)
 	some seg in p
-	_is_ref(seg)
+	_keyed_ref_seg(seg)
 } else := _ref_state(p) if _builtin(p)
 
 else := _any_read_state(subj, _as_subject_part(p))
 
 _ref_key_seg(seg) := _ref_read(seg.ref) if _is_ref(seg)
 
+else := _bound_name_key(seg) if _bound_name_key(seg)
+
 else := seg
 
+_keyed_ref_seg(seg) if _is_ref(seg)
+
+_keyed_ref_seg(seg) if _bound_name_key(seg)
+
+_bound_name_key(seg) := v if {
+	_name_step(seg)
+	v := input["ergo/names"][seg.named_by]
+	is_string(v)
+}
+
+_root_key_seg(seg) := _fb({}, seg)[_fk(seg)] if {
+	_field_step(seg)
+	_from_root(seg)
+} else := _ref_key_seg(seg)
+
+_root_keyed_state(p) := _ref_state(p) if _builtin(p)
+
+else := _any_read_state(object.get(input, ["ergo/names", "ergo/subject"], null), _as_subject_part(p))
+
 _walk_root_flaw(check, subj) := _worst_of(states) if {
-	states := {fl | some c in array.concat(_walk_root_conds(check), _text_leaf_flawed(check, subj)); fl := _root_read_flaw(subj, c); fl != ""}
+	states := ({fl | some c in array.concat(_walk_root_conds(check), _text_leaf_flawed(check, subj)); fl := _root_read_flaw(subj, c); fl != ""} | {x[0] | some x in _for_root_keys_said(check)}) | {x[0] | some x in _for_keyed_roots_said(check, subj)}
 	count(states) > 0
 } else := "value" if {
 	some c in _walk_whose_conds(check)
@@ -772,8 +889,95 @@ _walk_root_msgs(check, subj) := _m_root_sorted(_once([x[1] | some x in _walk_roo
 
 _walk_root_clauses(check, subj) := _m_said_clauses(_m_said_sorted(_walk_root_said(check, subj)))
 
+_for_root_keys_said(check) := _once([_name_key_said(x) | some c in array.concat(_for_nested_conds(check), _for_line_whose_conds(check)); some x in _root_keys_unread(c)])
+
+_for_keyed_roots_said(check, subj) := [[f.cause, f.text] | some f in _keyed_root_faults(subj, _keyed_whose_conds(check))] if not _unreadable_input
+
+else := []
+
+_keyed_whose_conds(check) := array.concat(_for_line_whose_conds(check), [_keyed_walk_cond(c) | check.op in _walk_ops; some c in object.get(check, "whose", [])])
+
+_keyed_walk_cond(c) := object.remove(c, ["right"])
+
+_keyed_root_faults(subj, whose) := _once([x[2] | some x in sort([[i, f.text, f] |
+	some c in whose
+	some p in _keyed_cond_paths(c)
+	_keyed_root_path(p)
+	f := _keyed_root_fault(subj, p)
+	some i, st in _cause_precedence
+	st == f.cause
+])])
+
+_keyed_cond_paths(c) := [object.get(c, "left", null), object.get(c, "right", null)] if object.get(c, "op", null) in {"compare", "compare_time"}
+
+else := [c.path] if is_array(object.get(c, "path", null))
+
+else := []
+
+_keyed_root_path(p) if {
+	is_array(p)
+	_keyed_off_start(p)
+	k := _keyed_item_at(p)
+	k > 1
+	every step in array.slice(p, 1, k) {
+		_keyed_read_before(step)
+	}
+}
+
+_keyed_read_before(step) if is_string(step)
+
+_keyed_read_before(step) if {
+	_field_step(step)
+	_from_root(step)
+	is_string(object.get(_fb({}, step), _fk(step), null))
+}
+
+_keyed_read_before(step) if {
+	_is_ref(step)
+	_ref_state(step.ref) == "value"
+	is_string(_ref_read(step.ref))
+}
+
+_keyed_read_before(step) if {
+	_name_step(step)
+	is_string(object.get(object.get(input, "ergo/names", {}), step.named_by, null))
+}
+
+_keyed_plain_end(p) := min({i | some i, step in p; i > 0; not is_string(step)})
+
+_keyed_off_start(p) if _part_start(p)
+
+_keyed_off_start(p) if _starts_at_name(p)
+
+_keyed_off_start(p) if _builtin(p)
+
+_keyed_root_fault(subj, p) := fs[0] if {
+	k := _keyed_plain_end(p)
+	fs := [f | some j in numbers.range(2, _keyed_item_at(p)); f := _keyed_prefix_fault(subj, p, j, k)]
+	count(fs) > 0
+}
+
+_keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": _name_key_said([_input_name(_keyed_named(p, j, k, st)), _keyed_state_value[st]])[1]} if {
+	shown := _as_subject_part(array.slice(p, 0, j))
+	st := _any_read_state(subj, shown)
+	st in {"absent", "null"}
+} else := {"cause": "unusable", "text": _m_isnt(_input_name(shown), v, "an object")} if {
+	shown := _as_subject_part(array.slice(p, 0, j))
+	_any_read_state(subj, shown) == "value"
+	v := _value_at(subj, shown)
+	not is_object(v)
+}
+
+_keyed_state_value := {"absent": _absent, "null": null}
+
+_keyed_named(p, j, k, st) := _as_subject_part(array.slice(p, 0, k)) if {
+	st == "absent"
+	j <= k
+	_builtin(p)
+} else := _as_subject_part(array.slice(p, 0, j))
+
 _walk_root_said(check, subj) := _once(array.concat(
-	[[y[1], y[0]] | some y in sort([[x[1], x[0]] | some c in _walk_count_conds(check); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")])],
+	array.concat(array.concat(_for_root_keys_said(check), _for_keyed_roots_said(check, subj)), [[y[1], y[0]] | some y in sort([[x[1], x[0]] | some c in _walk_count_conds(check); some x in array.concat(_m_root_said_all(subj, c), _m_cond_walked_said(c)); x[0] in _no_value_states; startswith(x[1], "$")])]),
 	array.concat(
 		[x |
 			some c in array.concat(_walk_whose_conds(check), _text_leaf_flawed(check, subj))
@@ -879,6 +1083,9 @@ _rooted_row(check, subj, r) := object.union(object.remove(a, ["other_roots"]), {
 	ms := _leaf_root_clauses(check, flaw)
 	ms != []
 	ps := _walk_parts(check, subj, r, r)
+} else := object.union(m, {"root_msgs": _with_roots(_walk_parts(check, subj, r, r), m.root_msgs)}) if {
+	_keys_beside_list(check, subj, r)
+	m := _rooted_main(check, subj, r)
 } else := _rooted_main(check, subj, r)
 
 _walks_for_alias(check) if {
@@ -890,7 +1097,7 @@ _unrooted_text(c, ms) := object.union(c, {"text": ""}) if c.text in {m.text | so
 
 else := c
 
-_rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some x in said}), "failed": [], "root_msgs": _walk_key_root_clauses(check, subj, r)}) if {
+_rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some x in said}), "failed": r.failed, "root_msgs": _walk_key_root_clauses(check, subj, r)}) if {
 	r.cause in _not_failing_causes
 	said := _walk_key_said(check, r)
 	said != []
@@ -908,6 +1115,12 @@ _rooted_main(check, subj, r) := object.union(r, {"cause": _worst_of({x[0] | some
 	not r.cause in _not_failing_causes
 	said := _root_said_kept(check, subj)
 } else := r
+
+_keys_beside_list(check, subj, r) if {
+	r.cause == "value"
+	_walk_key_said(check, r) != []
+	_key_beats_roots(check, subj)
+}
 
 _rooted_cause_said(_, _, r, flaw) if r.cause in {"satisfied", "value", flaw}
 
@@ -951,6 +1164,7 @@ _walk_keyed(check) if {
 	is_array(x)
 	some step in x
 	_key_step(step)
+	not _subject_key_step(step)
 }
 
 _key_step(step) if _is_ref(step)
@@ -1059,6 +1273,15 @@ _stand_in_side(cmp, "right") if cmp in _list_cmps
 _stand_in_keyed(p) if {
 	some step in p
 	_key_step(step)
+	not _subject_key_step(step)
+}
+
+_subject_key_step(step) if {
+	_field_step(step)
+	_from_root(step)
+	subject := _fb({}, step)
+	is_object(subject)
+	object.get(subject, _fk(step), _absent) != null
 }
 
 _alone_read(check, subj) := object.union(a, {

@@ -5,7 +5,7 @@ use ergo_policy_sentences::{
     Choices, ExampleForItem, ExampleForLine, Path, Position, Reference, Start, Step,
     Value as Written, WhenLine, WhenValue,
 };
-use serde_json::Value;
+use serde_json::{Map, Value};
 use std::fmt;
 
 /// One input that an example's `when` line makes from the input as written.
@@ -27,18 +27,80 @@ impl Variation {
                 let now = match edit {
                     Edit::Becomes { value, .. } => print(value),
                     Edit::GoesMissing { .. } => "missing".to_string(),
+                    Edit::GoesInReverseOrder { .. } => "in reverse order".to_string(),
+                    Edit::AppearsAs { value, .. } => format!("added as {}", print(value)),
                     Edit::Gets {
                         path, index, value, ..
-                    } => match found(&self.input, path) {
-                        Some(list) => window(list, *index),
-                        None => return format!("{} gets {}", name(path, false), print(value)),
-                    },
+                    } => {
+                        let index = index - gone(&self.edits, path, *index);
+                        match found(&self.input, &now(&self.input, &self.edits, path)) {
+                            Some(Value::Array(items)) if reversed(&self.edits, path) => {
+                                window(&Value::Array(items.iter().rev().cloned().collect()), index)
+                            }
+                            Some(list) => window(list, index),
+                            None => {
+                                return format!("{} gets {}", name(path, false), print(value));
+                            }
+                        }
+                    }
                 };
                 format!("{} is now {now}", name(edit.place(), false))
             })
             .collect();
         said.join(", and ")
     }
+}
+
+fn gone(edits: &[Edit], list: &[PathStep], index: usize) -> usize {
+    edits
+        .iter()
+        .filter(|edit| match edit {
+            Edit::GoesMissing { path } => {
+                path.len() == list.len() + 1
+                    && path.starts_with(list)
+                    && matches!(path[list.len()], PathStep::Index(at) if at < index)
+            }
+            _ => false,
+        })
+        .count()
+}
+
+fn reversed(edits: &[Edit], list: &[PathStep]) -> bool {
+    edits
+        .iter()
+        .any(|edit| matches!(edit, Edit::GoesInReverseOrder { path } if path[..] == *list))
+}
+
+pub(crate) fn now(input: &Value, edits: &[Edit], place: &[PathStep]) -> Vec<PathStep> {
+    let mut out = Vec::new();
+    for (at, step) in place.iter().enumerate() {
+        let list = &place[..at];
+        let step = match step {
+            PathStep::Index(index) => {
+                let mut index = index - gone(edits, list, *index);
+                for edit in edits {
+                    if let Edit::Gets {
+                        path, index: added, ..
+                    } = edit
+                        && path[..] == *list
+                        && added - gone(edits, list, *added) <= index
+                    {
+                        index += 1;
+                    }
+                }
+                let flipped = match reversed(edits, list) {
+                    true => found(input, &out)
+                        .and_then(Value::as_array)
+                        .and_then(|items| items.len().checked_sub(index + 1)),
+                    false => Some(index),
+                };
+                flipped.map_or_else(|| step.clone(), PathStep::Index)
+            }
+            key => key.clone(),
+        };
+        out.push(step);
+    }
+    out
 }
 
 const WHOLE: usize = 5;
@@ -99,6 +161,18 @@ pub enum Edit {
         /// The index of the new item in the list after it is added, counted from 0.
         index: usize,
         /// The value added.
+        value: Value,
+    },
+    /// `goes in reverse order`: the items of the list at `path` are put in reverse order.
+    GoesInReverseOrder {
+        /// Where the list is.
+        path: Vec<PathStep>,
+    },
+    /// `appears as`: the field at `path`, which isn't in the input as written, is added with `value`.
+    AppearsAs {
+        /// Where the field is added.
+        path: Vec<PathStep>,
+        /// The value of the field.
         value: Value,
     },
 }
@@ -162,7 +236,7 @@ impl<'a> Spot<'a> {
     }
 }
 
-fn name(place: &[PathStep], params: bool) -> String {
+pub(crate) fn name(place: &[PathStep], params: bool) -> String {
     let mut text = match (params, place.first()) {
         (true, _) => "$params".to_string(),
         (false, Some(PathStep::Key(_))) => String::new(),
@@ -185,6 +259,7 @@ fn name(place: &[PathStep], params: bool) -> String {
 struct Env<'a> {
     input: &'a Value,
     params: &'a Value,
+    values: &'a Map<String, Value>,
     aliases: Vec<(&'a str, Spot<'a>)>,
 }
 
@@ -280,6 +355,44 @@ impl<'a> Env<'a> {
         }
     }
 
+    fn list(&self, path: &Path) -> Result<Spot<'a>, String> {
+        let list = self.plain(path)?;
+        match list.value {
+            Value::Array(_) => Ok(list),
+            _ => Err(list.not("a list")),
+        }
+    }
+
+    fn absent(&self, path: &Path) -> Result<Vec<PathStep>, String> {
+        let (mut spot, segs) = self.start(path)?;
+        if path.position.is_some() {
+            for seg in &segs {
+                spot = spot.step(seg)?;
+            }
+            return Err(match spot.value {
+                Value::Array(_) => spot.not("an object"),
+                _ => spot.not("a list"),
+            });
+        }
+        let Some((last, rest)) = segs.split_last() else {
+            return Err(format!("{} is already there", spot.name()));
+        };
+        for seg in rest {
+            spot = spot.step(seg)?;
+        }
+        match (last, spot.value) {
+            (PathStep::Key(key), Value::Object(map)) if map.contains_key(key) => Err(format!(
+                "{} is already there",
+                spot.child(last.clone(), &map[key]).name()
+            )),
+            (PathStep::Key(_), Value::Object(_)) => Ok([spot.place, vec![last.clone()]].concat()),
+            (PathStep::Key(_), _) | (PathStep::Index(_), Value::Array(_)) => {
+                Err(spot.not("an object"))
+            }
+            (PathStep::Index(_), _) => Err(spot.not("a list")),
+        }
+    }
+
     fn walk(&self, path: &Path, member: bool, empty: bool) -> Result<Vec<Spot<'a>>, String> {
         let (spot, segs) = self.start(path)?;
         let mut reached = vec![spot];
@@ -309,6 +422,11 @@ impl<'a> Env<'a> {
     fn found(&self, value: &WhenValue) -> Result<Option<&'a Value>, String> {
         match value {
             WhenValue::Value(_) => Ok(None),
+            WhenValue::Named(name) => self
+                .values
+                .get(name)
+                .map(Some)
+                .ok_or_else(|| format!("no value named {name} in tests.values")),
             WhenValue::Path(path) => match self.plain(path)? {
                 spot if spot.value.is_null() => Err(spot.not("a value")),
                 spot => Ok(Some(spot.value)),
@@ -388,11 +506,22 @@ fn picked(position: &Position, list: &str, count: usize) -> Result<usize, String
 }
 
 impl Edit {
-    fn place(&self) -> &[PathStep] {
+    pub(crate) fn place(&self) -> &[PathStep] {
         match self {
-            Edit::Becomes { path, .. } | Edit::GoesMissing { path } | Edit::Gets { path, .. } => {
-                path
-            }
+            Edit::Becomes { path, .. }
+            | Edit::GoesMissing { path }
+            | Edit::Gets { path, .. }
+            | Edit::GoesInReverseOrder { path }
+            | Edit::AppearsAs { path, .. } => path,
+        }
+    }
+
+    fn turn(&self) -> u8 {
+        match self {
+            Edit::Becomes { .. } | Edit::AppearsAs { .. } => 0,
+            Edit::Gets { .. } => 1,
+            Edit::GoesInReverseOrder { .. } => 2,
+            Edit::GoesMissing { .. } => 3,
         }
     }
 }
@@ -642,6 +771,20 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
             member,
             path,
         } => (choices, member, path, None),
+        WhenLine::GoesInReverseOrder { path } => {
+            let list = env.list(path)?;
+            return Ok(Node::Leaf(vec![vec![Edit::GoesInReverseOrder {
+                path: list.place,
+            }]]));
+        }
+        WhenLine::AppearsAs { path, value } => {
+            let value = env.value(value)?;
+            let place = env.absent(path)?;
+            return Ok(Node::Leaf(vec![vec![Edit::AppearsAs {
+                path: place,
+                value,
+            }]]));
+        }
     };
     let edit = |spot: &Spot| edit(set.as_ref(), spot);
     Ok(Node::Leaf(match choices {
@@ -655,37 +798,86 @@ fn change(when: &WhenLine, env: &Env) -> Result<Node, String> {
     }))
 }
 
-fn node<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Result<Node, String> {
-    let Some((item, rest)) = items.split_first() else {
-        return change(when, env);
-    };
-    match item {
-        ExampleForItem::Walk {
+type Placed<'w> = (usize, &'w WhenLine);
+
+fn level(items: &[ExampleForItem], line: &WhenLine) -> usize {
+    items
+        .iter()
+        .rposition(|item| {
+            let (_, alias) = item_parts(item);
+            reads(when_path(line), alias)
+                || when_value(line).is_some_and(|value| reads_value(value, alias))
+        })
+        .map_or(0, |at| at + 1)
+}
+
+fn placed<'w>(items: &[ExampleForItem], when: &'w [WhenLine]) -> Vec<Placed<'w>> {
+    when.iter().map(|line| (level(items, line), line)).collect()
+}
+
+fn made_at<'w>(lines: &[Placed<'w>], at: usize) -> impl Iterator<Item = &'w WhenLine> {
+    lines
+        .iter()
+        .filter(move |(level, _)| *level == at)
+        .map(|(_, line)| *line)
+}
+
+fn picked_spot<'a>(position: &Position, path: &Path, env: &Env<'a>) -> Result<Spot<'a>, String> {
+    let (start, segs) = env.start(path)?;
+    let list = name(&[start.place, segs].concat(), start.params);
+    let reached = env.walk(path, false, true)?;
+    let index = picked(position, &list, reached.len())?;
+    Ok(reached[index].clone())
+}
+
+fn made(mut nodes: Vec<Node>, here: &[usize], lines: &[Placed], env: &Env) -> Result<Node, String> {
+    for at in here {
+        nodes.push(change(lines[*at].1, env)?);
+    }
+    Ok(Node::All(nodes))
+}
+
+fn node<'a>(
+    items: &'a [ExampleForItem],
+    at: usize,
+    carried: &[usize],
+    lines: &[Placed],
+    env: &Env<'a>,
+) -> Result<Node, String> {
+    let here: Vec<usize> = (0..lines.len())
+        .filter(|index| carried.contains(index) || lines[*index].0 == at)
+        .collect();
+    match items.get(at) {
+        None => made(Vec::new(), &here, lines, env),
+        Some(ExampleForItem::Walk {
             choices,
             member,
             path,
             alias,
-        } => {
-            let nodes = env
-                .walk(path, *member, false)?
+        }) => {
+            let spots = env.walk(path, *member, false)?;
+            let once = matches!(choices, Choices::OneOf) || spots.len() == 1;
+            let (inner, outer): (&[usize], &[usize]) = match once {
+                true => (&here, &[]),
+                false => (&[], &here),
+            };
+            let inside = spots
                 .into_iter()
-                .map(|spot| node(rest, when, &env.bound(alias, spot)))
+                .map(|spot| node(items, at + 1, inner, lines, &env.bound(alias, spot)))
                 .collect::<Result<_, _>>()?;
-            Ok(match choices {
-                Choices::Every => Node::All(nodes),
-                Choices::OneOf => Node::Any(nodes),
-            })
+            let walked = match choices {
+                Choices::Every => Node::All(inside),
+                Choices::OneOf => Node::Any(inside),
+            };
+            made(vec![walked], outer, lines, env)
         }
-        ExampleForItem::Pick {
+        Some(ExampleForItem::Pick {
             position,
             path,
             alias,
-        } => {
-            let (start, segs) = env.start(path)?;
-            let list = name(&[start.place, segs].concat(), start.params);
-            let reached = env.walk(path, false, true)?;
-            let index = picked(position, &list, reached.len())?;
-            node(rest, when, &env.bound(alias, reached[index].clone()))
+        }) => {
+            let spot = picked_spot(position, path, env)?;
+            node(items, at + 1, &here, lines, &env.bound(alias, spot))
         }
     }
 }
@@ -704,47 +896,101 @@ fn found<'a>(value: &'a Value, place: &[PathStep]) -> Option<&'a Value> {
     })
 }
 
+fn fits_inside(outer: &Edit, inner: &Edit) -> bool {
+    if outer.place() == inner.place() {
+        return matches!(
+            (outer, inner),
+            (Edit::Gets { .. }, Edit::GoesInReverseOrder { .. })
+                | (Edit::GoesInReverseOrder { .. }, Edit::Gets { .. })
+        );
+    }
+    !matches!(outer, Edit::Becomes { .. } | Edit::GoesMissing { .. })
+}
+
+fn changed_twice(choice: &Choice) -> Option<&[PathStep]> {
+    let mut edits: Vec<&Edit> = choice.iter().collect();
+    edits.sort_by(|a, b| a.place().cmp(b.place()));
+    let mut open: Vec<&Edit> = Vec::new();
+    for edit in edits {
+        while open
+            .last()
+            .is_some_and(|outer| !edit.place().starts_with(outer.place()))
+        {
+            open.pop();
+        }
+        if let Some(outer) = open.iter().find(|outer| !fits_inside(outer, edit)) {
+            return Some(outer.place());
+        }
+        open.push(edit);
+    }
+    None
+}
+
 fn variation(input: &Value, choice: &Choice) -> Result<Variation, String> {
-    let mut places: Vec<&[PathStep]> = choice.iter().map(Edit::place).collect();
-    places.sort();
-    if let Some(pair) = places.windows(2).find(|pair| pair[1].starts_with(pair[0])) {
+    if let Some(place) = changed_twice(choice) {
         return Err(format!(
             "{} is changed more than once in one variation",
-            name(pair[0], false)
+            name(place, false)
         ));
     }
     let lost = || "a place that changes is missing".to_string();
     let mut changed = input.clone();
-    let mut removed: Vec<&[PathStep]> = Vec::new();
-    for edit in choice {
+    let mut made: Vec<&Edit> = choice.iter().collect();
+    made.sort_by(|a, b| {
+        b.place()
+            .len()
+            .cmp(&a.place().len())
+            .then(a.turn().cmp(&b.turn()))
+            .then(b.place().cmp(a.place()))
+    });
+    for edit in made {
         match edit {
             Edit::Becomes { path, value } => {
                 *at(&mut changed, path).ok_or_else(lost)? = value.clone()
             }
-            Edit::Gets { path, index, value } => at(&mut changed, path)
+            Edit::Gets { path, index, value } => {
+                let index = index - gone(choice, path, *index);
+                at(&mut changed, path)
+                    .and_then(Value::as_array_mut)
+                    .filter(|list| index <= list.len())
+                    .ok_or_else(lost)?
+                    .insert(index, value.clone())
+            }
+            Edit::GoesMissing { path } => {
+                let (last, parent) = path.split_last().ok_or_else(lost)?;
+                match (last, at(&mut changed, parent).ok_or_else(lost)?) {
+                    (PathStep::Key(key), Value::Object(map)) => {
+                        map.remove(key);
+                    }
+                    (PathStep::Index(index), Value::Array(list)) if *index < list.len() => {
+                        list.remove(*index);
+                    }
+                    _ => return Err(lost()),
+                }
+            }
+            Edit::GoesInReverseOrder { path } => at(&mut changed, path)
                 .and_then(Value::as_array_mut)
-                .filter(|list| *index <= list.len())
                 .ok_or_else(lost)?
-                .insert(*index, value.clone()),
-            Edit::GoesMissing { path } => removed.push(path),
+                .reverse(),
+            Edit::AppearsAs { path, value } => match path.split_last() {
+                Some((PathStep::Key(key), parent)) => {
+                    at(&mut changed, parent)
+                        .and_then(Value::as_object_mut)
+                        .ok_or_else(lost)?
+                        .insert(key.clone(), value.clone());
+                }
+                _ => return Err(lost()),
+            },
         }
     }
-    removed.sort();
-    for place in removed.into_iter().rev() {
-        let (last, parent) = place.split_last().ok_or_else(lost)?;
-        match (last, at(&mut changed, parent).ok_or_else(lost)?) {
-            (PathStep::Key(key), Value::Object(map)) => {
-                map.remove(key);
-            }
-            (PathStep::Index(index), Value::Array(list)) if *index < list.len() => {
-                list.remove(*index);
-            }
-            _ => return Err(lost()),
-        }
-    }
+    let (mut edits, last): (Vec<Edit>, Vec<Edit>) = choice
+        .iter()
+        .cloned()
+        .partition(|edit| !matches!(edit, Edit::GoesInReverseOrder { .. }));
+    edits.extend(last);
     Ok(Variation {
         input: changed,
-        edits: choice.clone(),
+        edits,
     })
 }
 
@@ -785,6 +1031,11 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
             member,
             path,
         } => reached(choices, *member, path, env),
+        WhenLine::GoesInReverseOrder { path } => env.list(path).map(|_| Count::of(1)),
+        WhenLine::AppearsAs { path, value } => {
+            env.found(value)?;
+            env.absent(path).map(|_| Count::of(1))
+        }
     }
 }
 
@@ -815,31 +1066,40 @@ fn when_path(when: &WhenLine) -> &Path {
     match when {
         WhenLine::Gets { path, .. }
         | WhenLine::Becomes { path, .. }
-        | WhenLine::GoesMissing { path, .. } => path,
+        | WhenLine::GoesMissing { path, .. }
+        | WhenLine::GoesInReverseOrder { path }
+        | WhenLine::AppearsAs { path, .. } => path,
     }
 }
 
 fn when_value(when: &WhenLine) -> Option<&WhenValue> {
     match when {
-        WhenLine::Gets { value, .. } | WhenLine::Becomes { value, .. } => Some(value),
-        WhenLine::GoesMissing { .. } => None,
+        WhenLine::Gets { value, .. }
+        | WhenLine::Becomes { value, .. }
+        | WhenLine::AppearsAs { value, .. } => Some(value),
+        WhenLine::GoesMissing { .. } | WhenLine::GoesInReverseOrder { .. } => None,
     }
 }
 
-fn alike(alias: &str, rest: &[ExampleForItem], when: &WhenLine) -> bool {
+fn alike(alias: &str, rest: &[ExampleForItem], inside: &[&WhenLine]) -> bool {
     let later = rest.iter().map(item_parts);
     !later.clone().any(|(path, _)| reads(path, alias))
-        && !reads(when_path(when), alias)
-        && when_value(when).is_none_or(|value| {
-            !reads_value(value, alias) || !later.clone().any(|(_, inner)| reads_value(value, inner))
+        && inside.iter().all(|line| {
+            !reads(when_path(line), alias)
+                && when_value(line).is_none_or(|value| {
+                    !reads_value(value, alias)
+                        || !later.clone().any(|(_, inner)| reads_value(value, inner))
+                })
         })
 }
 
-fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Result<Count, String> {
-    let Some((item, rest)) = items.split_first() else {
-        return leaf(when, env);
-    };
-    match item {
+fn walked_size<'a>(
+    items: &'a [ExampleForItem],
+    at: usize,
+    lines: &[Placed],
+    env: &Env<'a>,
+) -> Result<Count, String> {
+    match &items[at] {
         ExampleForItem::Walk {
             choices,
             member,
@@ -847,25 +1107,36 @@ fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Resu
             alias,
         } => {
             let spots = env.walk(path, *member, false)?;
-            if let (Some((first, others)), true) = (spots.split_first(), alike(alias, rest, when)) {
-                let inside = size(rest, when, &env.bound(alias, first.clone()))?;
-                if let Some(value) = when_value(when).filter(|value| reads_value(value, alias)) {
-                    for spot in others {
+            let inside: Vec<&WhenLine> = lines
+                .iter()
+                .filter(|(level, _)| *level > at)
+                .map(|(_, line)| *line)
+                .collect();
+            if let (Some((first, others)), true) =
+                (spots.split_first(), alike(alias, &items[at + 1..], &inside))
+            {
+                let once = size(items, at + 1, lines, &env.bound(alias, first.clone()))?;
+                for spot in others {
+                    for value in inside
+                        .iter()
+                        .filter_map(|line| when_value(line))
+                        .filter(|value| reads_value(value, alias))
+                    {
                         env.bound(alias, spot.clone()).found(value)?;
                     }
                 }
                 return Ok(match choices {
-                    Choices::Every => inside.power(spots.len()),
-                    Choices::OneOf => inside.times(&Count::of(spots.len())),
+                    Choices::Every => once.power(spots.len()),
+                    Choices::OneOf => once.times(&Count::of(spots.len())),
                 });
             }
             spots.into_iter().try_fold(
                 Count::of(usize::from(matches!(choices, Choices::Every))),
                 |total, spot| {
-                    let inside = size(rest, when, &env.bound(alias, spot))?;
+                    let each = size(items, at + 1, lines, &env.bound(alias, spot))?;
                     Ok(match choices {
-                        Choices::Every => total.times(&inside),
-                        Choices::OneOf => total.plus(&inside),
+                        Choices::Every => total.times(&each),
+                        Choices::OneOf => total.plus(&each),
                     })
                 },
             )
@@ -875,54 +1146,56 @@ fn size<'a>(items: &'a [ExampleForItem], when: &WhenLine, env: &Env<'a>) -> Resu
             path,
             alias,
         } => {
-            let (start, segs) = env.start(path)?;
-            let list = name(&[start.place, segs].concat(), start.params);
-            let reached = env.walk(path, false, true)?;
-            let index = picked(position, &list, reached.len())?;
-            size(rest, when, &env.bound(alias, reached[index].clone()))
+            let spot = picked_spot(position, path, env)?;
+            size(items, at + 1, lines, &env.bound(alias, spot))
         }
     }
 }
 
-fn count(
-    for_line: Option<&ExampleForLine>,
-    when: &WhenLine,
-    input: &Value,
-    params: &Value,
+fn size<'a>(
+    items: &'a [ExampleForItem],
+    at: usize,
+    lines: &[Placed],
+    env: &Env<'a>,
 ) -> Result<Count, String> {
-    let env = Env {
-        input,
-        params,
-        aliases: Vec::new(),
+    let walked = match at < items.len() {
+        true => walked_size(items, at, lines, env)?,
+        false => Count::of(1),
     };
+    made_at(lines, at).try_fold(walked, |total, line| Ok(total.times(&leaf(line, env)?)))
+}
+
+fn count(for_line: Option<&ExampleForLine>, when: &[WhenLine], env: &Env) -> Result<Count, String> {
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();
-    size(items, when, &env)
+    size(items, 0, &placed(items, when), env)
 }
 
 pub fn make(
     for_line: Option<&ExampleForLine>,
-    when: &WhenLine,
+    when: &[WhenLine],
     input: &Value,
     params: &Value,
+    values: &Map<String, Value>,
 ) -> Result<Vec<Variation>, String> {
     let fit = |problem: String| format!("the change doesn't fit the input: {problem}");
-    let count = count(for_line, when, input, params).map_err(fit)?;
+    let env = Env {
+        input,
+        params,
+        values,
+        aliases: Vec::new(),
+    };
+    let count = count(for_line, when, &env).map_err(fit)?;
     if count.over(MOST) {
         return Err(format!(
             "this when makes {count} variations; at most {MOST}"
         ));
     }
-    let env = Env {
-        input,
-        params,
-        aliases: Vec::new(),
-    };
     let items = for_line
         .map(|line| line.items.as_slice())
         .unwrap_or_default();
-    let node = node(items, when, &env).map_err(fit)?;
+    let node = node(items, 0, &[], &placed(items, when), &env).map_err(fit)?;
     let made: Vec<Variation> = node
         .choices()
         .iter()

@@ -95,7 +95,9 @@ pub fn missing_entry_point(names: &[&str], stderr: &str) -> Option<String> {
 pub fn no_entry_point(ergo_rego: &str, entry_point: &str) -> String {
     let message = format!("the ergo.rego at {ergo_rego} has no {entry_point}");
     if entry_point == "ergo.compile" {
-        format!("{message}; ergo test needs it, and OPA.md calls it experimental")
+        format!(
+            "{message}; ergo test needs it, and OPA.md says its output only works with the ergo.rego that made it"
+        )
     } else {
         message
     }
@@ -236,7 +238,7 @@ fn write_private(path: &std::path::Path, text: &str) -> std::io::Result<()> {
     options.open(path)?.write_all(text.as_bytes())
 }
 
-/// The query `opa eval` runs for `ergo test`: it compiles the policy once with `ergo.compile`, an entry point that OPA.md calls experimental, and builds one report per example with `ergo.report`. It is the only place the CLI uses `ergo.compile`.
+/// The query `opa eval` runs for `ergo test`: it compiles the policy once with `ergo.compile`, an entry point whose output OPA.md says only works with the ergo.rego that made it, and builds one report per example with `ergo.report`. It is the only place the CLI uses `ergo.compile`.
 pub const QUERY: &str = "[reports | compiled := data.ergo.compile(data.ergo_cli_test.policy); reports := [data.ergo.report(e.input, compiled, e.params) | e := data.ergo_cli_test.examples[_]]][0]";
 
 /// The data `opa` reads for [QUERY]: the policy, and each example's input and params in order, under `ergo_cli_test`.
@@ -268,7 +270,7 @@ fn report_problem(value: &Value, subject: &str, prefix: &str) -> Option<String> 
 /// Reads what `opa eval --format raw` printed for [QUERY] as `count` reports, or says why it can't: each must be an object with a `results` list and an `engine` that has a `name` and a `version`.
 pub fn reports(printed: &str, count: usize) -> Result<Vec<Value>, String> {
     let wrong =
-        || format!("opa printed something that isn't a report for each of the {count} examples");
+        || format!("opa printed something that isn't a report for each of the {count} runs");
     let Ok(Value::Array(reports)) = serde_json::from_str::<Value>(printed) else {
         return Err(wrong());
     };

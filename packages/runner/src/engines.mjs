@@ -2,7 +2,7 @@
 export const ENGINES = ["opa", "rust"];
 
 /** The name each engine shows. */
-export const ENGINE_LABELS = { opa: "Rego engine", rust: "Rust engine (experimental)" };
+export const ENGINE_LABELS = { opa: "Rego engine", rust: "Rust engine" };
 
 const RUST_ENGINE_NAME = "ergo-rust";
 
@@ -67,19 +67,23 @@ export const engineMessage = (engine, kind, detail = "") => {
 };
 
 /** Returns a runner that calls `run` until a call throws a `WebAssembly.RuntimeError`, which is a panic that leaves the module half way through a call. That call and every later one throw an error marked `stopped` that says to reload the page, and `run` isn't called again. Other errors reach the caller as they are. */
-export const stopOnPanic = (engine, run) => {
+export const stopOnPanic = (engine, run) => panicGuard(engine)(run);
+
+/** Returns a function that wraps functions of one Wasm module the way `stopOnPanic` wraps one, sharing what it knows: after a panic in any of them, every one of them throws the error marked `stopped`. */
+export const panicGuard = (engine) => {
   let stopped = false;
   const stop = () => Object.assign(new Error(engineMessage(engine, "stopped")), { stopped: true });
-  return (...args) => {
-    if (stopped) throw stop();
-    try {
-      return run(...args);
-    } catch (e) {
-      if (!(e instanceof WebAssembly.RuntimeError)) throw e;
-      stopped = true;
-      throw stop();
-    }
-  };
+  return (run) =>
+    (...args) => {
+      if (stopped) throw stop();
+      try {
+        return run(...args);
+      } catch (e) {
+        if (!(e instanceof WebAssembly.RuntimeError)) throw e;
+        stopped = true;
+        throw stop();
+      }
+    };
 };
 
 /** Wraps the Rust Wasm `report` function so it takes the texts of the input and the params and the policy as an object, and returns the report, or `null` when there is none. The texts stay as typed, so big numbers aren't rounded on the way in. */

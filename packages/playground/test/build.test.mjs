@@ -7,7 +7,8 @@ import { dirname, join } from "node:path";
 import { compile, parse } from "@kosli/ergo-markdown";
 import opa from "@open-policy-agent/opa-wasm";
 import { parse as parseYaml } from "yaml";
-import { layoutRows, policySheet, makeRunner, parseTime, reportTables, yamlText, reportDocument } from "../src/lib.mjs";
+import { layoutRows, policySheet, yamlText } from "../src/lib.mjs";
+import { makeRunner, parseTime, reportTables, reportDocument, makeRustRunner } from "@kosli/ergo-runner";
 import { sampleCases, readSample, opaVersionNote, sentencesGlue } from "../build.mjs";
 import { VIEWS, LABELS } from "../src/layout.mjs";
 
@@ -15,7 +16,6 @@ const withoutMessages = (report) => ({
   ...report,
   results: report.results.map(({ message, ...row }) => row),
 });
-import { makeRustRunner } from "../src/engines.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "..", "dist", "playground.html");
@@ -31,15 +31,24 @@ test("the build writes dist/playground.html", () => {
   assert.ok(html.length > 100000);
 });
 
+test("the page holds the worker's bundle as text that it doesn't run, so the single file can start the worker from it", () => {
+  const open = '<script type="text/plain" id="worker">';
+  const start = html.indexOf(open);
+  assert.ok(start >= 0);
+  const worker = html.slice(start + open.length, html.indexOf("</script>", start));
+  assert.ok(worker.length > 10000);
+  assert.ok(worker.includes("onmessage"));
+});
+
 test("the page has no script tag that ends early", () => {
-  const opens = html.match(/<script>/g).length;
+  const opens = html.toLowerCase().split("<script").length - 1;
   const closes = html.match(/<\/script>/g).length;
   assert.equal(opens, closes);
   assert.equal(html.match(/<\/script/gi).length, closes);
 });
 
 test("every placeholder was filled and the page asks nothing from the network", () => {
-  for (const p of ["__BUNDLE__", "__SAMPLES__", "__WASM__", "__RUST_WASM__", "__SENTENCES_WASM__"]) assert.ok(!html.includes(p), p);
+  for (const p of ["__BUNDLE__", "__WORKER__", "__SAMPLES__", "__WASM__", "__RUST_WASM__", "__SENTENCES_WASM__"]) assert.ok(!html.includes(p), p);
   assert.ok(!/<link /.test(html));
   assert.ok(!/<script[^>]* src=/.test(html));
 });
@@ -50,8 +59,9 @@ test("the page holds only ASCII in its samples", () => {
   assert.ok(!/[^\x00-\x7f]/.test(html.slice(start, end)));
 });
 
-test("the page says the Markdown format is experimental", () => {
-  assert.match(html, /<p class="notice" id="notice" role="note"><b>Experimental\.<\/b> The Markdown format may change or go away\. The Rust engine can give a different report from ergo\.rego\.<\/p>/);
+test("the page says the Markdown format is experimental, hidden until the address has ?markdown", () => {
+  assert.match(html, /<p class="notice" id="notice" role="note" hidden><b>Experimental\.<\/b> The Markdown format may change or go away\.<\/p>/);
+  assert.match(readFileSync(join(here, "..", "src", "main.mjs"), "utf8"), /\$\("notice"\)\.hidden = !markdown;/);
 });
 
 test("the playground says what it's for, not that a policy is a document", () => {
@@ -235,4 +245,20 @@ test("the build says which OPA it used and warns when the README tests another o
     opaVersionNote("Version: 1.21.2\n", readme),
     "Built Ergo to Wasm with OPA 1.21.2. Warning: the README says we test Ergo with OPA 1.20.2.",
   );
+});
+
+test("the Rego Wasm inside the page compiles a policy with ergo.compile, and the compiled policy gives the same report", async () => {
+  const policy = {
+    ergo_spec: /^_spec := "(v[0-9.]+(?:-dev)?)"/m.exec(readFileSync(join(casesDir, "..", "..", "..", "dist", "ergo.rego"), "utf8"))[1],
+    subjects: { item: { from: "items", identified_by: "id" } },
+    requirements: { r: { subject: "item", checks: { big: "n is at least 2" } } },
+  };
+  const loaded = await opa.loadPolicy(Buffer.from(/wasm: "([^"]+)"/.exec(html)[1], "base64"), undefined, { "time.parse_rfc3339_ns": parseTime });
+  assert.deepEqual(Object.keys(loaded.entrypoints).sort(), ["editor/compile", "editor/report"]);
+  const [{ result: compiled }] = loaded.evaluate({ policy }, "editor/compile");
+  const input = { items: [{ id: "a", n: 1 }, { id: "b", n: 3 }] };
+  const [{ result: fromCompiled }] = loaded.evaluate({ input, policy: compiled, params: {} }, "editor/report");
+  const [{ result: fromPolicy }] = loaded.evaluate({ input, policy, params: {} }, "editor/report");
+  assert.deepEqual(fromCompiled, fromPolicy);
+  assert.equal(fromPolicy.compliant, false);
 });

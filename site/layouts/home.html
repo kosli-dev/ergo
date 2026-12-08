@@ -85,6 +85,32 @@
   </div>
 </section>
 
+{{/* 02b — Examples first */}}
+<section class="section">
+  <div class="wrap">
+    <div class="declare">
+      <div class="declare__notes">
+        <h2 class="display-m">{{ partial "copy.html" $c.examples_first.title }}<br><span class="muted">{{ partial "copy.html" $c.examples_first.muted }}</span></h2>
+        <p class="declare__intro">{{ partial "copy.html" $c.examples_first.lede }}</p>
+        <ol class="notes">
+          {{- range $i, $n := $c.examples_first.notes }}
+          <li><span class="notes__n mono">{{ add $i 1 }}</span><div><h4>{{ $n.title }}</h4><p>{{ partial "copy.html" $n.body }}</p></div></li>
+          {{- end }}
+        </ol>
+        <p class="declare__intro">{{ partial "copy.html" $c.examples_first.playground }}</p>
+      </div>
+      <div class="declare__code">
+<pre class="code code--lg"><code><span class="n"># policy/policy.yaml, after the requirements</span>
+{{ htmlEscape hugo.Data.tests_example.tests }}</code></pre>
+<pre class="code code--lg"><code><span class="n">$ {{ $c.examples_first.command }}</span>
+{{- range split hugo.Data.tests_example.output "\n" }}
+{{ with findRESubmatch `^(passed|missing)(:.*)$` . 1 }}{{ $m := index . 0 }}<span class="{{ cond (eq (index $m 1) "passed") "t" "f" }}">{{ index $m 1 }}</span>{{ htmlEscape (index $m 2) }}{{ else }}{{ htmlEscape . }}{{ end }}
+{{- end }}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
 {{/* 03 — One shape */}}
 <section class="section">
   <div class="wrap">
@@ -191,7 +217,7 @@
       </li>
       {{- end }}
     </ol>
-    <p class="start__editor">{{ $c.start.editor.lead }} <a class="link" href="{{ "playground/" | relURL }}" target="_blank" rel="noopener">{{ $c.start.editor.link }} <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a> {{ $c.start.editor.note }}</p>
+    <p class="start__editor">{{ $c.start.editor.lead }} <a class="link" href="{{ "playground/" | relURL }}" target="_blank" rel="noopener">{{ $c.start.editor.link }} <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
     <div class="actions">
       <a class="btn btn--primary" href="{{ "docs/getting-started/" | relURL }}">{{ $c.start.primary }} <span aria-hidden="true">→</span></a>
       <a class="btn btn--outline" href="{{ site.Params.repo }}">{{ partial "github-icon.html" . }}{{ $c.start.secondary }}</a>

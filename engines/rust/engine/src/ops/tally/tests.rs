@@ -2681,16 +2681,482 @@ fn a_field_with_a_dot_in_front_of_a_tally_list_reads_the_items_own_field_and_not
 }
 
 #[test]
-fn a_bare_field_in_front_of_a_tally_list_named_like_a_for_alias_is_still_refused() {
-    let tree = s::parse_check("count of d of tests whose kind is \"unit\" is 2").unwrap();
+fn a_count_of_a_bare_field_named_like_a_for_alias_counts_the_kept_items() {
+    let input = json!({"things": [{"id": "t", "envs": ["passed"], "tests": [
+        {"kind": "unit"},
+        {"kind": "unit"},
+        {"kind": "e2e"},
+    ]}]});
+    let alias = Located {
+        value: &input["things"][0]["envs"][0],
+        location: Location::input_root()
+            .key("things")
+            .index(0)
+            .key("envs")
+            .index(0),
+    };
     let scope = Scope::new().with_for_alias("d");
-    let refused = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap_err();
-    assert!(
-        refused
-            .iter()
-            .any(|p| p.ends_with(crate::lower::UNSUPPORTED_SUFFIX)),
-        "{refused:?}"
+    for (sentence, cause) in [
+        (
+            "count of d of tests whose kind is \"unit\" is 2",
+            Cause::Satisfied,
+        ),
+        (
+            "count of d of tests whose kind is \"unit\" is 3",
+            Cause::Value,
+        ),
+    ] {
+        assert_eq!(
+            verdict_in(&scope, sentence, &input, &[("d", alias.clone())]).cause,
+            cause,
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn a_sum_of_a_bare_field_named_like_a_for_alias_adds_up_the_alias_once_for_each_kept_item() {
+    let input = json!({"things": [{"id": "t", "envs": [5], "tests": [
+        {"kind": "unit", "d": 1},
+        {"kind": "unit", "d": 1},
+        {"kind": "e2e", "d": 7},
+    ]}]});
+    let alias = Located {
+        value: &input["things"][0]["envs"][0],
+        location: Location::input_root()
+            .key("things")
+            .index(0)
+            .key("envs")
+            .index(0),
+    };
+    let scope = Scope::new().with_for_alias("d");
+    for (sentence, cause) in [
+        (
+            "sum of d of tests whose kind is \"unit\" is 10",
+            Cause::Satisfied,
+        ),
+        (
+            "sum of d of tests whose kind is \"unit\" is 2",
+            Cause::Value,
+        ),
+        (
+            "sum of d of tests whose kind is \"x\" is 0",
+            Cause::Satisfied,
+        ),
+    ] {
+        assert_eq!(
+            verdict_in(&scope, sentence, &input, &[("d", alias.clone())]).cause,
+            cause,
+            "{sentence}"
+        );
+    }
+}
+
+fn alias_said(sentence: &str, alias: Value) -> (Cause, String) {
+    alias_read(sentence, alias, |check, counted, ctx| {
+        (
+            crate::ops::run(check, ctx).cause,
+            clause::text(&counted_said(counted, ctx).0),
+        )
+    })
+}
+
+fn alias_read<T>(sentence: &str, alias: Value, read: impl Fn(&Check, &Counted, &Ctx) -> T) -> T {
+    let input = json!({"things": [{"id": "t", "envs": [alias], "tests": [
+        {"kind": "unit", "d": 1},
+        {"kind": "unit", "d": 1},
+        {"kind": "e2e", "d": 7},
+    ]}]});
+    let check = lowered_in(&Scope::new().with_for_alias("d"), sentence);
+    let Term::Counted(counted) = &derived_left(&check).terms[0] else {
+        panic!("{sentence} has no count or sum");
+    };
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: None,
+        aliases: [(
+            "d".to_string(),
+            Located {
+                value: &input["things"][0]["envs"][0],
+                location: Location::input_root()
+                    .key("things")
+                    .index(0)
+                    .key("envs")
+                    .index(0),
+            },
+        )]
+        .into(),
+    };
+    read(&check, counted, &ctx)
+}
+
+#[test]
+fn a_sum_of_a_field_named_like_a_for_alias_points_at_the_alias_once_and_its_kept_values_once_each()
+{
+    let inputs = alias_read(
+        "sum of d of tests whose kind is \"unit\" is 2",
+        json!(5),
+        |check, _, ctx| crate::ops::run(check, ctx).inputs,
     );
+    let at = "/things/0/envs/0".to_string();
+    let named: Vec<(&str, &Value, &[String])> = inputs
+        .iter()
+        .map(|i| (i.name.as_str(), &i.value, i.locations.as_slice()))
+        .collect();
+    assert_eq!(
+        named[..2],
+        [
+            (
+                "sum of d of tests whose kind is \"unit\"",
+                &json!(10),
+                std::slice::from_ref(&at)
+            ),
+            (
+                "d of tests whose kind is \"unit\"",
+                &json!([5, 5]),
+                [at.clone(), at.clone()].as_slice()
+            ),
+        ]
+    );
+}
+
+#[test]
+fn a_sum_of_a_field_named_like_a_for_alias_never_reads_the_kept_items_as_numbers_to_add() {
+    for sentence in [
+        "sum of d of tests whose kind is \"unit\" is 2",
+        "sum of d.n of tests whose kind is \"unit\" is 2",
+    ] {
+        let names = alias_read(sentence, json!(5), |check, _, ctx| {
+            let mut rooted = check.clone();
+            if let Check::Tally(tally) = &mut rooted
+                && let Side::Derived(derived) = &mut tally.left
+                && let Term::Counted(counted) = &mut derived.terms[0]
+            {
+                counted.path.start = path::root(false);
+            }
+            crate::ops::message::counted_root_names(&rooted, &outer_ctx(ctx))
+        });
+        assert_eq!(names, Vec::<String>::new(), "{sentence}");
+    }
+}
+
+#[test]
+fn a_sum_of_a_field_named_like_a_for_alias_says_the_alias_once_and_never_the_kept_items() {
+    let unit = "of tests whose kind is \"unit\" is 2";
+    for (field, alias, cause, said) in [
+        ("d", json!(5), Cause::Value, ""),
+        (
+            "d",
+            json!("s"),
+            Cause::Unusable,
+            "d is \"s\", which isn't a number",
+        ),
+        ("d", json!(null), Cause::Null, "d is null"),
+        (
+            "d",
+            json!([1]),
+            Cause::Unusable,
+            "d is [1], which isn't a number",
+        ),
+        ("d.n", json!({"n": 1}), Cause::Satisfied, ""),
+        ("d.n", json!({}), Cause::Absent, "d.n is missing"),
+        ("d.n", json!({"n": null}), Cause::Null, "d.n is null"),
+        (
+            "d.n",
+            json!({"n": "s"}),
+            Cause::Unusable,
+            "d.n is \"s\", which isn't a number",
+        ),
+    ] {
+        let sentence = format!("sum of {field} {unit}");
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
+fn a_that_on_a_sum_of_a_field_named_like_a_for_alias_reads_the_alias() {
+    let unit = "of tests whose kind is \"unit\"";
+    for (sentence, alias, cause) in [
+        (
+            format!("sum of d that is at least 3 {unit} is 10"),
+            json!(5),
+            Cause::Satisfied,
+        ),
+        (
+            format!("sum of d that is at least 3 {unit} is 2"),
+            json!(5),
+            Cause::Value,
+        ),
+        (
+            format!("sum of d that is at least 3 {unit} is 0"),
+            json!(2),
+            Cause::Satisfied,
+        ),
+        (
+            format!("sum of d.a that is at least 3 {unit} is 10"),
+            json!({"a": 5}),
+            Cause::Satisfied,
+        ),
+    ] {
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, String::new()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
+fn a_that_on_a_sum_of_a_field_named_like_a_for_alias_fails_on_an_alias_it_cannot_read_and_says_it_once()
+ {
+    let unit = "of tests whose kind is \"unit\" is 10";
+    for (field, alias, cause, said) in [
+        ("d", json!(null), Cause::Null, "d is null"),
+        (
+            "d",
+            json!("s"),
+            Cause::Unusable,
+            "d is \"s\", which isn't a number",
+        ),
+        (
+            "d",
+            json!([5]),
+            Cause::Unusable,
+            "d is [5], which isn't a number",
+        ),
+        ("d.a", json!({}), Cause::Absent, "d.a is missing"),
+        ("d.a", json!({"a": null}), Cause::Null, "d.a is null"),
+        (
+            "d.a",
+            json!(5),
+            Cause::NotAnObject,
+            "d is 5, which isn't an object",
+        ),
+    ] {
+        let sentence = format!("sum of {field} that is at least 3 {unit}");
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
+fn a_count_of_a_field_named_like_a_for_alias_counts_the_alias_once_for_each_kept_item() {
+    let unit = "of tests whose kind is \"unit\"";
+    for (sentence, alias, cause, said) in [
+        (
+            format!("count of d {unit} is 2"),
+            json!(5),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d {unit} is 2"),
+            json!(null),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d {unit} is 2"),
+            json!("s"),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d {unit} is 3"),
+            json!(5),
+            Cause::Value,
+            "",
+        ),
+        (
+            format!("count of d.n {unit} is 2"),
+            json!({"n": 1}),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d.n {unit} is 2"),
+            json!({"n": null}),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d.n {unit} is 2"),
+            json!({}),
+            Cause::Absent,
+            "d.n is missing",
+        ),
+        (
+            format!("count of distinct d {unit} is 1"),
+            json!(5),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of distinct d.n {unit} is 1"),
+            json!({"n": 1}),
+            Cause::Satisfied,
+            "",
+        ),
+    ] {
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
+fn a_that_on_a_count_of_or_sum_of_a_field_named_like_a_for_alias_reads_nothing_when_no_item_is_kept()
+ {
+    let none = "of tests whose kind is \"x\" is 0";
+    for (field, alias) in [
+        ("d", json!(null)),
+        ("d", json!("s")),
+        ("d", json!({})),
+        ("d", json!([5])),
+        ("d.n", json!(5)),
+        ("d.n", json!({})),
+        ("d.n", json!({"n": null})),
+    ] {
+        for kind in ["sum", "count"] {
+            let sentence = format!("{kind} of {field} that is at least 3 {none}");
+            assert_eq!(
+                alias_said(&sentence, alias.clone()),
+                (Cause::Satisfied, String::new()),
+                "{sentence} with {alias}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_that_on_a_count_of_a_field_named_like_a_for_alias_reads_the_alias() {
+    let unit = "of tests whose kind is \"unit\"";
+    for (sentence, alias, cause, said) in [
+        (
+            format!("count of d that is at least 3 {unit} is 2"),
+            json!(5),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d that is at least 3 {unit} is 2"),
+            json!(1),
+            Cause::Value,
+            "",
+        ),
+        (
+            format!("count of d that is at least 3 {unit} is 0"),
+            json!(1),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d that is at least 3 {unit} is 2"),
+            json!(null),
+            Cause::Null,
+            "d is null",
+        ),
+        (
+            format!("count of d that is at least 3 {unit} is 2"),
+            json!("5"),
+            Cause::Unusable,
+            "d is \"5\", which isn't a number",
+        ),
+        (
+            format!("count of d.a that is at least 3 {unit} is 2"),
+            json!({"a": 5}),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d.a that is at least 3 {unit} is 2"),
+            json!({}),
+            Cause::Absent,
+            "d.a is missing",
+        ),
+    ] {
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
+fn a_that_is_null_on_a_count_of_a_field_named_like_a_for_alias_counts_a_null_alias() {
+    let unit = "of tests whose kind is \"unit\"";
+    for (sentence, alias, cause, said) in [
+        (
+            format!("count of d that is null {unit} is 2"),
+            json!(null),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d that is null {unit} is 3"),
+            json!(null),
+            Cause::Value,
+            "",
+        ),
+        (
+            format!("count of d that is null {unit} is 0"),
+            json!(5),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d.n that is null {unit} is 2"),
+            json!({"n": null}),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d.n that is null {unit} is 2"),
+            json!({}),
+            Cause::Absent,
+            "d.n is missing",
+        ),
+        (
+            format!("count of d.n that is null {unit} is 2"),
+            json!(null),
+            Cause::NotAnObject,
+            "d is null, which isn't an object",
+        ),
+        (
+            format!("count of d that is null {unit} is 2"),
+            json!([null]),
+            Cause::Value,
+            "",
+        ),
+        (
+            format!("count of d that is 3 {unit} is 2"),
+            json!(null),
+            Cause::Null,
+            "d is null",
+        ),
+    ] {
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
 }
 
 #[test]
@@ -3594,5 +4060,96 @@ fn a_tally_of_a_field_of_the_items_a_whose_keeps_over_a_list_that_is_missing_nul
                 "{kept} {subject}"
             );
         }
+    }
+}
+
+#[test]
+fn a_whose_or_that_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of_is_in_reads_the_alias()
+ {
+    let scope = Scope::new().with_for_alias("x");
+    for sentence in [
+        "count of zw.k that is in $params.m named by x is at most 5",
+        "count of zw whose k is in $input.m named by x.k is at most 5",
+        "sum of zv.k that is in $params.m named by x is at most 5",
+    ] {
+        let tree = s::parse_check(sentence).unwrap();
+        let check = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap();
+        assert!(check_reads_hidden(&check, &["x"]), "{sentence}");
+    }
+}
+
+#[test]
+fn a_count_of_a_bare_field_named_like_a_for_alias_reads_that_alias() {
+    let scope = Scope::new().with_for_alias("d");
+    let check = lowered_in(&scope, "count of d of tests whose kind is \"unit\" is 2");
+    assert!(reads_derived(derived_left(&check), &["d"]));
+    assert!(!reads_derived(derived_left(&check), &["h"]));
+}
+
+fn unaliased_entries_of(sentence: &str, subject: Value) -> Vec<(String, Value, Vec<String>)> {
+    let scope = Scope::new().with_for_alias("d");
+    let Check::Tally(tally) = lowered_in(&scope, sentence) else {
+        panic!("not a tally");
+    };
+    let input = json!({"things": [subject]});
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: None,
+        aliases: BTreeMap::new(),
+    };
+    tally
+        .unaliased_entries(&ctx, &["d"])
+        .into_iter()
+        .map(|entry| (entry.name, entry.value, entry.locations))
+        .collect()
+}
+
+#[test]
+fn a_tally_whose_that_reads_the_alias_shows_its_entry_as_null_with_no_location_when_its_list_fails_before_the_that()
+ {
+    let undecided = json!({"tests": [{"kind": "unit", "e": 1}, {"kind": null, "e": 2}]});
+    let missing = json!({});
+    for (sentence, subject) in [
+        (
+            "count of e that is at least d of tests whose kind is \"unit\" is 2",
+            &undecided,
+        ),
+        (
+            "sum of e that is at least d of tests whose kind is \"unit\" is 2",
+            &undecided,
+        ),
+        (
+            "count of e that is at least d of tests whose kind is \"unit\" is 2",
+            &missing,
+        ),
+    ] {
+        let side = sentence.trim_end_matches(" is 2").to_string();
+        assert_eq!(
+            unaliased_entries_of(sentence, subject.clone()),
+            vec![(side, Value::Null, Vec::new())],
+            "{sentence} on {subject}"
+        );
+    }
+}
+
+#[test]
+fn a_tally_whose_that_reads_the_alias_shows_no_entry_when_the_that_decides_its_number() {
+    let decided = json!({"tests": [{"kind": "unit", "e": 1}, {"kind": "e2e", "e": 2}]});
+    for sentence in [
+        "count of e that is at least d of tests whose kind is \"unit\" is 2",
+        "count of d that is at least 3 of tests whose kind is \"unit\" is 2",
+        "count of e of tests whose kind is d is 2",
+    ] {
+        assert_eq!(
+            unaliased_entries_of(sentence, decided.clone()),
+            vec![],
+            "{sentence}"
+        );
     }
 }

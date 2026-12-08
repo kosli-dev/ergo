@@ -54,9 +54,9 @@ const buildWasm = () => {
     copyFileSync(join(root, "dist", "ergo.rego"), join(dir, "src", "ergo.rego"));
     writeFileSync(
       join(dir, "src", "editor.rego"),
-      "package editor\n\nimport data.ergo\n\nreport := ergo.report(input.input, input.policy, input.params)\n",
+      "package editor\n\nimport data.ergo\n\nreport := ergo.report(input.input, input.policy, input.params)\n\ncompile := ergo.compile(input.policy)\n",
     );
-    execFileSync("opa", ["build", "-t", "wasm", "-e", "editor/report", "-o", join(dir, "bundle.tar.gz"), join(dir, "src")], { stdio: "inherit" });
+    execFileSync("opa", ["build", "-t", "wasm", "-e", "editor/report", "-e", "editor/compile", "-o", join(dir, "bundle.tar.gz"), join(dir, "src")], { stdio: "inherit" });
     execFileSync("tar", ["-xzf", join(dir, "bundle.tar.gz"), "-C", dir, "/policy.wasm"], { stdio: "ignore" });
     return readFileSync(join(dir, "policy.wasm")).toString("base64");
   } finally {
@@ -90,18 +90,22 @@ export const buildPlayground = async (out = join(here, "dist", "playground.html"
   const opaWasm = join(dirname(require.resolve("@open-policy-agent/opa-wasm")), "..", "dist", "opa-wasm-browser.esm.js");
   const rust = rustGlue();
   const sentences = sentencesGlue();
-  const bundled = await build({
-    entryPoints: [join(here, "src", "main.mjs")],
-    bundle: true,
-    write: false,
-    format: "iife",
-    platform: "browser",
-    target: "es2022",
-    minify: true,
-    alias: { "@open-policy-agent/opa-wasm": opaWasm, "ergo-policy-wasm": rust.glue, "ergo-policy-sentences-wasm": sentences.glue },
-    define: { "import.meta.url": "undefined" },
-  });
-  const script = bundled.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+  const bundle = async (entry) => {
+    const bundled = await build({
+      entryPoints: [join(here, "src", entry)],
+      bundle: true,
+      write: false,
+      format: "iife",
+      platform: "browser",
+      target: "es2022",
+      minify: true,
+      alias: { "@open-policy-agent/opa-wasm": opaWasm, "ergo-policy-wasm": rust.glue, "ergo-policy-sentences-wasm": sentences.glue },
+      define: { "import.meta.url": "undefined" },
+    });
+    return bundled.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+  };
+  const script = await bundle("main.mjs");
+  const worker = await bundle("worker.mjs");
   const samples = Object.fromEntries(Object.entries(sampleCases).map(([name, dir]) => [name, readSample(dir)]));
   const template = readFileSync(join(here, "src", "index.template.html"), "utf8");
   const html = template
@@ -109,6 +113,7 @@ export const buildPlayground = async (out = join(here, "dist", "playground.html"
     .replace("__WASM__", () => buildWasm())
     .replace("__RUST_WASM__", () => rust.bytes)
     .replace("__SENTENCES_WASM__", () => sentences.bytes)
+    .replace("__WORKER__", () => worker)
     .replace("__BUNDLE__", () => script);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);

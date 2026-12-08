@@ -626,34 +626,20 @@ _m_tally_keyed_base(subj, side) := {"faults": fs, "paths": _m_keyed_fault_paths(
 	whose := object.get(side, "whose", null)
 	is_array(whose)
 	_whose_reads_keyed_root(whose)
-	fs := _once([x[2] | some x in sort([[i, f.text, f] |
-		some c in whose
-		object.get(c, "op", null) in {"compare", "compare_time"}
-		some p in [object.get(c, "left", null), object.get(c, "right", null)]
-		_keyed_root_path(p)
-		f := _keyed_root_fault(subj, p)
-		some i, st in _cause_precedence
-		st == f.cause
-	])])
+	fs := _keyed_root_faults(subj, whose)
 	fs != []
 }
 
 _m_keyed_fault_paths(subj, whose) := {p |
 	some c in whose
-	object.get(c, "op", null) in {"compare", "compare_time"}
-	some p in [object.get(c, "left", null), object.get(c, "right", null)]
+	some p in _keyed_cond_paths(c)
 	_keyed_root_path(p)
 	_keyed_root_fault(subj, p)
 }
 
 _whose_reads_keyed_root(whose) if {
 	some c in whose
-	some p in [object.get(c, "left", null), object.get(c, "right", null)]
-	is_array(p)
-	count(p) > 2
-	last := p[count(p) - 1]
-	is_object(last)
-	"named_by_field" in object.keys(last)
+	some p in _keyed_cond_paths(c)
 	_keyed_root_path(p)
 }
 
@@ -785,7 +771,7 @@ _m_keyed_operand_part(o, item) := [[o.operand, _m_cond_message(o.stand, item, o.
 
 else := []
 
-_m_keyed_key_part(c, o, item, f) := [_keyed_key(item, c[f][count(c[f]) - 1])] if {
+_m_keyed_key_part(c, o, item, f) := [_keyed_key(item, _keyed_item_step(c[f]))] if {
 	some i, g in o.sides
 	g == f
 	o.keys[i] != "satisfied"

@@ -10,6 +10,8 @@ pub(crate) const SORTED_IN_WHEN: &str = "a when line takes no sorted by";
 pub(crate) const IF_ANY_IN_WHEN: &str = "a when line takes no if any";
 pub(crate) const GETS_CHOICES: &str =
     "gets takes no every or one of: to add to lists inside lists, put them on the for line";
+pub(crate) const REVERSE_CHOICES: &str = "goes in reverse order takes no every or one of: to reverse lists inside lists, put them on the for line";
+pub(crate) const APPEARS_CHOICES: &str = "appears as takes no every or one of: to add a field to objects inside lists, put them on the for line";
 
 pub(crate) const SOME_IN_FOR: &str = "in an example's for line, write one of instead of some";
 pub(crate) const WHOSE_IN_FOR: &str =
@@ -23,6 +25,15 @@ pub(crate) const EXAMPLE_ITEM_START: &str =
     r#"an item starts with "every", "one of" or a position, like "last of""#;
 
 pub(crate) type Words = Vec<&'static str>;
+
+fn takes_no_choices(line: &WhenLine) -> Option<&'static str> {
+    match line {
+        WhenLine::Gets { .. } => Some(GETS_CHOICES),
+        WhenLine::GoesInReverseOrder { .. } => Some(REVERSE_CHOICES),
+        WhenLine::AppearsAs { .. } => Some(APPEARS_CHOICES),
+        WhenLine::Becomes { .. } | WhenLine::GoesMissing { .. } => None,
+    }
+}
 
 fn refused_whose(whose: &Chain<Condition>, that: &'static str, word: &'static str) -> Words {
     match chain_items(whose).first() {
@@ -51,6 +62,12 @@ impl Parser {
                 .into_iter()
                 .map(|(path, j)| (WhenValue::Path(path), j)),
         );
+        if let Some(j) = self.lead(i, "the value") {
+            match self.bare_key(j) {
+                Some((name, end)) => out.push((WhenValue::Named(name), end)),
+                None => self.expect(j, "a name"),
+            }
+        }
         out
     }
 
@@ -93,6 +110,19 @@ impl Parser {
                 out.push((line, end));
             }
         }
+        if let Some(end) = self.words(k, "goes in reverse order") {
+            let line = WhenLine::GoesInReverseOrder { path: path.clone() };
+            out.push((line, end));
+        }
+        if let Some(j) = self.lead(k, "appears as") {
+            for (value, end) in self.when_value(j) {
+                let line = WhenLine::AppearsAs {
+                    path: path.clone(),
+                    value,
+                };
+                out.push((line, end));
+            }
+        }
         out
     }
 
@@ -109,7 +139,7 @@ impl Parser {
                     reads.extend(
                         self.change(end, Some(choices), member, &path)
                             .into_iter()
-                            .filter(|(line, _)| !matches!(line, WhenLine::Gets { .. })),
+                            .filter(|(line, _)| takes_no_choices(line).is_none()),
                     );
                 }
             }
@@ -137,11 +167,12 @@ impl Parser {
                         for (if_any, n) in self.if_any_opt(s) {
                             for (line, end) in self.change(n, choices, member, &path) {
                                 let mut refused = words.clone();
-                                if choices.is_some() && matches!(line, WhenLine::Gets { .. }) {
+                                if let (Some(_), Some(message)) = (choices, takes_no_choices(&line))
+                                {
                                     if path.position.is_some() {
                                         refused.push(crate::rules::WHEN_POSITION);
                                     }
-                                    refused.push(GETS_CHOICES);
+                                    refused.push(message);
                                 }
                                 if distinct {
                                     refused.push(DISTINCT_IN_WHEN);

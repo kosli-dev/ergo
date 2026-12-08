@@ -2427,7 +2427,8 @@
     "cases": [
       {
         "description": "fails as unusable on an item that isn't text, though no item is checked",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "text.not_text.root"],
+        "shown": ["text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": [], "ys": [1, "a"]}]},
         "results": [
           {
@@ -2489,7 +2490,8 @@
       },
       {
         "description": "fails as null on a null item, though no item is checked",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "text.not_text.root"],
+        "shown": ["text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": [], "ys": ["a", null]}]},
         "results": [
           {
@@ -2558,7 +2560,7 @@
     "cases": [
       {
         "description": "fails as null, though no item is checked",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": []}]},
         "results": [
           {
@@ -2703,7 +2705,7 @@
     "cases": [
       {
         "description": "fails as null on an empty list, though no item is checked",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": []}]},
         "results": [
           {
@@ -3214,7 +3216,7 @@
       },
       {
         "description": "says the list first, then each item whose own value can't be compared, in list order",
-        "rules": ["text.not_text", "message.items", "problems.all_said", "problems.item_order"],
+        "rules": ["text.not_text", "message.items", "problems.all_said", "problems.item_order", "text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": [{"v": "a"}, {"v": 5}, {}, {"v": null}]}]},
         "results": [
           {
@@ -3742,7 +3744,7 @@
     "cases": [
       {
         "description": "says the list once, before any item, as the plain check does",
-        "rules": ["text.not_text", "problems.same_path", "problems.where_said"],
+        "rules": ["text.not_text", "problems.same_path", "problems.where_said", "text.not_text.root"],
         "input": {"things": [{"id": "t1", "x": "a", "xs": [{"v": "a"}, {"v": "b"}], "ys": ["A", 3]}]},
         "results": [
           {
@@ -4364,7 +4366,7 @@
       },
       {
         "description": "names each item whose own value isn't text or is missing after the list",
-        "rules": ["text.not_text", "message.items", "problems.all_said"],
+        "rules": ["text.not_text", "message.items", "problems.all_said", "text.not_text.root"],
         "input": {"things": [{"id": "t1", "x": "a", "xs": [{"v": 5}, {"v": "a"}, {}], "ys": ["A", 3]}]},
         "results": [
           {
@@ -8078,7 +8080,8 @@
     "cases": [
       {
         "description": "is said first, and the item after it with its own cause",
-        "rules": ["text.not_text", "problems.all_said"],
+        "rules": ["text.not_text", "problems.all_said", "text.not_text.root"],
+        "shown": ["text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": [{}], "ys": ["a", null]}]},
         "results": [
           {
@@ -8774,6 +8777,7 @@
       {
         "description": "walks the subject and names the item of the field that isn't text",
         "rules": ["text.not_text", "walk.start", "walk.right.fail"],
+        "shown": ["text.not_text"],
         "input": {"things": [[{"states": ["A"]}, {"states": ["b", 3]}]]},
         "results": [
           {
@@ -8852,6 +8856,7 @@
       {
         "description": "walks the subject and passes when an item of the field is the prepared text",
         "rules": ["text.ignoring", "walk.start", "walk.right"],
+        "shown": ["walk.right"],
         "input": {"things": [[{"states": ["A"]}, {"states": ["b"]}]]},
         "results": [
           {
@@ -8889,6 +8894,7 @@
       {
         "description": "walks the subject and fails as value when no item of the field is the prepared text",
         "rules": ["text.ignoring", "walk.start", "walk.right"],
+        "shown": ["walk.right", "text.ignoring"],
         "input": {"things": [[{"states": ["B"]}, {"states": ["b"]}]]},
         "results": [
           {
@@ -10869,6 +10875,7 @@
       {
         "description": "gives the list the outcome unusable when an item is a number",
         "rules": ["text.not_text", "value.refs", "row.parts"],
+        "shown": ["text.not_text"],
         "input": {"things": [{"id": "t1", "x": "A"}], "ls": ["a", 3]},
         "results": [
           {
@@ -10958,6 +10965,7 @@
       {
         "description": "gives the list the outcome unusable when an item is null",
         "rules": ["text.not_text", "value.refs", "row.parts"],
+        "shown": ["text.not_text"],
         "input": {"things": [{"id": "t1", "x": "A"}], "ls": ["a", null]},
         "results": [
           {
@@ -11133,6 +11141,7 @@
       {
         "description": "gives the list the outcome usable when every item is text",
         "rules": ["text.ignoring", "value.refs"],
+        "shown": ["text.ignoring"],
         "input": {"things": [{"id": "t1", "x": "A"}], "ls": ["a"]},
         "results": [
           {
@@ -11189,7 +11198,7 @@
     "cases": [
       {
         "description": "fails with the worst cause of the items of the list and says only them",
-        "rules": ["text.not_text", "tally.walk", "walk.start"],
+        "rules": ["text.not_text", "tally.walk", "walk.start", "text.not_text.root"],
         "input": [{"id": "t1", "xs": [], "ok": ["a"]}, {"id": "t2", "xs": [], "ok": ["B", 3]}],
         "results": [
           {

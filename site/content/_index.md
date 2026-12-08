@@ -58,6 +58,20 @@ declaration:
     - title: Test the values
       body: "A requirement names its subject, and its `checks` are the rules each one must pass, each written as a sentence. ==ergo== does the looping, the evaluation and the report."
 
+examples_first:
+  title: Write the examples first.
+  muted: (experimental)
+  lede: Write what the report must say before you write the checks. The outcome lines use the report's own words, so whoever owns the control can read them and confirm they say what was meant. `ergo test` runs them and names every check that no example shows failing or passing.
+  notes:
+    - title: Say what must happen
+      body: "Whoever owns the control writes each outcome line, like `deployment d-2 fails approved`."
+    - title: Add the inputs
+      body: "The engineer writes the inputs and the checks. `ergo test` fails when an outcome line doesn't match the report."
+    - title: See what no example shows
+      body: "No example here has a deployment that passes `approved`, so `ergo test` prints one `missing:` line and exits 1."
+  playground: In the playground the examples run as you type, and "Try other inputs" looks for checks that depend on order or counts.
+  command: ergo test policy.yaml
+
 shape:
   title: One report format.
   muted: Every policy.
@@ -89,13 +103,12 @@ manifesto:
 architecture:
   title: One language.
   muted: Two engines.
-  lede: Two engines can run your policies, and both follow the same spec. `ergo.rego` runs on Open Policy Agent, so it runs wherever OPA does. The Rust engine runs in the `ergo` CLI and in the playground in your browser, and is still experimental. Both pass every case in the spec.
+  lede: Two engines can run your policies, and both follow the same spec. `ergo.rego` runs on Open Policy Agent, so it runs wherever OPA does. The Rust engine runs in the `ergo` CLI and in the playground in your browser. Both pass every case in the spec.
   engines:
     - name: ergo.rego
       runs: runs on OPA
       opa: true
     - name: Rust engine
-      note: (experimental)
       runs: runs in the ergo CLI and the playground
 
 vocabulary:
@@ -140,7 +153,6 @@ start:
   editor:
     lead: "Or try it in the browser, with nothing to install:"
     link: the playground
-    note: (experimental)
   primary: Read the walkthrough
   secondary: GitHub
 

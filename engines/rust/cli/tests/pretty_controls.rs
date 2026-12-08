@@ -148,37 +148,55 @@ fn a_message_from_an_engine_with_escape_codes_reaches_the_terminal_only_as_visib
 }
 
 #[test]
-fn the_terminal_form_of_test_escapes_names_problems_warnings_and_the_engine_line() {
+fn the_terminal_form_of_test_escapes_names_problems_missing_checks_and_the_engine_line() {
     let policy = write("test", "policy.yaml", &POLICY.replace("{{spec}}", SPEC));
+    let passing = write(
+        "test",
+        "passing.yaml",
+        &POLICY.replace("{{spec}}", SPEC).replace(
+            "- deployment d1 passes approved",
+            r#"- "deployment d1 fails approved\e]0;title\a""#,
+        ),
+    );
     let ergo_rego = write("test", "ergo.rego", "package ergo\n");
     let opa = fake_opa("test", &format!("[{}]", hostile_report()));
-    for extra in [
-        vec!["--color", "always", "--show", "all"],
-        vec![
-            "--color",
-            "always",
-            "--show",
-            "all",
-            "--engine",
-            "rego",
-            "--ergo-rego",
-            &ergo_rego,
-        ],
+    for (file, extra) in [
+        (&passing, vec!["--color", "always", "--show", "all"]),
+        (
+            &policy,
+            vec![
+                "--color",
+                "always",
+                "--show",
+                "all",
+                "--engine",
+                "rego",
+                "--ergo-rego",
+                &ergo_rego,
+                "--vary",
+                "none",
+            ],
+        ),
     ] {
-        let mut args = vec!["test", policy.as_str()];
+        let mut args = vec!["test", file.as_str()];
         args.extend(extra.iter().copied());
         let text = out(&ergo(&args, &[("ERGO_OPA", &opa)]));
         assert!(only_colour_codes(&text), "{text:?}");
         assert!(!text.contains('\r') && !text.contains('\u{7}'), "{text:?}");
         assert!(text.contains("an example\\u{1b}[2J"), "{text:?}");
-        assert!(
-            text.contains(
-                "no example shows approved\\u{1b}]0;title\\u{7} of done\\u{1b}[2J failing"
-            ),
-            "{text:?}"
-        );
         if extra.contains(&"--engine") {
             assert!(text.starts_with("engine: e\\u{1b}[2J 1\n"), "{text:?}");
+            assert!(
+                text.contains("no requirement is called done\\u{1b}[2J"),
+                "{text:?}"
+            );
+        } else {
+            assert!(
+                text.contains(
+                    "no example shows approved\\u{1b}]0;title\\u{7} of done\\u{1b}[2J passing"
+                ),
+                "{text:?}"
+            );
         }
     }
 }
@@ -191,6 +209,7 @@ fn test_on_a_terminal_without_colour_writes_no_escape_byte_at_all() {
         stdout: true,
         no_color: false,
         locale: Some("en_US.UTF-8".to_string()),
+        truecolor: false,
     };
     let arguments: Vec<String> = ["test", &policy, "--color", "never", "--show", "all"]
         .iter()

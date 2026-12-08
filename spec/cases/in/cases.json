@@ -8946,6 +8946,7 @@
       {
         "description": "fails as value and says the empty list once when the list is empty",
         "rules": ["walk.right", "compare.list", "sentence.phrase.one_of", "walk.right.fail"],
+        "shown": ["walk.right.fail"],
         "input": {"sbom": {"components": []}, "repos": [{"id": "r1", "deps": [{"name": "click", "n": 2}]}]},
         "results": [
           {
@@ -12766,7 +12767,7 @@
     "cases": [
       {
         "description": "the assertion lists the sum or the count and the row lists the walked list",
-        "rules": ["row.parts", "walk.right", "compare.list"],
+        "rules": ["row.parts", "walk.right", "compare.list", "row.parts.inputs", "row.parts.lists"],
         "input": {"repos": [{"id": "t1", "lock": {"pkgs": [{"n": 1}, {"n": 2}]}, "lockfile": {"pkgs": [{"n": 5}]}}]},
         "results": [
           {
@@ -13905,6 +13906,7 @@
       {
         "description": "names the value that isn't a list in the item where the read stopped",
         "rules": ["walk.right.fail"],
+        "shown": ["walk.right.fail"],
         "input": {"things": [{"id": "a", "l": [{"o": [["a"]]}, {"o": {"x": 1}}]}]},
         "results": [
           {

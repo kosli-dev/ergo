@@ -5,7 +5,7 @@
     "name": "ergo-rego",
     "version": "ergo.rego's version"
   },
-  "ergo": "v0.9-dev",
+  "ergo": "v0.10-dev",
   "meta": {},
   "requirements": {
     "release": {

@@ -48,7 +48,7 @@ fn every_example_of_cli_md_passes_or_fails_the_same_way_and_prints_the_same_fail
         return;
     };
     let policies = cli_md_policies();
-    assert_eq!(policies.len(), 3);
+    assert_eq!(policies.len(), 12);
     let dir = std::env::temp_dir().join(format!("ergo-policy-cli-agree-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let environment = Environment {

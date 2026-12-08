@@ -132,15 +132,34 @@ test_an_every_or_some_reads_an_alias_key_of_its_whose_before_any_item_so_an_empt
 		[{"k": 3}, "unusable", "x is {\"k\": 3}, which isn't text"],
 		[null, "null", "x is null"],
 	] {
-		every check in [
-			{"op": "every", "path": ["es"], "if_any": true, "whose": whose, "check": {"op": "present", "path": ["x"]}},
-			{"op": "some", "path": ["es"], "if_any": false, "whose": whose, "check": {"op": "present", "path": ["x"]}},
+		every pair in [
+			[{"op": "every", "path": ["es"], "if_any": true, "whose": whose, "check": {"op": "present", "path": ["x"]}}, [c[2]]],
+			[{"op": "some", "path": ["es"], "if_any": false, "whose": whose, "check": {"op": "present", "path": ["x"]}}, [c[2], "es is []"]],
 		] {
-			r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "x": c[0]}}
+			r := ergo._walk_row(pair[0], subj) with input as {"ergo/names": {"ergo/subject": subj, "x": c[0]}}
 			r.cause == c[1]
-			[m.text | some m in r.root_msgs] == [c[2]]
+			[m.text | some m in r.root_msgs] == pair[1]
 		}
 	}
+}
+
+test_an_every_or_some_reads_a_subject_key_of_its_whose_before_any_item_and_still_says_an_empty_list_without_if_any if {
+	every c in [
+		[{}, "absent", "pr.key is missing"],
+		[{"key": null}, "null", "pr.key is null"],
+		[{"key": 3}, "unusable", "pr.key is 3, which isn't text"],
+	] {
+		pr := object.union({"tests": []}, c[0])
+		_subject_keyed_said("every", true, pr) == {"cause": c[1], "message": c[2]} with input as {"ergo/names": {"ergo/subject": pr}}
+		every op in ["every", "some"] {
+			_subject_keyed_said(op, false, pr) == {"cause": c[1], "message": concat("; ", [c[2], "tests is []"])} with input as {"ergo/names": {"ergo/subject": pr}}
+		}
+	}
+}
+
+_subject_keyed_said(op, if_any, subj) := {"cause": r.cause, "message": ergo._m_walk_outcome(check, subj, r).message} if {
+	check := {"check": {"op": "present", "path": ["x"]}, "if_any": if_any, "op": op, "path": ["tests"], "whose": [{"op": "equals", "path": ["m", {"named_by_field": "\u0003pr\u0003key"}], "value": 1}]}
+	r := ergo._walk_row(check, subj)
 }
 
 test_a_walk_lists_its_failed_items_in_list_order_even_when_a_later_item_failed_on_a_read_outside_it if {
@@ -370,4 +389,42 @@ test_a_quoted_field_that_starts_with_a_dollar_fails_on_a_key_that_cant_be_read_a
 		bare := _kept_row_on(`every m named by key of tests whose kind is "unit" is 1`, subj, {})
 		quoted.cause == bare.cause
 	}
+}
+
+test_each_item_the_whose_keeps_reads_the_field_in_front_of_the_list_from_itself_along_the_steps_of_the_field if {
+	every pair in [
+		[`every status of tests whose kind is "unit" is "passed"`, ["status"]],
+		[`every v.n of tests whose kind is "unit" exists`, ["v", "n"]],
+		[`every "$c".sha of tests whose kind is "unit" is "ok"`, [{"literal": "$c"}, "sha"]],
+	] {
+		check := ergo._rooted(ergo._s_written_check(pair[0]))
+		ergo._walk_field_source(check) == {"from": "item", "path": check.path, "steps": pair[1]}
+	}
+}
+
+_aliased_kept_row(line, text, subj, names) := r if {
+	check := ergo._rooted(ergo._s_written_check({"for": line, "assert": text}).checks[0])
+	r := ergo._walk_row(check, subj) with data.ergo_document as {} with data.ergo_params as {} with input as {"ergo/names": names}
+}
+
+test_each_item_the_whose_keeps_reads_the_field_in_front_of_the_list_from_the_for_alias_of_the_same_name if {
+	subj := {"envs": [{"sha": "ok"}], "prs": [{"state": "merged", "commits": {"sha": "bad"}}, {"state": "open"}], "tests": [{"kind": "unit", "e": "failed"}, {"kind": "e2e"}]}
+	at := {"names": {"e": "~~/envs/0", "commits": "~~/envs/0"}}
+	bare := _aliased_kept_row("every envs as e", `every e of tests whose kind is "unit" is "passed"`, subj, {"ergo/subject": subj, "e": "passed", "$at": at})
+	bare.cause == "satisfied"
+	dotted := _aliased_kept_row("every envs as commits", `every commits.sha of prs whose state is "merged" is "ok"`, subj, {"ergo/subject": subj, "commits": {"sha": "ok"}, "$at": at})
+	dotted.cause == "satisfied"
+}
+
+test_a_field_in_front_of_the_list_read_from_the_for_alias_lists_no_entry_because_an_alias_value_is_never_listed if {
+	subj := {"envs": [{"sha": "ok"}], "prs": [{"state": "merged", "commits": {"sha": "bad"}}], "tests": [{"kind": "unit", "e": "failed"}]}
+	at := {"names": {"e": "~~/envs/0", "commits": "~~/envs/0"}}
+	bare := _aliased_kept_row("every envs as e", `every e of tests whose kind is "unit" is "passed"`, subj, {"ergo/subject": subj, "e": "passed", "$at": at})
+	[i | some i in bare.inputs; i.name == `e of tests whose kind is "unit"`] == []
+	dotted := _aliased_kept_row("every envs as commits", `every commits.sha of prs whose state is "merged" is "ok"`, subj, {"ergo/subject": subj, "commits": {"sha": "ok"}, "$at": at})
+	[i | some i in dotted.inputs; i.name == `commits.sha of prs whose state is "merged"`] == []
+}
+
+test_an_item_that_carries_an_alias_location_is_located_there_and_not_from_the_trail if {
+	ergo._walk_at({"trail": [{"a": "$input.xs", "c": ["xs"], "v": []}]}, {"c": ["xs", 0, "v"], "v": 1, "alias_at": "$input.ys[0].v"}) == "$input.ys[0].v"
 }

@@ -43880,7 +43880,7 @@
     "cases": [
       {
         "description": "has one entry, whose message joins its two clauses with ; in the order the row says them",
-        "rules": ["subjects.failed_items", "subjects.every.broken", "message.join", "row.parts", "subjects.every.broken.failures"],
+        "rules": ["subjects.failed_items", "subjects.every.broken", "message.join", "row.parts", "subjects.every.broken.failures", "row.parts.message"],
         "input": {"p0": [{"p1": [{"p2": [{"status": "ok"}]}]}, {"p1": 3}]},
         "results": [
           {

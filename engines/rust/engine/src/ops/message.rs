@@ -2050,9 +2050,7 @@ fn root_reads_with(
         vec![Clause::root(&name::name(root), cause, text.to_string())]
     };
     for (at, check) in checks.iter().enumerate() {
-        if matches!(check, Check::Present(_)) {
-            continue;
-        }
+        let present = matches!(check, Check::Present(_));
         let mut paths = check.paths();
         paths.extend(super::walk::listed_refs(check));
         for path in paths {
@@ -2064,7 +2062,7 @@ fn root_reads_with(
                     roots.push(((**field).clone(), true));
                 }
             }
-            if reads_from_a_root(path) {
+            if !present && reads_from_a_root(path) {
                 roots.push((path.clone(), false));
             }
             for (root, is_key) in roots {
@@ -2124,7 +2122,9 @@ fn root_reads_with(
                     continue;
                 }
                 let read = path::read(&root, ctx);
-                if let Some(cause) = read.outcome.cause() {
+                if let Some(cause) = read.outcome.cause()
+                    && !alias_passes_is_null(check, &root, &read)
+                {
                     let text = root_text(&root, ctx, cause);
                     if refs_first.iter().any(|first| std::ptr::eq(*first, *check))
                         && !is_key
@@ -2187,6 +2187,14 @@ fn root_reads_with(
         })
         .collect();
     Some((worst, reads))
+}
+
+fn alias_passes_is_null(check: &Check, root: &Path, read: &path::Read) -> bool {
+    matches!(check, Check::Equals(equals)
+        if equals.value.is_null()
+            && equals.path == *root
+            && matches!(root.start, Start::Alias(_))
+            && read.value.is_some_and(Value::is_null))
 }
 
 pub fn walked_root_clauses(checks: &[&Check], ctx: &Ctx) -> Vec<Clause> {
@@ -2464,7 +2472,7 @@ fn counted_roots(check: &Check, ctx: &Ctx) -> Vec<(String, Vec<(Cause, String)>)
                     .iter()
                     .filter_map(|term| match term {
                         tally::Term::Counted(counted) => {
-                            Some((&counted.path, counted.kind == tally::Kind::Sum))
+                            Some((&counted.path, counted.adds_its_list()))
                         }
                         _ => None,
                     })

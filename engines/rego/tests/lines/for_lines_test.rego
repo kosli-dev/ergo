@@ -119,6 +119,23 @@ test_a_for_line_reads_its_roots_once_for_the_line_and_for_each_sentence if {
 	_said_parts_match("every xs as x", ["count of x.ys whose k is $params.k is 1", "every x.ys whose n is $params.n exists"], {"xs": [{"ys": [{"k": 1}]}]}, {})
 }
 
+test_a_for_line_says_a_subject_key_of_its_second_whose_that_isnt_text_among_the_roots_it_read if {
+	every row in [
+		["every xs as x, every tests whose v equals x.m named by k, if any, as t", [{"v": 1}]],
+		["every xs as x, first of tests whose v equals x.m named by k as t", [{"v": 1}]],
+		["every xs as x, first of tests whose v equals x.m named by k as t", []],
+	] {
+		every pair in [[3, "pr.key is 3, which isn't text"], [true, "pr.key is true, which isn't text"], [{"o": 1}, `pr.key is {"o": 1}, which isn't text`]] {
+			subj := {"key": pair[0], "xs": [{}], "tests": row[1]}
+			names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+			check := _subject_written({"for": row[0], "assert": "t exists"})
+			parts := ergo._for_said_parts(check, subj) with input as names
+			["unusable", pair[1]] in parts.all
+			parts.all == ergo._walk_root_said(check, subj) with input as names
+		}
+	}
+}
+
 test_a_for_row_hands_the_roots_it_read_to_its_message if {
 	check := ergo._s_written_check({"for": "every tests as t", "assert": ["t.ok is true", "approved_by is a non-empty string"]})
 	subj := {"tests": [{"ok": false}]}
@@ -347,6 +364,27 @@ test_an_item_a_count_whose_cant_decide_over_the_first_lines_alias_is_said_for_ea
 	}
 }
 
+test_the_first_lines_alias_of_the_wrong_type_on_the_right_of_a_count_whose_is_said_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+	every c in [
+		["count of zw whose k is at most y.rv is at most x.n", {"o": 1}, [["unusable", [`item 1 of ys: y.rv is {"o": 1}, which isn't a number`]]]],
+		["count of zw whose k is at most y.rv is at most x.n", "s", [["unusable", [`item 1 of ys: y.rv is "s", which isn't a number`]]]],
+		["sum of zw.k that is at most y.rv is at most x.n", {"o": 1}, [["unusable", [`item 1 of ys: y.rv is {"o": 1}, which isn't a number`]]]],
+		["count of zw whose k starts with y.rv is at most x.n", {"o": 1}, [["unusable", [`item 1 of ys: y.rv is {"o": 1}, which isn't text`]]]],
+		["count of zw whose k is in y.rv is at most x.n", "s", [["unusable", [`item 1 of ys: y.rv is "s", which isn't a list`]]]],
+		["count of zw whose k is at most y.rv is at most x.n", null, [["null", ["item 1 of ys: y.rv is null"]]]],
+		["count of zw whose k is at most y.rv is at most x.n", 1, []],
+	] {
+		check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": c[0]})
+		subj := {"ys": [{"rv": c[1]}], "xs": [], "zw": [{"k": 1}, {"k": 2}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[2] with input as {"ergo/names": names}
+	}
+	check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": "count of zw whose k is at most y.rv is at most x.n"})
+	subj := {"ys": [{}], "xs": [], "zw": [{"k": 1}, {"k": 2}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["absent", ["item 1 of ys: y.rv is missing"]]] with input as {"ergo/names": names}
+}
+
 test_a_sentence_that_reads_the_first_alias_still_says_the_missing_second_list_for_each_item_beside_the_key_of_the_second_lines_whose if {
 	line := "every xs as x, every es whose zz is m named by x as e"
 	every c in [
@@ -456,4 +494,113 @@ test_a_path_a_plus_adds_is_left_to_the_params_when_they_arent_an_object if {
 	check := ergo._s_written_check({"for": "every rs as r", "assert": "count of xs is r.n plus $params.q"})
 	not ["$$params", "q"] in ergo._for_read_paths(check.checks[0]) with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
 	ergo._for_tally_texts(check.checks[0]) == [] with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
+}
+
+test_a_sentence_key_from_the_first_lines_alias_is_said_on_the_row_and_not_under_an_item_when_the_second_list_is_empty if {
+	check := ergo._s_written_check({"for": "every ks as k, every xs, if any, as m", "assert": "m.t named by k is 1"})
+	subj := {"ks": [3], "xs": []}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "k", 3, "/ks/0")
+	ergo._for_inner_result(check, subj, names, [], [], "satisfied").passed
+	[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["unusable", ["item 1 of ks: k is 3, which isn't text"]]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
+
+test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+	every line in ["every ys as y, every xs, if any, as x", "every ys as y, every xs as x"] {
+		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
+		every c in [
+			[3, [["unusable", ["item 1 of ys: y is 3, which isn't text"]]]],
+			[null, [["null", ["item 1 of ys: y is null"]]]],
+			[{"o": 1}, [["unusable", [`item 1 of ys: y is {"o": 1}, which isn't text`]]]],
+			["a", []],
+		] {
+			subj := {"ys": [c[0]], "xs": [], "zw": [{"k": 1}]}
+			names := {"ergo/subject": subj, "$at": {"names": {}}}
+			[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
+		}
+	}
+}
+
+test_a_count_whose_key_from_the_first_lines_alias_is_left_to_the_items_when_the_whose_of_the_second_list_fails_one_condition_and_leaves_another_undecided if {
+	check := ergo._s_written_check({"for": "every ys as y, every xs whose v is 1 and whose w is 1, if any, as x", "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
+	subj := {"ys": [3], "xs": [{"v": 2}], "zw": [{"k": 1}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_second_has_items(check, subj) with input as {"ergo/names": names}
+	[x | some x in ergo._for_second_roots(check, subj)] == [] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
+}
+
+test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_first_list_when_the_whose_of_the_second_list_leaves_no_item if {
+	every line in ["every ys as y, every xs whose v is 1, if any, as x", "some ys as y, every xs whose v is 1, if any, as x"] {
+		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
+		every c in [
+			[3, [["unusable", ["item 1 of ys: y is 3, which isn't text"]]]],
+			[null, [["null", ["item 1 of ys: y is null"]]]],
+			[{"o": 1}, [["unusable", [`item 1 of ys: y is {"o": 1}, which isn't text`]]]],
+			["a", []],
+		] {
+			subj := {"ys": [c[0]], "xs": [{"v": 2}], "zw": [{"k": 1}]}
+			names := {"ergo/subject": subj, "$at": {"names": {}}}
+			[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
+		}
+	}
+}
+
+test_a_tally_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_own_on_the_for_row if {
+	check := ergo._s_written_check({"for": "every envs as d", "assert": `count of d of tests whose kind is "unit" is 2`})
+	side := check.checks[0].left
+	subj := {"envs": ["passed"], "tests": [{"kind": "unit"}, {"kind": "unit"}]}
+	ergo._tally_named(check, side)
+	[i.name | some i in ergo._tally_kept_inputs(check, subj, side)] == ["tests[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
+
+test_a_sum_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_own_on_the_for_row if {
+	check := ergo._s_written_check({"for": "every envs as d", "assert": `sum of d of tests whose kind is "unit" is 2`})
+	side := check.checks[0].left
+	subj := {"envs": [5], "tests": [{"kind": "unit", "d": 1}, {"kind": "unit", "d": 1}]}
+	ergo._tally_named(check, side)
+	[i.name | some i in ergo._tally_kept_inputs(check, subj, side)] == ["tests[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
+
+test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_once_in_the_row if {
+	every row in [
+		["every envs as d, every xs, if any, as x", [5], [], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],
+		["every envs as d, every xs, if any, as x", [5], [1], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],
+		["every envs as d, every xs, if any, as x", [null], [1], "item 1 of tests: e is missing; item 1 of envs: d is null"],
+		["some envs as d, every xs, if any, as x", [5], [], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],
+		["some envs as d, every xs, if any, as x", [null], [1], "item 1 of tests: e is missing; item 1 of envs: d is null"],
+	] {
+		[line, envs, xs, message] := row
+		check := ergo._s_written_check({"for": line, "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
+		subj := {"envs": envs, "xs": xs, "tests": [{"kind": "unit"}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		ergo._for_said(ergo._for_row(check, subj)).message == message with input as {"ergo/names": names}
+	}
+}
+
+test_a_test_whose_field_cant_be_read_beside_a_that_that_reads_an_earlier_alias_is_said_once_in_the_row if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e.n that is at least d of tests whose kind is \"unit\" is x"})
+	tests := [{"kind": "unit", "e": "x"}, {"kind": "unit", "e": null}, {"kind": "unit", "e": 7}]
+	said := "item 1 of tests: e is \"x\", which isn't an object; item 3 of tests: e is 7, which isn't an object"
+	every row in [[[], said], [[1], concat("; ", [said, "item 1 of envs: item 2 of tests: e is null"])]] {
+		[xs, message] := row
+		subj := {"envs": [5], "xs": xs, "tests": tests}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		ergo._for_said(ergo._for_row(check, subj)).message == message with input as {"ergo/names": names}
+	}
+}
+
+test_the_second_roots_of_an_item_of_the_first_list_come_worst_cause_first_and_then_by_name if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that is at least d of tests whose kind is \"unit\" is x"})
+	d := "item 1 of envs: d is \"x\", which isn't a number"
+	every row in [
+		[[], null, [["unusable", [d]], ["null", ["item 1 of envs: item 1 of tests: e is null"]]]],
+		[[1], null, [["unusable", [d]], ["null", ["item 1 of envs: item 1 of tests: e is null"]]]],
+		[[], "x", [["unusable", [d]], ["unusable", ["item 1 of envs: item 1 of tests: e is \"x\", which isn't a number"]]]],
+		[[1], "x", [["unusable", [d]], ["unusable", ["item 1 of envs: item 1 of tests: e is \"x\", which isn't a number"]]]],
+	] {
+		[xs, e, roots] := row
+		subj := {"envs": ["x"], "xs": xs, "tests": [{"kind": "unit", "e": e}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == roots with input as {"ergo/names": names}
+		ergo._for_said(ergo._for_row(check, subj)).message == concat("; ", [m | some r in roots; some m in r[1]]) with input as {"ergo/names": names}
+	}
 }
