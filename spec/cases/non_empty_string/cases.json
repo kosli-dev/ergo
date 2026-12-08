@@ -33,6 +33,7 @@
       {
         "description": "passes on a string of spaces",
         "rules": ["non_empty_string.pass"],
+        "shown": ["non_empty_string.pass"],
         "input": {"things": [{"id": "t1", "x": " "}]},
         "results": [
           {

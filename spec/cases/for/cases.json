@@ -102501,7 +102501,8 @@
         "rules": [
           "for.inputs",
           "compare.join",
-          "value.refs"
+          "value.refs",
+          "compare.join.inputs"
         ],
         "input": {
           "y": "c",

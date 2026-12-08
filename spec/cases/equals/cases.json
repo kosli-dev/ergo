@@ -33,6 +33,7 @@
       {
         "description": "fails as value on another string",
         "rules": ["equals.fail"],
+        "shown": ["equals.fail"],
         "input": {"things": [{"id": "t1", "x": "b"}]},
         "results": [
           {
@@ -133,6 +134,7 @@
       {
         "description": "fails as null when the field is null",
         "rules": ["equals.fail", "path.null"],
+        "shown": ["equals.fail"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {
@@ -216,6 +218,7 @@
       {
         "description": "fails as unusable on the string \"1\", because the type must match",
         "rules": ["equals.fail", "value.equal"],
+        "shown": ["equals.fail"],
         "input": {"things": [{"id": "t1", "x": "1"}]},
         "results": [
           {
