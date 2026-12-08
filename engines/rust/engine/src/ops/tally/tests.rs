@@ -4025,7 +4025,7 @@ fn a_count_of_a_bare_field_named_like_a_for_alias_reads_that_alias() {
     assert!(!reads_derived(derived_left(&check), &["h"]));
 }
 
-fn unaliased_entries_of(sentence: &str, subject: Value) -> Vec<(String, Value)> {
+fn unaliased_entries_of(sentence: &str, subject: Value) -> Vec<(String, Value, Vec<String>)> {
     let scope = Scope::new().with_for_alias("d");
     let Check::Tally(tally) = lowered_in(&scope, sentence) else {
         panic!("not a tally");
@@ -4045,12 +4045,12 @@ fn unaliased_entries_of(sentence: &str, subject: Value) -> Vec<(String, Value)> 
     tally
         .unaliased_entries(&ctx, &["d"])
         .into_iter()
-        .map(|entry| (entry.name, entry.value))
+        .map(|entry| (entry.name, entry.value, entry.locations))
         .collect()
 }
 
 #[test]
-fn a_tally_whose_that_reads_the_alias_shows_its_entry_as_null_when_its_list_fails_before_the_that()
+fn a_tally_whose_that_reads_the_alias_shows_its_entry_as_null_with_no_location_when_its_list_fails_before_the_that()
  {
     let undecided = json!({"tests": [{"kind": "unit", "e": 1}, {"kind": null, "e": 2}]});
     let missing = json!({});
@@ -4071,7 +4071,7 @@ fn a_tally_whose_that_reads_the_alias_shows_its_entry_as_null_when_its_list_fail
         let side = sentence.trim_end_matches(" is 2").to_string();
         assert_eq!(
             unaliased_entries_of(sentence, subject.clone()),
-            vec![(side, Value::Null)],
+            vec![(side, Value::Null, Vec::new())],
             "{sentence} on {subject}"
         );
     }
