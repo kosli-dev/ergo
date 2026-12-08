@@ -192,13 +192,7 @@ _that_read(subj, y) := {"fails": array.concat(w.fails, _walk_stop(w)), "items": 
 	w := _root_tally_walk(subj, y)
 }
 
-_root_tally_walk(subj, y) := _tally_walk(subj, object.union(y, {"kept": object.union(y.kept, {"path": _kept_root(y)})})) if {
-	is_object(y.kept)
-	object.get(y, "whose", []) != []
-	not _tally_reads_alias(y)
-}
-
-else := _tally_walk(subj, y)
+_root_tally_walk(subj, y) := _tally_walk(subj, _kept_rooted(y))
 
 _walked_tally_items(y, w) := [] if _tally_reads_alias(y)
 
