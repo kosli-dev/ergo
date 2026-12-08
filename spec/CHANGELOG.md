@@ -8,6 +8,10 @@ Each version says whether reports changed, so that anyone who only stores report
 
 - Experimental: when a report built for an example has a failed `$well_formed` row, a runner says once that the policy is written wrong, with the message of each such row, and runs no example. The summary says `N examples: not run`, and the run fails. The exit code isn't part of the rule. A runner used to say it again under every example and count each as failed ([outcome.policy_wrong](semantics.md#examples), [outcome.coverage](semantics.md#examples)). Reports don't change: a report ignores `tests`.
 
+### Fixed
+
+- [for.failure_inputs](semantics.md#for) now says that the items of a list a sentence walks on an item of a `for` line sit under that item whether the sentence reaches the list through the alias, like `x.ys`, or not, like `runs` in `every conclusion of runs whose name is x is "success"`, as [row.parts.for](semantics.md#what-a-row-shows) says. It said so only for a list under the item, and the two engines read it differently. Reports change in `ergo.rego` for such a policy, as its changelog says. Cases pin it in `field_of`.
+
 ## 0.9
 
 ### New
