@@ -11,7 +11,7 @@ await engines.ready;
 const policy = parseYaml(readFileSync(new URL("./examples/vary.yaml", import.meta.url), "utf8").replace("{{spec}}", spec));
 const withoutEngine = (text) => text.replace(/^engine: .*\n/, "");
 
-const varyText = "✓ two approvers are enough\n✓ one approver is not\n✗ on input two_approvers, pr 7 passes two of approved, but fails it\n  when pull_requests[0].approvers gets a copy of its last item at the end\n  when pull_requests[0].approvers gets a copy of its first item at the start\n✗ on input one_approver, pr 8 fails two of approved, but passes it\n  when pull_requests[0].approvers gets a copy of its last item at the end\n\n∴ 2 examples: 2 passed, 0 failed, 2 findings\n";
+const varyText = "✓ two approvers are enough (two_approvers)\n  pr 7 passes two\n✓ one approver is not (one_approver)\n  pr 8 fails two\n✗ on input two_approvers, pr 7 passes two of approved, but fails it\n  when pull_requests[0].approvers gets a copy of its last item at the end\n  when pull_requests[0].approvers gets a copy of its first item at the start\n✗ on input one_approver, pr 8 fails two of approved, but passes it\n  when pull_requests[0].approvers gets a copy of its last item at the end\n\n∴ 2 examples: 2 passed, 0 failed, 2 findings\n";
 
 test("with a vary of read, a check that ignores a changed input is a finding on both engines, as ergo test says", async () => {
   for (const name of ["opa", "rust"]) {
@@ -43,7 +43,7 @@ test("with a vary of none there are no findings and the text has no mention of t
     const found = await runOn(engines.testers[name], policy, undefined, { vary: "none" });
     assert.deepEqual(found.findings, [], name);
     assert.equal(found.summary.findings, 0, name);
-    assert.equal(withoutEngine(testText(testLines(found, { all: true }))), "✓ two approvers are enough\n✓ one approver is not\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
+    assert.equal(withoutEngine(testText(testLines(found, { all: true }))), "✓ two approvers are enough (two_approvers)\n  pr 7 passes two\n✓ one approver is not (one_approver)\n  pr 8 fails two\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
   }
 });
 

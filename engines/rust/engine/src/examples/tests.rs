@@ -120,6 +120,7 @@ fn tried_on(outcome: Value, inputs: &[Value]) -> Vec<Vec<String>> {
         name: "e".to_string(),
         input: json!({}),
         params: json!({}),
+        input_name: None,
         outcome,
         variations: Some(Ok(variations.clone())),
     };
@@ -282,7 +283,11 @@ fn the_text_of_pass_examples_is_the_same_all_most_some_3() {
         ),
         (
             r#"✓ a deployment needs an approver
+  deployment d1 fails approver_set because approver is missing
+  deployment d2 passes approver_set
 ✓ nobody approves their own deployment
+  deployment d1 passes not_self_approved
+  deployment d2 fails not_self_approved
 
 ∴ 2 examples: 2 passed, 0 failed
 "#
@@ -361,6 +366,8 @@ fn the_text_of_fail_examples_is_the_same_all_most_some_3() {
         - deployment d1 fails approver_set because approver is missing
         - deployment d2 fails approver_set because approver is ""
 ✓ nobody approves their own deployment
+  deployment d1 passes not_self_approved
+  deployment d2 fails not_self_approved
 
 ∴ 2 examples: 1 passed, 1 failed
 "#
@@ -528,7 +535,7 @@ fn every_example_passed_and_a_check_no_example_shows_is_listed_as_missing_and_fa
 passed: nobody approves their own deployment
 missing: no example shows has_ticket of approved failing
 missing: no example shows has_ticket of approved passing
-2 examples: 2 passed, 0 failed, 2 missing
+2 examples: 2 passed, 0 failed, 2 checks without an example
 "#
             .to_string(),
             1
@@ -546,7 +553,7 @@ fn on_a_terminal_a_missing_check_gets_the_fail_mark() {
                 r#"✗ no example shows has_ticket of approved failing
 ✗ no example shows has_ticket of approved passing
 
-∴ 2 examples: 2 passed, 0 failed, 2 missing
+∴ 2 examples: 2 passed, 0 failed, 2 checks without an example
 "#
             ),
             "{text}"
@@ -1097,6 +1104,7 @@ fn an_example_with_a_when_line_says_once_that_the_policy_is_written_wrong() {
         name: "e".to_string(),
         input: json!({}),
         params: json!({}),
+        input_name: None,
         outcome: json!([{"approved": ["deployment d1 fails c"]}]),
         variations: Some(Ok(variations.clone())),
     };
@@ -1132,6 +1140,7 @@ fn an_example_after_a_when_example_of_a_policy_written_wrong_gets_its_own_report
         name: "e".to_string(),
         input: json!({}),
         params: json!({}),
+        input_name: None,
         outcome: json!([{"approved": ["deployment d1 fails c"]}]),
         variations: Some(Ok(variations.clone())),
     };
@@ -2441,4 +2450,155 @@ fn a_policy_written_wrong_runs_no_when_example_and_says_so_once() {
     let (text, code) = results_text(&found, None, None);
     assert_eq!(code, 2);
     assert!(text.ends_with("2 examples: not run\n"), "{text}");
+}
+
+fn colour(show: Show) -> Style {
+    Style {
+        color: true,
+        glyphs: true,
+        show,
+    }
+}
+
+#[test]
+fn the_summary_is_green_when_every_example_passed_and_nothing_is_missing() {
+    let (text, code) = text_of(
+        &cli_policy(pass_examples()),
+        Some(&colour(Show::Failed)),
+        Some(3),
+    );
+    assert_eq!(code, 0);
+    assert!(
+        text.ends_with("\x1b[1;32m∴ 2 examples: 2 passed, 0 failed\x1b[0m\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_is_yellow_when_every_example_passed_and_a_check_has_no_example() {
+    let (text, code) = text_of(
+        &ticket_policy(pass_examples()),
+        Some(&colour(Show::Failed)),
+        Some(3),
+    );
+    assert_eq!(code, 1);
+    assert!(
+        text.ends_with(
+            "\x1b[1;33m∴ 2 examples: 2 passed, 0 failed, 2 checks without an example\x1b[0m\n"
+        ),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_is_red_when_an_example_failed() {
+    let (text, code) = text_of(
+        &cli_policy(fail_examples()),
+        Some(&colour(Show::Failed)),
+        Some(3),
+    );
+    assert_eq!(code, 1);
+    assert!(
+        text.ends_with("\x1b[1;31m∴ 2 examples: 1 passed, 1 failed\x1b[0m\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_is_red_when_the_examples_were_not_run() {
+    let mut policy = cli_policy(vary_examples());
+    policy["ergo_spec"] = json!("v0.0");
+    let found = data_of(&policy);
+    let (text, code) = results_text(&found, Some(&colour(Show::Failed)), Some(3));
+    assert_eq!(code, 2);
+    assert!(
+        text.ends_with("\x1b[1;31m∴ 2 examples: not run\x1b[0m\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_is_yellow_when_every_example_passed_and_only_a_finding_is_left() {
+    let found = Results {
+        summary: Summary {
+            examples: 1,
+            passed: 1,
+            failed: 0,
+            missing: 0,
+            findings: 1,
+            not_run: 0,
+        },
+        examples: Vec::new(),
+        missing: Vec::new(),
+        findings: Vec::new(),
+        policy_problems: Vec::new(),
+    };
+    let (text, code) = results_text(&found, Some(&colour(Show::Failed)), Some(3));
+    assert_eq!(code, 1);
+    assert!(
+        text.ends_with("\x1b[1;33m∴ 1 example: 1 passed, 0 failed, 1 finding\x1b[0m\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_says_a_check_without_an_example_in_the_singular_for_one() {
+    let found = Results {
+        summary: Summary {
+            examples: 1,
+            passed: 1,
+            failed: 0,
+            missing: 1,
+            findings: 0,
+            not_run: 0,
+        },
+        examples: Vec::new(),
+        missing: vec!["no example shows c of r failing".to_string()],
+        findings: Vec::new(),
+        policy_problems: Vec::new(),
+    };
+    let (text, _) = results_text(&found, None, None);
+    assert!(
+        text.ends_with("1 example: 1 passed, 0 failed, 1 check without an example\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn an_example_with_one_variation_that_breaks_it_says_the_variation_not_one_of_one() {
+    let found = data_of(&cli_policy(json!([{
+        "name": "approval by someone else holds",
+        "input": {"deployments": [{"id": "d1", "author": "ann", "approver": "bob"}]},
+        "for": "one of deployments as d",
+        "when": "d.approver becomes d.author",
+        "outcome": [{"approved": ["deployment d1 passes not_self_approved"]}]
+    }])));
+    assert_eq!(
+        found.examples[0].problems,
+        ["the outcome doesn't agree on the variation"]
+    );
+}
+
+#[test]
+fn show_all_names_the_input_of_an_example_and_the_report_lines_it_passed_on() {
+    let mut policy = cli_policy(pass_examples());
+    policy["tests"]["inputs"] = json!({"two deployments": pass_examples()[0]["input"].clone()});
+    policy["tests"]["examples"][0]["input"] = json!("two deployments");
+    let (text, code) = text_of(&policy, Some(&style(Show::All)), Some(3));
+    assert_eq!(code, 0);
+    assert!(
+        text.starts_with(
+            "✓ a deployment needs an approver (two deployments)\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n"
+        ),
+        "{text}"
+    );
+}
+
+#[test]
+fn show_failed_does_not_name_the_input_of_an_example_that_passed() {
+    let mut policy = cli_policy(pass_examples());
+    policy["tests"]["inputs"] = json!({"two deployments": pass_examples()[0]["input"].clone()});
+    policy["tests"]["examples"][0]["input"] = json!("two deployments");
+    let (text, _) = text_of(&policy, Some(&style(Show::Failed)), Some(3));
+    assert_eq!(text, "∴ 2 examples: 2 passed, 0 failed\n");
 }

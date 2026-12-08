@@ -57,6 +57,7 @@ fn terminal(stdout: bool, locale: &str) -> Terminal {
         stdout,
         no_color: false,
         locale: Some(locale.to_string()),
+        truecolor: false,
     }
 }
 
@@ -128,7 +129,7 @@ fn show_all_lists_every_example_on_a_terminal() {
     );
     assert!(
         out.starts_with(
-            "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ this one is written wrong on purpose\n"
+            "✓ a deployment needs an approver\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n  deployment d1 passes approver_set\n  deployment d1 fails not_self_approved because approver is \"ann\", and author is \"ann\"\n✗ this one is written wrong on purpose\n"
         ),
         "{out}"
     );
@@ -146,7 +147,7 @@ fn a_terminal_without_utf8_gets_words_and_colour_codes_when_asked() {
         "{out}"
     );
     assert!(
-        out.ends_with("\x1b[1m-> 3 examples: 2 passed, 1 failed\x1b[0m\n"),
+        out.ends_with("\x1b[1;31m-> 3 examples: 2 passed, 1 failed\x1b[0m\n"),
         "{out}"
     );
 }

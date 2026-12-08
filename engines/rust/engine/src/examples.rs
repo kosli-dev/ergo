@@ -20,6 +20,8 @@ pub struct Example {
     pub name: String,
     /// The input to build the report from.
     pub input: Value,
+    /// The name of the input in `tests.inputs` when the example gave one, and `None` when it wrote the input out.
+    pub input_name: Option<String>,
     /// The example's own `params`, or else the policy's `tests.params`, or else `{}`.
     pub params: Value,
     /// The outcome as written, a list of lines and headings.
@@ -173,6 +175,7 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         }
         written(outcome, &policy["requirements"])
             .map_err(|problem| format!("example {name}: {problem}"))?;
+        let input_name = input.as_str().map(str::to_string);
         let input = match input {
             Value::String(named) => inputs
                 .get(named)
@@ -186,6 +189,7 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
         examples.push(Example {
             name,
             input: input.clone(),
+            input_name,
             params: params.clone(),
             outcome: outcome.clone(),
             variations,
@@ -806,6 +810,24 @@ fn shown_block(items: &[Item], style: Option<&Style>) -> String {
     }
 }
 
+fn titled(example: &ExampleResult, style: &Style) -> String {
+    match (&example.input_name, style.show) {
+        (Some(input), Show::All) => format!("{} ({input})", example.name),
+        _ => example.name.clone(),
+    }
+}
+
+fn report_lines(items: &[Item]) -> String {
+    items
+        .iter()
+        .flat_map(|item| match item {
+            Item::Line(line) => vec![line.as_str()],
+            Item::Group(_, lines) => lines.iter().map(String::as_str).collect(),
+        })
+        .map(|line| format!("  {}\n", escape(line)))
+        .collect()
+}
+
 fn indented(items: &[Item]) -> String {
     outcome::yaml(items)
         .lines()
@@ -823,6 +845,7 @@ pub fn runs(examples: &[Example]) -> Vec<Example> {
             Some(Ok(variations)) => runs.extend(variations.iter().map(|variation| Example {
                 name: example.name.clone(),
                 input: variation.input.clone(),
+                input_name: example.input_name.clone(),
                 params: example.params.clone(),
                 outcome: example.outcome.clone(),
                 variations: None,
@@ -867,6 +890,8 @@ pub struct VariationResult {
 pub struct ExampleResult {
     /// The example's name.
     pub name: String,
+    /// The name of the example's input in `tests.inputs`, when it gave one.
+    pub input_name: Option<String>,
     /// Whether the example passed.
     pub passed: bool,
     /// Each way the report differs from the outcome, or why the example's change failed. Empty when it passed.
@@ -980,11 +1005,14 @@ fn varied(
         }
         return (checked, tried);
     }
-    checked.problems.push(format!(
-        "the outcome doesn't agree on {broke} of {} variation{}",
-        variations.len(),
-        if variations.len() == 1 { "" } else { "s" }
-    ));
+    checked.problems.push(if variations.len() == 1 {
+        "the outcome doesn't agree on the variation".to_string()
+    } else {
+        format!(
+            "the outcome doesn't agree on {broke} of {} variations",
+            variations.len()
+        )
+    });
     (checked, tried)
 }
 
@@ -1303,6 +1331,7 @@ fn checked_examples(
         }
         found.push(ExampleResult {
             name: example.name.clone(),
+            input_name: example.input_name.clone(),
             passed,
             problems: checked.problems,
             expected: checked.expected,
@@ -1463,7 +1492,7 @@ fn policy_text(found: &Results, style: Option<&Style>) -> (String, u8) {
         None => text.push_str(&format!("{summary}\n")),
         Some(style) => {
             text.push('\n');
-            text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
+            text.push_str(&format!("{}\n", style.line(Mark::NotCompliant, &summary)));
         }
     }
     (text, 2)
@@ -1485,7 +1514,11 @@ pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>)
             match style {
                 None => text.push_str(&format!("passed: {}\n", example.name)),
                 Some(style) if style.show == Show::All => {
-                    text.push_str(&format!("{}\n", style.line(Mark::Pass, &example.name)));
+                    text.push_str(&format!(
+                        "{}\n",
+                        style.line(Mark::Pass, &titled(example, style))
+                    ));
+                    text.push_str(&report_lines(&example.actual));
                     lines
                         .iter()
                         .for_each(|line| text.push_str(&format!("{line}\n")));
@@ -1496,7 +1529,10 @@ pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>)
         }
         match style {
             None => text.push_str(&format!("failed: {}\n", example.name)),
-            Some(style) => text.push_str(&format!("{}\n", style.line(Mark::Fail, &example.name))),
+            Some(style) => text.push_str(&format!(
+                "{}\n",
+                style.line(Mark::Fail, &titled(example, style))
+            )),
         }
         for problem in &example.problems {
             match style {
@@ -1544,7 +1580,11 @@ pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>)
         found.summary.failed
     );
     if found.summary.missing > 0 {
-        summary.push_str(&format!(", {} missing", found.summary.missing));
+        summary.push_str(&format!(
+            ", {} check{} without an example",
+            found.summary.missing,
+            if found.summary.missing == 1 { "" } else { "s" }
+        ));
     }
     if found.summary.findings > 0 {
         summary.push_str(&format!(
@@ -1559,7 +1599,14 @@ pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>)
             if !text.is_empty() {
                 text.push('\n');
             }
-            text.push_str(&format!("{}\n", style.line(Mark::Therefore, &summary)));
+            let mark = if found.summary.failed > 0 {
+                Mark::NotCompliant
+            } else if found.summary.missing > 0 || found.summary.findings > 0 {
+                Mark::Caution
+            } else {
+                Mark::Compliant
+            };
+            text.push_str(&format!("{}\n", style.line(mark, &summary)));
         }
     }
     let code =

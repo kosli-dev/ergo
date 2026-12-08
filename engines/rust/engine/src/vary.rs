@@ -299,6 +299,7 @@ pub fn inputs(examples: &[Example], vary: Vary) -> Vec<Example> {
             input: example.input.clone(),
             params: example.params.clone(),
             outcome: Value::Null,
+            input_name: None,
             variations: None,
         })
         .collect()
@@ -834,6 +835,7 @@ fn run_of(base: &Base, change: &Change) -> Example {
         input: change.made(base.input),
         params: base.params.clone(),
         outcome: Value::Null,
+        input_name: None,
         variations: None,
     }
 }

@@ -142,7 +142,7 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
     assert_eq!(second["passed"], false);
     assert_eq!(
         second["problems"],
-        json!(["the outcome doesn't agree on 1 of 1 variation"])
+        json!(["the outcome doesn't agree on the variation"])
     );
     assert_eq!(
         second["expected"],
@@ -156,6 +156,27 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
     );
     assert_eq!(results["missing"], json!([]));
     assert!(results.get("warnings").is_none(), "{results}");
+}
+
+#[test]
+fn the_results_name_the_input_of_an_example_that_used_one_from_tests_inputs() {
+    let mut policy: Value = serde_json::from_str(&policy_with(json!([plain()]))).unwrap();
+    policy["tests"]["inputs"] =
+        json!({"no approver": {"deployments": [{"id": "d1", "author": "ann"}]}});
+    policy["tests"]["examples"] = json!([
+        {
+            "name": "named",
+            "input": "no approver",
+            "outcome": [{"approved": ["deployment d1 fails approver_set because approver is missing"]}]
+        },
+        plain()
+    ]);
+    let policy = policy.to_string();
+    let runs = parsed(example_runs_text(&policy, "none"));
+    let reports = reports_for(&policy, &runs);
+    let results = parsed(example_results_text(&policy, "none", &reports, "[]", "[]"));
+    assert_eq!(results["examples"][0]["input_name"], "no approver");
+    assert_eq!(results["examples"][1]["input_name"], Value::Null);
 }
 
 #[test]
