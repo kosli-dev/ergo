@@ -77,7 +77,9 @@ _kept_root(t) := _rooted_side(t.kept.path) if t[_basic_form(t)][0] == _root_mark
 
 else := t.kept.path
 
-_undecided_states(subj, y) := {cause |
+_undecided_states(subj, y) := {cause | some [_, cause] in _undecided_items(subj, y)} | _tally_keyed_root_states(subj, _undecided_alone(subj, y), [])
+
+_undecided_items(subj, y) := {[e, cause] |
 	w := _root_tally_walk(subj, y)
 	alone := _undecided_alone(subj, y)
 	flaws := [_cond_flaw(c) | some c in alone.whose]
@@ -86,7 +88,7 @@ _undecided_states(subj, y) := {cause |
 	some i, c in alone.whose
 	cause := _tally_focus_cause(c, e, flaws[i])
 	cause in _failed_read_states
-} | _tally_keyed_root_states(subj, _undecided_alone(subj, y), [])
+}
 
 _undecided_alone(subj, y) := object.union(y, {"whose": [_undecided_cond(subj, c) | some c in y.whose]})
 
