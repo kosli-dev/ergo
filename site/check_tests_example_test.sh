@@ -26,7 +26,7 @@ fails() {
 }
 
 python3 site/check_tests_example.py > /dev/null
-fails 's/1 missing$/2 missing/' 'and the page shows'
+fails 's/1 check without an example$/2 checks without an example/' 'and the page shows'
 fails 's/^exit: 1$/exit: 0/' 'ergo test exits 1, and the page shows 0'
 fails 's/deployment d-2 fails approved/deployment d-2 passes approved/' 'ergo test prints'
 echo "check_tests_example.py fails when the page shows something ergo test doesn't print"
