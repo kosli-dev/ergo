@@ -290,7 +290,14 @@ _for_unbound(check, names) := object.union(object.remove(names, aliases), {"$at"
 	at := object.get(names, "$at", {})
 }
 
-_for_second_roots(check, subj) := _once([{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_aliased(m) | some m in said]} |
+_for_second_roots(check, subj) := [x |
+	some i in _once([y.i | some y in ys])
+	some x in _for_worst_first_by_name([y | some y in ys; y.i == i])
+] if ys := _for_second_roots_found(check, subj)
+
+_for_worst_first_by_name(xs) := [xs[k[2]] | some k in sort([[object.get(_m_clause_ranks, x.fl, 6), x.raw, j] | some j, x in xs])]
+
+_for_second_roots_found(check, subj) := _once([{"i": e.i, "fl": fl, "ms": ms, "raw": [_m_aliased(m) | some m in said]} |
 	count(check.items) == 2
 	item := check.items[0]
 	w := _for_walk(item, subj, _for_names)
