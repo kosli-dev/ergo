@@ -1,6 +1,7 @@
 //! The command-line tool behind the `ergo` binary: reads a policy, an input and params from JSON or YAML files and prints the report or the violations.
 
 pub mod args;
+pub mod banner;
 pub mod files;
 pub mod get;
 pub mod opa;
@@ -62,6 +63,8 @@ pub struct Terminal {
     pub no_color: bool,
     /// The first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set and not empty.
     pub locale: Option<String>,
+    /// Whether `COLORTERM` is `truecolor` or `24bit`.
+    pub truecolor: bool,
 }
 
 impl Terminal {
@@ -73,6 +76,7 @@ impl Terminal {
             stdout: std::io::stdout().is_terminal(),
             no_color: get("NO_COLOR").is_some_and(|v| !v.is_empty()),
             locale: pretty::locale(get),
+            truecolor: get("COLORTERM").is_some_and(|v| v == "truecolor" || v == "24bit"),
         }
     }
 
