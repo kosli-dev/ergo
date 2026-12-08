@@ -1066,13 +1066,78 @@ Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
 
 ## Text ignoring case and surrounding spaces
 
-**[text.ignoring]** `is`, `equals`, `is equal to`, `is not`, `does not equal`, `is one of`, `is not one of`, `is in` and `is not in` can end with `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, as [sentence.phrase.ignoring](syntax.md#phrases) writes them, whether the values are written out or read from a path. Both sides are prepared before they are compared: the field, the written values, a field on the right, each part of a `followed by` on the right, a root like `$params.p`, `$input.r`, a part or a parent on the right, and each item of a list read from a path of one step, a field of the subject, `$params` or `$input`, which walks the subject or `$input` when it is a list, as [walk.start](#every-and-some) says. A list read from a path of more than one step, like `$input.cs.name`, is written wrong for now, as [sentence.phrase.ignoring](syntax.md#phrases) says. A part of a `followed by` that isn't text fails as `unusable`, and one that is `null` as `null`, like any other side, so `t is "a" followed by u ignoring case and surrounding spaces` passes on `" AB "` when `u` is `"b"`. `status is one of "in progress", "done" ignoring case and surrounding spaces` passes on `"  IN Progress "`, and so does `status is in $params.states ignoring case and surrounding spaces` with the params `{"states": ["In progress", "done "]}`. Messages and `inputs` show each value as it is in the input, never prepared, so the same check on `"  Blocked "` fails as `value` with `status is "  Blocked "`.
+**[text.ignoring]** `is`, `equals`, `is equal to`, `is not`, `does not equal`, `is one of`, `is not one of`, `is in` and `is not in` can end with `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces` ([sentence.phrase.ignoring](syntax.md#phrases)), whether the values are written out or read from a path. Both sides MUST be prepared before they are compared:
 
-**[text.case]** `ignoring case` lowercases each code point on its own, with Unicode's simple lowercase mapping, which is what OPA's `lower` does. `İ` (U+0130) becomes `i`, a final `Σ` becomes `σ`, never `ς`, `ẞ` becomes `ß` and the Kelvin sign becomes `k`. There is no full case folding, so `"STRASSE"` and `"straße"` stay different. The Unicode version isn't pinned, see [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ).
+- the field and the written values;
+- a field on the right, and a root on the right, like a `$params` or `$input` path, a part or a parent;
+- each piece of a `followed by` on the right;
+- each item of a list read from a path of one step, a field of the subject, `$params` or `$input`, which walks the subject or `$input` when it is a list.
 
-**[text.surrounding_spaces]** `ignoring surrounding spaces` drops every character with Unicode's `White_Space` property at the start and at the end, the characters [sentence.ends](syntax.md#the-grammar) lists, which is what OPA's `trim_space` does. So a no-break space (U+00A0), a next line (U+0085), an ideographic space (U+3000) and a line separator (U+2028) are dropped, and a zero-width space (U+200B) and a byte order mark (U+FEFF) stay. Spaces inside the text stay, so `"in  progress"` is not `"in progress"`.
+A list read from a path of more than one step is written wrong for now ([sentence.phrase.ignoring](syntax.md#phrases)). A piece of a `followed by` that isn't text MUST fail as `unusable`, and one that is `null` as `null`, like any other side. The row's `inputs` MUST show each value as it is in the input, never prepared, and so SHOULD its message.
 
-**[text.not_text]** A value that is missing fails the check as `absent`, and `null` as `null`, as without the words. A value that is there but isn't text, a number, `true` or `false`, a list or an object, fails it as `unusable` with `x is 3, which isn't text`, on either side. A written value that isn't text, `null` included, is written wrong, as [sentence.phrase.ignoring](syntax.md#phrases) says, so every written value the check compares is text. The `not` forms fail the same way and never pass on a value that can't be compared. Each item of a list read from a path is a value on the right, and it isn't left aside when it is `null`, as [in.values](#in) leaves it aside without the words. An item that is `null` fails the check as `null`, and one that is there but isn't text as `unusable`, whatever the field holds, so the field matching another item doesn't save it: with the params `{"types": ["Bug", null]}`, `type is in $params.types ignoring case` fails as `null` on `"bug"` with `item 2 of $params.types is null`. Such items are named once and in list order, three at most and then `and N more`, as [message.items](#messages) says, after what the field itself can't give, and the worst cause of all of them wins ([problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says)): with `["Bug", null, 3]` it fails as `unusable` with `item 2 of $params.types is null; item 3 of $params.types is 3, which isn't text`, and with `["Bug", null]` and no `type` as `absent` with `type is missing, and item 2 of $params.types is null`. A list that only holds `null` names each item too. A list read from each item of a subject that is a list names its items as [walk.right.fail](#compare) does: with the params `{"v": "a"}` and the subject `thing` holding `[{"states": ["A"]}, {"states": ["b", 3]}]`, `$params.v is in states ignoring case` fails as `unusable` with `item 2 of thing: item 2 of states is 3, which isn't text`. Such a list can't be used whatever the field holds, so after `every`, `some`, `count of` and `sum of`, and in a `whose`, it is a root on which no item can pass, read before any item ([tally.walk](#counts-and-sums-in-sentences), [walk.flaws](#every-and-some)): it fails the check with the worst cause of its items even when the list walked is empty or a `whose` leaves no item, with `if any` too, and its problem is said once, before any item, as [problems.same_path](#which-problems-a-message-says) and [problems.where_said](#which-problems-a-message-says) say. Each item whose own value the phrase can't compare is said after it, in list order, as [message.items](#messages) says: with the params `{"l": ["A", 3]}` and `xs` holding `[{"v": "a"}, {"v": 5}, {}]`, `every xs.v is in $params.l ignoring case` and `count of xs whose v is in $params.l ignoring case is 1` fail as `unusable` with `item 2 of $params.l is 3, which isn't text; item 2 of xs: v is 5, which isn't text; item 3 of xs: v is missing`, and with `xs` holding `[]`, `every xs.v, if any, is in $params.l ignoring case` fails the same way with `item 2 of $params.l is 3, which isn't text`.
+Follows from:
+
+- [text.case](#text-ignoring-case-and-surrounding-spaces), [text.surrounding_spaces](#text-ignoring-case-and-surrounding-spaces): how a value is prepared.
+- [walk.start](#every-and-some): a subject or an input that is a list is walked.
+
+<!-- examples: text.ignoring -->
+
+**Examples**
+
+| Check                                  | Input                                                                          | Result                                                      |
+|----------------------------------------|--------------------------------------------------------------------------------|-------------------------------------------------------------|
+| `$params.v is in states ignoring case` | `{"things": [[{"states": ["B"]}, {"states": ["b"]}]]}`<br>params: `{"v": "a"}` | value, $params.v is "a", and thing[].states[] is ["B", "b"] |
+| `x is in $input.ls ignoring case`      | `{"things": [{"id": "t1", "x": "A"}], "ls": ["a"]}`                            | satisfied                                                   |
+
+<!-- end examples -->
+
+**[text.case]** `ignoring case` MUST lowercase each code point on its own, with Unicode's simple lowercase mapping, which is what OPA's `lower` does. So a dotted capital I becomes a plain i, a capital sigma always becomes the plain small sigma and never the final one, a capital sharp s becomes a small sharp s, and the Kelvin sign becomes k. There is no full case folding, so a double s and a sharp s stay different. The Unicode version isn't pinned.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[text.surrounding_spaces]** `ignoring surrounding spaces` MUST drop every character with Unicode's `White_Space` property at the start and at the end, the characters [sentence.ends](syntax.md#the-grammar) lists, which is what OPA's `trim_space` does. So a no-break space (U+00A0), a next line (U+0085), an ideographic space (U+3000) and a line separator (U+2028) are dropped, and a zero-width space (U+200B) and a byte order mark (U+FEFF) stay. Spaces inside the text MUST stay, so two words with two spaces between them don't equal the same words with one.
+
+**[text.not_text]** A value that is missing MUST fail the check as `absent`, and `null` as `null`, as without the words. A value that is there but isn't text, a number, `true` or `false`, a list or an object, MUST fail it as `unusable`, on either side. The `not` forms fail the same way, and MUST NOT pass on a value that can't be compared.
+
+Each item of a list read from a path is a value on the right, and isn't left aside when it is `null`, unlike in [in.values](#in) without the words. An item that is `null` MUST fail the check as `null`, and one that is there but isn't text as `unusable`, whatever the field holds, so the field matching another item doesn't save it. The worst cause of all of them, the field's included, MUST win. The message SHOULD name such items once, in list order, after what the field itself can't give, and a list that only holds `null` names each item too. A list read from each item of a subject that is a list SHOULD name its items as [walk.right.fail](#compare) does.
+
+Follows from:
+
+- [sentence.phrase.ignoring](syntax.md#phrases): a written value that isn't text, `null` included, is written wrong, so every written value the check compares is text.
+- [message.items](#messages): three items at most, and then `and N more`.
+- [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): the worst cause wins, and the order.
+
+<!-- examples: text.not_text -->
+
+**Examples**
+
+| Check                                  | Input                                                                             | Result                                                             |
+|----------------------------------------|-----------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| `$params.v is in states ignoring case` | `{"things": [[{"states": ["A"]}, {"states": ["b", 3]}]]}`<br>params: `{"v": "a"}` | unusable, item 2 of thing: item 2 of states is 3, which isn't text |
+| `x is in $input.ls ignoring case`      | `{"things": [{"id": "t1", "x": "A"}], "ls": ["a", 3]}`                            | unusable, item 2 of $input.ls is 3, which isn't text               |
+| `x is in $input.ls ignoring case`      | `{"things": [{"id": "t1", "x": "A"}], "ls": ["a", null]}`                         | null, item 2 of $input.ls is null                                  |
+
+<!-- end examples -->
+
+**[text.not_text.root]** A list with an item that is `null` or isn't text can't be used, whatever the field holds, so after `every`, `some`, `count of` and `sum of`, and in a `whose`, it is a root on which no item can pass, read before any item. It MUST fail the check with the worst cause of its items, even when the list walked is empty or a `whose` leaves no item, with `if any` too. Its problem SHOULD be said once, before any item, and then each item whose own value the phrase can't compare, in list order.
+
+Follows from:
+
+- [tally.walk](#counts-and-sums-in-sentences), [walk.flaws](#every-and-some): a root is read before any item.
+- [problems.same_path](#which-problems-a-message-says), [problems.where_said](#which-problems-a-message-says): the root is said once, before any item.
+- [message.items](#messages): the items in list order.
+
+<!-- examples: text.not_text.root -->
+
+**Examples**
+
+| Check                                        | Input                                                       | Result                                                   |
+|----------------------------------------------|-------------------------------------------------------------|----------------------------------------------------------|
+| `every xs.v, if any, is in ys ignoring case` | `{"things": [{"id": "t1", "xs": [], "ys": [1, "a"]}]}`      | unusable, item 1 of ys is 1, which isn't text            |
+| `every xs.v, if any, is in ys ignoring case` | `{"things": [{"id": "t1", "xs": [], "ys": ["a", null]}]}`   | null, item 2 of ys is null                               |
+| `some xs.v is in ys ignoring case`           | `{"things": [{"id": "t1", "xs": [{}], "ys": ["a", null]}]}` | absent, item 2 of ys is null; item 1 of xs: v is missing |
+
+<!-- end examples -->
 
 ## Counts and sums in sentences
 

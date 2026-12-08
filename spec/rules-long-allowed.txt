@@ -68,10 +68,6 @@ sentence.written_wrong.slot
 tally.elapsed
 tally.walk
 tally.whose
-text.case
-text.ignoring
-text.not_text
-text.surrounding_spaces
 value.equal
 value.number
 value.refs
