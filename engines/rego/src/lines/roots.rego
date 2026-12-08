@@ -177,9 +177,17 @@ _walked_state_of(x, w, states) := "unusable" if {
 
 _walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | some x in _walk_stop(w)}) | {st | some e in items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in items], subj, "read")) if {
 	f := _basic_form(y)
-	w := _tally_walk(subj, y)
+	w := _root_tally_walk(subj, y)
 	items := _walked_tally_items(y, w)
 }
+
+_root_tally_walk(subj, y) := _tally_walk(subj, object.union(y, {"kept": object.union(y.kept, {"path": _kept_root(y)})})) if {
+	is_object(y.kept)
+	object.get(y, "whose", []) != []
+	not _tally_reads_alias(y)
+}
+
+else := _tally_walk(subj, y)
 
 _walked_tally_items(y, w) := [] if _tally_reads_alias(y)
 
@@ -220,7 +228,7 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 	some y in sort(ys)
 	_worst_of(_walked_tally_states(subj, y) & _failed_read_states) == st
 	f := _basic_form(y)
-	w := _tally_walk(subj, y)
+	w := _root_tally_walk(subj, y)
 	roots := _dotted_roots([y[f]])
 	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in array.concat(w.fails, _walk_stop(w))], [z | some e in _walked_tally_items(y, w); some z in _m_tally_item(f, e, roots)])
 	x[0] == st
@@ -718,7 +726,7 @@ else := _for_rooted_term(t)
 
 _for_rooted_term(p) := _rooted_side(p) if is_array(p)
 
-else := object.union(object.union(object.remove(p, ["whose"]), {f: _rooted_side(p[f]) | some f in _tally_forms; is_array(object.get(p, f, null))}), {"kept": object.union(p.kept, {"path": _rooted_side(p.kept.path)}) | is_array(object.get(p, ["kept", "path"], null))}) if is_object(p)
+else := object.union(object.remove(p, ["whose"]), {f: _rooted_side(p[f]) | some f in _tally_forms; is_array(object.get(p, f, null))}) if is_object(p)
 
 else := p
 
