@@ -40233,6 +40233,194 @@
             }
           }
         ]
+      },
+      {
+        "description": "the alias is 5, which isn't an object, so d.n fails as not_an_object, as the dot path does",
+        "rules": [
+          "tally.field",
+          "path.not_an_object",
+          "sentence.for.alias"
+        ],
+        "input": {
+          "builds": [
+            {
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "e2e",
+                  "d": 100
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ],
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "message": "item 1 of envs is 5, which isn't an object",
+                "name": "item 1 of envs",
+                "value": 5
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "d": 100
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs is 5, which isn't an object",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias is null, which isn't an object, so d.n fails as not_an_object, as the dot path does",
+        "rules": [
+          "tally.field",
+          "path.not_an_object",
+          "sentence.for.alias"
+        ],
+        "input": {
+          "builds": [
+            {
+              "envs": [
+                null
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "e2e",
+                  "d": 100
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ],
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "message": "item 1 of envs is null, which isn't an object",
+                "name": "item 1 of envs",
+                "value": null
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  null
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "d": 100
+                  },
+                  {
+                    "kind": "unit",
+                    "d": 1
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs is null, which isn't an object",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
       }
     ]
   },
