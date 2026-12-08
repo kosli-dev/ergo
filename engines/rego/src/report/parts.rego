@@ -242,6 +242,8 @@ _alias_name_start(name, a) if startswith(name, concat("", [a, "["]))
 
 _for_bindable(v, _, _) if is_object(v)
 
+_for_bindable(_, c, _) if _walks(c)
+
 _for_bindable(v, c, a) if {
 	is_array(v)
 	_for_walks_alias(c, a)
