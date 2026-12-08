@@ -44986,6 +44986,210 @@
             }
           }
         ]
+      },
+      {
+        "description": "the alias is the text \"x\", which the that can't read as a number, but no test is kept, so the that reads nothing and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "tally.sum",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "envs": [
+                "x"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "e2e",
+                  "d": 100
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ],
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 100,
+                    "kind": "e2e"
+                  },
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias is an object, which the that can't read as a number, but no test is kept, so the that reads nothing and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "tally.sum",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "envs": [
+                {}
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "e2e",
+                  "d": 100
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ],
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {}
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 100,
+                    "kind": "e2e"
+                  },
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias is null and tests is empty, so the that reads nothing and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "tally.sum",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "envs": [
+                null
+              ],
+              "tests": [],
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
       }
     ]
   },
@@ -50792,6 +50996,317 @@
             "message": "item 2 of $input.tests: kind is missing",
             "passed": false,
             "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that in front of a list from $params with a whose that keeps no test, named like a for alias, never applies the that",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of d that is at least 3 of $params.tests whose kind is \"x\" is 0",
+              "for": "every envs as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is null, which the that can't decide, but no test in the params is kept, so the that reads nothing and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "tally.sum",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "envs": [
+                null
+              ],
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1",
+                  "$params:/tests/2"
+                ],
+                "name": "$params.tests[]",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 100,
+                    "kind": "e2e"
+                  },
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "tests": [
+        {
+          "kind": "unit",
+          "d": 1
+        },
+        {
+          "kind": "e2e",
+          "d": 100
+        },
+        {
+          "kind": "unit",
+          "d": 1
+        }
+      ]
+    }
+  },
+  {
+    "description": "a sum of a field of the alias with a that in front of a list with a whose that keeps no test never reads the alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of d.n that is at least 3 of tests whose kind is \"x\" is 0",
+              "for": "every envs as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is 5, which has no fields, but no test is kept, so d.n is never read and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "tally.sum",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "e2e",
+                  "d": 100
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ],
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 100,
+                    "kind": "e2e"
+                  },
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that in front of a list with a whose that keeps no test, named like the alias of a for line with if any, never applies the that",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of d that is at least 3 of tests whose kind is \"x\" is 0",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is null, which the that can't decide, but no test is kept, so the that reads nothing and the check passes",
+        "rules": [
+          "sentence.for.alias",
+          "tally.field",
+          "tally.sum",
+          "walk.kept"
+        ],
+        "input": {
+          "builds": [
+            {
+              "envs": [
+                null
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": "e2e",
+                  "d": 100
+                },
+                {
+                  "kind": "unit",
+                  "d": 1
+                }
+              ],
+              "id": "b1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1",
+                  "/builds/0/tests/2"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 100,
+                    "kind": "e2e"
+                  },
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
             "subject": {
               "id": "b1",
               "type": "build"

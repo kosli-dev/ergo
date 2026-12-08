@@ -13091,6 +13091,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "sum of d that is at least 3 of $params.tests whose kind is \"x\" is 0",
+        "sum of d that is at least 3 of $params.tests whose kind is \"x\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of d.n that is at least 3 of tests whose kind is \"x\" is 0",
+        "sum of d.n that is at least 3 of tests whose kind is \"x\" is 0",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

@@ -6431,6 +6431,53 @@ fn an_empty_list_without_if_any_fails_on_the_list_alone_when_a_key_reads_the_lin
 }
 
 #[test]
+fn a_that_on_a_count_of_or_sum_of_a_field_named_like_the_line_alias_is_not_a_root_of_the_line() {
+    let subject = json!({"tests": [{"kind": "unit", "d": 1}]});
+    for (sentence, alias) in [
+        (
+            "sum of d that is at least 3 of tests whose kind is \"x\" is 0",
+            json!(null),
+        ),
+        (
+            "sum of d that is at least 3 of tests whose kind is \"x\" is 0",
+            json!("s"),
+        ),
+        (
+            "sum of d that is at least 3 of tests whose kind is \"x\" is 0",
+            json!({}),
+        ),
+        (
+            "count of d that is at least 3 of tests whose kind is \"x\" is 0",
+            json!(null),
+        ),
+        (
+            "sum of d.n that is at least 3 of tests whose kind is \"x\" is 0",
+            json!(5),
+        ),
+        (
+            "sum of d.n that is at least 3 of tests whose kind is \"x\" is 0",
+            json!({}),
+        ),
+        (
+            "sum of d that is at least 3 of tests whose kind is \"unit\" is 10",
+            json!(null),
+        ),
+    ] {
+        assert_eq!(
+            faults_before_any_later_item(
+                "every envs as d",
+                sentence,
+                subject.clone(),
+                json!({}),
+                Some(alias.clone()),
+            ),
+            vec![],
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
 fn the_part_before_a_later_lines_alias_key_is_not_read_before_any_item_after_an_earlier_lines_alias_key()
  {
     for params in [json!({}), json!({"m": null}), json!({"m": {"b": 1}})] {
