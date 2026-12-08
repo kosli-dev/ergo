@@ -1107,3 +1107,14 @@ test_a_sum_of_the_first_lines_alias_holding_null_is_a_null_root_on_a_two_line_fo
 	check := ergo._s_written_check({"for": "every envs as d, every xs as x", "assert": "sum of d of tests whose kind is \"unit\" is 2"})
 	ergo._root_read_flaw(subj, check.checks[0]) == "null" with input as {"ergo/names": names}
 }
+
+test_a_count_of_a_field_of_the_first_lines_alias_fails_as_a_root_when_the_field_cant_be_read_on_a_two_line_for if {
+	subj := {"envs": [], "xs": [1], "tests": [{"kind": "unit", "d": 1}]}
+	check := ergo._s_written_check({"for": "every envs as d, every xs as x", "assert": "count of d.n of tests whose kind is \"unit\" is 1"})
+	every alias in [{"n": null}, {}, null, 5, "x", [1]] {
+		outer := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
+		names := ergo._bound(outer, "x", 1, "/xs/0")
+		flaw := ergo._root_read_flaw(subj, check.checks[0]) with input as {"ergo/names": names}
+		flaw == {{"n": null}: "", {}: "absent", null: "not_an_object", 5: "not_an_object", "x": "not_an_object", [1]: "not_an_object"}[alias]
+	}
+}
