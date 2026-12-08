@@ -96,10 +96,18 @@ _root_found(subj, p) if {
 
 _undecided_paths(subj, c) := {y[_basic_form(y)] | some y in _undecided_tallies(subj, c)}
 
-_undecided_root(subj, c, p) := _undecided_alone(subj, y) if {
+_undecided_root(subj, c, p) := _undecided_alone(subj, _kept_rooted(y)) if {
 	some y in _undecided_tallies(subj, c)
 	y[_basic_form(y)] == p
 }
+
+_kept_rooted(y) := object.union(y, {"kept": object.union(y.kept, {"path": _kept_root(y)})}) if {
+	is_object(y.kept)
+	object.get(y, "whose", []) != []
+	not _tally_reads_alias(y)
+}
+
+else := y
 
 _tally_root_failed(subj, c, p) if _tally_root_fault(subj, c, p).state != ""
 
