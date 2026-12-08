@@ -282,7 +282,11 @@ fn the_text_of_pass_examples_is_the_same_all_most_some_3() {
         ),
         (
             r#"✓ a deployment needs an approver
+  deployment d1 fails approver_set because approver is missing
+  deployment d2 passes approver_set
 ✓ nobody approves their own deployment
+  deployment d1 passes not_self_approved
+  deployment d2 fails not_self_approved
 
 ∴ 2 examples: 2 passed, 0 failed
 "#
@@ -2519,4 +2523,28 @@ fn an_example_with_one_variation_that_breaks_it_says_the_variation_not_one_of_on
         found.examples[0].problems,
         ["the outcome doesn't agree on the variation"]
     );
+}
+
+#[test]
+fn show_all_names_the_input_of_an_example_and_the_report_lines_it_passed_on() {
+    let mut policy = cli_policy(pass_examples());
+    policy["tests"]["inputs"] = json!({"two deployments": pass_examples()[0]["input"].clone()});
+    policy["tests"]["examples"][0]["input"] = json!("two deployments");
+    let (text, code) = text_of(&policy, Some(&style(Show::All)), Some(3));
+    assert_eq!(code, 0);
+    assert!(
+        text.starts_with(
+            "✓ a deployment needs an approver (two deployments)\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n"
+        ),
+        "{text}"
+    );
+}
+
+#[test]
+fn show_failed_does_not_name_the_input_of_an_example_that_passed() {
+    let mut policy = cli_policy(pass_examples());
+    policy["tests"]["inputs"] = json!({"two deployments": pass_examples()[0]["input"].clone()});
+    policy["tests"]["examples"][0]["input"] = json!("two deployments");
+    let (text, _) = text_of(&policy, Some(&style(Show::Failed)), Some(3));
+    assert_eq!(text, "∴ 2 examples: 2 passed, 0 failed\n");
 }
