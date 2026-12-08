@@ -35379,48 +35379,27 @@
                 "failures": [
                   {
                     "cause": "null",
-                    "failures": [
-                      {
-                        "cause": "null",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/builds/0/tests/1/kind"
-                            ],
-                            "name": "tests[1].kind",
-                            "outcome": "null",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "/builds/0/tests/1"
-                        ],
-                        "message": "kind is null",
-                        "name": "item 2 of tests",
-                        "value": {
-                          "d": 1,
-                          "kind": null
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "/builds/0/tests/1/kind"
                         ],
-                        "name": "sum of d of tests whose kind is \"unit\"",
+                        "name": "tests[1].kind",
+                        "outcome": "null",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "/builds/0/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
                   }
                 ],
                 "inputs": [],
@@ -35462,7 +35441,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of tests: kind is null",
+            "message": "item 2 of tests: kind is null",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -35507,47 +35486,26 @@
                 "failures": [
                   {
                     "cause": "absent",
-                    "failures": [
-                      {
-                        "cause": "absent",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/builds/0/tests/1"
-                            ],
-                            "name": "tests[1].kind",
-                            "outcome": "absent",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "/builds/0/tests/1"
-                        ],
-                        "message": "kind is missing",
-                        "name": "item 2 of tests",
-                        "value": {
-                          "d": 1
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "/builds/0/tests/1"
                         ],
-                        "name": "sum of d of tests whose kind is \"unit\"",
+                        "name": "tests[1].kind",
+                        "outcome": "absent",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "/builds/0/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1
+                    }
                   }
                 ],
                 "inputs": [],
@@ -35588,7 +35546,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of tests: kind is missing",
+            "message": "item 2 of tests: kind is missing",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -36576,48 +36534,27 @@
                 "failures": [
                   {
                     "cause": "null",
-                    "failures": [
-                      {
-                        "cause": "null",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "$params:/tests/1/kind"
-                            ],
-                            "name": "$params.tests[1].kind",
-                            "outcome": "null",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "$params:/tests/1"
-                        ],
-                        "message": "kind is null",
-                        "name": "item 2 of $params.tests",
-                        "value": {
-                          "d": 1,
-                          "kind": null
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "$params:/tests/1/kind"
                         ],
-                        "name": "sum of d of $params.tests whose kind is \"unit\"",
+                        "name": "$params.tests[1].kind",
+                        "outcome": "null",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "$params:/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is null",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
                   }
                 ],
                 "inputs": [],
@@ -36659,7 +36596,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of $params.tests: kind is null",
+            "message": "item 2 of $params.tests: kind is null",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -36731,47 +36668,26 @@
                 "failures": [
                   {
                     "cause": "absent",
-                    "failures": [
-                      {
-                        "cause": "absent",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "$params:/tests/1"
-                            ],
-                            "name": "$params.tests[1].kind",
-                            "outcome": "absent",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "$params:/tests/1"
-                        ],
-                        "message": "kind is missing",
-                        "name": "item 2 of $params.tests",
-                        "value": {
-                          "d": 1
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "$params:/tests/1"
                         ],
-                        "name": "sum of d of $params.tests whose kind is \"unit\"",
+                        "name": "$params.tests[1].kind",
+                        "outcome": "absent",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "$params:/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is missing",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1
+                    }
                   }
                 ],
                 "inputs": [],
@@ -36812,7 +36728,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of $params.tests: kind is missing",
+            "message": "item 2 of $params.tests: kind is missing",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -37416,48 +37332,27 @@
                 "failures": [
                   {
                     "cause": "null",
-                    "failures": [
-                      {
-                        "cause": "null",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/tests/1/kind"
-                            ],
-                            "name": "$input.tests[1].kind",
-                            "outcome": "null",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "/tests/1"
-                        ],
-                        "message": "kind is null",
-                        "name": "item 2 of $input.tests",
-                        "value": {
-                          "d": 1,
-                          "kind": null
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "/tests/1/kind"
                         ],
-                        "name": "sum of d of $input.tests whose kind is \"unit\"",
+                        "name": "$input.tests[1].kind",
+                        "outcome": "null",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is null",
+                    "name": "item 2 of $input.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
                   }
                 ],
                 "inputs": [],
@@ -37499,7 +37394,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of $input.tests: kind is null",
+            "message": "item 2 of $input.tests: kind is null",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -45335,48 +45230,27 @@
                 "failures": [
                   {
                     "cause": "null",
-                    "failures": [
-                      {
-                        "cause": "null",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/builds/0/tests/1/kind"
-                            ],
-                            "name": "tests[1].kind",
-                            "outcome": "null",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "/builds/0/tests/1"
-                        ],
-                        "message": "kind is null",
-                        "name": "item 2 of tests",
-                        "value": {
-                          "d": 1,
-                          "kind": null
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "/builds/0/tests/1/kind"
                         ],
-                        "name": "sum of d of tests whose kind is \"unit\"",
+                        "name": "tests[1].kind",
+                        "outcome": "null",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "/builds/0/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
                   }
                 ],
                 "inputs": [],
@@ -45418,7 +45292,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of tests: kind is null",
+            "message": "item 2 of tests: kind is null",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -45492,48 +45366,27 @@
                 "failures": [
                   {
                     "cause": "null",
-                    "failures": [
-                      {
-                        "cause": "null",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "$params:/tests/1/kind"
-                            ],
-                            "name": "$params.tests[1].kind",
-                            "outcome": "null",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "$params:/tests/1"
-                        ],
-                        "message": "kind is null",
-                        "name": "item 2 of $params.tests",
-                        "value": {
-                          "d": 1,
-                          "kind": null
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "$params:/tests/1/kind"
                         ],
-                        "name": "sum of d of $params.tests whose kind is \"unit\"",
+                        "name": "$params.tests[1].kind",
+                        "outcome": "null",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "$params:/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is null",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
                   }
                 ],
                 "inputs": [],
@@ -45575,7 +45428,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of $params.tests: kind is null",
+            "message": "item 2 of $params.tests: kind is null",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -45648,47 +45501,26 @@
                 "failures": [
                   {
                     "cause": "absent",
-                    "failures": [
-                      {
-                        "cause": "absent",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "$params:/tests/1"
-                            ],
-                            "name": "$params.tests[1].kind",
-                            "outcome": "absent",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "$params:/tests/1"
-                        ],
-                        "message": "kind is missing",
-                        "name": "item 2 of $params.tests",
-                        "value": {
-                          "d": 1
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "$params:/tests/1"
                         ],
-                        "name": "sum of d of $params.tests whose kind is \"unit\"",
+                        "name": "$params.tests[1].kind",
+                        "outcome": "absent",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "$params:/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is missing",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1
+                    }
                   }
                 ],
                 "inputs": [],
@@ -45729,7 +45561,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of $params.tests: kind is missing",
+            "message": "item 2 of $params.tests: kind is missing",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -45801,48 +45633,27 @@
                 "failures": [
                   {
                     "cause": "null",
-                    "failures": [
-                      {
-                        "cause": "null",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/tests/1/kind"
-                            ],
-                            "name": "$input.tests[1].kind",
-                            "outcome": "null",
-                            "value": null
-                          }
-                        ],
-                        "kind": "item",
-                        "locations": [
-                          "/tests/1"
-                        ],
-                        "message": "kind is null",
-                        "name": "item 2 of $input.tests",
-                        "value": {
-                          "d": 1,
-                          "kind": null
-                        }
-                      }
-                    ],
+                    "failures": [],
                     "inputs": [
                       {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "/tests/1/kind"
                         ],
-                        "name": "sum of d of $input.tests whose kind is \"unit\"",
+                        "name": "$input.tests[1].kind",
+                        "outcome": "null",
                         "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "/tests/1"
                     ],
-                    "message": "",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "kind is null",
+                    "name": "item 2 of $input.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
                   }
                 ],
                 "inputs": [],
@@ -45884,7 +45695,7 @@
                 ]
               }
             ],
-            "message": "item 1 of envs: item 2 of $input.tests: kind is null",
+            "message": "item 2 of $input.tests: kind is null",
             "passed": false,
             "requirement": "a_sum",
             "subject": {
@@ -45955,13 +45766,38 @@
             "failures": [
               {
                 "cause": "null",
-                "failures": [],
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/tests/1/kind"
+                        ],
+                        "name": "$params.tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
                 "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
                 ],
-                "message": "item 2 of $params.tests: kind is null",
+                "message": "",
                 "name": "count of d of $params.tests whose kind is \"unit\" is 2"
               }
             ],
@@ -48629,13 +48465,38 @@
             "failures": [
               {
                 "cause": "null",
-                "failures": [],
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/kind"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
                 "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
                 ],
-                "message": "item 2 of tests: kind is null",
+                "message": "",
                 "name": "count of d of tests whose kind is \"unit\" is 2"
               }
             ],
@@ -48763,16 +48624,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/builds/0/tests/0",
-                      "/builds/0/tests/1"
-                    ],
-                    "name": "sum of d of tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_sum/checks/c/assert"
@@ -48787,14 +48639,6 @@
                 "name": "envs[]",
                 "outcome": "usable",
                 "value": []
-              },
-              {
-                "locations": [
-                  "/builds/0/tests/0",
-                  "/builds/0/tests/1"
-                ],
-                "name": "sum of d of tests whose kind is \"unit\"",
-                "value": null
               },
               {
                 "locations": [
@@ -48882,16 +48726,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/builds/0/tests/0",
-                      "/builds/0/tests/1"
-                    ],
-                    "name": "sum of d of tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_sum/checks/c/assert"
@@ -48906,14 +48741,6 @@
                 "name": "envs[]",
                 "outcome": "usable",
                 "value": []
-              },
-              {
-                "locations": [
-                  "/builds/0/tests/0",
-                  "/builds/0/tests/1"
-                ],
-                "name": "sum of d of tests whose kind is \"unit\"",
-                "value": null
               },
               {
                 "locations": [
@@ -49017,16 +48844,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "$params:/tests/0",
-                      "$params:/tests/1"
-                    ],
-                    "name": "sum of d of $params.tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_sum/checks/c/assert"
@@ -49059,14 +48877,6 @@
                 "name": "envs[]",
                 "outcome": "usable",
                 "value": []
-              },
-              {
-                "locations": [
-                  "$params:/tests/0",
-                  "$params:/tests/1"
-                ],
-                "name": "sum of d of $params.tests whose kind is \"unit\"",
-                "value": null
               }
             ],
             "message": "item 2 of $params.tests: kind is null",
@@ -49164,16 +48974,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "$params:/tests/0",
-                      "$params:/tests/1"
-                    ],
-                    "name": "sum of d of $params.tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_sum/checks/c/assert"
@@ -49205,14 +49006,6 @@
                 "name": "envs[]",
                 "outcome": "usable",
                 "value": []
-              },
-              {
-                "locations": [
-                  "$params:/tests/0",
-                  "$params:/tests/1"
-                ],
-                "name": "sum of d of $params.tests whose kind is \"unit\"",
-                "value": null
               }
             ],
             "message": "item 2 of $params.tests: kind is missing",
@@ -49320,16 +49113,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/tests/0",
-                      "/tests/1"
-                    ],
-                    "name": "sum of d of $input.tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_sum/checks/c/assert"
@@ -49362,14 +49146,6 @@
                 "name": "envs[]",
                 "outcome": "usable",
                 "value": []
-              },
-              {
-                "locations": [
-                  "/tests/0",
-                  "/tests/1"
-                ],
-                "name": "sum of d of $input.tests whose kind is \"unit\"",
-                "value": null
               }
             ],
             "message": "item 2 of $input.tests: kind is null",
@@ -49439,16 +49215,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/tests/0",
-                      "/tests/1"
-                    ],
-                    "name": "sum of d of $input.tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_sum/checks/c/assert"
@@ -49480,14 +49247,6 @@
                 "name": "envs[]",
                 "outcome": "usable",
                 "value": []
-              },
-              {
-                "locations": [
-                  "/tests/0",
-                  "/tests/1"
-                ],
-                "name": "sum of d of $input.tests whose kind is \"unit\"",
-                "value": null
               }
             ],
             "message": "item 2 of $input.tests: kind is missing",
@@ -49584,16 +49343,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/builds/0/tests/0",
-                      "/builds/0/tests/1"
-                    ],
-                    "name": "count of d of tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
@@ -49603,14 +49353,6 @@
               }
             ],
             "inputs": [
-              {
-                "locations": [
-                  "/builds/0/tests/0",
-                  "/builds/0/tests/1"
-                ],
-                "name": "count of d of tests whose kind is \"unit\"",
-                "value": null
-              },
               {
                 "locations": [],
                 "name": "envs[]",
@@ -49703,16 +49445,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/builds/0/tests/0",
-                      "/builds/0/tests/1"
-                    ],
-                    "name": "count of d of tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
@@ -49722,14 +49455,6 @@
               }
             ],
             "inputs": [
-              {
-                "locations": [
-                  "/builds/0/tests/0",
-                  "/builds/0/tests/1"
-                ],
-                "name": "count of d of tests whose kind is \"unit\"",
-                "value": null
-              },
               {
                 "locations": [],
                 "name": "envs[]",
@@ -49838,16 +49563,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "$params:/tests/0",
-                      "$params:/tests/1"
-                    ],
-                    "name": "count of d of $params.tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
@@ -49874,14 +49590,6 @@
                     "kind": null
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/tests/0",
-                  "$params:/tests/1"
-                ],
-                "name": "count of d of $params.tests whose kind is \"unit\"",
-                "value": null
               },
               {
                 "locations": [],
@@ -49985,16 +49693,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "$params:/tests/0",
-                      "$params:/tests/1"
-                    ],
-                    "name": "count of d of $params.tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
@@ -50020,14 +49719,6 @@
                     "d": 1
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/tests/0",
-                  "$params:/tests/1"
-                ],
-                "name": "count of d of $params.tests whose kind is \"unit\"",
-                "value": null
               },
               {
                 "locations": [],
@@ -50141,16 +49832,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/tests/0",
-                      "/tests/1"
-                    ],
-                    "name": "count of d of $input.tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
@@ -50177,14 +49859,6 @@
                     "kind": null
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "/tests/0",
-                  "/tests/1"
-                ],
-                "name": "count of d of $input.tests whose kind is \"unit\"",
-                "value": null
               },
               {
                 "locations": [],
@@ -50260,16 +49934,7 @@
                     }
                   }
                 ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/tests/0",
-                      "/tests/1"
-                    ],
-                    "name": "count of d of $input.tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_count/checks/c/assert"
@@ -50295,14 +49960,6 @@
                     "d": 1
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "/tests/0",
-                  "/tests/1"
-                ],
-                "name": "count of d of $input.tests whose kind is \"unit\"",
-                "value": null
               },
               {
                 "locations": [],

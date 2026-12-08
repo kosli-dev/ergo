@@ -4395,12 +4395,10 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
         };
         for counted in counted_terms(&form) {
             let root = &counted.path;
-            if counted.whose.is_empty()
+            let whose = super::tally::all_whose(counted);
+            if whose.is_empty()
                 || path_reads_unbound_alias(root, ctx)
-                || counted
-                    .whose
-                    .iter()
-                    .any(|inner| reads_unbound_alias(inner, ctx))
+                || whose.iter().any(|inner| reads_unbound_alias(inner, ctx))
                 || counted_root_fault(root, ctx).is_some()
             {
                 continue;
