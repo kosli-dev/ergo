@@ -107,6 +107,39 @@ test("results that say not run but don't hold together are refused, so no exampl
   }
 });
 
+const named = () => {
+  const policy = policyOf("approvals");
+  const [first, second] = policy.tests.examples;
+  policy.tests.inputs = { "no approver": first.input };
+  policy.tests.examples = [{ ...first, input: "no approver" }, second];
+  return policy;
+};
+
+test("with all, a passed example names its input and lists the lines of its report, and without all it doesn't, on both engines", async () => {
+  for (const name of ["opa", "rust"]) {
+    const found = await runOn(engines.testers[name], named());
+    assert.equal(found.examples[0].input_name, "no approver", name);
+    assert.equal(found.examples[1].input_name, null, name);
+    assert.equal(
+      withoutEngine(await textOf(name, named())),
+      "✓ a deployment needs an approver (no approver)\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n  deployment d1 passes not_self_approved\n  deployment d2 fails not_self_approved\n\n∴ 2 examples: 2 passed, 0 failed\n",
+      name,
+    );
+    assert.equal(withoutEngine(await textOf(name, named(), { all: false })), "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
+  }
+});
+
+test("a failed example names its input with all and not without it", async () => {
+  const policy = failing();
+  policy.tests.inputs = { "an empty approver": policy.tests.examples[0].input };
+  policy.tests.examples[0].input = "an empty approver";
+  for (const name of ["opa", "rust"]) {
+    const found = await runOn(engines.testers[name], policy);
+    assert.equal(testLines(found, { all: true })[1].text, "a deployment needs an approver (an empty approver)", name);
+    assert.equal(testLines(found, { all: false })[1].text, "a deployment needs an approver", name);
+  }
+});
+
 const withTicket = () => parseYaml(yamlOf("approvals").replace("      not_self_approved: approver does not equal author\n", "      not_self_approved: approver does not equal author\n      has_ticket: ticket is a non-empty string\n"));
 
 test("when every example passed, each check no example shows failing or passing is missing, with the fail mark, on both engines", async () => {
