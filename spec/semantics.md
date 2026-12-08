@@ -730,7 +730,17 @@ A field of the subject, a `$params` or `$input` path, a part, and a key after `n
 
 **[location.start]** A subject's location is where it is in the input, like `/deployments/3`, or `/services/web` for a subject read from an object's values. A subject listed by `named by each of` whose key isn't in the object points at the object. A child subject's starts at its parent's. A path that starts at the subject, a part, an alias or a parent's name starts at that value's location, one that starts at `$input` at the root of the input, and one that starts at `$params` at the root of the params.
 
-**[location.read]** A path's location goes as far as its read went. A path that ends `found` or `null` points at the value it read. One that ends `absent` or `unusable` points at the last value it read: the object without the key, the list too short for the index, or the value that couldn't hold the step. So a pointer never leads to a value Ergo didn't read, and `item 2 of x` on `{"x": {"1": "a"}}` points at `/x`, not at `"a"`. A path that ends `not_an_object` points at the subject. A ref step or a field step adds the key it read. When that key can't be read, the path stops before the step. A path into params that aren't given is `$params:`. An entry that holds one value for each item of a list follows [location.each](#where-a-value-was-read) instead, so a walk or a `count of` on a list that is missing keeps `value: []` and `locations: []`.
+**[location.read]** A path's location goes as far as its read went, and never to a value Ergo didn't read. In a row's `inputs` its location MUST, and everywhere else it SHOULD, point at:
+
+- the value it read, when it ends `found` or `null`;
+- the last value it read, when it ends `absent` or `unusable`: the object without the key, the list too short for the index, or the value that couldn't hold the step;
+- the subject, when it ends `not_an_object`.
+
+So a position read on an object points at the object, even when the object has a key written like the position. A ref step or a field step adds the key it read, and when that key can't be read, the path stops before the step. A path into params that aren't given points at `$params:`.
+
+Follows from:
+
+- [location.each](#where-a-value-was-read): an entry that holds one value for each item of a list, like a walk or a `count of` on a list that is missing, follows that rule instead, so it can have no location at all.
 
 **[location.one]** An entry that shows the value of one path, like the entry of [path.inputs](#what-a-row-shows) or of a field step, has one location.
 
