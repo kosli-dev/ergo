@@ -552,6 +552,19 @@ test_a_tally_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_ow
 	[i.name | some i in ergo._tally_kept_inputs(check, subj, side)] == ["tests[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 }
 
+test_a_for_row_leaves_out_the_kept_fields_of_a_walk_whose_whose_reads_the_alias_as_they_change_with_each_item if {
+	check := ergo._s_written_check({"for": "every $params.suites as suite", "assert": `every conclusion of runs whose name is suite is "success"`})
+	subj := {"runs": [{"name": "unit", "conclusion": "success"}, {"name": "e2e", "conclusion": "failure"}]}
+	[i.name | some i in ergo._for_walk_read_inputs(check, check.checks[0], subj)] == ["runs[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
+
+test_a_for_row_keeps_the_kept_fields_of_a_walk_whose_whose_reads_no_alias if {
+	check := ergo._s_written_check({"for": "every $params.suites as suite", "assert": `every conclusion of runs whose name is "e2e" is suite`})
+	subj := {"runs": [{"name": "unit", "conclusion": "success"}, {"name": "e2e", "conclusion": "failure"}]}
+	names := [i.name | some i in ergo._for_walk_read_inputs(check, check.checks[0], subj)] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	`conclusion of runs whose name is "e2e"` in names
+}
+
 test_a_sum_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_own_on_the_for_row if {
 	check := ergo._s_written_check({"for": "every envs as d", "assert": `sum of d of tests whose kind is "unit" is 2`})
 	side := check.checks[0].left
