@@ -444,6 +444,7 @@ Every rule needs a case, apart from the ones listed here. The `sentence` rules h
 - `outcome.lines`
 - `outcome.lines.check`
 - `outcome.lines.added`
+- `outcome.lines.scope`
 - `outcome.ids`
 - `outcome.ids.reading`
 - `outcome.match`

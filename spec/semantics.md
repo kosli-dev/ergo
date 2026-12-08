@@ -1807,13 +1807,14 @@ A row whose `in` doesn't name the subjects its `from` line is read inside can't 
 
 **[outcome.print.text]** A line MUST read back as its row. When a longer subject name or check name of the policy starts the same way, a runner tries these lines in this order, and takes the first that reads back as the row:
 
-1. The line with every string id quoted, its own and those after `in`.
-2. The line without `because` and the message.
-3. The line with both.
+1. The line as it is, with its ids plain.
+2. The line with every string id quoted, its own and those after `in`.
+3. The line without `because` and the message, with its ids plain.
+4. The line without `because` and the message, with every string id quoted.
 
-A line names no cause, but a line that names one, as [when.shown.rows](#examples) writes it, tries the same, and then the same again without its cause.
+A line names no cause, but a line that names one, as [when.shown.rows](#examples) writes it, tries these four steps, and then the same four again without its cause.
 
-A runner that prints an outcome as YAML SHOULD quote a line or a heading only when YAML would read it as something else, like a line that holds `: `, and write a character YAML can't hold as it is, like U+007F, a C1 control character, U+2028 or U+2029, as an escape inside double quotes, like `\u007F`.
+A runner that prints an outcome as YAML MUST write each line and each heading so that YAML reads it back as the same text. A line or heading that YAML would read as another value, like one that holds `: `, or that holds a character YAML can't hold as it is, like U+007F, a C1 control character, U+2028 or U+2029, MUST be quoted, and such a character MUST be written as an escape inside double quotes, like `\u007F`. A runner SHOULD quote a line or a heading only when it needs to.
 
 **[outcome.print.none]** A report MUST have no outcome when it has:
 
