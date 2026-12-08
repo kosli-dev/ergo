@@ -2505,3 +2505,18 @@ fn the_summary_says_a_check_without_an_example_in_the_singular_for_one() {
         "{text}"
     );
 }
+
+#[test]
+fn an_example_with_one_variation_that_breaks_it_says_the_variation_not_one_of_one() {
+    let found = data_of(&cli_policy(json!([{
+        "name": "approval by someone else holds",
+        "input": {"deployments": [{"id": "d1", "author": "ann", "approver": "bob"}]},
+        "for": "one of deployments as d",
+        "when": "d.approver becomes d.author",
+        "outcome": [{"approved": ["deployment d1 passes not_self_approved"]}]
+    }])));
+    assert_eq!(
+        found.examples[0].problems,
+        ["the outcome doesn't agree on the variation"]
+    );
+}
