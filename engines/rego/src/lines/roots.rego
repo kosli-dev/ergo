@@ -247,7 +247,7 @@ _m_cond_root_said(subj, c) := _once([[st, m] |
 	reads := [[p, _root_state(subj, c, p, set())] | some p in sort(_root_reads(c) | undecided)]
 	some st in _cause_precedence
 	some m in array.concat(
-		[m | some [p, s] in reads; s == st; m := _m_for_root_text(subj, c, p, st)],
+		[m | some [p, s] in reads; s == st; some m in _m_for_root_texts(subj, c, p, st)],
 		_m_walked_tally_texts(subj, ys, st),
 	)
 ]) if _tally_root_line(c)
@@ -262,9 +262,17 @@ _m_root_said_all(subj, c) := [[st, m] |
 	some m in array.concat(_m_root_texts(subj, c, st), _m_walked_tally_texts(subj, ys, st))
 ]
 
+_m_for_root_texts(subj, c, p, st) := [f.msg] if {
+	f := _tally_root_fault(subj, c, p)
+} else := [t | some ps in _message_said(_undecided_compare(subj, c, p), subj, st); some t in _m_pieces_texts(ps)] if {
+	_undecided_root(subj, c, p)
+} else := [_m_for_root_text(subj, c, p, st)]
+
+_undecided_compare(subj, c, p) := {"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}
+
 _m_for_root_text(subj, c, p, st) := f.msg if {
 	f := _tally_root_fault(subj, c, p)
-} else := _message({"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}, subj, st) if {
+} else := _message(_undecided_compare(subj, c, p), subj, st) if {
 	_undecided_root(subj, c, p)
 } else := _m_isnt(_root_written_label(p), _root_keyed_value(subj, p), k) if k := _root_kind(subj, c, p)
 

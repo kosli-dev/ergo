@@ -225,6 +225,11 @@ _m_message(check, subj, cause) := _m_pieces_text(_m_message_pieces(check, subj, 
 
 _m_pieces_text(ps) := concat(", and ", [_m_piece_text(p) | some p in ps])
 
+_m_pieces_texts(ps) := _m_clause_texts(_m_clauses_shown(ps[0])) if {
+	count(ps) == 1
+	is_array(ps[0])
+} else := [_m_pieces_text(ps)]
+
 _m_piece_text(p) := p if is_string(p)
 
 else := p.text if is_object(p)
