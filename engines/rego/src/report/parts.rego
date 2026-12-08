@@ -242,6 +242,12 @@ _alias_name_start(name, a) if startswith(name, concat("", [a, "["]))
 
 _for_bindable(v, _, _) if is_object(v)
 
+_for_bindable(v, c, _) if {
+	not is_array(v)
+	_walks(c)
+	count({1 | _named(c.path); not _builtin(c.path)}) == 0
+}
+
 _for_bindable(v, c, a) if {
 	is_array(v)
 	_for_walks_alias(c, a)
