@@ -100,10 +100,12 @@ pub struct Derived {
 }
 
 impl Derived {
-    /// The side with the `that` of each `count of` or `sum of` a field left
-    /// out when `reads` says it reads something that isn't there yet.
+    /// The side where each `count of` or `sum of` a field whose `that`
+    /// reads something that isn't there yet, as `reads` says, reads only the
+    /// field of its kept items: an item whose field can't be read fails it,
+    /// and the others are neither counted nor compared.
     #[must_use]
-    pub fn without_that(&self, reads: impl Fn(&Check) -> bool) -> Derived {
+    pub fn only_the_field(&self, reads: impl Fn(&Check) -> bool) -> Derived {
         Derived {
             terms: self
                 .terms
@@ -353,7 +355,7 @@ impl Tally {
                 entries.extend(work_derived(derived, ctx).entries.into_iter().take(1));
                 continue;
             }
-            let unread = derived.without_that(|that| check_reads_hidden(that, hidden));
+            let unread = derived.only_the_field(|that| check_reads_hidden(that, hidden));
             if !reads_hidden(&unread) {
                 let worked = work_derived(&unread, ctx);
                 if worked.result.is_err() {
@@ -1899,13 +1901,14 @@ pub fn derived_clauses(derived: &Derived, ctx: &Ctx) -> Vec<Vec<Clause>> {
 }
 
 impl Tally {
-    /// The check with the `that` of each `count of` or `sum of` a field left
-    /// out when `reads` says it reads something that isn't there yet.
+    /// The check where each `count of` or `sum of` a field whose `that`
+    /// reads something that isn't there yet, as `reads` says, reads only the
+    /// field of its kept items, as [`Derived::only_the_field`] says.
     #[must_use]
-    pub fn without_that(&self, reads: impl Fn(&Check) -> bool) -> Tally {
+    pub fn only_the_field(&self, reads: impl Fn(&Check) -> bool) -> Tally {
         let side = |side: &Side| match side {
             Side::Plain(_) => side.clone(),
-            Side::Derived(derived) => Side::Derived(derived.without_that(&reads)),
+            Side::Derived(derived) => Side::Derived(derived.only_the_field(&reads)),
         };
         Tally {
             left: side(&self.left),

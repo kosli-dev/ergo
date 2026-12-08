@@ -4393,7 +4393,7 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
         let Check::Tally(tally) = &form else {
             continue;
         };
-        let unread = without_an_alias_that(tally, ctx);
+        let unread = only_the_field_before_the_alias(tally, ctx);
         for counted in counted_terms(&form) {
             let root = &counted.path;
             let whose = super::tally::all_whose(counted);
@@ -4425,8 +4425,8 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
     said
 }
 
-pub(crate) fn without_an_alias_that(tally: &Tally, ctx: &Ctx) -> Tally {
-    tally.without_that(|that| reads_unbound_alias(that, ctx))
+pub(crate) fn only_the_field_before_the_alias(tally: &Tally, ctx: &Ctx) -> Tally {
+    tally.only_the_field(|that| reads_unbound_alias(that, ctx))
 }
 
 fn sentence_root_clauses(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<Clause> {
