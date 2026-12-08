@@ -30,6 +30,7 @@ fn varied(policy: &Value, input: &Value, params: &Value, vary: Vary) -> Varied {
         input: input.clone(),
         params: params.clone(),
         outcome: json!([outcome]),
+        input_name: None,
         variations: None,
     }];
     let build = |runs: Vec<Example>| -> Vec<Value> {

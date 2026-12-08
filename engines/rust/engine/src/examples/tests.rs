@@ -120,6 +120,7 @@ fn tried_on(outcome: Value, inputs: &[Value]) -> Vec<Vec<String>> {
         name: "e".to_string(),
         input: json!({}),
         params: json!({}),
+        input_name: None,
         outcome,
         variations: Some(Ok(variations.clone())),
     };
@@ -365,6 +366,8 @@ fn the_text_of_fail_examples_is_the_same_all_most_some_3() {
         - deployment d1 fails approver_set because approver is missing
         - deployment d2 fails approver_set because approver is ""
 ✓ nobody approves their own deployment
+  deployment d1 passes not_self_approved
+  deployment d2 fails not_self_approved
 
 ∴ 2 examples: 1 passed, 1 failed
 "#
@@ -1101,6 +1104,7 @@ fn an_example_with_a_when_line_says_once_that_the_policy_is_written_wrong() {
         name: "e".to_string(),
         input: json!({}),
         params: json!({}),
+        input_name: None,
         outcome: json!([{"approved": ["deployment d1 fails c"]}]),
         variations: Some(Ok(variations.clone())),
     };
@@ -1136,6 +1140,7 @@ fn an_example_after_a_when_example_of_a_policy_written_wrong_gets_its_own_report
         name: "e".to_string(),
         input: json!({}),
         params: json!({}),
+        input_name: None,
         outcome: json!([{"approved": ["deployment d1 fails c"]}]),
         variations: Some(Ok(variations.clone())),
     };
@@ -2457,7 +2462,11 @@ fn colour(show: Show) -> Style {
 
 #[test]
 fn the_summary_is_green_when_every_example_passed_and_nothing_is_missing() {
-    let (text, code) = text_of(&cli_policy(pass_examples()), Some(&colour(Show::Failed)), Some(3));
+    let (text, code) = text_of(
+        &cli_policy(pass_examples()),
+        Some(&colour(Show::Failed)),
+        Some(3),
+    );
     assert_eq!(code, 0);
     assert!(
         text.ends_with("\x1b[1;32m∴ 2 examples: 2 passed, 0 failed\x1b[0m\n"),
@@ -2467,7 +2476,11 @@ fn the_summary_is_green_when_every_example_passed_and_nothing_is_missing() {
 
 #[test]
 fn the_summary_is_yellow_when_every_example_passed_and_a_check_has_no_example() {
-    let (text, code) = text_of(&ticket_policy(pass_examples()), Some(&colour(Show::Failed)), Some(3));
+    let (text, code) = text_of(
+        &ticket_policy(pass_examples()),
+        Some(&colour(Show::Failed)),
+        Some(3),
+    );
     assert_eq!(code, 1);
     assert!(
         text.ends_with(
@@ -2479,7 +2492,11 @@ fn the_summary_is_yellow_when_every_example_passed_and_a_check_has_no_example() 
 
 #[test]
 fn the_summary_is_red_when_an_example_failed() {
-    let (text, code) = text_of(&cli_policy(fail_examples()), Some(&colour(Show::Failed)), Some(3));
+    let (text, code) = text_of(
+        &cli_policy(fail_examples()),
+        Some(&colour(Show::Failed)),
+        Some(3),
+    );
     assert_eq!(code, 1);
     assert!(
         text.ends_with("\x1b[1;31m∴ 2 examples: 1 passed, 1 failed\x1b[0m\n"),

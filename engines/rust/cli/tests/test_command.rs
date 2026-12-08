@@ -237,7 +237,7 @@ fn test_runs_every_example_and_passes_when_each_says_what_its_report_says() {
     assert_eq!(
         run(&args(&["test", &policy])),
         Ok(Outcome::PrintAndFail(
-            "passed: a deployment needs an approver\npassed: nobody approves their own deployment\nmissing: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed, 1 missing\n".to_string(),
+            "passed: a deployment needs an approver\npassed: nobody approves their own deployment\nmissing: no example shows not_self_approved of approved passing\n2 examples: 2 passed, 0 failed, 1 check without an example\n".to_string(),
             1
         ))
     );
@@ -281,7 +281,7 @@ fn test_counts_one_example_as_one_example() {
         panic!();
     };
     assert!(
-        text.ends_with("\n1 example: 1 passed, 0 failed, 2 missing\n"),
+        text.ends_with("\n1 example: 1 passed, 0 failed, 2 checks without an example\n"),
         "{text}"
     );
 }
@@ -893,7 +893,7 @@ fn test_runs_an_example_on_the_input_its_text_names_in_tests_inputs() {
     assert_eq!(
         run(&args(&["test", &policy])),
         Ok(Outcome::PrintAndFail(
-            "passed: nobody approves their own deployment\nmissing: no example shows approver_set of approved failing\nmissing: no example shows approver_set of approved passing\nmissing: no example shows not_self_approved of approved passing\n1 example: 1 passed, 0 failed, 3 missing\n".to_string(),
+            "passed: nobody approves their own deployment\nmissing: no example shows approver_set of approved failing\nmissing: no example shows approver_set of approved passing\nmissing: no example shows not_self_approved of approved passing\n1 example: 1 passed, 0 failed, 3 checks without an example\n".to_string(),
             1
         ))
     );

@@ -354,7 +354,7 @@ fn a_passing_example_with_when_shows_its_checks_for_the_missing_checks() {
     assert_eq!(
         examples::run(&policy, examples::Vary::None),
         Ok((
-            "passed: alone\nmissing: no example shows not_by_author of four_eyes passing\n1 example: 1 passed, 0 failed, 1 missing\n".to_string(),
+            "passed: alone\nmissing: no example shows not_by_author of four_eyes passing\n1 example: 1 passed, 0 failed, 1 check without an example\n".to_string(),
             1
         ))
     );

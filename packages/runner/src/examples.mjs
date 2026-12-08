@@ -337,7 +337,7 @@ const variationLines = (variations, all) => {
 };
 
 /**
- * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. Each missing check has the mark `"fail"`, and so has each finding, with its changes one level below, and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 missing, 1 finding`, when there are any.
+ * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. Each missing check has the mark `"fail"`, and so has each finding, with its changes one level below, and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 checks without an example, 1 finding`, when there are any.
  */
 export const testLines = (found, { all = false, engine = "" } = {}) => {
   const lines = [];
@@ -356,7 +356,7 @@ export const testLines = (found, { all = false, engine = "" } = {}) => {
   for (const one of found.findings ?? []) lines.push(line(0, "fail", one.text), ...one.changes.map((change) => line(1, null, change)));
   const { examples: total, passed, failed, missing, findings = 0, not_run: notRan = 0 } = found.summary;
   if (notRan > 0) return [...lines, line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: not run`)];
-  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed${missing ? `, ${missing} missing` : ""}${findings ? `, ${findings} finding${findings === 1 ? "" : "s"}` : ""}`));
+  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed${missing ? `, ${missing} check${missing === 1 ? "" : "s"} without an example` : ""}${findings ? `, ${findings} finding${findings === 1 ? "" : "s"}` : ""}`));
   return lines;
 };
 

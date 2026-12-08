@@ -116,7 +116,7 @@ test("when every example passed, each check no example shows failing or passing 
     assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2, findings: 0, not_run: 0 }, name);
     assert.equal(
       withoutEngine(await textOf(name, withTicket())),
-      "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 missing\n",
+      "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 checks without an example\n",
       name,
     );
   }

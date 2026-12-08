@@ -11,5 +11,5 @@ tests: |-
 output: |-
   passed: a prod deployment needs an approval
   missing: no example shows approved of prod_deploy passing
-  1 example: 1 passed, 0 failed, 1 missing
+  1 example: 1 passed, 0 failed, 1 check without an example
 exit: 1

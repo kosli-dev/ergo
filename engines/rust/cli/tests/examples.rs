@@ -387,6 +387,7 @@ fn examples_are_read_in_order_with_their_params() {
                 input: json!({}),
                 params: json!({"max": 1}),
                 outcome: json!(["compliant"]),
+                input_name: None,
                 variations: None,
             },
             Example {
@@ -394,6 +395,7 @@ fn examples_are_read_in_order_with_their_params() {
                 input: json!({}),
                 params: json!({"other": 2}),
                 outcome: json!(["compliant"]),
+                input_name: None,
                 variations: None,
             },
         ])
@@ -1004,7 +1006,7 @@ fn the_lines_for_a_child_subject_count_for_the_missing_checks() {
     assert_eq!(code, 1, "{text}");
     assert_eq!(
         text,
-        "passed: fails\nmissing: no example shows c of q passing\n1 example: 1 passed, 0 failed, 1 missing\n"
+        "passed: fails\nmissing: no example shows c of q passing\n1 example: 1 passed, 0 failed, 1 check without an example\n"
     );
     policy["tests"]["examples"] = json!([
         example("fails", 2, "artifact web in deployment 7 fails c"),
@@ -1249,7 +1251,7 @@ fn the_lines_of_checks_ergo_adds_and_of_scope_count_for_no_missing_check() {
     assert_eq!(code, 1, "{text}");
     assert_eq!(
         text,
-        "passed: no deployment\npassed: dev is left out\nmissing: no example shows approver_set of approved failing\nmissing: no example shows approver_set of approved passing\nmissing: no example shows scanned of tested failing\nmissing: no example shows scanned of tested passing\n2 examples: 2 passed, 0 failed, 4 missing\n"
+        "passed: no deployment\npassed: dev is left out\nmissing: no example shows approver_set of approved failing\nmissing: no example shows approver_set of approved passing\nmissing: no example shows scanned of tested failing\nmissing: no example shows scanned of tested passing\n2 examples: 2 passed, 0 failed, 4 checks without an example\n"
     );
 }
 
@@ -1372,6 +1374,7 @@ fn an_example_takes_a_meta_object_that_ergo_never_reads() {
                 input: json!({}),
                 params: json!({}),
                 outcome: json!(["compliant"]),
+                input_name: None,
                 variations: None,
             }]),
             "{meta}"
