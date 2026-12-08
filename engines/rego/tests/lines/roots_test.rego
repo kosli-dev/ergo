@@ -1145,3 +1145,19 @@ test_a_count_of_a_field_of_the_first_lines_alias_fails_as_a_root_when_the_field_
 		flaw == {{"n": null}: "", {}: "absent", null: "not_an_object", 5: "not_an_object", "x": "not_an_object", [1]: "not_an_object"}[alias]
 	}
 }
+
+test_a_that_that_reads_an_earlier_alias_fails_the_second_root_on_a_test_it_cant_decide if {
+	every sentence in [
+		"sum of e that is d of tests whose kind is \"unit\" is x",
+		"count of e that is at least d of tests whose kind is \"unit\" is x",
+	] {
+		check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": sentence})
+		c := ergo._for_sentence_conds(check)[0]
+		every row in [[{"e": "x"}, "unusable"], [{"e": null}, "null"], [{"e": {}}, "unusable"], [{"e": 7}, ""], [{"kind": "e2e", "e": "x"}, ""]] {
+			[test, root] := row
+			subj := {"envs": [5], "xs": [], "tests": [object.union({"kind": "unit"}, test)]}
+			names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", 5, "/envs/0")
+			ergo._second_root(subj, c) == root with input as {"ergo/names": names}
+		}
+	}
+}
