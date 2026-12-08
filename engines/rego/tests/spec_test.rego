@@ -177,6 +177,14 @@ known_differences := {
 	"field_of / a count of a field with a that that reads the alias, under a for line with if any, says a test with no field once, whatever envs holds / envs is empty and the test has no e, so the check fails as absent, said once with no item of envs in front",
 	"field_of / a sum of a field with a that that reads the alias of the second line, under a two-line for whose second list is empty, makes no comparison / envs is empty and the field is missing, so the check fails as absent, said once with no item of the line in front",
 	"field_of / a sum of a field with a that that reads the alias, under a for line with if any whose list is empty, makes no comparison / envs is empty and the field is missing, so the check fails as absent, said once with no item of envs in front",
+	"field_of / a field in front of a list whose whose reads a for alias puts each failed item of the list under the item of the line it was checked for / the e2e run failed, so the e2e item of the line fails, holding that run by its place in runs, and the unit item passes and isn't listed",
+	"field_of / a field in front of a list whose whose reads a for alias puts each failed item of the list under the item of the line it was checked for / every run succeeded, so both pass and the row lists the line's list and the runs, without the kept conclusions",
+	"field_of / a field in front of a list whose whose reads a for alias puts each failed item of the list under the item of the line it was checked for / the e2e run has a null conclusion, so the e2e item fails as null, holding that run",
+	"field_of / a field in front of a list whose whose reads a for alias puts each failed item of the list under the item of the line it was checked for / one of two e2e runs failed, so every fails on it by its place in runs, and some passes",
+	"field_of / a field in front of a list whose whose reads a for alias puts each failed item of the list under the item of the line it was checked for / runs is empty, so each item of the line fails, holding the list runs",
+	"field_of / a field in front of a list whose whose reads a for alias and keeps no item puts the list under the item of the line / no run is named e2e, so the e2e item fails, holding the list runs",
+	"field_of / a field in front of a list whose whose reads the aliases of both items of a for line puts each failed item of the list under the pair of items it was checked for / the fast e2e run failed, so the e2e item holds the fast item, which holds that run by its place in runs",
+	"field_of / a tally of a field in front of a list whose whose reads a for alias says the number it works out on the item of the line / one run of each suite, so each count is 1, and only the unit run has an n other than 2",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))

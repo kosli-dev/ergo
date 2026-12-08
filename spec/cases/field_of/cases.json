@@ -5756,6 +5756,1858 @@
     ]
   },
   {
+    "description": "a field in front of a list whose whose reads a for alias puts each failed item of the list under the item of the line it was checked for",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "$input",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "every": {
+          "subject": "commit",
+          "checks": {
+            "c": {
+              "for": "every $params.suites as suite",
+              "assert": "every conclusion of runs whose name is suite is \"success\""
+            }
+          }
+        },
+        "some": {
+          "subject": "commit",
+          "checks": {
+            "c": {
+              "for": "every $params.suites as suite",
+              "assert": "some conclusion of runs whose name is suite is \"success\""
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the e2e run failed, so the e2e item of the line fails, holding that run by its place in runs, and the unit item passes and isn't listed",
+        "rules": [
+          "for.failure_inputs",
+          "for.failed_items",
+          "row.parts",
+          "walk.kept",
+          "for.inputs"
+        ],
+        "input": {
+          "sha": "a",
+          "runs": [
+            {
+              "name": "unit",
+              "conclusion": "success"
+            },
+            {
+              "name": "e2e",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs/1/conclusion"
+                            ],
+                            "name": "runs[1].conclusion",
+                            "outcome": "usable",
+                            "value": "failure"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/runs/1"
+                        ],
+                        "message": "conclusion is \"failure\"",
+                        "name": "item 2 of runs",
+                        "value": {
+                          "conclusion": "failure",
+                          "name": "e2e"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/every/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every conclusion of runs whose name equals suite is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.suites: item 2 of runs: conclusion is \"failure\"",
+            "passed": false,
+            "requirement": "every",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs/1/conclusion"
+                            ],
+                            "name": "runs[1].conclusion",
+                            "outcome": "usable",
+                            "value": "failure"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/runs/1"
+                        ],
+                        "message": "conclusion is \"failure\"",
+                        "name": "item 2 of runs",
+                        "value": {
+                          "conclusion": "failure",
+                          "name": "e2e"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/some/checks/c/assert"
+                ],
+                "message": "",
+                "name": "some conclusion of runs whose name equals suite is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.suites: item 2 of runs: conclusion is \"failure\"",
+            "passed": false,
+            "requirement": "some",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "every run succeeded, so both pass and the row lists the line's list and the runs, without the kept conclusions",
+        "rules": [
+          "for.inputs",
+          "walk.kept"
+        ],
+        "input": {
+          "sha": "a",
+          "runs": [
+            {
+              "name": "unit",
+              "conclusion": "success"
+            },
+            {
+              "name": "e2e",
+              "conclusion": "success"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "success",
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "every",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "success",
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "some",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the e2e run has a null conclusion, so the e2e item fails as null, holding that run",
+        "rules": [
+          "for.failure_inputs",
+          "row.parts",
+          "walk.kept"
+        ],
+        "input": {
+          "sha": "a",
+          "runs": [
+            {
+              "name": "unit",
+              "conclusion": "success"
+            },
+            {
+              "name": "e2e",
+              "conclusion": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs/1/conclusion"
+                            ],
+                            "name": "runs[1].conclusion",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/runs/1"
+                        ],
+                        "message": "conclusion is null",
+                        "name": "item 2 of runs",
+                        "value": {
+                          "conclusion": null,
+                          "name": "e2e"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/every/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every conclusion of runs whose name equals suite is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": null,
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.suites: item 2 of runs: conclusion is null",
+            "passed": false,
+            "requirement": "every",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs/1/conclusion"
+                            ],
+                            "name": "runs[1].conclusion",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/runs/1"
+                        ],
+                        "message": "conclusion is null",
+                        "name": "item 2 of runs",
+                        "value": {
+                          "conclusion": null,
+                          "name": "e2e"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/some/checks/c/assert"
+                ],
+                "message": "",
+                "name": "some conclusion of runs whose name equals suite is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": null,
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.suites: item 2 of runs: conclusion is null",
+            "passed": false,
+            "requirement": "some",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "one of two e2e runs failed, so every fails on it by its place in runs, and some passes",
+        "rules": [
+          "for.failure_inputs",
+          "row.parts",
+          "walk.kept",
+          "walk.some"
+        ],
+        "input": {
+          "sha": "a",
+          "runs": [
+            {
+              "name": "e2e",
+              "conclusion": "success"
+            },
+            {
+              "name": "unit",
+              "conclusion": "success"
+            },
+            {
+              "name": "e2e",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs/2/conclusion"
+                            ],
+                            "name": "runs[2].conclusion",
+                            "outcome": "usable",
+                            "value": "failure"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/runs/2"
+                        ],
+                        "message": "conclusion is \"failure\"",
+                        "name": "item 3 of runs",
+                        "value": {
+                          "conclusion": "failure",
+                          "name": "e2e"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/every/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every conclusion of runs whose name equals suite is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1",
+                  "/runs/2"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "e2e"
+                  },
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.suites: item 3 of runs: conclusion is \"failure\"",
+            "passed": false,
+            "requirement": "every",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1",
+                  "/runs/2"
+                ],
+                "name": "runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "e2e"
+                  },
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "some",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      },
+      {
+        "description": "runs is empty, so each item of the line fails, holding the list runs",
+        "rules": [
+          "for.failure_inputs",
+          "row.parts",
+          "walk.every",
+          "walk.some"
+        ],
+        "input": {
+          "sha": "a",
+          "runs": []
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs"
+                            ],
+                            "name": "runs",
+                            "outcome": "usable",
+                            "value": []
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "runs is []",
+                        "name": "runs"
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/0"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "unit"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of $params.suites",
+                    "value": "unit"
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs"
+                            ],
+                            "name": "runs",
+                            "outcome": "usable",
+                            "value": []
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "runs is []",
+                        "name": "runs"
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/every/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every conclusion of runs whose name equals suite is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of $params.suites: runs is []; item 2 of $params.suites: runs is []",
+            "passed": false,
+            "requirement": "every",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs"
+                            ],
+                            "name": "runs",
+                            "outcome": "usable",
+                            "value": []
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "runs is []",
+                        "name": "runs"
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/0"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "unit"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of $params.suites",
+                    "value": "unit"
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs"
+                            ],
+                            "name": "runs",
+                            "outcome": "usable",
+                            "value": []
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "runs is []",
+                        "name": "runs"
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/some/checks/c/assert"
+                ],
+                "message": "",
+                "name": "some conclusion of runs whose name equals suite is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of $params.suites: runs is []; item 2 of $params.suites: runs is []",
+            "passed": false,
+            "requirement": "some",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "suites": [
+        "unit",
+        "e2e"
+      ]
+    }
+  },
+  {
+    "description": "a field in front of a list whose whose reads a for alias and keeps no item puts the list under the item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "$input",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "every": {
+          "subject": "commit",
+          "checks": {
+            "c": {
+              "for": "every $params.suites as suite",
+              "assert": "every conclusion of runs whose name is suite is \"success\""
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "no run is named e2e, so the e2e item fails, holding the list runs",
+        "rules": [
+          "for.failure_inputs",
+          "row.parts",
+          "walk.every"
+        ],
+        "input": {
+          "sha": "a",
+          "runs": [
+            {
+              "name": "unit",
+              "conclusion": "success"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/runs"
+                            ],
+                            "name": "runs",
+                            "outcome": "usable",
+                            "value": [
+                              {
+                                "conclusion": "success",
+                                "name": "unit"
+                              }
+                            ]
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "runs is [{\"conclusion\": \"success\", \"name\": \"unit\"}]",
+                        "name": "runs"
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/every/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every conclusion of runs whose name equals suite is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.suites: runs is [{\"conclusion\": \"success\", \"name\": \"unit\"}]",
+            "passed": false,
+            "requirement": "every",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "suites": [
+        "unit",
+        "e2e"
+      ]
+    }
+  },
+  {
+    "description": "a field in front of a list whose whose reads the aliases of both items of a for line puts each failed item of the list under the pair of items it was checked for",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "$input",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "c": {
+              "for": "every $params.suites as suite, every $params.tiers as t",
+              "assert": "every conclusion of runs whose name is suite and whose tier is t is \"success\""
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the fast e2e run failed, so the e2e item holds the fast item, which holds that run by its place in runs",
+        "rules": [
+          "for.failure_inputs",
+          "for.second_items",
+          "for.failed_items",
+          "row.parts",
+          "for.inputs"
+        ],
+        "input": {
+          "sha": "a",
+          "runs": [
+            {
+              "name": "unit",
+              "tier": "fast",
+              "conclusion": "success"
+            },
+            {
+              "name": "e2e",
+              "tier": "fast",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [
+                          {
+                            "cause": "value",
+                            "failures": [],
+                            "inputs": [
+                              {
+                                "locations": [
+                                  "/runs/1/conclusion"
+                                ],
+                                "name": "runs[1].conclusion",
+                                "outcome": "usable",
+                                "value": "failure"
+                              }
+                            ],
+                            "kind": "item",
+                            "locations": [
+                              "/runs/1"
+                            ],
+                            "message": "conclusion is \"failure\"",
+                            "name": "item 2 of runs",
+                            "value": {
+                              "conclusion": "failure",
+                              "name": "e2e",
+                              "tier": "fast"
+                            }
+                          }
+                        ],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "$params:/suites/1"
+                            ],
+                            "name": "suite",
+                            "outcome": "usable",
+                            "value": "e2e"
+                          },
+                          {
+                            "locations": [
+                              "$params:/tiers/0"
+                            ],
+                            "name": "t",
+                            "outcome": "usable",
+                            "value": "fast"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "$params:/tiers/0"
+                        ],
+                        "message": "",
+                        "name": "item 1 of $params.tiers",
+                        "value": "fast"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every conclusion of runs whose name equals suite and whose tier equals t is \"success\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/tiers/0"
+                ],
+                "name": "$params.tiers[]",
+                "outcome": "usable",
+                "value": [
+                  "fast"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "name": "unit",
+                    "tier": "fast"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "name": "e2e",
+                    "tier": "fast"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of $params.suites: item 1 of $params.tiers: item 2 of runs: conclusion is \"failure\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "suites": [
+        "unit",
+        "e2e"
+      ],
+      "tiers": [
+        "fast"
+      ]
+    }
+  },
+  {
+    "description": "a tally of a field in front of a list whose whose reads a for alias says the number it works out on the item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "$input",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "count": {
+          "subject": "commit",
+          "checks": {
+            "c": {
+              "for": "every $params.suites as suite",
+              "assert": "count of conclusion of runs whose name is suite is 2"
+            }
+          }
+        },
+        "sum": {
+          "subject": "commit",
+          "checks": {
+            "c": {
+              "for": "every $params.suites as suite",
+              "assert": "sum of n of runs whose name is suite is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "one run of each suite, so each count is 1, and only the unit run has an n other than 2",
+        "rules": [
+          "for.failure_inputs",
+          "tally.field",
+          "tally.inputs",
+          "for.inputs"
+        ],
+        "input": {
+          "sha": "a",
+          "runs": [
+            {
+              "name": "unit",
+              "n": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "e2e",
+              "n": 2,
+              "conclusion": "failure"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/runs/0/conclusion"
+                        ],
+                        "name": "count of conclusion of runs whose name equals suite",
+                        "value": 1
+                      },
+                      {
+                        "locations": [
+                          "/runs/0/conclusion"
+                        ],
+                        "name": "conclusion of runs whose name equals suite",
+                        "outcome": "usable",
+                        "value": [
+                          "success"
+                        ]
+                      },
+                      {
+                        "locations": [
+                          "$params:/suites/0"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "unit"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/0"
+                    ],
+                    "message": "count of conclusion of runs whose name equals suite is 1",
+                    "name": "item 1 of $params.suites",
+                    "value": "unit"
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/runs/1/conclusion"
+                        ],
+                        "name": "count of conclusion of runs whose name equals suite",
+                        "value": 1
+                      },
+                      {
+                        "locations": [
+                          "/runs/1/conclusion"
+                        ],
+                        "name": "conclusion of runs whose name equals suite",
+                        "outcome": "usable",
+                        "value": [
+                          "failure"
+                        ]
+                      },
+                      {
+                        "locations": [
+                          "$params:/suites/1"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "e2e"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/1"
+                    ],
+                    "message": "count of conclusion of runs whose name equals suite is 1",
+                    "name": "item 2 of $params.suites",
+                    "value": "e2e"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of conclusion of runs whose name equals suite is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 1,
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "n": 2,
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of $params.suites: count of conclusion of runs whose name equals suite is 1; item 2 of $params.suites: count of conclusion of runs whose name equals suite is 1",
+            "passed": false,
+            "requirement": "count",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/runs/0/n"
+                        ],
+                        "name": "sum of n of runs whose name equals suite",
+                        "value": 1
+                      },
+                      {
+                        "locations": [
+                          "/runs/0/n"
+                        ],
+                        "name": "n of runs whose name equals suite",
+                        "outcome": "usable",
+                        "value": [
+                          1
+                        ]
+                      },
+                      {
+                        "locations": [
+                          "$params:/suites/0"
+                        ],
+                        "name": "suite",
+                        "outcome": "usable",
+                        "value": "unit"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/suites/0"
+                    ],
+                    "message": "sum of n of runs whose name equals suite is 1",
+                    "name": "item 1 of $params.suites",
+                    "value": "unit"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of n of runs whose name equals suite is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/suites/0",
+                  "$params:/suites/1"
+                ],
+                "name": "$params.suites[]",
+                "outcome": "usable",
+                "value": [
+                  "unit",
+                  "e2e"
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0",
+                  "/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 1,
+                    "name": "unit"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "n": 2,
+                    "name": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of $params.suites: sum of n of runs whose name equals suite is 1",
+            "passed": false,
+            "requirement": "sum",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "suites": [
+        "unit",
+        "e2e"
+      ]
+    }
+  },
+  {
+    "description": "a field in front of a list read through a for alias puts each failed item of the list under the item of the line, and the row doesn't list the kept fields",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "commit": {
+          "from": "$input",
+          "identified_by": "sha"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "commit",
+          "checks": {
+            "c": {
+              "for": "every envs as e",
+              "assert": "every status of e.tests whose kind is \"unit\" is \"passed\""
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the second unit test of the first env failed",
+        "rules": [
+          "for.failure_inputs",
+          "row.parts",
+          "walk.kept",
+          "for.inputs"
+        ],
+        "input": {
+          "sha": "a",
+          "envs": [
+            {
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed"
+                }
+              ]
+            },
+            {
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/envs/0/tests/1/status"
+                            ],
+                            "name": "e.tests[1].status",
+                            "outcome": "usable",
+                            "value": "failed"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/envs/0/tests/1"
+                        ],
+                        "message": "status is \"failed\"",
+                        "name": "item 2 of e.tests",
+                        "value": {
+                          "kind": "unit",
+                          "status": "failed"
+                        }
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/envs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "tests": [
+                        {
+                          "kind": "unit",
+                          "status": "passed"
+                        },
+                        {
+                          "kind": "unit",
+                          "status": "failed"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every status of e.tests whose kind is \"unit\" is \"passed\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/envs/0",
+                  "/envs/1"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "tests": [
+                      {
+                        "kind": "unit",
+                        "status": "passed"
+                      },
+                      {
+                        "kind": "unit",
+                        "status": "failed"
+                      }
+                    ]
+                  },
+                  {
+                    "tests": [
+                      {
+                        "kind": "unit",
+                        "status": "passed"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of envs: item 2 of e.tests: status is \"failed\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a list along the field of the items a whose keeps is walked, as the for line over the kept items does: every, which passes when every commit of a merged pull request passes and an open pull request is not read",
     "policy": {
       "ergo_spec": "{{spec}}",
