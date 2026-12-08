@@ -559,3 +559,19 @@ test_a_sum_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_own_
 	ergo._tally_named(check, side)
 	[i.name | some i in ergo._tally_kept_inputs(check, subj, side)] == ["tests[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 }
+
+test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_once_in_the_row if {
+	every row in [
+		["every envs as d, every xs, if any, as x", [5], [], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],
+		["every envs as d, every xs, if any, as x", [5], [1], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],
+		["every envs as d, every xs, if any, as x", [null], [1], "item 1 of tests: e is missing; item 1 of envs: d is null"],
+		["some envs as d, every xs, if any, as x", [5], [], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],
+		["some envs as d, every xs, if any, as x", [null], [1], "item 1 of tests: e is missing; item 1 of envs: d is null"],
+	] {
+		[line, envs, xs, message] := row
+		check := ergo._s_written_check({"for": line, "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
+		subj := {"envs": envs, "xs": xs, "tests": [{"kind": "unit"}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		ergo._for_said(ergo._for_row(check, subj)).message == message with input as {"ergo/names": names}
+	}
+}

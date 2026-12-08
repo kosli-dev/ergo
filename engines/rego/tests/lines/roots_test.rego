@@ -1189,3 +1189,15 @@ test_a_that_that_reads_an_earlier_alias_names_the_test_it_cant_decide_not_the_ch
 		}
 	}
 }
+
+test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_as_separate_parts if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
+	c := ergo._for_sentence_conds(check)[0]
+	every row in [[5, "d is 5, which isn't text"], [null, "d is null"]] {
+		[alias, text] := row
+		subj := {"envs": [alias], "xs": [], "tests": [{"kind": "unit"}]}
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
+		ergo._second_root(subj, c) == "absent" with input as {"ergo/names": names}
+		ergo._second_root_texts(subj, c, "absent") == [concat("", ["\u0002", text]), "item 1 of tests: e is missing"] with input as {"ergo/names": names}
+	}
+}
