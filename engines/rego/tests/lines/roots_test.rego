@@ -1162,6 +1162,17 @@ test_a_that_that_reads_an_earlier_alias_fails_the_second_root_on_a_test_it_cant_
 	}
 }
 
+test_a_that_that_reads_an_earlier_alias_that_cant_be_used_still_fails_the_second_root_on_the_test if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that is at least d of tests whose kind is \"unit\" is x"})
+	c := ergo._for_sentence_conds(check)[0]
+	every row in [[null, {"e": "x"}], ["y", {"e": "x"}], [{}, {"e": "x"}], [5, {"e": true}], [5, {"e": [1, "x"]}]] {
+		[alias, test] := row
+		subj := {"envs": [alias], "xs": [], "tests": [object.union({"kind": "unit"}, test)]}
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
+		ergo._second_root(subj, c) == "unusable" with input as {"ergo/names": names}
+	}
+}
+
 test_a_that_that_reads_an_earlier_alias_names_the_test_it_cant_decide_not_the_check if {
 	every sentence in [
 		"sum of e that is d of tests whose kind is \"unit\" is x",
