@@ -1210,8 +1210,25 @@ test_a_that_that_keeps_an_earlier_alias_it_cant_read_leaves_the_tests_to_the_ali
 	c := ergo._for_sentence_conds(check)[0]
 	every row in [[5, 0], [null, 0], [true, 0], ["a", 1]] {
 		[alias, undecided] := row
-		subj := {"envs": [alias], "xs": [], "tests": [{"kind": "unit"}]}
+		subj := {"envs": [alias], "xs": [], "tests": [{"kind": "unit", "e": 5}]}
 		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
+		count(ergo._undecided_paths(subj, c)) == undecided with input as {"ergo/names": names}
+	}
+}
+
+test_a_that_that_reads_an_earlier_alias_leaves_a_test_whose_field_cant_be_read_to_the_lines_own_roots if {
+	every row in [
+		["count of e.n that is at least d of tests whose kind is \"unit\" is x", [{"e": "x"}, {"e": null}, {"e": 7}], 0],
+		["count of e.n that is at least d of tests whose kind is \"unit\" is x", [{"e": {"n": "x"}}, {"e": 7}], 1],
+		["count of e.n that is at least d of tests whose kind is \"unit\" is x", [{"e": {"n": 7}}, {"e": {}}], 0],
+		["count of e that is at least d of tests whose kind is \"unit\" is x", [{}], 0],
+		["count of e that is at least d of tests whose kind is \"unit\" is x", [{"e": "x"}], 1],
+	] {
+		[sentence, tests, undecided] := row
+		check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": sentence})
+		c := ergo._for_sentence_conds(check)[0]
+		subj := {"envs": [5], "xs": [], "tests": [object.union({"kind": "unit"}, t) | some t in tests]}
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", 5, "/envs/0")
 		count(ergo._undecided_paths(subj, c)) == undecided with input as {"ergo/names": names}
 	}
 }
