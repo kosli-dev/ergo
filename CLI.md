@@ -20,7 +20,7 @@ mkdir -p ~/.local/bin && mv ergo ~/.local/bin/
 ergo --version
 ```
 
-Make sure `~/.local/bin` is on your `PATH`. If `ergo --version` doesn't say 0.7.0, another `ergo` comes first on your `PATH`: `which ergo` shows which one runs.
+Make sure `~/.local/bin` is on your `PATH`. If `which ergo` doesn't print `~/.local/bin/ergo`, another `ergo` comes first on your `PATH`, and that one runs.
 
 On Linux, the file is `ergo-0.7.0-linux-x86_64.tar.gz`.
 
