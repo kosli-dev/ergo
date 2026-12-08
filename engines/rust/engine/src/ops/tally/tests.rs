@@ -3020,6 +3020,30 @@ fn a_count_of_a_field_named_like_a_for_alias_counts_the_alias_once_for_each_kept
 }
 
 #[test]
+fn a_that_on_a_count_of_or_sum_of_a_field_named_like_a_for_alias_reads_nothing_when_no_item_is_kept()
+ {
+    let none = "of tests whose kind is \"x\" is 0";
+    for (field, alias) in [
+        ("d", json!(null)),
+        ("d", json!("s")),
+        ("d", json!({})),
+        ("d", json!([5])),
+        ("d.n", json!(5)),
+        ("d.n", json!({})),
+        ("d.n", json!({"n": null})),
+    ] {
+        for kind in ["sum", "count"] {
+            let sentence = format!("{kind} of {field} that is at least 3 {none}");
+            assert_eq!(
+                alias_said(&sentence, alias.clone()),
+                (Cause::Satisfied, String::new()),
+                "{sentence} with {alias}"
+            );
+        }
+    }
+}
+
+#[test]
 fn a_that_on_a_count_of_a_field_named_like_a_for_alias_reads_the_alias() {
     let unit = "of tests whose kind is \"unit\"";
     for (sentence, alias, cause, said) in [
