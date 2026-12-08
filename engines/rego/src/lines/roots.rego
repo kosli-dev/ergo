@@ -338,7 +338,10 @@ _presence_path(c, x) if {
 	c.path == x
 }
 
-_root_state(subj, c, p, lists) := "not_an_object" if {
+_root_state(subj, c, p, lists) := "value" if {
+	_counted_alias(c, p)
+	_any_read_state(subj, p) == "null"
+} else := "not_an_object" if {
 	_input_one_root(c, p)
 	is_array(data.ergo_document)
 } else := _worst_of(_undecided_states(subj, _undecided_root(subj, c, p))) if {
@@ -357,6 +360,13 @@ _root_state(subj, c, p, lists) := "not_an_object" if {
 	object.get(c, "ergo/for", false) == true
 	_has_field_step(p)
 } else := _root_list_state(subj, p, lists)
+
+_counted_alias(c, p) if {
+	walk(c, [_, y])
+	is_object(y)
+	"count_of" in object.keys(y)
+	object.get(y, "alias_of", null) == p
+}
 
 _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	_text_list_root(c, p)
