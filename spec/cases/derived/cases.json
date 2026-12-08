@@ -10489,8 +10489,10 @@
           "sentence.derived.count",
           "tally.count",
           "sentence.whose.every",
-          "walk.every"
+          "walk.every",
+          "row.parts.kinds"
         ],
+        "shown": ["row.parts.kinds"],
         "input": {
           "releases": [
             {
@@ -19780,8 +19782,10 @@
           "sentence.whose.every",
           "sentence.every.walk",
           "walk.every",
-          "sentence.phrase.empty"
+          "sentence.phrase.empty",
+          "row.parts.kinds"
         ],
+        "shown": ["row.parts.kinds"],
         "input": {
           "vulns": [
             {

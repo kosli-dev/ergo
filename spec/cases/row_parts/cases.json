@@ -5,7 +5,7 @@
     "cases": [
       {
         "description": "an item whose value is null and one whose value is missing are both said",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "message.items.tally"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "message.items.tally", "row.parts.items"],
         "input": {"things": [{"id": "t", "xs": [{"v": null, "k": 1}, {"k": "z"}, {"v": 2, "k": 1}]}]},
         "results": [
           {
@@ -400,7 +400,7 @@
       },
       {
         "description": "an item of the wrong kind, one that is missing and one that is null are all said",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "row.parts.items"],
         "input": {"things": [{"id": "t", "xs": [{"v": "a", "k": "z"}, {}, {"v": null, "k": null}]}]},
         "results": [
           {
@@ -881,7 +881,7 @@
       },
       {
         "description": "items that aren't objects are said beside an item whose value is missing",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "row.parts.items"],
         "input": {"things": [{"id": "t", "xs": [null, {"v": 1, "k": 1}, 3, {}]}]},
         "results": [
           {
@@ -1399,7 +1399,7 @@
       },
       {
         "description": "after three items the message counts the rest, and failures lists every one",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "row.parts.items", "row.parts.message"],
         "input": {"things": [{"id": "t", "xs": [{}, {"v": null}, {"v": "a"}, {"v": true}, {"v": 1}]}]},
         "results": [
           {
@@ -2000,7 +2000,7 @@
       },
       {
         "description": "an item the whose leaves out, and items that only make the sum or the count differ, get no entry",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "row.parts.items"],
         "input": {"things": [{"id": "t", "xs": [{"v": 1, "k": 2}, {"k": "z", "v": 2}, {"v": 1, "k": 1}]}]},
         "results": [
           {
@@ -2283,7 +2283,7 @@
     "cases": [
       {
         "description": "an inner item whose value is missing or null, an inner list that is missing or null, and an inner item that isn't an object are all said, and an empty inner list adds nothing",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "tally.walk"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "tally.walk", "row.parts.items"],
         "input": {"things": [{"id": "t", "xs": [{"ys": [{"n": 1}, {}, {"n": null}]}, {}, {"ys": null}, {"ys": [3]}, {"ys": []}]}]},
         "results": [
           {
@@ -2762,7 +2762,7 @@
     "cases": [
       {
         "description": "an item whose value is null and one whose value is missing, with a sentence that fails on its own",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "message.join", "scope.failures"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "message.join", "scope.failures", "row.parts.items", "row.parts.locations"],
         "input": {"things": [{"id": "t", "z": 2, "xs": [{"v": null, "k": 1}, {"k": "z"}, {"v": 2, "k": 1}]}]},
         "results": [
           {
@@ -3439,7 +3439,7 @@
     "cases": [
       {
         "description": "items named through the alias, an inner list that is missing, a sentence that doesn't read the alias, and a second list",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "for.failed_items", "for.failure_inputs", "for.second_items"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "for.failed_items", "for.failure_inputs", "for.second_items", "row.parts.for"],
         "input": {"things": [{"id": "t", "ws": [{"ok": true, "xs": [{"v": null, "k": 1}, {"k": "z"}, {"v": 2, "k": 1}], "us": [{"xs": [{"v": null}, {}, {"v": 1}]}]}, {"ok": true}], "xs": [{"k": 1}, {"k": "z"}, {}]}]},
         "results": [
           {
@@ -4228,7 +4228,7 @@
     "cases": [
       {
         "description": "an inner item that is missing a field, an inner list that is missing or null, and a list in a list",
-        "rules": ["row.parts", "for.failed_items", "for.failure_inputs", "message.items", "location.failed_items", "problems.where_said"],
+        "rules": ["row.parts", "for.failed_items", "for.failure_inputs", "message.items", "location.failed_items", "problems.where_said", "row.parts.for"],
         "input": {"things": [{"id": "t", "z": 2, "xs": [{"min": 0, "ys": [{"n": 1, "zs": [{"n": 1}, {}]}, {}], "ns": [1, 2], "o": {"a": [1, null]}}, {"min": 0, "ns": null, "o": {"b": 1}}]}]},
         "results": [
           {
@@ -5415,7 +5415,7 @@
       },
       {
         "description": "more than three inner items, of every cause, and some that has no item that passes",
-        "rules": ["row.parts", "for.failed_items", "for.failure_inputs", "message.items", "location.failed_items", "problems.where_said"],
+        "rules": ["row.parts", "for.failed_items", "for.failure_inputs", "message.items", "location.failed_items", "problems.where_said", "row.parts.for"],
         "input": {"things": [{"id": "t", "z": 3, "xs": [{"min": 0, "ys": [{"n": 2, "zs": [{"n": 1}]}, {"zs": [{"n": 3}]}, {"n": null, "zs": [{"n": 1}]}, {"n": "a", "zs": [{"n": 1}]}], "ns": [2, 3, 4, 5], "o": {"a": [2]}}]}]},
         "results": [
           {
@@ -7601,7 +7601,7 @@
       },
       {
         "description": "items that tie on the sort key fail the for line before the sentence runs, so the sentence has no entry",
-        "rules": ["row.parts", "for.failed_items", "for.failure_inputs", "message.items", "location.failed_items", "problems.where_said", "for.pick"],
+        "rules": ["row.parts", "for.failed_items", "for.failure_inputs", "message.items", "location.failed_items", "problems.where_said", "for.pick", "row.parts.order", "row.parts.items"],
         "input": {"things": [{"id": "t", "xs": [{"t": 1, "ys": [{}]}, {"t": 1, "ys": [{"n": 2}]}]}]},
         "results": [
           {
@@ -7933,7 +7933,7 @@
     "cases": [
       {
         "description": "an inner item that is missing a field, an inner list that is null, and an inner item that isn't an object",
-        "rules": ["row.parts", "for.failed_items", "for.failure_inputs", "message.items", "location.failed_items", "problems.where_said", "for.second_items"],
+        "rules": ["row.parts", "for.failed_items", "for.failure_inputs", "message.items", "location.failed_items", "problems.where_said", "for.second_items", "row.parts.for"],
         "input": {"things": [{"id": "t", "ws": [{"xs": [{"ys": [{"n": 1}, {}]}, {"ys": null}, {"ys": [{"n": 1}]}]}, {"xs": [{"ys": [3]}]}]}]},
         "results": [
           {
@@ -8215,7 +8215,7 @@
     "cases": [
       {
         "description": "items that fail, an inner item that is missing a field and an inner list that is missing",
-        "rules": ["row.parts", "walk.failed_items", "message.join", "scope.failures", "problems.all_said"],
+        "rules": ["row.parts", "walk.failed_items", "message.join", "scope.failures", "problems.all_said", "row.parts.order", "row.parts.locations"],
         "input": {"things": [{"id": "t", "z": 2, "xs": [{"v": 2, "k": 1, "ys": [{"n": 1}, {}]}, {"k": "z", "v": null}]}]},
         "results": [
           {
@@ -9110,7 +9110,7 @@
       },
       {
         "description": "the list is missing",
-        "rules": ["row.parts", "walk.failed_items", "message.join", "scope.failures", "problems.all_said"],
+        "rules": ["row.parts", "walk.failed_items", "message.join", "scope.failures", "problems.all_said", "row.parts.kinds", "row.parts.order", "row.parts.lists"],
         "input": {"things": [{"id": "t", "z": 2}]},
         "results": [
           {
@@ -9662,7 +9662,7 @@
       },
       {
         "description": "the list is null",
-        "rules": ["row.parts", "walk.failed_items", "message.join", "scope.failures", "problems.all_said"],
+        "rules": ["row.parts", "walk.failed_items", "message.join", "scope.failures", "problems.all_said", "row.parts.kinds", "row.parts.order", "row.parts.lists"],
         "input": {"things": [{"id": "t", "z": 2, "xs": null}]},
         "results": [
           {
@@ -10214,7 +10214,7 @@
       },
       {
         "description": "the list isn't a list",
-        "rules": ["row.parts", "walk.failed_items", "message.join", "scope.failures", "problems.all_said"],
+        "rules": ["row.parts", "walk.failed_items", "message.join", "scope.failures", "problems.all_said", "row.parts.kinds", "row.parts.order", "row.parts.lists"],
         "input": {"things": [{"id": "t", "z": 2, "xs": "s"}]},
         "results": [
           {
@@ -10773,7 +10773,7 @@
     "cases": [
       {
         "description": "items of the wrong kind, null and missing, and an inner list that is missing",
-        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order"],
+        "rules": ["row.parts", "tally.sum", "tally.count", "tally.whose", "message.items", "problems.all_said", "problems.item_order", "row.parts.items"],
         "input": {"things": [{"id": "t", "o": {"a": [{"k": 1}, {"k": "z"}, {}]}, "ps": [{"o": {"a": [1, null, "x"]}}, {"o": {"b": 1}}]}]},
         "results": [
           {
@@ -13203,7 +13203,7 @@
     "cases": [
       {
         "description": "an item without the field gives its input the outcome absent, and one whose field is null the outcome null",
-        "rules": ["row.parts", "walk.every", "walk.some", "present.missing"],
+        "rules": ["row.parts", "walk.every", "walk.some", "present.missing", "row.parts.outcome"],
         "input": {"things": [{"id": "t", "xs": [{"v": 1}, {}, {"v": null}], "ws": [{"ys": [{"v": 1}]}, {"ys": [{}]}, {"ys": [{"v": null}]}]}]},
         "results": [
           {
@@ -13441,7 +13441,7 @@
       },
       {
         "description": "a some with no item that has the field, beside an item that isn't an object",
-        "rules": ["row.parts", "walk.every", "walk.some", "present.missing"],
+        "rules": ["row.parts", "walk.every", "walk.some", "present.missing", "row.parts.outcome"],
         "input": {"things": [{"id": "t", "xs": [{}, {"v": null}, 3], "ws": [{"ys": [{}]}, {"ys": [{"v": null}]}]}]},
         "results": [
           {
@@ -13813,7 +13813,7 @@
     "cases": [
       {
         "description": "two sentences that walk the same inner list say its items in list order on a for line, and in the order of the sentences outside one",
-        "rules": ["message.join", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs", "message.join.for"],
+        "rules": ["message.join", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs", "message.join.for", "row.parts.order"],
         "input": {"things": [{"id": "t", "xs": [{"ys": [{"n": 1, "m": 2}, {"m": 1}]}, {"ys": [{"n": null, "m": 1}]}]}]},
         "results": [
           {
@@ -14229,7 +14229,7 @@
       },
       {
         "description": "an inner list that is missing for one item and an item that isn't an object for another",
-        "rules": ["message.join", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs"],
+        "rules": ["message.join", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs", "row.parts.order"],
         "input": {"things": [{"id": "t", "xs": [{"ys": [3, {"n": 1, "m": "s"}]}, {}]}]},
         "results": [
           {
@@ -14722,7 +14722,7 @@
     "cases": [
       {
         "description": "the items of the first sentence's list come first, even when an item of the second list sits at an earlier position",
-        "rules": ["message.join", "message.items", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs", "message.join.for"],
+        "rules": ["message.join", "message.items", "problems.item_order", "row.parts", "for.failed_items", "for.failure_inputs", "message.join.for", "row.parts.order"],
         "input": {"things": [{"id": "t", "xs": [{"ys": [{"n": 1}, {"n": 2}, {"n": 3}], "zs": [{"n": 4}]}, {"ys": [{"n": 1}], "zs": [{}]}]}]},
         "results": [
           {
@@ -15080,7 +15080,7 @@
     "cases": [
       {
         "description": "an item of the second list comes after an item of the first that isn't an object, and each is an entry",
-        "rules": ["row.parts", "tally.sum", "message.items", "problems.all_said", "problems.item_order", "for.failed_items"],
+        "rules": ["row.parts", "tally.sum", "message.items", "problems.all_said", "problems.item_order", "for.failed_items", "row.parts.for"],
         "input": {"things": [{"id": "t0", "gs": [{"xs": [{"v": "s"}, null], "ys": [{"v": null}]}]}]},
         "results": [
           {
@@ -15155,7 +15155,7 @@
       },
       {
         "description": "an item the message leaves out in and N more, before the items of the second list, is still an entry",
-        "rules": ["row.parts", "tally.sum", "message.items", "problems.all_said", "problems.item_order", "for.failed_items"],
+        "rules": ["row.parts", "tally.sum", "message.items", "problems.all_said", "problems.item_order", "for.failed_items", "row.parts.message"],
         "input": {"things": [{"id": "t0", "gs": [{"xs": [{"v": "s"}, null, {"v": "t"}, {}], "ys": [{"v": null}]}]}]},
         "results": [
           {
@@ -15256,7 +15256,7 @@
     "cases": [
       {
         "description": "the fourth item of the first list is an entry though the message counts it in and 1 more before the items of the second list",
-        "rules": ["row.parts", "tally.sum", "message.items", "problems.all_said", "problems.item_order"],
+        "rules": ["row.parts", "tally.sum", "message.items", "problems.all_said", "problems.item_order", "row.parts.message"],
         "input": {"things": [{"id": "t0", "xs": [{"v": "s"}, {"v": "a; b"}, {}, {"v": null}], "ys": [{"v": null}, {"v": "x, and y"}]}]},
         "results": [
           {
