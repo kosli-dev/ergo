@@ -56761,5 +56761,4055 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sum of a field with a that that reads a bound for alias keeps the values the alias decides, under every",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of e that is d of tests whose kind is \"unit\" is 0",
+              "for": "every envs as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is text and the field is another text, so no value is kept, the sum is 0 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "y"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "y"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias is a number and the field is another number, so no value is kept, the sum is 0 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 6
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias and the field are the same text, so the text is kept and the sum can't add it, so the check fails as unusable",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "x"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "e that equals d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "usable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "item 1 of tests: e is \"x\", which isn't a number",
+                    "name": "item 1 of envs",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "e": "x",
+                        "kind": "unit"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e that equals d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  "x"
+                ]
+              }
+            ],
+            "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias and the field are the same number, so it is kept and the sum is 5, not 0, and the check fails as value",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                        "value": 5
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "e that equals d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          5
+                        ]
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "sum of e that equals d of tests whose kind is \"unit\" is 5",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "e": 5,
+                        "kind": "unit"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e that equals d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "message": "item 1 of envs: sum of e that equals d of tests whose kind is \"unit\" is 5",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that that reads a bound for alias adds the values the alias keeps, under every",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of e that is d of tests whose kind is \"unit\" is 5",
+              "for": "every envs as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias and the field are the same number, so it is kept and the sum is 5 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias and the field are different numbers, so no value is kept and the sum is 0, not 5, and the check fails as value",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 6
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                        "value": 0
+                      },
+                      {
+                        "locations": [],
+                        "name": "e that equals d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": []
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "sum of e that equals d of tests whose kind is \"unit\" is 0",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "e": 6,
+                        "kind": "unit"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e that equals d of tests whose kind is \"unit\" is 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "message": "item 1 of envs: sum of e that equals d of tests whose kind is \"unit\" is 0",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that that is not the alias keeps the values the alias doesn't equal, under every",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of e that is not d of tests whose kind is \"unit\" is 0",
+              "for": "every envs as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias and the field are the same number, so no value is kept and the sum is 0 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that does not equal d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias and the field are different numbers, so the field is kept and the sum is 6, not 0, and the check fails as value",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 6
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "sum of e that does not equal d of tests whose kind is \"unit\"",
+                        "value": 6
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "e that does not equal d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          6
+                        ]
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "sum of e that does not equal d of tests whose kind is \"unit\" is 6",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "e": 6,
+                        "kind": "unit"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e that does not equal d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that does not equal d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "message": "item 1 of envs: sum of e that does not equal d of tests whose kind is \"unit\" is 6",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that that starts with a bound for alias keeps the texts that start with it, under every",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of e that starts with d of tests whose kind is \"unit\" is 0",
+              "for": "every envs as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the field doesn't start with the alias, so no value is kept, the sum is 0 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "y"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that starts with d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "y"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the field starts with the alias, so the text is kept and the sum can't add it, so the check fails as unusable",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "x"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "xy"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "sum of e that starts with d of tests whose kind is \"unit\"",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "e that starts with d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          "xy"
+                        ]
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "usable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "item 1 of tests: e is \"xy\", which isn't a number",
+                    "name": "item 1 of envs",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "e": "xy",
+                        "kind": "unit"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e that starts with d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that starts with d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  "x"
+                ]
+              }
+            ],
+            "message": "item 1 of envs: item 1 of tests: e is \"xy\", which isn't a number",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field with a that that reads a bound for alias counts the values the alias decides, under every",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of e that is d of tests whose kind is \"unit\" is 0",
+              "for": "every envs as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias and the field are different texts, so no value is kept, the count is 0 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "y"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "y"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias and the field are the same text, so the count is 1, not 0, and the check fails as value",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "x"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "count of e that equals d of tests whose kind is \"unit\"",
+                        "value": 1
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "e that equals d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          "x"
+                        ]
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "usable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "count of e that equals d of tests whose kind is \"unit\" is 1",
+                    "name": "item 1 of envs",
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "e": "x",
+                        "kind": "unit"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e that equals d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  "x"
+                ]
+              }
+            ],
+            "message": "item 1 of envs: count of e that equals d of tests whose kind is \"unit\" is 1",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the field is null, which the that can't decide whatever the alias holds, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "y"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of e that equals d of tests whose kind is \"unit\"",
+                        "value": null
+                      },
+                      {
+                        "locations": [],
+                        "name": "e that equals d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": []
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "usable",
+                        "value": "y"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "item 1 of tests: e is null",
+                    "name": "item 1 of envs",
+                    "value": "y"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "e": null,
+                        "kind": "unit"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e that equals d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  "y"
+                ]
+              }
+            ],
+            "message": "item 1 of envs: item 1 of tests: e is null",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the field is missing, which the that can't decide whatever the alias holds, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "y"
+              ],
+              "tests": [
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "tests[0].e",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of e that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e that equals d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of e that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  "y"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of tests: e is missing",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that that reads the alias, under a for line with if any whose list is empty, makes no comparison",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of e that is d of tests whose kind is \"unit\" is 0",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the field is text, which is readable, so no test is undecided and the check passes",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the field is missing, so the check fails as absent, said once with no item of envs in front",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "tests[0].e",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e that equals d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of tests: e is missing",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs holds a text and the field is another text, so no value is kept, the sum is 0 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "y"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "y"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that that reads the alias of the second line, under a two-line for whose second list is empty, makes no comparison",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of e that is d of tests whose kind is \"unit\" is 0",
+              "for": "every xs as x, every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the field is text, which is readable, so no test is undecided and the check passes",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "xs": [
+                1
+              ],
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the field is missing, so the check fails as absent, said once with no item of the line in front",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "xs": [
+                1
+              ],
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "tests[0].e",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e that equals d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of tests: e is missing",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs holds a text and the field is another text, so no value is kept, the sum is 0 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.sum",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "xs": [
+                1
+              ],
+              "envs": [
+                "y"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "y"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field with a that that reads the alias, under a for line with if any, says a test with no field once, whatever envs holds",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of e that is d of tests whose kind is \"unit\" is 1",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test has no e, so the check fails as absent, said once with no item of envs in front",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "tests[0].e",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of e that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e that equals d of tests whose kind is \"unit\" is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of e that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of tests: e is missing",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs holds 5 and the test has no e, so the check fails as absent, said once with no item of envs in front",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "tests[0].e",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of e that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e that equals d of tests whose kind is \"unit\" is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of e that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of tests: e is missing",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field of a field with a that that reads the alias, under a for line with if any whose list is empty, says a test whose field can't be read once",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of e.n that is d of tests whose kind is \"unit\" is 1",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and e is text, which has no n, so the check fails as unusable, said once with no item of envs in front",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "tests[0].e.n",
+                        "outcome": "unusable",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e is \"x\", which isn't an object",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "e": "x",
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e.n that equals d of tests whose kind is \"unit\" is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "tests[].e.n",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of tests: e is \"x\", which isn't an object",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and e is an object with no n, so the check fails as absent, said once with no item of envs in front",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": {
+                    "m": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "tests[0].e.n",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e.n is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "e": {
+                        "m": 1
+                      },
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e.n that equals d of tests whose kind is \"unit\" is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "tests[].e.n",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of tests: e.n is missing",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs holds 5 and e is text, which has no n, so the check fails as unusable, said once with no item of envs in front",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                        "value": null
+                      },
+                      {
+                        "locations": [],
+                        "name": "e.n that equals d of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": []
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "item 1 of tests: e is \"x\", which isn't an object",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "name": "tests[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "e": "x",
+                        "kind": "unit"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e.n that equals d of tests whose kind is \"unit\" is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e.n that equals d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              }
+            ],
+            "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't an object",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and e is a list whose item isn't an object, so the check fails as unusable, said once with no item of envs in front",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [
+                      {
+                        "cause": "not_an_object",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/tests/0/e/0"
+                            ],
+                            "name": "tests[0].e[0].n",
+                            "outcome": "not_an_object",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/tests/0/e/0"
+                        ],
+                        "message": "item 1 of e is 1, which isn't an object",
+                        "name": "item 1 of e",
+                        "value": 1
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "e": [
+                        1
+                      ],
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e.n that equals d of tests whose kind is \"unit\" is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e/0"
+                ],
+                "name": "tests[].e[].n",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of tests: item 1 of e is 1, which isn't an object",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field with a that null on a null for alias counts the alias as a value, under every on both lines",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of d that is null of tests whose kind is \"unit\" is 2",
+              "for": "every envs as d, every xs as x"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is null, which passes is null, so both unit tests count and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                null
+              ],
+              "xs": [
+                1
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 1
+                },
+                {
+                  "kind": "unit",
+                  "e": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "e": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "e": 2,
+                    "kind": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field with a that null on a null for alias counts the alias as a value, with a count it doesn't give, under every on both lines",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of d that is null of tests whose kind is \"unit\" is 3",
+              "for": "every envs as d, every xs as x"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is null and both unit tests count, so the count is 2, not 3, and the check fails as value",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                null
+              ],
+              "xs": [
+                1
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 1
+                },
+                {
+                  "kind": "unit",
+                  "e": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0",
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "count of d that is null of tests whose kind is \"unit\"",
+                        "value": 2
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/tests/0",
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "d that is null of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": [
+                          null,
+                          null
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "count of d that is null of tests whose kind is \"unit\" is 2",
+                    "name": "item 1 of envs",
+                    "value": null
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d that is null of tests whose kind is \"unit\" is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "e": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "e": 2,
+                    "kind": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of envs: count of d that is null of tests whose kind is \"unit\" is 2",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field with a that null on a null for alias counts the alias as a value, under every on one line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of d that is null of tests whose kind is \"unit\" is 2",
+              "for": "every envs as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is null, which passes is null, so both unit tests count and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                null
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 1
+                },
+                {
+                  "kind": "unit",
+                  "e": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "e": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "e": 2,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias is 5, which fails is null, so no test counts, the count is 0, not 2, and the check fails as value",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 1
+                },
+                {
+                  "kind": "unit",
+                  "e": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of d that is null of tests whose kind is \"unit\"",
+                        "value": 0
+                      },
+                      {
+                        "locations": [],
+                        "name": "d that is null of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "count of d that is null of tests whose kind is \"unit\" is 0",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d that is null of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "e": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "e": 2,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of envs: count of d that is null of tests whose kind is \"unit\" is 0",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field with a that null on a null for alias counts the alias as a value, under some then every",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of d that is null of tests whose kind is \"unit\" is 2",
+              "for": "some envs as d, every xs as x"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs holds null and 5, and the null alias counts both tests, so the first item passes and some passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                null,
+                5
+              ],
+              "xs": [
+                1
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 1
+                },
+                {
+                  "kind": "unit",
+                  "e": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0",
+                  "/builds/0/envs/1"
+                ],
+                "name": "envs[]",
+                "value": [
+                  null,
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "e": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "e": 2,
+                    "kind": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs holds only 5, which counts no test, so no item passes and some fails as value",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "xs": [
+                1
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 1
+                },
+                {
+                  "kind": "unit",
+                  "e": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of d that is null of tests whose kind is \"unit\"",
+                        "value": 0
+                      },
+                      {
+                        "locations": [],
+                        "name": "d that is null of tests whose kind is \"unit\"",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "count of d that is null of tests whose kind is \"unit\" is 0",
+                    "name": "item 1 of envs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d that is null of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "e": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "e": 2,
+                    "kind": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of envs: count of d that is null of tests whose kind is \"unit\" is 0",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field with a that null counts the fields that are null, plainly",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of e that is null of tests whose kind is \"unit\" is 2",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "both tests have a null e, which passes is null, so the count is 2 and the check passes",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": null
+                },
+                {
+                  "kind": "unit",
+                  "e": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/e",
+                  "/builds/0/tests/1/e"
+                ],
+                "name": "count of e that is null of tests whose kind is \"unit\"",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e",
+                  "/builds/0/tests/1/e"
+                ],
+                "name": "e that is null of tests whose kind is \"unit\"",
+                "value": [
+                  null,
+                  null
+                ]
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "e": null,
+                    "kind": "unit"
+                  },
+                  {
+                    "e": null,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "one test has a null e and the other has 3, so the count is 1, not 2, and the check fails as value",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": null
+                },
+                {
+                  "kind": "unit",
+                  "e": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0/e"
+                    ],
+                    "name": "count of e that is null of tests whose kind is \"unit\"",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "count of e that is null of tests whose kind is \"unit\" is 1",
+                "name": "count of e that is null of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "count of e that is null of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "e that is null of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "e": null,
+                    "kind": "unit"
+                  },
+                  {
+                    "e": 3,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "count of e that is null of tests whose kind is \"unit\" is 1",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the first test has no e, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "tally.field",
+          "tally.count",
+          "tally.whose",
+          "compare.pass",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "unit",
+                  "e": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "tests[0].e",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e is missing",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/1/e"
+                    ],
+                    "name": "count of e that is null of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of e that is null of tests whose kind is \"unit\" is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/1/e"
+                ],
+                "name": "count of e that is null of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/1/e"
+                ],
+                "name": "e that is null of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "e": null,
+                    "kind": "unit"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of tests: e is missing",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that that reads a for alias, in a line that has a second alias with if any over an empty list, leaves the assertion that reads the second alias out and still says the undecided test",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of e that is d of tests whose kind is \"unit\" is x",
+              "for": "every envs as d, every xs, if any, as x"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "xs is empty, the alias is 5 and e is text, which the that can't compare with a number, so the check fails as unusable",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "xs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0/e"
+                        ],
+                        "name": "tests[0].e",
+                        "outcome": "unusable",
+                        "value": "x"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/0"
+                    ],
+                    "message": "e is \"x\", which isn't a number",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "e": "x",
+                      "kind": "unit"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of e that equals d of tests whose kind is \"unit\" equals x"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [],
+                "name": "sum of e that equals d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  "x"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of tests: e is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "xs is empty, the alias is text and e is another text, so the that keeps nothing and the check passes",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "y"
+              ],
+              "xs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "y"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field with a that at least the alias, in a line that has a second alias with if any over an empty list, says the undecided test",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_check": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of e that is at least d of tests whose kind is \"unit\" is x",
+              "for": "every envs as d, every xs, if any, as x"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "xs is empty, the alias is 5 and e is text, which the that can't compare with a number, so the check fails as unusable",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "xs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": "x"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_check/checks/c/assert"
+                ],
+                "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
+                "name": "count of e that is at least d of tests whose kind is \"unit\" equals x"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "tests[].e",
+                "outcome": "usable",
+                "value": [
+                  "x"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "xs is empty, the alias is 5 and e is 7, which the that keeps, and x isn't read, so the check passes",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "xs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": 7
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that is at least d of tests whose kind is \"unit\"",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

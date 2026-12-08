@@ -13163,6 +13163,98 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of d that is null of tests whose kind is \"unit\" is 2",
+        "count of d that is null of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of d that is null of tests whose kind is \"unit\" is 3",
+        "count of d that is null of tests whose kind is \"unit\" is 3",
+        &[],
+        &[],
+    ),
+    (
+        "count of e that is at least d of tests whose kind is \"unit\" is x",
+        "count of e that is at least d of tests whose kind is \"unit\" equals x",
+        &[],
+        &[],
+    ),
+    (
+        "count of e that is d of tests whose kind is \"unit\" is 0",
+        "count of e that equals d of tests whose kind is \"unit\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of e that is d of tests whose kind is \"unit\" is 1",
+        "count of e that equals d of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of e that is null of tests whose kind is \"unit\" is 2",
+        "count of e that is null of tests whose kind is \"unit\" is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of e.n that is d of tests whose kind is \"unit\" is 1",
+        "count of e.n that equals d of tests whose kind is \"unit\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of e that is d of tests whose kind is \"unit\" is 0",
+        "sum of e that equals d of tests whose kind is \"unit\" is 0",
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+    ),
+    (
+        "sum of e that is d of tests whose kind is \"unit\" is 5",
+        "sum of e that equals d of tests whose kind is \"unit\" is 5",
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+    ),
+    (
+        "sum of e that is d of tests whose kind is \"unit\" is x",
+        "sum of e that equals d of tests whose kind is \"unit\" equals x",
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+    ),
+    (
+        "sum of e that is not d of tests whose kind is \"unit\" is 0",
+        "sum of e that does not equal d of tests whose kind is \"unit\" is 0",
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+    ),
+    (
+        "sum of e that starts with d of tests whose kind is \"unit\" is 0",
+        "sum of e that starts with d of tests whose kind is \"unit\" is 0",
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+        &[
+            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+        ],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18292,6 +18384,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "some envs as d, every xs as x",
         "some envs as d, every xs as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, every envs, if any, as d",
+        "every xs as x, every envs, if any, as d",
         &[],
         &[],
     ),
