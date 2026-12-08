@@ -1085,3 +1085,25 @@ test_a_one_line_walk_leaves_a_root_on_the_value_side_to_each_item if {
 		}
 	}
 }
+
+test_a_count_of_the_first_lines_alias_holding_null_is_no_failed_root_on_a_two_line_for if {
+	subj := {"envs": [null], "xs": [1], "tests": [{"kind": "unit", "d": 1}, {"kind": "unit", "d": 1}]}
+	outer := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", null, "/envs/0")
+	names := ergo._bound(outer, "x", 1, "/xs/0")
+	every sentence in [
+		"count of d of tests whose kind is \"unit\" is 2",
+		"count of distinct d of tests whose kind is \"unit\" is 1",
+		"count of d that is at least 3 of tests whose kind is \"unit\" is 0",
+	] {
+		check := ergo._s_written_check({"for": "every envs as d, every xs as x", "assert": sentence})
+		ergo._root_read_flaw(subj, check.checks[0]) == "" with input as {"ergo/names": names}
+	}
+}
+
+test_a_sum_of_the_first_lines_alias_holding_null_is_a_null_root_on_a_two_line_for if {
+	subj := {"envs": [null], "xs": [1], "tests": [{"kind": "unit", "d": 1}]}
+	outer := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", null, "/envs/0")
+	names := ergo._bound(outer, "x", 1, "/xs/0")
+	check := ergo._s_written_check({"for": "every envs as d, every xs as x", "assert": "sum of d of tests whose kind is \"unit\" is 2"})
+	ergo._root_read_flaw(subj, check.checks[0]) == "null" with input as {"ergo/names": names}
+}
