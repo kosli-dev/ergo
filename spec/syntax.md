@@ -668,71 +668,144 @@ Each check's definition in the report has an `expression` that says what it chec
 
 ## Examples
 
-Experimental. A policy can carry examples: inputs, each with the outcome its report must have. Each engine's own tool runs them, like `ergo test` in the [CLI](../CLI.md). What an outcome means is in [semantics.md](semantics.md#examples).
+Experimental. A policy can carry examples: inputs, each with the outcome its report must have. Each engine's own tool runs them, like `ergo test` in the [CLI](../CLI.md), which also shows outcomes written in YAML. What an outcome means, what each change of a `when` line makes and how the outcome is checked on it, is in [semantics.md](semantics.md#examples).
 
-**[examples.shape]** Everything for testing sits under one top-level field, `tests`, an object. Its `examples` is a list of examples, its `params` is the params every example runs with, its `inputs` is an object that maps a name to an input, so each name is unique and their order doesn't count, and its `values` is an object that maps a name to a value, any value, that a `when` line names ([when.value](#examples)). It has no other field. Each example is an object with a `name`, any non-empty text, unique among the examples, an optional `description`, text for people, an optional `meta`, an object that Ergo never reads, an `input`, optional `params`, any value, and an `outcome` (see [outcome.lines](#examples)). An `input` written as text is always the name of an input in `tests.inputs`, and the example runs on that input whole, with nothing merged into it. Any other `input`, an object, a list, a number, a boolean or `null`, is the input itself. So an example whose input is text gives that text a name under `tests.inputs`. An example's own `params` replace `tests.params` completely, with no merge, and with neither the example runs with `{}`. An example can also have a `when`, a line or a list of lines, and a `for` line (see [when.line](#examples) and [when.for](#examples)). A runner refuses a policy where `tests` isn't an object or has a field other than `examples`, `params`, `inputs` and `values` (so a mistyped name isn't skipped without a word), where `tests.examples` isn't a list or is empty, where `tests.inputs` or `tests.values` isn't an object, where a name in `tests.values` can't be written in a `when` line ([when.value](#examples)), where a top-level `examples` or `example_params` is written (what `tests.examples` and `tests.params` were called before, which the report lists as unknown fields, see [policy.unknown_fields](#policies)), or where an example isn't an object, has no `name`, no `input` or no `outcome`, has a `description` that isn't text, has a `meta` that is neither an object nor `null`, has an `input` written as text that names no input in `tests.inputs`, like `no input named two_other_aprovers in tests.inputs`, has any other field, or has the same `name` as another, and examples whose `outcome` isn't written as [outcome.lines](#examples) says: not a list, an empty list, an item that is neither a line nor a heading with a list of lines, a heading without a status and with no lines, or a heading that could name two requirements.
+Apart from [examples.ignored](#examples), the rules here are runner rules ([README.md](README.md#two-kinds-of-rules)): a tool that runs examples follows them, and an engine that only builds reports doesn't need them.
+
+**[examples.shape]** Everything for testing sits under one top-level field, `tests`, an object. It MUST have no field but these:
+
+- `examples`, a list of examples.
+- `params`, the params every example runs with.
+- `inputs`, an object that maps a name to an input, so each name is unique and their order doesn't count.
+- `values`, an object that maps a name to any value, for a `when` line to name ([when.value](#examples)).
+
+Each example is an object, and MUST have no field but these:
+
+- `name`, any non-empty text, unique among the examples.
+- `description`, optional, text for people.
+- `meta`, optional, an object or `null`, that Ergo never reads.
+- `input`, and optional `params`, as [examples.input](#examples) says.
+- `outcome`, as [outcome.lines](#examples) says.
+- `when`, optional, a line or a list of lines ([when.line](#examples)), and `for`, an optional line next to it ([when.for](#examples)).
+
+**[examples.input]** An `input` written as text is the name of an input in `tests.inputs`, and the example MUST run on that input whole, with nothing merged into it. Any other `input`, an object, a list, a number, a boolean or `null`, is the input itself. So an input that is text needs a name under `tests.inputs`. An example's own `params`, any value, MUST replace `tests.params` completely, with no merge, and with neither the example runs with `{}`.
+
+**[examples.refused]** A runner MUST refuse a policy where:
+
+- `tests` isn't an object, or has a field other than `examples`, `params`, `inputs` and `values`, so a mistyped name isn't skipped without a word.
+- `tests.examples` isn't a list or is empty, or `tests.inputs` or `tests.values` isn't an object.
+- a name in `tests.values` can't be written in a `when` line ([when.value](#examples)).
+- a top-level `examples` or `example_params` is written, what `tests.examples` and `tests.params` were called before.
+- an example isn't an object, has no `name`, no `input` or no `outcome`, has a `description` that isn't text, a `meta` that is neither an object nor `null`, any other field, or the same `name` as another.
+- an example's `input` is text that names no input in `tests.inputs`. The message SHOULD be `no input named <name> in tests.inputs`.
+- an example's `outcome` isn't written as [outcome.lines](#examples) says: not a list, an empty list, an item that is neither a line nor a heading with a list of lines, a heading without a status and with no lines, or a heading that could name two requirements.
+
+Follows from:
+
+- [policy.unknown_fields](#policies): the report lists a top-level `examples` or `example_params` as unknown fields.
 
 **[examples.ignored]** A report ignores `tests`, whether it is written correctly or not. It gives no `$well_formed` problem and changes nothing in the report, so a mistake in an example never fails a policy. Only a runner of the examples reads it.
 
-**[when.line]** An example's `when` is a line, as text, or a non-empty list of lines, that says how the example's input changes. It changes the input: it isn't a condition on running the example. It has one of these forms, each with a path first, as [sentence.path.argument](#paths) asks of a sentence:
+**[when.line]** An example's `when` is a line, as text, or a non-empty list of lines, that says how the example's input changes. It changes the input: it isn't a condition on running the example. A line holds one change, in one of these forms, each with a path first, as [sentence.path.argument](#paths) asks of a sentence:
 
-| form                            | example                                 |
-| ------------------------------- | --------------------------------------- |
-| `<path> becomes <value>`        | `d.environment becomes "dev"`           |
-| `every <path> becomes <value>`  | `every d.approvers becomes d.author`    |
-| `one of <path> becomes <value>` | `one of d.approvers becomes d.author`   |
-| `<path> goes missing`           | `d.approved_at goes missing`            |
-| `every <path> goes missing`     | `every d.approvers goes missing`        |
-| `one of <path> goes missing`    | `one of d.approvers goes missing`       |
-| `<path> gets <value>`           | `d.approvers gets "ann"`                |
-| `<path> goes in reverse order`  | `d.approvers goes in reverse order`     |
-| `<path> appears as <value>`     | `d.approved_at appears as "2026-01-01"` |
+| Form                           | Can start with `every` or `one of` |
+| ------------------------------ | ---------------------------------- |
+| `<path> becomes <value>`       | yes                                |
+| `<path> goes missing`          | yes                                |
+| `<path> gets <value>`          | no                                 |
+| `<path> goes in reverse order` | no                                 |
+| `<path> appears as <value>`    | no                                 |
 
-`member of` can follow `every` and `one of`, as it follows `every` in a check. `gets` takes neither `every` nor `one of`, because [walk.lists](semantics.md#every-and-some) would walk into the list it adds to: to add to lists inside lists, put them on the `for` line. `goes in reverse order` and `appears as` take neither for the same reason, and each makes one change: to reverse lists inside lists, or add a field to objects inside lists, put them on the `for` line. `goes in reverse order` puts the items of a list in another order, and `appears as` adds a field that isn't there, so it is the opposite of `goes missing`, and `becomes` stays for a field that is there. `goes missing` and `goes in reverse order` are fixed phrases, so `missing`, `reverse` and `order` never stand where a path or a value is read, and `becomes`, `gets`, `goes`, `missing`, `reverse`, `order` and `appears` aren't words of the grammar ([sentence.words](#words-a-field-cant-be-called)): a field with one of those names needs no dot. A path can start with a position, as [sentence.path.index](#paths) writes it, like `first of d.approvers becomes "x"`: it picks that one item, and takes the place of `every` and `one of`, so `every first of d.approvers becomes "x"` and `one of last of d.approvers goes missing` are written wrong with `in a when line, a position takes the place of every and one of`. A number in brackets, like `d.approvers[0] becomes "x"`, isn't a position here, as it picks nothing in [sentence.for.pick](#the-for-line): it is one more step of the path, so the line reads and changes that one item, and `every d.approvers[0] becomes "x"` reads as well, with no problem. A line holds one change. An example with several changes lists one line for each, like `when: [one of d.approvers becomes d.author, d.environment becomes "dev"]`, and its lines change the input together ([when.variations](semantics.md#examples)). What each change makes, and how the outcome is checked on it, is in [semantics.md](semantics.md#examples), from [when.places](semantics.md#examples) on.
+`goes in reverse order` puts the items of a list in another order, and `appears as` adds a field that isn't there, so it is the opposite of `goes missing`, and `becomes` stays for a field that is there. An example with several changes lists one line for each, and its lines change the input together ([when.variations](semantics.md#examples)).
 
-**[when.reading]** A `when` line and an example's `for` line are read with the rules of a check's paths, walks and aliases ([sentence.path.string](#paths), [sentence.path.start](#paths), [sentence.walk.steps](#every-some-and-whose), [sentence.for.alias](#the-for-line)), with the messages a check gives for the same rule, like `unclosed quote at column 11`, `empty is a word of the grammar: write .empty`, `unknown name $foo` or `number out of range: 1e400`. Their paths start at the input, so a bare name is a field of the input, as in a `from` line. The path a `when` line changes and the path of each item of the `for` line go into the input: one that starts at `$params` is written wrong with `a when line changes the input, never $params` or `an example's for line reads the input, never $params`, and `$input` on its own, like `$input goes missing` or `every $input as x`, with `a when line changes a part of the input, not the whole of it` or `an example's for line takes a list inside the input, not the whole of it`, because an example's `input` is the whole input, and a different one belongs to another example. A position on `$input` in the `for` line, like `first of $input as x`, is read as a `from` line reads it ([subjects.from](semantics.md#requirements)), so it isn't refused. A value can still read `$params` or `$input`, like `d.author becomes $params.name`. The path after `every` or `one of`, and the path of a position on the `for` line, take ten steps at most, with `every and one of over more than ten steps aren't supported yet`. In every `when` line of the example, a bare name that is an alias of the example's `for` line is the alias, and `.d` is the input's field `d`. With no `for` line there is no alias. A line that is only a path says `nothing after the path at column N: expected a change, like "becomes", "gets" or "goes missing"`. A runner refuses an example whose `for` line isn't text, whose `when` is neither text nor a non-empty list of text, like `when lists no lines` or `when line 2 isn't text`, and one with a line that doesn't read or is written wrong, which it names by its number when `when` is a list, like `when line 2: unknown name $foo`. It never runs the example without the line.
+**[when.line.path]** `member of` can follow `every` and `one of`, as it follows `every` in a check. `gets`, `goes in reverse order` and `appears as` take neither, because [walk.lists](semantics.md#every-and-some) would walk into the list they change, and each makes one change. So a line with them MUST be written wrong ([when.refused_words](#examples)), and lists inside lists go on the `for` line.
 
-**[when.value]** The value after `becomes`, `gets` or `appears as` is read as the right side of a check is ([sentence.path.argument](#paths)), with no exception: a quoted string is text (`"ann"`), `null`, `true`, `false` and a number are values, and a bare name, a name written with a dot (`."ann"`), `$params` or `$input` is a path. A `plus`, a `count of`, a `sum of`, an elapsed time, `followed by` and a list of values don't read there. Any other value, like an object or a list, has a name in `tests.values` ([examples.shape](#examples)), and the line writes `the value` and that name where the value goes, like `pr.reviews gets the value author_approval` with `author_approval` holding `{"author": {"login": "ann"}, "state": "APPROVED"}`. The value is used as it is written there, `null` included, and is never read as a path. The name is written as an alias is ([sentence.for.alias](#the-for-line)): a bare word that isn't `params`, `input` or a word of the grammar, or the line is written wrong with `params can't name a value`. A runner refuses a name that isn't in `tests.values`, like `no value named author_aproval in tests.values`, and a name in `tests.values` that can't be written that way, like `tests.values: "author approval" can't name a value: a name is a bare word, not params, input or a word of the grammar`. A value no line names is fine. `the` and `value` aren't words of the grammar, so `x becomes the` reads the field `the`.
+A path can start with a position, as [sentence.path.index](#paths) writes it, which picks that one item and takes the place of `every` and `one of`. A line with both is written wrong, and SHOULD say `in a when line, a position takes the place of every and one of`. A number in brackets isn't a position here: it is one more step of the path, so the line reads and changes that one item, and it reads after `every` or `one of` too, with no problem.
 
-**[when.for]** An example can have a `for` line next to its `when` line. It holds one or two items separated by `, `, and each item is `every` or `one of`, an optional `member of`, a path and `as` an alias, or a position, as [sentence.for.pick](#the-for-line) writes it, a path and `as` an alias: `for: every deployments as d`, `for: last of deployments as d`, `for: every deployments as d, one of d.reviews as r`. A second item can start at the first item's alias. A position takes the place of `every` and `one of`, so `every first of deployments as d` is written wrong with `in an example's for line, a position takes the place of every and one of`. A third item is written wrong with `a for line holds two items at most`, an item that starts with anything else with `an item starts with "every", "one of" or a position, like "last of"`, and one without an alias with `an item ends with "as" and a name, like "every deployments as d"`. An alias follows [sentence.for.alias](#the-for-line): `params can't be an alias` and `d is given twice`. A runner refuses an example with a `for` line and no `when` line, and one whose `for` line gives an alias that neither a later item nor any `when` line reads, with `nothing reads the alias d`, because a word is never ignored ([when.refused_words](#examples)).
+`goes missing` and `goes in reverse order` are fixed phrases, so `missing`, `reverse` and `order` never stand where a path or a value is read. `becomes`, `gets`, `goes`, `missing`, `reverse`, `order` and `appears` aren't words of the grammar ([sentence.words](#words-a-field-cant-be-called)), so a field with one of those names needs no dot.
 
-**[when.refused_words]** A word that a check takes but that means nothing for a change is refused with a message that names it, and is never ignored or read as another word:
+Follows from:
 
-| word                                               | in a `when` line                                                                                          | on an example's `for` line                                                             |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `some`                                             | `in a when line, write one of instead of some`                                                            | `in an example's for line, write one of instead of some`                               |
-| `whose`                                            | `a when line takes no whose: to change only some items, write another input`                              | `an example's for line takes no whose: to change only some items, write another input` |
-| `that`                                             | `a when line takes no that: to change only some items, write another input`                               | `an example's for line takes no that: to change only some items, write another input`  |
-| `distinct`                                         | `a when line takes no distinct`                                                                           | `an example's for line takes no distinct`                                              |
-| `, if any,`                                        | `a when line takes no if any`                                                                             | `an example's for line takes no if any`                                                |
-| `sorted by`                                        | `a when line takes no sorted by`                                                                          | `an example's for line takes no sorted by`                                             |
-| `every` or `one of` before `gets`                  | `gets takes no every or one of: to add to lists inside lists, put them on the for line`                   |                                                                                        |
-| `every` or `one of` before `goes in reverse order` | `goes in reverse order takes no every or one of: to reverse lists inside lists, put them on the for line` |                                                                                        |
-| `every` or `one of` before `appears as`            | `appears as takes no every or one of: to add a field to objects inside lists, put them on the for line`   |                                                                                        |
+- [sentence.for.pick](#the-for-line): a number in brackets picks nothing there either.
 
-Every word a line refuses is named, in the order written, so `some distinct d.approvers becomes 1` gets two messages, the one for `some` first. `some` means at least one in a check, and a change takes one item at a time, which `one of` says. The input is written above the example, so an example that needs other items uses another input, and three items that are the same are told apart by their position, so `whose`, `that` and `distinct` aren't needed. Order belongs to the policy, so `sorted by` isn't either.
+**[when.reading]** A `when` line and an example's `for` line MUST be read with the rules of a check's paths, walks and aliases, and SHOULD give the messages a check gives for the same rule. Their paths start at the input, so a bare name is a field of the input, as in a `from` line. In every `when` line of the example, a bare name that is an alias of the example's `for` line is the alias, and the same name after a dot is the input's field. With no `for` line there is no alias.
+
+The path after `every` or `one of`, and the path of a position on the `for` line, MUST take ten steps at most, and SHOULD say `every and one of over more than ten steps aren't supported yet`. A line that is only a path SHOULD say `nothing after the path at column <n>: expected a change, like "becomes", "gets" or "goes missing"`.
+
+Follows from:
+
+- [sentence.path.string](#paths), [sentence.path.start](#paths), [sentence.walk.steps](#every-some-and-whose), [sentence.for.alias](#the-for-line): the rules of a check's paths, walks and aliases, and their messages.
+
+**[when.reading.input]** The path a `when` line changes, and the path of each item of the `for` line, MUST go into the input, because an example's `input` is the whole input, and a different one belongs to another example. These are written wrong:
+
+- A path that starts at `$params`. It SHOULD say `a when line changes the input, never $params`, or on the `for` line `an example's for line reads the input, never $params`.
+- `$input` on its own. It SHOULD say `a when line changes a part of the input, not the whole of it`, or on the `for` line `an example's for line takes a list inside the input, not the whole of it`.
+
+A position on `$input` on the `for` line is read as a `from` line reads it ([subjects.from](semantics.md#requirements)), so it isn't refused. A value can still read `$params` or `$input`.
+
+**[when.reading.refused]** A runner MUST refuse an example whose `for` line isn't text, whose `when` is neither text nor a non-empty list of text, or with a line that doesn't read or is written wrong. It MUST NOT run the example without the line. The message SHOULD name a line by its number when `when` is a list, in `when line <n>: <problem>`, and say `when lists no lines` or `when line <n> isn't text` when `when` isn't written as a list of text.
+
+**[when.value]** The value after `becomes`, `gets` or `appears as` MUST be read as the right side of a check is ([sentence.path.argument](#paths)), with no exception: a quoted string is text, `null`, `true`, `false` and a number are values, and a bare name, a name written with a dot, `$params` or `$input` is a path. A `plus`, a `count of`, a `sum of`, an elapsed time, `followed by` and a list of values don't read there.
+
+Any other value, like an object or a list, is named in `tests.values` and written `the value <name>`. The value MUST be used as it is written there, `null` included, and is never read as a path. The name is written as an alias is, a bare word that isn't `params`, `input` or a word of the grammar, or the line is written wrong, and SHOULD say `<name> can't name a value`. A runner MUST refuse a name that isn't in `tests.values`, saying `no value named <name> in tests.values`, and a name in `tests.values` that can't be written that way, saying `tests.values: "<name>" can't name a value: a name is a bare word, not params, input or a word of the grammar`. A value no line names is fine. `the` and `value` aren't words of the grammar, so a line can read a field named `the`.
+
+Follows from:
+
+- [sentence.for.alias](#the-for-line): how an alias is written.
+- [examples.shape](#examples): `tests.values`.
+
+**[when.for]** An example can have a `for` line next to its `when` line. It holds one or two items separated by `, `. Each item is `every` or `one of`, an optional `member of`, a path and `as` an alias, or a position, as [sentence.for.pick](#the-for-line) writes it, a path and `as` an alias. A second item can start at the first item's alias. These are written wrong, and SHOULD say:
+
+- `every` or `one of` with a position: `in an example's for line, a position takes the place of every and one of`.
+- a third item: `a for line holds two items at most`.
+- an item that starts with anything else: `an item starts with "every", "one of" or a position, like "last of"`.
+- an item without an alias: `an item ends with "as" and a name, like "every deployments as d"`.
+
+A runner MUST refuse an example with a `for` line and no `when` line, and one whose `for` line gives an alias that neither a later item nor any `when` line reads, saying `nothing reads the alias <alias>`, because a word is never ignored ([when.refused_words](#examples)). An alias follows [sentence.for.alias](#the-for-line), and SHOULD say `params can't be an alias` and `<alias> is given twice`.
+
+**[when.refused_words]** A word that a check takes but that means nothing for a change MUST be refused, and never ignored or read as another word. Every word a line refuses SHOULD be named, in the order written, with these messages, where `<line>` is `a when line` or `an example's for line`:
+
+- `some`: `in <line>, write one of instead of some`.
+- `whose` or `that`: `<line> takes no <word>: to change only some items, write another input`.
+- `distinct` or `sorted by`: `<line> takes no <word>`.
+- `, if any,`: `<line> takes no if any`.
+
+In a `when` line, `every` or `one of` before `gets`, `goes in reverse order` or `appears as` ([when.line.path](#examples)) SHOULD say `<change> takes no every or one of: to <what> inside lists, put them on the for line`, where `<what>` is `add to lists`, `reverse lists` or `add a field to objects`.
+
+`some` means at least one in a check, and a change takes one item at a time, which `one of` says. The input is written above the example, so one that needs other items uses another input, and items that are the same are told apart by their position, so `whose`, `that` and `distinct` aren't needed. Order belongs to the policy, so `sorted by` isn't either.
 
 **[outcome.lines]** An outcome is a non-empty list. Each item is a string or an object with one key:
 
-- `compliant` or `not compliant`
-- a requirement line, `<requirement> is met`, `<requirement> is not met` or `<requirement> is not applicable`, with the requirement's name as the policy writes it
-- an object whose key is a heading and whose value is the list of check lines under it. The heading is a requirement line, or a requirement's name on its own. A heading with a status can have `null` or an empty list, and a heading without one needs at least one line. A heading that is the name of one requirement and also another requirement's name with a status is written wrong, so with requirements `x` and `x is met`, the heading `x is met` is refused, `x is met is met` is the status of `x is met`, and the line `x is met` with the heading `x` gives the status of `x` with its lines.
+- `compliant` or `not compliant`.
+- a requirement line, `<requirement> is met`, `<requirement> is not met` or `<requirement> is not applicable`, with the requirement's name as the policy writes it.
+- an object whose key is a heading and whose value is the list of check lines under it. The heading is a requirement line, or a requirement's name on its own. A heading with a status can have `null` or an empty list, and a heading without one needs at least one line.
 
-A check line is `<subject> <id> passes <check>`, or `<subject> <id> fails <check>`, optionally followed by ` with cause <cause>` and then by ` because <message>`, like `deployment d1 fails approver_set with cause absent because approver is missing`. A child subject's id is followed by ` in <parent> <id>` for its parent, and one more ` in <subject> <id>` for each subject above it, outermost last, every time, even when the id is unique, as its row's `in` names them: `artifact web in deployment d1 fails tests_passed`, and with `test run` read from `every artifact.runs`, `test run 1 in artifact web in deployment d1 passes ok`. The order is the one the `from` lines give, and a subject that narrows another takes that subject's parents. `<subject>` is the subject's name as the policy writes it, spaces included and without quotes, `<check>` is the name of a check of the heading's requirement, `<cause>` is a cause a failed row can have, `not_an_object`, `ambiguous`, `unusable`, `absent`, `null` or `value` ([Causes](semantics.md#causes)), and `<message>` runs to the end of the line. A line with ` with cause ` after `passes <check>`, or with a word that isn't one of these causes after it, can't be read. When more than one check name fits, the line names the longest check that the rest of the line is, or that ` with cause ` or ` because ` follows: with checks `c` and `c because d`, `t 1 fails c because d` names `c because d` with no message, `t 1 fails c because d because e` names `c because d` with the message `e`, and `t 1 fails c because e` names `c` with the message `e`, and with checks `c` and `c with cause value`, `t 1 fails c with cause value` names `c with cause value` with no cause, and `t 1 fails c with cause absent` names `c` with the cause `absent`. In YAML:
+A heading that is the name of one requirement and also another requirement's name with a status is written wrong. So with requirements `<name>` and `<name> is met`, the heading `<name> is met` is refused, `<name> is met is met` is the status of the second, and the line `<name> is met` with the heading `<name>` gives the status of the first with its lines.
 
-```yaml
-outcome:
-  - not compliant
-  - released is met
-  - approved is not met:
-      - deployment d1 fails approver_set because approver is missing
-      - deployment d2 passes approver_set
-  - reviewed:
-      - pull request 7 passes peer_approved
-```
+**[outcome.lines.check]** A check line is `<subject> <id> passes <check>` or `<subject> <id> fails <check>`, optionally followed by ` with cause <cause>` and then by ` because <message>`:
 
-As JSON, the same outcome is `["not compliant", "released is met", {"approved is not met": ["deployment d1 fails approver_set because approver is missing", "deployment d2 passes approver_set"]}, {"reviewed": ["pull request 7 passes peer_approved"]}]`.
+- `<subject>` is the subject's name as the policy writes it, spaces included and without quotes.
+- `<check>` is the name of a check of the heading's requirement.
+- `<cause>` is a cause a failed row can have, `not_an_object`, `ambiguous`, `unusable`, `absent`, `null` or `value` ([Causes](semantics.md#causes)).
+- `<message>` runs to the end of the line.
 
-A line for one of the checks Ergo adds whose rows have no id, `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids` and `$well_formed`, is a check line with that name as `<check>` and no id. When its row is for the heading's requirement's own subject and has no `in`, the line has no subject either and starts with `passes` or `fails`: `fails $min_subjects because in-scope deployment count is 0`, or `fails $min_subjects with cause value`. Otherwise it names the row's subject and each subject of its `in`, as a child subject's line does: `artifact in deployment d4 fails $min_subjects because in-scope artifact count is 0`, and under a requirement on artifacts, `deployment fails $unique_ancestor_ids`. A line with an id and one of these names, a line that names the requirement's own subject with no `in`, and a line whose subjects after `in` are neither all the ones the subject is read inside nor none, can't be read. A subject's `$applies` row has a scope line instead: `<subject> <id> is in scope`, `<subject> <id> is out of scope`, or `<subject> <id> is out of scope because <message>`, with ` in <subject> <id>` for each parent after the id as above, like `deployment d3 is out of scope because env is "dev"`. `passes $applies` and `fails $applies` can't be read.
+A child subject's id is followed by ` in <parent> <id>` for its parent, and one more ` in <subject> <id>` for each subject above it, outermost last, every time, even when the id is unique, as its row's `in` names them. The order is the one the `from` lines give, and a subject that narrows another takes that subject's parents.
 
-**[outcome.ids]** An id in a check line is written as a JSON value, and a plain word needs no quotes. A word that reads as a JSON number, `true`, `false` or `null` is that value, and any other word is a string. A string goes in double quotes, as JSON writes it, when it would read as one of those values, when it's empty, starts with `"` or holds whitespace of any kind, like a space, a tab, a line break or U+2028, or a control character. So `pull request 7` is the number 7, `pull request "7"` is the string `"7"`, `deployment d1` is the string `"d1"`, and `artifact "web app"` holds a space. An id that is an object or a list can't be written yet, apart from the id of a subject identified by its position, its own or the one of the subject it narrows ([ids.printed](semantics.md#ids)): a position of two or more parts is written as the parts joined by `.`, a number as it is and a key as [name.keys](#naming-a-path) writes a key, so `test 1.2`, `evidence 1.sign-off` and `evidence 1."2"` for the key `"2"`, and a one-part id that holds a `.` goes in quotes. For such a subject, after its name or after ` in `, a runner reads a word with a `.` outside quotes as a list of parts, and any other word as above. Each part of such a list is a number when it reads as a JSON number and a key otherwise, quoted or not, so `1.true` is the number 1 and then the key `"true"`, while a one-part `true` is the boolean. A runner reads the subject's name first, trying the policy's subject names longest first, every name in its `subjects` whether a requirement uses it or not, so with subjects `pull` and `pull request`, `pull request 7` is the `pull request` 7, and the `pull` whose id is `request 7` is written `pull "request 7"`. After the id, each ` in ` is followed by a subject's name, read the same way, longest first, and an id, so with subjects `deployment` and `deployment x`, `artifact web in deployment x passes c` names the parent `deployment x` and fails to read, and the `deployment` whose id is `x` is written `in deployment "x"`. A line whose subjects after `in` aren't the ones its row's `in` names, in that order, can't be read, and neither can a line with no `in` for a child subject, apart from a line for a check Ergo adds whose row has no `in`, or with one for a subject read from the input.
+A line with ` with cause ` after `passes <check>`, or with a word that isn't one of these causes after it, can't be read. When more than one check name fits, the line names the longest check that the rest of the line is, or that ` with cause ` or ` because ` follows.
+
+**[outcome.lines.added]** A line for one of the checks Ergo adds whose rows have no id, `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids` and `$well_formed`, is a check line with that name as `<check>` and no id. When its row is for the heading's requirement's own subject and has no `in`, the line has no subject either, and starts with `passes` or `fails`. Otherwise it names the row's subject and each subject of its `in`, as a child subject's line does ([outcome.lines.check](#examples)). These can't be read: a line with an id and one of these names, a line that names the requirement's own subject with no `in`, and a line whose subjects after `in` are neither all the ones the subject is read inside nor none.
+
+A subject's `$applies` row has a scope line instead of a check line: `<subject> <id> is in scope`, `<subject> <id> is out of scope`, or `<subject> <id> is out of scope because <message>`, with ` in <subject> <id>` for each parent after the id as above. `passes $applies` and `fails $applies` can't be read.
+
+**[outcome.ids]** An id in a check line is written as a JSON value, and a plain word needs no quotes. A word that reads as a JSON number, `true`, `false` or `null` is that value, and any other word is a string. A string goes in double quotes, as JSON writes it, when it would read as one of those values, when it's empty, starts with a double quote or holds whitespace of any kind, like a space, a tab, a line break or U+2028, or a control character.
+
+An id that is an object or a list can't be written yet, apart from the id of a subject identified by its position, its own or the one of the subject it narrows ([ids.printed](semantics.md#ids)):
+
+- A position of two or more parts is written as the parts joined by `.`, a number as it is and a key as [name.keys](#naming-a-path) writes a key.
+- A one-part id that holds a `.` goes in quotes.
+- For such a subject, after its name or after ` in `, a runner reads a word with a `.` outside quotes as a list of parts, and any other word as above.
+- Each part of such a list is a number when it reads as a JSON number and a key otherwise, quoted or not. So a part that reads as `true`, `false` or `null` is a key, where a one-part id would be that value.
+
+**[outcome.ids.reading]** A runner reads the subject's name first, trying the policy's subject names longest first, every name in its `subjects` whether a requirement uses it or not. After the id, each ` in ` is followed by a subject's name, read the same way, longest first, and an id. It doesn't try a shorter name when the line then fails to read, so an id that starts with the rest of a longer name is written in quotes.
+
+A line whose subjects after `in` aren't the ones its row's `in` names, in that order, can't be read. Neither can a line with no `in` for a child subject, apart from a line for a check Ergo adds whose row has no `in`, nor a line with an `in` for a subject read from the input.

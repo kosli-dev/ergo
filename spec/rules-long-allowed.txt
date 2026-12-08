@@ -1,7 +1,6 @@
 added.causes
 added.inputs
 added.text
-examples.shape
 for.failure_inputs
 for.flaws
 for.if_any
@@ -16,11 +15,6 @@ location.read
 name.dot
 name.index
 name.ref_step
-outcome.coverage
-outcome.ids
-outcome.lines
-outcome.match
-outcome.print
 parts.tag
 parts.where
 parts.written_wrong
@@ -78,14 +72,5 @@ walk.items
 walk.member
 walk.member.not_an_object
 walk.start
-when.fit
-when.for
-when.line
-when.places
-when.reading
-when.refused_words
-when.shown
-when.value
-when.variations
 ids.forms
 sentence.id.forms
