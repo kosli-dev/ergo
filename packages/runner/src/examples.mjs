@@ -328,6 +328,8 @@ const block = (items) =>
     .filter(Boolean)
     .map((text) => line(2, null, text));
 
+const reportLines = (items) => items.flatMap((item) => (typeof item === "string" ? [item] : Object.values(item)[0])).map((text) => line(1, null, text));
+
 const variationLines = (variations, all) => {
   const picked = all ? variations : variations.filter((one) => one.passed !== true);
   const most = all ? picked.length : VARIATIONS_SHOWN;
@@ -337,7 +339,7 @@ const variationLines = (variations, all) => {
 };
 
 /**
- * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. Each missing check has the mark `"fail"`, and so has each finding, with its changes one level below, and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 checks without an example, 1 finding`, when there are any.
+ * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. With `all`, an example that gave its input a name in `tests.inputs` says it after its name, like `a good loan (a loan)`, and a passed example lists the lines of the report it covers one level below. Each missing check has the mark `"fail"`, and so has each finding, with its changes one level below, and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 checks without an example, 1 finding`, when there are any.
  */
 export const testLines = (found, { all = false, engine = "" } = {}) => {
   const lines = [];
@@ -345,8 +347,9 @@ export const testLines = (found, { all = false, engine = "" } = {}) => {
   if (named) lines.push(line(0, null, `engine: ${named}`));
   for (const problem of found.policy_problems ?? []) lines.push(problem.startsWith("  ") ? line(1, null, problem.trimStart()) : line(0, "fail", problem));
   for (const one of found.examples) {
-    lines.push(line(0, one.passed ? "pass" : "fail", one.name));
+    lines.push(line(0, one.passed ? "pass" : "fail", all && one.input_name ? `${one.name} (${one.input_name})` : one.name));
     if (!one.passed) lines.push(...one.problems.map((problem) => line(1, null, problem)));
+    else if (all) lines.push(...reportLines(one.actual ?? []));
     lines.push(...variationLines(one.variations ?? [], all));
     if (one.passed || !one.expected.length) continue;
     lines.push(line(1, null, "expected:"), ...block(one.expected));
