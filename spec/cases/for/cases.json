@@ -19043,7 +19043,8 @@
         "description": "lists the count and the alias on the item, and nothing on the assertion, because the counted list reads fine",
         "rules": [
           "row.parts",
-          "for.failure_inputs"
+          "for.failure_inputs",
+          "row.parts.lists"
         ],
         "input": {
           "things": [
@@ -20274,7 +20275,7 @@
     "cases": [
       {
         "description": "gives each sentence its own failure and inputs, as a list under assert does",
-        "rules": ["for.failure_inputs", "sentence.for.assert", "sentence.assert.and"],
+        "rules": ["for.failure_inputs", "sentence.for.assert", "sentence.assert.and", "row.parts.locations"],
         "input": {"items": [{"id": "p1", "commits": [{"ts": 5, "v": 1}], "ap": [{"ts": 9}]}]},
         "results": [
           {
@@ -109827,7 +109828,8 @@
             "for.walk",
             "row.parts",
             "message.join",
-            "path.ref_step"
+            "path.ref_step",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -109937,7 +109939,8 @@
             "for.walk",
             "row.parts",
             "message.join",
-            "path.ref_step"
+            "path.ref_step",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -110077,7 +110080,8 @@
             "for.walk",
             "row.parts",
             "message.join",
-            "path.ref_step"
+            "path.ref_step",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -110218,7 +110222,8 @@
             "for.walk",
             "row.parts",
             "message.join",
-            "path.ref_step"
+            "path.ref_step",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -110359,7 +110364,8 @@
             "for.walk",
             "row.parts",
             "message.join",
-            "path.ref_step"
+            "path.ref_step",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -110531,7 +110537,8 @@
             "for.walk",
             "row.parts",
             "message.join",
-            "path.ref_step"
+            "path.ref_step",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -110614,7 +110621,8 @@
             "for.walk",
             "row.parts",
             "message.join",
-            "path.ref_step"
+            "path.ref_step",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -110963,7 +110971,8 @@
             "row.parts",
             "message.join",
             "path.ref_step",
-            "for.second_failures"
+            "for.second_failures",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -111140,7 +111149,8 @@
             "row.parts",
             "message.join",
             "path.ref_step",
-            "for.second_failures"
+            "for.second_failures",
+            "row.parts.keys"
           ],
           "input": {
             "things": [
@@ -111565,7 +111575,8 @@
         {
           "description": "the field is unusable on the row, as a $params ref is",
           "rules": [
-            "row.parts"
+            "row.parts",
+            "row.parts.inputs"
           ],
           "input": {
             "things": [
@@ -111697,7 +111708,8 @@
           "description": "an empty list still lists the root on the sentence",
           "rules": [
             "row.parts",
-            "for.roots"
+            "for.roots",
+            "row.parts.inputs"
           ],
           "input": {
             "things": [
@@ -111877,7 +111889,8 @@
           "rules": [
             "row.parts",
             "for.second_items",
-            "for.second_failures"
+            "for.second_failures",
+            "row.parts.items"
           ],
           "input": {
             "things": [
@@ -112208,7 +112221,8 @@
           "rules": [
             "row.parts",
             "for.roots",
-            "problems.where_said"
+            "problems.where_said",
+            "row.parts.inputs"
           ],
           "input": {
             "things": [
@@ -112285,7 +112299,8 @@
           "rules": [
             "row.parts",
             "for.roots",
-            "problems.where_said"
+            "problems.where_said",
+            "row.parts.inputs"
           ],
           "input": {
             "things": [

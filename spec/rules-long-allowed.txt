@@ -26,7 +26,6 @@ report.policy
 report.requirements
 report.subjects
 report.version
-row.parts
 sentence.check
 sentence.derived.elapsed
 sentence.derived.sum

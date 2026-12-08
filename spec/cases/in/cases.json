@@ -12767,7 +12767,7 @@
     "cases": [
       {
         "description": "the assertion lists the sum or the count and the row lists the walked list",
-        "rules": ["row.parts", "walk.right", "compare.list"],
+        "rules": ["row.parts", "walk.right", "compare.list", "row.parts.inputs", "row.parts.lists"],
         "input": {"repos": [{"id": "t1", "lock": {"pkgs": [{"n": 1}, {"n": 2}]}, "lockfile": {"pkgs": [{"n": 5}]}}]},
         "results": [
           {

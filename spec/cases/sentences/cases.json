@@ -23703,7 +23703,7 @@
       },
       {
         "description": "fails as value and names the one assertion that failed",
-        "rules": ["sentence.assert.list", "sentence.assert.and", "all_of.pass", "all_of.cause", "all_of.inputs", "all_of.failed_assertions"],
+        "rules": ["sentence.assert.list", "sentence.assert.and", "all_of.pass", "all_of.cause", "all_of.inputs", "all_of.failed_assertions", "row.parts.locations"],
         "input": {"prs": [{"id": "p1", "username": "bob", "author": "ann", "ts": "2026-09-01T00:00:00Z", "last_commit": "2026-10-01T00:00:00Z"}]},
         "results": [
           {
@@ -64302,7 +64302,7 @@
     "cases": [
       {
         "description": "doesn't list the walked list in the assertion when it reads fine",
-        "rules": ["row.parts", "tally.inputs"],
+        "rules": ["row.parts", "tally.inputs", "row.parts.inputs", "row.parts.lists"],
         "input": {"things": [{"id": "t1", "o": {"x": [{"k": 1}, {"k": 2}]}, "m": {"x": [1, 2]}}]},
         "results": [
           {

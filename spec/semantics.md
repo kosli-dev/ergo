@@ -349,29 +349,157 @@ Known gaps: [OPEN.md](OPEN.md#numbers-with-huge-exponents)
 
 **[path.right_inputs]** A check that also reads a list of values or patterns from a path, like `x is in $params.l`, `x contains all of $input.required` or `x matches $params.patterns`, lists that path in its row's `inputs` right after the entry of the path it checks, as [compare.inputs](#compare) lists the right side of a comparison: the path's name, the value it read or `null` when nothing was, and where. It does so whatever the cause, so a list that is missing, `null` or isn't a list is listed too, and the entry is the one the same path has after `is at least`. A path that walks lists is named and holds what [walk.right.inputs](#compare) says. A list written in the sentence, like `x is one of "a", "b"`, isn't read, so it has no entry. The path stays in the check's `$refs` ([value.refs](#values)). The rows of `every`, `some` and `count of` list such a path where they list the right side of `is at least`: one from `$input` is listed, like `$input.l` in `every xs.n is in $input.l`, and one from `$params` isn't, as [walk.inputs](#every-and-some) says. A `for` line's own row lists one from either, like `$params.l` for `x.n is in $params.l`, as [for.inputs](#for) says.
 
-**[row.parts]** A failed row lists every part that failed, at every level, in the same way wherever it sits, in its `failures`. A part is an option, an assertion, or an item of a list that a sentence, `for` line or `from` line walks, or that list when it fails while walking. A passed row has no `failures`, `message` or `outcome`. `failures` replaces `failed_items`, `failed_assertions` and the second list's `items`, on every row, an `$applies` row too, and inside entries. Every failed `$min_subjects` row has `failures` too, in place of `failed_items`, `[]` when it has no entries, whatever its `from` line, and so does every failed `$unique_ids` and `$unique_ancestor_ids` row, with an entry for each subject without an id ([unique_ids](#requirements)). With `every`, each place [subjects.every.broken](#requirements) names is a `list` entry when the list itself failed, like `sbom.components` with the input `sbom.components`, or an `item` entry when it broke inside an item, like `item 2 of builds` with the input `builds[1].version`. The row's `inputs` keep the count, and add the read of a list that failed and any key of the line that can't be read.
+**[row.parts]** A failed row SHOULD list in its `failures` every part that failed, at every level, in the same way wherever the part sits. A part is an option, an assertion, an item of a list that a sentence, a `for` line or a `from` line walks, or that list when it fails while walking. A row that passed MUST have no `failures`, `message` or `outcome`.
 
-Each entry has `kind`, `name`, `cause`, `inputs`, `failures` and `message`. `failures` holds the parts under it that failed, and is `[]` at a leaf, and `inputs` is `[]` when the part read nothing itself. `kind` is `option`, named by the option's name. Or `assertion`, named by the sentence as written, so a one-sentence check has one assertion entry too. Or `item`, named like `item 2 of xs`, or `item 1 of w.ys` for a second list. Or `list`, a list that failed while walking, because it is missing, `null`, not a list, or empty where that fails, named as the message names it, like `xs` or `x.ys`. An `every` or `some` whose `whose` leaves no item, and that fails because of it, has a `list` entry too: `every xs whose k is 1 exists` on `[{"k": 2}]` has a `list` entry `xs` with the message `xs is [{"k": 2}]`, the cause `value` and the input `xs` holding the list, with the `outcome` `usable`, and its assertion says `""`. A `named by` key that can't be read, because it is missing, `null` or not text, is not a `list`: the problem is the key's, said once on the assertion, with the key as its input, like `$params.env` with `outcome` `absent` and the message `$params.env is missing`, whether the key sits in a walked path or a `from` line. A key on a `for` line is read by the line, so it sits on the row instead: the row's `inputs` hold the key with its `outcome`, and the sentences that read an alias have no entry, because they never ran. With no `k` in the params, `for: every o named by $params.k as x` with `x is 1` and `x is 2` says `$params.k is missing`, and its `failures` is `[]`. The list before the key is still read without it: when it fails whatever the key is, because it is missing, `null`, not a list or an object, or empty where that fails, it is said after the key and has a `list` entry, on the row for a `for` line and under the assertion for a one-line walk, and the row takes the worse cause. With `o` holding `"s"`, both say `$params.k is missing; o is "s", which isn't a list or an object` and fail as `unusable`. On a second `for` list, each item of the first list whose list fails like that is said after the key, like `$params.k is missing; item 2 of ws: w.o is missing`. `failures` is `[]` only when the list itself is fine. A root that a `for` line reads in its own `whose` is read by the line too, once, before any item ([for.roots](#for)), so it sits on the row's `inputs` with its `outcome`, like a key, and is said once in the row's message. It is never a `list` entry, which is only for a list that failed itself: `for: every xs whose v is in $params.l and whose w is in pr.l as m`, with `pr.l` holding `"s"`, `$params.l` `null` and `xs` holding `[{"v": 1}]`, has `pr.l` with `outcome` `unusable` and `$params.l` with `outcome` `null` in the row's `inputs`, and no `list` entry `xs`.
+Every failed row has `failures`, and so does every entry under it: an `$applies` row, a `$min_subjects` row and a `$unique_ids` or `$unique_ancestor_ids` row too. It replaces the older `failed_items`, `failed_assertions` and `items`.
 
-An entry's `cause` is its own: the worst of its own problems and of the entries under it, in the order [Causes](#causes) gives. Only the row takes the worst of all. So in the `for` line above, `item 1 of xs` fails as `absent` with `w is missing`, and the row fails as `unusable`, from `pr.l`.
+An entry's `cause` SHOULD be its own: the worst of its own problems and of the entries under it, in the order [Causes](#causes) gives. Only the row takes the worst of all.
 
-Entries come in one order of levels everywhere: the row, then the options or the assertions, then under an option its assertions, then items, then the items of a second list. Options come by name and assertions as written. Under one assertion the `list` entry comes first and then the items in list order ([problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says)). A list walked inside an item sits under that item, so `every pull_requests.commits.signed is true` has `item 2 of pull_requests` holding `item 1 of commits`. A `for` line puts its items under each sentence, not the other way round, so an item that fails two sentences is under both. The one exception is what the `for` line's own walk breaks before any sentence is checked ([for.shared_failures](#for)): it sits on the row once, after the assertion entries, and so an item can sit directly under the row.
+Follows from:
 
-An entry's `inputs` hold only what that part read at its own level, in the order its own row would give them ([for.failure_inputs](#for), [compare.inputs](#compare), [tally.inputs](#counts-and-sums-in-sentences)). An assertion holds what it read outside its items, like `$params.min` or the value of a `count of`. The list a sentence walks is never one of them, in any form: when the list fails, its own read is on its `list` entry, and when it reads fine, what was read on its items shows in the row's own `inputs`. So `every xs.ys.n is 1` on `{}` has an assertion with the `inputs` `[]` and under it the `list` entry `xs`, alone in its check, beside other sentences and in an option alike, and `count of o named by $params.k whose k is 1 is 3` doesn't list `o named by $params.k`. An item holds what was read inside it, named with its position, like `xs[1].v`, or through the alias as written, like `x.v`, or the item itself, like `xs[1]`, when the sentence reads the whole item. A list holds its own entry. A problem sits at the level [problems.where_said](#which-problems-a-message-says) puts it: something read outside the item sits on the assertion, once, and items hold only their own problems. An item that a `count of` didn't count, or that made a `sum of` differ, is not a failed part. An item that couldn't be read is, whatever its cause, and so is a list under it that failed while walking: each is an `item` entry under the assertion, in list order, and the assertion and the row take the worst cause among them. With `xs` holding `[{"v": null, "k": 1}, {"k": "z"}, {"v": 2, "k": 1}]`, `sum of xs.v is 5` fails as `absent` with `item 1 of xs: v is null; item 2 of xs: v is missing`, and its assertion entry has the message `""`, the input `sum of xs.v`, and the items `item 1 of xs` (message `v is null`, input `xs[0].v` with `outcome` `null`) and `item 2 of xs` (message `v is missing`, input `xs[1].v` with `outcome` `absent`). `count of xs whose k is 1 is 3` has `item 2 of xs`, with the message `k is "z", which isn't a number` and the input `xs[1].k` with `outcome` `unusable`.
+- [subjects.failed_items.empty](#requirements): a failed `$min_subjects` row has `failures`, empty when nothing broke, whatever its `from` line.
+- [subjects.every.broken.list](#requirements), [subjects.every.broken.item](#requirements), [subjects.every.broken.key](#requirements): the entries and the `inputs` of a `$min_subjects` row whose `from` line has `every`.
+- [unique_ids.failures](#requirements): an entry for each subject without an id.
+- [problems.all_said](#which-problems-a-message-says): the row's cause is the worst of everything it says.
 
-A sentence has the same entries under its assertion wherever it sits: alone in its check, beside other sentences in an `assert` list, in an option of an `any_of`, as a condition of an `$applies` row with other conditions, or on a `for` line. So `assert: ["every xs.ys.n is 1", "z is 3"]` on `{"z": 2, "xs": [{"ys": [{"n": 1}, {}]}]}` has, under `every xs.ys.n is 1`, the item `item 1 of xs` (message `""`) holding `item 2 of ys` (message `n is missing`, input `xs[0].ys[1].n`), as the check with only that sentence has, and `z is 3` is its own entry. On a `for` line, the items a sentence walks sit under the item of the `for` line they belong to, one entry for each list level. The list is named as it is written, with the alias, so the entry name and the lead in the message are the same string, and an input is named as written too, with the alias kept and the position filled in: under `for: every xs as x`, `every x.ys.n is 1` on `xs` holding `[{"ys": [{"n": 1}, {}]}, {}]` has `item 1 of xs` (message `""`) holding `item 2 of x.ys` (message `n is missing`, input `x.ys[1].n` with `outcome` `absent`), and `item 2 of xs` (message `""`) holding the `list` entry `x.ys` (message `x.ys is missing`, input `x.ys` with `outcome` `absent`). A deeper list is named as in a plain walk, without the alias, so `every x.ys.zs.n is 1` gives `item 1 of xs` holding `item 1 of x.ys` holding `item 2 of zs`, with the input `x.ys[0].zs[1].n`. The item of the `for` line holds, as its own `inputs`, only what the sentence read through its alias outside those items, like `x.min` in `every x.ys.n is at least x.min`, and the value a `count of` or a `sum of` works out on it, like `sum of w.xs.v`, as an assertion does in a check of its own.
+**[row.parts.kinds]** Each entry SHOULD have `kind`, `name`, `cause`, `inputs`, `failures` and `message`. `failures` holds the parts under it that failed, and is `[]` at a leaf. `inputs` is `[]` when the part read nothing itself. There are four kinds:
 
-Every path a sentence reads is an input of the entry at the level that read it, when that entry exists: the row (the `for` line's own walk and its keys), the assertion (roots read outside the items), an item (what is read inside it), or a `list` entry (the list's own read). A path read through an earlier list's alias belongs to that list's item ([problems.where_said](#which-problems-a-message-says)). This holds in every form (plain check, one-line walk, `for` line, second list, `from` line condition, `$applies`), whether the list is empty or not ([for.roots](#for) reads roots once, before any item, even then). The input's `outcome` is how reading it ended, the worst problem along it, with `found` becoming `usable`, or `unusable` when the check can't use the value. A root read through a list ends with the worst problem of its items: `every ws.n whose v is in pos.name is 2` with `pos` holding `[{"name": "bob"}, {}]` reads `pos[].name` as `["bob", null]` with the outcome `absent`, on the assertion and on the row. Its `locations` say where the read stopped ([location.read](#where-a-value-was-read)). Every problem is said, the roots of a sentence worst cause first and then by name. An item that is fine has no entry, so its reads show only in the row's own inputs. So `for: every xs as x` with `x.v is at least z` and `z` holding `"s"` lists `z` with `outcome` `unusable`, on the row and on the sentence, as it lists `$params.z` in `x.v is at least $params.z`, and on an empty `xs` the sentence still lists `z`. A key from outside the items in a `whose` sits on the assertion, or on the row for a `for` line, and an item that says the value before the key has that value as its input, cut where the read stopped, like `xs[1].m`, with the worst outcome along the path.
+| `kind`      | The part                             | Its `name`                         |
+| ----------- | ------------------------------------ | ---------------------------------- |
+| `option`    | An option of an `any_of`.            | The option's name.                 |
+| `assertion` | A sentence, even alone in its check. | The sentence as written.           |
+| `item`      | An item of a list.                   | `item <n> of <list>`.              |
+| `list`      | A list that failed while walking.    | The list, as the message names it. |
 
-A `count of` or a `sum of` whose list fails before any item is read, because it is missing, `null`, not a list or an object, or a value before a `named by` key that can't take a key, has a `list` entry under its assertion, as `every` and `some` do, and the list isn't an input of the assertion: `count of o is 1` with `o` holding `"s"` has an assertion entry with the input `count of o` and the message `""`, and under it a `list` entry `o` with the input `o`, `outcome` `unusable`, and the message `o is "s", which isn't a list or an object`. A `list` entry's input is the list's own read, as an `every` over the same list gives it: the value it read, `null` when the list is missing, and `locations` where the read stopped ([location.read](#where-a-value-was-read)), like `/things/0` for a missing `xs` and `/things/0/xs` for a `null` one. The same goes for a list under the item of a `for` line, like `x.ys` or `w.xs`. This holds in a plain check, in a sentence of an `assert` list or of an `any_of` option, and in an `$applies` row. When the list reads fine, what was read on its items isn't an input of the assertion either, so `count of xs whose v is 1 is 2` on two items has only `count of xs whose v is 1` there, and `xs[]` shows in the row's `inputs`.
+A list fails while walking when it is missing, `null` or not a list, or empty where that fails. An `every` or `some` whose `whose` leaves no item, and that fails because of it, has a `list` entry too. Its cause is `value`, its input is the list with the `outcome` `usable`, and the assertion's message is empty.
 
-An item also has `value`, the item or what its alias stands for, and `locations`, where it sits in the input, every copy for `distinct` ([location.failed_items](#where-a-value-was-read)). Items tied on a sort key, and items whose sort key can't be read or is of mixed kinds, are items like any other, and the sort key is one of their inputs, named with its position, like `commits[0].timestamp`. An item of a second list that the `whose` can't read is a failed part too, with the read as its input, and the row's message says it as a one-list line does, like `item 1 of envs: item 2 of deploys: env is missing`.
+Follows from:
 
-An option and an assertion have `locations` in the policy: `$policy:` and a JSON Pointer from the root of the policy, like `$policy:/requirements/r/checks/c/any_of/approved exception/1` or `$policy:/subjects/t/from`. When one string holds several sentences, joined with `and` or on a `from` line, each gets `#N` for its number in that string, counted from 1, like `$policy:/requirements/r/checks/c/assert/2#1`. There are no character positions.
+- [message.items](#messages): how an item and a list are named.
+- [walk.lists](#every-and-some): when a list fails while walking.
 
-Each entry's `message` is what the row's message says about that part, without the names in front, or `""` when it says nothing itself. So a part whose text all comes from the entries under it says `""`, an option included: with the options `a: every xs.v is 1` and `b: ["z is 3", "every xs.v is 2"]`, on `{"z": 2, "xs": [{"v": 2}, {}]}`, both options say `""`, the text sits once on the entries under them, and the row says `a: item 1 of xs: v is 2; item 2 of xs: v is missing; b: z is 2, and item 2 of xs: v is missing`. It is what that part says on its own, so with `x is 1` and `x is 2` and `x` at 5, both entries say `x is 5`. The row's message is built from them with the prefixes [message.join](#messages) gives: every clause of the row's message comes from an entry, and one that several entries give is said once. Every entry shows up in the message, apart from the items after the third, which the message counts in `and N more`. That count is the same as [message.items](#messages) gives: items, or pairs of items on a two-list `for` line, never sentences. `failures` itself lists every item.
+<!-- examples: row.parts.kinds -->
 
-An input's `outcome` is how reading its path ended, as [Reading a path](#reading-a-path) says, with `found` becoming `usable`, or `unusable` when the value was read fine but the check can't use it. So the values are `usable`, `unusable`, `null`, `absent` and `not_an_object`, and never `found` or `value`: whether the check passed stays in `cause`. With `x is at least y` on `{"x": "1", "y": 2}`, the row fails as `unusable`, `x` has outcome `unusable` and `y` has `usable`, even though the check stopped before comparing it. On a failed row every input that reads a path has `outcome`, in the row's `inputs` and in those of each entry. A value Ergo works out, like a `count of`, a problem list or `require` has none. Every entry of a check's `$refs` has `outcome` too, always, one answer for each ref, so [violations](#violations) copies it into each violation's inputs.
+**Examples**
+
+| Check                                                             | Input                                                                                       | Result                                                             |
+|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| `every pull_requests whose count of reviews is at least 2 exists` | `{"releases": [{"pull_requests": [{"title": "x", "reviews": [{"by": "a"}]}], "id": "r1"}]}` | value, pull_requests is [{"reviews": [{"by": "a"}], "title": "x"}] |
+| `every xs whose days elapsed from started to ended is 1 exists`   | `{"vulns": [{"id": "v1", "xs": [{"title": "x", "started": 0, "ended": 172800}]}]}`          | value, xs is [{"ended": 172800, "started": 0, "title": "x"}]       |
+
+<!-- end examples -->
+
+**[row.parts.keys]** A `named by` key that can't be read, because it is missing, `null` or not text, is the key's problem, and SHOULD NOT give a `list` entry.
+
+- In a sentence or a `from` line, it is said once, on the assertion, with the key as its input, in a walked path or not.
+- On a `for` line, the line reads the key, so it sits on the row instead. The row's `inputs` MUST hold the key with its `outcome`, and the sentences that read the alias have no entry, as they never ran.
+
+The list before the key is still read. When it fails whatever the key holds, because it is missing, `null`, not a list or an object, or empty where that fails, it is said after the key and has a `list` entry, on the row for a `for` line and under the assertion for a one-line walk. The row MUST take the worse cause. On a second `for` list, each item of the first list whose list fails like that is said after the key. So `failures` is `[]` only when the list itself is fine.
+
+A root that a `for` line reads in its own `whose` is read by the line too, once, before any item. Like a key, it sits on the row's `inputs` with its `outcome`, is said once, and is never a `list` entry.
+
+Follows from:
+
+- [for.roots](#for): a `for` line reads its roots once, before any item.
+- [problems.where_said](#which-problems-a-message-says): a key read from outside the item is said once.
+
+<!-- examples: row.parts.keys -->
+
+**Examples**
+
+| Check                                      | Input                                                        | Result                                                                    |
+|--------------------------------------------|--------------------------------------------------------------|---------------------------------------------------------------------------|
+| `every o named by $params.k is 1`          | `{"things": [{"id": "t", "o": {"a": [1]}}]}`<br>params: `{}` | absent, $params.k is missing                                              |
+| `every o named by $params.k is 1`          | `{"things": [{"id": "t", "o": "s"}]}`<br>params: `{}`        | unusable, $params.k is missing; o is "s", which isn't a list or an object |
+| `every o named by $params.k, if any, is 1` | `{"things": [{"id": "t", "o": []}]}`<br>params: `{}`         | absent, $params.k is missing                                              |
+
+<!-- end examples -->
+
+**[row.parts.order]** Entries SHOULD come in one order of levels everywhere: the row, then the options or the assertions, then under an option its assertions, then the items, then the items of a second list. Options come by name and assertions as written. Under one assertion the `list` entry comes first, and then the items in list order. A list walked inside an item sits under that item. A `for` line puts its items under each sentence, so an item that fails two sentences is under both. The one exception is what the `for` line's own walk breaks before any sentence is checked: it sits on the row once, after the assertion entries, so an item can sit directly under the row.
+
+A sentence SHOULD have the same entries under its assertion wherever it sits: alone in its check, beside other sentences in an `assert` list, in an option of an `any_of`, as a condition of an `$applies` row with other conditions, or on a `for` line.
+
+Follows from:
+
+- [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): a list's problem comes before its items, and the items come in list order.
+- [for.shared_failures](#for): what a second `for` list breaks for every item of the first list sits on the row too.
+
+**[row.parts.for]** On a `for` line, the items a sentence walks SHOULD sit under the item of the `for` line they belong to, one entry for each list level. The first list under that item is named as written, with the alias, so the entry's name and the lead in the message are the same string. A deeper list is named as in a plain walk, without the alias. An input is named as written too, with the alias kept and the position filled in.
+
+The item of the `for` line holds, as its own `inputs`, only what the sentence read through its alias outside those items, and the value a `count of` or a `sum of` works out on it, as an assertion does in a check of its own.
+
+Follows from:
+
+- [message.items](#messages): how a list in a list is named.
+- [for.failure_inputs](#for): what an item of a `for` line lists when no list sits under it.
+
+**[row.parts.inputs]** An entry's `inputs` SHOULD hold only what that part read at its own level, in the order its own row would give them:
+
+- the row: the `for` line's own walk and its keys;
+- an assertion: what it read outside its items, like a root or the value of a `count of`;
+- an item: what was read inside it, named with its position or through the alias as written, or the item itself when the sentence reads the whole item;
+- a `list` entry: the list's own read.
+
+A path read through an earlier list's alias belongs to that list's item. This holds in every form, a plain check, a one-line walk, a `for` line, a second list, a `from` line's condition and `$applies`, whether the list is empty or not. An item that is fine has no entry, so its reads show only in the row's own `inputs`. A key from outside the items in a `whose` sits on the assertion, or on the row for a `for` line, and an item that says the value before the key has that value as its input, cut where the read stopped.
+
+Follows from:
+
+- [problems.where_said](#which-problems-a-message-says): a problem sits at the level that read it.
+- [for.failure_inputs](#for), [compare.inputs](#compare), [tally.inputs](#counts-and-sums-in-sentences): the order of a part's own inputs.
+- [for.roots](#for): roots are read once, before any item, even on an empty list.
+
+**[row.parts.lists]** The list a sentence walks SHOULD NOT be an input of its assertion, in any form. When the list fails, its read is on its `list` entry, and when it reads fine, what was read on its items shows in the row's own `inputs`.
+
+A `count of` or a `sum of` whose list fails before any item is read has a `list` entry under its assertion, as `every` and `some` do. It fails that way when the list is missing, `null`, not a list or an object, or a value before a `named by` key that can't take a key. A `list` entry's input is the list's own read, as an `every` over the same list gives it: the value it read, or `null` when the list is missing, with the locations where the read stopped. The same goes for a list under the item of a `for` line. This holds in a plain check, in a sentence of an `assert` list or of an `any_of` option, and in an `$applies` row.
+
+Follows from:
+
+- [location.read](#where-a-value-was-read): where a read stops.
+
+<!-- examples: row.parts.lists -->
+
+**Examples**
+
+| Check                                 | Input                                      | Result                                        |
+|---------------------------------------|--------------------------------------------|-----------------------------------------------|
+| `sum of member of costs is at most 3` | `{"things": [{"costs": [1], "id": "t1"}]}` | unusable, costs is [1], which isn't an object |
+
+<!-- end examples -->
+
+**[row.parts.items]** An item that couldn't be read SHOULD be an `item` entry under the assertion, whatever its cause, and so should a list under it that failed while walking, in list order. The row MUST take the worst cause among them, and the assertion SHOULD. An item that a `count of` didn't count, or that made a `sum of` differ, isn't a failed part. An item of a second list that the `whose` can't read is a failed part too, with the read as its input.
+
+Items tied on a sort key, and items whose sort key can't be read or is of mixed kinds, are items like any other, with the sort key, named with its position, as one of their inputs.
+
+Follows from:
+
+- [location.failed_items](#where-a-value-was-read): an item's `value` and `locations`.
+- [message.items](#messages): how the row's message says an item of a second list.
+
+<!-- examples: row.parts.items -->
+
+**Examples**
+
+| Check                               | Input                                                   | Result                                                                     |
+|-------------------------------------|---------------------------------------------------------|----------------------------------------------------------------------------|
+| `sum of xs.v plus sum of ys.v is 0` | `{"things": [{"id": "t", "xs": null, "ys": [{}, {}]}]}` | absent, xs is null; item 1 of ys: v is missing; item 2 of ys: v is missing |
+
+<!-- end examples -->
+
+**[row.parts.locations]** An option and an assertion SHOULD have `locations` in the policy, as [location](#where-a-value-was-read) says. When one string holds several sentences, joined with `and` or on a `from` line, each gets `#` and its number in that string, counted from 1. There are no character positions.
+
+**[row.parts.message]** Each entry's `message` SHOULD be what the row's message says about that part, without the names in front, or the empty string when it says nothing itself. So a part whose text all comes from the entries under it, an option included, has an empty message. It is what that part says on its own, so two sentences that find the same value both say it.
+
+The row's message is built from the entries with the prefixes [message.join](#messages) gives. Every clause of it comes from an entry, and a clause that several entries give is said once. Every entry shows up in it, apart from the items after the third, which it counts in `and N more`, as [message.items](#messages) counts them. `failures` still lists every item.
+
+**[row.parts.outcome]** An input's `outcome` is how reading its path ended, the worst problem along it, as [Reading a path](#reading-a-path) says, with `found` becoming `usable`, or `unusable` when the value was read fine but the check can't use it. So its values are `usable`, `unusable`, `null`, `absent` and `not_an_object`, never `found` or `value`: whether the check passed stays in `cause`. A value the check stopped before comparing still has its own outcome. A root read through a list, like a list after `is in` in a `whose`, ends with the worst problem of its items.
+
+On a failed row, every input that reads a path MUST have `outcome` in the row's `inputs`, and SHOULD have it in the `inputs` of each entry. A value Ergo works out, like a `count of`, a problem list or `require`, has none.
+
+Follows from:
+
+- [location.read](#where-a-value-was-read): an input's `locations` say where its read stopped.
+- [value.refs](#values): every entry of a check's `$refs` has an `outcome` too.
+- [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): every problem is said, the roots worst cause first and then by name.
 
 **[row.inputs_once]** A row shows each entry of its `inputs` once. When a check reads the same value twice, like `count of approvals plus count of approvals is 4`, the second read gives no entry of its own when its name, its value and its locations all match the first's, as [location.merged](#where-a-value-was-read) says, and the rest keep their order.
 

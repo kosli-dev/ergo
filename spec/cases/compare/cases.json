@@ -18026,7 +18026,8 @@
       {
         "description": "the param is unusable in the inputs of the row and of its parts, as in the check's $refs, whatever the row's cause",
         "rules": [
-          "row.parts"
+          "row.parts",
+          "row.parts.outcome"
         ],
         "input": {
           "things": [
