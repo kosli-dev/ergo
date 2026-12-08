@@ -1003,13 +1003,13 @@ Follows from:
 
 **[compare.list.order]** The sides of the comparisons of [compare.list](#compare) are looked at in this order:
 
-1. When the right side ends anything but `found`, the row MUST fail with that outcome, whatever the left side is.
+1. When the right side ends anything but `found`, or fails as [walk.right.fail](#compare) says when it walks a list, the row MUST fail with that cause, whatever the left side is.
 2. When the right side was read but can't be used, the row MUST fail with `unusable`, whatever the left side is. It can't be used when it isn't a list, when its values have more than one type, when it holds a pattern that isn't a valid regular expression, and when it is empty after `includes_all`, `excludes_all`, `includes_some` or `not_includes_all`. After `includes` and `excludes`, anything that was read can be used.
 3. Only then do the left side's outcome and type count, as the rule of the operator says.
 
 **[walk.right]** The path after a phrase that takes a list, `is one of`, `is in`, `is not one of`, `is not in`, `contains all of`, `contains none of`, `contains some of`, `does not contain all of`, `matches` and `does not match`, MUST walk lists the way a path after `every` does, wherever it starts: at the input, the params, the subject, a parent at any level, a part or an alias. It walks when it has no `named by` step and plain reading can't end `found` because a key meets a list, the value the path starts at included. The root of the params is always an object, so it is never walked. The value on the right is then the list of what the path ends at in each item, in order, and the phrase compares with it as with any list.
 
-After the last step a list is a value and isn't walked, so a path that ends at a list reads that list as one value. The path of a phrase that takes one value, like `is`, `starts with`, `contains` or `does not contain`, isn't read this way. All of this holds in a `whose` too, the `whose` of a `count of`, a `sum of`, an `every` and a `some` included, and in the sentences of a `for` line.
+A path that meets no list on the way reads a list at its end as one value. A path that walked a list walks a list at its end too, as [walk.lists](#every-and-some) says. The path of a phrase that takes one value, like `is`, `starts with`, `contains` or `does not contain`, isn't read this way. All of this holds in a `whose` too, the `whose` of a `count of`, a `sum of`, an `every` and a `some` included, and in the sentences of a `for` line.
 
 Follows from:
 
@@ -1035,7 +1035,7 @@ Follows from:
 - `null` for an item with `null` there;
 - what [walk.lists](#every-and-some) says for a list that is missing, `null` or not a list;
 - `unusable` for an item that isn't an object, or a read past something that isn't an object;
-- `value` for an empty list, after `is not one of` too, because it holds nothing to compare with.
+- `value` for an empty list, because it holds nothing to compare with, after `is not one of` and the four `contains … of` phrases too, where a list not walked is `unusable`.
 
 When several fail, the row MUST take the worst cause, in the order of [Causes](#causes). Values that can't be used after the phrase, like names of more than one type after `is one of`, fail as `unusable`, as [compare.list](#compare) says.
 
@@ -1119,11 +1119,12 @@ Follows from:
 
 <!-- end examples -->
 
-**[text.not_text.root]** A list with an item that is `null` or isn't text can't be used, whatever the field holds, so after `every`, `some`, `count of` and `sum of`, and in a `whose`, it is a root on which no item can pass, read before any item. It MUST fail the check with the worst cause of its items, even when the list walked is empty or a `whose` leaves no item, with `if any` too. Its problem SHOULD be said once, before any item, and then each item whose own value the phrase can't compare, in list order.
+**[text.not_text.root]** A list with an item that is `null` or isn't text can't be used, whatever the field holds, so after `every`, `some`, `count of` and `sum of`, in a `whose` and in the sentences of a `for` line, it is a root on which no item can pass, read before any item. It MUST fail the check, even when the list walked is empty or a `whose` leaves no item, with `if any` too, and the row MUST take the worst cause of the list's items and of everything else it says. Its problem SHOULD be said once, before any item, and then each item whose own value the phrase can't compare, in list order.
 
 Follows from:
 
-- [tally.walk](#counts-and-sums-in-sentences), [walk.flaws](#every-and-some): a root is read before any item.
+- [tally.walk](#counts-and-sums-in-sentences), [walk.flaws](#every-and-some), [for.roots](#for): a root is read before any item.
+- [problems.all_said](#which-problems-a-message-says): the row's cause is the worst of all it says.
 - [problems.same_path](#which-problems-a-message-says), [problems.where_said](#which-problems-a-message-says): the root is said once, before any item.
 - [message.items](#messages): the items in list order.
 
