@@ -106,6 +106,7 @@ pub(crate) fn all_paths(check: &Check) -> Vec<&Path> {
                 if let Side::Derived(derived) = side {
                     for term in &derived.terms {
                         if let Term::Counted(counted) = term {
+                            paths.extend(counted.read_alias());
                             for inner in &counted.whose {
                                 paths.extend(item_paths(inner));
                             }
@@ -4137,7 +4138,7 @@ fn counts_root(check: &Check, root: &Path) -> bool {
 fn sums_root(check: &Check, root: &Path) -> bool {
     counted_terms(check)
         .iter()
-        .any(|counted| counted.path == *root && counted.kind == super::tally::Kind::Sum)
+        .any(|counted| counted.path == *root && counted.adds_its_list())
 }
 
 fn summed_root_faults(root: &Path, ctx: &Ctx) -> Vec<(Cause, String)> {
@@ -4392,19 +4393,20 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
         let Check::Tally(tally) = &form else {
             continue;
         };
+        let unread = only_the_field_before_the_alias(tally, ctx);
         for counted in counted_terms(&form) {
             let root = &counted.path;
-            if counted.whose.is_empty()
+            let whose = super::tally::all_whose(counted);
+            if whose.is_empty()
                 || path_reads_unbound_alias(root, ctx)
-                || counted
-                    .whose
+                || super::tally::list_whose(counted)
                     .iter()
                     .any(|inner| reads_unbound_alias(inner, ctx))
                 || counted_root_fault(root, ctx).is_some()
             {
                 continue;
             }
-            for (_, said_of) in super::tally::counted_fault_clauses(tally, root, ctx) {
+            for (_, said_of) in super::tally::counted_fault_clauses(&unread, root, ctx) {
                 let items: Vec<Clause> = said_of
                     .into_iter()
                     .filter(|clause| clause.kind == super::clause::Kind::Item)
@@ -4421,6 +4423,10 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
         }
     }
     said
+}
+
+pub(crate) fn only_the_field_before_the_alias(tally: &Tally, ctx: &Ctx) -> Tally {
+    tally.only_the_field(|that| reads_unbound_alias(that, ctx))
 }
 
 fn sentence_root_clauses(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<Clause> {
@@ -4469,8 +4475,13 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
     for (check, keyed_form) in forms {
         let mut roots: Vec<&Path> = check.paths();
         roots.extend(walk::listed_refs(check));
+        let added: Vec<&Path> = counted_terms(check)
+            .into_iter()
+            .filter_map(super::tally::Counted::read_alias)
+            .collect();
         let keys: Vec<&Path> = roots
             .iter()
+            .chain(&added)
             .flat_map(|root| {
                 let keyed = *keyed_form
                     && (matches!(root.start, Start::Alias(_)) || counts_root(check, root));
@@ -4623,7 +4634,7 @@ fn nested_whose(check: &Check, counts_only: bool) -> Vec<&Check> {
                     .terms
                     .iter()
                     .flat_map(|term| match term {
-                        Term::Counted(counted) => super::tally::all_whose(counted),
+                        Term::Counted(counted) => super::tally::item_whose(counted),
                         _ => Vec::new(),
                     })
                     .collect::<Vec<_>>(),

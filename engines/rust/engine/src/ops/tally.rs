@@ -64,6 +64,25 @@ pub struct Counted {
     pub distinct: bool,
     pub whose: Vec<Check>,
     pub keep: Option<Keep>,
+    pub uncompared: bool,
+}
+
+impl Counted {
+    fn waits(&self, item: &walk::WalkItem) -> bool {
+        self.uncompared && item.end.is_some()
+    }
+
+    /// The `for` alias a `count of` or `sum of` reads for each kept item,
+    /// when the field in front of its list is named like that alias.
+    pub fn read_alias(&self) -> Option<&Path> {
+        self.keep.as_ref()?.alias.as_ref()
+    }
+
+    /// Whether a `sum of` adds up the values its list ends at, and not a
+    /// `for` alias.
+    pub fn adds_its_list(&self) -> bool {
+        self.kind == Kind::Sum && self.read_alias().is_none()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -71,13 +90,42 @@ pub struct Keep {
     pub name: String,
     pub list: Path,
     pub whose: Vec<Check>,
-    pub alias: Option<String>,
+    pub alias: Option<Path>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Derived {
     pub text: String,
     pub terms: Vec<Term>,
+}
+
+impl Derived {
+    /// The side where each `count of` or `sum of` a field whose `that`
+    /// reads something that isn't there yet, as `reads` says, reads only the
+    /// field of its kept items: an item whose field can't be read fails it,
+    /// and the others are neither counted nor compared.
+    #[must_use]
+    pub fn only_the_field(&self, reads: impl Fn(&Check) -> bool) -> Derived {
+        Derived {
+            terms: self
+                .terms
+                .iter()
+                .map(|term| match term {
+                    Term::Counted(counted)
+                        if counted.keep.is_some() && counted.whose.iter().any(&reads) =>
+                    {
+                        Term::Counted(Counted {
+                            whose: Vec::new(),
+                            uncompared: true,
+                            ..counted.clone()
+                        })
+                    }
+                    other => other.clone(),
+                })
+                .collect(),
+            ..self.clone()
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -208,8 +256,8 @@ fn reads_derived(derived: &Derived, hidden: &[&str]) -> bool {
                 || counted
                     .keep
                     .as_ref()
-                    .and_then(|keep| keep.alias.as_deref())
-                    .is_some_and(|alias| hidden.contains(&alias))
+                    .and_then(|keep| keep.alias.as_ref())
+                    .is_some_and(|alias| reads_hidden_path(alias, hidden))
                 || all_whose(counted)
                     .into_iter()
                     .any(|check| check_reads_hidden(check, hidden))
@@ -300,10 +348,22 @@ impl Tally {
         let reads_hidden = |derived: &Derived| reads_derived(derived, hidden);
         let mut entries = Vec::new();
         for side in std::iter::once(&self.left).chain(self.right.as_ref()) {
-            if let Side::Derived(derived) = side
-                && !reads_hidden(derived)
-            {
+            let Side::Derived(derived) = side else {
+                continue;
+            };
+            if !reads_hidden(derived) {
                 entries.extend(work_derived(derived, ctx).entries.into_iter().take(1));
+                continue;
+            }
+            let unread = derived.only_the_field(|that| check_reads_hidden(that, hidden));
+            if !reads_hidden(&unread) {
+                let worked = work_derived(&unread, ctx);
+                if worked.result.is_err() {
+                    entries.extend(worked.entries.into_iter().take(1).map(|entry| Input {
+                        locations: Vec::new(),
+                        ..entry
+                    }));
+                }
             }
         }
         entries
@@ -419,17 +479,18 @@ fn numbers_verdict(check: &Tally, ctx: &Ctx) -> Verdict {
 }
 
 fn root_causes(check: &Tally, ctx: &Ctx) -> Vec<Cause> {
-    whose_roots(check, ctx)
+    whose_roots(check, ctx, |counted| counted.read_alias().is_none())
         .into_iter()
         .map(|root| root.cause)
         .collect()
 }
 
-fn whose_roots(check: &Tally, ctx: &Ctx) -> Vec<Clause> {
+fn whose_roots(check: &Tally, ctx: &Ctx, read: impl Fn(&Counted) -> bool) -> Vec<Clause> {
     let outer = outer_ctx(ctx);
     check
         .counted_terms()
         .into_iter()
+        .filter(|counted| read(counted))
         .flat_map(|counted| {
             let whose: Vec<&Check> = counted.whose.iter().collect();
             super::message::root_clauses(&whose, &outer)
@@ -438,7 +499,7 @@ fn whose_roots(check: &Tally, ctx: &Ctx) -> Vec<Clause> {
 }
 
 pub fn unusable_whose_roots(check: &Tally, ctx: &Ctx) -> Vec<String> {
-    whose_roots(check, ctx)
+    whose_roots(check, ctx, |_| true)
         .into_iter()
         .filter(|root| root.cause == Cause::Unusable)
         .map(|root| root.name)
@@ -626,7 +687,7 @@ fn counted_entries(
             Ok(n) => Value::Number(n.clone()),
             Err(_) => Value::Null,
         },
-        locations: list.locations.clone(),
+        locations: once(&list.locations),
         part: list.part.clone(),
         state: crate::path::Outcome::Found,
         null_at: None,
@@ -769,6 +830,32 @@ pub(crate) fn all_whose(counted: &Counted) -> Vec<&Check> {
         .collect()
 }
 
+pub(crate) fn list_whose(counted: &Counted) -> Vec<&Check> {
+    match &counted.keep {
+        Some(keep) => keep.whose.iter().collect(),
+        None => counted.whose.iter().collect(),
+    }
+}
+
+fn read_whose<'c>(counted: &'c Counted, walked: &walk::Walked) -> (Vec<&'c Check>, Vec<&'c Check>) {
+    if counted.read_alias().is_some() && walked.items.is_empty() {
+        (item_whose(counted), Vec::new())
+    } else {
+        (all_whose(counted), counted.whose.iter().collect())
+    }
+}
+
+pub(crate) fn item_whose(counted: &Counted) -> Vec<&Check> {
+    match counted.read_alias() {
+        Some(_) => counted
+            .keep
+            .iter()
+            .flat_map(|keep| keep.whose.iter())
+            .collect(),
+        None => all_whose(counted),
+    }
+}
+
 fn kept_list(counted: &Counted, listed: &Listed, outer: &Ctx) -> Option<Input> {
     let keep = counted.keep.as_ref()?;
     Some(walked_list(&listed.walked, &keep.list, outer))
@@ -807,10 +894,9 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         };
     }
     let (walked, _, listed) = counted_walk(counted, &outer);
-    let every_whose = all_whose(counted);
+    let (every_whose, whose) = read_whose(counted, &walked);
     let mut outside = walk::outside_inputs_of(&every_whose, &outer);
     outside.sort_by(|a, b| a.name.cmp(&b.name));
-    let whose: Vec<&Check> = counted.whose.iter().collect();
     let roots = super::message::root_clauses(&whose, &outer);
     if let Some(outcome) = walked.unreadable {
         let own = outcome.cause().unwrap_or(Cause::Unusable);
@@ -860,7 +946,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             .iter()
             .flat_map(|listed| listed.causes.iter().copied()),
     );
-    let mut kept_values: Vec<(Value, String)> = Vec::new();
+    let mut kept_values: Vec<(Value, Option<String>)> = Vec::new();
     let mut numbers: Vec<Value> = Vec::new();
     let mut at = outer.clone();
     let emptied: Vec<&Check> = whose
@@ -869,6 +955,10 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         .filter(|check| walk::empty_root(check, &outer))
         .collect();
     let mut any_undecided = !emptied.is_empty();
+    let alias = alias_read(counted, &outer);
+    let alias_at = alias
+        .as_ref()
+        .and_then(|(_, read)| read.location.as_ref().map(path::Location::render));
     for item in &walked.items {
         at.subject = item.item.clone();
         at.label = None;
@@ -896,13 +986,28 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             }
         }
         any_undecided |= undecided;
-        if undecided || verdicts.iter().any(|(_, cause)| *cause == Cause::Value) {
+        if undecided
+            || verdicts.iter().any(|(_, cause)| *cause == Cause::Value)
+            || counted.waits(item)
+        {
             continue;
         }
-        kept_values.push((item.shown(), item.end_location.render()));
-        match item.end {
-            Some(end) => numbers.push(end.clone()),
-            None => causes.push(item_miss(item, &at)),
+        match &alias {
+            Some((_, read)) => {
+                let value = read.value.cloned().unwrap_or(Value::Null);
+                kept_values.push((value.clone(), alias_at.clone()));
+                match alias_cause(counted.kind, read) {
+                    None => numbers.push(value),
+                    Some(cause) => causes.push(cause),
+                }
+            }
+            None => {
+                kept_values.push((item.shown(), Some(item.end_location.render())));
+                match item.end {
+                    Some(end) => numbers.push(end.clone()),
+                    None => causes.push(item_miss(item, &at)),
+                }
+            }
         }
     }
     if any_undecided {
@@ -937,7 +1042,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             Input {
                 name: keep.name.clone(),
                 value: Value::Array(kept_values.iter().map(|(value, _)| value.clone()).collect()),
-                locations: kept_values.into_iter().map(|(_, at)| at).collect(),
+                locations: kept_values.into_iter().filter_map(|(_, at)| at).collect(),
                 part: path::part_tag(&keep.list, &outer).map(|(name, id)| Part { name, id }),
                 state: crate::path::Outcome::Found,
                 null_at: None,
@@ -953,6 +1058,30 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         located,
         result,
     }
+}
+
+fn alias_read<'c, 'a>(counted: &'c Counted, outer: &Ctx<'a>) -> Option<(&'c Path, path::Read<'a>)> {
+    counted
+        .read_alias()
+        .map(|alias| (alias, path::read(alias, outer)))
+}
+
+fn alias_cause(kind: Kind, read: &path::Read) -> Option<Cause> {
+    match (kind, read.outcome.cause(), read.value) {
+        (Kind::Count, Some(Cause::Null), Some(_)) | (Kind::Count, None, _) => None,
+        (_, Some(cause), _) => Some(cause),
+        (Kind::Sum, None, Some(Value::Number(_))) => None,
+        (Kind::Sum, None, _) => Some(Cause::Unusable),
+    }
+}
+
+fn alias_clause(kind: Kind, alias: &Path, read: &path::Read) -> Option<Clause> {
+    let cause = alias_cause(kind, read)?;
+    let value = read.value.unwrap_or(&Value::Null);
+    Some(Clause::said(
+        cause,
+        super::message::stated(&name::name(alias), cause, value, "a number"),
+    ))
 }
 
 fn item_miss(item: &walk::WalkItem, at: &Ctx) -> Cause {
@@ -1314,15 +1443,13 @@ fn lower_counted(
     let mut path = path;
     if let Some(field) = field {
         let written = crate::lower::field_path(field);
-        if let Err(found) = scope.left_path(&written) {
-            problems.extend(found);
+        let outside = scope.left_path(&written);
+        if let Err(found) = &outside {
+            problems.extend(found.iter().cloned());
         }
         let dotted = matches!(field.path.start, s::Start::Field { dot: true, .. });
-        let aliased = matches!(kind, Kind::Count) && crate::lower::names_a_for_alias(field, scope);
-        let alias = match &field.path.start {
-            s::Start::Field { key, .. } if aliased => Some(key.clone()),
-            _ => None,
-        };
+        let aliased = crate::lower::names_a_for_alias(field, scope);
+        let alias = outside.ok().filter(|_| aliased);
         let read = match item.left_path(&written) {
             _ if aliased => Some(Vec::new()),
             Ok(read) if read.start == path::Start::Subject => Some(read.steps),
@@ -1341,6 +1468,10 @@ fn lower_counted(
             }
         };
         let that = lower_whose(&field.that, &mut problems);
+        let that = match &alias {
+            Some(alias) => that.iter().map(|check| on_alias(check, alias)).collect(),
+            None => that,
+        };
         let name = s::print_kept(field, &derived.path, &derived.whose, names);
         text = format!(
             "{} of {}{name}",
@@ -1374,8 +1505,19 @@ fn lower_counted(
             distinct: derived.distinct,
             whose,
             keep,
+            uncompared: false,
         })
     }))
+}
+
+fn on_alias(check: &Check, alias: &Path) -> Check {
+    match check.left_path() {
+        Some(left) if left.start == path::Start::Subject => check.with_left(Path {
+            start: alias.start.clone(),
+            steps: alias.steps.iter().chain(&left.steps).cloned().collect(),
+        }),
+        _ => check.clone(),
+    }
 }
 
 fn lower_side(
@@ -1759,6 +1901,22 @@ pub fn derived_clauses(derived: &Derived, ctx: &Ctx) -> Vec<Vec<Clause>> {
 }
 
 impl Tally {
+    /// The check where each `count of` or `sum of` a field whose `that`
+    /// reads something that isn't there yet, as `reads` says, reads only the
+    /// field of its kept items, as [`Derived::only_the_field`] says.
+    #[must_use]
+    pub fn only_the_field(&self, reads: impl Fn(&Check) -> bool) -> Tally {
+        let side = |side: &Side| match side {
+            Side::Plain(_) => side.clone(),
+            Side::Derived(derived) => Side::Derived(derived.only_the_field(&reads)),
+        };
+        Tally {
+            left: side(&self.left),
+            right: self.right.as_ref().map(side),
+            ..self.clone()
+        }
+    }
+
     /// Returns true when it reads a `count of` or a `sum of`, like
     /// `count of rs whose v is "a" is 1`.
     #[must_use]
@@ -1953,9 +2111,9 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
         if walk::path_needs_an_object_subject(&counted.path, ctx) {
             return (out, rich);
         }
-        let every_whose = all_whose(counted);
-        let roots = super::message::root_clauses(&every_whose, &outer);
         let (walked, read_path, listed) = counted_walk(counted, &outer);
+        let (every_whose, _) = read_whose(counted, &walked);
+        let roots = super::message::root_clauses(&every_whose, &outer);
         if let Some(outcome) = walked.unreadable {
             match outcome.cause() {
                 Some(Cause::Absent) => {
@@ -2044,6 +2202,8 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
             found.extend(listed.found);
             any_undecided |= listed.undecided;
         }
+        let alias = alias_read(counted, &outer);
+        let mut alias_kept = false;
         for item in &walked.items {
             at.subject = item.item.clone();
             at.label = None;
@@ -2081,7 +2241,11 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                 .whose
                 .iter()
                 .all(|check| walk::focus_verdict(check, item, &at, &focus).0.cause != Cause::Value);
-            if undecided || !kept {
+            if undecided || !kept || counted.waits(item) {
+                continue;
+            }
+            if alias.is_some() {
+                alias_kept = true;
                 continue;
             }
             let rest = crate::name::name(&item.rest_path());
@@ -2155,6 +2319,12 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
         } else {
             with_text_lists(roots, &every_whose, &outer)
         };
+        out.extend(
+            alias
+                .as_ref()
+                .filter(|_| alias_kept)
+                .and_then(|(path, read)| alias_clause(counted.kind, path, read)),
+        );
         for (said, _, record) in found {
             rich.extend(record);
             out.push(said);

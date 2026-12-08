@@ -2122,7 +2122,9 @@ fn root_reads_with(
                     continue;
                 }
                 let read = path::read(&root, ctx);
-                if let Some(cause) = read.outcome.cause() {
+                if let Some(cause) = read.outcome.cause()
+                    && !alias_passes_is_null(check, &root, &read)
+                {
                     let text = root_text(&root, ctx, cause);
                     if refs_first.iter().any(|first| std::ptr::eq(*first, *check))
                         && !is_key
@@ -2185,6 +2187,14 @@ fn root_reads_with(
         })
         .collect();
     Some((worst, reads))
+}
+
+fn alias_passes_is_null(check: &Check, root: &Path, read: &path::Read) -> bool {
+    matches!(check, Check::Equals(equals)
+        if equals.value.is_null()
+            && equals.path == *root
+            && matches!(root.start, Start::Alias(_))
+            && read.value.is_some_and(Value::is_null))
 }
 
 pub fn walked_root_clauses(checks: &[&Check], ctx: &Ctx) -> Vec<Clause> {
@@ -2462,7 +2472,7 @@ fn counted_roots(check: &Check, ctx: &Ctx) -> Vec<(String, Vec<(Cause, String)>)
                     .iter()
                     .filter_map(|term| match term {
                         tally::Term::Counted(counted) => {
-                            Some((&counted.path, counted.kind == tally::Kind::Sum))
+                            Some((&counted.path, counted.adds_its_list()))
                         }
                         _ => None,
                     })

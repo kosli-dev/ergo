@@ -39,7 +39,8 @@ _named_root_states(subj, c) := (_plain_root_states(subj, c) | {st |
 }
 
 _undecided_tallies(subj, c) := {y |
-	some y in _line_tallies(c)
+	some t in _line_tallies(c)
+	some y in _undecided_forms(t)
 	object.get(y, "whose", []) != []
 	p := y[_basic_form(y)]
 	is_array(p)
@@ -50,6 +51,18 @@ _undecided_tallies(subj, c) := {y |
 	not _whose_reads_unbound(y)
 	_undecided_states(subj, y) != set()
 }
+
+_undecided_forms(t) := [_kept_form(t)] if _tally_reads_alias(t)
+
+else := [t, _kept_form(t)] if is_object(t.kept)
+
+else := [t]
+
+_kept_form(t) := {"count_of": _kept_root(t), "whose": t.kept.whose, "text": t.text}
+
+_kept_root(t) := _rooted_side(t.kept.path) if t[_basic_form(t)][0] == _root_marker
+
+else := t.kept.path
 
 _undecided_states(subj, y) := {cause |
 	w := _tally_walk(subj, y)
@@ -162,19 +175,39 @@ _walked_state_of(x, w, states) := "unusable" if {
 	_m_leaf_needs(x, [_walk_value(e.v, e, w) | some e in w.items])
 }
 
-_walked_tally_states(subj, y) := (({x.cause | some x in w.fails} | {x.cause | some x in _walk_stop(w)}) | {st | some e in items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in items], subj, "read")) if {
+_walked_tally_states(subj, y) := ({x.cause | some x in r.fails} | {st | some e in r.items; some st in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(y, [e.v | some e in r.items], subj, "read")) if {
 	f := _basic_form(y)
-	w := _tally_walk(subj, y)
-	items := _walked_tally_items(y, w)
+	r := _that_read(subj, y)
 }
 
-_walked_tally_items(y, w) := w.items if object.get(y, "whose", []) == []
+_that_read(subj, y) := {"fails": array.concat(w.fails, _walk_stop(w)), "items": _walked_tally_items(y, w)} if {
+	w := _root_tally_walk(subj, y)
+}
+
+_root_tally_walk(subj, y) := _tally_walk(subj, object.union(y, {"kept": object.union(y.kept, {"path": _kept_root(y)})})) if {
+	is_object(y.kept)
+	object.get(y, "whose", []) != []
+	not _tally_reads_alias(y)
+}
+
+else := _tally_walk(subj, y)
+
+_walked_tally_items(y, w) := [] if _tally_reads_alias(y)
+
+else := w.items if object.get(y, "whose", []) == []
+
+else := [e | some e in w.items; _walk_marked(e.v)] if {
+	_whose_reads_unbound(y)
+	is_object(y.kept)
+}
 
 else := [] if _whose_reads_unbound(y)
 
 else := w.items if _whose_reads_a_name_step(y)
 
 else := [e | some e in w.items; _tally_judgement(y, e, [_cond_flaw(c) | some c in y.whose]).read]
+
+_tally_reads_alias(y) if is_array(object.get(y, "alias_of", null))
 
 _whose_reads_a_name_step(y) if {
 	some c in y.whose
@@ -198,9 +231,9 @@ _m_walked_tally_texts(subj, ys, st) := [x[1] |
 	some y in sort(ys)
 	_worst_of(_walked_tally_states(subj, y) & _failed_read_states) == st
 	f := _basic_form(y)
-	w := _tally_walk(subj, y)
+	r := _that_read(subj, y)
 	roots := _dotted_roots([y[f]])
-	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in array.concat(w.fails, _walk_stop(w))], [z | some e in _walked_tally_items(y, w); some z in _m_tally_item(f, e, roots)])
+	some x in array.concat([[z.cause, _m_fail(z, roots)] | some z in r.fails], [z | some e in r.items; some z in _m_tally_item(f, e, roots)])
 	x[0] == st
 ]
 
@@ -321,7 +354,10 @@ _presence_path(c, x) if {
 	c.path == x
 }
 
-_root_state(subj, c, p, lists) := "not_an_object" if {
+_root_state(subj, c, p, lists) := "value" if {
+	_counted_alias(c, p)
+	_any_read_state(subj, p) == "null"
+} else := "not_an_object" if {
 	_input_one_root(c, p)
 	is_array(data.ergo_document)
 } else := _worst_of(_undecided_states(subj, _undecided_root(subj, c, p))) if {
@@ -340,6 +376,14 @@ _root_state(subj, c, p, lists) := "not_an_object" if {
 	object.get(c, "ergo/for", false) == true
 	_has_field_step(p)
 } else := _root_list_state(subj, p, lists)
+
+_counted_alias(c, p) if {
+	_alias_start(p)
+	walk(c, [_, y])
+	is_object(y)
+	"count_of" in object.keys(y)
+	object.get(y, "alias_of", null) == p
+}
 
 _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	_text_list_root(c, p)
