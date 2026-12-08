@@ -59187,47 +59187,31 @@
                     "failures": [],
                     "inputs": [
                       {
-                        "locations": [],
-                        "name": "count of e.n that equals d of tests whose kind is \"unit\"",
-                        "value": null
-                      },
-                      {
-                        "locations": [],
-                        "name": "e.n that equals d of tests whose kind is \"unit\"",
-                        "outcome": "usable",
-                        "value": []
-                      },
-                      {
                         "locations": [
-                          "/builds/0/envs/0"
+                          "/builds/0/tests/0/e"
                         ],
-                        "name": "d",
-                        "outcome": "usable",
-                        "value": 5
+                        "name": "tests[0].e.n",
+                        "outcome": "unusable",
+                        "value": null
                       }
                     ],
                     "kind": "item",
                     "locations": [
-                      "/builds/0/envs/0"
+                      "/builds/0/tests/0"
                     ],
-                    "message": "item 1 of tests: e is \"x\", which isn't an object",
-                    "name": "item 1 of envs",
-                    "value": 5
+                    "message": "e is \"x\", which isn't an object",
+                    "name": "item 1 of tests",
+                    "value": {
+                      "e": "x",
+                      "kind": "unit"
+                    }
                   }
                 ],
                 "inputs": [
                   {
-                    "locations": [
-                      "/builds/0/tests/0"
-                    ],
-                    "name": "tests[]",
-                    "outcome": "usable",
-                    "value": [
-                      {
-                        "e": "x",
-                        "kind": "unit"
-                      }
-                    ]
+                    "locations": [],
+                    "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                    "value": null
                   }
                 ],
                 "kind": "assertion",
@@ -59241,9 +59225,8 @@
             "inputs": [
               {
                 "locations": [],
-                "name": "e.n that equals d of tests whose kind is \"unit\"",
-                "outcome": "usable",
-                "value": []
+                "name": "count of e.n that equals d of tests whose kind is \"unit\"",
+                "value": null
               },
               {
                 "locations": [
@@ -59254,9 +59237,19 @@
                 "value": [
                   5
                 ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0/e"
+                ],
+                "name": "tests[].e.n",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
               }
             ],
-            "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't an object",
+            "message": "item 1 of tests: e is \"x\", which isn't an object",
             "passed": false,
             "requirement": "a_check",
             "subject": {
@@ -60500,44 +60493,13 @@
             "failures": [
               {
                 "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/builds/0/tests/0/e"
-                        ],
-                        "name": "tests[0].e",
-                        "outcome": "unusable",
-                        "value": "x"
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/builds/0/tests/0"
-                    ],
-                    "message": "e is \"x\", which isn't a number",
-                    "name": "item 1 of tests",
-                    "value": {
-                      "e": "x",
-                      "kind": "unit"
-                    }
-                  }
-                ],
-                "inputs": [
-                  {
-                    "locations": [],
-                    "name": "sum of e that equals d of tests whose kind is \"unit\"",
-                    "value": null
-                  }
-                ],
+                "failures": [],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/a_check/checks/c/assert"
                 ],
-                "message": "",
+                "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
                 "name": "sum of e that equals d of tests whose kind is \"unit\" equals x"
               }
             ],
@@ -60551,11 +60513,6 @@
                 "value": [
                   5
                 ]
-              },
-              {
-                "locations": [],
-                "name": "sum of e that equals d of tests whose kind is \"unit\"",
-                "value": null
               },
               {
                 "locations": [
@@ -60574,7 +60531,7 @@
                 "value": []
               }
             ],
-            "message": "item 1 of tests: e is \"x\", which isn't a number",
+            "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
             "passed": false,
             "requirement": "a_check",
             "subject": {
