@@ -4393,17 +4393,20 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
         let Check::Tally(tally) = &form else {
             continue;
         };
+        let unread = without_an_alias_that(tally, ctx);
         for counted in counted_terms(&form) {
             let root = &counted.path;
             let whose = super::tally::all_whose(counted);
             if whose.is_empty()
                 || path_reads_unbound_alias(root, ctx)
-                || whose.iter().any(|inner| reads_unbound_alias(inner, ctx))
+                || super::tally::list_whose(counted)
+                    .iter()
+                    .any(|inner| reads_unbound_alias(inner, ctx))
                 || counted_root_fault(root, ctx).is_some()
             {
                 continue;
             }
-            for (_, said_of) in super::tally::counted_fault_clauses(tally, root, ctx) {
+            for (_, said_of) in super::tally::counted_fault_clauses(&unread, root, ctx) {
                 let items: Vec<Clause> = said_of
                     .into_iter()
                     .filter(|clause| clause.kind == super::clause::Kind::Item)
@@ -4420,6 +4423,39 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
         }
     }
     said
+}
+
+fn without_an_alias_that(tally: &Tally, ctx: &Ctx) -> Tally {
+    let side = |side: &Side| match side {
+        Side::Plain(_) => side.clone(),
+        Side::Derived(derived) => Side::Derived(super::tally::Derived {
+            terms: derived
+                .terms
+                .iter()
+                .map(|term| match term {
+                    Term::Counted(counted)
+                        if counted.keep.is_some()
+                            && counted
+                                .whose
+                                .iter()
+                                .any(|that| reads_unbound_alias(that, ctx)) =>
+                    {
+                        Term::Counted(super::tally::Counted {
+                            whose: Vec::new(),
+                            ..counted.clone()
+                        })
+                    }
+                    other => other.clone(),
+                })
+                .collect(),
+            ..derived.clone()
+        }),
+    };
+    Tally {
+        left: side(&tally.left),
+        right: tally.right.as_ref().map(side),
+        ..tally.clone()
+    }
 }
 
 fn sentence_root_clauses(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<Clause> {

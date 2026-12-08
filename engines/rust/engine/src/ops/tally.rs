@@ -784,6 +784,13 @@ pub(crate) fn all_whose(counted: &Counted) -> Vec<&Check> {
         .collect()
 }
 
+pub(crate) fn list_whose(counted: &Counted) -> Vec<&Check> {
+    match &counted.keep {
+        Some(keep) => keep.whose.iter().collect(),
+        None => counted.whose.iter().collect(),
+    }
+}
+
 fn read_whose<'c>(counted: &'c Counted, walked: &walk::Walked) -> (Vec<&'c Check>, Vec<&'c Check>) {
     if counted.read_alias().is_some() && walked.items.is_empty() {
         (item_whose(counted), Vec::new())
