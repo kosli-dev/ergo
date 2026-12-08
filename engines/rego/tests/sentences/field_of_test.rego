@@ -422,6 +422,21 @@ test_a_sum_of_a_field_in_front_of_a_list_named_like_a_for_alias_adds_up_the_alia
 	}
 }
 
+test_a_count_of_a_field_in_front_of_a_list_named_like_a_for_alias_counts_the_alias_for_each_kept_item_and_a_dot_in_front_reads_the_field if {
+	every pair in [
+		["every envs as d", `count of d of tests whose kind is "unit" is 2`, ["tests"], ["$d"]],
+		["every envs as d", `count of d.n of tests whose kind is "unit" is 2`, ["tests"], ["$d", "n"]],
+		["every envs as d", `count of distinct d of tests whose kind is "unit" is 1`, ["tests"], ["$d"]],
+		["every envs as d", `count of d that is at least 3 of tests whose kind is "unit" is 2`, ["tests"], ["$d"]],
+		["every envs as d", `count of .d of tests whose kind is "unit" is 2`, ["tests", "d"], null],
+		["every envs as e", `count of d of tests whose kind is "unit" is 2`, ["tests", "d"], null],
+	] {
+		left := ergo._s_written_check({"for": pair[0], "assert": pair[1]}).checks[0].left
+		left.count_of == pair[2]
+		object.get(left, "alias_of", null) == pair[3]
+	}
+}
+
 test_a_named_by_key_that_is_a_for_alias_in_the_field_in_front_of_a_list_is_read_as_the_alias if {
 	m := ergo._s_model(ergo._sentence(`every vals named by e of tests whose kind is "unit" is 1`).assertions[0])
 	ergo._s_named_model_leaf(m, {"e"}).field.path == ["vals", {"named_by": "e"}]
