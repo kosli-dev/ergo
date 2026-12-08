@@ -532,23 +532,25 @@ test_a_walked_count_or_sum_under_a_for_line_says_up_front_only_the_items_its_tha
 	}
 }
 
-test_a_walked_count_or_sum_whose_that_reads_the_line_alias_says_its_items_up_front_when_the_root_before_the_alias_cant_be_read if {
+test_a_walked_count_or_sum_whose_that_reads_the_line_alias_reads_neither_its_items_nor_the_root_before_the_alias_up_front_but_still_reads_its_own_list if {
 	zw := {"zw": [{"k": 1}, {"v": 2}]}
 	zv := {"zv": [{"k": 1}, {"k": "z"}]}
-	missing := ["item 2 of zw: k is missing"]
 	every row in [
-		["count of zw.k that is in $params.m named by x is at most 5", zw, {}, {}, "absent", missing],
-		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": null}, {}, "absent", missing],
-		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": 3}, {}, "absent", missing],
+		["count of zw.k that is in $params.m named by x is at most 5", zw, {}, {}, "", []],
+		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": null}, {}, "", []],
+		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": 3}, {}, "", []],
 		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": {"a": [1, 2]}}, {}, "", []],
-		["count of zw.k that is in $params.m named by x is at most x.n", zw, {}, {}, "absent", missing],
-		["count of zw.k that is in $params.m named by x.k is at most 5", zw, {}, {}, "absent", missing],
+		["count of zw.k that is in $params.m named by x is at most x.n", zw, {}, {}, "", []],
+		["count of zw.k that is in $params.m named by x.k is at most 5", zw, {}, {}, "", []],
 		["count of zw.k that is in $params.m named by x.k is at most 5", zw, {"m": {"a": {"k": [1]}}}, {}, "", []],
-		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {}, "absent", missing],
-		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {"m": 3}, "absent", missing],
+		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {}, "", []],
+		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {"m": 3}, "", []],
 		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {"m": {"a": [1]}}, "", []],
-		["sum of zv.k that is in $params.m named by x is at most 5", zv, {}, {}, "unusable", [`item 2 of zv: k is "z", which isn't a number`]],
+		["sum of zv.k that is in $params.m named by x is at most 5", zv, {}, {}, "", []],
 		["sum of zv.k that is in $params.m named by x is at most 5", zv, {"m": {"a": [1]}}, {}, "", []],
+		["count of zw.k that is in $params.m named by x is at most 5", {}, {}, {}, "absent", ["zw is missing"]],
+		["count of zw.k that is in $params.m named by x is at most 5", {"zw": null}, {}, {}, "null", ["zw is null"]],
+		["count of zw.k that is in $params.m named by x is at most 5", {"zw": "s"}, {}, {}, "unusable", [`zw is "s", which isn't a list or an object`]],
 	] {
 		[sentence, held, params, doc, flaw, said] := row
 		subj := object.union({"xs": []}, held)
@@ -559,29 +561,55 @@ test_a_walked_count_or_sum_whose_that_reads_the_line_alias_says_its_items_up_fro
 	}
 }
 
-test_a_walked_count_whose_that_reads_the_line_alias_says_its_items_up_front_unless_every_root_before_the_alias_reads_fine if {
-	five := ["item 2 of zw is 5, which isn't an object"]
+test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_up_front_only_the_earlier_alias_key_it_cant_read if {
 	every row in [
-		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, "not_an_object", five],
-		["count of zw.k that is in y.m named by x is at most 5", {"m": {"a": [1]}}, {}, "not_an_object", five],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {"m": 3}, {"m": {"a": 3}}, "not_an_object", array.concat(five, [`y is {"m": 3}, which isn't text`])],
-		["count of zw.k that is in $params.m named by y named by x.k is at most 5", {"m": 3}, {"m": {"a": 3}}, "not_an_object", array.concat(five, [`y is {"m": 3}, which isn't text`])],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": [1, 2]}}, "not_an_object", five],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"b": [1]}}}, "not_an_object", five],
-		["count of zw.k that is in $params.m named by x is at most 5", "a", {"m": {"a": [1, 2]}}, "", []],
-		["count of zw.k that is in $params.m named by x.k is at most 5", "a", {"m": {"a": {"k": [1]}}}, "", []],
-		["count of zw.k that is in y.m named by x is at most 5", null, {}, "not_an_object", five],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", null, {"m": {"a": [1, 2]}}, "not_an_object", five],
-		["count of zw.k that is in $params.m named by y named by x.k is at most 5", null, {"m": {"a": [1, 2]}}, "not_an_object", five],
-		["count of zw.k that is in $params.m named by x is at most 5", null, {"m": {"a": [1, 2]}}, "", []],
+		["count of zw.k that is in y.m named by x is at most 5", {"y": {"m": 3}}, {}, "", []],
+		["count of zw.k that is in y.m named by x is at most 5", {"y": {"m": {"a": [1]}}}, {}, "", []],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": {"m": 3}}, {"m": {"a": 3}}, "unusable", [`y is {"m": 3}, which isn't text`]],
+		["count of zw.k that is in $params.m named by y named by x.k is at most 5", {"y": {"m": 3}}, {"m": {"a": 3}}, "unusable", [`y is {"m": 3}, which isn't text`]],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": 3}, {"m": {"a": {"a": [1]}}}, "unusable", ["y is 3, which isn't text"]],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": null}, {"m": {"a": {"a": [1]}}}, "null", ["y is null"]],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": "a"}, {"m": {"a": {"a": [1]}}}, "", []],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": "a"}, {"m": {"a": [1, 2]}}, "", []],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": "a"}, {"m": {"a": {"b": [1]}}}, "", []],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": "a"}, {}, "", []],
+		["count of zw.k that is in $params.m named by x is at most 5", {"y": "a"}, {"m": {"a": [1, 2]}}, "", []],
+		["count of zw.k that is in $params.m named by x.k is at most 5", {"y": "a"}, {"m": {"a": {"k": [1]}}}, "", []],
+		["count of zw.k that is in y.m named by x is at most 5", {}, {}, "", []],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", {}, {"m": {"a": [1, 2]}}, "", []],
+		["count of zw.k that is in $params.m named by y named by x.k is at most 5", {}, {"m": {"a": [1, 2]}}, "", []],
+		["count of zw.k that is in $params.m named by x is at most 5", {}, {"m": {"a": [1, 2]}}, "", []],
 	] {
-		[sentence, bound, params, flaw, said] := row
-		subj := {"ys": [bound], "xs": [], "zw": [{"k": 1}, 5]}
-		bindings := object.remove({"y": bound}, [k | bound == null; k := "y"])
+		[sentence, bindings, params, flaw, said] := row
+		subj := {"ys": [object.get(bindings, "y", null)], "xs": [], "zw": [{"k": 1}, 5]}
 		names := {"ergo/names": object.union({"ergo/subject": subj, "$at": {"names": {}}}, bindings)}
 		check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": sentence})
 		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params
 		ergo._walk_root_msgs(check, subj) == said with input as names with data.ergo_params as params
+	}
+}
+
+test_a_count_whose_that_reads_the_line_alias_judges_none_of_its_items_before_any_item_even_after_a_key_it_cant_confirm if {
+	every row in [
+		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, {"v": 2}], set()],
+		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": 3}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in $params.m named by y named by x.k is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, 5], set()],
+		["sum of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, {"k": "s"}], set()],
+		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, 5], {"not_an_object"}],
+		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, {"v": 2}], {"absent"}],
+	] {
+		[sentence, bound, params, zw, states] := row
+		subj := {"ys": [bound], "xs": [], "zw": zw}
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}, "y": bound}}
+		check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": sentence})
+		tallies := {t | some c in ergo._for_sentence_conds(check); some t in ergo._walked_tallies(c)} with input as names with data.ergo_params as params
+		count(tallies) == 1
+		every t in tallies {
+			ergo._walked_tally_states(subj, t) == states with input as names with data.ergo_params as params
+		}
 	}
 }
 
