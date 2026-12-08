@@ -6,8 +6,6 @@ compare.join
 compare.list
 compare.pass
 contains.value
-empty_string_or_list.pass
-equals.fail
 examples.shape
 for.failure_inputs
 for.flaws
@@ -20,13 +18,9 @@ for.second_items
 for.shared_failures
 for.walk
 location.read
-missing.fail
 name.dot
 name.index
 name.ref_step
-non_empty_string.pass
-not_non_empty_string.fail
-not_non_empty_string.pass
 outcome.coverage
 outcome.ids
 outcome.lines
@@ -39,7 +33,6 @@ policy.no_requirements
 policy.old_fields
 policy.unknown_fields
 policy.version
-present.pass
 report.engine
 report.policy
 report.requirements

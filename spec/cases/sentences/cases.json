@@ -5098,6 +5098,7 @@
       {
         "description": "fails as value on an empty string",
         "rules": ["sentence.phrase.type", "non_empty_string.pass"],
+        "shown": ["non_empty_string.pass"],
         "input": {"things": [{"id": "t1", "x": ""}]},
         "results": [
           {
@@ -19404,6 +19405,7 @@
       {
         "description": "passes on an empty list",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.pass", "path.inputs"],
+        "shown": ["empty_string_or_list.pass"],
         "input": {"things": [{"id": "t1", "x": []}]},
         "results": [
           {
@@ -19431,6 +19433,7 @@
       {
         "description": "passes on an empty string",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.pass"],
+        "shown": ["empty_string_or_list.pass"],
         "input": {"things": [{"id": "t1", "x": ""}]},
         "results": [
           {
@@ -19846,6 +19849,7 @@
       {
         "description": "passes on a string with a character, even a space",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.pass"],
+        "shown": ["empty_string_or_list.pass"],
         "input": {"things": [{"id": "t1", "x": "  "}]},
         "results": [
           {

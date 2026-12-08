@@ -704,7 +704,19 @@ A field of the subject, a `$params` or `$input` path, a part, and a key after `n
 
 `present` takes a path and asks whether the field is there.
 
-**[present.pass]** It passes when its path ends `found`. Any value counts, `""`, `false`, `0`, `[]` and `{}` included.
+**[present.pass]** It MUST pass when its path ends `found`, whatever the value is: the empty string, `false`, `0`, an empty list and an empty object count.
+
+<!-- examples: present.pass -->
+
+**Examples**
+
+| Check      | Input                                    | Result    |
+|------------|------------------------------------------|-----------|
+| `x exists` | `{"things": [{"id": "t1", "x": ""}]}`    | satisfied |
+| `x exists` | `{"things": [{"id": "t1", "x": false}]}` | satisfied |
+| `x exists` | `{"things": [{"id": "t1", "x": {}}]}`    | satisfied |
+
+<!-- end examples -->
 
 **[present.missing]** It fails with cause `value` when its path ends `absent` or `null`. Whether the field is there is the question it asks, so "it isn't" is a sound answer, and the cause says so.
 
@@ -720,7 +732,23 @@ A field of the subject, a `$params` or `$input` path, a part, and a key after `n
 
 **[missing.pass]** It passes where `present` would fail with cause `value`: when its path ends `absent` or `null`.
 
-**[missing.fail]** It fails with cause `value` where `present` would pass, so a field that's there fails it whatever it holds, `false` and `""` included. Everywhere else, it fails with the cause `present` would give, so with no params a `missing` check on a path into the params fails as `absent` instead of passing.
+**[missing.fail]** It MUST fail with cause `value` where `present` would pass, so a field that is there fails it whatever it holds, `false` and the empty string included. Everywhere else it MUST fail with the cause `present` would give.
+
+Follows from:
+
+- [present.no_params](#present): with no params, a path into the params fails as `absent`, so a `missing` check on it fails as `absent` instead of passing.
+
+<!-- examples: missing.fail -->
+
+**Examples**
+
+| Check              | Input                                    | Result                                              |
+|--------------------|------------------------------------------|-----------------------------------------------------|
+| `x does not exist` | `{"things": [{"id": "t1", "x": false}]}` | value, x is false                                   |
+| `x does not exist` | `{"things": [{"id": "t1", "x": ""}]}`    | value, x is ""                                      |
+| `x does not exist` | `{"things": ["t1"]}`                     | not_an_object, thing is "t1", which isn't an object |
+
+<!-- end examples -->
 
 **[missing.filter]** As a filter, it rules out a subject whose field is there, with cause `value`, as any filter does.
 
@@ -730,7 +758,26 @@ A field of the subject, a `$params` or `$input` path, a part, and a key after `n
 
 **[equals.pass]** It passes when its path ends `found` or `null` and the value read [equals](#values) the value. So a `null` value passes on a field that's there and `null`.
 
-**[equals.fail]** It fails with the path's outcome as its cause when the path ends anything but `found` or `null`, a missing field included, even when the value is `null`. It fails with `null` when the field is `null` and the value isn't. When the field was read, it fails with `unusable` when the field and the value have different types, so `"5"` against `5` can't rule a subject out, and with `value` otherwise. Against a `null` value, a field that was read fails with `value`.
+**[equals.fail]** It MUST fail with:
+
+- the path's outcome as its cause when the path ends anything but `found` or `null`, a missing field included, even when the value is `null`;
+- `null` when the field is `null` and the value isn't;
+- `unusable` when the field was read and it and the value have different types, so a number held as text can't rule a subject out;
+- `value` otherwise.
+
+Against a `null` value, a field that was read and isn't `null` MUST fail with `value`, whatever its type.
+
+<!-- examples: equals.fail -->
+
+**Examples**
+
+| Check      | Input                                   | Result                                   |
+|------------|-----------------------------------------|------------------------------------------|
+| `x is "a"` | `{"things": [{"id": "t1", "x": "b"}]}`  | value, x is "b"                          |
+| `x is "a"` | `{"things": [{"id": "t1", "x": null}]}` | null, x is null                          |
+| `x is 1`   | `{"things": [{"id": "t1", "x": "1"}]}`  | unusable, x is "1", which isn't a number |
+
+<!-- end examples -->
 
 ## `in`
 
@@ -770,7 +817,18 @@ A field of the subject, a `$params` or `$input` path, a part, and a key after `n
 
 `non_empty_string` takes a path and asks whether the field is a string with something in it.
 
-**[non_empty_string.pass]** It passes when its path ends `found` and the value is a string other than `""`. A string of spaces passes.
+**[non_empty_string.pass]** It MUST pass when its path ends `found` and the value is a string with at least one character. A string of spaces passes.
+
+<!-- examples: non_empty_string.pass -->
+
+**Examples**
+
+| Check                     | Input                                  | Result         |
+|---------------------------|----------------------------------------|----------------|
+| `x is a non-empty string` | `{"things": [{"id": "t1", "x": " "}]}` | satisfied      |
+| `x is a non-empty string` | `{"things": [{"id": "t1", "x": ""}]}`  | value, x is "" |
+
+<!-- end examples -->
 
 **[non_empty_string.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`. When the field was read, it fails with `value`, whatever its type, because checking the type is what it's for.
 
@@ -778,15 +836,27 @@ A field of the subject, a `$params` or `$input` path, a part, and a key after `n
 
 `not_non_empty_string` takes a path and asks whether the field is anything but a string with something in it. It's what the sentence `is not a non-empty string` reads into.
 
-**[not_non_empty_string.pass]** It passes when its path ends `found` and the value isn't a string with a character in it, so `""` passes, and so does a number, a list or an object.
+**[not_non_empty_string.pass]** It MUST pass when its path ends `found` and the value isn't a string with a character in it, so the empty string passes, and so does a value of any other type, like a number, a list or an object.
 
-**[not_non_empty_string.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`. A string other than `""` fails with `value`.
+**[not_non_empty_string.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`. A string with at least one character MUST fail it with `value`.
 
 ## `empty_string_or_list` and `not_empty_string_or_list`
 
 `empty_string_or_list` takes a path and asks whether the field is `""` or `[]`. `not_empty_string_or_list` asks whether it's a string or a list with something in it. They're what the sentences `is empty` and `is not empty` read into, see [sentence.phrase.empty](syntax.md#phrases).
 
-**[empty_string_or_list.pass]** `empty_string_or_list` passes when its path ends `found` and the value is `""` or `[]`. `not_empty_string_or_list` passes when its path ends `found` and the value is a string with at least one character or a list with at least one item.
+**[empty_string_or_list.pass]** `empty_string_or_list` MUST pass when its path ends `found` and the value is the empty string or an empty list. `not_empty_string_or_list` MUST pass when its path ends `found` and the value is a string with at least one character or a list with at least one item.
+
+<!-- examples: empty_string_or_list.pass -->
+
+**Examples**
+
+| Check            | Input                                   | Result    |
+|------------------|-----------------------------------------|-----------|
+| `x is empty`     | `{"things": [{"id": "t1", "x": []}]}`   | satisfied |
+| `x is empty`     | `{"things": [{"id": "t1", "x": ""}]}`   | satisfied |
+| `x is not empty` | `{"things": [{"id": "t1", "x": "  "}]}` | satisfied |
+
+<!-- end examples -->
 
 **[empty_string_or_list.fail]** Both fail with the path's outcome as their cause when the path ends anything but `found`. A value that's neither a string nor a list, like a number, a boolean or an object, fails with `unusable`. Otherwise they fail with `value`.
 

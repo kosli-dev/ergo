@@ -59,6 +59,7 @@
       {
         "description": "fails as value on false, because the field is there",
         "rules": ["missing.fail"],
+        "shown": ["missing.fail"],
         "input": {"things": [{"id": "t1", "x": false}]},
         "results": [
           {
@@ -109,6 +110,7 @@
       {
         "description": "fails as value on an empty string",
         "rules": ["missing.fail"],
+        "shown": ["missing.fail"],
         "input": {"things": [{"id": "t1", "x": ""}]},
         "results": [
           {
@@ -159,6 +161,7 @@
       {
         "description": "fails as not_an_object when the subject isn't an object",
         "rules": ["missing.fail", "path.not_an_object"],
+        "shown": ["missing.fail"],
         "input": {"things": ["t1"]},
         "results": [
           {
