@@ -49,8 +49,23 @@ _undecided_tallies(subj, c) := {y |
 	_reads_unbound_alias(c)
 	not _tally_root_failed(subj, c, p)
 	not _whose_reads_unbound(y)
-	not _whose_keeps_a_root_it_cant_read(subj, y)
+	not _rooted_left_to_other_reads(subj, y)
 	_undecided_states(subj, y) != set()
+}
+
+_rooted_left_to_other_reads(subj, y) if {
+	_kept_rooted(y) != y
+	_whose_keeps_a_root_it_cant_read(subj, y)
+}
+
+_rooted_left_to_other_reads(subj, y) if {
+	_kept_rooted(y) != y
+	not _undecided_where_the_walk_reads(subj, y)
+}
+
+_undecided_where_the_walk_reads(subj, y) if {
+	some [e, _] in _undecided_items(subj, y)
+	_tally_mark(true, e) == set()
 }
 
 _whose_keeps_a_root_it_cant_read(subj, y) if {
