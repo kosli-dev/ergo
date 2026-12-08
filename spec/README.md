@@ -15,7 +15,7 @@ The spec covers reading values, causes, expressions, every operator of the model
 
 ## Two kinds of rules
 
-The spec holds two kinds of rules. Engine rules decide the report, like `present.missing`, and every engine must follow them: the Rego engine, the Rust engine, or one written in another language. Runner rules decide how the examples of a policy run and what a runner prints for them. They are the rules named `outcome.*` and `when.*` in the Examples sections of `semantics.md` and `syntax.md`, like `when.limit`, and most of them say "a runner ...". A tool that runs examples must follow them, and an engine that only builds reports doesn't need them. Anything else, like `ergo test --watch`, belongs to one tool and isn't in the spec.
+The spec holds two kinds of rules. Engine rules decide the report, like `present.missing`, and every engine must follow them: the Rego engine, the Rust engine, or one written in another language. Runner rules decide how the examples of a policy run and what a runner prints for them. They are the rules named `examples.*` (all but `examples.ignored`), `when.*`, `vary.*` and `outcome.*` in the Examples sections of `semantics.md` and `syntax.md`, like `when.limit`, and most of them say "a runner ...". A tool that runs examples must follow them, and an engine that only builds reports doesn't need them. Anything else, like `ergo test --watch`, belongs to one tool and isn't in the spec.
 
 ## Versions
 

@@ -246,6 +246,7 @@ The spec doesn't settle these yet, because the two engines give different report
 - **A root that is `null` in a `whose` that asks `is null` fails as `null` in both engines, and no rule says whether a `null` root is a problem there (type 1 if it should pass, both engines, [equals.pass](semantics.md#equals), [tally.whose](semantics.md#counts-and-sums-in-sentences), [for.roots](semantics.md#for)).** With the params `{"q": null}` and one test, `count of tests whose $params.q is null is 1` fails as `null` with `$params.q is null` in both engines, on `main` too. equals.pass says `is null` passes on a path that ends `null`, and tally.whose says a problem with a root fails the row, without saying whether `null` is a problem for `is null`. Found by #989. No case pins it. The step that fixes it: decide whether a root read up front for `is null` or `is not null` can end `null`, then add the case.
 - **A root on the value side of a one-line `every` or `some … whose`, read through the item's own key, over an empty list (type 1, both engines, [tally.walk](semantics.md#counts-and-sums-in-sentences), [for.roots](semantics.md#for)).** With no `m` in the params (or `m` holding `3`) and `tests` `[]`, `every tests whose v is in $params.m named by key, if any, exists` and `every tests whose tags contains $params.m named by key, if any, exists` pass in both engines. tally.walk says the list a whose looks in is read before any item, on an empty list too, and a root that's missing fails as `absent` and one of the wrong type as `unusable`, even when the list is empty, and the `count of` form already fails so in both engines. The same holds for the value side of every other comparison, like `is`, `is at least` and `is one of`. The two `sentences` groups "a root from $params read through the item's own key on the value side of a whose …" pin the right verdict and are known failures in both engines. The `derived` case "a count or every whose whose reads a root outside the item through a key the item holds says the root and then the list's own problem / the root is null and the list is empty" pins `every xs whose tags contains $input.m named by key, if any, exists` as passing, which is the wrong verdict, and has to change with the fix. Fix: read the root of the `whose` on the value side before any item, in `_keyed_walk_cond` and `_keyed_whose_conds` (`engines/rego/src/lines/roots.rego`) and in the Rust engine's `whose_roots` (`engine/src/ops/walk.rs`), which both read only the left side today. A root from the subject through the item's key is read on the value side too ([sentence.path.subject](syntax.md#paths), as in `count of xs whose v equals pr.m named by key …`) and is this same shape; right after `whose` the subject's name is the item's own field, so `every tests whose pr.m named by key is 1, if any, exists` reads no root before any item.
 - **The order of the `inputs` of a one-line `every` or `some` whose `whose` reads a root through the item's own key, over an empty list (type 2, both engines, [walk.inputs](semantics.md#every-and-some)).** With no `m` in the input and `tests` `[]`, `every tests whose $input.m named by key is 1, if any, exists` fails in both engines as `absent` with `$input.m is missing`, since the root is read before any item ([for.roots](semantics.md#for)). Both engines list the same two inputs, `$input.m` and `tests[]`, but they put `$input.m` first and the case puts `tests[]` first. No rule in walk.inputs says which comes first, and the cases on `main` use both orders (136 put the root first, sorted by name, and 21 the walked list). The same holds when `$input.m` is `null` or `3`. Cases: `sentences` "a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object" (three rows), in `known_differences` and in `engines/rust/known-failures.txt`. The step: decide the order of `inputs`, and then the three rows follow it.
+- **A ref step that can't be read, after a path from a subject that isn't an object (type 2, both engines, cases differ from a rule, [path.ref_step](semantics.md#reading-a-path), [path.not_an_object](semantics.md#reading-a-path)).** With the subject `[1]`, `"s"` or `null` and no `i` in the params, `x.y named by $params.i is 2` and `x.y named by $params.i does not exist` fail as `absent` with `$params.i is missing` in both engines, and as `null` or `unusable` when `$params.i` is `null` or `[1]`. path.not_an_object ends the path from such a subject `not_an_object`, and path.ref_step takes the worse of the two outcomes, so the rules say `not_an_object`. The cases `equals` "is 2 with a ref step after a field, …" and `missing` "does not exist with a ref step after a field, …", rows 2 to 4 of each, pin what the engines give. Found by the case check of #884. The step that fixes it: decide which is right, then change the rule or the cases.
 
 - **A `named by` key from the subject after the line's alias, under a `for` line with items, is said with the line's item in front by a case (type 3, both engines, a case differs from a rule, [tally.whose](semantics.md#counts-and-sums-in-sentences), [problems.where_said](semantics.md#which-problems-a-message-says)).** With `for: every ms as mm`, `count of xs whose v equals mm named by pr.k is 1`, no `k` on the subject and `ms` and `xs` holding one item each, both engines fail as `absent` with `pr.k is missing`, said once on the assertion. The `sentences` case "a named by key from the subject after a parent or an alias, inside a relative clause" says `item 1 of ms: pr.k is missing`, with the problem on an `item 1 of ms` entry. tally.whose says a key that is missing "is always said, once and before any item", and problems.where_said says a problem in something read from the subject "SHOULD be said once, before any item, with no item in front", so the case differs from both. It is a known failure of both engines. The step that fixes it: a decision on the case's row.
 - **A `named by` key from the subject that isn't text is listed as `usable`, and two cases say so (type 2, both engines, a case differs from a rule, [path.field_step](semantics.md#reading-a-path)).** With `tests` holding `[]` and the subject's `key` holding `3`, `count of tests whose m named by pr.key is 1 is 0` fails as `unusable` with `pr.key is 3, which isn't text` in both engines, and both list the input `key` with the outcome `usable`. path.field_step says a field that isn't a string ends the path `unusable`, and [What a row shows](semantics.md#what-a-row-shows) says an input's outcome is `unusable` "when the value was read fine but the check can't use it", as the Rust engine lists `$input.k` holding `3`. The `sentences` cases "a named by key from the subject after any path, inside a relative clause" and "a key from the subject that can't be read, in a relative clause" pin a key holding `3` as `usable`, so those cases differ from path.field_step and the outcome rule, which say `unusable`; nothing here proposes a fix, and a decision has to say which of the two is right before any engine or case changes.
@@ -443,26 +444,43 @@ Every rule needs a case, apart from the ones listed here. The `sentence` rules h
 - `report.keys`
 - `report.hash`
 - `examples.shape`
+- `examples.input`
+- `examples.refused`
 - `outcome.lines`
+- `outcome.lines.check`
+- `outcome.lines.added`
+- `outcome.lines.scope`
 - `outcome.ids`
+- `outcome.ids.reading`
 - `outcome.match`
+- `outcome.match.row`
 - `outcome.coverage`
 - `outcome.policy_wrong`
 - `outcome.missing`
 - `outcome.parts`
 - `outcome.print`
+- `outcome.print.text`
+- `outcome.print.none`
 - `when.line`
+- `when.line.path`
 - `when.reading`
+- `when.reading.input`
+- `when.reading.refused`
 - `when.value`
 - `when.for`
 - `when.refused_words`
 - `when.places`
 - `when.variations`
+- `when.variations.order`
 - `when.change`
 - `when.fit`
+- `when.fit.twice`
+- `when.fit.unchanged`
 - `when.limit`
 - `when.outcome`
 - `when.shown`
+- `when.shown.gets`
+- `when.shown.rows`
 - `vary.changes`
 - `vary.where`
 - `vary.inputs`

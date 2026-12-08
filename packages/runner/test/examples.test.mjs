@@ -31,7 +31,7 @@ test("the two examples of CLI.md's policy pass on both engines, as ergo test say
     ], name);
     assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0, not_run: 0 }, name);
     assert.deepEqual(found.missing, [], name);
-    assert.equal(withoutEngine(await textOf(name, policyOf("approvals"))), "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
+    assert.equal(withoutEngine(await textOf(name, policyOf("approvals"))), "✓ a deployment needs an approver\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n  deployment d1 passes not_self_approved\n  deployment d2 fails not_self_approved\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
   }
 });
 
@@ -51,6 +51,8 @@ const failedText = `✗ a deployment needs an approver
         - deployment d1 fails approver_set because approver is missing
         - deployment d2 fails approver_set because approver is ""
 ✓ nobody approves their own deployment
+  deployment d1 passes not_self_approved
+  deployment d2 fails not_self_approved
 
 ∴ 2 examples: 1 passed, 1 failed
 `;
@@ -107,6 +109,39 @@ test("results that say not run but don't hold together are refused, so no exampl
   }
 });
 
+const named = () => {
+  const policy = policyOf("approvals");
+  const [first, second] = policy.tests.examples;
+  policy.tests.inputs = { "no approver": first.input };
+  policy.tests.examples = [{ ...first, input: "no approver" }, second];
+  return policy;
+};
+
+test("with all, a passed example names its input and lists the lines of its report, and without all it doesn't, on both engines", async () => {
+  for (const name of ["opa", "rust"]) {
+    const found = await runOn(engines.testers[name], named());
+    assert.equal(found.examples[0].input_name, "no approver", name);
+    assert.equal(found.examples[1].input_name, null, name);
+    assert.equal(
+      withoutEngine(await textOf(name, named())),
+      "✓ a deployment needs an approver (no approver)\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n  deployment d1 passes not_self_approved\n  deployment d2 fails not_self_approved\n\n∴ 2 examples: 2 passed, 0 failed\n",
+      name,
+    );
+    assert.equal(withoutEngine(await textOf(name, named(), { all: false })), "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
+  }
+});
+
+test("a failed example names its input with all and not without it", async () => {
+  const policy = failing();
+  policy.tests.inputs = { "an empty approver": policy.tests.examples[0].input };
+  policy.tests.examples[0].input = "an empty approver";
+  for (const name of ["opa", "rust"]) {
+    const found = await runOn(engines.testers[name], policy);
+    assert.equal(testLines(found, { all: true })[1].text, "a deployment needs an approver (an empty approver)", name);
+    assert.equal(testLines(found, { all: false })[1].text, "a deployment needs an approver", name);
+  }
+});
+
 const withTicket = () => parseYaml(yamlOf("approvals").replace("      not_self_approved: approver does not equal author\n", "      not_self_approved: approver does not equal author\n      has_ticket: ticket is a non-empty string\n"));
 
 test("when every example passed, each check no example shows failing or passing is missing, with the fail mark, on both engines", async () => {
@@ -116,7 +151,7 @@ test("when every example passed, each check no example shows failing or passing 
     assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2, findings: 0, not_run: 0 }, name);
     assert.equal(
       withoutEngine(await textOf(name, withTicket())),
-      "✓ a deployment needs an approver\n✓ nobody approves their own deployment\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 missing\n",
+      "✓ a deployment needs an approver\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n  deployment d1 passes not_self_approved\n  deployment d2 fails not_self_approved\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 checks without an example\n",
       name,
     );
   }
@@ -126,7 +161,7 @@ test("a line YAML would read otherwise is quoted in what the report says, as erg
   assert.match(withoutEngine(await textOf("rust", policyOf("quoted"))), /\n {4}- four_eyes:\n {8}- 'deployment d1 fails not_by_author because item 1 of approvers: approver is "ann", and author is "ann"'\n/);
 });
 
-const fourEyesAll = `✗ the author may approve too, if someone else does
+const fourEyesAll = `✗ the author may approve too, if someone else does (other_approvers)
   the outcome doesn't agree on 5 of 5 variations
   ✗ deployments[0].approvers is now ["ann", "bob", "cat", "dan", "eve"]
     the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is "ann", and author is "ann"
@@ -141,7 +176,7 @@ const fourEyesAll = `✗ the author may approve too, if someone else does
   expected:
     - four_eyes:
         - deployment d1 passes not_by_author
-✓ approval by the author alone isn't enough
+✓ approval by the author alone isn't enough (other_approvers)
   ✓ deployments[0].approvers[0] is now "ann", and deployments[0].approvers[1] is now "ann", and deployments[0].approvers[2] is now "ann", and deployments[0].approvers[3] is now "ann", and deployments[0].environment is now "dev"
 
 ∴ 2 examples: 1 passed, 1 failed

@@ -227,7 +227,7 @@ fn an_outcome_that_holds_only_on_the_input_as_written_fails_the_example() {
     assert_eq!(
         examples::run(&policy, examples::Vary::None),
         Ok((
-            "failed: wrong\n  the outcome doesn't agree on 1 of 1 variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\n1 example: 0 passed, 1 failed\n".to_string(),
+            "failed: wrong\n  the outcome doesn't agree on the variation\n  deployments[0].approvers[0] is now \"ann\", and deployments[0].approvers[1] is now \"ann\"\n    the report says deployment d1 fails not_by_author with cause value because item 1 of approvers: approver is \"ann\", and author is \"ann\"; item 2 of approvers: approver is \"ann\", and author is \"ann\"\n  expected:\n    - four_eyes:\n        - deployment d1 passes not_by_author\n1 example: 0 passed, 1 failed\n".to_string(),
             1
         ))
     );
@@ -354,7 +354,7 @@ fn a_passing_example_with_when_shows_its_checks_for_the_missing_checks() {
     assert_eq!(
         examples::run(&policy, examples::Vary::None),
         Ok((
-            "passed: alone\nmissing: no example shows not_by_author of four_eyes passing\n1 example: 1 passed, 0 failed, 1 missing\n".to_string(),
+            "passed: alone\nmissing: no example shows not_by_author of four_eyes passing\n1 example: 1 passed, 0 failed, 1 check without an example\n".to_string(),
             1
         ))
     );

@@ -4,8 +4,13 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ## 0.8.0 (not released yet)
 
+### New
+
+- On a terminal, `ergo --version` and `ergo --help` start with the Ergo mark `[∴]`, in 24-bit colour when `COLORTERM` is `truecolor` or `24bit` and in 256 colours otherwise. Colour rules are those of `--color` and `NO_COLOR`, and in a locale without UTF-8, or piped, the two outputs are as they were. The mark is in no other output.
+
 ### Changed
 
+- `ergo test` colours its summary on a terminal and with `--color always`: red when an example failed, yellow when every example passed but a check has no example, and green when every example passed and nothing is missing. The summary says `N checks without an example` (`1 check without an example`) in place of `N missing`, in the plain output too, and in `testLines` of `packages/runner`. A line for one variation says `the outcome doesn't agree on the variation` in place of `1 of 1 variation`. `--show all` names the input of an example that uses one from `tests.inputs`, like `✓ a good loan (a loan)`, and lists the lines of the report that a passed example covers. `Example` and `ExampleResult` in `ergo-policy-engine` have an `input_name`, the `exampleResults` of `ergo-policy-wasm` returns it for each example, and `testLines` of `packages/runner` writes the same with `all`. The exit codes and the reports don't change.
 - The crates are no longer described as experimental, in their descriptions on crates.io and in their READMEs. The examples, `ergo test`, `--vary` and `--format outcome` still are. The message for an `ergo.rego` without `ergo.compile` no longer says OPA.md calls it experimental.
 - Breaking: when the policy is written wrong, `ergo test` says so once, for the policy, with its hints, runs no example, prints `N examples: not run` in place of `N examples: 0 passed, N failed`, and exits 2, not 1, as it does for examples written wrong ([outcome.policy_wrong](../../spec/semantics.md#examples)). It used to repeat the problem under every example. While the policy is written wrong, `ergo test` no longer lists the outcome lines it can't read, like `can't read the line ...` and `no requirement is called ...`: they appear once the policy is fixed. In `ergo-policy-engine`, `Results` has a new `policy_problems` list, `Summary` a new `not_run` count, and `results_text` gives the code 2 for it. The `exampleResults` of `ergo-policy-wasm` returns `policy_problems` and `summary.not_run`. Reports don't change.
 

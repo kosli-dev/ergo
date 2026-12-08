@@ -108,6 +108,7 @@ fn on_a_terminal() -> Terminal {
         stdout: true,
         no_color: false,
         locale: Some("en_US.UTF-8".to_string()),
+        truecolor: false,
     }
 }
 
@@ -171,12 +172,12 @@ fn on_a_terminal_show_all_lists_the_variations_that_agree_too_and_max_count_caps
     let lines: Vec<&str> = out.lines().collect();
     let second = lines
         .iter()
-        .position(|line| *line == "✗ replacing the author fixes it")
+        .position(|line| *line == "✗ replacing the author fixes it (with_author)")
         .unwrap();
     assert_eq!(
         lines[second..second + 5],
         [
-            "✗ replacing the author fixes it",
+            "✗ replacing the author fixes it (with_author)",
             "  the outcome doesn't agree on 1 of 2 variations",
             "  ✗ deployments[0].approvers[0] is now \"zed\"",
             &broke(2),
@@ -201,7 +202,7 @@ fn a_variation_names_every_row_it_broke_once_and_the_row_under_a_status_line_tha
     let ann = "because approver is \"ann\", and author is \"ann\"";
     let expected = [
         "failed: approval by the author is caught on both".to_string(),
-        "  the outcome doesn't agree on 1 of 1 variation".to_string(),
+        "  the outcome doesn't agree on the variation".to_string(),
         "  deployments[0].approver is now \"ann\", and deployments[1].approver is now \"ann\""
             .to_string(),
         format!("    the report says deployment d1 fails c with cause value {ann}"),
