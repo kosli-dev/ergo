@@ -405,6 +405,45 @@ fn what_a_sentence_says_of_an_item_whose_second_list_fails_stays_in_an_entry_unt
 }
 
 #[test]
+fn a_test_the_whose_of_a_count_cannot_decide_is_the_only_item_said_before_any_item_when_the_that_reads_the_alias()
+ {
+    for (assertion, envs) in [
+        (
+            "count of e that is at least d of tests whose kind is \"unit\" is 2",
+            json!([]),
+        ),
+        (
+            "count of e that is at least d of tests whose kind is \"unit\" is 2",
+            json!([5]),
+        ),
+        (
+            "sum of e that is at least d of tests whose kind is \"unit\" is 2",
+            json!([]),
+        ),
+    ] {
+        let said = entries(
+            "every envs, if any, as d",
+            json!(assertion),
+            json!({"envs": envs, "tests": [{"kind": "unit", "e": 1}, {"kind": null, "e": 2}]}),
+            json!({}),
+        );
+        let side = assertion.trim_end_matches(" is 2");
+        assert_eq!(
+            said,
+            vec![
+                format!(
+                    "assertion {assertion} [null] \"\" ({} null)",
+                    json!(side)
+                ),
+                "  item item 2 of tests [null] \"kind is null\" (\"tests[1].kind\" \"null\")"
+                    .to_string(),
+            ],
+            "{assertion} with {envs}"
+        );
+    }
+}
+
+#[test]
 fn what_a_sentence_says_of_an_item_whose_second_list_fails_stays_in_an_entry_beside_a_root_it_cant_read()
  {
     let said = entries(
