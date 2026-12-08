@@ -2953,6 +2953,128 @@ fn a_that_on_a_sum_of_a_field_named_like_a_for_alias_fails_on_an_alias_it_cannot
 }
 
 #[test]
+fn a_count_of_a_field_named_like_a_for_alias_counts_the_alias_once_for_each_kept_item() {
+    let unit = "of tests whose kind is \"unit\"";
+    for (sentence, alias, cause, said) in [
+        (
+            format!("count of d {unit} is 2"),
+            json!(5),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d {unit} is 2"),
+            json!(null),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d {unit} is 2"),
+            json!("s"),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d {unit} is 3"),
+            json!(5),
+            Cause::Value,
+            "",
+        ),
+        (
+            format!("count of d.n {unit} is 2"),
+            json!({"n": 1}),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d.n {unit} is 2"),
+            json!({"n": null}),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d.n {unit} is 2"),
+            json!({}),
+            Cause::Absent,
+            "d.n is missing",
+        ),
+        (
+            format!("count of distinct d {unit} is 1"),
+            json!(5),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of distinct d.n {unit} is 1"),
+            json!({"n": 1}),
+            Cause::Satisfied,
+            "",
+        ),
+    ] {
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
+fn a_that_on_a_count_of_a_field_named_like_a_for_alias_reads_the_alias() {
+    let unit = "of tests whose kind is \"unit\"";
+    for (sentence, alias, cause, said) in [
+        (
+            format!("count of d that is at least 3 {unit} is 2"),
+            json!(5),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d that is at least 3 {unit} is 2"),
+            json!(1),
+            Cause::Value,
+            "",
+        ),
+        (
+            format!("count of d that is at least 3 {unit} is 0"),
+            json!(1),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d that is at least 3 {unit} is 2"),
+            json!(null),
+            Cause::Null,
+            "d is null",
+        ),
+        (
+            format!("count of d that is at least 3 {unit} is 2"),
+            json!("5"),
+            Cause::Unusable,
+            "d is \"5\", which isn't a number",
+        ),
+        (
+            format!("count of d.a that is at least 3 {unit} is 2"),
+            json!({"a": 5}),
+            Cause::Satisfied,
+            "",
+        ),
+        (
+            format!("count of d.a that is at least 3 {unit} is 2"),
+            json!({}),
+            Cause::Absent,
+            "d.a is missing",
+        ),
+    ] {
+        assert_eq!(
+            alias_said(&sentence, alias.clone()),
+            (cause, said.to_string()),
+            "{sentence} with {alias}"
+        );
+    }
+}
+
+#[test]
 fn a_whose_that_reads_a_hidden_alias_makes_its_count_read_it() {
     let scope = Scope::new().with_for_alias("g");
     let check = lowered_in(&scope, "count of rs whose n is count of g is 1");
