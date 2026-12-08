@@ -65,7 +65,7 @@ _kept_root(t) := _rooted_side(t.kept.path) if t[_basic_form(t)][0] == _root_mark
 else := t.kept.path
 
 _undecided_states(subj, y) := {cause |
-	w := _tally_walk(subj, y)
+	w := _root_tally_walk(subj, y)
 	alone := _undecided_alone(subj, y)
 	flaws := [_cond_flaw(c) | some c in alone.whose]
 	some e in w.items
