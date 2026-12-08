@@ -49,35 +49,29 @@ _undecided_tallies(subj, c) := {y |
 	_reads_unbound_alias(c)
 	not _tally_root_failed(subj, c, p)
 	not _whose_reads_unbound(y)
-	not _rooted_left_to_other_reads(subj, y)
+	not _rooted_aside(subj, y)
 	_undecided_states(subj, y) != set()
 }
 
-_rooted_left_to_other_reads(subj, y) if {
+_rooted_aside(subj, y) if {
 	_kept_rooted(y) != y
-	_whose_keeps_a_root_it_cant_read(subj, y)
+	count({e | some [e, _] in _undecided_items(subj, y); _tally_mark(true, e) == set()}) == 0
 }
 
-_rooted_left_to_other_reads(subj, y) if {
+_rooted_aside(subj, y) if {
 	_kept_rooted(y) != y
-	not _undecided_where_the_walk_reads(subj, y)
-}
-
-_undecided_where_the_walk_reads(subj, y) if {
-	some [e, _] in _undecided_items(subj, y)
-	_tally_mark(true, e) == set()
-}
-
-_whose_keeps_a_root_it_cant_read(subj, y) if {
 	some c in y.whose
 	_undecided_cond(subj, c) == c
 	some p in _root_reads(c)
-	not _root_usable(subj, c, p)
+	not _root_found(subj, p)
 }
 
-_root_usable(subj, c, p) if {
-	_root_found(subj, p)
-	not _root_kind(subj, c, p)
+_rooted_aside(subj, y) if {
+	_kept_rooted(y) != y
+	some c in y.whose
+	_undecided_cond(subj, c) == c
+	some p in _root_reads(c)
+	_root_kind(subj, c, p)
 }
 
 _undecided_forms(t) := [_kept_form(t)] if _tally_reads_alias(t)
