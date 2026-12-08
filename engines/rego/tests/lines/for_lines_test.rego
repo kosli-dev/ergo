@@ -575,3 +575,20 @@ test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_once_
 		ergo._for_said(ergo._for_row(check, subj)).message == message with input as {"ergo/names": names}
 	}
 }
+
+test_the_second_roots_of_an_item_of_the_first_list_come_worst_cause_first_and_then_by_name if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that is at least d of tests whose kind is \"unit\" is x"})
+	d := "item 1 of envs: d is \"x\", which isn't a number"
+	every row in [
+		[[], null, [["unusable", [d]], ["null", ["item 1 of envs: item 1 of tests: e is null"]]]],
+		[[1], null, [["unusable", [d]], ["null", ["item 1 of envs: item 1 of tests: e is null"]]]],
+		[[], "x", [["unusable", [d]], ["unusable", ["item 1 of envs: item 1 of tests: e is \"x\", which isn't a number"]]]],
+		[[1], "x", [["unusable", [d]], ["unusable", ["item 1 of envs: item 1 of tests: e is \"x\", which isn't a number"]]]],
+	] {
+		[xs, e, roots] := row
+		subj := {"envs": ["x"], "xs": xs, "tests": [{"kind": "unit", "e": e}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == roots with input as {"ergo/names": names}
+		ergo._for_said(ergo._for_row(check, subj)).message == concat("; ", [m | some r in roots; some m in r[1]]) with input as {"ergo/names": names}
+	}
+}
