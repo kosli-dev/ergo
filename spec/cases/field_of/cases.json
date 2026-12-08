@@ -48680,5 +48680,2468 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sum of a field named like a for alias, in front of a list from the subject, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of d of tests whose kind is \"unit\" is 10",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": null,
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/kind"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "sum of d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d of tests whose kind is \"unit\" is 10"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "sum of d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is null",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "sum of d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d of tests whose kind is \"unit\" is 10"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "sum of d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is missing",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field named like a for alias, in front of a list from $params, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of d of $params.tests whose kind is \"unit\" is 10",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/tests/1/kind"
+                        ],
+                        "name": "$params.tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/tests/0",
+                      "$params:/tests/1"
+                    ],
+                    "name": "sum of d of $params.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d of $params.tests whose kind is \"unit\" is 10"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "$params.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "sum of d of $params.tests whose kind is \"unit\"",
+                "value": null
+              }
+            ],
+            "message": "item 2 of $params.tests: kind is null",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "tests": [
+        {
+          "kind": "unit",
+          "d": 1
+        },
+        {
+          "kind": null,
+          "d": 1
+        }
+      ]
+    }
+  },
+  {
+    "description": "a sum of a field named like a for alias, in front of a list from $params, with a whose that can't decide a test with no kind, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of d of $params.tests whose kind is \"unit\" is 10",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/tests/1"
+                        ],
+                        "name": "$params.tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/tests/0",
+                      "$params:/tests/1"
+                    ],
+                    "name": "sum of d of $params.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d of $params.tests whose kind is \"unit\" is 10"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "$params.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "sum of d of $params.tests whose kind is \"unit\"",
+                "value": null
+              }
+            ],
+            "message": "item 2 of $params.tests: kind is missing",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "tests": [
+        {
+          "kind": "unit",
+          "d": 1
+        },
+        {
+          "d": 1
+        }
+      ]
+    }
+  },
+  {
+    "description": "a sum of a field named like a for alias, in front of a list from $input, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "sum of d of $input.tests whose kind is \"unit\" is 10",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ],
+          "tests": [
+            {
+              "kind": "unit",
+              "d": 1
+            },
+            {
+              "kind": null,
+              "d": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/tests/1/kind"
+                        ],
+                        "name": "$input.tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of $input.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "sum of d of $input.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d of $input.tests whose kind is \"unit\" is 10"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "sum of d of $input.tests whose kind is \"unit\"",
+                "value": null
+              }
+            ],
+            "message": "item 2 of $input.tests: kind is null",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ],
+          "tests": [
+            {
+              "kind": "unit",
+              "d": 1
+            },
+            {
+              "d": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/tests/1"
+                        ],
+                        "name": "$input.tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of $input.tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "sum of d of $input.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_sum/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d of $input.tests whose kind is \"unit\" is 10"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "sum of d of $input.tests whose kind is \"unit\"",
+                "value": null
+              }
+            ],
+            "message": "item 2 of $input.tests: kind is missing",
+            "passed": false,
+            "requirement": "a_sum",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field named like a for alias, in front of a list from the subject, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of d of tests whose kind is \"unit\" is 0",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": null,
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/kind"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "count of d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "count of d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is null",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "count of d of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d of tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "count of d of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is missing",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field named like a for alias, in front of a list from $params, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of d of $params.tests whose kind is \"unit\" is 0",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/tests/1/kind"
+                        ],
+                        "name": "$params.tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/tests/0",
+                      "$params:/tests/1"
+                    ],
+                    "name": "count of d of $params.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d of $params.tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "$params.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "count of d of $params.tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.tests: kind is null",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "tests": [
+        {
+          "kind": "unit",
+          "d": 1
+        },
+        {
+          "kind": null,
+          "d": 1
+        }
+      ]
+    }
+  },
+  {
+    "description": "a count of a field named like a for alias, in front of a list from $params, with a whose that can't decide a test with no kind, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of d of $params.tests whose kind is \"unit\" is 0",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/tests/1"
+                        ],
+                        "name": "$params.tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/tests/0",
+                      "$params:/tests/1"
+                    ],
+                    "name": "count of d of $params.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d of $params.tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "$params.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "count of d of $params.tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.tests: kind is missing",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "tests": [
+        {
+          "kind": "unit",
+          "d": 1
+        },
+        {
+          "d": 1
+        }
+      ]
+    }
+  },
+  {
+    "description": "a count of a field named like a for alias, in front of a list from $input, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of d of $input.tests whose kind is \"unit\" is 0",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ],
+          "tests": [
+            {
+              "kind": "unit",
+              "d": 1
+            },
+            {
+              "kind": null,
+              "d": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/tests/1/kind"
+                        ],
+                        "name": "$input.tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of $input.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "count of d of $input.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d of $input.tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of d of $input.tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $input.tests: kind is null",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ],
+          "tests": [
+            {
+              "kind": "unit",
+              "d": 1
+            },
+            {
+              "d": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/tests/1"
+                        ],
+                        "name": "$input.tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of $input.tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "count of d of $input.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d of $input.tests whose kind is \"unit\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of d of $input.tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $input.tests: kind is missing",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list from the subject compared with a for alias, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of tests whose kind is \"unit\" is at most d",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "kind": null,
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1/kind"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "count of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose kind is \"unit\" is at most d"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "count of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is null",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "d": 1
+                },
+                {
+                  "d": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/tests/0",
+                      "/builds/0/tests/1"
+                    ],
+                    "name": "count of tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose kind is \"unit\" is at most d"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "count of tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of tests: kind is missing",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list from $params compared with a for alias, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of $params.tests whose kind is \"unit\" is at most d",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/tests/1/kind"
+                        ],
+                        "name": "$params.tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/tests/0",
+                      "$params:/tests/1"
+                    ],
+                    "name": "count of $params.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of $params.tests whose kind is \"unit\" is at most d"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "$params.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "count of $params.tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.tests: kind is null",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "tests": [
+        {
+          "kind": "unit",
+          "d": 1
+        },
+        {
+          "kind": null,
+          "d": 1
+        }
+      ]
+    }
+  },
+  {
+    "description": "a count of a list from $params compared with a for alias, with a whose that can't decide a test with no kind, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of $params.tests whose kind is \"unit\" is at most d",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/tests/1"
+                        ],
+                        "name": "$params.tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of $params.tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/tests/0",
+                      "$params:/tests/1"
+                    ],
+                    "name": "count of $params.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of $params.tests whose kind is \"unit\" is at most d"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "$params.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "count of $params.tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $params.tests: kind is missing",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "tests": [
+        {
+          "kind": "unit",
+          "d": 1
+        },
+        {
+          "d": 1
+        }
+      ]
+    }
+  },
+  {
+    "description": "a count of a list from $input compared with a for alias, with a whose that can't decide a test, says the test once before any item, on an empty list with if any too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "assert": "count of $input.tests whose kind is \"unit\" is at most d",
+              "for": "every envs, if any, as d"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ],
+          "tests": [
+            {
+              "kind": "unit",
+              "d": 1
+            },
+            {
+              "kind": null,
+              "d": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/tests/1/kind"
+                        ],
+                        "name": "$input.tests[1].kind",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/tests/1"
+                    ],
+                    "message": "kind is null",
+                    "name": "item 2 of $input.tests",
+                    "value": {
+                      "d": 1,
+                      "kind": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "count of $input.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of $input.tests whose kind is \"unit\" is at most d"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1,
+                    "kind": null
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of $input.tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $input.tests: kind is null",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.whose",
+          "problems.where_said"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ],
+          "tests": [
+            {
+              "kind": "unit",
+              "d": 1
+            },
+            {
+              "d": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/tests/1"
+                        ],
+                        "name": "$input.tests[1].kind",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/tests/1"
+                    ],
+                    "message": "kind is missing",
+                    "name": "item 2 of $input.tests",
+                    "value": {
+                      "d": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "count of $input.tests whose kind is \"unit\"",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a_count/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of $input.tests whose kind is \"unit\" is at most d"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "d": 1,
+                    "kind": "unit"
+                  },
+                  {
+                    "d": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of $input.tests whose kind is \"unit\"",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 2 of $input.tests: kind is missing",
+            "passed": false,
+            "requirement": "a_count",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

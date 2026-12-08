@@ -13055,6 +13055,42 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of $input.tests whose kind is \"unit\" is at most d",
+        "count of $input.tests whose kind is \"unit\" is at most d",
+        &[],
+        &[],
+    ),
+    (
+        "count of $params.tests whose kind is \"unit\" is at most d",
+        "count of $params.tests whose kind is \"unit\" is at most d",
+        &[],
+        &[],
+    ),
+    (
+        "count of d of $input.tests whose kind is \"unit\" is 0",
+        "count of d of $input.tests whose kind is \"unit\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of d of $params.tests whose kind is \"unit\" is 0",
+        "count of d of $params.tests whose kind is \"unit\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of d of tests whose kind is \"unit\" is 0",
+        "count of d of tests whose kind is \"unit\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose kind is \"unit\" is at most d",
+        "count of tests whose kind is \"unit\" is at most d",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

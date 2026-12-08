@@ -6160,6 +6160,46 @@ fn faults_before_any_later_item(
     params: Value,
     first: Option<Value>,
 ) -> Vec<(crate::cause::Cause, String)> {
+    read_before_any_item(for_line, sentence, subject, params, first, |check, ctx| {
+        let forms = super::root_forms(check);
+        let mut found: Vec<(crate::cause::Cause, String)> =
+            crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, ctx));
+        for clause in crate::ops::reading_walked_roots(|| super::sentence_roots_listed(check, ctx))
+        {
+            found.push((clause.cause, clause.text));
+        }
+        found
+    })
+}
+
+fn undecided_before_any_item(
+    for_line: &str,
+    sentence: &str,
+    subject: Value,
+) -> Vec<(crate::cause::Cause, String)> {
+    read_before_any_item(
+        for_line,
+        sentence,
+        subject,
+        json!({}),
+        None,
+        |check, ctx| {
+            super::undecided_count_clauses(check, &super::outer_ctx(ctx))
+                .into_iter()
+                .map(|clause| (clause.cause, clause.text))
+                .collect()
+        },
+    )
+}
+
+fn read_before_any_item<T>(
+    for_line: &str,
+    sentence: &str,
+    subject: Value,
+    params: Value,
+    first: Option<Value>,
+    read: impl Fn(&crate::ops::Check, &crate::path::Ctx) -> T,
+) -> T {
     let line = ergo_policy_sentences::parse_for(for_line).unwrap();
     let parsed = ergo_policy_sentences::parse_check(sentence)
         .unwrap()
@@ -6195,15 +6235,7 @@ fn faults_before_any_later_item(
             },
         );
     }
-    let forms = super::root_forms(&line.sentences[0].check);
-    let mut found: Vec<(crate::cause::Cause, String)> =
-        crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, &ctx));
-    for clause in crate::ops::reading_walked_roots(|| {
-        super::sentence_roots_listed(&line.sentences[0].check, &ctx)
-    }) {
-        found.push((clause.cause, clause.text));
-    }
-    found
+    read(&line.sentences[0].check, &ctx)
 }
 
 #[test]
@@ -6235,6 +6267,81 @@ fn the_key_from_params_a_sum_of_a_field_named_like_the_line_alias_reads_it_throu
         found.dedup();
         assert_eq!(found, said, "{params}");
     }
+}
+
+#[test]
+fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_said_before_any_item_when_the_whose_reads_no_alias()
+ {
+    use crate::cause::Cause;
+    let tests = json!([{"kind": "unit", "d": 1, "e": 1}, {"kind": null, "d": 1, "e": 1}]);
+    let untold = json!([{"kind": "unit", "d": 1, "e": 1}, {"d": 1, "e": 1}]);
+    let null = (Cause::Null, "item 2 of tests: kind is null".to_string());
+    let absent = (
+        Cause::Absent,
+        "item 2 of tests: kind is missing".to_string(),
+    );
+    for (sentence, listed, said) in [
+        (
+            "sum of d of tests whose kind is \"unit\" is 10",
+            &tests,
+            &null,
+        ),
+        (
+            "count of d of tests whose kind is \"unit\" is 0",
+            &tests,
+            &null,
+        ),
+        (
+            "count of distinct d of tests whose kind is \"unit\" is 0",
+            &tests,
+            &null,
+        ),
+        (
+            "sum of d.n of tests whose kind is \"unit\" is 10",
+            &tests,
+            &null,
+        ),
+        (
+            "sum of e of tests whose kind is \"unit\" is at most d",
+            &tests,
+            &null,
+        ),
+        (
+            "count of tests whose kind is \"unit\" is at most d",
+            &tests,
+            &null,
+        ),
+        (
+            "sum of d of tests whose kind is \"unit\" is 10",
+            &untold,
+            &absent,
+        ),
+        (
+            "count of d of tests whose kind is \"unit\" is 0",
+            &untold,
+            &absent,
+        ),
+    ] {
+        for envs in [json!([]), json!([5])] {
+            let found = undecided_before_any_item(
+                "every envs, if any, as d",
+                sentence,
+                json!({"envs": envs, "tests": listed}),
+            );
+            assert_eq!(found, vec![said.clone()], "{sentence} with {envs}");
+        }
+    }
+}
+
+#[test]
+fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_not_said_before_any_item_when_the_whose_reads_the_alias()
+ {
+    let found = undecided_before_any_item(
+        "every envs, if any, as d",
+        "sum of e of tests whose kind is d is 10",
+        json!({"envs": [], "tests": [{"kind": null, "e": 1}]}),
+    );
+    assert_eq!(found, vec![]);
 }
 
 #[test]
