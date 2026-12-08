@@ -890,9 +890,31 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 ## `includes` and `excludes`
 
-`includes` takes a path and either one value or a list of values. With one value, it asks whether the field is a list that contains it, and with a list, whether it contains every one of them. `excludes` asks whether the field is a list that contains none of them.
+`includes` takes a path and either one value or a list of values. With one value, it asks whether the field is a list that contains it, and with a list, whether it contains every one of them. `excludes` asks whether the field is a list that contains none of them. To look for each value of a list, a sentence writes `contains all of`, `contains some of` or `contains none of`.
 
-**[contains.value]** One value is one value, so a list given as the value is looked for as a list inside the field. A path to the value is read as any path is and never walks a list ([walk.right](#compare)): a list it ends at is one value, so `pairs contains pair` with `pairs` `[["a", "b"], ["c", "d"]]` and `pair` `["a", "b"]` passes, and a list it meets on the way fails as [path.unusable](#reading-a-path) says, so `labels contains x.name` with `x` `[{"name": "a"}]` fails as `unusable` with `x is [{"name": "a"}], which isn't an object`. A path from `$input` whose first step is a key fails as `not_an_object` on an input that is a list, with or without a `named by` after it, with `$input is [...], which isn't an object`, said once with no item inside a relative clause ([message.items](#messages)). One whose first step is a position reads that item, and `$input` on its own is the input, one value. The path is in the check's `$refs` under the name it is written with, like `$input.x.name`, with the value `null` and the location where the read stopped when it can't be read. To look for each value of a list, write `contains all of`, `contains some of` or `contains none of`. A list of values has at least one item, and its items are values. It can be a ref, and when the ref reads something other than a non-empty list, the check fails as `unusable`, because an empty list would pass every field. The values all have one type, leaving `null` aside, and so do the field's items and the values together, so `1` is never looked for in a list of strings. When values read through refs have more than one type, the check fails as `unusable`.
+**[contains.value]** One value is one value, so a list given as the value MUST be looked for as a list inside the field. A path to the value is read as any path is, and never walks a list: a list it ends at is one value, and a list it meets on the way ends it `unusable`. `$input` on its own is the whole input, one value. The path MUST be in the check's `$refs` under the name it is written with, and when it can't be read, with `null` and the location where the read stopped.
+
+A list of values has at least one item, and its items are values. It can be a ref, and when the ref reads something other than a list with at least one item, the check MUST fail as `unusable`, because an empty list would pass every field. The values have one type, leaving `null` aside, and so do the field's items and the values together, so a number is never looked for in a list of text. When the values read through refs have more than one type, the check MUST fail as `unusable`.
+
+Follows from:
+
+- [walk.right](#compare): the path of a phrase that takes one value isn't walked.
+- [path.unusable](#reading-a-path): a list met on the way can't take the next step.
+- [path.not_an_object](#reading-a-path): a path from `$input` whose first step is a key ends `not_an_object` on an input that is a list, with or without a `named by` after it, and one whose first step is a position reads that item.
+- [problems.where_said](#which-problems-a-message-says): inside a relative clause, that `$input` is said once, with no item in front.
+- [contains.fail](#includes-and-excludes): the field's items and the values of more than one type.
+- [location.read](#where-a-value-was-read): where the read stopped.
+
+<!-- examples: contains.value -->
+
+**Examples**
+
+| Check                               | Input                                                                 | Result                                                                     |
+|-------------------------------------|-----------------------------------------------------------------------|----------------------------------------------------------------------------|
+| `x contains none of $params.banned` | `{"things": [{"id": "t1", "x": ["a"]}]}`<br>params: `{"banned": []}`  | unusable, $params.banned is [], which isn't a list with at least one value |
+| `x contains none of $params.banned` | `{"things": [{"id": "t1", "x": ["a"]}]}`<br>params: `{"banned": "a"}` | unusable, $params.banned is "a", which isn't a list                        |
+
+<!-- end examples -->
 
 **[contains.pass]** `includes` passes when its path ends `found`, the value is a list, and an item [equals](#values) the value, or with a list of values, when each of them equals an item. `excludes` passes when its path ends `found`, the value is a list, and no item equals the value, or any of the values. So an empty list fails `includes` and passes `excludes`.
 

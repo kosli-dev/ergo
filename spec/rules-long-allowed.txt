@@ -5,7 +5,6 @@ compare.alphabetical
 compare.join
 compare.list
 compare.pass
-contains.value
 examples.shape
 for.failure_inputs
 for.flaws
