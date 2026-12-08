@@ -433,17 +433,18 @@ fn numbers_verdict(check: &Tally, ctx: &Ctx) -> Verdict {
 }
 
 fn root_causes(check: &Tally, ctx: &Ctx) -> Vec<Cause> {
-    whose_roots(check, ctx)
+    whose_roots(check, ctx, |counted| counted.read_alias().is_none())
         .into_iter()
         .map(|root| root.cause)
         .collect()
 }
 
-fn whose_roots(check: &Tally, ctx: &Ctx) -> Vec<Clause> {
+fn whose_roots(check: &Tally, ctx: &Ctx, read: impl Fn(&Counted) -> bool) -> Vec<Clause> {
     let outer = outer_ctx(ctx);
     check
         .counted_terms()
         .into_iter()
+        .filter(|counted| read(counted))
         .flat_map(|counted| {
             let whose: Vec<&Check> = counted.whose.iter().collect();
             super::message::root_clauses(&whose, &outer)
@@ -452,7 +453,7 @@ fn whose_roots(check: &Tally, ctx: &Ctx) -> Vec<Clause> {
 }
 
 pub fn unusable_whose_roots(check: &Tally, ctx: &Ctx) -> Vec<String> {
-    whose_roots(check, ctx)
+    whose_roots(check, ctx, |_| true)
         .into_iter()
         .filter(|root| root.cause == Cause::Unusable)
         .map(|root| root.name)
@@ -783,6 +784,25 @@ pub(crate) fn all_whose(counted: &Counted) -> Vec<&Check> {
         .collect()
 }
 
+fn read_whose<'c>(counted: &'c Counted, walked: &walk::Walked) -> (Vec<&'c Check>, Vec<&'c Check>) {
+    if counted.read_alias().is_some() && walked.items.is_empty() {
+        (item_whose(counted), Vec::new())
+    } else {
+        (all_whose(counted), counted.whose.iter().collect())
+    }
+}
+
+pub(crate) fn item_whose(counted: &Counted) -> Vec<&Check> {
+    match counted.read_alias() {
+        Some(_) => counted
+            .keep
+            .iter()
+            .flat_map(|keep| keep.whose.iter())
+            .collect(),
+        None => all_whose(counted),
+    }
+}
+
 fn kept_list(counted: &Counted, listed: &Listed, outer: &Ctx) -> Option<Input> {
     let keep = counted.keep.as_ref()?;
     Some(walked_list(&listed.walked, &keep.list, outer))
@@ -821,10 +841,9 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
         };
     }
     let (walked, _, listed) = counted_walk(counted, &outer);
-    let every_whose = all_whose(counted);
+    let (every_whose, whose) = read_whose(counted, &walked);
     let mut outside = walk::outside_inputs_of(&every_whose, &outer);
     outside.sort_by(|a, b| a.name.cmp(&b.name));
-    let whose: Vec<&Check> = counted.whose.iter().collect();
     let roots = super::message::root_clauses(&whose, &outer);
     if let Some(outcome) = walked.unreadable {
         let own = outcome.cause().unwrap_or(Cause::Unusable);
@@ -2019,9 +2038,9 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
         if walk::path_needs_an_object_subject(&counted.path, ctx) {
             return (out, rich);
         }
-        let every_whose = all_whose(counted);
-        let roots = super::message::root_clauses(&every_whose, &outer);
         let (walked, read_path, listed) = counted_walk(counted, &outer);
+        let (every_whose, _) = read_whose(counted, &walked);
+        let roots = super::message::root_clauses(&every_whose, &outer);
         if let Some(outcome) = walked.unreadable {
             match outcome.cause() {
                 Some(Cause::Absent) => {
