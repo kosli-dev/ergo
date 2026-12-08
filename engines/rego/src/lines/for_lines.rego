@@ -1305,7 +1305,15 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 _for_walk_read_inputs(check, c, subj) := [i |
 	some i in _walk_read_row(c, subj).inputs
 	not i in _named_inputs(subj, [p | some p in _walk_condition_paths(c); _for_alias_path(check, p)])
+	not _for_kept_by_alias(check, c, i)
 ]
+
+_for_kept_by_alias(check, c, i) if {
+	i.name == c.field.name
+	some w in c.whose
+	some p in _condition_paths(w)
+	_for_alias_path(check, p)
+}
 
 _for_read_paths(c) := array.concat(
 	array.concat(_leaf_paths(c), [piece |
