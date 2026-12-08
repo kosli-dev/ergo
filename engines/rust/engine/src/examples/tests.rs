@@ -2505,6 +2505,43 @@ fn the_summary_is_red_when_an_example_failed() {
 }
 
 #[test]
+fn the_summary_is_red_when_the_examples_were_not_run() {
+    let mut policy = cli_policy(vary_examples());
+    policy["ergo_spec"] = json!("v0.0");
+    let found = data_of(&policy);
+    let (text, code) = results_text(&found, Some(&colour(Show::Failed)), Some(3));
+    assert_eq!(code, 2);
+    assert!(
+        text.ends_with("\x1b[1;31m∴ 2 examples: not run\x1b[0m\n"),
+        "{text}"
+    );
+}
+
+#[test]
+fn the_summary_is_yellow_when_every_example_passed_and_only_a_finding_is_left() {
+    let found = Results {
+        summary: Summary {
+            examples: 1,
+            passed: 1,
+            failed: 0,
+            missing: 0,
+            findings: 1,
+            not_run: 0,
+        },
+        examples: Vec::new(),
+        missing: Vec::new(),
+        findings: Vec::new(),
+        policy_problems: Vec::new(),
+    };
+    let (text, code) = results_text(&found, Some(&colour(Show::Failed)), Some(3));
+    assert_eq!(code, 1);
+    assert!(
+        text.ends_with("\x1b[1;33m∴ 1 example: 1 passed, 0 failed, 1 finding\x1b[0m\n"),
+        "{text}"
+    );
+}
+
+#[test]
 fn the_summary_says_a_check_without_an_example_in_the_singular_for_one() {
     let found = Results {
         summary: Summary {
