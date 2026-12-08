@@ -6388,6 +6388,85 @@ fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_said_befor
 }
 
 #[test]
+fn a_that_that_reads_the_alias_reads_only_the_field_before_any_item() {
+    use crate::cause::Cause;
+    let unit = |e: Value| json!([{"kind": "unit", "e": e}]);
+    let absent = (Cause::Absent, "item 1 of tests: e is missing".to_string());
+    for (sentence, tests, said) in [
+        (
+            "sum of e that is d of tests whose kind is \"unit\" is 0",
+            unit(json!("x")),
+            vec![],
+        ),
+        (
+            "sum of e that starts with d of tests whose kind is \"unit\" is 0",
+            unit(json!("xy")),
+            vec![],
+        ),
+        (
+            "sum of e that is not d of tests whose kind is \"unit\" is 0",
+            unit(json!("x")),
+            vec![],
+        ),
+        (
+            "count of e that is d of tests whose kind is \"unit\" is 0",
+            unit(json!(null)),
+            vec![],
+        ),
+        (
+            "sum of e that is d of tests whose kind is \"unit\" is 0",
+            unit(json!(null)),
+            vec![],
+        ),
+        (
+            "count of d that is null of tests whose kind is \"unit\" is 2",
+            unit(json!(1)),
+            vec![],
+        ),
+        (
+            "sum of e that is d of tests whose kind is \"unit\" is 0",
+            json!([{"kind": "unit"}]),
+            vec![absent.clone()],
+        ),
+        (
+            "count of e that is d of tests whose kind is \"unit\" is 1",
+            json!([{"kind": "unit"}]),
+            vec![absent.clone()],
+        ),
+        (
+            "count of e.n that is d of tests whose kind is \"unit\" is 1",
+            unit(json!("x")),
+            vec![(
+                Cause::Unusable,
+                "item 1 of tests: e is \"x\", which isn't an object".to_string(),
+            )],
+        ),
+        (
+            "count of e.n that is d of tests whose kind is \"unit\" is 1",
+            unit(json!({"m": 1})),
+            vec![(Cause::Absent, "item 1 of tests: e.n is missing".to_string())],
+        ),
+        (
+            "count of e that is d of tests whose kind is \"unit\" is 1",
+            json!([7]),
+            vec![(
+                Cause::NotAnObject,
+                "item 1 of tests is 7, which isn't an object".to_string(),
+            )],
+        ),
+    ] {
+        for envs in [json!([]), json!([5]), json!(["y"]), json!([null])] {
+            let found = undecided_before_any_item(
+                "every envs, if any, as d",
+                sentence,
+                json!({"envs": envs, "tests": tests}),
+            );
+            assert_eq!(found, said, "{sentence} with {tests} and {envs}");
+        }
+    }
+}
+
+#[test]
 fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_not_said_before_any_item_when_the_whose_reads_the_alias()
  {
     let found = undecided_before_any_item(
