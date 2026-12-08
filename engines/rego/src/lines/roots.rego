@@ -185,6 +185,11 @@ _walked_tally_items(y, w) := [] if _tally_reads_alias(y)
 
 else := w.items if object.get(y, "whose", []) == []
 
+else := [e | some e in w.items; _walk_marked(e.v)] if {
+	_whose_reads_unbound(y)
+	is_object(y.kept)
+}
+
 else := [] if _whose_reads_unbound(y)
 
 else := w.items if _whose_reads_a_name_step(y)
@@ -713,7 +718,7 @@ else := _for_rooted_term(t)
 
 _for_rooted_term(p) := _rooted_side(p) if is_array(p)
 
-else := object.union(object.remove(p, ["whose"]), {f: _rooted_side(p[f]) | some f in _tally_forms; is_array(object.get(p, f, null))}) if is_object(p)
+else := object.union(object.union(object.remove(p, ["whose"]), {f: _rooted_side(p[f]) | some f in _tally_forms; is_array(object.get(p, f, null))}), {"kept": object.union(p.kept, {"path": _rooted_side(p.kept.path)}) | is_array(object.get(p, ["kept", "path"], null))}) if is_object(p)
 
 else := p
 
