@@ -762,7 +762,7 @@ Follows from:
 
 - the path's outcome as its cause when the path ends anything but `found` or `null`, a missing field included, even when the value is `null`;
 - `null` when the field is `null` and the value isn't;
-- `unusable` when the field was read and it and the value have different types, so a number held as text can't rule a subject out;
+- `unusable` when the field was read and it and the value have different types, except against a `null` value, so a number held as text can't rule a subject out;
 - `value` otherwise.
 
 Against a `null` value, a field that was read and isn't `null` MUST fail with `value`, whatever its type.
@@ -980,7 +980,7 @@ Follows from:
 
 **[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into, see [sentence.phrase.starts](syntax.md#phrases). They pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. Anything but two strings, two numbers included, fails with `unusable`, and the rest is as [compare.fail](#compare) says.
 
-**[compare.alphabetical]** Four more comparisons, `alphabetically_before`, `alphabetically_after`, `alphabetically_lte` and `alphabetically_gte`, are what the sentences `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` read into ([sentence.phrase.alphabetical](syntax.md#phrases)). They MUST pass when both values are strings and the left one comes before, or after, the right one, or for the last two is the same or comes before, or after. Strings are compared code point by code point, so an uppercase letter comes before a lowercase one, and a character above U+FFFF after any character below it. Equal strings fail the first two and pass the last two. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest is as [compare.fail](#compare) says.
+**[compare.alphabetical]** Four more comparisons, `alphabetically_before`, `alphabetically_after`, `alphabetically_lte` and `alphabetically_gte`, are what the sentences `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` read into ([sentence.phrase.alphabetical](syntax.md#phrases)). They MUST pass when both values are strings and the left one comes before, or after, the right one, or for the last two is the same or comes before, or after. Strings are compared code point by code point, so an uppercase ASCII letter comes before a lowercase one, and a character above U+FFFF after any character below it. Equal strings fail the first two and pass the last two. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest is as [compare.fail](#compare) says.
 
 <!-- examples: compare.alphabetical -->
 
