@@ -10,7 +10,8 @@ fn terminal(stdout: bool, locale: &str, truecolor: bool) -> Terminal {
 }
 
 const TRUE_MARK: &str = "\x1b[38;2;247;247;240m[\x1b[0m\x1b[38;2;9;15;25;48;2;222;254;109m∴\x1b[0m\x1b[38;2;247;247;240m]\x1b[0m";
-const PALETTE_MARK: &str = "\x1b[38;5;15m[\x1b[0m\x1b[38;5;0;48;5;191m∴\x1b[0m\x1b[38;5;15m]\x1b[0m";
+const PALETTE_MARK: &str =
+    "\x1b[38;5;15m[\x1b[0m\x1b[38;5;0;48;5;191m∴\x1b[0m\x1b[38;5;15m]\x1b[0m";
 
 #[test]
 fn with_true_colour_the_mark_has_the_brand_colours_in_24_bits() {
@@ -98,7 +99,10 @@ fn colour_never_no_color_a_pipe_and_a_locale_without_the_sign_all_give_the_plain
         depth(Color::Auto, &terminal(false, "en_US.UTF-8", true)),
         Depth::Plain
     );
-    assert_eq!(depth(Color::Always, &terminal(true, "C", true)), Depth::Plain);
+    assert_eq!(
+        depth(Color::Always, &terminal(true, "C", true)),
+        Depth::Plain
+    );
     assert_eq!(
         depth(Color::Always, &terminal(false, "en_US.UTF-8", false)),
         Depth::Palette

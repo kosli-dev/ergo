@@ -111,14 +111,15 @@ pub enum Parsed {
 
 /// What `--color` says in `arguments`, wherever it stands, for the commands that stop reading at `--help` or `--version`. `auto` when it isn't there or says something else.
 pub fn color_choice(arguments: &[String]) -> Color {
-    let value = arguments
-        .iter()
-        .enumerate()
-        .find_map(|(at, argument)| match argument.split_once('=') {
-            Some(("--color", value)) => Some(value),
-            _ if argument == "--color" => arguments.get(at + 1).map(String::as_str),
-            _ => None,
-        });
+    let value =
+        arguments
+            .iter()
+            .enumerate()
+            .find_map(|(at, argument)| match argument.split_once('=') {
+                Some(("--color", value)) => Some(value),
+                _ if argument == "--color" => arguments.get(at + 1).map(String::as_str),
+                _ => None,
+            });
     match value {
         Some("always") => Color::Always,
         Some("never") => Color::Never,

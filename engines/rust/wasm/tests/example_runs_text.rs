@@ -161,7 +161,8 @@ fn the_results_of_reports_built_for_the_runs_say_which_examples_passed() {
 #[test]
 fn the_results_name_the_input_of_an_example_that_used_one_from_tests_inputs() {
     let mut policy: Value = serde_json::from_str(&policy_with(json!([plain()]))).unwrap();
-    policy["tests"]["inputs"] = json!({"no approver": {"deployments": [{"id": "d1", "author": "ann"}]}});
+    policy["tests"]["inputs"] =
+        json!({"no approver": {"deployments": [{"id": "d1", "author": "ann"}]}});
     policy["tests"]["examples"] = json!([
         {
             "name": "named",

@@ -26,9 +26,15 @@ fn version() -> String {
 fn version_on_a_terminal_starts_with_the_mark_and_has_the_text_it_had_after_it() {
     let text = printed(&["--version"], &on_a_terminal(true));
     let mark = mark(Depth::TrueColor).unwrap();
-    assert!(text.starts_with(&format!("{mark} {}", version())), "{text:?}");
+    assert!(
+        text.starts_with(&format!("{mark} {}", version())),
+        "{text:?}"
+    );
     let plain = printed(&["--version"], &Terminal::default());
-    assert!(text.ends_with(plain.strip_prefix("ergo ").unwrap()), "{text:?}");
+    assert!(
+        text.ends_with(plain.strip_prefix("ergo ").unwrap()),
+        "{text:?}"
+    );
 }
 
 #[test]
@@ -52,16 +58,20 @@ fn help_on_a_terminal_has_the_mark_in_place_of_the_therefore_sign_of_its_first_l
 fn colour_never_and_no_color_and_a_pipe_leave_the_banner_plain() {
     let plain = printed(&["--version"], &Terminal::default());
     assert!(plain.starts_with(&version()), "{plain:?}");
-    assert_eq!(printed(&["--version", "--color", "never"], &on_a_terminal(true)), plain);
-    assert_eq!(printed(&["--version", "--color=never"], &on_a_terminal(true)), plain);
+    assert_eq!(
+        printed(&["--version", "--color", "never"], &on_a_terminal(true)),
+        plain
+    );
+    assert_eq!(
+        printed(&["--version", "--color=never"], &on_a_terminal(true)),
+        plain
+    );
     let quiet = Terminal {
         no_color: true,
         ..on_a_terminal(true)
     };
     assert_eq!(printed(&["--version"], &quiet), plain);
-    assert!(
-        printed(&["--help"], &quiet).starts_with("∴ ergo: what follows from the evidence\n")
-    );
+    assert!(printed(&["--help"], &quiet).starts_with("∴ ergo: what follows from the evidence\n"));
 }
 
 #[test]
