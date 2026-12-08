@@ -510,6 +510,33 @@ test_a_walked_sum_of_a_field_named_like_the_line_alias_never_reads_its_kept_item
 	}
 }
 
+test_a_that_that_reads_the_alias_reads_only_the_field_up_front if {
+	absent := ["item 1 of tests: e is missing"]
+	every row in [
+		[`sum of e that is d of tests whose kind is "unit" is 0`, [{"kind": "unit", "e": "x"}], "", []],
+		[`sum of e that starts with d of tests whose kind is "unit" is 0`, [{"kind": "unit", "e": "xy"}], "", []],
+		[`sum of e that is not d of tests whose kind is "unit" is 0`, [{"kind": "unit", "e": "x"}], "", []],
+		[`count of e that is d of tests whose kind is "unit" is 0`, [{"kind": "unit", "e": null}], "", []],
+		[`sum of e that is d of tests whose kind is "unit" is 0`, [{"kind": "unit", "e": null}], "", []],
+		[`count of d that is null of tests whose kind is "unit" is 2`, [{"kind": "unit", "e": 1}], "", []],
+		[`sum of e that is d of tests whose kind is "unit" is 0`, [{"kind": "unit"}], "absent", absent],
+		[`count of e that is d of tests whose kind is "unit" is 1`, [{"kind": "unit"}], "absent", absent],
+		[`count of e.n that is d of tests whose kind is "unit" is 1`, [{"kind": "unit", "e": "x"}], "unusable", [`item 1 of tests: e is "x", which isn't an object`]],
+		[`count of e.n that is d of tests whose kind is "unit" is 1`, [{"kind": "unit", "e": {"m": 1}}], "absent", ["item 1 of tests: e.n is missing"]],
+		[`count of e.n that is d of tests whose kind is "unit" is 1`, [{"kind": "unit", "e": [1]}], "not_an_object", ["item 1 of tests: item 1 of e is 1, which isn't an object"]],
+		[`count of e that is d of tests whose kind is "unit" is 1`, [7], "not_an_object", ["item 1 of tests is 7, which isn't an object"]],
+	] {
+		[sentence, listed, flaw, said] := row
+		every envs in [[], [5], ["y"]] {
+			subj := {"envs": envs, "tests": listed}
+			names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+			check := ergo._s_written_check({"for": "every envs, if any, as d", "assert": sentence})
+			ergo._walk_root_flaw(check, subj) == flaw with input as names
+			ergo._walk_root_msgs(check, subj) == said with input as names
+		}
+	}
+}
+
 test_a_count_or_sum_of_a_field_in_front_of_a_list_says_up_front_the_items_its_whose_cannot_decide_when_the_whose_reads_no_alias if {
 	tests := [{"kind": "unit", "d": 1, "e": 1}, {"kind": null, "d": 1, "e": 1}]
 	untold := [{"kind": "unit", "d": 1, "e": 1}, {"d": 1, "e": 1}]
