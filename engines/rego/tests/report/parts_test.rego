@@ -473,3 +473,18 @@ test_the_entry_of_the_kept_values_of_a_tally_is_read_by_the_tally_and_not_an_inp
 	ergo._tally_own_read({"name": `status of tests whose kind is "unit"`, "value": ["a"]}, c, set(), [])
 	not ergo._tally_own_read({"name": `count of status of tests whose kind is "unit"`, "value": 1}, c, set(), [])
 }
+
+test_an_item_of_a_for_line_that_isnt_an_object_is_bound_to_its_alias_when_the_sentence_walks_any_list if {
+	c := ergo._s_written_check({"for": "every $params.suites as suite", "assert": `every conclusion of runs whose name is suite is "success"`}).checks[0]
+	every v in ["e2e", 3, true, null, ["e2e"], {"n": "e2e"}] {
+		ergo._for_bindable(v, c, "suite")
+	}
+}
+
+test_an_item_of_a_for_line_that_isnt_an_object_is_not_bound_when_the_sentence_walks_no_list if {
+	c := ergo._s_written_check({"for": "every $params.suites as suite", "assert": `suite is "e2e"`}).checks[0]
+	every v in ["e2e", 3, null, ["e2e"]] {
+		not ergo._for_bindable(v, c, "suite")
+	}
+	ergo._for_bindable({"n": "e2e"}, c, "suite")
+}
