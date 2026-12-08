@@ -4024,3 +4024,71 @@ fn a_count_of_a_bare_field_named_like_a_for_alias_reads_that_alias() {
     assert!(reads_derived(derived_left(&check), &["d"]));
     assert!(!reads_derived(derived_left(&check), &["h"]));
 }
+
+fn unaliased_entries_of(sentence: &str, subject: Value) -> Vec<(String, Value)> {
+    let scope = Scope::new().with_for_alias("d");
+    let Check::Tally(tally) = lowered_in(&scope, sentence) else {
+        panic!("not a tally");
+    };
+    let input = json!({"things": [subject]});
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: None,
+        aliases: BTreeMap::new(),
+    };
+    tally
+        .unaliased_entries(&ctx, &["d"])
+        .into_iter()
+        .map(|entry| (entry.name, entry.value))
+        .collect()
+}
+
+#[test]
+fn a_tally_whose_that_reads_the_alias_shows_its_entry_as_null_when_its_list_fails_before_the_that()
+ {
+    let undecided = json!({"tests": [{"kind": "unit", "e": 1}, {"kind": null, "e": 2}]});
+    let missing = json!({});
+    for (sentence, subject) in [
+        (
+            "count of e that is at least d of tests whose kind is \"unit\" is 2",
+            &undecided,
+        ),
+        (
+            "sum of e that is at least d of tests whose kind is \"unit\" is 2",
+            &undecided,
+        ),
+        (
+            "count of e that is at least d of tests whose kind is \"unit\" is 2",
+            &missing,
+        ),
+    ] {
+        let side = sentence.trim_end_matches(" is 2").to_string();
+        assert_eq!(
+            unaliased_entries_of(sentence, subject.clone()),
+            vec![(side, Value::Null)],
+            "{sentence} on {subject}"
+        );
+    }
+}
+
+#[test]
+fn a_tally_whose_that_reads_the_alias_shows_no_entry_when_the_that_decides_its_number() {
+    let decided = json!({"tests": [{"kind": "unit", "e": 1}, {"kind": "e2e", "e": 2}]});
+    for sentence in [
+        "count of e that is at least d of tests whose kind is \"unit\" is 2",
+        "count of d that is at least 3 of tests whose kind is \"unit\" is 2",
+        "count of e of tests whose kind is d is 2",
+    ] {
+        assert_eq!(
+            unaliased_entries_of(sentence, decided.clone()),
+            vec![],
+            "{sentence}"
+        );
+    }
+}
