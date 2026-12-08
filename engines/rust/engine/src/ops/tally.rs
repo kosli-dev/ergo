@@ -94,6 +94,32 @@ pub struct Derived {
     pub terms: Vec<Term>,
 }
 
+impl Derived {
+    /// The side with the `that` of each `count of` or `sum of` a field left
+    /// out when `reads` says it reads something that isn't there yet.
+    #[must_use]
+    pub fn without_that(&self, reads: impl Fn(&Check) -> bool) -> Derived {
+        Derived {
+            terms: self
+                .terms
+                .iter()
+                .map(|term| match term {
+                    Term::Counted(counted)
+                        if counted.keep.is_some() && counted.whose.iter().any(&reads) =>
+                    {
+                        Term::Counted(Counted {
+                            whose: Vec::new(),
+                            ..counted.clone()
+                        })
+                    }
+                    other => other.clone(),
+                })
+                .collect(),
+            ..self.clone()
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Side {
     Plain(compare::Side),
@@ -314,10 +340,19 @@ impl Tally {
         let reads_hidden = |derived: &Derived| reads_derived(derived, hidden);
         let mut entries = Vec::new();
         for side in std::iter::once(&self.left).chain(self.right.as_ref()) {
-            if let Side::Derived(derived) = side
-                && !reads_hidden(derived)
-            {
+            let Side::Derived(derived) = side else {
+                continue;
+            };
+            if !reads_hidden(derived) {
                 entries.extend(work_derived(derived, ctx).entries.into_iter().take(1));
+                continue;
+            }
+            let unread = derived.without_that(|that| check_reads_hidden(that, hidden));
+            if !reads_hidden(&unread) {
+                let worked = work_derived(&unread, ctx);
+                if worked.result.is_err() {
+                    entries.extend(worked.entries.into_iter().take(1));
+                }
             }
         }
         entries
