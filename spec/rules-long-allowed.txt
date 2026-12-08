@@ -1,10 +1,6 @@
 added.causes
 added.inputs
 added.text
-compare.alphabetical
-compare.join
-compare.list
-compare.pass
 examples.shape
 for.failure_inputs
 for.flaws
@@ -85,8 +81,6 @@ walk.inputs
 walk.items
 walk.member
 walk.member.not_an_object
-walk.right
-walk.right.fail
 walk.start
 when.fit
 when.for

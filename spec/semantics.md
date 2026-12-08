@@ -934,25 +934,131 @@ Follows from:
 
 `compare` takes two sides, `left` and `right`, and a comparison: `eq`, `ne`, `gt`, `gte`, `lt` or `lte`. A side is a path, so it compares two fields of the same subject. [Counts and sums in sentences](#counts-and-sums-in-sentences) says what else a side can be.
 
-**[compare.pass]** It passes when both paths end `found`, the two values have the same type, and `left cmp right` holds. `eq` and `ne` use [equality](#values) and work on any type. `gt`, `gte`, `lt` and `lte` only work on two numbers, compared by value. Two strings aren't ordered, because a number held as a string, like `"9"`, would come after `"80"` as text. [compare.alphabetical](#compare) orders strings, and [compare_time](#compare_time) orders times.
+**[compare.pass]** It MUST pass when both paths end `found`, the two values have the same type, and `left cmp right` holds. `eq` and `ne` use [equality](#values) and work on any type. `gt`, `gte`, `lt` and `lte` work only on two numbers, compared by value. Two strings aren't ordered, because a number held as text would then be ordered by its characters and not by its value. [compare.alphabetical](#compare) orders strings, and [compare_time](#compare_time) orders times.
+
+<!-- examples: compare.pass -->
+
+**Examples**
+
+| Check               | Input                                                        | Result                                                                         |
+|---------------------|--------------------------------------------------------------|--------------------------------------------------------------------------------|
+| `.a equals b`       | `{"things": [{"a": 1, "b": 1.0, "id": "t1"}]}`               | satisfied                                                                      |
+| `.a equals b`       | `{"things": [{"a": {"n": 1}, "b": {"n": 1.0}, "id": "t1"}]}` | satisfied                                                                      |
+| `.a is less than b` | `{"things": [{"a": "80", "b": "9", "id": "t1"}]}`            | unusable, .a is "80", which isn't a number, and b is "9", which isn't a number |
+
+<!-- end examples -->
 
 **[compare.fail]** It fails with the worse of the two paths' outcomes when either ends anything but `found`, so two `null` fields fail as `null`, even with `eq`. When both were read, it fails with `unusable` when their types differ, even with `ne`, and when `gt`, `gte`, `lt` or `lte` is used on anything but two numbers, two strings included. Otherwise it fails with `value`.
 
 **[compare.within]** A `compare` with `ne` can have a `within`, a number of 0 or more. `eq` passes when the two values are numbers and no further apart than `within`, and `ne` when they are numbers and further apart than that, with the gap worked out exactly, as [sentence.phrase.within](syntax.md#phrases) says. `ne` with `within` fails as `eq` with `within` does when a side is missing, `null` or not a number, and as `unusable` when the gap can't be worked out exactly. Otherwise it fails with `value`.
 
-**[compare.join]** A side of `compare` can also be `join`, a list of pieces, each a path or a written value, and `text`, the words that wrote it. It's what the sentence `followed by` reads into, see [sentence.operand.followed_by](syntax.md#phrases). The side is the string made by putting the pieces next to each other in the order of the list. Every piece must be a string. A piece that is a path with a field step lists the field right after it, as [path.field_step](#reading-a-path) says. The first piece, from the first, that can't be read decides the side: its outcome, `absent` or `null`, or `unusable` when it was read and isn't a string, so the first of two pieces that fail is the one that counts. This order wins over [value.ref](#values), so `w is v followed by $params.n`, with `v` missing and `$params.n` `null`, fails as `absent` with `v is missing`, not as `null`. When the side fails, the row fails with that cause whatever the left side is, so a left side that is missing or `null` doesn't change it. Only when every piece was read does the left side's own outcome count, and then the two sides are compared as [compare.pass](#compare), [compare.text](#compare) and [contains.pass](#includes-and-excludes) say for a string on the right, with `includes` and `excludes` reading a list on the left that holds the joined string. A piece that is a written string has no entry in the row's `inputs`. The row has the left side's entry, then an entry for each piece that is a path, in order, and none for the joined text. A piece from `$params` or `$input` is in the check's `$refs` too ([value.refs](#values)), and a `for` line's row lists each piece that doesn't start at an alias, as [for.inputs](#for) says. A piece that is a path from `$input` whose first step is a key fails as `not_an_object` on an input that is a list, with `$input is [...], which isn't an object`, as a path on its own does. The message of a row that fails as `unusable` names each piece that stopped the read, as [path.unusable](#reading-a-path) says, and each piece that was read and isn't text, as `o.team is 1, which isn't text`, and never the joined text. After `includes` and `excludes` it names the left side too when it was read and isn't a list, as `p is 5, which isn't a list`, or holds items that aren't strings, leaving `null` items aside, as `l is [1, 2], which isn't a list of text`, whether every piece was read or not. A piece whose read stopped comes before the left side, as `owner is "ops", which isn't an object, and labels is 5, which isn't a list`, and a piece that was read and isn't text comes after it, as `labels is [["a"]], which isn't a list of text, and owner.team is 1, which isn't text`.
+**[compare.join]** A side of `compare` can also be `join`, a list of pieces, each a path or a written value, with `text`, the words that wrote it. It is what `followed by` reads into ([sentence.operand.followed_by](syntax.md#phrases)). The side is the text made by putting the pieces next to each other in the order of the list, and every piece must be text. To work it out:
+
+1. Read the pieces in order. The first that can't be read MUST decide the side, with its outcome, `absent` or `null`, or `unusable` when it was read and isn't text. This order wins over [value.ref](#values), so a piece that is a ref doesn't come first because it is a ref.
+2. When the side fails, the row MUST fail with that cause, whatever the left side is.
+3. Only when every piece was read does the left side's own outcome count. Then the two sides MUST be compared as [compare.pass](#compare), [compare.text](#compare) and [contains.pass](#includes-and-excludes) say for text on the right, with `includes` and `excludes` reading a list on the left that holds the joined text.
+
+Follows from:
+
+- [path.not_an_object](#reading-a-path): a piece from `$input` whose first step is a key ends `not_an_object` on an input that is a list, as a path on its own does.
+
+**[compare.join.inputs]** The row's `inputs` MUST have the left side's entry, then an entry for each piece that is a path, in order, and none for a written piece or for the joined text. A `for` line's row lists each piece that doesn't start at an alias.
+
+Follows from:
+
+- [path.field_step.inputs](#reading-a-path): a piece with a field step lists the field right after it.
+- [value.refs](#values): a piece from `$params` or `$input` is in the check's `$refs` too.
+- [for.inputs](#for): the pieces on a `for` line's row.
+
+**[compare.join.message]** The message of a row that fails as `unusable` SHOULD name each piece that stopped the read and each piece that was read and isn't text, and never the joined text. After `includes` and `excludes` it SHOULD name the left side too when the left side was read and isn't a list, or holds items that aren't text, leaving `null` items aside, whether every piece was read or not. A piece whose read stopped SHOULD come before the left side, and a piece that was read and isn't text after it.
+
+Follows from:
+
+- [path.unusable](#reading-a-path), [message.cause](#messages): how a piece that stopped the read is named.
 
 **[compare.inputs]** Its row has two entries in `inputs`, `left` then `right`.
 
 **[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into, see [sentence.phrase.starts](syntax.md#phrases). They pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. Anything but two strings, two numbers included, fails with `unusable`, and the rest is as [compare.fail](#compare) says.
 
-**[compare.alphabetical]** Four more comparisons, `alphabetically_before`, `alphabetically_after`, `alphabetically_lte` and `alphabetically_gte`, are what the sentences `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` read into, see [sentence.phrase.alphabetical](syntax.md#phrases). They pass when both values are strings and the left one comes before, or after, the right one, or for the last two is the same or comes before, or after, compared code point by code point, so `"Z"` comes before `"a"` and `"！"` (U+FF01) before `"😀"` (U+1F600). Equal strings fail the first two and pass the last two. Anything but two strings, two numbers included, fails with `unusable`, and the rest is as [compare.fail](#compare) says.
+**[compare.alphabetical]** Four more comparisons, `alphabetically_before`, `alphabetically_after`, `alphabetically_lte` and `alphabetically_gte`, are what the sentences `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` read into ([sentence.phrase.alphabetical](syntax.md#phrases)). They MUST pass when both values are strings and the left one comes before, or after, the right one, or for the last two is the same or comes before, or after. Strings are compared code point by code point, so an uppercase letter comes before a lowercase one, and a character above U+FFFF after any character below it. Equal strings fail the first two and pass the last two. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest is as [compare.fail](#compare) says.
 
-**[compare.list]** Ten more comparisons, `in`, `not_in`, `includes`, `excludes`, `includes_all`, `excludes_all`, `includes_some`, `not_includes_all`, `matches_any` and `not_matches_any`, are what the sentences `is one of`, `is not one of`, `contains`, `does not contain`, `contains all of`, `contains none of`, `contains some of`, `does not contain all of`, `matches` and `does not match` read into when what follows is a field, see [sentence.phrase.field](syntax.md#phrases). Each means what [`in`](#in), [`not_in`](#not_in), [`includes` and `excludes`](#includes-and-excludes), [`includes_some` and `not_includes_all`](#includes_some-and-not_includes_all) and [`matches_any` and `not_matches_any`](#matches_any-and-not_matches_any) say, with the right side's value as their value, values or patterns, and the check as a whole passes and fails as they say, so `compare.pass` and `compare.fail` don't apply to them. The right side decides first. When it ends anything but `found`, the row fails with that outcome, whatever the left side is. When it was read but can't be used, it fails with `unusable`, again whatever the left side is: a value that isn't a list after `in`, `not_in`, `includes_all`, `excludes_all`, `includes_some`, `not_includes_all`, `matches_any` or `not_matches_any`, a list whose values have more than one type after `in`, `not_in`, `includes_all`, `excludes_all`, `includes_some` or `not_includes_all`, an empty list after `includes_all`, `excludes_all`, `includes_some` or `not_includes_all`, and patterns that aren't all valid regular expressions. Anything that was read is usable after `includes` and `excludes`. Only then are the left side's outcome and type looked at, as the rules named above say. The row has the two entries of [compare.inputs](#compare).
+<!-- examples: compare.alphabetical -->
 
-**[walk.right]** The path after `is one of`, `is not one of`, `contains all of`, `contains none of`, `contains some of`, `does not contain all of`, `matches` and `does not match` walks lists the way a path after `every` does ([walk.lists](#every-and-some)), wherever it starts, at the input, at the params, at the subject, at a parent, a grandparent, a part or an alias, and has no `named by` step, and plain reading can't end `found` because a key meets a list, the value the path starts at included, as [walk.start](#every-and-some) says. The root of the params is always an object, so it is never walked. The value on the right is then the list of what the path ends at in each item, in order, and the phrase compares with it as it does with any list: `pin is in $input.sbom.components.name` compares `pin` with the names of the components. A path that meets no list is read as before, so a `null` or missing list, text and an object fail as `null`, `absent` and `unusable` as [path.unusable](#reading-a-path) says. After the last step a list is a value and isn't walked, so a path that ends at a list, like `$input.deep.names`, reads that list as before. The path of a phrase that takes one value, like `is`, `starts with`, `contains` or `does not contain`, is not read this way ([contains.value](#includes-and-excludes)). It holds in a `whose` too, including the `whose` of a `count of`, a `sum of`, an `every` and a `some`, and in the sentence of a `for` line.
+**Examples**
 
-**[walk.right.fail]** The right side fails the row when it can't be read from every item, whatever the left side is, and no item is left out: an item that has no value at the end of the path makes the row fail as `absent`, even for the items that have one, because Ergo can't tell whether the list is complete, one that has `null` as `null`, a list that is missing, `null` or not a list as `walk.lists` says, one that holds an item that isn't an object, or that reads past something that isn't an object, as `unusable`, and a list that is empty as `value`, after `is not one of` too, because it holds nothing to compare with. When several fail, the worst cause in the order of [causes](#causes) is the row's. Values that can't be used after the phrase, like names of more than one type after `is one of`, fail as `unusable` as [compare.list](#compare) says. The row's `message` says what failed in the words an `every` uses, `item 2 of $input.sbom.components: name is missing` or `$input.sbom.components is []`. It names the value where the read stopped, even when another item holds a list there: `id is in $input.o[0]` on `[{"id": "a", "o": [["a"]]}, {"id": "b", "o": {"x": 1}}]` says `item 2 of $input: o is {"x": 1}, which isn't a list`. When the names were read, it says `x is "attrs", and $input.sbom.components[].name is ["click", "jinja2"]`.
+| Check                           | Input                                            | Result                             |
+|---------------------------------|--------------------------------------------------|------------------------------------|
+| `x is alphabetically after "a"` | `{"things": [{"id": "t1", "x": "Z"}]}`           | value, x is "Z"                    |
+| `x is alphabetically after "a"` | `{"things": [{"id": "t1", "x": 5}]}`             | unusable, x is 5, which isn't text |
+| `x is alphabetically before y`  | `{"things": [{"id": "t1", "x": "！", "y": "😀"}]}` | satisfied                          |
+
+<!-- end examples -->
+
+**[compare.list]** The sentences `is one of`, `is not one of`, `contains`, `does not contain`, `contains all of`, `contains none of`, `contains some of`, `does not contain all of`, `matches` and `does not match` read into ten more comparisons when what follows is a field ([sentence.phrase.field](syntax.md#phrases)): `in`, `not_in`, `includes`, `excludes`, `includes_all`, `excludes_all`, `includes_some`, `not_includes_all`, `matches_any` and `not_matches_any`, in that order. Each MUST pass and fail as the rule of its operator says, with the right side's value as its value, values or patterns, so [compare.pass](#compare) and [compare.fail](#compare) don't apply.
+
+Follows from:
+
+- [`in`](#in), [`not_in`](#not_in), [`includes` and `excludes`](#includes-and-excludes), [`includes_some` and `not_includes_all`](#includes_some-and-not_includes_all), [`matches_any` and `not_matches_any`](#matches_any-and-not_matches_any): what each comparison means.
+- [compare.inputs](#compare): the row has two entries in `inputs`.
+
+**[compare.list.order]** The sides of the comparisons of [compare.list](#compare) are looked at in this order:
+
+1. When the right side ends anything but `found`, the row MUST fail with that outcome, whatever the left side is.
+2. When the right side was read but can't be used, the row MUST fail with `unusable`, whatever the left side is. It can't be used when it isn't a list, when its values have more than one type, when it holds a pattern that isn't a valid regular expression, and when it is empty after `includes_all`, `excludes_all`, `includes_some` or `not_includes_all`. After `includes` and `excludes`, anything that was read can be used.
+3. Only then do the left side's outcome and type count, as the rule of the operator says.
+
+**[walk.right]** The path after a phrase that takes a list, `is one of`, `is in`, `is not one of`, `is not in`, `contains all of`, `contains none of`, `contains some of`, `does not contain all of`, `matches` and `does not match`, MUST walk lists the way a path after `every` does, wherever it starts: at the input, the params, the subject, a parent at any level, a part or an alias. It walks when it has no `named by` step and plain reading can't end `found` because a key meets a list, the value the path starts at included. The root of the params is always an object, so it is never walked. The value on the right is then the list of what the path ends at in each item, in order, and the phrase compares with it as with any list.
+
+After the last step a list is a value and isn't walked, so a path that ends at a list reads that list as one value. The path of a phrase that takes one value, like `is`, `starts with`, `contains` or `does not contain`, isn't read this way. All of this holds in a `whose` too, the `whose` of a `count of`, a `sum of`, an `every` and a `some` included, and in the sentences of a `for` line.
+
+Follows from:
+
+- [walk.lists](#every-and-some), [walk.start](#every-and-some): how a path walks lists, the value it starts at included.
+- [walk.right.plain](#compare): a path that meets no list is read as any path is, so a list that is `null`, missing, text or an object fails as `null`, `absent` or `unusable`.
+- [contains.value](#includes-and-excludes): a phrase that takes one value.
+
+<!-- examples: walk.right -->
+
+**Examples**
+
+| Check                                                            | Input                                                                          | Result                                                      |
+|------------------------------------------------------------------|--------------------------------------------------------------------------------|-------------------------------------------------------------|
+| `$params.v is in states ignoring case`                           | `{"things": [[{"states": ["A"]}, {"states": ["b"]}]]}`<br>params: `{"v": "a"}` | satisfied                                                   |
+| `$params.v is in states ignoring case`                           | `{"things": [[{"states": ["B"]}, {"states": ["b"]}]]}`<br>params: `{"v": "a"}` | value, $params.v is "a", and thing[].states[] is ["B", "b"] |
+| `from: $input`<br>`identified_by: id`<br>`id is in $input[0].id` | `[{"id": "a"}]`                                                                | unusable, $input[0].id is "a", which isn't a list           |
+
+<!-- end examples -->
+
+**[walk.right.fail]** The right side MUST fail the row when it can't be read from every item, whatever the left side is, and no item is left out. Its cause is:
+
+- `absent` for an item with no value at the end of the path, even when other items have one, because Ergo can't tell whether the list is complete;
+- `null` for an item with `null` there;
+- what [walk.lists](#every-and-some) says for a list that is missing, `null` or not a list;
+- `unusable` for an item that isn't an object, or a read past something that isn't an object;
+- `value` for an empty list, after `is not one of` too, because it holds nothing to compare with.
+
+When several fail, the row MUST take the worst cause, in the order of [Causes](#causes). Values that can't be used after the phrase, like names of more than one type after `is one of`, fail as `unusable`, as [compare.list](#compare) says.
+
+The message SHOULD say what failed in the words an `every` uses, and name the value where the read stopped, even when another item holds a list there. When every item was read, it SHOULD name the left side and the list the right side read.
+
+Follows from:
+
+- [message.items](#messages): the words an `every` uses.
+- [message.value](#messages), [walk.right.inputs](#compare): how the two sides are named when every item was read.
+
+Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
+
+<!-- examples: walk.right.fail -->
+
+**Examples**
+
+| Check                                                             | Input                                                                                               | Result                                                   |
+|-------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|----------------------------------------------------------|
+| `count of deps whose name is in $input.sbom.components.name is 1` | `{"sbom": {"components": []}, "repos": [{"id": "r1", "deps": [{"name": "click", "n": 2}]}]}`        | value, $input.sbom.components is []                      |
+| `id is in l.o[0]`                                                 | `{"things": [{"id": "a", "l": [{"o": [["a"]]}, {"o": {"x": 1}}]}]}`                                 | unusable, item 2 of l: o is {"x": 1}, which isn't a list |
+| `every xs.n is in $params.envs.name`                              | `{"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}`<br>params: `{"envs": [{"name": "a"}, {}]}` | absent, item 2 of $params.envs: name is missing          |
+
+<!-- end examples -->
 
 **[walk.right.inputs]** The right side is named after the path with `[]` after each list walked, like `$input.sbom.components[].name`, and holds what each item's path ended at, `null` where it ended missing, with the location of each, as [walk.inputs](#every-and-some) says. A path from the input or the params is an entry of the row's `inputs` after the left side's ([path.right_inputs](#what-a-row-shows)), and is in the check's `$refs` ([value.refs](#values)) too, and a path from the subject is an entry of the row's `inputs`, after the left side's. When the walk can't be completed the entry holds what was read, `[]` when nothing was. A path that starts with a dot reads the subject's field, and keeps the dot in the entry's name and in the message when a part, a parent subject or an alias has the same first name, like `.lock.pkgs[].name` and `item 2 of .lock.pkgs: name is missing`. Without such a name the dot is left out, like `lock.pkgs[].name`.
 

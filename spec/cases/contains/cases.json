@@ -5465,7 +5465,8 @@
           "compare.join",
           "value.refs",
           "value.ref",
-          "any_of.refs"
+          "any_of.refs",
+          "compare.join.inputs"
         ],
         "input": {
           "things": [

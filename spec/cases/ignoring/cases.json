@@ -8852,6 +8852,7 @@
       {
         "description": "walks the subject and passes when an item of the field is the prepared text",
         "rules": ["text.ignoring", "walk.start", "walk.right"],
+        "shown": ["walk.right"],
         "input": {"things": [[{"states": ["A"]}, {"states": ["b"]}]]},
         "results": [
           {
@@ -8889,6 +8890,7 @@
       {
         "description": "walks the subject and fails as value when no item of the field is the prepared text",
         "rules": ["text.ignoring", "walk.start", "walk.right"],
+        "shown": ["walk.right"],
         "input": {"things": [[{"states": ["B"]}, {"states": ["b"]}]]},
         "results": [
           {

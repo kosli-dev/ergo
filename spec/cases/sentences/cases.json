@@ -9810,6 +9810,7 @@
       {
         "description": "fails as value on \"Z\", which comes before \"a\"",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
+        "shown": ["compare.alphabetical"],
         "input": {"things": [{"id": "t1", "x": "Z"}]},
         "results": [
           {
@@ -9910,6 +9911,7 @@
       {
         "description": "fails as unusable on a number",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
+        "shown": ["compare.alphabetical"],
         "input": {"things": [{"id": "t1", "x": 5}]},
         "results": [
           {
@@ -10100,6 +10102,7 @@
       {
         "description": "orders a character above U+FFFF after one below it",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
+        "shown": ["compare.alphabetical"],
         "input": {"things": [{"id": "t1", "x": "！", "y": "😀"}]},
         "results": [
           {
@@ -25129,7 +25132,7 @@
       },
       {
         "description": "fails as absent on the right when the field is missing, whatever the left side is",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "x": "a", "l": ["a"]}, {"id": "t2", "x": 3, "l": "a"}]},
         "results": [
           {
@@ -26097,7 +26100,7 @@
       },
       {
         "description": "fails as null on the right when the field is null, whatever the left side is",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "x": "a", "y": null, "l": ["a"], "w": null, "p": null}, {"id": "t2", "y": null, "l": "a", "w": null, "p": null}]},
         "results": [
           {
@@ -27065,7 +27068,7 @@
       },
       {
         "description": "fails as unusable on the right when it isn't a list, whatever the left side is, but any value is a value to look for after contains",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "x": "a", "y": 3, "l": ["a"], "w": 3, "p": 3}, {"id": "t2", "y": "a", "l": "a", "w": ["a"], "p": "a"}]},
         "results": [
           {
@@ -28041,7 +28044,7 @@
       },
       {
         "description": "fails as unusable on the right when it's an empty list after contains all of or none of, or holds a pattern that isn't valid",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "x": "a", "y": [], "l": ["a"], "p": ["^a", "("]}, {"id": "t2", "x": "a", "y": [], "l": ["a"], "p": ["^a", 1]}]},
         "results": [
           {
@@ -28983,7 +28986,7 @@
       },
       {
         "description": "looks at the left side only when the right side can be used",
-        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches"],
+        "rules": ["sentence.phrase.field", "compare.list", "sentence.phrase.one_of", "sentence.phrase.contains", "sentence.phrase.contains_all", "sentence.phrase.matches", "compare.list.order"],
         "input": {"things": [{"id": "t1", "y": ["a"], "l": null, "w": "a", "p": ["^a"]}, {"id": "t2", "x": 3, "y": ["a"], "l": "a", "w": "a", "p": ["^a"]}, {"id": "t3", "y": ["a"], "l": ["a"], "w": "a", "p": ["^a"]}]},
         "results": [
           {
@@ -45714,7 +45717,7 @@
       },
       {
         "description": "fail as unusable whatever the left side is when the right is empty",
-        "rules": ["sentence.phrase.field", "compare.list", "contains_some.values"],
+        "rules": ["sentence.phrase.field", "compare.list", "contains_some.values", "compare.list.order"],
         "input": {"things": [{"id": "t1", "l": ["a"], "m": []}, {"id": "t1", "l": "a", "m": []}]},
         "results": [
           {
@@ -46246,7 +46249,7 @@
       },
       {
         "description": "fail as absent when the right is missing, whatever the left side is",
-        "rules": ["sentence.phrase.field", "compare.list", "path.absent"],
+        "rules": ["sentence.phrase.field", "compare.list", "path.absent", "compare.list.order"],
         "input": {"things": [{"id": "t1", "l": ["a"]}, {"id": "t1", "l": 1}]},
         "results": [
           {
@@ -47477,7 +47480,7 @@
     "cases": [
       {
         "description": "read the pieces in order, and each check passes or fails on its own",
-        "rules": ["sentence.operand.followed_by", "compare.join", "compare.inputs"],
+        "rules": ["sentence.operand.followed_by", "compare.join", "compare.inputs", "compare.join.inputs"],
         "input": {"things": [{"id": "t1", "v": "x1.2-dev", "t": "1.2", "u": "-dev"}]},
         "results": [
           {
@@ -51968,7 +51971,7 @@
       },
       {
         "description": "fail as unusable when the pieces or the left side have the wrong type",
-        "rules": ["sentence.operand.followed_by", "compare.join"],
+        "rules": ["sentence.operand.followed_by", "compare.join", "compare.join.message"],
         "input": {"things": [{"id": "t1", "v": 1, "t": "1", "l": "a"}, {"id": "t1", "v": "a", "t": 1, "l": ["a"]}, {"id": "t1", "v": "a", "t": "1", "l": ["a", 1]}]},
         "results": [
           {
@@ -54710,7 +54713,7 @@
     "cases": [
       {
         "description": "name the piece, and the left side only when it isn't a list of text",
-        "rules": ["compare.join", "contains.fail", "message.cause"],
+        "rules": ["compare.join", "contains.fail", "message.cause", "compare.join.message"],
         "input": {"l": [1, 2], "o": {"a": 1}, "things": [{"id": "t1", "items": [{"p": 5, "tags": ["a"]}, {"p": ["ax"], "tags": 3}], "l": [1, 2], "m": {"a": "b"}, "nl": null, "p": 5, "tags": ["a"], "v": "x"}]},
         "results": [
           {
@@ -61537,7 +61540,7 @@
     "cases": [
       {
         "description": "on the left of a compare, on the right and in a followed by piece",
-        "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs"],
+        "rules": ["path.field_step", "compare.inputs", "compare.join", "path.field_step.inputs", "compare.join.inputs"],
         "input": {"things": [{"id": "t", "ab": "x", "m": {"x": "x"}, "p": "x", "q": "x"}]},
         "results": [
           {
@@ -97302,7 +97305,7 @@
       }
     }
   ]}]},
-  {"description": "a list of the params on the right of every, with an item that has no value", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.n is in $params.envs.name"}}}}, "params": {"envs": [{"name": "a"}, {}]}, "cases": [{"description": "says once which item of the params has no value, with no item of the subject", "rules": ["walk.right", "walk.right.fail", "message.items"], "input": {"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}, "results": [
+  {"description": "a list of the params on the right of every, with an item that has no value", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.n is in $params.envs.name"}}}}, "params": {"envs": [{"name": "a"}, {}]}, "cases": [{"description": "says once which item of the params has no value, with no item of the subject", "rules": ["walk.right", "walk.right.fail", "message.items"], "shown": ["walk.right.fail"], "input": {"prs": [{"id": "p", "xs": [{"n": "a"}, {"n": "b"}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",

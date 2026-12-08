@@ -6,6 +6,7 @@
       {
         "description": "passes on 1 and 1.0",
         "rules": ["compare.pass", "value.equal", "sentence.print.canonical"],
+        "shown": ["compare.pass"],
         "input": {"things": [{"a": 1, "b": 1.0, "id": "t1"}]},
         "results": [
           {
@@ -40,6 +41,7 @@
       {
         "description": "passes on equal objects",
         "rules": ["compare.pass", "value.equal"],
+        "shown": ["compare.pass"],
         "input": {"things": [{"a": {"n": 1}, "b": {"n": 1.0}, "id": "t1"}]},
         "results": [
           {
@@ -552,6 +554,7 @@
       {
         "description": "fails as unusable on two strings, so numbers held as strings aren't ordered as text",
         "rules": ["compare.pass", "compare.fail"],
+        "shown": ["compare.pass"],
         "input": {"things": [{"a": "80", "b": "9", "id": "t1"}]},
         "results": [
           {

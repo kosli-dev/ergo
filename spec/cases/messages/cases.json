@@ -15988,6 +15988,7 @@
       {
         "description": "fails as unusable and says the right side isn't a list",
         "rules": ["walk.right", "message.cause"],
+        "shown": ["walk.right"],
         "input": [{"id": "a"}],
         "results": [
           {
