@@ -66,6 +66,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every conclusion of runs whose name is suite is \"success\"",
+        "every conclusion of runs whose name equals suite is \"success\"",
+        &[],
+        &[],
+    ),
+    (
         "every commits.sha of prs whose state is \"merged\" exists",
         "every commits.sha of prs whose state is \"merged\" exists",
         &[],
@@ -13255,6 +13261,36 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
             "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
         ],
     ),
+    (
+        "count of conclusion of runs whose name is suite is 2",
+        "count of conclusion of runs whose name equals suite is 2",
+        &[],
+        &[],
+    ),
+    (
+        "every conclusion of runs whose name is suite and whose tier is t is \"success\"",
+        "every conclusion of runs whose name equals suite and whose tier equals t is \"success\"",
+        &[],
+        &[],
+    ),
+    (
+        "every status of e.tests whose kind is \"unit\" is \"passed\"",
+        "every status of e.tests whose kind is \"unit\" is \"passed\"",
+        &[],
+        &[],
+    ),
+    (
+        "some conclusion of runs whose name is suite is \"success\"",
+        "some conclusion of runs whose name equals suite is \"success\"",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of runs whose name is suite is 2",
+        "sum of n of runs whose name equals suite is 2",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -17788,6 +17824,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs as m, every $params.q as x",
         "every xs as m, every $params.q as x",
+        &[],
+        &[],
+    ),
+    (
+        "every $params.suites as suite, every $params.tiers as t",
+        "every $params.suites as suite, every $params.tiers as t",
         &[],
         &[],
     ),
