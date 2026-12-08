@@ -555,13 +555,17 @@ test_a_tally_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_ow
 test_a_for_row_leaves_out_the_kept_fields_of_a_walk_whose_whose_reads_the_alias_as_they_change_with_each_item if {
 	check := ergo._s_written_check({"for": "every $params.suites as suite", "assert": `every conclusion of runs whose name is suite is "success"`})
 	subj := {"runs": [{"name": "unit", "conclusion": "success"}, {"name": "e2e", "conclusion": "failure"}]}
-	[i.name | some i in ergo._for_walk_read_inputs(check, check.checks[0], subj)] == ["runs[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	names := {i.name | some i in ergo._for_inputs(check, subj, {}, check.items[0], ergo._for_walk(check.items[0], subj, {}))} with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}} with data.ergo_params as {"suites": ["unit", "e2e"]}
+	"runs[]" in names
+	every n in names {
+		not startswith(n, "conclusion of")
+	}
 }
 
 test_a_for_row_keeps_the_kept_fields_of_a_walk_whose_whose_reads_no_alias if {
 	check := ergo._s_written_check({"for": "every $params.suites as suite", "assert": `every conclusion of runs whose name is "e2e" is suite`})
 	subj := {"runs": [{"name": "unit", "conclusion": "success"}, {"name": "e2e", "conclusion": "failure"}]}
-	names := [i.name | some i in ergo._for_walk_read_inputs(check, check.checks[0], subj)] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	names := {i.name | some i in ergo._for_inputs(check, subj, {}, check.items[0], ergo._for_walk(check.items[0], subj, {}))} with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}} with data.ergo_params as {"suites": ["unit", "e2e"]}
 	`conclusion of runs whose name is "e2e"` in names
 }
 
