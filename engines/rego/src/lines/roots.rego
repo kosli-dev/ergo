@@ -49,7 +49,29 @@ _undecided_tallies(subj, c) := {y |
 	_reads_unbound_alias(c)
 	not _tally_root_failed(subj, c, p)
 	not _whose_reads_unbound(y)
+	not _rooted_aside(subj, y)
 	_undecided_states(subj, y) != set()
+}
+
+_rooted_aside(subj, y) if {
+	_kept_rooted(y) != y
+	count({e | some [e, _] in _undecided_items(subj, y); _tally_mark(true, e) == set()}) == 0
+}
+
+_rooted_aside(subj, y) if {
+	_kept_rooted(y) != y
+	some c in y.whose
+	_undecided_cond(subj, c) == c
+	some p in _root_reads(c)
+	not _root_found(subj, p)
+}
+
+_rooted_aside(subj, y) if {
+	_kept_rooted(y) != y
+	some c in y.whose
+	_undecided_cond(subj, c) == c
+	some p in _root_reads(c)
+	_root_kind(subj, c, p)
 }
 
 _undecided_forms(t) := [_kept_form(t)] if _tally_reads_alias(t)
@@ -64,8 +86,10 @@ _kept_root(t) := _rooted_side(t.kept.path) if t[_basic_form(t)][0] == _root_mark
 
 else := t.kept.path
 
-_undecided_states(subj, y) := {cause |
-	w := _tally_walk(subj, y)
+_undecided_states(subj, y) := {cause | some [_, cause] in _undecided_items(subj, y)} | _tally_keyed_root_states(subj, _undecided_alone(subj, y), [])
+
+_undecided_items(subj, y) := {[e, cause] |
+	w := _root_tally_walk(subj, y)
 	alone := _undecided_alone(subj, y)
 	flaws := [_cond_flaw(c) | some c in alone.whose]
 	some e in w.items
@@ -73,7 +97,7 @@ _undecided_states(subj, y) := {cause |
 	some i, c in alone.whose
 	cause := _tally_focus_cause(c, e, flaws[i])
 	cause in _failed_read_states
-} | _tally_keyed_root_states(subj, _undecided_alone(subj, y), [])
+}
 
 _undecided_alone(subj, y) := object.union(y, {"whose": [_undecided_cond(subj, c) | some c in y.whose]})
 
@@ -96,10 +120,18 @@ _root_found(subj, p) if {
 
 _undecided_paths(subj, c) := {y[_basic_form(y)] | some y in _undecided_tallies(subj, c)}
 
-_undecided_root(subj, c, p) := _undecided_alone(subj, y) if {
+_undecided_root(subj, c, p) := _undecided_alone(subj, _kept_rooted(y)) if {
 	some y in _undecided_tallies(subj, c)
 	y[_basic_form(y)] == p
 }
+
+_kept_rooted(y) := object.union(y, {"kept": object.union(y.kept, {"path": _kept_root(y)})}) if {
+	is_object(y.kept)
+	object.get(y, "whose", []) != []
+	not _tally_reads_alias(y)
+}
+
+else := y
 
 _tally_root_failed(subj, c, p) if _tally_root_fault(subj, c, p).state != ""
 
@@ -184,13 +216,7 @@ _that_read(subj, y) := {"fails": array.concat(w.fails, _walk_stop(w)), "items": 
 	w := _root_tally_walk(subj, y)
 }
 
-_root_tally_walk(subj, y) := _tally_walk(subj, object.union(y, {"kept": object.union(y.kept, {"path": _kept_root(y)})})) if {
-	is_object(y.kept)
-	object.get(y, "whose", []) != []
-	not _tally_reads_alias(y)
-}
-
-else := _tally_walk(subj, y)
+_root_tally_walk(subj, y) := _tally_walk(subj, _kept_rooted(y))
 
 _walked_tally_items(y, w) := [] if _tally_reads_alias(y)
 

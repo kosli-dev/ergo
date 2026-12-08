@@ -60505,6 +60505,12 @@
             ],
             "inputs": [
               {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
                 "locations": [
                   "/builds/0/envs/0"
                 ],
@@ -60515,13 +60521,80 @@
                 ]
               },
               {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "a_check",
+            "subject": {
+              "id": "b1",
+              "type": "build"
+            }
+          }
+        ]
+      },
+      {
+        "description": "xs is empty, the alias is 5 and e is null, which the that can't compare with a number, so the check fails as null",
+        "rules": [
+          "for.roots",
+          "for.if_any",
+          "tally.field",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                5
+              ],
+              "xs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "e": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
                 "locations": [
-                  "/builds/0/tests/0/e"
+                  "$policy:/requirements/a_check/checks/c/assert"
                 ],
-                "name": "tests[].e",
+                "message": "item 1 of envs: item 1 of tests: e is null",
+                "name": "sum of e that equals d of tests whose kind is \"unit\" equals x"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "e that equals d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
                 "outcome": "usable",
                 "value": [
-                  "x"
+                  5
                 ]
               },
               {
@@ -60531,7 +60604,7 @@
                 "value": []
               }
             ],
-            "message": "item 1 of envs: item 1 of tests: e is \"x\", which isn't a number",
+            "message": "item 1 of envs: item 1 of tests: e is null",
             "passed": false,
             "requirement": "a_check",
             "subject": {
@@ -60671,6 +60744,12 @@
             ],
             "inputs": [
               {
+                "locations": [],
+                "name": "e that is at least d of tests whose kind is \"unit\"",
+                "outcome": "usable",
+                "value": []
+              },
+              {
                 "locations": [
                   "/builds/0/envs/0"
                 ],
@@ -60678,16 +60757,6 @@
                 "outcome": "usable",
                 "value": [
                   5
-                ]
-              },
-              {
-                "locations": [
-                  "/builds/0/tests/0/e"
-                ],
-                "name": "tests[].e",
-                "outcome": "usable",
-                "value": [
-                  "x"
                 ]
               },
               {

@@ -1145,3 +1145,101 @@ test_a_count_of_a_field_of_the_first_lines_alias_fails_as_a_root_when_the_field_
 		flaw == {{"n": null}: "", {}: "absent", null: "not_an_object", 5: "not_an_object", "x": "not_an_object", [1]: "not_an_object"}[alias]
 	}
 }
+
+test_a_that_that_reads_an_earlier_alias_fails_the_second_root_on_a_test_it_cant_decide if {
+	every sentence in [
+		"sum of e that is d of tests whose kind is \"unit\" is x",
+		"count of e that is at least d of tests whose kind is \"unit\" is x",
+	] {
+		check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": sentence})
+		c := ergo._for_sentence_conds(check)[0]
+		every row in [[{"e": "x"}, "unusable"], [{"e": null}, "null"], [{"e": {}}, "unusable"], [{"e": 7}, ""], [{"kind": "e2e", "e": "x"}, ""]] {
+			[test, root] := row
+			subj := {"envs": [5], "xs": [], "tests": [object.union({"kind": "unit"}, test)]}
+			names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", 5, "/envs/0")
+			ergo._second_root(subj, c) == root with input as {"ergo/names": names}
+		}
+	}
+}
+
+test_a_that_that_reads_an_earlier_alias_that_cant_be_used_still_fails_the_second_root_on_the_test if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that is at least d of tests whose kind is \"unit\" is x"})
+	c := ergo._for_sentence_conds(check)[0]
+	every row in [[null, {"e": "x"}], ["y", {"e": "x"}], [{}, {"e": "x"}], [5, {"e": true}], [5, {"e": [1, "x"]}]] {
+		[alias, test] := row
+		subj := {"envs": [alias], "xs": [], "tests": [object.union({"kind": "unit"}, test)]}
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
+		ergo._second_root(subj, c) == "unusable" with input as {"ergo/names": names}
+	}
+}
+
+test_a_that_that_reads_an_earlier_alias_names_the_test_it_cant_decide_not_the_check if {
+	every sentence in [
+		"sum of e that is d of tests whose kind is \"unit\" is x",
+		"count of e that is at least d of tests whose kind is \"unit\" is x",
+	] {
+		check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": sentence})
+		c := ergo._for_sentence_conds(check)[0]
+		every row in [[{"e": "x"}, "e is \"x\", which isn't a number"], [{"e": null}, "e is null"], [{"e": {}}, "e is {}, which isn't a number"]] {
+			[test, text] := row
+			subj := {"envs": [5], "xs": [], "tests": [{"kind": "e2e", "e": 1}, object.union({"kind": "unit"}, test)]}
+			names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", 5, "/envs/0")
+			root := ergo._second_root(subj, c) with input as {"ergo/names": names}
+			ergo._second_root_texts(subj, c, root) == [concat("", ["item 2 of tests: ", text])] with input as {"ergo/names": names}
+		}
+	}
+}
+
+test_a_that_that_reads_an_earlier_alias_says_a_test_with_no_field_as_an_item_and_a_missing_list_once if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that is at least d of tests whose kind is \"unit\" is x"})
+	c := ergo._for_sentence_conds(check)[0]
+	every row in [
+		[{"envs": [5], "xs": [], "tests": [{"kind": "e2e", "e": 1}, {"kind": "unit"}]}, "item 2 of tests: e is missing"],
+		[{"envs": [5], "xs": []}, "tests is missing"],
+	] {
+		[subj, message] := row
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", 5, "/envs/0")
+		ergo._undecided_paths(subj, c) == set() with input as {"ergo/names": names}
+		ergo._for_said(ergo._for_row(check, subj)).message == message with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	}
+}
+
+test_a_that_that_keeps_an_earlier_alias_it_cant_read_leaves_the_tests_to_the_alias_and_their_own_read if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
+	c := ergo._for_sentence_conds(check)[0]
+	every row in [[5, 0], [null, 0], [true, 0], ["a", 1]] {
+		[alias, undecided] := row
+		subj := {"envs": [alias], "xs": [], "tests": [{"kind": "unit", "e": 5}]}
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
+		count(ergo._undecided_paths(subj, c)) == undecided with input as {"ergo/names": names}
+	}
+}
+
+test_a_that_that_reads_an_earlier_alias_leaves_a_test_whose_field_cant_be_read_to_the_lines_own_roots if {
+	every row in [
+		["count of e.n that is at least d of tests whose kind is \"unit\" is x", [{"e": "x"}, {"e": null}, {"e": 7}], 0],
+		["count of e.n that is at least d of tests whose kind is \"unit\" is x", [{"e": {"n": "x"}}, {"e": 7}], 1],
+		["count of e.n that is at least d of tests whose kind is \"unit\" is x", [{"e": {"n": 7}}, {"e": {}}], 0],
+		["count of e that is at least d of tests whose kind is \"unit\" is x", [{}], 0],
+		["count of e that is at least d of tests whose kind is \"unit\" is x", [{"e": "x"}], 1],
+	] {
+		[sentence, tests, undecided] := row
+		check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": sentence})
+		c := ergo._for_sentence_conds(check)[0]
+		subj := {"envs": [5], "xs": [], "tests": [object.union({"kind": "unit"}, t) | some t in tests]}
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", 5, "/envs/0")
+		count(ergo._undecided_paths(subj, c)) == undecided with input as {"ergo/names": names}
+	}
+}
+
+test_a_sentence_whose_that_keeps_an_earlier_alias_it_cant_read_says_only_the_alias_as_its_second_root if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
+	c := ergo._for_sentence_conds(check)[0]
+	every row in [[5, "", []], [null, "null", ["\u0002d is null"]]] {
+		[alias, root, texts] := row
+		subj := {"envs": [alias], "xs": [], "tests": [{"kind": "unit"}]}
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
+		ergo._second_root(subj, c) == root with input as {"ergo/names": names}
+		ergo._second_root_texts(subj, c, root) == texts with input as {"ergo/names": names}
+	}
+}
