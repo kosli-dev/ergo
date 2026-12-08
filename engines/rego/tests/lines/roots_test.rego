@@ -1190,6 +1190,21 @@ test_a_that_that_reads_an_earlier_alias_names_the_test_it_cant_decide_not_the_ch
 	}
 }
 
+test_a_that_that_reads_an_earlier_alias_says_a_test_with_no_field_as_an_item_and_a_missing_list_once if {
+	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that is at least d of tests whose kind is \"unit\" is x"})
+	c := ergo._for_sentence_conds(check)[0]
+	every row in [
+		[{"envs": [5], "xs": [], "tests": [{"kind": "e2e", "e": 1}, {"kind": "unit"}]}, 1, ["item 2 of tests: e is missing"]],
+		[{"envs": [5], "xs": []}, 0, ["tests is missing"]],
+	] {
+		[subj, undecided, texts] := row
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", 5, "/envs/0")
+		count(ergo._undecided_paths(subj, c)) == undecided with input as {"ergo/names": names}
+		ergo._second_root(subj, c) == "absent" with input as {"ergo/names": names}
+		ergo._second_root_texts(subj, c, "absent") == texts with input as {"ergo/names": names}
+	}
+}
+
 test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_as_separate_parts if {
 	check := ergo._s_written_check({"for": "every envs as d, every xs, if any, as x", "assert": "count of e that starts with d of tests whose kind is \"unit\" is x"})
 	c := ergo._for_sentence_conds(check)[0]
