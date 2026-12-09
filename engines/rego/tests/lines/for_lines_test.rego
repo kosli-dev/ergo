@@ -605,6 +605,19 @@ test_a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_the_input_it
 	}
 }
 
+test_an_alias_root_a_count_whose_cant_use_is_unusable_on_the_item_and_one_it_can_use_is_usable if {
+	every row in [
+		["count of tests whose n is at least d.min is 1", {"min": "s"}, "unusable"],
+		["count of tests whose n is at least d.min is 1", {"min": 0}, "usable"],
+	] {
+		subj := {"envs": [row[1]], "tests": [{"n": 1}]}
+		check := ergo._s_written_check({"for": "every envs as d", "assert": row[0]})
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", row[1], "/envs/0")
+		read := ergo._for_read(check.checks[0], subj) with input as {"ergo/names": names}
+		[ergo._with_outcome(i).outcome | some i in read; endswith(i.name, "d.min")] == [row[2]]
+	}
+}
+
 test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_once_in_the_row if {
 	every row in [
 		["every envs as d, every xs, if any, as x", [5], [], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],
