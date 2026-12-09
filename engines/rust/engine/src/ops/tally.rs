@@ -83,6 +83,24 @@ impl Counted {
     pub fn adds_its_list(&self) -> bool {
         self.kind == Kind::Sum && self.read_alias().is_none()
     }
+
+    /// The list a `for` line's row shows for this `count of` or `sum of`:
+    /// the list in front of `whose` when a field of its kept items is
+    /// counted and the `whose` reads one of the `hidden` aliases, and its
+    /// path otherwise.
+    pub fn listed_path(&self, hidden: &[&str]) -> &Path {
+        match &self.keep {
+            Some(keep)
+                if keep
+                    .whose
+                    .iter()
+                    .any(|check| check_reads_hidden(check, hidden)) =>
+            {
+                &keep.list
+            }
+            _ => &self.path,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -344,6 +362,22 @@ impl Tally {
         paths
     }
 
+    /// The list a `for` line's row shows for each `count of` or `sum of`
+    /// of this check, as [`Counted::listed_path`] says.
+    pub fn listed_paths(&self, hidden: &[&str]) -> Vec<&Path> {
+        let mut paths = Vec::new();
+        for side in std::iter::once(&self.left).chain(self.right.as_ref()) {
+            if let Side::Derived(derived) = side {
+                for term in &derived.terms {
+                    if let Term::Counted(counted) = term {
+                        paths.push(counted.listed_path(hidden));
+                    }
+                }
+            }
+        }
+        paths
+    }
+
     pub fn unaliased_entries(&self, ctx: &Ctx, hidden: &[&str]) -> Vec<Input> {
         let reads_hidden = |derived: &Derived| reads_derived(derived, hidden);
         let mut entries = Vec::new();
@@ -376,7 +410,7 @@ impl Tally {
                 Side::Derived(derived) if reads_derived(derived, hidden) => {
                     for term in &derived.terms {
                         if let Term::Counted(counted) = term {
-                            paths.push(&counted.path);
+                            paths.push(counted.listed_path(hidden));
                         }
                     }
                 }
