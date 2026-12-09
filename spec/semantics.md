@@ -1793,26 +1793,68 @@ A subject can have parts: named paths inside itself, each with an alias, written
 
 **[compliant]** The report is `compliant` when it has at least one requirement and none is `not_met`. A policy with no requirements is never compliant, because it doesn't check anything, and its report has Ergo's own requirement `$policy`, which is never met ([policy.no_requirements](syntax.md#policy)).
 
-**[report.requirements]** The report has an entry for each requirement, with its `description` and `meta`, or `""` and `{}` when it has none, its `require`, `subject`, the name of the subject it checks, or `null` when it names none or one that isn't in the policy's subjects, its `status`, `subjects` with `total`, the number found by `from`, and `matching`, the number in scope, `checks`, each check as written with its `description`, `meta` and `expression`, plus the checks Ergo adds, and `causes`. All the filters share one `$applies` entry.
+**[report.requirements]** The report MUST have an entry for each requirement, by name. An entry has:
 
-**[report.policy]** The report has the policy's `description` and `meta` at its top, next to `compliant`, or `""` and `{}` when the policy has none. `null` counts as none. A `description` that isn't a string, or a `meta` that isn't an object or holds something JSON can't, a number out of range or one with more than 15 significant digits ([sentence.value.scalar](syntax.md#values)), makes the `$well_formed` row of every requirement fail, because the policy belongs to all of them, and the report shows `""` or `{}` in its place. A `meta` of a requirement or of a check that holds such a number makes the `$well_formed` row of its requirement fail, with `number out of range` or `number with more than 15 significant digits`.
+| Field         | Holds                                                               |
+| ------------- | ------------------------------------------------------------------- |
+| `description` | The requirement's, or empty text when it has none.                  |
+| `meta`        | The requirement's, or an empty object when it has none.             |
+| `require`     | The requirement's, as written.                                      |
+| `subject`     | The subject's name, or `null` when it names none or an unknown one. |
+| `status`      | The [status](#statuses).                                            |
+| `subjects`    | `total`, found by `from`, and `matching`, in scope.                 |
+| `checks`      | Each check as written, and the ones Ergo adds.                      |
+| `causes`      | See [report.causes](#statuses).                                     |
+
+A check has `description`, `meta` and `expression`. All the filters of the subject share one `$applies` entry in `checks`. A `meta` that holds a value [report.policy.wrong](#statuses) names shows as an empty object.
+
+Follows from:
+
+- [added.text](syntax.md#checks-ergo-adds): the `description` and `expression` of the checks Ergo adds.
+
+**[report.policy]** The report MUST have the policy's `description` and `meta` at its top, next to `compliant`. Each is empty text or an empty object when the policy has none, and `null` counts as none.
+
+**[report.policy.wrong]** A policy `description` that isn't text, or a `meta` that isn't an object, makes the `$well_formed` row of every requirement fail, because the policy belongs to all of them, and the report MUST show empty text or an empty object in its place. A `meta` that holds something JSON can't makes the same row fail too, and shows as an empty object. These are a number out of range and a number with more than 15 significant digits ([sentence.value.scalar](syntax.md#values)). The row says which, as `number out of range` or `number with more than 15 significant digits`. This holds for the `meta` of the policy, of a requirement and of a check, and a requirement or a check fails only its own requirement's row.
 
 **[report.keys]** Every object in the report, `meta` and values copied from the input included, has its keys sorted by code point, whatever order the policy or the input wrote them in.
 
-**[report.version]** The report has `ergo` at its top, the version of the spec it follows, like `"ergo": "v0.10-dev"`. That's the version the implementation follows, even when the policy names another or none.
+**[report.version]** The report MUST have `ergo` at its top, holding the version of the spec the implementation follows, even when the policy names another version or none.
 
-**[report.engine]** The report has `engine` at its top, saying which implementation made it: its `name` and `version`, both strings, like `{"name": "ergo-rego", "version": "0.1.0"}`, and nothing else. A name is `ergo-` and the engine, like `ergo-rego` or `ergo-rust`, so the name and version match the engine's release tag, like `rego-v0.3.0` or `rust-v0.1.0`. Apart from `engine`, a report depends only on the policy, the input and the params, so it says nothing about the machine that made it, like the version of OPA, and an implementation reads nothing from that machine: no clock, randomness, network or environment variables.
+**[report.engine]** The report MUST have `engine` at its top, saying which implementation made it, with two fields and nothing else:
+
+| Field     | Holds                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| `name`    | Text made of `ergo-` and the engine, like `ergo-rego` or `ergo-rust`.                                  |
+| `version` | Text, the engine's version. With the name it MUST match the engine's release tag, like `rego-v0.3.0`. |
+
+Apart from `engine`, a report MUST depend only on the policy, the input and the params. So it says nothing about the machine that made it, like the version of OPA, and an implementation MUST read nothing from that machine: no clock, randomness, network or environment variables.
 
 **[report.hash]** The hash of a report is the SHA-256, in lowercase hex, of the report without `engine`, written as [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) says. So the same policy, input, params and spec version give the same hash whichever engine made the report, apart from numbers that a 64-bit float doesn't keep (see [OPEN.md](OPEN.md#numbers-in-a-reports-hash)). An implementation doesn't have to compute it.
 
-**[report.subjects]** The report has `subjects` at its top, with an entry for each subject a requirement uses, by name. That's the subject it names, the subjects that one narrows or reads from, and so on all the way back. A subject no requirement uses isn't listed. An entry has:
+**[report.subjects]** The report MUST have `subjects` at its top, with an entry for each subject a requirement uses, by name. An entry has:
 
-- `description`, the subject's description, or `""` when it has none or it isn't a string
-- `from`, how the subject is found, written as a `from` line: the line itself, printed the same way whatever spaces it was written with. A subject without `from` reads the input field named like it. A `from` that is written wrong, or isn't a string, is `<invalid from>`, even when the line reads and has only a problem like `values of mixed types`. So is the `from` of a subject with `applies_to` or `of`, because those fields said how it was found.
-- `identified_by`, the path of the subject's id, or `its location`, `its position` or `its value` with one space between the words, or `null` when it has none, because the `from` line gives the id or because the subject is written wrong without one ([ids.source](#ids)). A subject that narrows another has the id of the subject at the top of its chain, the one that narrows nothing, also when its `from` is written wrong, even with an `identified_by` of its own. An id that is written wrong is `<invalid identified_by>`. In a loop of subjects that narrow each other no subject is at the top, so a subject in it has `null`, or `<invalid identified_by>` when it has an `identified_by` of its own, which is written wrong on a subject that narrows another.
-- `parts`, every part the subject has, including the ones it keeps from a subject it narrows, by alias. Each is `{"from": ..., "identified_by": ...}`: `from` is the part's path written the way a sentence writes it, so `  dd.b ` is `dd.b` and `x[$params.k]` is `x named by $params.k`, and `identified_by` is the path of the part's id, or `null` when it has none. A part written as one line has no id. A part written wrong is listed as best it can be: `<invalid from>` for a path that can't be read and `<invalid identified_by>` for an id that can't, and a part that is neither a string nor an object has `<invalid from>` and `null`.
+| Field           | Holds                                                                    |
+| --------------- | ------------------------------------------------------------------------ |
+| `description`   | The subject's, or empty text when it has none or it isn't text.          |
+| `from`          | How the subject is found, see [report.subjects.from](#statuses).         |
+| `identified_by` | Where its id comes from, see [report.subjects.identified_by](#statuses). |
+| `parts`         | Its parts, see [report.subjects.parts](#statuses).                       |
 
-A subject that is written wrong still has its entry. A subject whose `from` starts at another subject lists that subject even when the line is written wrong. A `from` that doesn't parse, or isn't a string, lists no other subject.
+A subject that is written wrong still has its entry.
+
+**[report.subjects.listed]** The subjects listed are the one a requirement names, the subjects it narrows or reads from, and so on back to the first. A subject no requirement uses MUST NOT be listed, and a requirement with no subject, or one that isn't in the policy, lists none. A subject whose `from` starts at another subject lists that subject even when the line is written wrong. A `from` that doesn't parse, or isn't text, lists no other subject.
+
+**[report.subjects.from]** `from` is the line printed the same way whatever spaces or form the policy used, with each name and position written as the naming rules of [name.keys](syntax.md#naming-a-path) write them. A subject without `from` reads the input field named like it, and shows that name written as [name.keys](syntax.md#naming-a-path) writes it. A `from` that is written wrong or isn't text, and the `from` of a subject whose chain of subjects loops, shows `<invalid from>`, even when the line reads and has only a problem like mixed types. So does a subject that has `applies_to` or `of`, because those fields said how it was found. Any other unknown field leaves `from` as it is.
+
+**[report.subjects.identified_by]** `identified_by` is the path of the subject's id, or `its location`, `its position` or `its value` with one space between the words, or `null` when the subject has none. A subject that narrows another MUST show the id of the subject at the top of its chain, the one that narrows nothing, also when its own `from` is written wrong and whatever `identified_by` it has itself. An id that is written wrong shows `<invalid identified_by>`. When the subjects it narrows loop, no subject is at the top: it shows `null`, or `<invalid identified_by>` when it has an `identified_by` of its own, which is written wrong on a subject that narrows another ([subjects.narrow.id](#requirements)). A subject that narrows nothing shows `null` when it has no `identified_by`, because its `from` line gives the id or because it is written wrong without one ([ids.source](#ids)).
+
+**[report.subjects.parts]** `parts` lists every part the subject has, the ones it keeps from a subject it narrows included, by alias. Each part has `from`, its path written the way a sentence writes it, so spaces are dropped and a key read with brackets is written with `named by`, and `identified_by`, the path of its id or `null` when it has none. A part written as one line has no id. A part written wrong shows `<invalid from>` for a path that can't be read and `<invalid identified_by>` for an id that can't, and a part that is neither text nor an object shows `<invalid from>` and `null`.
+
+Follows from:
+
+- [name.keys](syntax.md#naming-a-path): how a name is written in `from`.
+- [parts.narrow](#parts): which parts a narrowing subject keeps.
+- [subjects.narrow.id](#requirements): the id of a subject that narrows another.
 
 **[report.causes]** `causes` lists the causes of the rows that would be [violations](#violations) of the requirement, each with `rows`, the number of rows that have it. It counts rows, not subjects, and lists the causes in the order of [causes](#causes), worst first. A requirement that's `met` or `not_applicable` has an empty list.
 

@@ -323,7 +323,8 @@
         "description": "lists its identified_by as its position in the report",
         "rules": [
           "report.subjects",
-          "sentence.id.forms"
+          "sentence.id.forms",
+          "report.subjects.identified_by"
         ],
         "input": {
           "ds": [
