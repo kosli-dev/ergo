@@ -1814,7 +1814,7 @@ Follows from:
 
 **[report.policy]** The report MUST have the policy's `description` and `meta` at its top, next to `compliant`. Each is empty text or an empty object when the policy has none, and `null` counts as none.
 
-**[report.policy.wrong]** A policy `description` that isn't text, or a `meta` that isn't an object, makes the `$well_formed` row of every requirement fail, because the policy belongs to all of them, and the report MUST show empty text or an empty object in its place. A `meta` that holds something JSON can't makes the same row fail too, and shows as an empty object. These are a number out of range and a number with more than 15 significant digits ([sentence.value.scalar](syntax.md#values)). The row says which, as `number out of range` or `number with more than 15 significant digits`. This holds for the `meta` of the policy and of a requirement, and a requirement fails only its own row.
+**[report.policy.wrong]** A policy `description` that isn't text, or a `meta` that isn't an object, makes the `$well_formed` row of every requirement fail, because the policy belongs to all of them, and the report MUST show empty text or an empty object in its place. A `meta` that holds something JSON can't makes the same row fail too, and shows as an empty object. These are a number out of range and a number with more than 15 significant digits ([sentence.value.scalar](syntax.md#values)). The row says which, as `number out of range` or `number with more than 15 significant digits`. A number like that in the `meta` of the policy, of a requirement or of a check makes the row fail, and the report shows `{}` for the `meta` of the policy and of a requirement. A requirement fails only its own row.
 
 **[report.keys]** Every object in the report, `meta` and values copied from the input included, has its keys sorted by code point, whatever order the policy or the input wrote them in.
 
@@ -1825,7 +1825,7 @@ Follows from:
 | Field     | Holds                                                                                                 |
 | --------- | ----------------------------------------------------------------------------------------------------- |
 | `name`    | Text made of `ergo-` and the engine, like `ergo-rego` or `ergo-rust`.                                  |
-| `version` | Text, the engine's version. With the name it SHOULD match the engine's release tag, like `rego-v0.3.0`. |
+| `version` | Text, the engine's version. Both are the engine's own, so they match its release tag, like `rego-v0.3.0`. |
 
 Apart from `engine`, a report MUST depend only on the policy, the input and the params. So it says nothing about the machine that made it, like the version of OPA, and an implementation MUST read nothing from that machine: no clock, randomness, network or environment variables.
 
