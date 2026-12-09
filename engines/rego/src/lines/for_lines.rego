@@ -1484,12 +1484,14 @@ _tally_kept_inputs(check, subj, part) := array.concat(
 	),
 	_merged_inputs(array.concat(
 		array.concat(
-			_conds_named_inputs_but(subj, part.whose, {p | some c in part.whose; some p in _condition_paths(c); _for_alias_path(check, p)}),
-			_named_inputs(subj, [shown | some c in part.whose; some p in _condition_paths(c); shown := _before_alias_name(check, subj, p)]),
+			_conds_named_inputs_but(subj, _tally_all_whose(part), {p | some c in _tally_all_whose(part); some p in _condition_paths(c); _for_alias_path(check, p)}),
+			_named_inputs(subj, [shown | some c in _tally_all_whose(part); some p in _condition_paths(c); shown := _before_alias_name(check, subj, p)]),
 		),
-		_input_ref_inputs(part.whose),
+		_input_ref_inputs(_tally_all_whose(part)),
 	)),
 ) if _tally_named(check, part)
+
+_tally_all_whose(part) := array.concat(part.whose, object.get(part, ["kept", "whose"], []))
 
 _tally_parts(side) := [side] if _basic_form(side) in _tally_forms
 
