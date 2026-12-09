@@ -936,8 +936,13 @@ pub struct Results {
     pub policy_problems: Vec<String>,
 }
 
-fn listed(tried: &[VariationResult], style: Option<&Style>, most: Option<usize>) -> Vec<String> {
-    let every = style.is_some_and(|style| style.show == Show::All);
+fn listed(
+    tried: &[VariationResult],
+    style: Option<&Style>,
+    plain_show: Show,
+    most: Option<usize>,
+) -> Vec<String> {
+    let every = style.map_or(plain_show, |style| style.show) == Show::All;
     let picked: Vec<&VariationResult> = tried
         .iter()
         .filter(|one| every || !one.problems.is_empty())
@@ -1500,6 +1505,16 @@ fn policy_text(found: &Results, style: Option<&Style>) -> (String, u8) {
 
 /// The text [results_styled] writes for `found`, with the exit code.
 pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>) -> (String, u8) {
+    results_text_shown(found, style, Show::Failed, most)
+}
+
+/// Like [results_text], with the `show` that plain output takes: with no `style`, [Show::All] lists the variations of an example that passed too. A `style` brings its own `show`.
+pub fn results_text_shown(
+    found: &Results,
+    style: Option<&Style>,
+    plain_show: Show,
+    most: Option<usize>,
+) -> (String, u8) {
     if !found.policy_problems.is_empty() {
         return policy_text(found, style);
     }
@@ -1508,11 +1523,16 @@ pub fn results_text(found: &Results, style: Option<&Style>, most: Option<usize>)
         let lines: Vec<String> = example
             .variations
             .as_deref()
-            .map(|tried| listed(tried, style, most))
+            .map(|tried| listed(tried, style, plain_show, most))
             .unwrap_or_default();
         if example.passed {
             match style {
-                None => text.push_str(&format!("passed: {}\n", example.name)),
+                None => {
+                    text.push_str(&format!("passed: {}\n", example.name));
+                    lines
+                        .iter()
+                        .for_each(|line| text.push_str(&format!("{line}\n")));
+                }
                 Some(style) if style.show == Show::All => {
                     text.push_str(&format!(
                         "{}\n",

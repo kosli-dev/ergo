@@ -1052,3 +1052,26 @@ fn engine_rego_refuses_a_path_of_ergo_rego_with_a_colon_before_running_opa() {
     );
     assert_eq!(std::fs::read_to_string(&ran).unwrap(), "");
 }
+
+#[test]
+fn engine_rego_with_show_all_lists_the_variations_of_a_passing_example_piped_as_the_rust_engine_does()
+ {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file("same-show-all", "policy.yaml", VARIED);
+    let rust = text(run(&args(&["test", "--show", "all", &policy])));
+    let (rego, code) = text(run_in(
+        &args(&["test", "--show", "all", "--engine", "rego", &policy]),
+        &with_rego(&ergo_rego),
+    ));
+    let (first, rest) = rego.split_once('\n').unwrap();
+    assert!(first.starts_with("engine: ergo-rego "), "{rego}");
+    assert_eq!(rust, (rest.to_string(), code));
+    assert!(
+        rust.0
+            .contains("passed: an approver other than the author is fine\n  deployments[0]."),
+        "{}",
+        rust.0
+    );
+}

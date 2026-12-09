@@ -65,7 +65,7 @@ fn help_says_what_max_count_caps_and_that_only_test_takes_it() {
     let usage = ergo_policy_cli::USAGE;
     for needle in [
         "ergo test <policy file> [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never]",
-        "\nUnder a failed example with a when line, test lists the variations that\nbroke it, the first 3, then \"and N more\". With --show all on a terminal it\nlists every variation. --max-count <N|all> says how many, and only test\ntakes it.\n",
+        "\nUnder a failed example with a when line, test lists the variations that\nbroke it, the first 3, then \"and N more\". With --show all it\nlists every variation, piped too. --max-count <N|all> says how many, and only test\ntakes it.\n",
     ] {
         assert!(usage.contains(needle), "{usage}");
     }

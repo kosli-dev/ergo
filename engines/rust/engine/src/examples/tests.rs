@@ -31,7 +31,7 @@ fn style(show: Show) -> Style {
 fn the_variations_that_broke_an_example_are_listed_in_order_each_with_everything_that_did_not_agree()
  {
     assert_eq!(
-        listed(&five(), None, Some(3)),
+        listed(&five(), None, Show::Failed, Some(3)),
         [
             "  xs is now 1",
             "    the report says a",
@@ -48,21 +48,21 @@ fn the_variations_that_broke_an_example_are_listed_in_order_each_with_everything
 #[test]
 fn and_n_more_counts_every_variation_that_broke_the_example_and_is_not_listed() {
     assert_eq!(
-        listed(&five(), None, Some(1)),
+        listed(&five(), None, Show::Failed, Some(1)),
         ["  xs is now 1", "    the report says a", "  and 3 more"]
     );
-    assert_eq!(listed(&five(), None, None).len(), 9);
-    assert_eq!(listed(&five(), None, Some(4)).len(), 9);
+    assert_eq!(listed(&five(), None, Show::Failed, None).len(), 9);
+    assert_eq!(listed(&five(), None, Show::Failed, Some(4)).len(), 9);
 }
 
 #[test]
 fn on_a_terminal_each_variation_is_marked_and_show_all_lists_the_ones_that_agree_too() {
     assert_eq!(
-        listed(&five(), Some(&style(Show::Failed)), Some(1)),
+        listed(&five(), Some(&style(Show::Failed)), Show::Failed, Some(1)),
         ["  ✗ xs is now 1", "    the report says a", "  and 3 more"]
     );
     assert_eq!(
-        listed(&five(), Some(&style(Show::All)), Some(2)),
+        listed(&five(), Some(&style(Show::All)), Show::Failed, Some(2)),
         [
             "  ✗ xs is now 1",
             "    the report says a",
@@ -76,7 +76,7 @@ fn on_a_terminal_each_variation_is_marked_and_show_all_lists_the_ones_that_agree
 fn a_variation_and_what_did_not_agree_are_escaped_on_a_terminal() {
     let odd = vec![tried("xs is now \"\u{1b}\"", &["the report says \u{1b}"])];
     assert_eq!(
-        listed(&odd, Some(&style(Show::Failed)), Some(3)),
+        listed(&odd, Some(&style(Show::Failed)), Show::Failed, Some(3)),
         ["  ✗ xs is now \"\\u{1b}\"", "    the report says \\u{1b}"]
     );
 }
@@ -84,10 +84,10 @@ fn a_variation_and_what_did_not_agree_are_escaped_on_a_terminal() {
 #[test]
 fn an_example_whose_variations_all_agree_lists_none_unless_show_is_all() {
     let agreed = vec![tried("xs is now 1", &[]), tried("xs is now 2", &[])];
-    assert!(listed(&agreed, None, Some(3)).is_empty());
-    assert!(listed(&agreed, Some(&style(Show::Failed)), Some(3)).is_empty());
+    assert!(listed(&agreed, None, Show::Failed, Some(3)).is_empty());
+    assert!(listed(&agreed, Some(&style(Show::Failed)), Show::Failed, Some(3)).is_empty());
     assert_eq!(
-        listed(&agreed, Some(&style(Show::All)), Some(3)),
+        listed(&agreed, Some(&style(Show::All)), Show::Failed, Some(3)),
         ["  ✓ xs is now 1", "  ✓ xs is now 2"]
     );
 }
@@ -2601,4 +2601,40 @@ fn show_failed_does_not_name_the_input_of_an_example_that_passed() {
     policy["tests"]["examples"][0]["input"] = json!("two deployments");
     let (text, _) = text_of(&policy, Some(&style(Show::Failed)), Some(3));
     assert_eq!(text, "∴ 2 examples: 2 passed, 0 failed\n");
+}
+
+fn staying_approver_policy() -> Value {
+    cli_policy(json!([vary_examples()[1].clone()]))
+}
+
+fn shown_text(show: Show, most: Option<usize>) -> (String, u8) {
+    let policy = staying_approver_policy();
+    let examples = read(&policy, true).unwrap();
+    let reports: Vec<Value> = runs(&examples)
+        .iter()
+        .map(|e| crate::report(&e.input, &policy, &e.params))
+        .collect();
+    let found = data(&policy, &examples, Vary::None, &reports);
+    results_text_shown(&found, None, show, most)
+}
+
+#[test]
+fn plain_output_with_show_all_lists_the_variations_of_a_passing_example_in_the_order_they_are_made()
+{
+    let (text, _) = shown_text(Show::All, Some(3));
+    assert!(
+        text.starts_with(
+            "passed: an approver that stays holds\n  deployments[0].author is now \"zed\"\nmissing:"
+        ),
+        "{text}"
+    );
+}
+
+#[test]
+fn plain_output_with_show_failed_lists_no_variation_of_a_passing_example() {
+    let (text, _) = shown_text(Show::Failed, Some(3));
+    assert!(
+        text.starts_with("passed: an approver that stays holds\nmissing:"),
+        "{text}"
+    );
 }

@@ -162,8 +162,52 @@ fn max_count_says_how_many_variations_are_listed_and_and_n_more_counts_the_rest(
 }
 
 #[test]
-fn piped_output_lists_only_the_variations_that_broke_an_example_whatever_show_says() {
-    assert_eq!(text(&["--show", "all"], &piped()), text(&[], &piped()));
+fn piped_output_lists_only_the_variations_that_broke_an_example_unless_show_is_all() {
+    assert_eq!(text(&["--show", "failed"], &piped()), text(&[], &piped()));
+}
+
+#[test]
+fn piped_show_all_lists_the_variations_that_agree_under_a_passing_example_in_the_order_they_are_made()
+ {
+    let out = passing_text(&["--show", "all"]);
+    assert!(
+        out.starts_with(
+            "passed: the author may approve too\n  deployments[0].approvers is now [\"ann\", \"bob\", \"cat\", \"dan\", \"eve\"]\n  deployments[0].approvers is now [\"bob\", \"ann\", \"cat\", \"dan\", \"eve\"]\n  deployments[0].approvers is now [\"bob\", \"cat\", \"ann\", \"dan\", \"eve\"]\n  and 2 more\npassed: "
+        ),
+        "{out}"
+    );
+    let default = passing_text(&[]);
+    assert!(
+        default.starts_with("passed: the author may approve too\npassed: "),
+        "{default}"
+    );
+    let capped = passing_text(&["--show", "all", "--max-count", "1"]);
+    assert!(
+        capped.starts_with(
+            "passed: the author may approve too\n  deployments[0].approvers is now [\"ann\", \"bob\", \"cat\", \"dan\", \"eve\"]\n  and 4 more\npassed: "
+        ),
+        "{capped}"
+    );
+}
+
+fn passing_text(extra: &[&str]) -> String {
+    let policy = POLICY.replace("every approvers as approver", "some approvers as approver");
+    let dir = std::env::temp_dir().join(format!(
+        "ergo-policy-cli-variations-shown-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::SeqCst)
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("policy.yaml");
+    fs::write(&path, policy.replace("{{spec}}", SPEC)).unwrap();
+    let mut all = vec!["test".to_string(), path.to_string_lossy().into_owned()];
+    all.extend(extra.iter().map(|a| a.to_string()));
+    let result = run_with(&all, &Environment::default(), &piped());
+    let _ = fs::remove_dir_all(&dir);
+    match result {
+        Ok(Outcome::Print(text) | Outcome::PrintAndFail(text, _)) => text,
+        other => panic!("{other:?}"),
+    }
 }
 
 #[test]

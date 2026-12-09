@@ -154,8 +154,8 @@ passed, and fails. An example acknowledges a finding when its when line makes
 the same kind of change at the same place and its outcome covers the row.
 
 Under a failed example with a when line, test lists the variations that
-broke it, the first 3, then \"and N more\". With --show all on a terminal it
-lists every variation. --max-count <N|all> says how many, and only test
+broke it, the first 3, then \"and N more\". With --show all it
+lists every variation, piped too. --max-count <N|all> says how many, and only test
 takes it.
 
 --format pretty prints the failed requirements first, with their
@@ -372,7 +372,8 @@ fn test_on(
     let styled = (terminal.stdout || options.color == pretty::Color::Always)
         .then(|| terminal.style(options.color, options.show));
     let found = examples::data_from(&policy, &examples, &reports, &changes, &parts);
-    let (text, code) = examples::results_text(&found, styled.as_ref(), options.max_count);
+    let (text, code) =
+        examples::results_text_shown(&found, styled.as_ref(), options.show, options.max_count);
     let text = format!("{engine}{text}");
     Ok(match code {
         0 => Outcome::Print(text),
