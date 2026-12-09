@@ -1446,14 +1446,9 @@ _tally_named(check, side) if {
 
 _tally_named(check, side) if {
 	some t in _tally_parts(side)
-	some c in t.whose
+	some c in _tally_all_whose(t)
 	some p in _condition_paths(c)
 	_for_alias_path(check, p)
-}
-
-_tally_named(check, side) if {
-	some t in _tally_parts(side)
-	_tally_kept_named(check, t)
 }
 
 _tally_kept_named(check, t) if {
