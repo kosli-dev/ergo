@@ -250,6 +250,21 @@ pub fn data(policy: &Value, examples: &[Example]) -> Value {
     json!({"ergo_cli_test": {"policy": policy, "examples": examples}})
 }
 
+/// The query `opa eval` runs for the parts of `ergo test`.
+pub const PARTS_QUERY: &str = "";
+
+/// The data `opa` reads for [PARTS_QUERY].
+pub fn parts_data(groups: &[(&Value, &[Example])]) -> Value {
+    let _ = groups;
+    Value::Null
+}
+
+/// Reads what `opa` printed for [PARTS_QUERY].
+pub fn part_reports(printed: &str, counts: &[usize]) -> Result<Vec<Vec<Value>>, String> {
+    let _ = (printed, counts);
+    Err(String::new())
+}
+
 fn report_problem(value: &Value, subject: &str, prefix: &str) -> Option<String> {
     if !value.is_object() {
         return Some(format!("{subject} isn't an object"));
