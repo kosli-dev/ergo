@@ -1037,25 +1037,18 @@ _for_cause(c, subj) := e.cause if {
 	_node_param_broken(c)
 } else := _assertion_cause(c, subj, "")
 
-_for_read(c, subj) := _with_key_fields(subj, c, [_unfit_alias_root(i, unfit) | some i in e.inputs]) if {
+_for_read(c, subj) := _with_key_fields(subj, c, [object.union(i, {"ergo/outcome": "unusable" | i.name in unfit; i.value != null}) | some i in e.inputs]) if {
 	_derived_once(c)
 	e := _derived_eval(c, subj)
-	unfit := _whose_unfit_alias_roots(subj, c)
+	unfit := {_input_name(p) |
+		some side in _derived_sides(c)
+		some y in _tally_parts(side)
+		some w in array.concat(y.whose, object.get(y, ["kept", "whose"], []))
+		some p in _condition_paths(w)
+		_alias_start(p)
+		_root_kind(subj, w, p)
+	}
 } else := _with_key_fields(subj, c, _assertion_inputs(subj, c))
-
-_whose_unfit_alias_roots(subj, c) := {_input_name(p) |
-	some side in _derived_sides(c)
-	some y in _tally_parts(side)
-	some w in _tally_all_whose(y)
-	some p in _condition_paths(w)
-	_alias_start(p)
-	_root_kind(subj, w, p)
-}
-
-_unfit_alias_root(i, unfit) := object.union(i, {"ergo/outcome": "unusable"}) if {
-	i.name in unfit
-	i.value != null
-} else := i
 
 _for_merge_lines(_, "satisfied", _) := []
 
@@ -1461,13 +1454,7 @@ _tally_named(check, side) if {
 
 _tally_named(check, side) if {
 	some t in _tally_parts(side)
-	some c in _tally_all_whose(t)
-	some p in _condition_paths(c)
-	_for_alias_path(check, p)
-}
-
-_tally_kept_named(check, t) if {
-	some c in t.kept.whose
+	some c in array.concat(t.whose, object.get(t, ["kept", "whose"], []))
 	some p in _condition_paths(c)
 	_for_alias_path(check, p)
 }
@@ -1481,7 +1468,11 @@ _tally_field_aliased(t) if t.kept.path == t[_basic_form(t)]
 
 _tally_shown_list(check, t, part) := t.listed if _tally_field_aliased(part)
 
-else := t.listed if _tally_kept_named(check, part)
+else := t.listed if {
+	some c in part.kept.whose
+	some p in _condition_paths(c)
+	_for_alias_path(check, p)
+}
 
 else := t
 
@@ -1494,14 +1485,15 @@ _tally_kept_inputs(check, subj, part) := array.concat(
 	),
 	_merged_inputs(array.concat(
 		array.concat(
-			_conds_named_inputs_but(subj, _tally_all_whose(part), {p | some c in _tally_all_whose(part); some p in _condition_paths(c); _for_alias_path(check, p)}),
-			_named_inputs(subj, [shown | some c in _tally_all_whose(part); some p in _condition_paths(c); shown := _before_alias_name(check, subj, p)]),
+			_conds_named_inputs_but(subj, whose, {p | some c in whose; some p in _condition_paths(c); _for_alias_path(check, p)}),
+			_named_inputs(subj, [shown | some c in whose; some p in _condition_paths(c); shown := _before_alias_name(check, subj, p)]),
 		),
-		_input_ref_inputs(_tally_all_whose(part)),
+		_input_ref_inputs(whose),
 	)),
-) if _tally_named(check, part)
-
-_tally_all_whose(part) := array.concat(part.whose, object.get(part, ["kept", "whose"], []))
+) if {
+	_tally_named(check, part)
+	whose := array.concat(part.whose, object.get(part, ["kept", "whose"], []))
+}
 
 _tally_parts(side) := [side] if _basic_form(side) in _tally_forms
 
