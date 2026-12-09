@@ -361,9 +361,35 @@ fn test_on(
     };
     let mut parts = Vec::new();
     let third = examples::part_runs(&policy, &examples, &reports);
-    for group in third.chunk_by(|one, other| one.part == other.part) {
-        let runs: Vec<examples::Example> = group.iter().map(|one| one.run.clone()).collect();
-        parts.extend(build_on(&group[0].policy, &runs)?);
+    let groups: Vec<(&serde_json::Value, Vec<examples::Example>)> = third
+        .chunk_by(|one, other| one.part == other.part)
+        .map(|group| {
+            let runs = group.iter().map(|one| one.run.clone()).collect();
+            (&group[0].policy, runs)
+        })
+        .collect();
+    match &ergo_rego {
+        None => {
+            for (part_policy, runs) in &groups {
+                parts.extend(build_on(part_policy, runs)?);
+            }
+        }
+        Some(_) if groups.is_empty() => {}
+        Some(ergo_rego) => {
+            let opa = environment.opa.as_deref().unwrap_or(OsStr::new("opa"));
+            let given: Vec<(&serde_json::Value, &[examples::Example])> = groups
+                .iter()
+                .map(|(part_policy, runs)| (*part_policy, runs.as_slice()))
+                .collect();
+            let built = opa::run_parts(opa, ergo_rego, &given).map_err(Failure::Engine)?;
+            parts = built.into_iter().flatten().collect();
+            if let Some(problem) = parts.iter().find_map(opa::unsupported_spec) {
+                return Err(Failure::Engine(format!(
+                    "the ergo.rego at {ergo_rego} refuses {}: {problem}",
+                    files::name("policy", &options.policy)
+                )));
+            }
+        }
     }
     let engine = match &ergo_rego {
         None => String::new(),

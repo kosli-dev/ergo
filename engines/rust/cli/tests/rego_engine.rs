@@ -43,6 +43,55 @@ fn opa_reads_the_policy_and_each_example_input_and_params_from_one_data_file() {
 }
 
 #[test]
+fn opa_reads_each_part_policy_and_its_examples_from_one_data_file_and_compiles_each_once() {
+    let one = json!({"ergo_spec": "v0", "requirements": {"a": {}}});
+    let other = json!({"ergo_spec": "v0", "requirements": {"b": {}}});
+    let first = [example("a", json!({"n": 1.50}), json!({}))];
+    let second = [
+        example("b", json!([]), json!({"p": true})),
+        example("c", json!({}), json!({})),
+    ];
+    assert_eq!(
+        opa::parts_data(&[(&one, &first[..]), (&other, &second[..])]),
+        json!({"ergo_cli_test": {"parts": [
+            {"policy": one, "examples": [{"input": {"n": 1.50}, "params": {}}]},
+            {"policy": other, "examples": [
+                {"input": [], "params": {"p": true}},
+                {"input": {}, "params": {}},
+            ]},
+        ]}})
+    );
+    assert_eq!(
+        opa::PARTS_QUERY,
+        "[reports | some i; part := data.ergo_cli_test.parts[i]; compiled := data.ergo.compile(part.policy); reports := [data.ergo.report(e.input, compiled, e.params) | e := part.examples[_]]]"
+    );
+}
+
+#[test]
+fn opa_output_for_the_parts_is_read_as_one_list_of_reports_per_part_or_refused() {
+    let engine = json!({"name": "ergo-rego", "version": "1.0.0"});
+    let one = report(engine.clone(), json!([]));
+    let printed = format!("[[{one}], [{one}, {one}]]\n");
+    assert_eq!(
+        opa::part_reports(&printed, &[1, 2]),
+        Ok(vec![vec![one.clone()], vec![one.clone(), one.clone()]])
+    );
+    for (printed, counts) in [
+        ("", vec![1]),
+        ("[]", vec![1]),
+        ("[[]]", vec![1]),
+        ("[[1]]", vec![1]),
+        ("{}", vec![0]),
+    ] {
+        assert!(
+            opa::part_reports(printed, &counts).is_err(),
+            "{printed} {counts:?}"
+        );
+    }
+    assert_eq!(opa::part_reports("[]", &[]), Ok(vec![]));
+}
+
+#[test]
 fn opa_output_is_read_as_one_report_per_example_or_refused() {
     let engine = json!({"name": "ergo-rego", "version": "1.0.0"});
     let one = report(engine.clone(), json!([]));
@@ -749,6 +798,50 @@ tests:
         }
         other => panic!("{other:?}"),
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn engine_rego_runs_opa_once_for_the_examples_and_once_for_all_the_parts() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file(
+        "parts-one-eval",
+        "policy.yaml",
+        r#"ergo_spec: {{spec}}
+subjects:
+  d: {from: ds, identified_by: id}
+requirements:
+  r:
+    subject: d
+    checks:
+      c:
+        assert: [x is true, y is true]
+      t:
+        any_of:
+          one: p is true
+          two: q is true
+tests:
+  examples:
+    - name: all decide
+      input: {ds: [{id: 1, x: true, y: false, p: true, q: false}]}
+      outcome: [{r: ["d 1 fails c", "d 1 passes t"]}]
+"#,
+    );
+    let count = file("parts-one-eval", "count", "");
+    let opa = fake_opa(
+        "parts-one-eval",
+        &format!("echo x >> {count}\nexec opa \"$@\"\n"),
+    );
+    let (rego, rego_code) = text(run_in(
+        &args(&["test", "--engine", "rego", "--vary", "none", &policy]),
+        &with_opa(&ergo_rego, opa),
+    ));
+    assert_eq!(std::fs::read_to_string(&count).unwrap().lines().count(), 2);
+    let (rust, rust_code) = text(run(&args(&["test", "--vary", "none", &policy])));
+    assert_eq!(rego.split_once('\n').unwrap().1, rust);
+    assert_eq!(rego_code, rust_code);
 }
 
 #[cfg(unix)]
