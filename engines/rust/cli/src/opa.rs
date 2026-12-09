@@ -238,7 +238,7 @@ fn write_private(path: &std::path::Path, text: &str) -> std::io::Result<()> {
     options.open(path)?.write_all(text.as_bytes())
 }
 
-/// The query `opa eval` runs for `ergo test`: it compiles the policy once with `ergo.compile`, an entry point whose output OPA.md says only works with the ergo.rego that made it, and builds one report per example with `ergo.report`. It is the only place the CLI uses `ergo.compile`.
+/// The query `opa eval` runs for `ergo test`: it compiles the policy once with `ergo.compile`, an entry point whose output OPA.md says only works with the ergo.rego that made it, and builds one report per example with `ergo.report`. The CLI uses `ergo.compile` only in this and in [PARTS_QUERY].
 pub const QUERY: &str = "[reports | compiled := data.ergo.compile(data.ergo_cli_test.policy); reports := [data.ergo.report(e.input, compiled, e.params) | e := data.ergo_cli_test.examples[_]]][0]";
 
 /// The data `opa` reads for [QUERY]: the policy, and each example's input and params in order, under `ergo_cli_test`.
@@ -250,7 +250,7 @@ pub fn data(policy: &Value, examples: &[Example]) -> Value {
     json!({"ergo_cli_test": {"policy": policy, "examples": examples}})
 }
 
-/// The query `opa eval` runs for the parts of `ergo test`: for each part, in order, it compiles the part's policy with `ergo.compile` and builds one report per example with `ergo.report`, so `ergo.rego` is compiled once for all of them. Like [QUERY], it uses `ergo.compile`, whose output OPA.md says only works with the ergo.rego that made it.
+/// The query `opa eval` runs for the parts of `ergo test`: for each part, in order, it compiles the part's policy with `ergo.compile` and builds one report per example with `ergo.report`, so `ergo.rego` is compiled once for all of them. The CLI uses `ergo.compile` only in this and in [QUERY], and its output OPA.md says only works with the ergo.rego that made it.
 pub const PARTS_QUERY: &str = "[reports | some i; part := data.ergo_cli_test.parts[i]; compiled := data.ergo.compile(part.policy); reports := [data.ergo.report(e.input, compiled, e.params) | e := part.examples[_]]]";
 
 /// The data `opa` reads for [PARTS_QUERY]: each part's policy, and each example's input and params in order, under `ergo_cli_test`.

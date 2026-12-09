@@ -834,11 +834,14 @@ tests:
         "parts-one-eval",
         &format!("echo x >> {count}\nexec opa \"$@\"\n"),
     );
-    let _ = text(run_in(
+    let (rego, rego_code) = text(run_in(
         &args(&["test", "--engine", "rego", "--vary", "none", &policy]),
         &with_opa(&ergo_rego, opa),
     ));
     assert_eq!(std::fs::read_to_string(&count).unwrap().lines().count(), 2);
+    let (rust, rust_code) = text(run(&args(&["test", "--vary", "none", &policy])));
+    assert_eq!(rego.split_once('\n').unwrap().1, rust);
+    assert_eq!(rego_code, rust_code);
 }
 
 #[cfg(unix)]
