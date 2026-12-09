@@ -3796,7 +3796,7 @@ pub(crate) fn nested_checks(check: &Check) -> Vec<&Check> {
                 if let Side::Derived(derived) = side {
                     for term in &derived.terms {
                         if let Term::Counted(counted) = term {
-                            for inner in &counted.whose {
+                            for inner in super::tally::all_whose(counted) {
                                 out.extend(nested_checks(inner));
                             }
                         }
