@@ -845,6 +845,53 @@ tests:
 }
 
 #[cfg(unix)]
+#[test]
+fn engine_rego_runs_opa_once_for_the_examples_and_once_for_the_variations_and_all_the_parts() {
+    let Some(ergo_rego) = built_ergo_rego() else {
+        return;
+    };
+    let policy = file(
+        "vary-one-eval",
+        "policy.yaml",
+        r#"ergo_spec: {{spec}}
+subjects:
+  d: {from: ds, identified_by: id}
+requirements:
+  r:
+    subject: d
+    checks:
+      c:
+        assert: [x is true, y is true]
+      t:
+        any_of:
+          one: p is true
+          two: q is true
+tests:
+  examples:
+    - name: all decide
+      input: {ds: [{id: 1, x: true, y: true, p: true, q: false}]}
+      for: every ds as d
+      when: d.z appears as 1
+      outcome: [{r: ["d 1 passes c", "d 1 passes t"]}]
+"#,
+    );
+    let count = file("vary-one-eval", "count", "");
+    let opa = fake_opa(
+        "vary-one-eval",
+        &format!("echo x >> {count}\nexec opa \"$@\"\n"),
+    );
+    let (rego, rego_code) = text(run_in(
+        &args(&["test", "--engine", "rego", "--show", "all", &policy]),
+        &with_opa(&ergo_rego, opa),
+    ));
+    assert_eq!(std::fs::read_to_string(&count).unwrap().lines().count(), 2);
+    let (rust, rust_code) = text(run(&args(&["test", "--show", "all", &policy])));
+    assert!(rust.contains("is now"), "{rust}");
+    assert_eq!(rego.split_once('\n').unwrap().1, rust);
+    assert_eq!(rego_code, rust_code);
+}
+
+#[cfg(unix)]
 fn with_opa(ergo_rego: &str, opa: std::ffi::OsString) -> Environment {
     Environment {
         ergo_rego: Some(ergo_rego.to_string()),
