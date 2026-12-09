@@ -250,19 +250,74 @@ pub fn data(policy: &Value, examples: &[Example]) -> Value {
     json!({"ergo_cli_test": {"policy": policy, "examples": examples}})
 }
 
-/// The query `opa eval` runs for the parts of `ergo test`.
-pub const PARTS_QUERY: &str = "";
+/// The query `opa eval` runs for the parts of `ergo test`: for each part, in order, it compiles the part's policy with `ergo.compile` and builds one report per example with `ergo.report`, so `ergo.rego` is compiled once for all of them. Like [QUERY], it uses `ergo.compile`, whose output OPA.md says only works with the ergo.rego that made it.
+pub const PARTS_QUERY: &str = "[reports | some i; part := data.ergo_cli_test.parts[i]; compiled := data.ergo.compile(part.policy); reports := [data.ergo.report(e.input, compiled, e.params) | e := part.examples[_]]]";
 
-/// The data `opa` reads for [PARTS_QUERY].
+/// The data `opa` reads for [PARTS_QUERY]: each part's policy, and each example's input and params in order, under `ergo_cli_test`.
 pub fn parts_data(groups: &[(&Value, &[Example])]) -> Value {
-    let _ = groups;
-    Value::Null
+    let parts: Vec<Value> = groups
+        .iter()
+        .map(|(policy, examples)| {
+            let examples: Vec<Value> = examples
+                .iter()
+                .map(|e| json!({"input": e.input, "params": e.params}))
+                .collect();
+            json!({"policy": policy, "examples": examples})
+        })
+        .collect();
+    json!({"ergo_cli_test": {"parts": parts}})
 }
 
-/// Reads what `opa` printed for [PARTS_QUERY].
+/// Reads what `opa eval --format raw` printed for [PARTS_QUERY] as one list of reports per part, with `counts[i]` reports in part `i`, or says why it can't.
 pub fn part_reports(printed: &str, counts: &[usize]) -> Result<Vec<Vec<Value>>, String> {
-    let _ = (printed, counts);
-    Err(String::new())
+    let wrong = || {
+        format!(
+            "opa printed something that isn't a list of reports for each of the {} parts",
+            counts.len()
+        )
+    };
+    let Ok(Value::Array(parts)) = serde_json::from_str::<Value>(printed) else {
+        return Err(wrong());
+    };
+    if parts.len() != counts.len() {
+        return Err(wrong());
+    }
+    let mut found = Vec::new();
+    for (part, count) in parts.into_iter().zip(counts) {
+        let Value::Array(reports) = part else {
+            return Err(wrong());
+        };
+        if reports.len() != *count {
+            return Err(wrong());
+        }
+        for (i, report) in reports.iter().enumerate() {
+            let subject = format!("report {}", i + 1);
+            if let Some(problem) = report_problem(report, &subject, &format!("{subject}: ")) {
+                return Err(format!("{}: {problem}", wrong()));
+            }
+        }
+        found.push(reports);
+    }
+    Ok(found)
+}
+
+/// Builds the reports of every part with the `ergo.rego` at `ergo_rego`, one list per part in order, by running `opa` once on [PARTS_QUERY] with [parts_data], or says why it can't.
+pub fn run_parts(
+    opa: &OsStr,
+    ergo_rego: &str,
+    groups: &[(&Value, &[Example])],
+) -> Result<Vec<Vec<Value>>, String> {
+    let printed = eval(
+        opa,
+        ergo_rego,
+        &parts_data(groups),
+        PARTS_QUERY,
+        "test",
+        &["ergo.compile", "ergo.report"],
+    )?;
+    let counts: Vec<usize> = groups.iter().map(|(_, examples)| examples.len()).collect();
+    part_reports(&printed, &counts)
+        .map_err(|problem| format!("{problem}, with ergo.rego at {ergo_rego}"))
 }
 
 fn report_problem(value: &Value, subject: &str, prefix: &str) -> Option<String> {
