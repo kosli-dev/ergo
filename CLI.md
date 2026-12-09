@@ -621,7 +621,7 @@ On a terminal, or with `--color always`, `ergo test` marks its lines as [`--form
 ∴ 2 examples: 2 passed, 0 failed
 ```
 
-`--color always` gives the marked form even when stdout isn't a terminal. On a terminal, `--color never` keeps the glyph marks and only drops the colour, since the glyphs depend on the locale and the colour on `--color` and `NO_COLOR`. When stdout isn't a terminal and `--color always` isn't given, which is a pipe, a file or a CI log, the output is the plain lines above, `passed:`, `failed:`, `missing:` and `2 examples: 2 passed, 0 failed`, word for word, whatever `--show` says. The exit codes don't change.
+`--color always` gives the marked form even when stdout isn't a terminal. On a terminal, `--color never` keeps the glyph marks and only drops the colour, since the glyphs depend on the locale and the colour on `--color` and `NO_COLOR`. When stdout isn't a terminal and `--color always` isn't given, which is a pipe, a file or a CI log, the output is the plain lines above, `passed:`, `failed:`, `missing:` and `2 examples: 2 passed, 0 failed`, word for word. With `--show all`, it also lists each variation of a passing example under it, as it does for a failed one, and [`--max-count`](#run-a-policy) caps them. The exit codes don't change.
 
 A line covers its check, so every failure of that check must be listed. If the first example's `d2` had `approver: ""` and the example listed only `d1`, it would fail, and `ergo test` shows its lines next to the report's:
 
