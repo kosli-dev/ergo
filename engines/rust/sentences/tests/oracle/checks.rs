@@ -13291,6 +13291,93 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of $input.tests whose kind is d.k is 1",
+        "count of $input.tests whose kind equals d.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of $params.tests whose kind is d.k is 1",
+        "count of $params.tests whose kind equals d.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of d.xs plus sum of d.ys.v is 3",
+        "count of d.xs plus sum of d.ys.v is 3",
+        &[],
+        &[],
+    ),
+    ("count of d.xs.v is 1", "count of d.xs.v is 1", &[], &[]),
+    ("count of d.xs.v is 2", "count of d.xs.v is 2", &[], &[]),
+    (
+        "count of d.xs.v that is at least 2 is 1",
+        "count of d.xs.v that is at least 2 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct d.xs.v is 2",
+        "count of distinct d.xs.v is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct n of tests whose kind is d.k is 1",
+        "count of distinct n of tests whose kind equals d.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of n of tests whose kind is d.k is 1",
+        "count of n of tests whose kind equals d.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose kind is d.k is 1",
+        "count of tests whose kind equals d.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose n is at least d.min is 1",
+        "count of tests whose n is at least d.min is 1",
+        &[],
+        &[],
+    ),
+    (
+        "d.n plus count of d.xs is 3",
+        "d.n plus count of d.xs is 3",
+        &[],
+        &[],
+    ),
+    ("sum of d.xs.v is 3", "sum of d.xs.v is 3", &[], &[]),
+    (
+        "sum of d.xs.v that is at least 2 is 5",
+        "sum of d.xs.v that is at least 2 is 5",
+        &[],
+        &[],
+    ),
+    (
+        "sum of distinct d.xs.v is 3",
+        "sum of distinct d.xs.v is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of distinct n of tests whose kind is d.k is 1",
+        "sum of distinct n of tests whose kind equals d.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of tests whose kind is d.k is 1",
+        "sum of n of tests whose kind equals d.k is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18432,6 +18519,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs as x, every envs, if any, as d",
         "every xs as x, every envs, if any, as d",
+        &[],
+        &[],
+    ),
+    (
+        "every $params.envs as d",
+        "every $params.envs as d",
         &[],
         &[],
     ),

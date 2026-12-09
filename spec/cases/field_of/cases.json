@@ -62689,5 +62689,528 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sum of a field in front of a list with a whose that reads a for alias on the right, under a for line whose list is empty, fails as value on the empty list and never reads the alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of n of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty, so no item reads the alias and the check fails as value with envs is []",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "for.roots",
+          "sentence.for.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/envs"
+                    ],
+                    "name": "envs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "envs is []",
+                "name": "envs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "envs is []",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field in front of a list with a whose that reads a for alias on the right reads the alias once for each item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of n of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is unit, so only the unit test is kept and the sum is 1",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "tally.sum",
+          "tally.field"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a field in front of a list with a whose that reads a for alias on the right reads the alias once for each item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of n of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is unit, so only the unit test is kept and the check counts the one value the kept test has",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "tally.count",
+          "tally.field"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of distinct of a field in front of a list with a whose that reads a for alias on the right reads the alias once for each item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of distinct n of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is unit, so only the unit test is kept and the check counts the one value once",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "tally.distinct",
+          "tally.field"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of distinct of a field in front of a list with a whose that reads a for alias on the right reads the alias once for each item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of distinct n of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is unit, so only the unit test is kept and the check adds the one value once",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "tally.distinct",
+          "tally.field"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
