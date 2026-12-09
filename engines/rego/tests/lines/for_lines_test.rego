@@ -593,6 +593,18 @@ test_a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_only_the_who
 	}
 }
 
+test_a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_the_input_its_whose_reads_too if {
+	subj := {"envs": [{"k": "unit"}], "tests": [{"kind": "unit", "n": 1, "v": 3}]}
+	every sentence in [
+		"count of n of tests whose kind is d.k and whose v is at least $input.min is 1",
+		"sum of n of tests whose kind is d.k and whose v is at least $input.min is 1",
+	] {
+		check := ergo._s_written_check({"for": "every envs as d", "assert": sentence})
+		side := check.checks[0].left
+		{i.name | some i in ergo._tally_kept_inputs(check, subj, side)} == {"$input.min", "tests[]"} with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}, "min": 2}
+	}
+}
+
 test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_once_in_the_row if {
 	every row in [
 		["every envs as d, every xs, if any, as x", [5], [], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],
