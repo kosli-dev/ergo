@@ -333,33 +333,6 @@ fn test_on(
     let build = |runs: &[examples::Example]| build_on(&policy, runs);
     let reports = build(&runs)?;
     let plan = vary::Plan::of(&policy, &examples, options.vary, &reports);
-    let changes: Vec<vary::ChangeFindings> = match &ergo_rego {
-        None => parallel::findings_in_order(&plan, workers, |run| {
-            ergo_policy_engine::report(&run.input, &policy, &run.params)
-        })
-        .map_err(|at| {
-            Failure::Engine(format!(
-                "the Rust engine panicked while building the report of change {} of {}, for example {}",
-                at + 1,
-                files::name("policy", &options.policy),
-                plan.run(at).map(|run| run.name).unwrap_or_default()
-            ))
-        })?
-        .into_iter()
-        .flatten()
-        .collect(),
-        Some(_) if plan.is_empty() => Vec::new(),
-        Some(_) => {
-            let second = plan.runs();
-            build(&second)?
-                .iter()
-                .zip(&second)
-                .enumerate()
-                .filter_map(|(at, (report, run))| plan.findings_on(at, &run.input, report))
-                .collect()
-        }
-    };
-    let mut parts = Vec::new();
     let third = examples::part_runs(&policy, &examples, &reports);
     let groups: Vec<(&serde_json::Value, Vec<examples::Example>)> = third
         .chunk_by(|one, other| one.part == other.part)
@@ -368,29 +341,63 @@ fn test_on(
             (&group[0].policy, runs)
         })
         .collect();
-    match &ergo_rego {
+    let mut parts = Vec::new();
+    let changes: Vec<vary::ChangeFindings> = match &ergo_rego {
         None => {
             for (part_policy, runs) in &groups {
                 parts.extend(build_on(part_policy, runs)?);
             }
+            parallel::findings_in_order(&plan, workers, |run| {
+                ergo_policy_engine::report(&run.input, &policy, &run.params)
+            })
+            .map_err(|at| {
+                Failure::Engine(format!(
+                    "the Rust engine panicked while building the report of change {} of {}, for example {}",
+                    at + 1,
+                    files::name("policy", &options.policy),
+                    plan.run(at).map(|run| run.name).unwrap_or_default()
+                ))
+            })?
+            .into_iter()
+            .flatten()
+            .collect()
         }
-        Some(_) if groups.is_empty() => {}
+        Some(_) if plan.is_empty() && groups.is_empty() => Vec::new(),
         Some(ergo_rego) => {
             let opa = environment.opa.as_deref().unwrap_or(OsStr::new("opa"));
-            let given: Vec<(&serde_json::Value, &[examples::Example])> = groups
-                .iter()
-                .map(|(part_policy, runs)| (*part_policy, runs.as_slice()))
-                .collect();
-            let built = opa::run_parts(opa, ergo_rego, &given).map_err(Failure::Engine)?;
-            parts = built.into_iter().flatten().collect();
-            if let Some(problem) = parts.iter().find_map(opa::unsupported_spec) {
+            let second = plan.runs();
+            let mut given: Vec<(&serde_json::Value, &[examples::Example])> = Vec::new();
+            if !second.is_empty() {
+                given.push((&policy, second.as_slice()));
+            }
+            given.extend(
+                groups
+                    .iter()
+                    .map(|(part_policy, runs)| (*part_policy, runs.as_slice())),
+            );
+            let mut built = opa::run_parts(opa, ergo_rego, &given)
+                .map_err(Failure::Engine)?
+                .into_iter();
+            let varied = if second.is_empty() {
+                Vec::new()
+            } else {
+                built.next().unwrap_or_default()
+            };
+            parts = built.flatten().collect();
+            if let Some(problem) = varied.iter().chain(&parts).find_map(opa::unsupported_spec) {
                 return Err(Failure::Engine(format!(
                     "the ergo.rego at {ergo_rego} refuses {}: {problem}",
                     files::name("policy", &options.policy)
                 )));
             }
+            varied
+                .iter()
+                .zip(&second)
+                .enumerate()
+                .filter_map(|(at, (report, run))| plan.findings_on(at, &run.input, report))
+                .collect()
         }
-    }
+    };
     let engine = match &ergo_rego {
         None => String::new(),
         Some(_) => reports.first().map(opa::engine_line).unwrap_or_default(),
