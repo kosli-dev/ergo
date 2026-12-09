@@ -2620,7 +2620,7 @@ fn shown_text(show: Show, most: Option<usize>) -> (String, u8) {
 
 #[test]
 fn plain_output_with_show_all_lists_the_variations_of_a_passing_example_in_the_order_they_are_made()
- {
+{
     let (text, _) = shown_text(Show::All, Some(3));
     assert!(
         text.starts_with(

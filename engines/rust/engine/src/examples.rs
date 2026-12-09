@@ -1527,7 +1527,12 @@ pub fn results_text_shown(
             .unwrap_or_default();
         if example.passed {
             match style {
-                None => text.push_str(&format!("passed: {}\n", example.name)),
+                None => {
+                    text.push_str(&format!("passed: {}\n", example.name));
+                    lines
+                        .iter()
+                        .for_each(|line| text.push_str(&format!("{line}\n")));
+                }
                 Some(style) if style.show == Show::All => {
                     text.push_str(&format!(
                         "{}\n",
