@@ -177,7 +177,6 @@ known_differences := {
 	"field_of / a sum of a field with a that that reads the alias of the second line, under a two-line for whose second list is empty, makes no comparison / envs is empty and the field is missing, so the check fails as absent, said once with no item of the line in front",
 	"field_of / a sum of a field with a that that reads the alias, under a for line with if any whose list is empty, makes no comparison / envs is empty and the field is missing, so the check fails as absent, said once with no item of envs in front",
 	"field_of / a tally of a field in front of a list whose whose reads a for alias says the number it works out on the item of the line / one run of each suite, so each count is 1, and only the unit run has an n other than 2",
-	"derived / a count of a list with a whose that compares with a for alias fails the item of the line when the alias isn't a number / the alias is text, which the compare can't read as a number, so the item fails as unusable",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))

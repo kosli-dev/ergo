@@ -1037,10 +1037,25 @@ _for_cause(c, subj) := e.cause if {
 	_node_param_broken(c)
 } else := _assertion_cause(c, subj, "")
 
-_for_read(c, subj) := _with_key_fields(subj, c, e.inputs) if {
+_for_read(c, subj) := _with_key_fields(subj, c, [_unfit_alias_root(i, unfit) | some i in e.inputs]) if {
 	_derived_once(c)
 	e := _derived_eval(c, subj)
+	unfit := _whose_unfit_alias_roots(subj, c)
 } else := _with_key_fields(subj, c, _assertion_inputs(subj, c))
+
+_whose_unfit_alias_roots(subj, c) := {_input_name(p) |
+	some side in _derived_sides(c)
+	some y in _tally_parts(side)
+	some w in _tally_all_whose(y)
+	some p in _condition_paths(w)
+	_alias_start(p)
+	_root_kind(subj, w, p)
+}
+
+_unfit_alias_root(i, unfit) := object.union(i, {"ergo/outcome": "unusable"}) if {
+	i.name in unfit
+	i.value != null
+} else := i
 
 _for_merge_lines(_, "satisfied", _) := []
 
