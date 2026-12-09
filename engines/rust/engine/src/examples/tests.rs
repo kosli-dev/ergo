@@ -2602,3 +2602,39 @@ fn show_failed_does_not_name_the_input_of_an_example_that_passed() {
     let (text, _) = text_of(&policy, Some(&style(Show::Failed)), Some(3));
     assert_eq!(text, "∴ 2 examples: 2 passed, 0 failed\n");
 }
+
+fn staying_approver_policy() -> Value {
+    cli_policy(json!([vary_examples()[1].clone()]))
+}
+
+fn shown_text(show: Show, most: Option<usize>) -> (String, u8) {
+    let policy = staying_approver_policy();
+    let examples = read(&policy, true).unwrap();
+    let reports: Vec<Value> = runs(&examples)
+        .iter()
+        .map(|e| crate::report(&e.input, &policy, &e.params))
+        .collect();
+    let found = data(&policy, &examples, Vary::None, &reports);
+    results_text_shown(&found, None, show, most)
+}
+
+#[test]
+fn plain_output_with_show_all_lists_the_variations_of_a_passing_example_in_the_order_they_are_made()
+ {
+    let (text, _) = shown_text(Show::All, Some(3));
+    assert!(
+        text.starts_with(
+            "passed: an approver that stays holds\n  deployments[0].author is now \"zed\"\nmissing:"
+        ),
+        "{text}"
+    );
+}
+
+#[test]
+fn plain_output_with_show_failed_lists_no_variation_of_a_passing_example() {
+    let (text, _) = shown_text(Show::Failed, Some(3));
+    assert!(
+        text.starts_with("passed: an approver that stays holds\nmissing:"),
+        "{text}"
+    );
+}
