@@ -133,7 +133,7 @@ fn tally_paths<'a>(tally: &'a Tally, hidden: &[&str]) -> (Vec<&'a Path>, Vec<&'a
         if let Side::Derived(derived) = side {
             for term in &derived.terms {
                 if let Term::Counted(counted) = term {
-                    for inner in &counted.whose {
+                    for inner in super::tally::all_whose(counted) {
                         whose.extend(item_paths(inner));
                     }
                 }
