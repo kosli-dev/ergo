@@ -930,15 +930,15 @@ fn test_runs_an_example_on_the_input_its_text_names_in_tests_inputs() {
 }
 
 #[test]
-fn test_refuses_an_example_whose_for_or_when_line_is_written_wrong() {
+fn test_refuses_only_the_example_whose_for_or_when_line_is_written_wrong_and_exits_two() {
     let cases = [
         (
             "      when: some deployments.approvers goes missing\n",
-            "example a deployment needs an approver: when: in a when line, write one of instead of some",
+            "when: in a when line, write one of instead of some",
         ),
         (
             "      for: every deployments as d\n",
-            "example a deployment needs an approver has for but no when",
+            "it has for but no when",
         ),
     ];
     for (n, (lines, problem)) in cases.into_iter().enumerate() {
@@ -951,10 +951,134 @@ fn test_refuses_an_example_whose_for_or_when_line_is_written_wrong() {
         );
         assert_eq!(
             run(&args(&["test", &policy])),
-            examples_failure(&policy, problem),
+            Ok(Outcome::PrintAndFail(
+                format!(
+                    "refused: a deployment needs an approver\n  {problem}\npassed: nobody approves their own deployment\n2 examples: 1 passed, 0 failed, 1 refused\n"
+                ),
+                2
+            )),
             "{lines}"
         );
     }
+}
+
+const LOANS: &str = r#"ergo_spec: {{spec}}
+subjects:
+  loan:
+    from: loans
+    identified_by: id
+requirements:
+  due:
+    subject: loan
+    checks:
+      due_date_set: due exists
+tests:
+  examples:
+    - name: bad when
+      input: {loans: [{id: L1, due: "2026-12-21"}]}
+      when: loans[0].due becomes 202612-21
+      outcome:
+        - due is met
+    - name: a loan needs a due date
+      input: {loans: [{id: L1}]}
+      outcome:
+        - due:
+            - loan L1 fails due_date_set because due is missing
+"#;
+
+const HINT: &str = r#"stops reading at column 22 ("202612-21"), where it expected a number, a path, a string, false, first, item, last, null, the or true"#;
+
+#[test]
+fn test_runs_the_other_examples_when_a_when_line_does_not_parse_and_hints_where_it_stopped() {
+    let policy = file("test-bad-when", "policy.yaml", LOANS);
+    assert_eq!(
+        run(&args(&["test", &policy])),
+        Ok(Outcome::PrintAndFail(
+            format!(
+                "refused: bad when\n  when: doesn't parse\n  hint: {HINT}\npassed: a loan needs a due date\n2 examples: 1 passed, 0 failed, 1 refused\n"
+            ),
+            2
+        ))
+    );
+}
+
+#[test]
+fn test_names_the_line_of_a_when_list_that_does_not_parse_in_its_hint() {
+    let listed = LOANS.replace(
+        "      when: loans[0].due becomes 202612-21\n",
+        "      when:\n        - loans[0].id becomes L2\n        - loans[0].due becomes 202612-21\n",
+    );
+    let policy = file("test-bad-when-list", "policy.yaml", &listed);
+    assert_eq!(
+        run(&args(&["test", &policy])),
+        Ok(Outcome::PrintAndFail(
+            format!(
+                "refused: bad when\n  when line 2: doesn't parse\n  hint: when line 2 {HINT}\npassed: a loan needs a due date\n2 examples: 1 passed, 0 failed, 1 refused\n"
+            ),
+            2
+        ))
+    );
+}
+
+#[test]
+fn test_says_what_an_outcome_line_expected_after_the_check_it_names() {
+    let cases = [
+        (
+            "loan L1 fails due_date_set becuase due is missing",
+            r#"after due_date_set, expected "with cause" or "because", found "becuase""#,
+        ),
+        (
+            "loan L1 fails due_date_set wiht cause absent",
+            r#"after due_date_set, expected "with cause" or "because", found "wiht""#,
+        ),
+        (
+            "loan L1 passes due_date_set becuase due is set",
+            r#"after due_date_set, expected the end of the line, found "becuase""#,
+        ),
+        (
+            "loan L1 fails due_date_sett because due is missing",
+            "it names no check of due",
+        ),
+    ];
+    for (n, (line, problem)) in cases.into_iter().enumerate() {
+        let written = LOANS.replace(
+            "            - loan L1 fails due_date_set because due is missing\n",
+            &format!("            - {line}\n"),
+        );
+        let policy = file(&format!("test-after-check-{n}"), "policy.yaml", &written);
+        let Ok(Outcome::PrintAndFail(text, 2)) = run(&args(&["test", &policy])) else {
+            panic!("{line}");
+        };
+        assert!(
+            text.contains(&format!(
+                "failed: a loan needs a due date\n  can't read the line '{line}': {problem}\n"
+            )),
+            "{line}\n{text}"
+        );
+    }
+}
+
+#[test]
+fn test_names_the_longest_check_that_fits_before_the_word_it_cannot_read() {
+    let two = LOANS
+        .replace(
+            "      due_date_set: due exists\n",
+            "      due_date_set: due exists\n      due_date_set twice: due exists\n",
+        )
+        .replace(
+            "            - loan L1 fails due_date_set because due is missing\n",
+            "            - loan L1 fails due_date_set twice becuase due is missing\n",
+        );
+    let policy = file("test-after-longest", "policy.yaml", &two);
+    let Ok(Outcome::PrintAndFail(text, 2)) = run(&args(&["test", &policy])) else {
+        panic!();
+    };
+    assert!(
+        text.contains(
+            r#"after due_date_set twice, expected "with cause" or "because", found "becuase""#
+        ),
+        "{text}"
+    );
 }
 
 const VARIED: &str = r#"tests:

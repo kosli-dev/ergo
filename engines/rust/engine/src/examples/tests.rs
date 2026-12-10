@@ -616,6 +616,102 @@ fn the_data_of_a_failed_example_has_its_problems_and_the_lines_expected_and_foun
     assert!(found.examples[1].problems.is_empty());
 }
 
+fn bad_when_policy(when: Value) -> Value {
+    let pass = pass_examples();
+    ticket_policy(json!([
+        {
+            "name": "bad when",
+            "input": {"deployments": [{"id": "d1", "author": "ann", "approver": "bob"}]},
+            "when": when,
+            "outcome": ["compliant"]
+        },
+        pass[0],
+        pass[1]
+    ]))
+}
+
+const BAD_WHEN_HINT: &str = r#"stops reading at column 33 ("202612-21"), where it expected a number, a path, a string, false, first, item, last, null, the or true"#;
+
+#[test]
+fn a_when_line_that_does_not_parse_refuses_its_example_alone_with_a_hint_and_the_others_run() {
+    let found = data_of(&bad_when_policy(json!(
+        "deployments[0].approver becomes 202612-21"
+    )));
+    let names: Vec<(&str, bool)> = found
+        .examples
+        .iter()
+        .map(|one| (one.name.as_str(), one.passed))
+        .collect();
+    assert_eq!(
+        names,
+        [
+            ("bad when", false),
+            ("a deployment needs an approver", true),
+            ("nobody approves their own deployment", true)
+        ]
+    );
+    assert_eq!(
+        found.examples[0].problems,
+        [
+            "when: doesn't parse".to_string(),
+            format!("hint: {BAD_WHEN_HINT}")
+        ]
+    );
+    assert!(found.examples[0].expected.is_empty());
+    assert_eq!(found.summary.failed, 0);
+    assert!(found.missing.is_empty(), "{:?}", found.missing);
+}
+
+#[test]
+fn the_hint_of_a_when_line_of_a_list_names_the_line() {
+    let found = data_of(&bad_when_policy(json!([
+        "deployments[0].author becomes \"cat\"",
+        "deployments[0].approver becomes 202612-21"
+    ])));
+    assert_eq!(
+        found.examples[0].problems,
+        [
+            "when line 2: doesn't parse".to_string(),
+            format!("hint: when line 2 {BAD_WHEN_HINT}")
+        ]
+    );
+}
+
+#[test]
+fn a_refused_example_is_listed_and_counted_and_the_run_exits_two() {
+    let policy = bad_when_policy(json!("deployments[0].approver becomes 202612-21"));
+    assert_eq!(
+        text_of(&policy, None, Some(3)),
+        (
+            format!(
+                "refused: bad when\n  when: doesn't parse\n  hint: {BAD_WHEN_HINT}\npassed: a deployment needs an approver\npassed: nobody approves their own deployment\n3 examples: 2 passed, 0 failed, 1 refused\n"
+            ),
+            2
+        )
+    );
+    assert_eq!(
+        text_of(&policy, Some(&style(Show::Failed)), Some(3)),
+        (
+            format!(
+                "✗ bad when\n  when: doesn't parse\n  hint: {BAD_WHEN_HINT}\n\n∴ 3 examples: 2 passed, 0 failed, 1 refused\n"
+            ),
+            2
+        )
+    );
+}
+
+#[test]
+fn a_refused_example_exits_two_even_beside_an_example_that_failed() {
+    let mut policy = bad_when_policy(json!("deployments[0].approver becomes 202612-21"));
+    policy["tests"]["examples"][1] = fail_examples()[0].clone();
+    let (text, code) = text_of(&policy, None, Some(3));
+    assert_eq!(code, 2);
+    assert!(
+        text.ends_with("\n3 examples: 1 passed, 1 failed, 1 refused\n"),
+        "{text}"
+    );
+}
+
 fn ticket_policy(examples: Value) -> Value {
     let mut policy = cli_policy(examples);
     policy["requirements"]["approved"]["checks"]["has_ticket"] =
@@ -639,6 +735,7 @@ fn the_data_lists_each_check_no_example_shows_failing_or_passing_when_every_exam
             examples: 2,
             passed: 2,
             failed: 0,
+            refused: 0,
             missing: 2,
             findings: 0,
             not_run: 0
@@ -656,6 +753,7 @@ fn the_data_lists_no_missing_check_while_an_example_failed() {
             examples: 2,
             passed: 1,
             failed: 1,
+            refused: 0,
             missing: 0,
             findings: 0,
             not_run: 0
@@ -819,6 +917,13 @@ fn read_when(fields: Value) -> Result<Vec<Example>, String> {
     read(&cli_policy(json!([example])), false)
 }
 
+fn refused(read: Result<Vec<Example>, String>) -> Vec<String> {
+    match read.map(|examples| examples[0].variations.clone()) {
+        Ok(Some(Err(NotRun::Refused(problems)))) => problems,
+        other => panic!("not refused: {other:?}"),
+    }
+}
+
 fn changes_of(fields: Value) -> Vec<String> {
     read_when(fields).unwrap()[0]
         .variations
@@ -857,49 +962,54 @@ fn a_when_that_is_not_a_line_or_a_list_of_lines_is_refused() {
         json!(true),
     ] {
         assert_eq!(
-            read_when(json!({"when": when})),
-            Err("example a: when isn't a line or a list of lines".to_string()),
+            refused(read_when(json!({"when": when}))),
+            ["when isn't a line or a list of lines"],
             "{when}"
         );
     }
     assert_eq!(
-        read_when(json!({"when": []})),
-        Err("example a: when lists no lines".to_string())
+        refused(read_when(json!({"when": []}))),
+        ["when lists no lines"]
     );
     assert_eq!(
-        read_when(json!({"when": ["deployments goes missing", null]})),
-        Err("example a: when line 2 isn't text".to_string())
+        refused(read_when(
+            json!({"when": ["deployments goes missing", null]})
+        )),
+        ["when line 2 isn't text"]
     );
     assert_eq!(
-        read_when(json!({"when": [["deployments goes missing"]]})),
-        Err("example a: when line 1 isn't text".to_string())
+        refused(read_when(json!({"when": [["deployments goes missing"]]}))),
+        ["when line 1 isn't text"]
     );
 }
 
 #[test]
 fn every_when_line_of_a_list_written_wrong_is_named_by_its_number() {
     assert_eq!(
-        read_when(json!({"when": [
+        refused(read_when(json!({"when": [
             "deployments goes missing",
             "some deployments.env becomes 1",
             "$params.x goes missing"
-        ]})),
-        Err("example a: when line 2: in a when line, write one of instead of some; when line 3: a when line changes the input, never $params".to_string())
+        ]}))),
+        [
+            "when line 2: in a when line, write one of instead of some",
+            "when line 3: a when line changes the input, never $params"
+        ]
     );
     assert_eq!(
-        read_when(json!({"when": "$params.x goes missing"})),
-        Err("example a: when: a when line changes the input, never $params".to_string())
+        refused(read_when(json!({"when": "$params.x goes missing"}))),
+        ["when: a when line changes the input, never $params"]
     );
 }
 
 #[test]
 fn an_alias_of_the_for_line_that_no_when_line_reads_is_refused() {
     assert_eq!(
-        read_when(json!({
+        refused(read_when(json!({
             "for": "every deployments as d",
             "when": ["deployments[0].env becomes 1", "deployments[0].id becomes 2"]
-        })),
-        Err("example a: for: nothing reads the alias d".to_string())
+        }))),
+        ["for: nothing reads the alias d"]
     );
     assert_eq!(
         changes_of(json!({
@@ -962,11 +1072,17 @@ fn tests_values_are_shared_by_every_example_and_each_line_can_name_its_own() {
 #[test]
 fn a_name_that_is_not_in_tests_values_is_refused() {
     assert_eq!(
-        read_with_values(
+        refused(read_with_values(
             json!({"author_approval": {"state": "APPROVED"}}),
-            json!(["d.approvers gets the value author_aproval", "d.author becomes the value nobody"])
-        ),
-        Err("example a: no value named author_aproval in tests.values; no value named nobody in tests.values".to_string())
+            json!([
+                "d.approvers gets the value author_aproval",
+                "d.author becomes the value nobody"
+            ])
+        )),
+        [
+            "no value named author_aproval in tests.values",
+            "no value named nobody in tests.values"
+        ]
     );
     let mut policy = cli_policy(json!([{
         "name": "a",
@@ -975,25 +1091,25 @@ fn a_name_that_is_not_in_tests_values_is_refused() {
         "outcome": ["compliant"]
     }]));
     assert_eq!(
-        read(&policy, false).map(|_| ()),
-        Err("example a: no value named single in tests.values".to_string())
+        refused(read(&policy, false)),
+        ["no value named single in tests.values"]
     );
     policy["tests"]["values"] = json!({"single": 1});
-    assert!(read(&policy, false).is_ok());
+    assert!(matches!(
+        read(&policy, false).unwrap()[0].variations,
+        Some(Ok(_))
+    ));
 }
 
 #[test]
 fn a_name_that_cannot_name_a_value_is_not_also_said_to_be_missing() {
     for name in ["params", "input", "every"] {
-        let Err(message) = read_with_values(
-            json!({"own": 1}),
-            json!([format!("d.environment becomes the value {name}")]),
-        ) else {
-            panic!("{name} was accepted");
-        };
         assert_eq!(
-            message,
-            format!("example a: when line 1: {name} can't name a value")
+            refused(read_with_values(
+                json!({"own": 1}),
+                json!([format!("d.environment becomes the value {name}")]),
+            )),
+            [format!("when line 1: {name} can't name a value")]
         );
     }
 }
@@ -2357,6 +2473,7 @@ fn a_policy_written_wrong_is_said_once_and_its_examples_are_not_run() {
             examples: 2,
             passed: 0,
             failed: 0,
+            refused: 0,
             missing: 0,
             findings: 0,
             not_run: 2
@@ -2524,6 +2641,7 @@ fn the_summary_is_yellow_when_every_example_passed_and_only_a_finding_is_left() 
             examples: 1,
             passed: 1,
             failed: 0,
+            refused: 0,
             missing: 0,
             findings: 1,
             not_run: 0,
@@ -2548,6 +2666,7 @@ fn the_summary_says_a_check_without_an_example_in_the_singular_for_one() {
             examples: 1,
             passed: 1,
             failed: 0,
+            refused: 0,
             missing: 1,
             findings: 0,
             not_run: 0,

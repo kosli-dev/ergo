@@ -26,8 +26,17 @@ pub struct Example {
     pub params: Value,
     /// The outcome as written, a list of lines and headings.
     pub outcome: Value,
-    /// For an example with a `when` line, the variations of the input the outcome is checked on, or why the change fails the example. `None` without a `when` line.
-    pub variations: Option<Result<Vec<Variation>, String>>,
+    /// For an example with a `when` line, the variations of the input the outcome is checked on, or why none is run: its `for` or `when` lines are written wrong, or its change fails it. `None` without a `when` or a `for` line.
+    pub variations: Option<Result<Vec<Variation>, NotRun>>,
+}
+
+/// Why an example with a `when` or a `for` line runs no variation.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub enum NotRun {
+    /// Its `for` or `when` lines are written wrong, so the example is refused, and the others still run. Each problem is a line, like `when: doesn't parse`, and a line that doesn't parse is followed by a `hint:` line with where the reading stopped and the words it expected there.
+    Refused(Vec<String>),
+    /// Its change doesn't fit the input, changes nothing or makes too many variations, so the example fails, with why.
+    Failed(String),
 }
 
 /// What checking an outcome against a report found.
@@ -183,9 +192,14 @@ pub fn read(policy: &Value, name_unknown_fields: bool) -> Result<Vec<Example>, S
             input => input,
         };
         let params = map.get("params").unwrap_or(&shared);
-        let variations = changes(&name, map, values)?.map(|(for_line, when)| {
-            crate::variations::make(for_line.as_ref(), &when, input, params, values)
-        });
+        let variations = match changes(map, values) {
+            Ok(None) => None,
+            Ok(Some((for_line, when))) => Some(
+                crate::variations::make(for_line.as_ref(), &when, input, params, values)
+                    .map_err(NotRun::Failed),
+            ),
+            Err(problems) => Some(Err(NotRun::Refused(problems))),
+        };
         examples.push(Example {
             name,
             input: input.clone(),
@@ -224,69 +238,86 @@ fn prefixed(place: &str, problems: impl IntoIterator<Item = String>) -> Vec<Stri
         .collect()
 }
 
-fn messages(errors: Vec<SyntaxError>) -> Vec<String> {
-    errors.into_iter().map(|error| error.message).collect()
+fn said(place: &str, named: &str, text: &str, errors: Vec<SyntaxError>) -> Vec<String> {
+    let mut lines = Vec::new();
+    for error in errors {
+        let hint = match (error.message.as_str(), error.column) {
+            ("doesn't parse", Some(column)) => {
+                let expected: Vec<&str> = error.expected.iter().map(String::as_str).collect();
+                crate::pretty::stopped(named, text, column, &expected)
+            }
+            _ => None,
+        };
+        lines.push(format!("{place}: {}", error.message));
+        lines.extend(hint);
+    }
+    lines
 }
 
 pub(crate) type Changes = Option<(Option<ExampleForLine>, Vec<WhenLine>)>;
 
-fn when_texts<'a>(name: &str, when: &'a Value) -> Result<Vec<(String, &'a str)>, String> {
+fn when_texts(when: &Value) -> Result<Vec<(Option<usize>, &str)>, Vec<String>> {
     match when {
-        Value::String(line) => Ok(vec![("when".to_string(), line.as_str())]),
-        Value::Array(lines) if lines.is_empty() => {
-            Err(format!("example {name}: when lists no lines"))
-        }
+        Value::String(line) => Ok(vec![(None, line.as_str())]),
+        Value::Array(lines) if lines.is_empty() => Err(vec!["when lists no lines".to_string()]),
         Value::Array(lines) => lines
             .iter()
             .enumerate()
             .map(|(n, line)| match line {
-                Value::String(line) => Ok((format!("when line {}", n + 1), line.as_str())),
-                _ => Err(format!("example {name}: when line {} isn't text", n + 1)),
+                Value::String(line) => Ok((Some(n + 1), line.as_str())),
+                _ => Err(vec![format!("when line {} isn't text", n + 1)]),
             })
             .collect(),
-        _ => Err(format!(
-            "example {name}: when isn't a line or a list of lines"
-        )),
+        _ => Err(vec!["when isn't a line or a list of lines".to_string()]),
     }
 }
 
 fn changes(
-    name: &str,
     map: &serde_json::Map<String, Value>,
     values: &serde_json::Map<String, Value>,
-) -> Result<Changes, String> {
+) -> Result<Changes, Vec<String>> {
     let for_text = match map.get("for") {
         None => None,
         Some(Value::String(line)) => Some(line.as_str()),
-        Some(_) => return Err(format!("example {name}: for isn't text")),
+        Some(_) => return Err(vec!["for isn't text".to_string()]),
     };
     let Some(when) = map.get("when") else {
         return match for_text {
-            Some(_) => Err(format!("example {name} has for but no when")),
+            Some(_) => Err(vec!["it has for but no when".to_string()]),
             None => Ok(None),
         };
     };
-    let when_texts = when_texts(name, when)?;
+    let when_texts = when_texts(when)?;
     let mut problems = Vec::new();
-    let for_line = match for_text.map(parse_example_for) {
+    let for_line = match for_text.map(|text| (text, parse_example_for(text))) {
         None => None,
-        Some(Ok(line)) => {
+        Some((_, Ok(line))) => {
             problems.extend(prefixed("for", example_for_problems(&line)));
             Some(line)
         }
-        Some(Err(errors)) => {
-            problems.extend(prefixed("for", messages(errors)));
+        Some((text, Err(errors))) => {
+            problems.extend(said("for", "", text, errors));
             None
         }
     };
     let mut when = Vec::new();
-    for (place, text) in when_texts {
+    for (number, text) in when_texts {
+        let place = match number {
+            None => "when".to_string(),
+            Some(number) => format!("when line {number}"),
+        };
         match parse_when(text) {
             Ok(line) => {
                 problems.extend(prefixed(&place, when_problems(&line)));
                 when.push(line);
             }
-            Err(errors) => problems.extend(prefixed(&place, messages(errors))),
+            Err(errors) => {
+                let named = match number {
+                    None => String::new(),
+                    Some(_) => format!("{place} "),
+                };
+                problems.extend(said(&place, &named, text, errors));
+            }
         }
     }
     if problems.is_empty()
@@ -307,7 +338,7 @@ fn changes(
     if problems.is_empty() {
         Ok(Some((for_line, when)))
     } else {
-        Err(format!("example {name}: {}", problems.join("; ")))
+        Err(problems)
     }
 }
 
@@ -320,7 +351,7 @@ pub(crate) fn lines(policy: &Value, name: &str) -> Changes {
         .as_object()?;
     let empty = serde_json::Map::new();
     let values = tests["values"].as_object().unwrap_or(&empty);
-    changes(name, map, values).ok().flatten()
+    changes(map, values).ok().flatten()
 }
 
 struct Line {
@@ -894,7 +925,9 @@ pub struct ExampleResult {
     pub input_name: Option<String>,
     /// Whether the example passed.
     pub passed: bool,
-    /// Each way the report differs from the outcome, or why the example's change failed. Empty when it passed.
+    /// Whether the example was refused because its `for` or `when` lines are written wrong, so it didn't run. A refused example hasn't passed.
+    pub refused: bool,
+    /// Each way the report differs from the outcome, why the example's change failed, or why it was refused, each line that doesn't parse followed by a `hint:` line. Empty when it passed.
     pub problems: Vec<String>,
     /// The outcome as written. Empty when the outcome couldn't be read.
     pub expected: Vec<Item>,
@@ -913,6 +946,8 @@ pub struct Summary {
     pub passed: usize,
     /// How many failed.
     pub failed: usize,
+    /// How many were refused, because their `for` or `when` lines are written wrong.
+    pub refused: usize,
     /// How many entries [Results::missing] has.
     pub missing: usize,
     /// How many entries [Results::findings] has.
@@ -1318,9 +1353,16 @@ fn checked_examples(
                 ),
                 None,
             ),
-            Some(Err(problem)) => (
+            Some(Err(NotRun::Failed(problem))) => (
                 Checked {
                     problems: vec![problem.clone()],
+                    ..Checked::default()
+                },
+                None,
+            ),
+            Some(Err(NotRun::Refused(problems))) => (
+                Checked {
+                    problems: problems.clone(),
                     ..Checked::default()
                 },
                 None,
@@ -1338,6 +1380,7 @@ fn checked_examples(
             name: example.name.clone(),
             input_name: example.input_name.clone(),
             passed,
+            refused: matches!(example.variations, Some(Err(NotRun::Refused(_)))),
             problems: checked.problems,
             expected: checked.expected,
             actual: checked.actual,
@@ -1391,6 +1434,7 @@ fn data_with<'a>(
                 examples: examples.len(),
                 passed: 0,
                 failed: 0,
+                refused: 0,
                 missing: 0,
                 findings: 0,
                 not_run: examples.len(),
@@ -1399,10 +1443,12 @@ fn data_with<'a>(
         };
     }
     let (found, shown) = checked_examples(policy, examples, first);
-    let failed = found.iter().filter(|one| !one.passed).count();
+    let refused = found.iter().filter(|one| one.refused).count();
+    let failed = found.iter().filter(|one| !one.passed).count() - refused;
     let mut missing = Vec::new();
-    let (undecided, findings) = match failed {
-        0 => {
+    let all_passed = failed + refused == 0;
+    let (undecided, findings) = match all_passed {
+        true => {
             let ran = run_count(examples).min(first.len());
             let parts = parts(policy);
             let (findings, third) = rest();
@@ -1415,11 +1461,11 @@ fn data_with<'a>(
                 findings,
             )
         }
-        _ => (Vec::new(), Vec::new()),
+        false => (Vec::new(), Vec::new()),
     };
     let requirements = policy["requirements"].as_object().into_iter().flatten();
     for (requirement, entry) in
-        requirements.filter(|(name, _)| failed == 0 && !name.starts_with('$'))
+        requirements.filter(|(name, _)| all_passed && !name.starts_with('$'))
     {
         let checks = entry["checks"].as_object().into_iter().flatten();
         for (check, _) in checks.filter(|(name, _)| !name.starts_with('$')) {
@@ -1439,8 +1485,9 @@ fn data_with<'a>(
     Results {
         summary: Summary {
             examples: found.len(),
-            passed: found.len() - failed,
+            passed: found.len() - failed - refused,
             failed,
+            refused,
             missing: missing.len(),
             findings: findings.len(),
             not_run: 0,
@@ -1548,6 +1595,7 @@ pub fn results_text_shown(
             continue;
         }
         match style {
+            None if example.refused => text.push_str(&format!("refused: {}\n", example.name)),
             None => text.push_str(&format!("failed: {}\n", example.name)),
             Some(style) => text.push_str(&format!(
                 "{}\n",
@@ -1599,6 +1647,9 @@ pub fn results_text_shown(
         found.summary.passed,
         found.summary.failed
     );
+    if found.summary.refused > 0 {
+        summary.push_str(&format!(", {} refused", found.summary.refused));
+    }
     if found.summary.missing > 0 {
         summary.push_str(&format!(
             ", {} check{} without an example",
@@ -1619,7 +1670,7 @@ pub fn results_text_shown(
             if !text.is_empty() {
                 text.push('\n');
             }
-            let mark = if found.summary.failed > 0 {
+            let mark = if found.summary.failed > 0 || found.summary.refused > 0 {
                 Mark::NotCompliant
             } else if found.summary.missing > 0 || found.summary.findings > 0 {
                 Mark::Caution
@@ -1629,12 +1680,13 @@ pub fn results_text_shown(
             text.push_str(&format!("{}\n", style.line(mark, &summary)));
         }
     }
-    let code =
-        if found.summary.failed > 0 || found.summary.missing > 0 || found.summary.findings > 0 {
-            1
-        } else {
-            0
-        };
+    let code = if found.summary.refused > 0 {
+        2
+    } else if found.summary.failed > 0 || found.summary.missing > 0 || found.summary.findings > 0 {
+        1
+    } else {
+        0
+    };
     (text, code)
 }
 

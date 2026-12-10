@@ -45,7 +45,11 @@ fn every_case_of_the_matrix_gives_the_variations_the_rules_give() {
             Err(problem) => Err(format!("not read: {problem}")),
             Ok(read) => match read[0].variations.clone() {
                 None => Err("no variations".to_string()),
-                Some(made) => made.map(|all| all.into_iter().map(|one| one.input).collect()),
+                Some(Err(examples::NotRun::Refused(problems))) => {
+                    Err(format!("not read: {}", problems.join("\n")))
+                }
+                Some(Err(examples::NotRun::Failed(problem))) => Err(problem),
+                Some(Ok(all)) => Ok(all.into_iter().map(|one| one.input).collect()),
             },
         };
         if !agrees(&case["expected"], &made) {

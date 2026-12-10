@@ -791,7 +791,9 @@ A heading that is the name of one requirement and also another requirement's nam
 
 A child subject's id is followed by ` in <parent> <id>` for its parent, and one more ` in <subject> <id>` for each subject above it, outermost last, every time, even when the id is unique, as its row's `in` names them. The order is the one the `from` lines give, and a subject that narrows another takes that subject's parents.
 
-A line with ` with cause ` after `passes <check>`, or with a word that isn't one of these causes after it, can't be read. When more than one check name fits, the line names the longest check that the rest of the line is, or that ` with cause ` or ` because ` follows.
+A line with ` with cause ` or ` because ` after `passes <check>` can't be read, as a `passes` line ends at its check. Nor can a word after ` with cause ` that isn't a cause. When more than one check name fits, the line names the longest check that the rest of the line is, or that ` with cause ` or ` because ` follows.
+
+**[outcome.lines.unread]** A check line whose rest, after `passes` or `fails`, starts with a check name and a space, and can't be read, and that [outcome.lines.check](#examples) doesn't already refuse with its own message (` with cause ` after `passes`, or no cause after ` with cause `), SHOULD say `after <check>, expected "with cause" or "because", found "<word>"`, or `expected the end of the line` after `passes`, naming the longest such check, and `it has nothing after because` when `because` ends a `fails` line.
 
 **[outcome.lines.scope]** A subject's `$applies` row has a scope line instead of a check line: `<subject> <id> is in scope`, `<subject> <id> is out of scope`, or `<subject> <id> is out of scope because <message>`, with ` in <subject> <id>` for each parent after the id, as [outcome.lines.check](#examples) says. `passes $applies` and `fails $applies` can't be read.
 

@@ -216,7 +216,25 @@ fn check_named<'a>(
             return Ok((check, None, Some(because.to_string())));
         }
     }
-    Err(None)
+    let Some((check, after)) = longest_first(checks).into_iter().find_map(|check| {
+        rest.strip_prefix(check)
+            .and_then(|after| after.strip_prefix(' '))
+            .map(|after| (check, after))
+    }) else {
+        return Err(None);
+    };
+    if !passes && after == "because" {
+        return Err(Some("it has nothing after because".to_string()));
+    }
+    let word = after.split(' ').next().unwrap_or_default();
+    let expected = if passes {
+        "the end of the line"
+    } else {
+        "\"with cause\" or \"because\""
+    };
+    Err(Some(format!(
+        "after {check}, expected {expected}, found \"{word}\""
+    )))
 }
 
 fn names_applies(rest: &str) -> bool {

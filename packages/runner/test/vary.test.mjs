@@ -27,7 +27,7 @@ test("with a vary of read, a check that ignores a changed input is a finding on 
       ],
       name,
     );
-    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0, findings: 2, not_run: 0 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, refused: 0, missing: 0, findings: 2, not_run: 0 }, name);
     assert.equal(withoutEngine(testText(testLines(found, { all: true }))), varyText, name);
   }
 });

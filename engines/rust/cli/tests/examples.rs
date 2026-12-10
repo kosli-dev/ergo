@@ -199,7 +199,11 @@ fn a_line_the_policy_cannot_read_is_a_problem() {
         ),
         (
             "deployment d1 passes approver_set because x",
-            "names no check of approved",
+            "after approver_set, expected the end of the line, found \"because\"",
+        ),
+        (
+            "deployment d1 fails approver_set becuase x",
+            "after approver_set, expected \"with cause\" or \"because\", found \"becuase\"",
         ),
         (
             "deployment d1 in release r1 passes approver_set",
@@ -543,27 +547,40 @@ fn an_example_with_a_when_line_that_reads_is_read_even_when_its_change_does_not_
     }
 }
 
+fn refused(read: Result<Vec<Example>, String>) -> Result<Vec<String>, String> {
+    read.map(|examples| match &examples[0].variations {
+        Some(Err(examples::NotRun::Refused(problems))) => problems.clone(),
+        other => panic!("not refused: {other:?}"),
+    })
+}
+
+fn lines(lines: &[&str]) -> Result<Vec<String>, String> {
+    Ok(lines.iter().map(|line| line.to_string()).collect())
+}
+
 #[test]
 fn an_example_with_a_for_line_and_no_when_line_is_refused() {
     assert_eq!(
-        read_with(json!({"for": "every deployments as d"})),
-        Err("example a has for but no when".to_string())
+        refused(read_with(json!({"for": "every deployments as d"}))),
+        lines(&["it has for but no when"])
     );
 }
 
 #[test]
 fn a_for_or_when_line_that_is_not_text_is_refused() {
     assert_eq!(
-        read_with(json!({"when": 5})),
-        Err("example a: when isn't a line or a list of lines".to_string())
+        refused(read_with(json!({"when": 5}))),
+        lines(&["when isn't a line or a list of lines"])
     );
     assert_eq!(
-        read_with(json!({"when": null})),
-        Err("example a: when isn't a line or a list of lines".to_string())
+        refused(read_with(json!({"when": null}))),
+        lines(&["when isn't a line or a list of lines"])
     );
     assert_eq!(
-        read_with(json!({"for": ["every xs as x"], "when": "x goes missing"})),
-        Err("example a: for isn't text".to_string())
+        refused(read_with(
+            json!({"for": ["every xs as x"], "when": "x goes missing"})
+        )),
+        lines(&["for isn't text"])
     );
 }
 
@@ -572,53 +589,63 @@ fn a_for_or_when_line_written_wrong_is_refused_with_every_problem_it_has() {
     let cases = [
         (
             json!({"when": "some deployments.approvers becomes null"}),
-            "example a: when: in a when line, write one of instead of some",
+            &["when: in a when line, write one of instead of some"][..],
         ),
         (
             json!({"when": "$foo goes missing"}),
-            "example a: when: unknown name $foo",
+            &["when: unknown name $foo"][..],
         ),
         (
             json!({"when": "$params.allowed gets \"x\""}),
-            "example a: when: a when line changes the input, never $params",
+            &["when: a when line changes the input, never $params"][..],
         ),
         (
             json!({"for": "every $params.allowed as p", "when": "p becomes \"x\""}),
-            "example a: for: an example's for line reads the input, never $params",
+            &["for: an example's for line reads the input, never $params"][..],
         ),
         (
             json!({"when": "$input goes missing"}),
-            "example a: when: a when line changes a part of the input, not the whole of it",
+            &["when: a when line changes a part of the input, not the whole of it"][..],
         ),
         (
             json!({"when": "deployments"}),
-            r#"example a: when: nothing after the path at column 12: expected a change, like "becomes", "gets" or "goes missing""#,
+            &[
+                r#"when: nothing after the path at column 12: expected a change, like "becomes", "gets" or "goes missing""#,
+            ][..],
         ),
         (
             json!({"for": "every deployments whose env is \"prod\" as d", "when": "d.env becomes 1"}),
-            "example a: for: an example's for line takes no whose: to change only some items, write another input",
+            &[
+                "for: an example's for line takes no whose: to change only some items, write another input",
+            ][..],
         ),
         (
             json!({"for": "every xs as params", "when": "params goes missing"}),
-            "example a: for: params can't be an alias",
+            &["for: params can't be an alias"][..],
         ),
         (
             json!({"for": "some xs as x", "when": "some x goes missing"}),
-            "example a: for: in an example's for line, write one of instead of some; when: in a when line, write one of instead of some",
+            &[
+                "for: in an example's for line, write one of instead of some",
+                "when: in a when line, write one of instead of some",
+            ][..],
         ),
         (
             json!({"for": "every deployments as d", "when": "every deployments.approvers becomes null"}),
-            "example a: for: nothing reads the alias d",
+            &["for: nothing reads the alias d"][..],
         ),
         (
             json!({"for": "every xs as x, every ys as y", "when": "z goes missing"}),
-            "example a: for: nothing reads the alias x; for: nothing reads the alias y",
+            &[
+                "for: nothing reads the alias x",
+                "for: nothing reads the alias y",
+            ][..],
         ),
     ];
     for (lines, problem) in cases {
         assert_eq!(
-            read_with(lines.clone()),
-            Err(problem.to_string()),
+            refused(read_with(lines.clone())),
+            self::lines(problem),
             "{lines}"
         );
     }
@@ -1402,11 +1429,11 @@ fn an_example_with_for_or_when_is_refused_with_the_reason_whatever_its_input_is(
     for (extra, problem) in [
         (
             json!({"for": "every deployments as d"}),
-            "example e has for but no when",
+            "it has for but no when",
         ),
         (
             json!({"when": null}),
-            "example e: when isn't a line or a list of lines",
+            "when isn't a line or a list of lines",
         ),
     ] {
         let mut policy = policy();
@@ -1416,8 +1443,8 @@ fn an_example_with_for_or_when_is_refused_with_the_reason_whatever_its_input_is(
         }
         policy["tests"] = json!({"examples": [e]});
         assert_eq!(
-            examples::read(&policy, true),
-            Err(problem.to_string()),
+            refused(examples::read(&policy, true)),
+            lines(&[problem]),
             "{extra}"
         );
     }
@@ -1444,7 +1471,7 @@ fn a_named_input_is_looked_up_before_the_for_and_when_lines_are_read() {
         (
             "two",
             json!({"for": "every deployments as d"}),
-            "example e has for but no when",
+            "it has for but no when",
         ),
     ] {
         let mut policy = policy();
@@ -1454,11 +1481,16 @@ fn a_named_input_is_looked_up_before_the_for_and_when_lines_are_read() {
             e[key] = value.clone();
         }
         policy["tests"] = json!({"inputs": {"two": {}}, "examples": [e]});
-        assert_eq!(
-            examples::read(&policy, true),
-            Err(problem.to_string()),
-            "{input} {lines}"
-        );
+        let read = examples::read(&policy, true);
+        let got = match input {
+            "two" => refused(read).map(|problems| problems.join("")),
+            _ => read.map(|_| String::new()),
+        };
+        let want = match input {
+            "two" => Ok(problem.to_string()),
+            _ => Err(problem.to_string()),
+        };
+        assert_eq!(got, want, "{input} {lines}");
     }
 }
 

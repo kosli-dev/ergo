@@ -459,6 +459,7 @@ Every rule needs a case, apart from the ones listed here. The `sentence` rules h
 - `examples.refused`
 - `outcome.lines`
 - `outcome.lines.check`
+- `outcome.lines.unread`
 - `outcome.lines.added`
 - `outcome.lines.scope`
 - `outcome.ids`
