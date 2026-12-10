@@ -1541,11 +1541,11 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[subjects.chain.in]** Every row of the requirement but `$well_formed` carries the id of the parent it was read from under `in`, and `$well_formed` has no `in`, since it's about the requirement as written.
 
-**[subjects.chain.parent]** A check written as a sentence reads the parent by its name, like `artifact.name`, and a bare first key that's the parent's name is the parent, not a field, wherever it is in the sentence, except as the first name of the path right after `whose`, or after a `some`, `every`, `count of` or `sum of` right after `whose`, and after `sorted by`, where it is a field of the focus. As the key after `named by`, it is the parent even in such a path. The same holds in the conditions of a `from` line, where the focus is each candidate.
+**[subjects.chain.parent]** A check written as a sentence reads the parent by its name, like `artifact.name`, and a bare first key that's the parent's name is the parent, not a field, wherever it is in the sentence, except on the left of a relative clause's condition and after `sorted by`, where it is a field of the focus ([sentence.resolve.clause](syntax.md#where-a-name-resolves)). As the key after `named by`, it is the parent there too. The same holds in the conditions of a `from` line, where the focus is each candidate.
 
 Follows from:
 
-- [sentence.resolve.clause](syntax.md#where-a-name-resolves): where a name resolves inside a relative clause, a parent's name included.
+- [sentence.resolve.clause](syntax.md#where-a-name-resolves): which names in a relative clause are a field of the focus, and which read their own root.
 
 **[subjects.chain.dot]** A first key written with a dot, like `.artifact.pull_requests` or `.artifact named by each of $params.keys`, is the input field and never the parent ([sentence.path.start](syntax.md#paths)), so that `from` line isn't a child subject. `artifact.x named by each of …` reads the keys inside `x` of each parent.
 
@@ -1813,7 +1813,7 @@ A subject can have parts: named paths inside itself, each with an alias, written
 3. in the conditions of the subject's own `from` line, unless the key is written with a dot
 4. in the conditions of a subject that narrows it
 
-**[parts.where.clause]** Inside a relative clause, where a bare first key reads the focus instead, an alias is read on the right side, as a `for` alias is (see [sentence.for.scope](syntax.md#the-for-line)), and never right after `whose`. The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it reads the part too, and a name written with a dot there is the subject's field. The examples are informative:
+**[parts.where.clause]** Inside a relative clause, where a bare first key reads the focus instead, an alias is read on the right side, as a `for` alias is (see [sentence.for.scope](syntax.md#the-for-line)), and never on the left of the condition ([sentence.resolve.clause](syntax.md#where-a-name-resolves)). The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it reads the part too, and a name written with a dot there is the subject's field. The examples are informative:
 
 | Sentence                        | Reads              |
 | ------------------------------- | ------------------ |
