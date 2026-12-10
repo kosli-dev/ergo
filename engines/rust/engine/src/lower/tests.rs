@@ -147,6 +147,20 @@ fn a_named_by_key_after_a_for_alias_in_front_of_a_list_reads_the_item() {
 }
 
 #[test]
+fn a_sort_key_named_like_a_part_or_a_parent_is_a_field_of_the_item() {
+    let item = scope().in_item();
+    for (text, first) in [("cov.s", "cov"), ("artifact.s", "artifact")] {
+        let written = path(text);
+        let p = item
+            .item_scope_for_sort_key(&written)
+            .path(&item.sort_key_path(&written))
+            .unwrap();
+        assert_eq!(p.start, Start::Own, "{text}");
+        assert_eq!(p.steps, [key(first), key("s")], "{text}");
+    }
+}
+
+#[test]
 fn a_for_alias_starts_at_the_alias() {
     let p = lowered(&scope(), "pr.author");
     assert_eq!(p.start, Start::Alias("pr".into()));
