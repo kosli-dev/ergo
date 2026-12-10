@@ -437,6 +437,18 @@ test_a_count_of_a_field_in_front_of_a_list_named_like_a_for_alias_counts_the_ali
 	}
 }
 
+test_a_named_by_key_that_is_a_for_alias_in_the_whose_of_a_tally_of_a_field_is_read_as_the_alias if {
+	every row in [
+		["count of n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
+		["count of distinct n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
+		["sum of n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
+		["count of n of tests whose kind is $params.m named by d.k is 1", ["$$params", "m", {"named_by": "d"}, "k"]],
+	] {
+		left := ergo._s_written_check({"for": "every envs as d", "assert": row[0]}).checks[0].left
+		[c.right | some c in left.kept.whose] == [row[1]]
+	}
+}
+
 test_a_named_by_key_that_is_a_for_alias_in_the_field_in_front_of_a_list_is_read_as_the_alias if {
 	m := ergo._s_model(ergo._sentence(`every vals named by e of tests whose kind is "unit" is 1`).assertions[0])
 	ergo._s_named_model_leaf(m, {"e"}).field.path == ["vals", {"named_by": "e"}]
