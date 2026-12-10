@@ -156,7 +156,7 @@ _s_base_problems(parsed) := (((((((((((((((((({concat("", [node.bare_word, " is 
 	name := item.as
 	parsed.items[j].as == name
 	j < i
-}) | _s_pick_problems(parsed)) | {"if any can't go with some" |
+}) | _s_pick_problems(parsed)) | {`"if any" can't go with "some"` |
 	some node in nodes
 	is_object(node)
 	"some" in object.keys(node)
@@ -273,7 +273,7 @@ _s_self_problems(assertions) := ({concat("", [_s_path_text(a.path, "left"), " is
 	_s_self_compared(a)
 } | _s_whose_self_problems(assertions)) | _s_sum_whose_problems(assertions)
 
-_s_sum_whose_problems(assertions) := {concat("", ["whose ", names[0], ": sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"]) |
+_s_sum_whose_problems(assertions) := {concat("", ["whose ", names[0], `: sum of adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`]) |
 	some a in assertions
 	_s_sums(a)
 	names := [n | some c in object.get(a, "where", []); not _s_that(c); some n in _s_focus_names(c)]

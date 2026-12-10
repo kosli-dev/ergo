@@ -400,9 +400,9 @@ test_a_policy_with_no_requirements_has_a_violation_for_the_row_that_says_so if {
 		"check": "$well_formed",
 		"description": "The policy is written correctly",
 		"expression": "count(problems) == 0",
-		"inputs": [{"name": "requirements", "value": ["missing"], "locations": []}],
+		"inputs": [{"name": "requirements", "value": ["missing: write at least one requirement, with its subject and its checks"], "locations": []}],
 		"cause": "value",
-		"message": "requirements: missing",
+		"message": "requirements: missing: write at least one requirement, with its subject and its checks",
 	}]
 }
 
@@ -411,6 +411,6 @@ test_a_set_of_requirements_reads_as_none if {
 	rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
 	rep.compliant == false
 	object.keys(rep.requirements) == {"$policy"}
-	[i.value | some i in rows_for(rep, "$policy", "$well_formed")[0].inputs; i.name == "requirements"] == [["not an object"]]
+	[i.value | some i in rows_for(rep, "$policy", "$well_formed")[0].inputs; i.name == "requirements"] == [["not an object: write each requirement's name, with its subject and checks under it"]]
 	[v.requirement | some v in ergo.violations(rep)] == ["$policy"]
 }

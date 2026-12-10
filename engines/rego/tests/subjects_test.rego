@@ -254,7 +254,7 @@ test_a_subject_with_no_from_reads_the_input_field_named_like_it if {
 		[[r[1], r[2]] | some r in _from_rows(_from_report(doc, {"artifact": def}, {"c": "signed is true"}, {}))] == [["c", "satisfied"]]
 	}
 	every def in [null, {}] {
-		_from_problems(_from_report(doc, {"artifact": def}, {"c": "signed is true"}, {})) == [{"name": "subjects.artifact.identified_by", "value": ["missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"], "locations": []}]
+		_from_problems(_from_report(doc, {"artifact": def}, {"c": "signed is true"}, {})) == [{"name": "subjects.artifact.identified_by", "value": ["missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""], "locations": []}]
 	}
 	[[r[0], r[2]] | some r in _from_rows(_from_report(doc, {"artifact": {"from": "$input", "identified_by": "artifact.fingerprint"}}, {"c": ".artifact.signed is true"}, {}))] == [["sha256:abc", "satisfied"]]
 }

@@ -329,7 +329,7 @@ _s_id_read(text) := {"form": _s_id_form(text)} if {
 	object.keys(fl) == {"path"}
 	not "start" in object.keys(fl.path)
 	count(_s_from_paths_unsupported({"path": fl.path})) == 0
-} else := {"problems": [`identified_by is a path, like "id" or "build.number", or its location, its position or its value`]}
+} else := {"problems": [`identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`]}
 
 _s_id_form(text) := words[0] if {
 	parts := split(trim_space(text), " ")

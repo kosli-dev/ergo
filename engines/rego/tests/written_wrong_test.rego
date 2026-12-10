@@ -194,15 +194,22 @@ test_well_formed_does_not_depend_on_the_input if {
 
 test_a_requirement_that_is_not_an_object_stays_in_the_report_and_is_not_well_formed if {
 	rows := [[name in object.keys(rep.requirements), rep.requirements[name].status, r.passed, r.inputs[2]] |
-		some [name, req] in [["a", 5], ["b", null], ["c", [1]], ["d", "x"]]
+		some [name, req] in [["a", 5], ["c", [1]], ["d", "x"]]
 		rep := report({"items": [{"id": 1}]}, {name: req})
 		some r in rows_for(rep, name, "$well_formed")
 	]
-	rows == [
-		[true, "not_met", false, {"name": "requirement", "value": 5, "locations": []}],
-		[true, "not_met", false, {"name": "requirement", "value": null, "locations": []}],
-		[true, "not_met", false, {"name": "requirement", "value": [1], "locations": []}],
-		[true, "not_met", false, {"name": "requirement", "value": "x", "locations": []}],
+	count(rows) == 3
+	every row in rows {
+		row == [true, "not_met", false, {"name": "requirement", "value": [`not an object: write "subject" and "checks" under it`], "locations": []}]
+	}
+}
+
+test_a_requirement_with_nothing_at_all_stays_in_the_report_and_says_what_to_write_in_it if {
+	rep := ergo.report(deployments_doc, subject_policy({"deployment": prod_deployment}, {"b": null}), {})
+	rep.requirements.b.status == "not_met"
+	well_formed_problems(rep, "b") == [
+		{"name": "checks", "value": ["missing: write at least one check, a name and then a sentence"], "locations": []},
+		{"name": "subject", "value": [`missing: write the name of a subject, like "deployment"`], "locations": []},
 	]
 }
 
@@ -327,8 +334,8 @@ test_a_policy_description_or_meta_written_wrong_fails_every_requirement_and_is_n
 test_a_policy_without_ergo_spec_is_written_wrong_so_every_requirement_fails if {
 	every policy in [object.remove(two_reqs_policy({}), ["ergo_spec"]), two_reqs_policy({"ergo_spec": null})] {
 		_spec_rows(policy) == [false, [
-			["s", false, [{"name": "policy ergo_spec", "value": ["missing"], "locations": []}]],
-			["t", false, [{"name": "policy ergo_spec", "value": ["missing"], "locations": []}]],
+			["s", false, [{"name": "policy ergo_spec", "value": [concat("", [`missing: write the spec version, like "`, ergo._spec, `"`])], "locations": []}]],
+			["t", false, [{"name": "policy ergo_spec", "value": [concat("", [`missing: write the spec version, like "`, ergo._spec, `"`])], "locations": []}]],
 		]]
 	}
 }
@@ -582,19 +589,19 @@ test_a_policy_written_as_a_set_is_not_compliant if {
 test_a_requirement_without_a_subject_fails_well_formed_and_checks_nothing if {
 	rep := ergo.report(deployments_doc, subject_policy({"deployment": prod_deployment}, {"s": object.remove(approved_req("deployment"), ["subject"])}), {})
 	rep.requirements.s.status == "not_met"
-	well_formed_problems(rep, "s") == [{"name": "subject", "value": ["missing"], "locations": []}]
+	well_formed_problems(rep, "s") == [{"name": "subject", "value": [`missing: write the name of a subject, like "deployment"`], "locations": []}]
 	stopped(rep)
 }
 
 test_a_subject_that_is_not_in_subjects_fails_well_formed_and_checks_nothing if {
-	every policy in [
-		subject_policy({"deployment": prod_deployment}, {"s": approved_req("deploymnt")}),
-		subject_policy({}, {"s": approved_req("deployment")}),
-		{"ergo_spec": ergo._spec, "requirements": {"s": approved_req("deployment")}},
-	] {
+	every policy, text in {
+		subject_policy({"deployment": prod_deployment}, {"s": approved_req("deploymnt")}): `not in subjects: write "deployment", or define "deploymnt" under subjects`,
+		subject_policy({}, {"s": approved_req("deployment")}): `not in subjects: define "deployment" under subjects`,
+		{"ergo_spec": ergo._spec, "requirements": {"s": approved_req("deployment")}}: `not in subjects: define "deployment" under subjects`,
+	} {
 		rep := ergo.report(deployments_doc, policy, {})
 		rep.requirements.s.status == "not_met"
-		well_formed_problems(rep, "s") == [{"name": "subject", "value": ["not in subjects"], "locations": []}]
+		well_formed_problems(rep, "s") == [{"name": "subject", "value": [text], "locations": []}]
 		stopped(rep)
 	}
 }
@@ -654,7 +661,7 @@ test_forms_ergo_does_not_run_yet_are_written_wrong_as_not_supported_yet if {
 	] {
 		_sentence_problems(pair[0]) == [pair[1]]
 	}
-	_sentence_problems({"assert": []}) == ["empty assert"]
+	_sentence_problems({"assert": []}) == ["empty assert: write at least one sentence"]
 	_sentence_problems({"assert": ["x exists", 1]}) == ["invalid assert"]
 	_sentence_problems({"assert": ["x exists", "y is \"a"]}) == ["line 2: unclosed quote at column 6"]
 	_sentence_problems({"assert": ["x exists", "last of ys is 1"]}) == ["line 2: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""]
@@ -755,7 +762,7 @@ test_forms_ergo_does_not_run_yet_are_written_wrong_on_a_for_line_too if {
 }
 
 test_a_sum_whose_whose_reads_a_name_against_the_focus_is_written_wrong if {
-	message := "sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"
+	message := "sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
 	_sentence_problems(`sum of items.x whose k is "a" is 1`) == [concat("", ["whose k: ", message])]
 	_sentence_problems(`sum of items whose k is "a" is 1`) == [concat("", ["whose k: ", message])]
 	_sentence_problems(`sum of items.x whose $params.k is lo is 1`) == [concat("", ["whose lo: ", message])]
@@ -771,7 +778,7 @@ test_the_conditions_of_a_from_keep_the_order_they_were_written_in_past_ten if {
 }
 
 test_a_from_condition_with_if_any_after_some_or_a_whose_of_its_own_is_written_wrong if {
-	_from_problems(_from_report(_releases, {"release": {"from": `releases whose some files.path, if any, matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["if any can't go with some"], "locations": []}]
+	_from_problems(_from_report(_releases, {"release": {"from": `releases whose some files.path, if any, matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": [`"if any" can't go with "some"`], "locations": []}]
 	_from_problems(_from_report(_releases, {"release": {"from": `releases whose some files whose kind is "src" matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["a condition after whose can't have a whose of its own"], "locations": []}]
 	_from_problems(_from_report(_releases, {"release": {"from": `releases whose ticket is "ok" and whose every files whose kind is "src" matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["a condition after whose can't have a whose of its own"], "locations": []}]
 	every line in [`releases whose count of files whose path is "x" is at least 1`, `releases whose sum of files.size whose path is "x" is at least 1`, `releases whose ticket is "ok" and whose count of files whose path is "x" is at least 1`] {
@@ -934,7 +941,7 @@ test_the_report_shows_a_part_written_wrong_as_best_it_can if {
 
 test_a_has_that_is_not_an_object_is_written_wrong_and_lists_no_parts if {
 	rep := _parts_report("cov", {"c": "name is \"t1\""}, {})
-	_parts_problems(rep)["subjects.round.has"] == ["not an object"]
+	_parts_problems(rep)["subjects.round.has"] == ["not an object: write each part's name, with its path after it"]
 	rep.subjects.round.parts == {}
 }
 

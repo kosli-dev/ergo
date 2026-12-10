@@ -472,7 +472,7 @@ test_problems_with_several_fields_are_listed_by_field if {
 	row.inputs == [
 		{"name": "count(checks)", "value": 0, "locations": []},
 		{"name": "require", "value": ["neither every nor some"], "locations": []},
-		{"name": "checks", "value": ["empty"], "locations": []},
+		{"name": "checks", "value": ["empty: write at least one check, a name and then a sentence"], "locations": []},
 		{"name": "min_subjects", "value": ["not a whole number from 0 to 1000000"], "locations": []},
 		{"name": "zz", "value": ["unknown field"], "locations": []},
 		{"name": "subjects.subject.from", "value": ["not a string"], "locations": []},

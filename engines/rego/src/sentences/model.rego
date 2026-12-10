@@ -4,7 +4,11 @@ import rego.v1
 
 _s_requirements(reqs, chains) := _p_requirements(reqs, chains, _p_no_parts)
 
-_p_requirements(reqs, chains, parts) := {name: _p_requirement(req, chains, parts) | some name, req in reqs} if is_object(reqs)
+_p_requirements(reqs, chains, parts) := {name: _p_requirement(_p_read_requirement(req), chains, parts) | some name, req in reqs} if is_object(reqs)
+
+_p_read_requirement(null) := {}
+
+_p_read_requirement(req) := req if req != null
 
 _p_requirements(reqs, _, _) := reqs if not is_object(reqs)
 
@@ -189,7 +193,7 @@ _s_any_of_problems(check) := {concat("", ["unknown field ", _text(f)]) | some f 
 
 _s_options_shape(options) := {"invalid any_of"} if not is_object(options)
 
-_s_options_shape({}) := {"empty any_of"}
+_s_options_shape({}) := {"empty any_of: write at least one option, a name and then its sentences"}
 
 _s_options_shape(options) := {m | some nm, o in options; some m in _s_option_messages(nm, o)} if {
 	is_object(options)
@@ -262,13 +266,13 @@ _s_form_problems(check) := ({concat("", ["unknown field ", _text(f)]) | some f i
 
 _s_assert_problems(check) := _s_assert_problem(check.assert) if "assert" in object.keys(check)
 
-_s_assert_problems(check) := {"missing assert"} if not "assert" in object.keys(check)
+_s_assert_problems(check) := {"missing assert: write a sentence"} if not "assert" in object.keys(check)
 
 _s_for_problem(check) := {"invalid for" | "for" in object.keys(check); not is_string(check.for)}
 
 _s_assert_problem(a) := set() if is_string(a)
 
-_s_assert_problem(a) := {"empty assert"} if a == []
+_s_assert_problem(a) := {"empty assert: write at least one sentence"} if a == []
 
 _s_assert_problem(a) := {"invalid assert" | some line in a; not is_string(line)} if {
 	is_array(a)

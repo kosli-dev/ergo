@@ -69,11 +69,11 @@ test_a_min_subjects_that_is_not_a_number_says_so_even_holding_a_number_out_of_ra
 
 test_a_requirement_without_checks_says_they_are_missing if {
 	row := rows_for(report({"items": [{"id": 1}]}, {"s": {"from": "items", "identified_by": "its location"}}), "s", "$well_formed")[0]
-	row.inputs == [{"name": "count(checks)", "value": 0, "locations": []}, {"name": "require", "value": "every", "locations": []}, {"name": "checks", "value": ["missing"], "locations": []}]
+	row.inputs == [{"name": "count(checks)", "value": 0, "locations": []}, {"name": "require", "value": "every", "locations": []}, {"name": "checks", "value": ["missing: write at least one check, a name and then a sentence"], "locations": []}]
 }
 
 wrong_type_problems := {
-	"checks": "not an object",
+	"checks": "not an object: write each check's name, with its sentence after it",
 	"from": "not a string",
 	"identified_by": "not a string",
 	"min_subjects": "not a whole number from 0 to 1000000",
@@ -229,7 +229,7 @@ test_a_for_line_written_wrong_says_why if {
 	_sentence_problems({"assert": "x.a exists", "for": "xs as x"}) == [`for: an item starts with "every", "some" or a position, like "last of"`]
 	_sentence_problems({"assert": "x.a exists", "for": "every xs as x, every ys as x"}) == ["for: x is given twice"]
 	_sentence_problems({"assert": "x.a is 1", "for": "every xs as params"}) == ["for: params can't be an alias"]
-	_sentence_problems({"assert": "x.a is 1", "for": "some xs, if any, as x"}) == ["for: if any can't go with some"]
+	_sentence_problems({"assert": "x.a is 1", "for": "some xs, if any, as x"}) == [`for: "if any" can't go with "some"`]
 	_sentence_problems({"assert": "x is $foo", "for": "every xs as x"}) == ["unknown name $foo"]
 }
 
@@ -278,7 +278,7 @@ test_a_from_or_id_written_wrong_says_why_in_well_formed if {
 		[{"from": "xs whose", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["doesn't parse"], "locations": []}],
 		[{"from": "xs whose last of ys is 1", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["whose: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""], "locations": []}],
 		[{"from": "xs whose a is 1", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["a is a word of the grammar: write .a"], "locations": []}],
-		[{"from": "xs", "identified_by": "id is 1"}, {"name": "subjects.x.identified_by", "value": [`identified_by is a path, like "id" or "build.number", or its location, its position or its value`], "locations": []}],
+		[{"from": "xs", "identified_by": "id is 1"}, {"name": "subjects.x.identified_by", "value": [`identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`], "locations": []}],
 		[{"from": "xs whose id exists", "applies_to": {"a": {"op": "present", "path": ["id"]}}, "identified_by": "its location"}, {"name": "subjects.x.applies_to", "value": ["unknown field"], "locations": []}],
 	] {
 		_from_problems(_from_report({"xs": [{"id": 1}]}, {"x": pair[0]}, {"c": "id exists"}, {})) == [pair[1]]
@@ -514,7 +514,7 @@ test_elapsed_cant_take_a_phrase_that_takes_no_number if {
 test_a_whose_in_a_count_compared_with_itself_says_to_read_the_subjects_field_by_its_name if {
 	message := "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write thing.x"
 	_sentence_problems("count of xs whose x equals x is 2") == [message]
-	_sentence_problems("sum of xs.y whose x equals .x is 2") == ["whose x: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose", message]
+	_sentence_problems("sum of xs.y whose x equals .x is 2") == ["whose x: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"", message]
 }
 
 test_a_time_phrase_with_a_written_value_fails_closed_on_every_kind_of_field if {
@@ -660,7 +660,7 @@ test_a_subject_name_with_a_space_is_quoted_in_the_message if {
 
 test_a_policy_that_is_not_an_object_says_so_in_place_of_requirements if {
 	rep := ergo.report({}, ["x"], {})
-	rows_for(rep, "$policy", "$well_formed")[0].inputs == [{"name": "policy", "value": ["not an object"], "locations": []}]
+	rows_for(rep, "$policy", "$well_formed")[0].inputs == [{"name": "policy", "value": [`not an object: write "ergo_spec", "subjects" and "requirements" in it`], "locations": []}]
 }
 
 test_a_requirement_whose_subject_is_empty_says_so_under_subject if {

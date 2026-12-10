@@ -139,7 +139,7 @@ _p_problems(subjects, own, narrow, descend) := {name: probs |
 
 _p_subject_problems(name, def, own, narrow, descend, subjects) := ((_p_has_not_object(def) | _p_read_alias_problems(name, own)) | _p_alias_is_subject(name, own, subjects)) | _p_alias_is_part(name, own, narrow, descend)
 
-_p_has_not_object(def) := {[["has"], "not an object"] | "has" in object.keys(def); not is_object(def.has)}
+_p_has_not_object(def) := {[["has"], "not an object: write each part's name, with its path after it"] | "has" in object.keys(def); not is_object(def.has)}
 
 _p_read_alias_problems(name, own) := {[["has", alias], p] | some alias, read in object.get(own, name, {}); some p in read.problems}
 
@@ -621,7 +621,7 @@ _s_field_problems(name, def, "from", reads, _) := reads[name].problems if is_str
 
 _s_field_problems(name, def, "identified_by", reads, lines) := sort(array.concat(object.get(reads[name].identified_by, "problems", []), [p | some p in (_s_keyed_id_problem(object.get(lines, name, {})) | _s_position_id_problem(object.get(lines, name, {}), reads[name].identified_by))])) if is_string(object.get(def, "identified_by", null))
 
-_s_position_id_problem(line, read) := {"its position needs a from line that reads a list: write its location"} if {
+_s_position_id_problem(line, read) := {`"its position" needs a from line that reads a list: write "its location"`} if {
 	read == {"form": "position"}
 	not object.get(line, "every", false)
 	not "named_by_each_of" in object.keys(line)
@@ -641,7 +641,7 @@ _s_with_missing_id(probs, missing) := probs if missing == set()
 
 else := object.union(probs, {"identified_by": sort(missing)})
 
-_s_missing_id := `missing: write a path, like "id" or "build.number", or its location, its position or its value`
+_s_missing_id := `missing: write a path, like "id" or "build.number", or "its location", "its position" or "its value"`
 
 _s_missing_id_problem(name, def, subjects, lines) := {_s_missing_id} if {
 	not _s_has_id(def)

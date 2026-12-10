@@ -52,12 +52,12 @@ _unknown_subject_fields(def) := sort([f |
 
 _unknown_req_fields(req) := [] if not is_object(req)
 
-_not_an_object_inputs(req) := [{"name": "requirement", "value": req, "locations": []}] if not is_object(req)
+_not_an_object_inputs(req) := [{"name": "requirement", "value": [`not an object: write "subject" and "checks" under it`], "locations": []}] if not is_object(req)
 
 _not_an_object_inputs(req) := [] if is_object(req)
 
 _wrong_type_problems := {
-	"checks": "not an object",
+	"checks": "not an object: write each check's name, with its sentence after it",
 	"min_subjects": "not a whole number from 0 to 1000000",
 	"subject": "empty or not a string",
 	"description": "not a string",
@@ -95,7 +95,7 @@ _member_problems(members) := union({
 		_has_type("of", of)
 		not of in object.keys(data.ergo_subjects)
 	},
-	{[["subjects", m], "not an object"] |
+	{[["subjects", m], _subject_not_an_object(_written_subject(m))] |
 		some m in members
 		not _raw_subject(m)
 	},
@@ -122,22 +122,43 @@ _member_problems(members) := union({
 	},
 })
 
-_subject_ref_problems(req) := (({["subject", "missing"] |
+_subject_ref_problems(req) := (({["subject", _subject_missing] |
 	is_object(req)
 	not "subject" in object.keys(req)
-} | {[["subjects"], "not an object"] |
+} | {[["subjects"], "not an object: write each subject's name, with its fields under it"] |
 	_names_a_subject(req)
 	not is_object(data.ergo_subjects)
-}) | {["subject", "not in subjects"] |
+}) | {["subject", _not_in_subjects(req.subject)] |
 	_names_a_subject(req)
 	is_object(data.ergo_subjects)
 	not req.subject in object.keys(data.ergo_subjects)
-}) | {[["subjects", req.subject], "not an object"] |
+}) | {[["subjects", req.subject], _subject_not_an_object(data.ergo_subjects[req.subject])] |
 	_names_a_subject(req)
 	is_object(data.ergo_subjects)
 	req.subject in object.keys(data.ergo_subjects)
 	not is_object(data.ergo_subjects[req.subject])
 }
+
+_subject_missing := concat("", ["missing: write the name of a subject, like ", _quoted_text(sort(object.keys(data.ergo_subjects))[0])]) if {
+	is_object(data.ergo_subjects)
+	count(data.ergo_subjects) > 0
+} else := "missing: write the name of a subject"
+
+_not_in_subjects(name) := concat("", ["not in subjects: ", _subjects_to_write(sort(object.keys(data.ergo_subjects))), "define ", _quoted_text(name), " under subjects"])
+
+_subjects_to_write([]) := ""
+
+_subjects_to_write([name]) := concat("", ["write ", _quoted_text(name), ", or "])
+
+_subjects_to_write(names) := concat("", ["write one of ", concat(", ", [_quoted_text(n) | some n in array.slice(names, 0, count(names) - 1)]), " or ", _quoted_text(names[count(names) - 1]), ", or "]) if count(names) > 1
+
+_written_subject(name) := object.get(data.ergo_subjects, name, null) if is_object(data.ergo_subjects)
+
+else := null
+
+_subject_not_an_object(def) := concat("", [`not an object: write "from" and "identified_by" under it, like `, _quoted_text(concat("", ["from: ", def]))]) if is_string(def)
+
+else := `not an object: write "from" and "identified_by" under it`
 
 _def_problems(def) := union({
 	{[f, _subject_wrong_type_problems[f]] | some f in _wrong_typed(def, _subject_wrong_type_problems)},
@@ -193,7 +214,7 @@ _range_problems(req) := {["min_subjects", "number out of range"] |
 
 _unknown_problems(req) := {[f, "unknown field"] | some f in _unknown_req_fields(req)}
 
-_checks_problems(req) := {["checks", "missing"] | is_object(req); not "checks" in object.keys(req)} | {["checks", "empty"] | req.checks == {}}
+_checks_problems(req) := {["checks", "missing: write at least one check, a name and then a sentence"] | is_object(req); not "checks" in object.keys(req)} | {["checks", "empty: write at least one check, a name and then a sentence"] | req.checks == {}}
 
 _reserved_name_problems(req) := {[_field_path_name(["checks", name]), p] |
 	some name, _ in _checks_of(req)
