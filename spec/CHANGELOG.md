@@ -12,6 +12,7 @@ Each version says whether reports changed, so that anyone who only stores report
 ### Fixed
 
 - [for.failure_inputs](semantics.md#for) now says that the items of a list a sentence walks on an item of a `for` line sit under that item whether the sentence reaches the list through the alias, like `x.ys`, or not, like `runs` in `every conclusion of runs whose name is x is "success"`, as [row.parts.for](semantics.md#what-a-row-shows) says. It said so only for a list under the item, and the two engines read it differently. Reports change in `ergo.rego` for such a policy, as its changelog says. Cases pin it in `field_of`.
+- [report.subjects.identified_by](semantics.md#statuses) now says that a `from` line that starts at a blank name narrows nothing, because that name isn't a subject name ([subjects.sentence.blank](semantics.md#requirements)), so such a subject shows `null` when it has no `identified_by`, as the `subjects` case "a from line that narrows a subject whose name is blank" pins. The rule said a subject that narrows another shows the id of the subject at the top of its chain, and didn't say whether such a line narrows. Reports don't change in `ergo.rego`. The Rust engine still reads such a line as narrowing when the subject has its own `identified_by`, see [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ).
 
 ## 0.9
 

@@ -19903,7 +19903,7 @@
     "cases": [
       {
         "description": "is written wrong under from, saying the name isn't a subject name",
-        "rules": ["subjects.sentence", "report.subjects", "subjects.sentence.blank", "report.subjects.from"],
+        "rules": ["subjects.sentence", "report.subjects", "subjects.sentence.blank", "report.subjects.from", "report.subjects.identified_by", "report.subjects.listed"],
         "input": {
           "things": [
             {
