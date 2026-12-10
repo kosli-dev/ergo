@@ -1541,7 +1541,7 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[subjects.chain.in]** Every row of the requirement but `$well_formed` carries the id of the parent it was read from under `in`, and `$well_formed` has no `in`, since it's about the requirement as written.
 
-**[subjects.chain.parent]** A check written as a sentence reads the parent by its name, like `artifact.name`, and a bare first key that's the parent's name is the parent, not a field, wherever it is in the sentence, except on the left of a relative clause's condition and after `sorted by`, where it is a field of the focus ([sentence.resolve.clause](syntax.md#where-a-name-resolves)). As the key after `named by`, it is the parent there too. The same holds in the conditions of a `from` line, where the focus is each candidate.
+**[subjects.chain.parent]** A check written as a sentence reads the parent by its name, like `artifact.name`, and a bare first key that's the parent's name is the parent, not a field, except where [sentence.resolve.clause](syntax.md#where-a-name-resolves) makes it a field of the focus. As the key after `named by` it is the parent everywhere, so `count of xs whose count of u named by artifact is 1 is 1` reads each x's `u` named by the parent `artifact`.
 
 Follows from:
 
@@ -1810,10 +1810,10 @@ A subject can have parts: named paths inside itself, each with an alias, written
 
 1. in the subject's checks
 2. in the assertions of a `for` line, and in a later item of it whose path starts at the subject
-3. in the conditions of the subject's own `from` line, unless the key is written with a dot
+3. in the conditions of the subject's own `from` line, on the left of a `whose` too, unless the key is written with a dot
 4. in the conditions of a subject that narrows it
 
-**[parts.where.clause]** Inside a relative clause, where a bare first key reads the focus instead, an alias is read on the right side, as a `for` alias is (see [sentence.for.scope](syntax.md#the-for-line)), and never on the left of the condition ([sentence.resolve.clause](syntax.md#where-a-name-resolves)). The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it reads the part too, and a name written with a dot there is the subject's field. The examples are informative:
+**[parts.where.clause]** Inside a relative clause, an alias is read on the right side, and on the left only in the conditions of its subject's own `from` line, where it reads the part of each candidate ([sentence.resolve.clause](syntax.md#where-a-name-resolves)). The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it reads the part too, and a name written with a dot there is the subject's field. The examples are informative:
 
 | Sentence                        | Reads              |
 | ------------------------------- | ------------------ |
