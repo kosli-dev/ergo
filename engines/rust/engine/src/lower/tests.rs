@@ -420,6 +420,34 @@ fn a_count_on_the_left_of_a_from_condition_never_reads_a_parent() {
 }
 
 #[test]
+fn both_paths_of_an_elapsed_time_on_the_left_of_a_whose_are_fields_of_the_item_whatever_their_first_name()
+ {
+    for (text, first) in [
+        ("days elapsed from artifact.t to t is at most 1", "artifact"),
+        ("days elapsed from s to artifact.u is at most 1", "artifact"),
+        ("days elapsed from cov.t to t is at most 1", "cov"),
+        ("days elapsed from pr.t to t is at most 1", "pr"),
+    ] {
+        let Ok(Check::Tally(found)) = lower_condition(&condition(text), &scope().in_item()) else {
+            panic!("not a tally: {text}");
+        };
+        let paths = found.paths();
+        assert!(
+            paths
+                .iter()
+                .all(|p| matches!(p.start, Start::Own | Start::Subject)),
+            "{text}: {paths:?}"
+        );
+        assert!(
+            paths
+                .iter()
+                .any(|p| p.start == Start::Own && p.steps.first() == Some(&key(first))),
+            "{text}: {paths:?}"
+        );
+    }
+}
+
+#[test]
 fn a_count_on_the_left_is_read_into_a_tally() {
     assert!(matches!(
         lower_condition(&condition("count of xs is at least 1"), &Scope::new()),
