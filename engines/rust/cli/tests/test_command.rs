@@ -1081,6 +1081,92 @@ fn test_names_the_longest_check_that_fits_before_the_word_it_cannot_read() {
     );
 }
 
+#[test]
+fn test_says_why_the_report_has_no_row_for_a_subject_without_from_and_hints_at_from() {
+    let no_from = LOANS
+        .replace("    from: loans\n", "")
+        .replace(
+            "            - loan L1 fails due_date_set because due is missing\n",
+            "            - loan L1 fails due_date_set\n",
+        );
+    let policy = file("test-no-from", "policy.yaml", &no_from);
+    let Ok(Outcome::PrintAndFail(text, 2)) = run(&args(&["test", &policy])) else {
+        panic!();
+    };
+    assert!(
+        text.contains(concat!(
+            "failed: a loan needs a due date\n",
+            "  the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing\n",
+            "  hint: loan has no \"from\", so it reads the input's field \"loan\": write \"from\" to name the list its subjects are in\n",
+            "  expected:\n",
+        )),
+        "{text}"
+    );
+}
+
+const ARTIFACTS: &str = r#"ergo_spec: {{spec}}
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+  artifact:
+    from: every deployment.artifacts
+    identified_by: name
+requirements:
+  signed:
+    subject: artifact
+    checks:
+      is_signed: signed is true
+tests:
+  examples:
+    - name: a parent with no artifact
+      input: {deployments: [{id: d1, artifacts: []}, {id: d2, artifacts: [{name: web, signed: true}]}]}
+      outcome:
+        - signed:
+            - artifact web in deployment d1 fails is_signed
+    - name: no parent at all
+      input: {deployments: []}
+      outcome:
+        - signed:
+            - artifact web in deployment d1 fails is_signed
+    - name: a parent whose artifacts are not a list
+      input: {deployments: [{id: d1, artifacts: 3}]}
+      outcome:
+        - signed:
+            - artifact web in deployment d1 fails is_signed
+    - name: another parent with no artifact
+      input: {deployments: [{id: d1, artifacts: [{name: api, signed: true}]}, {id: d2, artifacts: []}]}
+      outcome:
+        - signed:
+            - artifact web in deployment d1 fails is_signed
+"#;
+
+#[test]
+fn test_says_why_a_child_has_no_row_with_the_failed_min_subjects_row_of_its_parent_or_with_no_in() {
+    let policy = file("test-no-row-child", "policy.yaml", ARTIFACTS);
+    let Ok(Outcome::PrintAndFail(text, 1)) = run(&args(&["test", &policy])) else {
+        panic!();
+    };
+    let said = "the report has no row for artifact web in deployment d1 and is_signed in signed";
+    let found: Vec<&str> = text
+        .lines()
+        .filter(|line| line.contains("no row for"))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            format!("  {said}, because $min_subjects fails: in-scope artifact count is 0"),
+            format!("  {said}, because $min_subjects fails: in-scope artifact count is 0"),
+            format!(
+                "  {said}, because $min_subjects fails: artifacts is 3, which isn't a list or an object"
+            ),
+            format!("  {said}"),
+        ],
+        "{text}"
+    );
+    assert!(!text.contains("hint:"), "{text}");
+}
+
 const VARIED: &str = r#"tests:
   inputs:
     approved_by_bob:

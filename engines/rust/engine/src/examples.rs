@@ -42,7 +42,7 @@ pub enum NotRun {
 /// What checking an outcome against a report found.
 #[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub struct Checked {
-    /// Each way the report differs from the outcome, empty when the example passes.
+    /// Each way the report differs from the outcome, empty when the example passes. A line the report has no row for says why when its subject's `$min_subjects` row failed, like `the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing`, followed by a `hint:` line when the subject has no `from`.
     pub problems: Vec<String>,
     /// The outcome as written.
     pub expected: Vec<Item>,
@@ -974,7 +974,7 @@ pub struct ExampleResult {
     pub passed: bool,
     /// Whether the example was refused because its `for` or `when` lines are written wrong, so it didn't run. A refused example hasn't passed.
     pub refused: bool,
-    /// Each way the report differs from the outcome, why the example's change failed, or why it was refused, each line that doesn't parse followed by a `hint:` line. Empty when it passed.
+    /// Each way the report differs from the outcome, why the example's change failed, or why it was refused, each line that doesn't parse, and each line the report has no row for whose subject has no `from` and failed its `$min_subjects` row, followed by a `hint:` line. Empty when it passed.
     pub problems: Vec<String>,
     /// The outcome as written. Empty when the outcome couldn't be read.
     pub expected: Vec<Item>,

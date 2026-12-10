@@ -133,6 +133,31 @@ fn an_example_whose_when_line_does_not_parse_has_no_run_and_is_reported_refused_
 }
 
 #[test]
+fn a_line_with_no_row_says_why_with_the_failed_min_subjects_row_and_hints_at_from() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"loan": {"identified_by": "id"}},
+        "requirements": {"due": {"subject": "loan", "checks": {"due_date_set": "due exists"}}},
+        "tests": {"examples": [{
+            "name": "a loan needs a due date",
+            "input": {"loans": [{"id": "L1"}]},
+            "outcome": [{"due": ["loan L1 fails due_date_set"]}]
+        }]}
+    })
+    .to_string();
+    let runs = parsed(example_runs_text(&policy, "none"));
+    let reports = reports_for(&policy, &runs);
+    let results = parsed(example_results_text(&policy, "none", &reports, "[]", "[]"));
+    assert_eq!(
+        results["examples"][0]["problems"],
+        json!([
+            "the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing",
+            "hint: loan has no \"from\", so it reads the input's field \"loan\": write \"from\" to name the list its subjects are in"
+        ])
+    );
+}
+
+#[test]
 fn a_policy_or_reports_that_are_not_json_are_named_in_the_message() {
     assert!(
         example_runs_text("{", "none")

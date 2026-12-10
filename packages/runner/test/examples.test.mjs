@@ -52,6 +52,22 @@ test("an example whose when line doesn't parse is refused with a hint, and the o
   }
 });
 
+test("a line with no row says why from the failed $min_subjects row, with a hint for a subject without from, on both engines", async () => {
+  const policy = {
+    ergo_spec: spec,
+    subjects: { loan: { identified_by: "id" } },
+    requirements: { due: { subject: "loan", checks: { due_date_set: "due exists" } } },
+    tests: { examples: [{ name: "a loan needs a due date", input: { loans: [{ id: "L1" }] }, outcome: [{ due: ["loan L1 fails due_date_set"] }] }] },
+  };
+  for (const name of ["opa", "rust"]) {
+    const found = await runOn(engines.testers[name], policy);
+    assert.deepEqual(found.examples[0].problems, [
+      "the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing",
+      'hint: loan has no "from", so it reads the input\'s field "loan": write "from" to name the list its subjects are in',
+    ], name);
+  }
+});
+
 test("results whose refused count doesn't match the examples refused are an error, never a pass", async () => {
   const runs = () => [];
   const tester = (results) => ({ compile: () => null, fromCompiled: () => () => ({}), checker: { runs, partRuns: () => [], results } });
