@@ -14,9 +14,14 @@ Ergo is a Rego library that turns policy evaluation into a structured report. Us
 - `OPA.md` is the page for `ergo.rego`: install, how to run it with OPA, Wasm, numbers, `ergo.compile`. `CLI.md` is the page for the `ergo` command: install, how to run it, exit codes, how it reads YAML.
 - `REFERENCE.md` describes every field, operator, cause and report entry of the language, the same for both engines.
 - `GLOSSARY.md` says what the words the code uses mean (subject, entry, item, root, focus, problem, fault, cause), the same for both engines, and lists where the code doesn't use them the same way yet.
-- `CONTRIBUTING.md` tells people how to report bugs and send changes, and points them here for the rules.
+- `CONTRIBUTING.md` holds the FINOS governance: the Technical Charter, the DCO sign-off, the Technical Steering Committee (TSC) and its votes. Under "Working on Ergo" it tells people how to report bugs and send changes, and points them here for the rules.
+- `MAINTAINERS.md` lists the maintainers, who are the voting members of the TSC, and says changes to the list go in a pull request approved by a TSC vote.
+- `technical-charter.pdf` is the project's Technical Charter. It's a PDF on purpose, so a normal pull request doesn't edit it: `CONTRIBUTING.md` says a change to the charter needs a two-thirds vote of the whole TSC and approval by LF Projects.
+- `SECURITY.md` says which releases get fixes and how to report a vulnerability in private.
+- `NOTICE` has the FINOS note, the copyright line and the license chosen for each third-party dependency that offers a choice.
+- `LICENSE.spdx` describes the package (name, originator, home page, declared license Apache-2.0) in SPDX format.
 - `CHANGELOG.md` says what each release of `ergo.rego` changed. The spec has its own in `spec/CHANGELOG.md`, and the Rust engine in `engines/rust/CHANGELOG.md`. A change in what a check means goes in `spec/CHANGELOG.md`, and an engine's own fixes go in that engine's file.
-- `CODE_OF_CONDUCT.md` is the Contributor Covenant 2.1, unchanged apart from the contact address.
+- `CODE_OF_CONDUCT.md` only points to the FINOS Community Code of Conduct.
 - `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md` are the forms GitHub shows for new issues and pull requests.
 - `examples/` holds worked examples. Each one has an input, the same policy in plain Rego and with Ergo, and tests that pin what both versions report.
 - `engines/rust/` is a second engine, in Rust. It's a Cargo workspace with five crates: `ergo-policy-sentences` reads sentences and nothing else, `ergo-policy-engine` builds the report, `ergo-policy-cli` is the `ergo` command that prints a report or the violations from JSON or YAML files, and `ergo-policy-wasm` and `ergo-policy-sentences-wasm` wrap them for a browser. Its tests run every case in `spec/cases`, and `engines/rust/known-failures.txt` lists the ones it still fails.
@@ -283,6 +288,8 @@ When talking to people: lead with the answer, no flattery or ceremony, say it pl
 The first line says what the change does, in the imperative and in lowercase, like `fail compare when either side is missing`. An area prefix (`rego:`, `rust:`, `docs:`, `site:`, `ci:`, `examples:`, `spec:`, `playground:`) is optional: add one when a single area clearly fits.
 
 One pull request carries a fix for both engines, with the spec cases, `REFERENCE.md` and the changelogs. A case Rust can't pass yet goes in `engines/rust/known-failures.txt`, and the pull request that makes it pass deletes the line. Two or three small related fixes can share one pull request.
+
+Every commit needs a `Signed-off-by` line that matches the author's email (the DCO, see `CONTRIBUTING.md`).
 
 When a change alters the report for an existing policy, say so in the body, on a line starting with `Changes the report:`.
 
