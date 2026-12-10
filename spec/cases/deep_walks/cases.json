@@ -2207,7 +2207,7 @@
     "cases": [
       {
         "description": "reads as written, the part's own path being nine steps and z the tenth, so a subject passes when every z is 1",
-        "rules": ["sentence.walk.steps", "sentence.path.part", "parts.syntax", "parts.swap", "sentence.every.walk", "walk.lists", "walk.failed_items", "walk.inputs", "parts.tag"],
+        "rules": ["sentence.walk.steps", "sentence.path.part", "parts.syntax", "parts.swap", "sentence.every.walk", "walk.lists", "walk.failed_items", "walk.inputs", "parts.tag", "parts.tag.walk"],
         "input": {"things": [{"id": "t1", "k1": {"k2": {"k3": {"k4": {"k5": {"k6": {"k7": {"k8": {"k9": {"z": [1, 1]}}}}}}}}}}, {"id": "t2", "k1": {"k2": {"k3": {"k4": {"k5": {"k6": {"k7": {"k8": {"k9": {"z": [1, 2]}}}}}}}}}}]},
         "results": [
           {
@@ -2399,7 +2399,7 @@
     "cases": [
       {
         "description": "is written wrong under for, because the part is read on the right side of the item's whose, so x.z is eleven steps",
-        "rules": ["sentence.walk.steps", "sentence.path.part", "parts.where", "sentence.for.line", "written_wrong", "written_wrong.row"],
+        "rules": ["sentence.walk.steps", "sentence.path.part", "parts.where", "sentence.for.line", "written_wrong", "written_wrong.row", "parts.where.clause"],
         "input": {"things": [{"id": "t1", "xs": [{"n": 1}], "k1": {"k2": {"k3": {"k4": {"k5": {"k6": {"k7": {"k8": {"k9": {"k10": {"z": [1]}}}}}}}}}}}]},
         "results": [
           {
@@ -2442,7 +2442,7 @@
     "cases": [
       {
         "description": "reads the parent's part on the right side, so the item's own field of the same name is not counted",
-        "rules": ["parts.where", "sentence.path.part", "sentence.walk.steps", "sentence.derived.count", "sentence.whose.item", "parts.chain"],
+        "rules": ["parts.where", "sentence.path.part", "sentence.walk.steps", "sentence.derived.count", "sentence.whose.item", "parts.chain", "parts.where.tally", "parts.where.parent"],
         "input": {"bs": [{"id": "b1", "k1": {"k2": {"k3": {"k4": {"k5": {"k6": {"k7": {"k8": {"k9": {"z": [1]}}}}}}}}}, "kids": [{"id": "c1", "xs": [{"b": {"x": {"z": [1, 1]}}, "n": 1}]}, {"id": "c2", "xs": [{"b": {"x": {"z": [1, 1]}}, "n": 2}]}]}]},
         "results": [
           {
@@ -2601,7 +2601,7 @@
     "cases": [
       {
         "description": "is written wrong, because the part's path counts on the right side, so b.x.z is eleven steps",
-        "rules": ["parts.where", "sentence.path.part", "sentence.walk.steps", "sentence.derived.count", "sentence.whose.item", "parts.chain", "written_wrong", "written_wrong.row"],
+        "rules": ["parts.where", "sentence.path.part", "sentence.walk.steps", "sentence.derived.count", "sentence.whose.item", "parts.chain", "written_wrong", "written_wrong.row", "parts.where.tally", "parts.where.parent"],
         "input": {"bs": [{"id": "b1", "k1": {"k2": {"k3": {"k4": {"k5": {"k6": {"k7": {"k8": {"k9": {"k10": {"z": [1]}}}}}}}}}}, "kids": [{"id": "c1", "xs": [{"b": {"x": {"z": [1, 1]}}, "n": 1}]}, {"id": "c2", "xs": [{"b": {"x": {"z": [1, 1]}}, "n": 2}]}]}]},
         "results": [
           {

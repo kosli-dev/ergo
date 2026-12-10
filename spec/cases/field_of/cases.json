@@ -4756,7 +4756,8 @@
         "description": "the second unit test failed",
         "rules": [
           "walk.kept",
-          "parts.tag"
+          "parts.tag",
+          "parts.tag.walk"
         ],
         "input": {
           "builds": [
@@ -4910,7 +4911,8 @@
         "description": "the part allows the passed test only",
         "rules": [
           "walk.kept",
-          "parts.tag"
+          "parts.tag",
+          "parts.tag.walk"
         ],
         "input": {
           "builds": [

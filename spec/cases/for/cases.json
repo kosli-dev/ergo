@@ -18806,7 +18806,7 @@
     "cases": [
       {
         "description": "lists the part's value and its location, with the part, beside the count",
-        "rules": ["for.failure_inputs", "parts.tag", "location.failed_items"],
+        "rules": ["for.failure_inputs", "parts.tag", "location.failed_items", "parts.tag.walk"],
         "input": {"things": [{"groups": [1], "id": "t", "items": [{"w": 1}, {"w": 2}], "meta": {"w": 2}}]},
         "results": [
           {

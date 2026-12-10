@@ -29,7 +29,7 @@
     "cases": [
       {
         "description": "reads each alias as the path inside the subject, and the names in the rows and expressions keep the alias",
-        "rules": ["parts.syntax", "parts.path", "parts.swap", "sentence.path.part", "name.part", "parts.tag"],
+        "rules": ["parts.syntax", "parts.path", "parts.swap", "sentence.path.part", "name.part", "parts.tag", "parts.tag.id"],
         "input": {
           "trail": {
             "name": "t1",
@@ -138,7 +138,7 @@
       },
       {
         "description": "tags an input with a null id when the part has no id inside it",
-        "rules": ["parts.tag"],
+        "rules": ["parts.tag", "parts.tag.id"],
         "input": {
           "trail": {
             "name": "t1",
@@ -4401,7 +4401,7 @@
     "cases": [
       {
         "description": "reads the part on the right, in every, some, count of, sum of and a for item, and the item's field on the left and after a dot",
-        "rules": ["parts.where", "sentence.path.start", "sentence.path.part"],
+        "rules": ["parts.where", "sentence.path.start", "sentence.path.part", "parts.where.clause"],
         "input": {"things": [{"id": "a", "p": {"z": [1]}, "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}]}]},
         "results": [
           {
@@ -5269,7 +5269,7 @@
     "cases": [
       {
         "description": "fails closed for each thing, and never reads the items' own field instead",
-        "rules": ["parts.where", "sentence.path.start", "sentence.path.part"],
+        "rules": ["parts.where", "sentence.path.start", "sentence.path.part", "parts.where.clause"],
         "input": {"things": [{"id": "missing", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}]}, {"id": "null", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}], "p": null}, {"id": "text", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}], "p": {"z": "abc"}}, {"id": "object", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}], "p": {"z": {"k": 1}}}, {"id": "list_of_text", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}], "p": {"z": ["a"]}}]},
         "results": [
           {
@@ -6781,7 +6781,8 @@
           "parts.where",
           "sentence.path.part",
           "sentence.derived.plus",
-          "sentence.resolve.root"
+          "sentence.resolve.root",
+          "parts.where.terms"
         ],
         "input": {
           "kids": [
@@ -7140,7 +7141,8 @@
           "parts.where",
           "sentence.path.part",
           "sentence.derived.plus",
-          "sentence.resolve.root"
+          "sentence.resolve.root",
+          "parts.where.terms"
         ],
         "input": {
           "kids": [
@@ -7365,7 +7367,8 @@
         "rules": [
           "parts.where",
           "sentence.derived.elapsed",
-          "sentence.path.part"
+          "sentence.path.part",
+          "parts.where.terms"
         ],
         "input": {
           "kids": [
@@ -7753,7 +7756,8 @@
         "rules": [
           "parts.where",
           "sentence.derived.elapsed",
-          "sentence.path.part"
+          "sentence.path.part",
+          "parts.where.terms"
         ],
         "input": {
           "kids": [
@@ -8001,7 +8005,9 @@
         "rules": [
           "parts.chain",
           "parts.where",
-          "sentence.derived.plus"
+          "sentence.derived.plus",
+          "parts.where.parent",
+          "parts.where.terms"
         ],
         "input": {
           "fams": [
@@ -8222,7 +8228,9 @@
         "rules": [
           "parts.chain",
           "parts.where",
-          "sentence.derived.plus"
+          "sentence.derived.plus",
+          "parts.where.parent",
+          "parts.where.terms"
         ],
         "input": {
           "fams": [
@@ -8385,7 +8393,9 @@
         "rules": [
           "parts.chain",
           "parts.where",
-          "sentence.derived.elapsed"
+          "sentence.derived.elapsed",
+          "parts.where.parent",
+          "parts.where.terms"
         ],
         "input": {
           "fams": [
@@ -8624,7 +8634,9 @@
         "rules": [
           "parts.chain",
           "parts.where",
-          "sentence.derived.elapsed"
+          "sentence.derived.elapsed",
+          "parts.where.parent",
+          "parts.where.terms"
         ],
         "input": {
           "fams": [
@@ -9292,7 +9304,9 @@
         "description": "counts the parent's part, not the parent's field of the same name, so a part with too many items fails",
         "rules": [
           "parts.where",
-          "tally.walk"
+          "tally.walk",
+          "parts.where.tally",
+          "parts.where.parent"
         ],
         "input": {
           "fams": [
@@ -9649,7 +9663,9 @@
         "description": "counts the parent's part, not the parent's field of the same name, so a part with few items passes",
         "rules": [
           "parts.where",
-          "tally.walk"
+          "tally.walk",
+          "parts.where.tally",
+          "parts.where.parent"
         ],
         "input": {
           "fams": [
@@ -9818,7 +9834,7 @@
     "cases": [
       {
         "description": "counts the parent's field, not the item's field of the same name, while the left side and a name written with a dot read the item's",
-        "rules": ["parts.where", "sentence.subject.chain", "sentence.path.start", "sentence.derived.count", "sentence.whose.item"],
+        "rules": ["parts.where", "sentence.subject.chain", "sentence.path.start", "sentence.derived.count", "sentence.whose.item", "parts.where.tally", "parts.where.parent"],
         "input": {"fams": [{"id": "F", "kids": [{"id": "K", "items": [{"fam": {"z": [1]}, "n": 2, "v": 1}, {"fam": {"z": [1]}, "n": 1, "v": 2}, {"fam": {"z": [1]}, "n": 1, "v": 4}]}], "z": [1, 1]}]},
         "results": [
           {
@@ -10018,7 +10034,7 @@
       },
       {
         "description": "fails as absent when the parent has no such field, even though the items have one",
-        "rules": ["parts.where", "sentence.subject.chain", "sentence.path.start", "sentence.derived.count", "sentence.whose.item", "tally.walk"],
+        "rules": ["parts.where", "sentence.subject.chain", "sentence.path.start", "sentence.derived.count", "sentence.whose.item", "tally.walk", "parts.where.tally", "parts.where.parent"],
         "input": {"fams": [{"id": "F", "kids": [{"id": "K", "items": [{"fam": {"z": [1]}, "n": 2, "v": 1}, {"fam": {"z": [1]}, "n": 1, "v": 2}, {"fam": {"z": [1]}, "n": 1, "v": 4}]}]}]},
         "results": [
           {
@@ -10249,7 +10265,7 @@
       },
       {
         "description": "fails as null when the parent's field is null",
-        "rules": ["parts.where", "sentence.subject.chain", "sentence.path.start", "sentence.derived.count", "sentence.whose.item", "tally.walk"],
+        "rules": ["parts.where", "sentence.subject.chain", "sentence.path.start", "sentence.derived.count", "sentence.whose.item", "tally.walk", "parts.where.tally", "parts.where.parent"],
         "input": {"fams": [{"id": "F", "kids": [{"id": "K", "items": [{"fam": {"z": [1]}, "n": 2, "v": 1}, {"fam": {"z": [1]}, "n": 1, "v": 2}, {"fam": {"z": [1]}, "n": 1, "v": 4}]}], "z": null}]},
         "results": [
           {
@@ -10480,7 +10496,7 @@
       },
       {
         "description": "fails as unusable when the parent's field is text",
-        "rules": ["parts.where", "sentence.subject.chain", "sentence.path.start", "sentence.derived.count", "sentence.whose.item", "tally.walk"],
+        "rules": ["parts.where", "sentence.subject.chain", "sentence.path.start", "sentence.derived.count", "sentence.whose.item", "tally.walk", "parts.where.tally", "parts.where.parent"],
         "input": {"fams": [{"id": "F", "kids": [{"id": "K", "items": [{"fam": {"z": [1]}, "n": 2, "v": 1}, {"fam": {"z": [1]}, "n": 1, "v": 2}, {"fam": {"z": [1]}, "n": 1, "v": 4}]}], "z": "ab"}]},
         "results": [
           {
@@ -10717,7 +10733,7 @@
     "cases": [
       {
         "description": "counts the part's list once for every item, so 2 is the one item that equals 2",
-        "rules": ["parts.where", "sentence.resolve.clause", "sentence.resolve.root", "sentence.path.part", "sentence.path.subject", "sentence.derived.count", "tally.walk"],
+        "rules": ["parts.where", "sentence.resolve.clause", "sentence.resolve.root", "sentence.path.part", "sentence.path.subject", "sentence.derived.count", "tally.walk", "parts.where.tally"],
         "input": {"prs": [{"id": "P", "coverage": {"z": [1, 2]}, "xs": [2, 5]}]},
         "results": [
           {
@@ -10884,7 +10900,7 @@
       },
       {
         "description": "fails as absent when the part has no such list, and names the part, not the items",
-        "rules": ["parts.where", "sentence.resolve.clause", "sentence.derived.count", "tally.walk"],
+        "rules": ["parts.where", "sentence.resolve.clause", "sentence.derived.count", "tally.walk", "parts.where.tally"],
         "input": {"prs": [{"id": "P", "coverage": {}, "xs": [2, 5]}]},
         "results": [
           {
@@ -11167,7 +11183,7 @@
       },
       {
         "description": "fails as null when the part is null",
-        "rules": ["parts.where", "sentence.resolve.clause", "sentence.derived.count", "tally.walk"],
+        "rules": ["parts.where", "sentence.resolve.clause", "sentence.derived.count", "tally.walk", "parts.where.tally"],
         "input": {"prs": [{"id": "P", "coverage": null, "xs": [2, 5]}]},
         "results": [
           {
@@ -11450,7 +11466,7 @@
       },
       {
         "description": "fails as unusable when the part's list is text",
-        "rules": ["parts.where", "sentence.resolve.clause", "sentence.derived.count", "tally.walk"],
+        "rules": ["parts.where", "sentence.resolve.clause", "sentence.derived.count", "tally.walk", "parts.where.tally"],
         "input": {"prs": [{"id": "P", "coverage": {"z": "12"}, "xs": [2, 5]}]},
         "results": [
           {
@@ -11739,7 +11755,7 @@
     "cases": [
       {
         "description": "counts the parent's list and the alias's list once for every item",
-        "rules": ["parts.where", "sentence.resolve.clause", "sentence.resolve.root", "sentence.subject.chain", "sentence.for.scope", "sentence.derived.count", "tally.walk"],
+        "rules": ["parts.where", "sentence.resolve.clause", "sentence.resolve.root", "sentence.subject.chain", "sentence.for.scope", "sentence.derived.count", "tally.walk", "parts.where.tally", "parts.where.parent"],
         "input": {"fams": [{"id": "F", "z": [1, 2], "kids": [{"id": "K", "xs": [2, 5], "gs": [{"z": [1, 2], "xs": [2, 5]}]}]}]},
         "results": [
           {
@@ -11823,7 +11839,7 @@
       },
       {
         "description": "fails as absent when the parent or the alias has no such list",
-        "rules": ["parts.where", "sentence.resolve.clause", "sentence.subject.chain", "sentence.for.scope", "sentence.derived.count", "tally.walk"],
+        "rules": ["parts.where", "sentence.resolve.clause", "sentence.subject.chain", "sentence.for.scope", "sentence.derived.count", "tally.walk", "parts.where.tally", "parts.where.parent"],
         "input": {"fams": [{"id": "F", "kids": [{"id": "K", "xs": [2, 5], "gs": [{"xs": [2, 5]}]}]}]},
         "results": [
           {
@@ -12475,7 +12491,7 @@
     "cases": [
       {
         "description": "starts from a part of the parent, reads a part of the parent by the parent's name, and reads a bare alias of the parent as a field",
-        "rules": ["parts.chain", "parts.tag", "subjects.chain", "sentence.subject.chain"],
+        "rules": ["parts.chain", "parts.tag", "subjects.chain", "sentence.subject.chain", "parts.tag.name"],
         "input": {
           "trail": {
             "artifacts": {
@@ -15083,7 +15099,8 @@
         "rules": [
           "parts.tag",
           "for.failure_inputs",
-          "for.failed_items"
+          "for.failed_items",
+          "parts.tag.id"
         ],
         "input": {
           "trail": {
@@ -15210,7 +15227,7 @@
     "cases": [
       {
         "description": "carry the part's tag only when the counted or summed list comes from the part, and the part's own value keeps it",
-        "rules": ["parts.tag", "parts.where", "tally.inputs"],
+        "rules": ["parts.tag", "parts.where", "tally.inputs", "parts.tag.walk", "parts.where.tally"],
         "input": {"things": [{"id": "a", "items": [{"w": 1, "n": 2}, {"w": 2, "n": 3}], "pa": {"id": "p1", "w": 2, "items": [{"w": 2, "n": 5}]}}]},
         "results": [
           {
@@ -17694,7 +17711,7 @@
     "cases": [
       {
         "description": "the picked item is tagged with the part",
-        "rules": ["parts.tag"],
+        "rules": ["parts.tag", "parts.tag.walk"],
         "input": {"things": [{"id": "t1", "ws": [{"k": 2}, {"k": 1}]}]},
         "results": [
           {
