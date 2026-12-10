@@ -2357,6 +2357,19 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "things whose id is $params.x",
         "things whose id equals $params.x",
     ),
+    (
+        "every artifact.releases whose count of counted_release.files is 2",
+        "every artifact.releases whose count of counted_release.files is 2",
+    ),
+    (
+        "every artifact.releases whose some some_release.files is \"C\"",
+        "every artifact.releases whose some some_release.files is \"C\"",
+    ),
+    (
+        "every artifact.releases whose t named by artifact is 1",
+        "every artifact.releases whose t named by artifact is 1",
+    ),
+    ("meta.cov", "meta.cov"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3501,6 +3514,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("c.os", "c.os"),
     ("c.names", "c.names"),
     ("os", "os"),
+    ("meta.cov", "meta.cov"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[

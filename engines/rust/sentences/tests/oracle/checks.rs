@@ -13420,6 +13420,48 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of xs whose count of release.ns is 2 is 1",
+        "count of xs whose count of release.ns is 2 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose count of u named by artifact is 1 is 1",
+        "count of xs whose count of u named by artifact is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose count of u named by g is 1 is 0",
+        "count of xs whose count of u named by g is 1 is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose days elapsed from artifact.t to t is at most 1 is 1",
+        "count of xs whose days elapsed from artifact.t to t is at most 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose days elapsed from cov.t to t is at most 1 is 1",
+        "count of xs whose days elapsed from cov.t to t is at most 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose days elapsed from g.t to t is at most 1 is 1",
+        "count of xs whose days elapsed from g.t to t is at most 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose days elapsed from s to artifact.u is at most 1 is 1",
+        "count of xs whose days elapsed from s to artifact.u is at most 1 is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18573,6 +18615,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every envs as d, every d.ys, if any, as y",
         "every envs as d, every d.ys, if any, as y",
+        &[],
+        &[],
+    ),
+    (
+        "last of xs sorted by cov.s as x",
+        "last of xs sorted by cov.s as x",
         &[],
         &[],
     ),
