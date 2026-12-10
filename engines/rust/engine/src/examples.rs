@@ -645,8 +645,33 @@ fn unreadable(outcome: &Value, requirements: &Value, policy_shape: &Shape) -> Ve
     problems
 }
 
-fn no_row(line: &Line, policy_shape: &Shape) -> Vec<String> {
-    vec![format!(
+fn inside_parents(subject: &Value, parents: &[(String, Value)]) -> bool {
+    match subject.get("in") {
+        None => true,
+        Some(Value::Object(given)) => given.iter().all(|(name, id)| {
+            parents
+                .iter()
+                .any(|(parent, own)| parent == name && outcome::same_id(own, id))
+        }),
+        Some(_) => false,
+    }
+}
+
+fn failed_count<'a>(line: &Line, rows: &'a [Value]) -> Option<&'a Value> {
+    rows.iter()
+        .filter(|row| {
+            line.check != "$min_subjects"
+                && row["check"] == "$min_subjects"
+                && row["passed"] != true
+                && row["requirement"] == line.requirement.as_str()
+                && row["subject"]["type"] == line.subject.as_str()
+                && inside_parents(&row["subject"], &line.parents)
+        })
+        .max_by_key(|row| row["subject"]["in"].as_object().map_or(0, |given| given.len()))
+}
+
+fn no_row(line: &Line, rows: &[Value], policy: &Value, policy_shape: &Shape) -> Vec<String> {
+    let said = format!(
         "the report has no row for {} and {} in {}",
         outcome::subject_words(
             &line.subject,
@@ -656,7 +681,25 @@ fn no_row(line: &Line, policy_shape: &Shape) -> Vec<String> {
         ),
         line.check,
         line.requirement
-    )]
+    );
+    let Some(count) = failed_count(line, rows) else {
+        return vec![said];
+    };
+    let mut problems = vec![match count["message"].as_str().unwrap_or_default() {
+        "" => format!("{said}, because $min_subjects fails"),
+        message => format!("{said}, because $min_subjects fails: {message}"),
+    }];
+    if policy["subjects"][&line.subject]
+        .as_object()
+        .is_some_and(|definition| !definition.contains_key("from"))
+    {
+        problems.push(format!(
+            "hint: {} has no \"from\", so it reads the input's field {}: write \"from\" to name the list its subjects are in",
+            line.subject,
+            outcome::json_quoted(&line.subject)
+        ));
+    }
+    problems
 }
 
 fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Checked {
@@ -775,7 +818,7 @@ pub(crate) fn checking_in(
         ));
         let matching: Vec<&Value> = rows.iter().filter(|row| same_row(row, line)).collect();
         if matching.is_empty() {
-            problems.extend(no_row(line, policy_shape));
+            problems.extend(no_row(line, rows, policy, policy_shape));
         }
         let mut agreed = !matching.is_empty();
         if matching.is_empty()
