@@ -57,6 +57,7 @@ python3 .github/rego-layers.py
 .github/rules_test.sh
 .github/gitattributes_test.sh
 .github/notice-ships.sh
+.github/notice-ships_test.sh
 .github/matrix-facts_test.sh
 .github/spec-placeholder.sh
 .github/spec-placeholder_test.sh
