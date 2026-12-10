@@ -47818,209 +47818,6 @@
     ]
   },
   {
-    "description": "a count of inside the whose of a count of, whose named by key is a for alias or a parent's name",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifact", "identified_by": "id"}, "release": {"from": "every artifact.releases", "identified_by": "v"}}, "requirements": {"alias": {"subject": "release", "checks": {"c": {"for": "every gs as g", "assert": "count of xs whose count of u named by g is 1 is 0"}}}, "parent": {"subject": "release", "checks": {"c": "count of xs whose count of u named by artifact is 1 is 1"}}}},
-    "cases": [
-      {
-        "description": "reads the key from the alias and from the parent, not from each x's own field, so the alias counts no x and the parent, an object, can't be a key",
-        "rules": ["sentence.resolve.clause", "subjects.chain.parent", "sentence.path.dynamic", "for.named_by"],
-        "input": {"artifact": {"id": "a1", "releases": [{"v": "r1", "gs": ["q"], "xs": [{"g": "p", "artifact": "p", "u": {"p": [1], "q": [1, 2]}}, {"g": "q", "artifact": "q", "u": {"p": [1, 2], "q": [1, 2]}}]}]}},
-        "results": [
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [
-                  "/artifact/releases/0/gs/0"
-                ],
-                "name": "gs[]",
-                "value": [
-                  "q"
-                ]
-              },
-              {
-                "locations": [
-                  "/artifact/releases/0/xs/0",
-                  "/artifact/releases/0/xs/1"
-                ],
-                "name": "xs[]",
-                "value": [
-                  {
-                    "artifact": "p",
-                    "g": "p",
-                    "u": {
-                      "p": [
-                        1
-                      ],
-                      "q": [
-                        1,
-                        2
-                      ]
-                    }
-                  },
-                  {
-                    "artifact": "q",
-                    "g": "q",
-                    "u": {
-                      "p": [
-                        1,
-                        2
-                      ],
-                      "q": [
-                        1,
-                        2
-                      ]
-                    }
-                  }
-                ]
-              }
-            ],
-            "passed": true,
-            "requirement": "alias",
-            "subject": {
-              "id": "r1",
-              "in": {
-                "artifact": "a1"
-              },
-              "type": "release"
-            }
-          },
-          {
-            "cause": "unusable",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/artifact/releases/0/xs/0",
-                      "/artifact/releases/0/xs/1"
-                    ],
-                    "name": "count of xs whose count of u named by artifact is 1",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/artifact"
-                    ],
-                    "name": "artifact",
-                    "outcome": "unusable",
-                    "value": {
-                      "id": "a1",
-                      "releases": [
-                        {
-                          "gs": [
-                            "q"
-                          ],
-                          "v": "r1",
-                          "xs": [
-                            {
-                              "artifact": "p",
-                              "g": "p",
-                              "u": {
-                                "p": [
-                                  1
-                                ],
-                                "q": [
-                                  1,
-                                  2
-                                ]
-                              }
-                            },
-                            {
-                              "artifact": "q",
-                              "g": "q",
-                              "u": {
-                                "p": [
-                                  1,
-                                  2
-                                ],
-                                "q": [
-                                  1,
-                                  2
-                                ]
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/parent/checks/c"
-                ],
-                "message": "artifact is an object with 2 keys, which isn't text",
-                "name": "count of xs whose count of u named by artifact is 1 is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/artifact/releases/0/xs/0",
-                  "/artifact/releases/0/xs/1"
-                ],
-                "name": "count of xs whose count of u named by artifact is 1",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/artifact/releases/0/xs/0",
-                  "/artifact/releases/0/xs/1"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "artifact": "p",
-                    "g": "p",
-                    "u": {
-                      "p": [
-                        1
-                      ],
-                      "q": [
-                        1,
-                        2
-                      ]
-                    }
-                  },
-                  {
-                    "artifact": "q",
-                    "g": "q",
-                    "u": {
-                      "p": [
-                        1,
-                        2
-                      ],
-                      "q": [
-                        1,
-                        2
-                      ]
-                    }
-                  }
-                ]
-              }
-            ],
-            "message": "artifact is an object with 2 keys, which isn't text",
-            "passed": false,
-            "requirement": "parent",
-            "subject": {
-              "id": "r1",
-              "in": {
-                "artifact": "a1"
-              },
-              "type": "release"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
     "description": "a some or count of right after whose whose path starts at the subject's own name",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifact", "identified_by": "id"}, "some_release": {"from": "every artifact.releases whose some some_release.files is \"C\"", "identified_by": "v"}, "counted_release": {"from": "every artifact.releases whose count of counted_release.files is 2", "identified_by": "v"}, "release": {"from": "every artifact.releases", "identified_by": "v"}}, "requirements": {"s": {"subject": "some_release", "checks": {"c": "v exists"}}, "n": {"subject": "counted_release", "checks": {"c": "v exists"}}, "k": {"subject": "release", "checks": {"c": "count of xs whose count of release.ns is 2 is 1"}}}},
     "cases": [
@@ -48404,6 +48201,213 @@
             "message": "artifact is {\"id\": \"a1\", \"releases\": [{\"artifact\": \"p\", \"t\": {\"p\": 1}, \"v\": \"r1\"}]}, which isn't text",
             "passed": false,
             "requirement": "r",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of inside the whose of a count of, whose named by key is a for alias",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifact", "identified_by": "id"}, "release": {"from": "every artifact.releases", "identified_by": "v"}}, "requirements": {"alias": {"subject": "release", "checks": {"c": {"for": "every gs as g", "assert": "count of xs whose count of u named by g is 1 is 0"}}}}},
+    "cases": [
+      {
+        "description": "reads the key from the alias, not from each x's own g, so no x has one u named by it",
+        "rules": ["sentence.resolve.clause", "sentence.path.dynamic", "for.named_by"],
+        "input": {"artifact": {"id": "a1", "releases": [{"v": "r1", "gs": ["q"], "xs": [{"g": "p", "u": {"p": [1], "q": [1, 2]}}, {"g": "q", "u": {"p": [1, 2], "q": [1, 2]}}]}]}},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/gs/0"
+                ],
+                "name": "gs[]",
+                "value": [
+                  "q"
+                ]
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "g": "p",
+                    "u": {
+                      "p": [
+                        1
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  {
+                    "g": "q",
+                    "u": {
+                      "p": [
+                        1,
+                        2
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "alias",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of inside the whose of a count of, whose named by key is a parent's name",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifact", "identified_by": "id"}, "release": {"from": "every artifact.releases", "identified_by": "v"}}, "requirements": {"parent": {"subject": "release", "checks": {"c": "count of xs whose count of u named by artifact is 1 is 1"}}}},
+    "cases": [
+      {
+        "description": "reads the key from the parent, an object, which can't be a key, though each x has a field named artifact that is text",
+        "rules": ["sentence.resolve.clause", "subjects.chain.parent", "sentence.path.dynamic"],
+        "input": {"artifact": {"id": "a1", "releases": [{"v": "r1", "xs": [{"artifact": "p", "u": {"p": [1], "q": [1, 2]}}, {"artifact": "q", "u": {"p": [1, 2], "q": [1, 2]}}]}]}},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifact/releases/0/xs/0",
+                      "/artifact/releases/0/xs/1"
+                    ],
+                    "name": "count of xs whose count of u named by artifact is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/artifact"
+                    ],
+                    "name": "artifact",
+                    "outcome": "unusable",
+                    "value": {
+                      "id": "a1",
+                      "releases": [
+                        {
+                          "v": "r1",
+                          "xs": [
+                            {
+                              "artifact": "p",
+                              "u": {
+                                "p": [
+                                  1
+                                ],
+                                "q": [
+                                  1,
+                                  2
+                                ]
+                              }
+                            },
+                            {
+                              "artifact": "q",
+                              "u": {
+                                "p": [
+                                  1,
+                                  2
+                                ],
+                                "q": [
+                                  1,
+                                  2
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/parent/checks/c"
+                ],
+                "message": "artifact is an object with 2 keys, which isn't text",
+                "name": "count of xs whose count of u named by artifact is 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "count of xs whose count of u named by artifact is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "artifact": "p",
+                    "u": {
+                      "p": [
+                        1
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  {
+                    "artifact": "q",
+                    "u": {
+                      "p": [
+                        1,
+                        2
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "artifact is an object with 2 keys, which isn't text",
+            "passed": false,
+            "requirement": "parent",
             "subject": {
               "id": "r1",
               "in": {
