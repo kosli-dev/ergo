@@ -2095,11 +2095,11 @@
                 "locations": [],
                 "name": "subjects.t.identified_by",
                 "value": [
-                  "its position needs a from line that reads a list: write its location"
+                  "\"its position\" needs a from line that reads a list: write \"its location\""
                 ]
               }
             ],
-            "message": "subjects.t.identified_by: its position needs a from line that reads a list: write its location",
+            "message": "subjects.t.identified_by: \"its position\" needs a from line that reads a list: write \"its location\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -2173,11 +2173,11 @@
                 "locations": [],
                 "name": "subjects.pr.identified_by",
                 "value": [
-                  "its position needs a from line that reads a list: write its location"
+                  "\"its position\" needs a from line that reads a list: write \"its location\""
                 ]
               }
             ],
-            "message": "subjects.pr.identified_by: its position needs a from line that reads a list: write its location",
+            "message": "subjects.pr.identified_by: \"its position\" needs a from line that reads a list: write \"its location\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -4412,11 +4412,11 @@
                 "locations": [],
                 "name": "subjects.d.identified_by",
                 "value": [
-                  "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -4484,11 +4484,11 @@
                 "locations": [],
                 "name": "subjects.d.identified_by",
                 "value": [
-                  "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.d.identified_by: missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.d.identified_by: missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -4554,11 +4554,11 @@
                 "locations": [],
                 "name": "subjects.d.identified_by",
                 "value": [
-                  "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.d.identified_by: missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.d.identified_by: missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -4621,11 +4621,11 @@
                 "locations": [],
                 "name": "subjects.d.identified_by",
                 "value": [
-                  "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.d.identified_by: missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.d.identified_by: missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -4702,11 +4702,11 @@
                 "locations": [],
                 "name": "subjects.pr.identified_by",
                 "value": [
-                  "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.pr.identified_by: missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.pr.identified_by: missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -5107,11 +5107,11 @@
                 "locations": [],
                 "name": "subjects.d",
                 "value": [
-                  "not an object"
+                  "not an object: write \"from\" and \"identified_by\" under it, like \"from: ds\""
                 ]
               }
             ],
-            "message": "subjects.d: not an object",
+            "message": "subjects.d: not an object: write \"from\" and \"identified_by\" under it, like \"from: ds\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -5173,11 +5173,11 @@
                 "locations": [],
                 "name": "subjects.d",
                 "value": [
-                  "not an object"
+                  "not an object: write \"from\" and \"identified_by\" under it"
                 ]
               }
             ],
-            "message": "subjects.d: not an object",
+            "message": "subjects.d: not an object: write \"from\" and \"identified_by\" under it",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -5237,11 +5237,11 @@
                 "locations": [],
                 "name": "subjects.d",
                 "value": [
-                  "not an object"
+                  "not an object: write \"from\" and \"identified_by\" under it"
                 ]
               }
             ],
-            "message": "subjects.d: not an object",
+            "message": "subjects.d: not an object: write \"from\" and \"identified_by\" under it",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -5301,11 +5301,11 @@
                 "locations": [],
                 "name": "subjects.d",
                 "value": [
-                  "not an object"
+                  "not an object: write \"from\" and \"identified_by\" under it"
                 ]
               }
             ],
-            "message": "subjects.d: not an object",
+            "message": "subjects.d: not an object: write \"from\" and \"identified_by\" under it",
             "passed": false,
             "requirement": "r",
             "subject": {

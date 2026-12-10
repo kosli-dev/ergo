@@ -24335,7 +24335,7 @@
                 "locations": [],
                 "name": "checks.empty",
                 "value": [
-                  "empty assert"
+                  "empty assert: write at least one sentence"
                 ]
               },
               {
@@ -24346,7 +24346,7 @@
                 ]
               }
             ],
-            "message": "checks.empty: empty assert; checks.line2: line 2: unclosed quote at column 6",
+            "message": "checks.empty: empty assert: write at least one sentence; checks.line2: line 2: unclosed quote at column 6",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -35285,7 +35285,7 @@
                 "locations": [],
                 "name": "checks.empty",
                 "value": [
-                  "empty any_of"
+                  "empty any_of: write at least one option, a name and then its sentences"
                 ]
               },
               {
@@ -35317,7 +35317,7 @@
                 ]
               }
             ],
-            "message": "checks.bad_line: option o: line 2: doesn't parse; checks.empty: empty any_of; checks.empty_option: empty option o; checks.not_object: invalid any_of; checks.number: invalid option o; checks.with_for: unknown field for",
+            "message": "checks.bad_line: option o: line 2: doesn't parse; checks.empty: empty any_of: write at least one option, a name and then its sentences; checks.empty_option: empty option o; checks.not_object: invalid any_of; checks.number: invalid option o; checks.with_for: unknown field for",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -94071,11 +94071,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"
+            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
           ]
         }
       ],
-      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
       "passed": false,
       "requirement": "field",
       "subject": {
@@ -94101,11 +94101,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"
+            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
           ]
         }
       ],
-      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
       "passed": false,
       "requirement": "items",
       "subject": {
@@ -94153,11 +94153,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "whose lo: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"
+            "whose lo: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
           ]
         }
       ],
-      "message": "checks.c: whose lo: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+      "message": "checks.c: whose lo: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
       "passed": false,
       "requirement": "right",
       "subject": {
@@ -101926,11 +101926,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"
+            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
           ]
         }
       ],
-      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
       "passed": false,
       "requirement": "whose",
       "subject": {

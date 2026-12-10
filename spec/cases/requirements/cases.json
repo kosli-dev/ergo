@@ -2566,11 +2566,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "missing"
+                  "missing: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "requirements: missing",
+            "message": "requirements: missing: write at least one requirement, with its subject and its checks",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -2588,11 +2588,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "missing"
+                  "missing: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "requirements: missing",
+            "message": "requirements: missing: write at least one requirement, with its subject and its checks",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -2624,11 +2624,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "empty"
+                  "empty: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "requirements: empty",
+            "message": "requirements: empty: write at least one requirement, with its subject and its checks",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -2646,11 +2646,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "empty"
+                  "empty: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "requirements: empty",
+            "message": "requirements: empty: write at least one requirement, with its subject and its checks",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -2682,11 +2682,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "missing"
+                  "missing: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "requirements: missing",
+            "message": "requirements: missing: write at least one requirement, with its subject and its checks",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -2704,11 +2704,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "missing"
+                  "missing: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "requirements: missing",
+            "message": "requirements: missing: write at least one requirement, with its subject and its checks",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -2740,11 +2740,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "not an object"
+                  "not an object: write each requirement's name, with its subject and checks under it"
                 ]
               }
             ],
-            "message": "requirements: not an object",
+            "message": "requirements: not an object: write each requirement's name, with its subject and checks under it",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -2762,11 +2762,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "not an object"
+                  "not an object: write each requirement's name, with its subject and checks under it"
                 ]
               }
             ],
-            "message": "requirements: not an object",
+            "message": "requirements: not an object: write each requirement's name, with its subject and checks under it",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -2798,11 +2798,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "not an object"
+                  "not an object: write each requirement's name, with its subject and checks under it"
                 ]
               }
             ],
-            "message": "requirements: not an object",
+            "message": "requirements: not an object: write each requirement's name, with its subject and checks under it",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -2820,11 +2820,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "not an object"
+                  "not an object: write each requirement's name, with its subject and checks under it"
                 ]
               }
             ],
-            "message": "requirements: not an object",
+            "message": "requirements: not an object: write each requirement's name, with its subject and checks under it",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -2856,11 +2856,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "not an object"
+                  "not an object: write each requirement's name, with its subject and checks under it"
                 ]
               }
             ],
-            "message": "requirements: not an object",
+            "message": "requirements: not an object: write each requirement's name, with its subject and checks under it",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -2878,11 +2878,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "not an object"
+                  "not an object: write each requirement's name, with its subject and checks under it"
                 ]
               }
             ],
-            "message": "requirements: not an object",
+            "message": "requirements: not an object: write each requirement's name, with its subject and checks under it",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -2914,11 +2914,11 @@
                 "locations": [],
                 "name": "policy",
                 "value": [
-                  "not an object"
+                  "not an object: write \"ergo_spec\", \"subjects\" and \"requirements\" in it"
                 ]
               }
             ],
-            "message": "policy: not an object",
+            "message": "policy: not an object: write \"ergo_spec\", \"subjects\" and \"requirements\" in it",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -2936,11 +2936,11 @@
                 "locations": [],
                 "name": "policy",
                 "value": [
-                  "not an object"
+                  "not an object: write \"ergo_spec\", \"subjects\" and \"requirements\" in it"
                 ]
               }
             ],
-            "message": "policy: not an object",
+            "message": "policy: not an object: write \"ergo_spec\", \"subjects\" and \"requirements\" in it",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -2979,11 +2979,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "missing"
+                  "missing: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "policy ergo_spec: unsupported version v9.9, expected {{spec}}; requirements: missing",
+            "message": "policy ergo_spec: unsupported version v9.9, expected {{spec}}; requirements: missing: write at least one requirement, with its subject and its checks",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -3008,11 +3008,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "missing"
+                  "missing: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "policy ergo_spec: unsupported version v9.9, expected {{spec}}; requirements: missing",
+            "message": "policy ergo_spec: unsupported version v9.9, expected {{spec}}; requirements: missing: write at least one requirement, with its subject and its checks",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -3044,18 +3044,18 @@
                 "locations": [],
                 "name": "policy ergo_spec",
                 "value": [
-                  "missing"
+                  "missing: write the spec version, like \"{{spec}}\""
                 ]
               },
               {
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "missing"
+                  "missing: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "policy ergo_spec: missing; requirements: missing",
+            "message": "policy ergo_spec: missing: write the spec version, like \"{{spec}}\"; requirements: missing: write at least one requirement, with its subject and its checks",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -3073,18 +3073,18 @@
                 "locations": [],
                 "name": "policy ergo_spec",
                 "value": [
-                  "missing"
+                  "missing: write the spec version, like \"{{spec}}\""
                 ]
               },
               {
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "missing"
+                  "missing: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "policy ergo_spec: missing; requirements: missing",
+            "message": "policy ergo_spec: missing: write the spec version, like \"{{spec}}\"; requirements: missing: write at least one requirement, with its subject and its checks",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -3130,11 +3130,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "empty"
+                  "empty: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "policy description: not a string; policy meta: not an object; requirements: empty",
+            "message": "policy description: not a string; policy meta: not an object; requirements: empty: write at least one requirement, with its subject and its checks",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -3166,11 +3166,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "empty"
+                  "empty: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "policy description: not a string; policy meta: not an object; requirements: empty",
+            "message": "policy description: not a string; policy meta: not an object; requirements: empty: write at least one requirement, with its subject and its checks",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -5293,11 +5293,11 @@
                 "locations": [],
                 "name": "checks",
                 "value": [
-                  "empty"
+                  "empty: write at least one check, a name and then a sentence"
                 ]
               }
             ],
-            "message": "checks: empty",
+            "message": "checks: empty: write at least one check, a name and then a sentence",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -5636,11 +5636,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "empty"
+                  "empty: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "requirements: empty",
+            "message": "requirements: empty: write at least one requirement, with its subject and its checks",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -5659,11 +5659,11 @@
                 "locations": [],
                 "name": "requirements",
                 "value": [
-                  "empty"
+                  "empty: write at least one requirement, with its subject and its checks"
                 ]
               }
             ],
-            "message": "requirements: empty",
+            "message": "requirements: empty: write at least one requirement, with its subject and its checks",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -6926,11 +6926,11 @@
                 "locations": [],
                 "name": "policy ergo_spec",
                 "value": [
-                  "missing"
+                  "missing: write the spec version, like \"{{spec}}\""
                 ]
               }
             ],
-            "message": "policy ergo_spec: missing",
+            "message": "policy ergo_spec: missing: write the spec version, like \"{{spec}}\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -6956,11 +6956,11 @@
                 "locations": [],
                 "name": "policy ergo_spec",
                 "value": [
-                  "missing"
+                  "missing: write the spec version, like \"{{spec}}\""
                 ]
               }
             ],
-            "message": "policy ergo_spec: missing",
+            "message": "policy ergo_spec: missing: write the spec version, like \"{{spec}}\"",
             "passed": false,
             "requirement": "t",
             "subject": {
@@ -7032,11 +7032,11 @@
                 "locations": [],
                 "name": "policy ergo_spec",
                 "value": [
-                  "missing"
+                  "missing: write the spec version, like \"{{spec}}\""
                 ]
               }
             ],
-            "message": "policy ergo_spec: missing",
+            "message": "policy ergo_spec: missing: write the spec version, like \"{{spec}}\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -7062,11 +7062,11 @@
                 "locations": [],
                 "name": "policy ergo_spec",
                 "value": [
-                  "missing"
+                  "missing: write the spec version, like \"{{spec}}\""
                 ]
               }
             ],
-            "message": "policy ergo_spec: missing",
+            "message": "policy ergo_spec: missing: write the spec version, like \"{{spec}}\"",
             "passed": false,
             "requirement": "t",
             "subject": {
@@ -8185,13 +8185,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "missing assert",
+                  "missing assert: write a sentence",
                   "unknown field op",
                   "unknown field path"
                 ]
               }
             ],
-            "message": "checks.c: missing assert; checks.c: unknown field op; checks.c: unknown field path",
+            "message": "checks.c: missing assert: write a sentence; checks.c: unknown field op; checks.c: unknown field path",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -10731,7 +10731,7 @@
                 "locations": [],
                 "name": "checks",
                 "value": [
-                  "empty"
+                  "empty: write at least one check, a name and then a sentence"
                 ]
               },
               {
@@ -10749,7 +10749,7 @@
                 ]
               }
             ],
-            "message": "require: neither every nor some; \"x y\": unknown field; checks: empty; min_subjects: not a whole number from 0 to 1000000; zz: unknown field",
+            "message": "require: neither every nor some; \"x y\": unknown field; checks: empty: write at least one check, a name and then a sentence; min_subjects: not a whole number from 0 to 1000000; zz: unknown field",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -17603,11 +17603,11 @@
                 "locations": [],
                 "name": "subjects.commit.identified_by",
                 "value": [
-                  "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.commit.identified_by: missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.commit.identified_by: missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "reviewed",
             "subject": {
@@ -20443,10 +20443,10 @@
         "compliant": false,
         "status": {"$policy": "not_met"},
         "violations": [
-          {"cause": "value", "check": "$well_formed", "description": "The policy is written correctly", "expression": "count(problems) == 0", "inputs": [{"locations": [], "name": "policy Requirements", "value": ["unknown field"]}, {"locations": [], "name": "requirements", "value": ["missing"]}], "message": "policy Requirements: unknown field; requirements: missing", "requirement": "$policy", "subject": {"id": "$policy", "type": "$policy"}}
+          {"cause": "value", "check": "$well_formed", "description": "The policy is written correctly", "expression": "count(problems) == 0", "inputs": [{"locations": [], "name": "policy Requirements", "value": ["unknown field"]}, {"locations": [], "name": "requirements", "value": ["missing: write at least one requirement, with its subject and its checks"]}], "message": "policy Requirements: unknown field; requirements: missing: write at least one requirement, with its subject and its checks", "requirement": "$policy", "subject": {"id": "$policy", "type": "$policy"}}
         ],
         "results": [
-          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "policy Requirements", "value": ["unknown field"]}, {"locations": [], "name": "requirements", "value": ["missing"]}], "message": "policy Requirements: unknown field; requirements: missing", "passed": false, "requirement": "$policy", "subject": {"id": "$policy", "type": "$policy"}}
+          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "policy Requirements", "value": ["unknown field"]}, {"locations": [], "name": "requirements", "value": ["missing: write at least one requirement, with its subject and its checks"]}], "message": "policy Requirements: unknown field; requirements: missing: write at least one requirement, with its subject and its checks", "passed": false, "requirement": "$policy", "subject": {"id": "$policy", "type": "$policy"}}
         ]
       }
     ]
@@ -20538,5 +20538,16 @@
         ]
       }
     ]
-  }
+  },
+  {"description": "a requirement with nothing at all, null in YAML", "policy": {"ergo_spec": "{{spec}}", "subjects": {"loan": {"from": "loans", "identified_by": "id"}}, "requirements": {"due_date_set": null}}, "cases": [{"description": "is read as one with no fields, so it says what to write for subject and checks", "rules": ["policy.requirement_shape", "written_wrong.what_to_write"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 0}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "checks", "value": ["missing: write at least one check, a name and then a sentence"]}, {"locations": [], "name": "subject", "value": ["missing: write the name of a subject, like \"loan\""]}], "message": "checks: missing: write at least one check, a name and then a sentence; subject: missing: write the name of a subject, like \"loan\"", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "subject"}}]}]},
+  {"description": "requirements written as text, a list and a number", "policy": {"ergo_spec": "{{spec}}", "subjects": {"loan": {"from": "loans", "identified_by": "id"}}, "requirements": {"as_list": [], "as_number": 3, "as_text": "loans"}}, "cases": [{"description": "lists each as requirement, not an object, with what to write under it", "rules": ["policy.requirement_shape", "written_wrong.what_to_write"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"as_list": "not_met", "as_number": "not_met", "as_text": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 0}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "requirement", "value": ["not an object: write \"subject\" and \"checks\" under it"]}], "message": "requirement: not an object: write \"subject\" and \"checks\" under it", "passed": false, "requirement": "as_list", "subject": {"id": null, "type": "subject"}}, {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 0}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "requirement", "value": ["not an object: write \"subject\" and \"checks\" under it"]}], "message": "requirement: not an object: write \"subject\" and \"checks\" under it", "passed": false, "requirement": "as_number", "subject": {"id": null, "type": "subject"}}, {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 0}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "requirement", "value": ["not an object: write \"subject\" and \"checks\" under it"]}], "message": "requirement: not an object: write \"subject\" and \"checks\" under it", "passed": false, "requirement": "as_text", "subject": {"id": null, "type": "subject"}}]}]},
+  {"description": "a requirement without a subject, in a policy with two subjects", "policy": {"ergo_spec": "{{spec}}", "subjects": {"loan": {"from": "loans", "identified_by": "id"}, "borrower": {"from": "borrowers", "identified_by": "id"}}, "requirements": {"due_date_set": {"checks": {"c": "due exists"}}}}, "cases": [{"description": "names the first subject by name as the example", "rules": ["written_wrong.what_to_write", "added.inputs"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subject", "value": ["missing: write the name of a subject, like \"borrower\""]}], "message": "subject: missing: write the name of a subject, like \"borrower\"", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "subject"}}]}]},
+  {"description": "a requirement without a subject, in a policy with no subjects", "policy": {"ergo_spec": "{{spec}}", "requirements": {"due_date_set": {"checks": {"c": "due exists"}}}}, "cases": [{"description": "says what to write with no example, because the policy has no subject to borrow", "rules": ["written_wrong.what_to_write", "added.inputs"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subject", "value": ["missing: write the name of a subject"]}], "message": "subject: missing: write the name of a subject", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "subject"}}]}]},
+  {"description": "a requirement whose subject is a typo of the one subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"loan": {"from": "loans", "identified_by": "id"}}, "requirements": {"due_date_set": {"subject": "load", "checks": {"c": "due exists"}}}}, "cases": [{"description": "names the subject the policy defines, and the name written as one to define", "rules": ["written_wrong.subject", "added.inputs"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subject", "value": ["not in subjects: write \"loan\", or define \"load\" under subjects"]}], "message": "subject: not in subjects: write \"loan\", or define \"load\" under subjects", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "load"}}]}]},
+  {"description": "a requirement whose subject is a typo, in a policy with three subjects", "policy": {"ergo_spec": "{{spec}}", "subjects": {"loan": {"from": "loans", "identified_by": "id"}, "borrower": {"from": "borrowers", "identified_by": "id"}, "x\"y": {"from": "xs", "identified_by": "id"}}, "requirements": {"due_date_set": {"subject": "load", "checks": {"c": "due exists"}}}}, "cases": [{"description": "names every subject, sorted by name and quoted as JSON writes them", "rules": ["written_wrong.subject"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subject", "value": ["not in subjects: write one of \"borrower\", \"loan\" or \"x\\\"y\", or define \"load\" under subjects"]}], "message": "subject: not in subjects: write one of \"borrower\", \"loan\" or \"x\\\"y\", or define \"load\" under subjects", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "load"}}]}]},
+  {"description": "a requirement that names a subject, in a policy with empty subjects", "policy": {"ergo_spec": "{{spec}}", "subjects": {}, "requirements": {"due_date_set": {"subject": "load", "checks": {"c": "due exists"}}}}, "cases": [{"description": "says to define the name, because there is no subject to name", "rules": ["written_wrong.subject"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subject", "value": ["not in subjects: define \"load\" under subjects"]}], "message": "subject: not in subjects: define \"load\" under subjects", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "load"}}]}]},
+  {"description": "a requirement with no checks, and one whose checks is text", "policy": {"ergo_spec": "{{spec}}", "subjects": {"loan": {"from": "loans", "identified_by": "id"}}, "requirements": {"due_date_set": {"subject": "loan"}, "due_text": {"subject": "loan", "checks": "due exists"}}}, "cases": [{"description": "says what to write for checks", "rules": ["written_wrong.what_to_write"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met", "due_text": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 0}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "checks", "value": ["missing: write at least one check, a name and then a sentence"]}], "message": "checks: missing: write at least one check, a name and then a sentence", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "loan"}}, {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 0}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "checks", "value": ["not an object: write each check's name, with its sentence after it"]}], "message": "checks: not an object: write each check's name, with its sentence after it", "passed": false, "requirement": "due_text", "subject": {"id": null, "type": "loan"}}]}]},
+  {"description": "subjects written as text", "policy": {"ergo_spec": "{{spec}}", "subjects": "loans", "requirements": {"due_date_set": {"subject": "loan", "checks": {"c": "due exists"}}}}, "cases": [{"description": "says what to write under subjects", "rules": ["written_wrong.what_to_write"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subjects", "value": ["not an object: write each subject's name, with its fields under it"]}], "message": "subjects: not an object: write each subject's name, with its fields under it", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "subject"}}]}]},
+  {"description": "subjects written as text, a line with quotes and a number", "policy": {"ergo_spec": "{{spec}}", "subjects": {"loan": "loans", "open_loan": "loans whose state is \"open\"", "amount": 3}, "requirements": {"a": {"subject": "loan", "checks": {"c": "due exists"}}, "b": {"subject": "open_loan", "checks": {"c": "due exists"}}, "c": {"subject": "amount", "checks": {"c": "due exists"}}}}, "cases": [{"description": "puts the text back as a from line, quoted as JSON writes it, and gives no example for a number", "rules": ["written_wrong.what_to_write"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"a": "not_met", "b": "not_met", "c": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subjects.loan", "value": ["not an object: write \"from\" and \"identified_by\" under it, like \"from: loans\""]}], "message": "subjects.loan: not an object: write \"from\" and \"identified_by\" under it, like \"from: loans\"", "passed": false, "requirement": "a", "subject": {"id": null, "type": "loan"}}, {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subjects.open_loan", "value": ["not an object: write \"from\" and \"identified_by\" under it, like \"from: loans whose state is \\\"open\\\"\""]}], "message": "subjects.open_loan: not an object: write \"from\" and \"identified_by\" under it, like \"from: loans whose state is \\\"open\\\"\"", "passed": false, "requirement": "b", "subject": {"id": null, "type": "open_loan"}}, {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subjects.amount", "value": ["not an object: write \"from\" and \"identified_by\" under it"]}], "message": "subjects.amount: not an object: write \"from\" and \"identified_by\" under it", "passed": false, "requirement": "c", "subject": {"id": null, "type": "amount"}}]}]},
+  {"description": "a subject that reads the whole input with no identified_by", "policy": {"ergo_spec": "{{spec}}", "subjects": {"loan": {"from": "$input"}}, "requirements": {"due_date_set": {"subject": "loan", "checks": {"c": "due exists"}}}}, "cases": [{"description": "quotes the three forms of identified_by as it quotes the paths", "rules": ["written_wrong.quotes", "ids.source"], "input": {"loans": [{"id": "L1", "due": "2026-12-21"}]}, "compliant": false, "status": {"due_date_set": "not_met"}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "subjects.loan.identified_by", "value": ["missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""]}], "message": "subjects.loan.identified_by: missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"", "passed": false, "requirement": "due_date_set", "subject": {"id": null, "type": "loan"}}]}]}
 ]

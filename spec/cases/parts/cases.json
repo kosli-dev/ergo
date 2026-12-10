@@ -14335,11 +14335,11 @@
                 "locations": [],
                 "name": "subjects.round.has",
                 "value": [
-                  "not an object"
+                  "not an object: write each part's name, with its path after it"
                 ]
               }
             ],
-            "message": "subjects.round.has: not an object",
+            "message": "subjects.round.has: not an object: write each part's name, with its path after it",
             "passed": false,
             "requirement": "r",
             "subject": {

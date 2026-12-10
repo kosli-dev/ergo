@@ -5152,11 +5152,11 @@
                 "locations": [],
                 "name": "subjects.release.from",
                 "value": [
-                  "if any can't go with some"
+                  "\"if any\" can't go with \"some\""
                 ]
               }
             ],
-            "message": "subjects.release.from: if any can't go with some",
+            "message": "subjects.release.from: \"if any\" can't go with \"some\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -10918,11 +10918,11 @@
                 "locations": [],
                 "name": "subjects.deployment.identified_by",
                 "value": [
-                  "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.deployment.identified_by: identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.deployment.identified_by: identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -47109,11 +47109,11 @@
                 "locations": [],
                 "name": "subjects.d.identified_by",
                 "value": [
-                  "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "r",
             "subject": {

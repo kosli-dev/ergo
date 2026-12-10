@@ -12840,11 +12840,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "if any can't go with some"
+                  "\"if any\" can't go with \"some\""
                 ]
               }
             ],
-            "message": "checks.c: if any can't go with some",
+            "message": "checks.c: \"if any\" can't go with \"some\"",
             "passed": false,
             "requirement": "r",
             "subject": {
