@@ -4329,7 +4329,8 @@
         "description": "is <invalid from> with of, because the field said how the subject was found",
         "rules": [
           "report.subjects",
-          "written_wrong.row"
+          "written_wrong.row",
+          "report.subjects.from"
         ],
         "input": {
           "deployments": [
@@ -4385,7 +4386,8 @@
         "description": "is <invalid from> with applies_to, because the field said how the subject was found",
         "rules": [
           "report.subjects",
-          "written_wrong.row"
+          "written_wrong.row",
+          "report.subjects.from"
         ],
         "input": {
           "deployments": [
@@ -4951,7 +4953,10 @@
         "rules": [
           "report.subjects",
           "subjects.narrow.id",
-          "written_wrong.row"
+          "written_wrong.row",
+          "report.subjects.listed",
+          "report.subjects.from",
+          "report.subjects.identified_by"
         ],
         "input": {
           "things": [
@@ -5008,7 +5013,9 @@
         "description": "lists both subjects, and kid has the id of the subject it narrows",
         "rules": [
           "report.subjects",
-          "subjects.narrow.id"
+          "subjects.narrow.id",
+          "report.subjects.listed",
+          "report.subjects.identified_by"
         ],
         "input": {},
         "report": {
@@ -5056,7 +5063,8 @@
         "description": "keeps its from line, because only applies_to and of say how a subject is found",
         "rules": [
           "report.subjects",
-          "written_wrong.row"
+          "written_wrong.row",
+          "report.subjects.from"
         ],
         "input": {
           "deployments": [
@@ -8794,7 +8802,9 @@
         "rules": [
           "report.subjects",
           "written_wrong.row",
-          "subjects.chain"
+          "subjects.chain",
+          "report.subjects.listed",
+          "report.subjects.from"
         ],
         "input": {
           "things": [
@@ -8859,7 +8869,9 @@
           "report.subjects",
           "written_wrong.row",
           "subjects.chain",
-          "subjects.chain.written_wrong"
+          "subjects.chain.written_wrong",
+          "report.subjects.listed",
+          "report.subjects.from"
         ],
         "input": {
           "things": [
@@ -13408,7 +13420,9 @@
         "description": "lists every subject in the chain, each with its own from line",
         "rules": [
           "report.subjects",
-          "subjects.chain"
+          "subjects.chain",
+          "report.subjects.listed",
+          "report.subjects.identified_by"
         ],
         "input": {},
         "report": {
@@ -13474,7 +13488,9 @@
         "rules": [
           "report.subjects",
           "subjects.chain",
-          "written_wrong.row"
+          "written_wrong.row",
+          "report.subjects.listed",
+          "report.subjects.from"
         ],
         "input": {
           "artifacts": [
@@ -14573,7 +14589,10 @@
         "rules": [
           "report.subjects",
           "subjects.narrow.id",
-          "written_wrong.row"
+          "written_wrong.row",
+          "report.subjects.listed",
+          "report.subjects.from",
+          "report.subjects.identified_by"
         ],
         "input": {
           "things": [
@@ -15535,7 +15554,9 @@
         "description": "has the id of the subject at the top of its chain, not mid's own",
         "rules": [
           "report.subjects",
-          "subjects.narrow.id"
+          "subjects.narrow.id",
+          "report.subjects.identified_by",
+          "report.subjects.from"
         ],
         "input": {
           "things": [
@@ -18152,7 +18173,7 @@
     "cases": [
       {
         "description": "lead to a loop, named after from, and the requirement finds no subjects",
-        "rules": ["subjects.sentence", "sentence.subject.narrow", "written_wrong.row", "report.subjects", "subjects.sentence.loop"],
+        "rules": ["subjects.sentence", "sentence.subject.narrow", "written_wrong.row", "report.subjects", "subjects.sentence.loop", "report.subjects.from", "report.subjects.identified_by"],
         "input": {
           "x": [
             {
@@ -18257,7 +18278,9 @@
           "subjects.chain",
           "subjects.chain.narrow",
           "subjects.chain.narrow.count",
-          "subjects.chain.loop"
+          "subjects.chain.loop",
+          "report.subjects.from",
+          "report.subjects.identified_by"
         ],
         "input": {
           "things": [
@@ -18344,7 +18367,7 @@
     "cases": [
       {
         "description": "lists the subject it starts at, and kid is <invalid from>",
-        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain"],
+        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain", "report.subjects.listed", "report.subjects.from"],
         "input": {
           "things": [
             {
@@ -18565,7 +18588,7 @@
     "cases": [
       {
         "description": "lists the subject it starts at, and kid is <invalid from>",
-        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain"],
+        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain", "report.subjects.listed", "report.subjects.from"],
         "input": {
           "things": [
             {
@@ -18662,7 +18685,7 @@
     "cases": [
       {
         "description": "lists the subject it starts at, and kid is <invalid from>",
-        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain"],
+        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain", "report.subjects.listed", "report.subjects.from"],
         "input": {
           "things": [
             {
@@ -18758,7 +18781,7 @@
     "cases": [
       {
         "description": "lists the subject it narrows and keeps its id, because the line still says which subject it narrows",
-        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.narrow.id"],
+        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.narrow.id", "report.subjects.listed", "report.subjects.from", "report.subjects.identified_by"],
         "input": {
           "things": [
             {
@@ -18855,7 +18878,7 @@
     "cases": [
       {
         "description": "lists the subject it starts at, and kid is <invalid from>",
-        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain"],
+        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain", "report.subjects.listed", "report.subjects.from"],
         "input": {
           "things": [
             {
@@ -18952,7 +18975,7 @@
     "cases": [
       {
         "description": "says it doesn't parse and lists no other subject, because the syntax error comes first",
-        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain"],
+        "rules": ["report.subjects", "sentence.path.start", "written_wrong.row", "well_formed", "subjects.chain", "report.subjects.listed", "report.subjects.from"],
         "input": {
           "things": [
             {
@@ -19045,7 +19068,7 @@
     "cases": [
       {
         "description": "lists the parts of the subject it narrows, because the line still says which subject it narrows",
-        "rules": ["report.subjects", "parts.narrow", "sentence.path.start", "written_wrong.row", "well_formed"],
+        "rules": ["report.subjects", "parts.narrow", "sentence.path.start", "written_wrong.row", "well_formed", "report.subjects.listed", "report.subjects.from", "report.subjects.parts"],
         "input": {
           "things": [
             {
@@ -19495,7 +19518,8 @@
         "rules": [
           "report.subjects",
           "written_wrong.row",
-          "in.values"
+          "in.values",
+          "report.subjects.from"
         ],
         "input": {
           "things": [
@@ -19547,7 +19571,7 @@
     "cases": [
       {
         "description": "lists a subject with its description, its from line printed the same way whatever the spaces, and its id",
-        "rules": ["report.subjects"],
+        "rules": ["report.subjects", "report.subjects.from", "report.subjects.listed"],
         "input": {},
         "report": {
           "subjects": {
@@ -19563,7 +19587,7 @@
       },
       {
         "description": "names the subject in the requirement entry, and lists no subject that no requirement uses",
-        "rules": ["report.requirements", "report.subjects"],
+        "rules": ["report.requirements", "report.subjects", "report.subjects.listed"],
         "input": {},
         "report": {
           "subjects": {
@@ -19613,7 +19637,7 @@
     "cases": [
       {
         "description": "lists both subjects, and the narrowing one has the id of the one it narrows",
-        "rules": ["report.subjects"],
+        "rules": ["report.subjects", "report.subjects.listed", "report.subjects.identified_by"],
         "input": {},
         "report": {
           "subjects": {
@@ -19661,7 +19685,7 @@
     "cases": [
       {
         "description": "lists the parent it is read from too",
-        "rules": ["report.subjects"],
+        "rules": ["report.subjects", "report.subjects.listed"],
         "input": {},
         "report": {
           "subjects": {
@@ -19702,7 +19726,7 @@
     "cases": [
       {
         "description": "reads the input field named like it, and has no id path",
-        "rules": ["report.subjects"],
+        "rules": ["report.subjects", "report.subjects.from", "report.subjects.identified_by"],
         "input": {},
         "report": {
           "subjects": {
@@ -19741,7 +19765,7 @@
     "cases": [
       {
         "description": "still has its entry, with <invalid from> and an empty description",
-        "rules": ["report.subjects"],
+        "rules": ["report.subjects", "report.subjects.from", "report.subjects.listed"],
         "input": {},
         "report": {
           "subjects": {
@@ -19783,7 +19807,7 @@
     "cases": [
       {
         "description": "has subject null, and no subject is listed",
-        "rules": ["report.requirements", "report.subjects"],
+        "rules": ["report.requirements", "report.subjects", "report.subjects.listed"],
         "input": {},
         "report": {
           "subjects": {}
@@ -19876,7 +19900,7 @@
     "cases": [
       {
         "description": "is written wrong under from, saying the name isn't a subject name",
-        "rules": ["subjects.sentence", "report.subjects", "subjects.sentence.blank"],
+        "rules": ["subjects.sentence", "report.subjects", "subjects.sentence.blank", "report.subjects.from"],
         "input": {
           "things": [
             {
@@ -19971,7 +19995,7 @@
     "cases": [
       {
         "description": "is written wrong under from, saying the name isn't a subject name",
-        "rules": ["subjects.sentence", "report.subjects"],
+        "rules": ["subjects.sentence", "report.subjects", "report.subjects.from"],
         "input": {
           "things": [
             {
@@ -20071,7 +20095,7 @@
     "cases": [
       {
         "description": "lead to a loop, named after from",
-        "rules": ["subjects.chain", "report.subjects"],
+        "rules": ["subjects.chain", "report.subjects", "report.subjects.from"],
         "input": {
           "bs": []
         },
@@ -20166,7 +20190,7 @@
     "cases": [
       {
         "description": "lead to a loop, named after from",
-        "rules": ["subjects.chain", "report.subjects"],
+        "rules": ["subjects.chain", "report.subjects", "report.subjects.from"],
         "input": {
           "bs": []
         },
@@ -20262,7 +20286,7 @@
     "cases": [
       {
         "description": "leads to a loop, named after from",
-        "rules": ["subjects.chain", "report.subjects"],
+        "rules": ["subjects.chain", "report.subjects", "report.subjects.from"],
         "input": {
           "bs": []
         },
@@ -20518,7 +20542,7 @@
     "cases": [
       {
         "description": "leads to a loop, named after its own from",
-        "rules": ["subjects.sentence", "report.subjects"],
+        "rules": ["subjects.sentence", "report.subjects", "report.subjects.from", "report.subjects.identified_by"],
         "input": {
           "pa": [
             {
@@ -20623,7 +20647,7 @@
     "cases": [
       {
         "description": "leads to a loop, named after its own from",
-        "rules": ["subjects.chain", "report.subjects"],
+        "rules": ["subjects.chain", "report.subjects", "report.subjects.from", "report.subjects.identified_by"],
         "input": {},
         "requirements": {
           "s": {
@@ -23420,7 +23444,7 @@
     "cases": [
       {
         "description": "prints the from line as written in subjects and the filter with a dot, because there the key is the item's own field",
-        "rules": ["sentence.subject.from", "report.subjects", "sentence.subject.applies", "sentence.print.canonical"],
+        "rules": ["sentence.subject.from", "report.subjects", "sentence.subject.applies", "sentence.print.canonical", "report.subjects.from"],
         "input": {"bs": [{"id": "b1", "x": 1, "kids": [{"id": "k1", "v": 1}]}]},
         "results": [
           {
@@ -26036,7 +26060,9 @@
         "rules": [
           "written_wrong.row",
           "sentence.subject.every",
-          "report.subjects"
+          "report.subjects",
+          "report.subjects.from",
+          "report.subjects.identified_by"
         ],
         "input": {
           "things": [
@@ -26133,7 +26159,9 @@
         "rules": [
           "report.subjects",
           "written_wrong.row",
-          "subjects.chain"
+          "subjects.chain",
+          "report.subjects.listed",
+          "report.subjects.from"
         ],
         "input": {
           "things": [
@@ -26191,7 +26219,10 @@
         "rules": [
           "report.subjects",
           "written_wrong.row",
-          "subjects.chain"
+          "subjects.chain",
+          "report.subjects.listed",
+          "report.subjects.from",
+          "report.subjects.identified_by"
         ],
         "input": {
           "things": [
@@ -31981,7 +32012,8 @@
         "rules": [
           "sentence.path.start",
           "sentence.print.canonical",
-          "report.subjects"
+          "report.subjects",
+          "report.subjects.from"
         ],
         "input": {
           "artifacts": [

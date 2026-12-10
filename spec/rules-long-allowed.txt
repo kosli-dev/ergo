@@ -21,11 +21,6 @@ policy.no_requirements
 policy.old_fields
 policy.unknown_fields
 policy.version
-report.engine
-report.policy
-report.requirements
-report.subjects
-report.version
 sentence.check
 sentence.derived.elapsed
 sentence.derived.sum

@@ -4260,7 +4260,8 @@
         "rules": [
           "name.keys",
           "added.text",
-          "report.subjects"
+          "report.subjects",
+          "report.subjects.from"
         ],
         "input": {
           "things": [
@@ -4357,7 +4358,7 @@
       }
     ]
   },
-  {"description": "a subject name with a space is quoted through a part and with a null definition", "policy": {"ergo_spec": "{{spec}}", "subjects": {"x y": {"from": "things", "identified_by": "id", "has": {"pa": "meta"}}, "kid": {"from": "every \"x y\".pa.items", "identified_by": "n"}, "z z": {"identified_by": "n"}}, "requirements": {"r": {"subject": "kid", "checks": {"c": "n exists"}}, "s": {"subject": "z z", "checks": {"c": "n exists"}}}}, "cases": [{"description": "a child read through a part of a spaced subject, and a spaced subject defined as null, quote the name", "rules": ["name.keys", "added.text", "report.subjects"], "input": {"things": [{"id": "a", "meta": {"items": [{"n": 1}]}}], "z z": [{"n": 1}]}, "expressions": {"r": {"$min_subjects": "count(matching(every \"x y\".pa.items)) >= 1", "$unique_ids": "count(missing(ids(every \"x y\".pa.items))) + count(repeated(ids(every \"x y\".pa.items))) == 0"}, "s": {"$min_subjects": "count(matching(\"z z\")) >= 1", "$unique_ids": "count(missing(ids(\"z z\"))) + count(repeated(ids(\"z z\"))) == 0"}}, "report": {"subjects": {"x y": {"description": "", "from": "things", "identified_by": "id", "parts": {"pa": {"from": "meta", "identified_by": null}}}, "z z": {"description": "", "from": "\"z z\"", "identified_by": "n", "parts": {}}, "kid": {"description": "", "from": "every \"x y\".pa.items", "identified_by": "n", "parts": {}}}}, "results": [
+  {"description": "a subject name with a space is quoted through a part and with a null definition", "policy": {"ergo_spec": "{{spec}}", "subjects": {"x y": {"from": "things", "identified_by": "id", "has": {"pa": "meta"}}, "kid": {"from": "every \"x y\".pa.items", "identified_by": "n"}, "z z": {"identified_by": "n"}}, "requirements": {"r": {"subject": "kid", "checks": {"c": "n exists"}}, "s": {"subject": "z z", "checks": {"c": "n exists"}}}}, "cases": [{"description": "a child read through a part of a spaced subject, and a spaced subject defined as null, quote the name", "rules": ["name.keys", "added.text", "report.subjects", "report.subjects.from", "report.subjects.parts"], "input": {"things": [{"id": "a", "meta": {"items": [{"n": 1}]}}], "z z": [{"n": 1}]}, "expressions": {"r": {"$min_subjects": "count(matching(every \"x y\".pa.items)) >= 1", "$unique_ids": "count(missing(ids(every \"x y\".pa.items))) + count(repeated(ids(every \"x y\".pa.items))) == 0"}, "s": {"$min_subjects": "count(matching(\"z z\")) >= 1", "$unique_ids": "count(missing(ids(\"z z\"))) + count(repeated(ids(\"z z\"))) == 0"}}, "report": {"subjects": {"x y": {"description": "", "from": "things", "identified_by": "id", "parts": {"pa": {"from": "meta", "identified_by": null}}}, "z z": {"description": "", "from": "\"z z\"", "identified_by": "n", "parts": {}}, "kid": {"description": "", "from": "every \"x y\".pa.items", "identified_by": "n", "parts": {}}}}, "results": [
     {
       "cause": "satisfied",
       "check": "c",
@@ -6773,7 +6774,7 @@
     "cases": [
       {
         "description": "fails the $well_formed row of every requirement and reports neither",
-        "rules": ["report.policy", "written_wrong.row"],
+        "rules": ["report.policy", "written_wrong.row", "report.policy.wrong"],
         "input": {
           "t": [
             {
@@ -8635,7 +8636,7 @@
     "cases": [
       {
         "description": "lists the subject's from quoted, as name.keys says, next to the problem",
-        "rules": ["names.dollar", "name.keys", "report.subjects"],
+        "rules": ["names.dollar", "name.keys", "report.subjects", "report.subjects.from"],
         "input": {"$x": [{"id": "a"}]},
         "status": {"r": "not_met"},
         "report": {"subjects": {"$x": {"description": "", "from": "\"$x\"", "identified_by": "id", "parts": {}}}},
@@ -8680,7 +8681,7 @@
     "cases": [
       {
         "description": "lists the subject's from quoted, as name.keys says, next to the problem",
-        "rules": ["names.dollar", "name.keys", "report.subjects"],
+        "rules": ["names.dollar", "name.keys", "report.subjects", "report.subjects.from", "report.subjects.identified_by"],
         "input": {"$x": [{"id": "a"}]},
         "status": {"r": "not_met"},
         "report": {"subjects": {"$x": {"description": "", "from": "\"$x\"", "identified_by": "its location", "parts": {}}}},
@@ -18169,7 +18170,7 @@
     "cases": [
       {
         "description": "makes the requirement written wrong, and a number with 15 significant digits or fewer doesn't",
-        "rules": ["report.policy", "well_formed"],
+        "rules": ["report.policy", "well_formed", "report.policy.wrong"],
         "input": {"things": [{"id": "a", "l": 1}]},
         "results": [
           {
@@ -18343,7 +18344,7 @@
     "cases": [
       {
         "description": "makes every requirement written wrong, naming both",
-        "rules": ["report.policy", "well_formed"],
+        "rules": ["report.policy", "well_formed", "report.policy.wrong"],
         "input": {"things": [{"id": "a", "l": 1}]},
         "results": [
           {
@@ -18398,7 +18399,7 @@
     "cases": [
       {
         "description": "is written wrong and the report shows {} in place of each meta",
-        "rules": ["report.policy", "report.requirements"],
+        "rules": ["report.policy", "report.requirements", "report.policy.wrong"],
         "input": {"rows": [{"id": "a", "l": 1}]},
         "report": {"meta": {}},
         "requirements": {"s": {"meta": {}}},

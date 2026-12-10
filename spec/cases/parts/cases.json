@@ -14367,7 +14367,7 @@
     "cases": [
       {
         "description": "lists every part with its path written as a sentence writes it, and null for an id it doesn't have",
-        "rules": ["report.subjects", "parts.syntax", "parts.path"],
+        "rules": ["report.subjects", "parts.syntax", "parts.path", "report.subjects.parts"],
         "input": {
           "rounds": [
             {
