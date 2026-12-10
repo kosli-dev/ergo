@@ -16404,7 +16404,8 @@
       {
         "description": "reads the child of the part, and prints its from line and a sentence that starts with the subject's name quoted",
         "rules": ["sentence.subject.quoted", "sentence.subject.chain", "sentence.words", "parts.chain", "parts.tag",
-          "report.subjects"],
+          "report.subjects",
+          "parts.tag.name"],
         "input": {
           "things": [
             {

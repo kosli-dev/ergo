@@ -105814,7 +105814,7 @@
       }
     }
   ]}]},
-  {"description": "a part that can't be read, in a relative clause", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id", "has": {"pl": "d.e"}}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of xs whose v equals pl.x is 1"}}}}, "params": {}, "cases": [{"description": "names the part and what stopped the read, with the subject's field as written", "rules": ["tally.whose", "parts.where"], "input": {"prs": [{"id": "text", "d": "s", "xs": [{"v": 1}]}, {"id": "there", "d": {"e": {"x": 1}}, "xs": [{"v": 1}]}]}, "results": [
+  {"description": "a part that can't be read, in a relative clause", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id", "has": {"pl": "d.e"}}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of xs whose v equals pl.x is 1"}}}}, "params": {}, "cases": [{"description": "names the part and what stopped the read, with the subject's field as written", "rules": ["tally.whose", "parts.where", "parts.where.clause"], "input": {"prs": [{"id": "text", "d": "s", "xs": [{"v": 1}]}, {"id": "there", "d": {"e": {"x": 1}}, "xs": [{"v": 1}]}]}, "results": [
     {
       "cause": "unusable",
       "check": "c",

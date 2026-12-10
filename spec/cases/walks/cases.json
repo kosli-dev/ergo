@@ -9893,7 +9893,8 @@
           "walk.failed_items",
           "sentence.phrase.is",
           "parts.tag",
-          "parts.where"
+          "parts.where",
+          "parts.where.clause"
         ],
         "input": {
           "trail": {

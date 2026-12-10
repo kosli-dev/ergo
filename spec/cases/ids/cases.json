@@ -24,7 +24,8 @@
         "description": "gives each item its place in the list, counted from 1, so two items that are exactly the same pass $unique_ids",
         "rules": [
           "ids.forms",
-          "ids.unique"
+          "ids.unique",
+          "ids.forms.position"
         ],
         "input": {
           "ds": [
@@ -104,7 +105,8 @@
         "rules": [
           "ids.forms",
           "ids.unique",
-          "subjects.not_an_object"
+          "subjects.not_an_object",
+          "ids.forms.position"
         ],
         "input": {
           "ds": [
@@ -205,7 +207,8 @@
       {
         "description": "gives items that are text their place too, whatever their value",
         "rules": [
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.position"
         ],
         "input": {
           "ds": [
@@ -392,7 +395,8 @@
         "description": "keeps each item's place in the list, so the item a whose leaves out still holds position 1",
         "rules": [
           "ids.input",
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.position"
         ],
         "input": {
           "ds": [
@@ -524,7 +528,8 @@
         "description": "has a part for each list, outermost first, and the report holds it as a list",
         "rules": [
           "ids.forms",
-          "ids.printed"
+          "ids.printed",
+          "ids.forms.position"
         ],
         "input": {
           "builds": [
@@ -637,7 +642,8 @@
         "description": "keeps the walk's order for the rows, not the order of the ids",
         "rules": [
           "ids.forms",
-          "order"
+          "order",
+          "ids.forms.position"
         ],
         "input": {
           "builds": [
@@ -758,7 +764,8 @@
       {
         "description": "has no part for the position written in the line",
         "rules": [
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.position"
         ],
         "input": {
           "builds": [
@@ -848,7 +855,8 @@
       {
         "description": "has a part for the item of the input before the part for the test",
         "rules": [
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.position"
         ],
         "input": [
           {
@@ -964,7 +972,8 @@
       {
         "description": "has no part for the position written at the start of the line",
         "rules": [
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.position"
         ],
         "input": [
           {
@@ -1052,7 +1061,8 @@
       {
         "description": "has a part only for the lists the walk read",
         "rules": [
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.position"
         ],
         "input": {
           "builds": [
@@ -1160,7 +1170,8 @@
         "description": "has the key of each member as its last part",
         "rules": [
           "ids.forms",
-          "subjects.every.member.id"
+          "subjects.every.member.id",
+          "ids.forms.position"
         ],
         "input": {
           "records": [
@@ -1297,7 +1308,8 @@
         "rules": [
           "ids.forms",
           "subjects.every.member.id",
-          "location.start"
+          "location.start",
+          "ids.forms.location"
         ],
         "input": {
           "records": [
@@ -1407,7 +1419,8 @@
         "rules": [
           "ids.forms",
           "subjects.every.member.id",
-          "subjects.chain"
+          "subjects.chain",
+          "ids.forms.position"
         ],
         "input": {
           "records": [
@@ -1510,7 +1523,8 @@
           "subjects.chain",
           "ids.unique",
           "subjects.chain.count",
-          "subjects.chain.in"
+          "subjects.chain.in",
+          "ids.forms.position"
         ],
         "input": {
           "prs": [
@@ -1630,7 +1644,8 @@
         "rules": [
           "ids.forms",
           "ids.unique",
-          "location.start"
+          "location.start",
+          "ids.forms.location"
         ],
         "input": {
           "ds": [
@@ -1748,7 +1763,8 @@
       {
         "description": "is the whole place in the input",
         "rules": [
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.location"
         ],
         "input": {
           "builds": [
@@ -1833,7 +1849,8 @@
         "rules": [
           "ids.forms",
           "unique_ids",
-          "unique_ids.not_item"
+          "unique_ids.not_item",
+          "ids.forms.location"
         ],
         "input": {
           "ok": true
@@ -1904,7 +1921,8 @@
         "description": "has no part when the input is an object, so its id is an empty list",
         "rules": [
           "ids.forms",
-          "sentence.id.forms"
+          "sentence.id.forms",
+          "ids.forms.position"
         ],
         "input": {
           "ok": true
@@ -1951,7 +1969,8 @@
       {
         "description": "has one part for each item when the input is a list",
         "rules": [
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.position"
         ],
         "input": [
           {
@@ -2030,7 +2049,8 @@
         "rules": [
           "sentence.id.forms",
           "ids.forms",
-          "subjects.from.list"
+          "subjects.from.list",
+          "ids.forms.position"
         ],
         "input": {
           "builds": {
@@ -2194,7 +2214,8 @@
         "description": "is fine, because a location needs no list",
         "rules": [
           "sentence.id.forms",
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.location"
         ],
         "input": {
           "builds": {
@@ -2551,7 +2572,8 @@
         "rules": [
           "ids.input",
           "subjects.distinct",
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.position"
         ],
         "input": {
           "sbom": {
@@ -2681,7 +2703,8 @@
         "rules": [
           "ids.input",
           "subjects.distinct",
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.location"
         ],
         "input": {
           "sbom": {
@@ -2752,7 +2775,8 @@
         "rules": [
           "ids.input",
           "subjects.distinct",
-          "ids.forms"
+          "ids.forms",
+          "ids.forms.location"
         ],
         "input": {
           "builds": [
@@ -2837,7 +2861,8 @@
           "ids.input",
           "subjects.distinct",
           "ids.forms",
-          "subjects.chain.levels"
+          "subjects.chain.levels",
+          "ids.forms.location"
         ],
         "input": {
           "tops": [
@@ -2927,7 +2952,8 @@
         "description": "counts its position from its parent",
         "rules": [
           "ids.forms",
-          "subjects.distinct"
+          "subjects.distinct",
+          "ids.forms.position"
         ],
         "input": {
           "builds": [
@@ -3033,7 +3059,8 @@
           "ids.forms",
           "unique_ids",
           "unique_ids.input",
-          "unique_ids.message"
+          "unique_ids.message",
+          "ids.forms.value"
         ],
         "input": {
           "licenses": [
@@ -3135,7 +3162,8 @@
         "description": "gives numbers and true or false their own value, and tells 1 from \"1\"",
         "rules": [
           "ids.forms",
-          "unique_ids"
+          "unique_ids",
+          "ids.forms.value"
         ],
         "input": {
           "licenses": [
@@ -3319,7 +3347,8 @@
           "ids.forms",
           "unique_ids",
           "unique_ids.cause",
-          "unique_ids.message.shapes"
+          "unique_ids.message.shapes",
+          "ids.forms.value"
         ],
         "input": {
           "licenses": [
@@ -3798,7 +3827,8 @@
         "rules": [
           "ids.forms",
           "unique_ids",
-          "unique_ids.inside"
+          "unique_ids.inside",
+          "ids.forms.value"
         ],
         "input": {
           "xs": [
@@ -3929,7 +3959,8 @@
         "description": "gives no id to an input that is an object, and names it from where it was read",
         "rules": [
           "ids.forms",
-          "unique_ids"
+          "unique_ids",
+          "ids.forms.value"
         ],
         "input": {
           "ok": true
@@ -4012,7 +4043,8 @@
         "description": "take the value of each member, not its key",
         "rules": [
           "ids.forms",
-          "subjects.every.member.id"
+          "subjects.every.member.id",
+          "ids.forms.value"
         ],
         "input": {
           "flags": {

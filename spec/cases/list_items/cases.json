@@ -1947,7 +1947,7 @@
     "cases": [
       {
         "description": "each item's value is listed with its location, and a part keeps its tag",
-        "rules": ["walk.inputs", "walk.right", "walk.right.inputs", "for.inputs", "tally.inputs", "parts.tag"],
+        "rules": ["walk.inputs", "walk.right", "walk.right.inputs", "for.inputs", "tally.inputs", "parts.tag", "parts.tag.walk"],
         "input": {"objs": [{"os": [{"name": "ann"}, {"name": "bob"}], "c": {"os": [{"name": "ann"}, {"name": "bob"}]}, "rows": [{"v": "bob", "n": 2}]}]},
         "results": [
           {
@@ -10840,7 +10840,7 @@
     "cases": [
       {
         "description": "each item's value is listed under the name a plain check gives it, with the part's tag",
-        "rules": ["walk.inputs", "walk.right.inputs", "tally.inputs", "parts.tag"],
+        "rules": ["walk.inputs", "walk.right.inputs", "tally.inputs", "parts.tag", "parts.tag.walk"],
         "input": {"objs": [{"c": [{"names": ["bob"]}, {"names": ["ann"]}], "rows": [{"v": "bob"}]}]},
         "results": [
           {
