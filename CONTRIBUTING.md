@@ -10,7 +10,7 @@ The project is also governed by:
 * FINOS [Collaborative Principles](https://community.finos.org/docs/governance/collaborative-principles/)
 * FINOS [Meeting Procedures](https://community.finos.org/docs/governance/meeting-procedures/)
 
-Ergo is [Apache 2.0 licensed](https://www.apache.org/licenses/LICENSE-2.0) and accepts contributions via Git pull requests.
+Ergo's code and spec are [Apache 2.0 licensed](https://www.apache.org/licenses/LICENSE-2.0), its documentation is [CC-BY-4.0](LICENSE-docs), and it accepts contributions via Git pull requests.
 
 ## Technical Charter
 
@@ -293,4 +293,10 @@ This document **MAY** be amended by a majority vote of the TSC. Amendments to th
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE), and you certify each commit with a DCO sign-off as described above.
+By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE), or under [CC-BY-4.0](LICENSE-docs) when they change the documentation, and you certify each commit with a DCO sign-off as described above.
+
+The documentation is distributed under the [Creative Commons Attribution 4.0 International license](LICENSE-docs). That means:
+
+* the Markdown pages at the root (`README.md`, `REFERENCE.md`, `OPA.md`, `CLI.md`, `GLOSSARY.md`, `CONTRIBUTING.md`) and every `CHANGELOG.md`,
+* the `README.md` files inside folders,
+* the content of the site, under `site/`, but not its layouts, assets or scripts.

@@ -284,6 +284,12 @@ Please see [`CONTRIBUTING.md`](https://github.com/finos-labs/ergo/blob/main/CONT
 
 Copyright 2025 Kosli Ltd
 
-Distributed under the [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0).
+The code, the spec (`spec/semantics.md`, `spec/syntax.md`, both JSON Schemas and `spec/sentences.abnf`) and the spec cases are distributed under the [Apache License, Version 2.0](LICENSE).
 
-SPDX-License-Identifier: [Apache-2.0](https://spdx.org/licenses/Apache-2.0)
+The documentation is distributed under the [Creative Commons Attribution 4.0 International license](LICENSE-docs). That means:
+
+* the Markdown pages at the root (`README.md`, `REFERENCE.md`, `OPA.md`, `CLI.md`, `GLOSSARY.md`, `CONTRIBUTING.md`) and every `CHANGELOG.md`,
+* the `README.md` files inside folders,
+* the content of the site, under `site/`, but not its layouts, assets or scripts.
+
+SPDX-License-Identifier: [Apache-2.0](https://spdx.org/licenses/Apache-2.0) for the code, [CC-BY-4.0](https://spdx.org/licenses/CC-BY-4.0) for the documentation
