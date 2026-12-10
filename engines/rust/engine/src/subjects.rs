@@ -3769,7 +3769,7 @@ pub(crate) fn placed_in(reading: &Reading, input: &Value, params: &Value) -> Vec
         let requirement = Requirement {
             description: String::new(),
             meta: Value::Null,
-            not_an_object: None,
+            not_an_object: false,
             subject: SubjectName::Named(subject.clone()),
             require: Value::Null,
             min_subjects: Value::Null,

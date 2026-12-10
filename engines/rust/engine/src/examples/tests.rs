@@ -1179,7 +1179,7 @@ fn a_policy_written_wrong_still_says_which_check_line_names_no_check() {
     assert_eq!(
         checked.problems,
         [
-            "the policy is written wrong: approved: checks: empty",
+            "the policy is written wrong: approved: checks: empty: write at least one check, a name and then a sentence",
             "can't read the line 'deployment d1 passes not_self_approved': it names no check of approved",
             "can't read the line 'deployment d2 fails not_self_approved': it names no check of approved",
         ]
@@ -1195,7 +1195,7 @@ fn a_policy_written_wrong_still_says_which_heading_names_no_requirement() {
     assert_eq!(
         checked.problems,
         [
-            "the policy is written wrong: approved: checks: empty",
+            "the policy is written wrong: approved: checks: empty: write at least one check, a name and then a sentence",
             "no requirement is called released",
         ]
     );
@@ -1228,7 +1228,7 @@ fn an_example_with_a_when_line_says_once_that_the_policy_is_written_wrong() {
     assert_eq!(
         checked.problems,
         [
-            "the policy is written wrong: approved: checks: empty",
+            "the policy is written wrong: approved: checks: empty: write at least one check, a name and then a sentence",
             "can't read the line 'deployment d1 fails c': it names no check of approved",
         ]
     );
@@ -2543,8 +2543,8 @@ fn every_requirement_written_wrong_is_named_once_in_the_order_of_the_report() {
     assert_eq!(
         found.policy_problems,
         [
-            "the policy is written wrong: alpha: subject: not in subjects",
-            "the policy is written wrong: zeta: subject: not in subjects",
+            "the policy is written wrong: alpha: subject: not in subjects: write \"deployment\", or define \"nowhere\" under subjects",
+            "the policy is written wrong: zeta: subject: not in subjects: write \"deployment\", or define \"nowhere\" under subjects",
         ]
     );
     assert!(found.examples.is_empty());

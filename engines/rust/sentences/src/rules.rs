@@ -445,7 +445,8 @@ impl Walk {
 
     fn if_any_with_some(&mut self, quantifier: Quantifier, if_any: bool) {
         if quantifier == Quantifier::Some && if_any {
-            self.out.insert("if any can't go with some".to_string());
+            self.out
+                .insert("\"if any\" can't go with \"some\"".to_string());
         }
     }
 
@@ -1197,7 +1198,7 @@ fn sum_whose(whose: &[Condition], aliases: &[&str]) -> Vec<String> {
     let mut out = Vec::new();
     if let Some(name) = first(false) {
         out.push(format!(
-            "whose {name}: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"
+            "whose {name}: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
         ));
     }
     if let Some(name) = first(true) {

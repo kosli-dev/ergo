@@ -5010,6 +5010,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("v exists", "v exists", &[], &[]),
     ("d exists", "d exists", &[], &[]),
+    ("due exists", "due exists", &[], &[]),
     ("name is \"ann\"", "name is \"ann\"", &[], &[]),
     ("u exists", "u exists", &[], &[]),
     ("up is true", "up is true", &[], &[]),
@@ -15313,15 +15314,15 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some ._x-1, if any, is null and .it is null and .\"a.b\" is less than \"s\"",
         &[
-            "\"is less than\" takes a number",
             "\"if any\" can't go with \"some\"",
+            "\"is less than\" takes a number",
         ],
     ),
     (
         "some ._x-1.q, if any, is between -1 and 3 and $params.p[3]._k is one of x and .empty plus zz.z.q is at least null",
         &[
-            "\"is at least\" takes a number",
             "\"if any\" can't go with \"some\"",
+            "\"is at least\" takes a number",
         ],
     ),
     (
@@ -15338,9 +15339,9 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some .it.y whose .it._k.\"\" equals $params.p, if any, equals true within 2 and some ._x-1 is at most \"s\"",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is at most\" takes a number",
             "\"within\" only compares numbers",
-            "\"if any\" can't go with \"some\"",
         ],
     ),
     (
@@ -15396,27 +15397,30 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some items, if any, is 1 within -1e999",
-        &["\"if any\" can't go with \"some\"", "number out of range: -1e999"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "number out of range: -1e999",
+        ],
     ),
     (
         "some items, if any, is after \" 2020-01-01\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"if any\" can't go with \"some\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
         "some items, if any, is after \"2020-00-01\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"if any\" can't go with \"some\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
         "some items, if any, is after \"2020-01-01T23:59:59.Z\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"if any\" can't go with \"some\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
@@ -15426,8 +15430,8 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some items, if any, is after \"2021-02-29\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"if any\" can't go with \"some\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
@@ -15440,7 +15444,10 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some items, if any, is at least 1e999",
-        &["\"if any\" can't go with \"some\"", "number out of range: 1e999"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "number out of range: 1e999",
+        ],
     ),
     (
         "some items, if any, is at most y",
@@ -15456,7 +15463,10 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some items, if any, is between 1 and 1e-400",
-        &["\"if any\" can't go with \"some\"", "number out of range: 1e-400"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "number out of range: 1e-400",
+        ],
     ),
     (
         "some items, if any, is between 1.0 and 1",
@@ -15472,13 +15482,16 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some items, if any, is between 1e999 and 1e999",
-        &["\"if any\" can't go with \"some\"", "number out of range: 1e999"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "number out of range: 1e999",
+        ],
     ),
     (
         "some items, if any, is less than null",
         &[
-            "\"is less than\" takes a number",
             "\"if any\" can't go with \"some\"",
+            "\"is less than\" takes a number",
         ],
     ),
     (
@@ -15488,8 +15501,8 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some items, if any, is more than item 9007199254740992 of l",
         &[
-            "9007199254740992 can't be a list position",
             "\"if any\" can't go with \"some\"",
+            "9007199254740992 can't be a list position",
         ],
     ),
     (
@@ -15510,7 +15523,10 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some items, if any, matches \"(?#c)a\"",
-        &["\"if any\" can't go with \"some\"", "invalid pattern \"(?#c)a\""],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "invalid pattern \"(?#c)a\"",
+        ],
     ),
     (
         "some items, if any, matches \"(?:a)\"",
@@ -15522,7 +15538,10 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some items, if any, matches \"a**\"",
-        &["\"if any\" can't go with \"some\"", "invalid pattern \"a**\""],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "invalid pattern \"a**\"",
+        ],
     ),
     (
         "some items, if any, matches \"a{1\"",
@@ -15742,8 +15761,8 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some .true, if any, does not equal 'b\\c' within 2",
         &[
-            "\"within\" only compares numbers",
             "\"if any\" can't go with \"some\"",
+            "\"within\" only compares numbers",
         ],
     ),
     (
@@ -19159,7 +19178,10 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "some \"q r\" as x, every x.z whose .it is at least \"$s\", if any, as i",
         &["\"is at least\" takes a number"],
     ),
-    ("some \"q r\", if any, as x", &["\"if any\" can't go with \"some\""]),
+    (
+        "some \"q r\", if any, as x",
+        &["\"if any\" can't go with \"some\""],
+    ),
     (
         "some $input.i, if any, as i",
         &["\"if any\" can't go with \"some\""],
@@ -19181,13 +19203,22 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "some .true whose sum of zz named by kk[k] is between -1 and 3 as params, every .empty.\"\" as i",
         &["params can't be an alias"],
     ),
-    ("some items, if any, as i", &["\"if any\" can't go with \"some\""]),
-    ("some k1.z, if any, as i", &["\"if any\" can't go with \"some\""]),
+    (
+        "some items, if any, as i",
+        &["\"if any\" can't go with \"some\""],
+    ),
+    (
+        "some k1.z, if any, as i",
+        &["\"if any\" can't go with \"some\""],
+    ),
     (
         "some y named by $params.k as pr, every $params.p, if any, as params",
         &["params can't be an alias"],
     ),
-    ("some zz, if any, as i", &["\"if any\" can't go with \"some\""]),
+    (
+        "some zz, if any, as i",
+        &["\"if any\" can't go with \"some\""],
+    ),
     (
         "every x as j, some \"$s\" whose .true named by kk is not in $input.i and whose k1 is days elapsed from .true to \"$s\", if any, as it",
         &["\"if any\" can't go with \"some\""],

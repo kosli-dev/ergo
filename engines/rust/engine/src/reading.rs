@@ -14,9 +14,9 @@ pub const INVALID_FROM: &str = "<invalid from>";
 
 pub const INVALID_IDENTIFIED_BY: &str = "<invalid identified_by>";
 pub const KEYED_ID_PROBLEM: &str = "not allowed with named by each of: the key is the id";
-pub const MISSING_ID_PROBLEM: &str = "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value";
+pub const MISSING_ID_PROBLEM: &str = "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"";
 pub const POSITION_ID_PROBLEM: &str =
-    "its position needs a from line that reads a list: write its location";
+    "\"its position\" needs a from line that reads a list: write \"its location\"";
 pub fn keeps_id_text(problem: &str) -> bool {
     problem == KEYED_ID_PROBLEM || problem == POSITION_ID_PROBLEM || problem == MISSING_ID_PROBLEM
 }
@@ -1244,7 +1244,7 @@ impl Reading {
                     None => add_problem(
                         &mut problems,
                         id_at.clone(),
-                        "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+                        "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
                     ),
                 },
                 Text::Missing | Text::Invalid => {}

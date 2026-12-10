@@ -619,8 +619,12 @@ pub fn well_formed_row(
     } else {
         input("require", requirement.require.clone(), &[])
     });
-    if let Some(raw) = &requirement.not_an_object {
-        inputs.push(input("requirement", raw.clone(), &[]));
+    if requirement.not_an_object {
+        inputs.push(input(
+            "requirement",
+            json!([crate::policy::REQUIREMENT_NOT_AN_OBJECT]),
+            &[],
+        ));
     }
     let mut listed: Vec<(&String, &std::collections::BTreeSet<String>)> = problems.iter().collect();
     listed.sort_by_key(|(name, _)| {
@@ -649,7 +653,7 @@ pub fn well_formed_row(
     let failed = reserved
         || !problems.is_empty()
         || !policy.problems.is_empty()
-        || requirement.not_an_object.is_some();
+        || requirement.not_an_object;
     let cause = if failed {
         Cause::Value
     } else {

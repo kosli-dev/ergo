@@ -282,19 +282,24 @@ fn a_requirement_with_no_subject_says_to_write_the_first_subject_by_name() {
 }
 
 #[test]
-fn a_requirement_with_no_subject_and_no_subject_to_borrow_says_what_to_write_without_an_example()
-{
+fn a_requirement_with_no_subject_and_no_subject_to_borrow_says_what_to_write_without_an_example() {
     for subjects in [json!({}), json!("things")] {
         let policy = json!({"ergo_spec": SPEC, "subjects": subjects, "requirements": {"s": {"checks": {"c": "x"}}}});
         assert_eq!(
             requirement_problems(policy, "s"),
-            [problem("subject", &["missing: write the name of a subject"])]
+            [problem(
+                "subject",
+                &["missing: write the name of a subject"]
+            )]
         );
     }
     let policy = json!({"ergo_spec": SPEC, "requirements": {"s": {"checks": {"c": "x"}}}});
     assert_eq!(
         requirement_problems(policy, "s"),
-        [problem("subject", &["missing: write the name of a subject"])]
+        [problem(
+            "subject",
+            &["missing: write the name of a subject"]
+        )]
     );
 }
 
@@ -319,7 +324,9 @@ fn a_subject_that_is_not_in_subjects_names_every_subject_sorted_and_quoted() {
         requirement_problems(two, "s"),
         [problem(
             "subject",
-            &["not in subjects: write one of \"borrower\" or \"loan\", or define \"load\" under subjects"]
+            &[
+                "not in subjects: write one of \"borrower\" or \"loan\", or define \"load\" under subjects"
+            ]
         )]
     );
     let three = json!({"ergo_spec": SPEC, "subjects": {"x\"y": null, "loan": null, "borrower": null}, "requirements": {"s": {"subject": "lo\nad", "checks": {"c": "x"}}}});
@@ -327,7 +334,9 @@ fn a_subject_that_is_not_in_subjects_names_every_subject_sorted_and_quoted() {
         requirement_problems(three, "s"),
         [problem(
             "subject",
-            &["not in subjects: write one of \"borrower\", \"loan\" or \"x\\\"y\", or define \"lo\\nad\" under subjects"]
+            &[
+                "not in subjects: write one of \"borrower\", \"loan\" or \"x\\\"y\", or define \"lo\\nad\" under subjects"
+            ]
         )]
     );
 }
@@ -398,7 +407,10 @@ fn a_subject_that_is_not_an_object_says_what_to_write_under_it() {
 fn a_subject_written_as_text_puts_the_text_back_as_a_from_line() {
     for (def, like) in [
         ("things", "\"from: things\""),
-        ("things whose k is \"a\"", "\"from: things whose k is \\\"a\\\"\""),
+        (
+            "things whose k is \"a\"",
+            "\"from: things whose k is \\\"a\\\"\"",
+        ),
     ] {
         let policy =
             json!({"ergo_spec": SPEC, "subjects": {"thing": def}, "requirements": {"s": valid()}});
@@ -774,7 +786,7 @@ fn a_requirement_that_is_not_an_object_is_marked_so() {
     for req in [json!("x"), json!([1]), json!(5), json!(true)] {
         let read = read(one(req.clone()));
         let r = &read.requirements["s"];
-        assert!(r.not_an_object.is_some());
+        assert!(r.not_an_object);
         assert_eq!(r.checks_count, 0);
         assert_eq!(r.require, json!("every"));
     }
@@ -784,7 +796,7 @@ fn a_requirement_that_is_not_an_object_is_marked_so() {
 fn a_requirement_with_nothing_at_all_is_read_as_one_with_no_fields() {
     let read = read(one(json!(null)));
     let r = &read.requirements["s"];
-    assert!(r.not_an_object.is_none());
+    assert!(!r.not_an_object);
     assert_eq!(
         requirement_problems(one(json!(null)), "s"),
         [

@@ -1294,7 +1294,9 @@ fn a_line_for_well_formed_does_not_stop_a_policy_written_wrong_from_breaking_the
     );
     assert_eq!(
         checked.problems,
-        vec!["the policy is written wrong: approved: subject: not in subjects"]
+        vec![
+            "the policy is written wrong: approved: subject: not in subjects: write one of \"artifact\" or \"deployment\", or define \"nothing\" under subjects"
+        ]
     );
 }
 
