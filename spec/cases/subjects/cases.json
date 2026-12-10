@@ -47552,5 +47552,868 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an elapsed time on the left of a whose whose paths start at a parent's name, a part or a for alias",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifact", "identified_by": "id"}, "release": {"from": "every artifact.releases", "identified_by": "v", "has": {"cov": "meta.cov"}}}, "requirements": {"from_parent": {"subject": "release", "checks": {"c": "count of xs whose days elapsed from artifact.t to t is at most 1 is 1"}}, "to_parent": {"subject": "release", "checks": {"c": "count of xs whose days elapsed from s to artifact.u is at most 1 is 1"}}, "part": {"subject": "release", "checks": {"c": "count of xs whose days elapsed from cov.t to t is at most 1 is 1"}}, "alias": {"subject": "release", "checks": {"c": {"for": "every gs as g", "assert": "count of xs whose days elapsed from g.t to t is at most 1 is 1"}}}}},
+    "cases": [
+      {
+        "description": "reads both paths on each x, so only the first x is within a day, and the parent's, the part's and the alias's times count for nothing",
+        "rules": ["sentence.resolve.clause", "subjects.chain.parent", "parts.where.clause", "sentence.for.scope", "sentence.path.start"],
+        "input": {"artifact": {"id": "a1", "t": "2020-01-01T00:00:00Z", "u": "2030-01-01T00:00:00Z", "releases": [{"v": "r1", "meta": {"cov": {"t": "2020-01-01T00:00:00Z"}}, "gs": [{"t": "2020-01-01T00:00:00Z"}], "xs": [{"t": "2026-03-01T12:00:00Z", "s": "2026-02-28T12:00:00Z", "artifact": {"t": "2026-03-01T00:00:00Z", "u": "2026-03-01T00:00:00Z"}, "cov": {"t": "2026-03-01T00:00:00Z"}, "g": {"t": "2026-03-01T00:00:00Z"}}, {"t": "2026-05-01T00:00:00Z", "s": "2025-06-01T00:00:00Z", "artifact": {"t": "2026-01-01T00:00:00Z", "u": "2026-01-01T00:00:00Z"}, "cov": {"t": "2026-01-01T00:00:00Z"}, "g": {"t": "2026-01-01T00:00:00Z"}}]}]}},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "count of xs whose days elapsed from g.t to t is at most 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/gs/0"
+                ],
+                "name": "gs[]",
+                "value": [
+                  {
+                    "t": "2020-01-01T00:00:00Z"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "artifact": {
+                      "t": "2026-03-01T00:00:00Z",
+                      "u": "2026-03-01T00:00:00Z"
+                    },
+                    "cov": {
+                      "t": "2026-03-01T00:00:00Z"
+                    },
+                    "g": {
+                      "t": "2026-03-01T00:00:00Z"
+                    },
+                    "s": "2026-02-28T12:00:00Z",
+                    "t": "2026-03-01T12:00:00Z"
+                  },
+                  {
+                    "artifact": {
+                      "t": "2026-01-01T00:00:00Z",
+                      "u": "2026-01-01T00:00:00Z"
+                    },
+                    "cov": {
+                      "t": "2026-01-01T00:00:00Z"
+                    },
+                    "g": {
+                      "t": "2026-01-01T00:00:00Z"
+                    },
+                    "s": "2025-06-01T00:00:00Z",
+                    "t": "2026-05-01T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "alias",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "count of xs whose days elapsed from artifact.t to t is at most 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "artifact": {
+                      "t": "2026-03-01T00:00:00Z",
+                      "u": "2026-03-01T00:00:00Z"
+                    },
+                    "cov": {
+                      "t": "2026-03-01T00:00:00Z"
+                    },
+                    "g": {
+                      "t": "2026-03-01T00:00:00Z"
+                    },
+                    "s": "2026-02-28T12:00:00Z",
+                    "t": "2026-03-01T12:00:00Z"
+                  },
+                  {
+                    "artifact": {
+                      "t": "2026-01-01T00:00:00Z",
+                      "u": "2026-01-01T00:00:00Z"
+                    },
+                    "cov": {
+                      "t": "2026-01-01T00:00:00Z"
+                    },
+                    "g": {
+                      "t": "2026-01-01T00:00:00Z"
+                    },
+                    "s": "2025-06-01T00:00:00Z",
+                    "t": "2026-05-01T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "from_parent",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "count of xs whose days elapsed from cov.t to t is at most 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "artifact": {
+                      "t": "2026-03-01T00:00:00Z",
+                      "u": "2026-03-01T00:00:00Z"
+                    },
+                    "cov": {
+                      "t": "2026-03-01T00:00:00Z"
+                    },
+                    "g": {
+                      "t": "2026-03-01T00:00:00Z"
+                    },
+                    "s": "2026-02-28T12:00:00Z",
+                    "t": "2026-03-01T12:00:00Z"
+                  },
+                  {
+                    "artifact": {
+                      "t": "2026-01-01T00:00:00Z",
+                      "u": "2026-01-01T00:00:00Z"
+                    },
+                    "cov": {
+                      "t": "2026-01-01T00:00:00Z"
+                    },
+                    "g": {
+                      "t": "2026-01-01T00:00:00Z"
+                    },
+                    "s": "2025-06-01T00:00:00Z",
+                    "t": "2026-05-01T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "part",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "count of xs whose days elapsed from s to artifact.u is at most 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "artifact": {
+                      "t": "2026-03-01T00:00:00Z",
+                      "u": "2026-03-01T00:00:00Z"
+                    },
+                    "cov": {
+                      "t": "2026-03-01T00:00:00Z"
+                    },
+                    "g": {
+                      "t": "2026-03-01T00:00:00Z"
+                    },
+                    "s": "2026-02-28T12:00:00Z",
+                    "t": "2026-03-01T12:00:00Z"
+                  },
+                  {
+                    "artifact": {
+                      "t": "2026-01-01T00:00:00Z",
+                      "u": "2026-01-01T00:00:00Z"
+                    },
+                    "cov": {
+                      "t": "2026-01-01T00:00:00Z"
+                    },
+                    "g": {
+                      "t": "2026-01-01T00:00:00Z"
+                    },
+                    "s": "2025-06-01T00:00:00Z",
+                    "t": "2026-05-01T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "to_parent",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of inside the whose of a count of, whose named by key is a for alias or a parent's name",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifact", "identified_by": "id"}, "release": {"from": "every artifact.releases", "identified_by": "v"}}, "requirements": {"alias": {"subject": "release", "checks": {"c": {"for": "every gs as g", "assert": "count of xs whose count of u named by g is 1 is 0"}}}, "parent": {"subject": "release", "checks": {"c": "count of xs whose count of u named by artifact is 1 is 1"}}}},
+    "cases": [
+      {
+        "description": "reads the key from the alias and from the parent, not from each x's own field, so the alias counts no x and the parent, an object, can't be a key",
+        "rules": ["sentence.resolve.clause", "subjects.chain.parent", "sentence.path.dynamic", "for.named_by"],
+        "input": {"artifact": {"id": "a1", "releases": [{"v": "r1", "gs": ["q"], "xs": [{"g": "p", "artifact": "p", "u": {"p": [1], "q": [1, 2]}}, {"g": "q", "artifact": "q", "u": {"p": [1, 2], "q": [1, 2]}}]}]}},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/gs/0"
+                ],
+                "name": "gs[]",
+                "value": [
+                  "q"
+                ]
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "artifact": "p",
+                    "g": "p",
+                    "u": {
+                      "p": [
+                        1
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  {
+                    "artifact": "q",
+                    "g": "q",
+                    "u": {
+                      "p": [
+                        1,
+                        2
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "alias",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifact/releases/0/xs/0",
+                      "/artifact/releases/0/xs/1"
+                    ],
+                    "name": "count of xs whose count of u named by artifact is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/artifact"
+                    ],
+                    "name": "artifact",
+                    "outcome": "unusable",
+                    "value": {
+                      "id": "a1",
+                      "releases": [
+                        {
+                          "gs": [
+                            "q"
+                          ],
+                          "v": "r1",
+                          "xs": [
+                            {
+                              "artifact": "p",
+                              "g": "p",
+                              "u": {
+                                "p": [
+                                  1
+                                ],
+                                "q": [
+                                  1,
+                                  2
+                                ]
+                              }
+                            },
+                            {
+                              "artifact": "q",
+                              "g": "q",
+                              "u": {
+                                "p": [
+                                  1,
+                                  2
+                                ],
+                                "q": [
+                                  1,
+                                  2
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/parent/checks/c"
+                ],
+                "message": "artifact is an object with 2 keys, which isn't text",
+                "name": "count of xs whose count of u named by artifact is 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "count of xs whose count of u named by artifact is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "artifact": "p",
+                    "g": "p",
+                    "u": {
+                      "p": [
+                        1
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  {
+                    "artifact": "q",
+                    "g": "q",
+                    "u": {
+                      "p": [
+                        1,
+                        2
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "artifact is an object with 2 keys, which isn't text",
+            "passed": false,
+            "requirement": "parent",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a some or count of right after whose whose path starts at the subject's own name",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifact", "identified_by": "id"}, "some_release": {"from": "every artifact.releases whose some some_release.files is \"C\"", "identified_by": "v"}, "counted_release": {"from": "every artifact.releases whose count of counted_release.files is 2", "identified_by": "v"}, "release": {"from": "every artifact.releases", "identified_by": "v"}}, "requirements": {"s": {"subject": "some_release", "checks": {"c": "v exists"}}, "n": {"subject": "counted_release", "checks": {"c": "v exists"}}, "k": {"subject": "release", "checks": {"c": "count of xs whose count of release.ns is 2 is 1"}}}},
+    "cases": [
+      {
+        "description": "reads the field of each candidate and of each x named like the subject, not the subject itself",
+        "rules": ["sentence.resolve.clause", "sentence.subject.own", "sentence.path.subject", "scope.out"],
+        "input": {"artifact": {"id": "a1", "releases": [{"v": "r1", "files": ["D"], "ns": [9], "some_release": {"files": ["C"]}, "counted_release": {"files": ["C"]}, "xs": [{"release": {"ns": [1, 2]}}, {"release": {"ns": [3]}}]}, {"v": "r2", "files": ["C"], "ns": [3], "some_release": {"files": ["D"]}, "counted_release": {"files": ["C", "D"]}, "xs": [{"release": {"ns": [5]}}]}]}},
+        "results": [
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifact/releases/0/counted_release/files/0"
+                    ],
+                    "name": "count of .counted_release.files",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/counted_release/from"
+                ],
+                "message": "count of .counted_release.files is 1",
+                "name": "count of counted_release.files is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/counted_release/files/0"
+                ],
+                "name": ".counted_release.files[]",
+                "outcome": "usable",
+                "value": [
+                  "C"
+                ]
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/counted_release/files/0"
+                ],
+                "name": "count of .counted_release.files",
+                "value": 1
+              }
+            ],
+            "message": "count of .counted_release.files is 1",
+            "passed": false,
+            "requirement": "n",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "counted_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/1/counted_release/files/0",
+                  "/artifact/releases/1/counted_release/files/1"
+                ],
+                "name": ".counted_release.files[]",
+                "value": [
+                  "C",
+                  "D"
+                ]
+              },
+              {
+                "locations": [
+                  "/artifact/releases/1/counted_release/files/0",
+                  "/artifact/releases/1/counted_release/files/1"
+                ],
+                "name": "count of .counted_release.files",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "n",
+            "subject": {
+              "id": "r2",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "counted_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/some_release/files/0"
+                ],
+                "name": ".some_release.files[]",
+                "value": [
+                  "C"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "some_release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/artifact/releases/1/some_release/files/0"
+                        ],
+                        "name": ".some_release.files[0]",
+                        "outcome": "usable",
+                        "value": "D"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/artifact/releases/1/some_release/files/0"
+                    ],
+                    "message": "item 1 of .some_release.files is \"D\"",
+                    "name": "item 1 of .some_release.files",
+                    "value": "D"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/some_release/from"
+                ],
+                "message": "",
+                "name": "some some_release.files is \"C\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/1/some_release/files/0"
+                ],
+                "name": ".some_release.files[]",
+                "outcome": "usable",
+                "value": [
+                  "D"
+                ]
+              }
+            ],
+            "message": "item 1 of .some_release.files is \"D\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r2",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "some_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "count of xs whose count of release.ns is 2",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "release": {
+                      "ns": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  {
+                    "release": {
+                      "ns": [
+                        3
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "k",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifact/releases/1/xs/0"
+                    ],
+                    "name": "count of xs whose count of release.ns is 2",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/k/checks/c"
+                ],
+                "message": "count of xs whose count of release.ns is 2 is 0",
+                "name": "count of xs whose count of release.ns is 2 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/1/xs/0"
+                ],
+                "name": "count of xs whose count of release.ns is 2",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/artifact/releases/1/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "release": {
+                      "ns": [
+                        5
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "count of xs whose count of release.ns is 2 is 0",
+            "passed": false,
+            "requirement": "k",
+            "subject": {
+              "id": "r2",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/1/v"
+                ],
+                "name": "v",
+                "value": "r2"
+              }
+            ],
+            "passed": true,
+            "requirement": "n",
+            "subject": {
+              "id": "r2",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "counted_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/v"
+                ],
+                "name": "v",
+                "value": "r1"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "some_release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a from line whose condition reads a field named by the parent subject's name",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifact", "identified_by": "id"}, "release": {"from": "every artifact.releases whose t named by artifact is 1", "identified_by": "v"}}, "requirements": {"r": {"subject": "release", "checks": {"c": "v exists"}}}},
+    "cases": [
+      {
+        "description": "reads the key from the parent, an object, which can't be a key, though each release has a field named artifact",
+        "rules": ["sentence.resolve.clause", "sentence.subject.chain.parent", "subjects.chain.parent", "sentence.path.dynamic"],
+        "input": {"artifact": {"id": "a1", "releases": [{"v": "r1", "artifact": "p", "t": {"p": 1}}]}},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifact/releases/0/t"
+                    ],
+                    "name": "t named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/release/from"
+                ],
+                "message": "artifact is {\"id\": \"a1\", \"releases\": [{\"artifact\": \"p\", \"t\": {\"p\": 1}, \"v\": \"r1\"}]}, which isn't text",
+                "name": "t named by artifact is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/t"
+                ],
+                "name": "t named by artifact",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "artifact is {\"id\": \"a1\", \"releases\": [{\"artifact\": \"p\", \"t\": {\"p\": 1}, \"v\": \"r1\"}]}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

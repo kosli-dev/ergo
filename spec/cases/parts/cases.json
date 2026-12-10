@@ -17781,5 +17781,42 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a for line that picks an item sorted by a field named like a part",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"release": {"from": "releases", "identified_by": "v", "has": {"cov": "meta.cov"}}}, "requirements": {"r": {"subject": "release", "checks": {"c": {"for": "last of xs sorted by cov.s as x", "assert": "x.n is 1"}}}}},
+    "cases": [
+      {
+        "description": "sorts by each x's own cov.s, not by the part, which holds one value for every x",
+        "rules": ["sentence.resolve.clause", "sentence.for.pick", "parts.where.clause"],
+        "input": {"releases": [{"v": "r1", "meta": {"cov": {"s": 1}}, "xs": [{"n": 1, "cov": {"s": 5}}, {"n": 2, "cov": {"s": 2}}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "item 1 of xs",
+                "value": {
+                  "cov": {
+                    "s": 5
+                  },
+                  "n": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
