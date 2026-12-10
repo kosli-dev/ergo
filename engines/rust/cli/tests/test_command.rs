@@ -178,14 +178,14 @@ fn format_outcome_with_fail_exits_three_on_a_policy_written_wrong_as_json_does()
     let json = run(&args(&[
         "report", "--policy", &policy, "--input", &input, "--fail",
     ]));
-    assert!(matches!(json, Ok(Outcome::PrintAndFail(_, 3))), "{json:?}");
+    assert!(matches!(json, Ok(Outcome::PrintAndFail(_, 2))), "{json:?}");
     let got = run(&args(&[
         "report", "--policy", &policy, "--input", &input, "--format", "outcome", "--fail",
     ]));
     let Err(failure) = got else {
         panic!("{got:?}");
     };
-    assert_eq!(failure.code(), 3, "{failure:?}");
+    assert_eq!(failure.code(), 2, "{failure:?}");
     assert!(
         failure.message().starts_with(&format!(
             "the policy file {policy} is written wrong, so the report can't be shown as an outcome: "

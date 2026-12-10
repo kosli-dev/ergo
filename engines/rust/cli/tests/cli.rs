@@ -270,18 +270,18 @@ fn fail_exits_two_when_the_command_line_is_wrong() {
 }
 
 #[test]
-fn fail_exits_three_when_the_policy_is_written_wrong() {
+fn fail_exits_two_when_the_policy_is_written_wrong() {
     let (_, input) = readme("fail-wrong");
     let policy = written_wrong_policy("fail-wrong");
     for command in COMMANDS {
         let output = exits(command, &policy, &input, true);
-        assert_eq!(output.status.code(), Some(3), "{command}");
+        assert_eq!(output.status.code(), Some(2), "{command}");
         assert_eq!(out(&output), out(&exits(command, &policy, &input, false)));
     }
 }
 
 #[test]
-fn fail_exits_three_when_the_policy_has_no_requirements_because_no_check_ran() {
+fn fail_exits_two_when_the_policy_has_no_requirements_because_no_check_ran() {
     let (_, input) = readme("fail-empty");
     let dir = dir("fail-empty");
     for (file, text) in [
@@ -295,7 +295,7 @@ fn fail_exits_three_when_the_policy_has_no_requirements_because_no_check_ran() {
         for command in COMMANDS {
             assert_eq!(
                 exits(command, &policy, &input, true).status.code(),
-                Some(3),
+                Some(2),
                 "{command} {file}"
             );
         }
@@ -303,7 +303,7 @@ fn fail_exits_three_when_the_policy_has_no_requirements_because_no_check_ran() {
 }
 
 #[test]
-fn fail_exits_three_rather_than_one_when_a_check_failed_and_a_requirement_is_written_wrong() {
+fn fail_exits_two_rather_than_one_when_a_check_failed_and_a_requirement_is_written_wrong() {
     let (_, input) = readme("fail-both");
     let policy = one_requirement_written_wrong_policy("fail-both");
     let report: Value =
@@ -318,7 +318,7 @@ fn fail_exits_three_rather_than_one_when_a_check_failed_and_a_requirement_is_wri
     for command in COMMANDS {
         assert_eq!(
             exits(command, &policy, &input, true).status.code(),
-            Some(3),
+            Some(2),
             "{command}"
         );
     }
@@ -334,8 +334,8 @@ fn help_lists_fail_and_every_exit_code() {
   1  with --fail, a check failed; with test, an example failed, a check is
      missing or a change made a finding
   2  the command line is wrong, a file can't be read, the output couldn't be written,
-     or, with test, the policy or its examples are written wrong
-  3  with --fail, the policy is written wrong or has no requirements
+     or the policy is written wrong or has no requirements (with --fail), or, with
+     test, the policy or its examples are written wrong
 "
     ));
 }

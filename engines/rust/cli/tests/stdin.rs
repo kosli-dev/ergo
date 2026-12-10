@@ -846,7 +846,7 @@ fn format_outcome_says_the_policy_on_standard_input_is_written_wrong() {
         ],
         &bad,
     );
-    assert_eq!((r.code, r.stdout.as_str()), (3, ""));
+    assert_eq!((r.code, r.stdout.as_str()), (2, ""));
     assert!(
         r.stderr.contains(
             "the policy on standard input is written wrong, so the report can't be shown as an outcome"
