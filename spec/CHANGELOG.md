@@ -7,6 +7,7 @@ Each version says whether reports changed, so that anyone who only stores report
 ### New
 
 - Experimental: when a report built for an example has a failed `$well_formed` row, a runner says once that the policy is written wrong, with the message of each such row, and runs no example. The summary says `N examples: not run`, and the run fails. The exit code isn't part of the rule. A runner used to say it again under every example and count each as failed ([outcome.policy_wrong](semantics.md#examples), [outcome.coverage](semantics.md#examples)). Reports don't change: a report ignores `tests`.
+- Experimental: an outcome line that names a check and then a word it can't read says what it expected after the check and what it found, like `after due_date_set, expected "with cause" or "because", found "becuase"`, or `expected the end of the line` after `passes`, naming the longest check that fits ([outcome.lines.unread](syntax.md#examples)). It used to say `it names no check of <requirement>`, which a line that names no check still says. Reports don't change.
 
 ### Fixed
 
