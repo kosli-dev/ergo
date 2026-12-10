@@ -75,6 +75,65 @@ fn a_check_that_ends_too_early_stops_after_its_last_word_and_names_what_reads_th
 }
 
 #[test]
+fn a_check_that_stops_at_a_number_it_cannot_take_lists_every_kind_of_value() {
+    assert_eq!(
+        check_stop("due is 202612-21"),
+        Stop {
+            column: 8,
+            expected: words(&[
+                "a",
+                "a number",
+                "a path",
+                "a string",
+                "after",
+                "alphabetically",
+                "an",
+                "at",
+                "before",
+                "between",
+                "count",
+                "days",
+                "empty",
+                "equal",
+                "false",
+                "first",
+                "hours",
+                "in",
+                "item",
+                "last",
+                "less",
+                "minutes",
+                "more",
+                "not",
+                "null",
+                "on",
+                "one",
+                "seconds",
+                "sum",
+                "true",
+                "weeks",
+            ]),
+        }
+    );
+}
+
+#[test]
+fn a_when_line_that_stops_at_a_number_it_cannot_take_lists_every_kind_of_value() {
+    let parser = Parser::probe("loans[0].due becomes 202612-21");
+    assert!(parser.read_when().is_none());
+    assert_eq!(
+        parser.stop(),
+        Stop {
+            column: 22,
+            expected: words(&[
+                "a number", "a path", "a string", "false", "first", "item", "last", "null",
+                "the", "true",
+            ]),
+        }
+    );
+}
+
+#[test]
 fn a_word_glued_to_more_letters_is_not_taken_so_the_reading_stops_before_it() {
     assert_eq!(
         check_stop("x isnt 1"),
