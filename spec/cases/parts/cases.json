@@ -2016,7 +2016,7 @@
     "cases": [
       {
         "description": "reads the alias in the conditions of the from line and in a for line's assertions, but not on the left of a whose, where it is the item's field",
-        "rules": ["parts.where", "sentence.path.part", "sentence.subject.from"],
+        "rules": ["parts.where", "sentence.path.part", "sentence.subject.from", "parts.where.clause"],
         "input": {
           "rounds": [
             {
@@ -4401,7 +4401,7 @@
     "cases": [
       {
         "description": "reads the part on the right, in every, some, count of, sum of and a for item, and the item's field on the left and after a dot",
-        "rules": ["parts.where", "sentence.path.start", "sentence.path.part", "parts.where.clause"],
+        "rules": ["parts.where", "sentence.path.start", "sentence.path.part", "parts.where.clause", "parts.where.tally"],
         "input": {"things": [{"id": "a", "p": {"z": [1]}, "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}]}]},
         "results": [
           {
@@ -5269,7 +5269,7 @@
     "cases": [
       {
         "description": "fails closed for each thing, and never reads the items' own field instead",
-        "rules": ["parts.where", "sentence.path.start", "sentence.path.part", "parts.where.clause"],
+        "rules": ["parts.where", "sentence.path.start", "sentence.path.part", "parts.where.clause", "parts.where.tally"],
         "input": {"things": [{"id": "missing", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}]}, {"id": "null", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}], "p": null}, {"id": "text", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}], "p": {"z": "abc"}}, {"id": "object", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}], "p": {"z": {"k": 1}}}, {"id": "list_of_text", "xs": [{"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 1, "v": 1, "x": {"z": [1, 1, 1]}}, {"n": 3, "v": 5, "x": {"z": [1, 1, 1]}}], "p": {"z": ["a"]}}]},
         "results": [
           {
@@ -15227,7 +15227,7 @@
     "cases": [
       {
         "description": "carry the part's tag only when the counted or summed list comes from the part, and the part's own value keeps it",
-        "rules": ["parts.tag", "parts.where", "tally.inputs", "parts.tag.walk", "parts.where.tally"],
+        "rules": ["parts.tag", "parts.where", "tally.inputs", "parts.tag.walk", "parts.where.clause"],
         "input": {"things": [{"id": "a", "items": [{"w": 1, "n": 2}, {"w": 2, "n": 3}], "pa": {"id": "p1", "w": 2, "items": [{"w": 2, "n": 5}]}}]},
         "results": [
           {

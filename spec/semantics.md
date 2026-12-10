@@ -1753,31 +1753,28 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[ids.filters]** A filter never hides a doubt about identity: the subjects a `whose` leaves out still count ([unique_ids](#requirements)). A parent its own conditions leave out hides none, because the ids of its child subjects are only compared inside it ([subjects.chain.scope](#requirements)).
 
-**[ids.forms]** `identified_by` can also be `its position`, `its location` or `its value`, which come from where the subject is. `its position` and `its location` give an id to every subject, `null` and items that aren't objects included. An id from a form was read where its subject is, and with `every distinct` where the first copy is ([subjects.distinct](#requirements)). A position or a location tells subjects apart inside one report, and a field is the way to follow a subject from one report to the next.
+**[ids.forms]** `its position` and `its location` give an id to every subject, `null` and items that aren't objects included. An id from a form was read where its subject is, and with `every distinct` where the first copy is ([subjects.distinct](#requirements)). A position or a location tells subjects apart inside one report, and a field is the way to follow a subject from one report to the next.
 
 Follows from:
 
+- [ids.source](#requirements): where the policy says the id comes from.
 - [location.start](#where-a-value-was-read): where a subject is in the input.
 
-**[ids.forms.position]** A position has one part for each list, and each object of members, that the `from` line read on the way to the subject, outermost first. The line starts at a value, which is the parent for a child subject. A part is:
+**[ids.forms.position]** A position has one part for each list, and each object of members, that the `from` line read on the way to the subject, outermost first, counted from the value the line starts at, which is the parent for a child subject. A value that goes on as it is because it isn't a list adds no part, and neither does a position written in the line. One part is the id itself, two or more are a list, and none is an empty list. An implementation MUST count positions from 1. A part is:
 
-| The line read        | The part                          |
-| -------------------- | --------------------------------- |
-| a list               | the item's number, counted from 1 |
-| an object of members | the member's key                  |
-
-A value that goes on as it is because it isn't a list adds no part, and neither does a step that picks an item by its number. One part is the id itself, two or more are a list, and none is an empty list. An implementation MUST count positions from 1.
+| The line read        | The part          |
+| -------------------- | ----------------- |
+| a list               | the item's number |
+| an object of members | the member's key  |
 
 **[ids.forms.location]** A location is the place of the subject in the input, written as `locations` are ([location.start](#where-a-value-was-read)). An implementation MUST write locations from 0, with the escapes of RFC 6901.
 
-**[ids.forms.value]** A value is the subject itself when it is text, a number or true or false. An implementation MUST give no id to `its value` on an object, a list or `null`, so `$unique_ids` fails for such a subject, as [unique_ids](#requirements) says:
+**[ids.forms.value]** A value is the subject itself when it is text, a number or true or false. The read of an `its value` id holds the subject's value, also when it can't be used. An implementation MUST give no id to `its value` on an object, a list or `null`, so `$unique_ids` fails for such a subject, as [unique_ids](#requirements) says:
 
 | The subject is      | `$unique_ids` fails as                                                         |
 | ------------------- | ------------------------------------------------------------------------------ |
 | an object or a list | `unusable`, saying what it is, because it is there but the wrong kind of value |
 | `null`              | `null`                                                                         |
-
-The read of an `its value` id holds the subject's value, also when it can't be used.
 
 **[ids.printed]** The id is data, and what a person reads is printed from it, with the parent's name when there is one. The report MUST hold the id as the JSON value it is, like a number, a string or a list.
 
@@ -1789,11 +1786,16 @@ A subject can have parts: named paths inside itself, each with an alias, written
 
 **[parts.tag]** An entry in a row's `inputs` that was read through a part has `part`, an object with the `name` and the `id` of the part, besides its own `name` and `value`. The tag is for readers and tools: it never changes `passed`, `cause` or a value. An entry that reads through two parts in one value, like the sum of a `count of` one and a field of another, has no `part`, and neither has an entry that doesn't go through a part, so a policy without parts gives the same inputs as before. The tag is on `inputs` wherever they are: a row's, a violation's and an entry's in `failures` ([for.failure_inputs](#for)).
 
-**[parts.tag.name]** The `name` of the tag is the alias as the check writes it, so it is also a key of the subject's `parts` in the report. For a part of a child subject's parent it is the parent's name and the alias, like `artifact.pr_attestation`, with the parent's name written as a check writes it, so a parent named like a word of the grammar is quoted, like `"empty".pa`.
+**[parts.tag.name]** The `name` of the tag is the alias as the check writes it, so it is also a key of the subject's `parts` in the report. For a part of a child subject's parent it is the parent's name and the alias, with the parent's name written as a check writes it, so a parent named like a word of the grammar is quoted. The examples are informative:
+
+| The part read                  | The `name` of the tag     |
+| ------------------------------ | ------------------------- |
+| `pr_attestation` of `artifact` | `artifact.pr_attestation` |
+| `pa` of a parent `empty`       | `"empty".pa`              |
 
 **[parts.tag.id]** The `id` of the tag is the value at the part's `identified_by`, read inside the part for the row's subject, or for the parent for a parent's part, as it is: any JSON value. It is `null` when the part has no `identified_by`, or when it leads nowhere or to `null`.
 
-**[parts.tag.walk]** A walk that goes through a list inside the part names the entry with the full path, and the entry keeps its tag. A `count of` or `sum of` entry has the tag only when the list it counts or sums starts at the part, because that is where its value comes from. A `whose` only picks which of the subject's own items to count, and the entry for a part it reads has the tag in both:
+**[parts.tag.walk]** A walk that goes through a list inside the part names the entry with the full path, and the entry keeps its tag. A `count of` or `sum of` entry has the tag only when the list it counts or sums starts at the part, because that is where its value comes from. In the second example the count has no tag because its `whose` only picks which of the subject's own items to count, and the entry for a part that a `whose` reads has the tag in both. The examples are informative:
 
 | Sentence                            | Tag on the count's entry | Tag on the entry for `pa.w` |
 | ----------------------------------- | ------------------------ | --------------------------- |
@@ -1804,24 +1806,24 @@ A subject can have parts: named paths inside itself, each with an alias, written
 
 1. in the subject's checks
 2. in the assertions of a `for` line, and in a later item of it whose path starts at the subject
-3. in the conditions of the subject's own `from` line, unless the key is written with a dot, like `.cov`
+3. in the conditions of the subject's own `from` line, unless the key is written with a dot
 4. in the conditions of a subject that narrows it
 
-**[parts.where.clause]** Inside a relative clause, where a bare first key reads the focus instead, an alias is read on the right side, as a `for` alias is (see [sentence.for.scope](syntax.md#the-for-line)), and never right after `whose`. The focus's own field on the right of a `whose` is written with a dot, like `.cov`. The right side of a one-line `every` or `some` resolves from the root, so it reads the part too, and `.cov` there is the subject's field.
+**[parts.where.clause]** Inside a relative clause, where a bare first key reads the focus instead, an alias is read on the right side, as a `for` alias is (see [sentence.for.scope](syntax.md#the-for-line)), and never right after `whose`. The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it reads the part too, and a name written with a dot there is the subject's field. The examples are informative:
 
 | Sentence                        | Reads              |
 | ------------------------------- | ------------------ |
 | `whose cov is at least 5`       | the item's `cov`   |
 | `every lst.x is at least cov.x` | the part's `cov.x` |
 
-**[parts.where.terms]** Every term of a `plus` on the right side reads the part in the same way, and so does each path of an elapsed time there. A parent's name in a term of a `plus` or in the path of an elapsed time there reads the parent.
+**[parts.where.terms]** An alias in any term of a `plus` on the right side reads the part in the same way, and so does an alias in each path of an elapsed time there. A parent's name in a term of a `plus` or in the path of an elapsed time there reads the parent. The examples are informative:
 
 | Sentence                                             | Reads                                  |
 | ---------------------------------------------------- | -------------------------------------- |
 | `whose lo is at least cov.x plus hi`                 | the part's `cov.x` and the item's `hi` |
 | `whose lo is at least days elapsed from cov.t to hi` | the part's `cov.t`                     |
 
-**[parts.where.tally]** A `count of` or `sum of` counts as a side in a relative clause: on the right it reads the part, and on the left the item's own path. After `that` it is the same whatever the items are, and the subject's own name is read the same way.
+**[parts.where.tally]** A `count of` or `sum of` counts as a side in a relative clause: on the right it reads the part, and on the left the item's own path. After `that` it is the same whatever the items are, and the subject's own name is read the same way. The examples are informative:
 
 | Sentence                                          | Reads                                            |
 | ------------------------------------------------- | ------------------------------------------------ |
@@ -1830,7 +1832,7 @@ A subject can have parts: named paths inside itself, each with an alias, written
 | `count of xs that is count of cov.z is 1`         | the part's `cov.z`, even when each x is a number |
 | `count of xs that is count of pr.coverage.z is 1` | the subject's own `pr.coverage.z`                |
 
-**[parts.where.parent]** A parent's name is read the same way, in a `count of` or a `sum of` on the right side of a `whose`, in `every`, `some`, `count of` and `sum of`, and for a `for` item. A `.fam.z` on the right reads the item's. A parent whose field is missing, `null` or not a list fails the check as `absent`, `null` or `unusable`, as [path.not_an_object](#reading-a-path) and [tally.walk](#counts-and-sums-in-sentences) say. With a parent `fam`:
+**[parts.where.parent]** A parent's name is read the same way, in a `count of` or a `sum of` on the right side of a `whose`, in `every`, `some`, `count of` and `sum of`, and for a `for` item. A parent's name written with a dot on the right reads the item's field. A parent whose field is missing, `null` or not a list fails the check as `absent`, `null` or `unusable`, as [path.not_an_object](#reading-a-path) and [tally.walk](#counts-and-sums-in-sentences) say. The examples are informative, with a parent named `fam`:
 
 | Sentence                                        | Reads                   |
 | ----------------------------------------------- | ----------------------- |

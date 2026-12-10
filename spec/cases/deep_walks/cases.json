@@ -2399,7 +2399,7 @@
     "cases": [
       {
         "description": "is written wrong under for, because the part is read on the right side of the item's whose, so x.z is eleven steps",
-        "rules": ["sentence.walk.steps", "sentence.path.part", "parts.where", "sentence.for.line", "written_wrong", "written_wrong.row", "parts.where.clause"],
+        "rules": ["sentence.walk.steps", "sentence.path.part", "parts.where", "sentence.for.line", "written_wrong", "written_wrong.row", "parts.where.clause", "parts.where.tally"],
         "input": {"things": [{"id": "t1", "xs": [{"n": 1}], "k1": {"k2": {"k3": {"k4": {"k5": {"k6": {"k7": {"k8": {"k9": {"k10": {"z": [1]}}}}}}}}}}}]},
         "results": [
           {
