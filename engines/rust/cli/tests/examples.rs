@@ -199,7 +199,11 @@ fn a_line_the_policy_cannot_read_is_a_problem() {
         ),
         (
             "deployment d1 passes approver_set because x",
-            "names no check of approved",
+            "after approver_set, expected the end of the line, found \"because\"",
+        ),
+        (
+            "deployment d1 fails approver_set becuase x",
+            "after approver_set, expected \"with cause\" or \"because\", found \"becuase\"",
         ),
         (
             "deployment d1 in release r1 passes approver_set",

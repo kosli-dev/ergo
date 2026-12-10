@@ -997,6 +997,11 @@ fn a_line_for_a_check_ergo_adds_with_an_id_a_subject_it_does_not_need_or_another
         (
             "deployment",
             "passes $min_subjects because x",
+            "after $min_subjects, expected the end of the line, found \"because\"",
+        ),
+        (
+            "deployment",
+            "passes $min_subjects_x",
             "it names no check Ergo adds",
         ),
         (
