@@ -117,7 +117,7 @@ fn a_near_miss_of_a_form_names_the_forms() {
         assert_eq!(
             texts(&r, "d", "subjects.d.identified_by"),
             [
-                "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
             ],
             "{written}"
         );
@@ -130,7 +130,7 @@ fn a_path_in_identified_by_that_does_not_parse_is_listed_under_identified_by() {
     assert_eq!(
         texts(&r, "d", "subjects.d.identified_by"),
         [
-            "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+            "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
         ]
     );
 }
@@ -600,7 +600,7 @@ fn its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong() {
         }));
         assert_eq!(
             texts(&r, "d", "subjects.d.identified_by"),
-            ["its position needs a from line that reads a list: write its location"],
+            ["\"its position\" needs a from line that reads a list: write \"its location\""],
             "{from}"
         );
     }
@@ -672,7 +672,7 @@ fn the_keyed_id_problem_sorts_with_a_problem_of_the_path() {
     assert_eq!(
         texts(&r, "s", "subjects.s.identified_by"),
         [
-            "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value".to_string(),
+            "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"".to_string(),
             KEYED_ID_PROBLEM.to_string()
         ]
     );
@@ -994,7 +994,7 @@ fn only_a_source_with_each_of_is_keyed() {
     assert!(!r.lowered("plain").unwrap().source.is_keyed());
 }
 
-const MISSING_ID: &str = "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value";
+const MISSING_ID: &str = "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"";
 
 #[test]
 fn a_subject_that_reads_its_own_items_without_identified_by_is_written_wrong() {

@@ -67,7 +67,7 @@ fn a_missing_ergo_spec_is_missing() {
         read(policy).problems,
         Problems::from([(
             "policy ergo_spec".to_string(),
-            BTreeSet::from(["missing".to_string()])
+            BTreeSet::from([format!("missing: write the spec version, like \"{SPEC}\"")])
         )])
     );
 }
@@ -84,7 +84,10 @@ fn spec_problems(ergo_spec: Value) -> Vec<String> {
 
 #[test]
 fn ergo_spec_is_checked_as_policy_version_says() {
-    assert_eq!(spec_problems(json!(null)), ["missing"]);
+    assert_eq!(
+        spec_problems(json!(null)),
+        [format!("missing: write the spec version, like \"{SPEC}\"")]
+    );
     assert_eq!(spec_problems(json!(0.1)), ["not a string"]);
     assert_eq!(spec_problems(json!(true)), ["not a string"]);
     assert_eq!(spec_problems(json!("V0.1")), ["not a version V0.1"]);
@@ -260,27 +263,89 @@ fn policy_description_and_meta_are_kept_when_right() {
 }
 
 #[test]
-fn a_requirement_with_no_subject_says_missing() {
+fn a_requirement_with_no_subject_says_to_write_the_first_subject_by_name() {
     assert_eq!(
         requirement_problems(one(json!({"checks": {"c": "x exists"}})), "s"),
-        [problem("subject", &["missing"])]
+        [problem(
+            "subject",
+            &["missing: write the name of a subject, like \"thing\""]
+        )]
+    );
+    let policy = json!({"ergo_spec": SPEC, "subjects": {"zed": null, "able": null}, "requirements": {"s": {"checks": {"c": "x"}}}});
+    assert_eq!(
+        requirement_problems(policy, "s"),
+        [problem(
+            "subject",
+            &["missing: write the name of a subject, like \"able\""]
+        )]
     );
 }
 
 #[test]
-fn a_subject_that_is_not_in_subjects_says_so() {
+fn a_requirement_with_no_subject_and_no_subject_to_borrow_says_what_to_write_without_an_example()
+{
+    for subjects in [json!({}), json!("things")] {
+        let policy = json!({"ergo_spec": SPEC, "subjects": subjects, "requirements": {"s": {"checks": {"c": "x"}}}});
+        assert_eq!(
+            requirement_problems(policy, "s"),
+            [problem("subject", &["missing: write the name of a subject"])]
+        );
+    }
+    let policy = json!({"ergo_spec": SPEC, "requirements": {"s": {"checks": {"c": "x"}}}});
+    assert_eq!(
+        requirement_problems(policy, "s"),
+        [problem("subject", &["missing: write the name of a subject"])]
+    );
+}
+
+#[test]
+fn a_subject_that_is_not_in_subjects_names_the_one_subject_and_says_to_define_the_name() {
     assert_eq!(
         requirement_problems(
             one(json!({"subject": "thng", "checks": {"c": "x exists"}})),
             "s"
         ),
-        [problem("subject", &["not in subjects"])]
+        [problem(
+            "subject",
+            &["not in subjects: write \"thing\", or define \"thng\" under subjects"]
+        )]
     );
-    let policy = json!({"ergo_spec": SPEC, "requirements": {"s": valid()}});
+}
+
+#[test]
+fn a_subject_that_is_not_in_subjects_names_every_subject_sorted_and_quoted() {
+    let two = json!({"ergo_spec": SPEC, "subjects": {"loan": null, "borrower": null}, "requirements": {"s": {"subject": "load", "checks": {"c": "x"}}}});
     assert_eq!(
-        requirement_problems(policy, "s"),
-        [problem("subject", &["not in subjects"])]
+        requirement_problems(two, "s"),
+        [problem(
+            "subject",
+            &["not in subjects: write one of \"borrower\" or \"loan\", or define \"load\" under subjects"]
+        )]
     );
+    let three = json!({"ergo_spec": SPEC, "subjects": {"x\"y": null, "loan": null, "borrower": null}, "requirements": {"s": {"subject": "lo\nad", "checks": {"c": "x"}}}});
+    assert_eq!(
+        requirement_problems(three, "s"),
+        [problem(
+            "subject",
+            &["not in subjects: write one of \"borrower\", \"loan\" or \"x\\\"y\", or define \"lo\\nad\" under subjects"]
+        )]
+    );
+}
+
+#[test]
+fn a_subject_that_is_not_in_subjects_of_a_policy_with_none_says_to_define_it() {
+    for policy in [
+        json!({"ergo_spec": SPEC, "requirements": {"s": valid()}}),
+        json!({"ergo_spec": SPEC, "subjects": {}, "requirements": {"s": valid()}}),
+    ] {
+        assert_eq!(
+            requirement_problems(policy, "s"),
+            [problem(
+                "subject",
+                &["not in subjects: define \"thing\" under subjects"]
+            )]
+        );
+    }
 }
 
 #[test]
@@ -306,19 +371,45 @@ fn subjects_that_are_not_an_object_fail_every_requirement_that_names_one() {
             json!({"ergo_spec": SPEC, "subjects": subjects, "requirements": {"s": valid()}});
         assert_eq!(
             requirement_problems(policy, "s"),
-            [problem("subjects", &["not an object"])]
+            [problem(
+                "subjects",
+                &["not an object: write each subject's name, with its fields under it"]
+            )]
         );
     }
 }
 
 #[test]
-fn a_subject_that_is_not_an_object_fails_the_requirements_that_name_it() {
-    for def in [json!("things"), json!([]), json!(1), json!(true)] {
+fn a_subject_that_is_not_an_object_says_what_to_write_under_it() {
+    for def in [json!([]), json!(1), json!(true)] {
         let policy =
             json!({"ergo_spec": SPEC, "subjects": {"thing": def}, "requirements": {"s": valid()}});
         assert_eq!(
             requirement_problems(policy, "s"),
-            [problem("subjects.thing", &["not an object"])]
+            [problem(
+                "subjects.thing",
+                &["not an object: write \"from\" and \"identified_by\" under it"]
+            )]
+        );
+    }
+}
+
+#[test]
+fn a_subject_written_as_text_puts_the_text_back_as_a_from_line() {
+    for (def, like) in [
+        ("things", "\"from: things\""),
+        ("things whose k is \"a\"", "\"from: things whose k is \\\"a\\\"\""),
+    ] {
+        let policy =
+            json!({"ergo_spec": SPEC, "subjects": {"thing": def}, "requirements": {"s": valid()}});
+        assert_eq!(
+            requirement_problems(policy, "s"),
+            [problem(
+                "subjects.thing",
+                &[&format!(
+                    "not an object: write \"from\" and \"identified_by\" under it, like {like}"
+                )]
+            )]
         );
     }
 }
@@ -390,7 +481,10 @@ fn has_that_is_not_an_object_is_listed_under_has() {
     for has in [json!("x"), json!([]), json!(null), json!(1)] {
         assert_eq!(
             has_problems(has),
-            [problem("subjects.round.has", &["not an object"])]
+            [problem(
+                "subjects.round.has",
+                &["not an object: write each part's name, with its path after it"]
+            )]
         );
     }
 }
@@ -598,16 +692,25 @@ fn a_min_subjects_past_a_float_is_written_wrong_as_out_of_range() {
 fn checks_that_are_missing_empty_or_not_an_object_are_listed_under_checks() {
     assert_eq!(
         requirement_problems(one(json!({"subject": "thing"})), "s"),
-        [problem("checks", &["missing"])]
+        [problem(
+            "checks",
+            &["missing: write at least one check, a name and then a sentence"]
+        )]
     );
     assert_eq!(
         requirement_problems(one(json!({"subject": "thing", "checks": {}})), "s"),
-        [problem("checks", &["empty"])]
+        [problem(
+            "checks",
+            &["empty: write at least one check, a name and then a sentence"]
+        )]
     );
     for checks in [json!([]), json!("x"), json!(null), json!(1)] {
         assert_eq!(
             requirement_problems(one(json!({"subject": "thing", "checks": checks})), "s"),
-            [problem("checks", &["not an object"])]
+            [problem(
+                "checks",
+                &["not an object: write each check's name, with its sentence after it"]
+            )]
         );
     }
 }
@@ -667,14 +770,34 @@ fn requirement_description_and_meta_are_kept_when_right() {
 }
 
 #[test]
-fn a_requirement_that_is_not_an_object_keeps_what_was_written() {
-    for req in [json!("x"), json!(null), json!([1]), json!(5)] {
+fn a_requirement_that_is_not_an_object_is_marked_so() {
+    for req in [json!("x"), json!([1]), json!(5), json!(true)] {
         let read = read(one(req.clone()));
         let r = &read.requirements["s"];
-        assert_eq!(r.not_an_object, Some(req));
+        assert!(r.not_an_object.is_some());
         assert_eq!(r.checks_count, 0);
         assert_eq!(r.require, json!("every"));
     }
+}
+
+#[test]
+fn a_requirement_with_nothing_at_all_is_read_as_one_with_no_fields() {
+    let read = read(one(json!(null)));
+    let r = &read.requirements["s"];
+    assert!(r.not_an_object.is_none());
+    assert_eq!(
+        requirement_problems(one(json!(null)), "s"),
+        [
+            problem(
+                "checks",
+                &["missing: write at least one check, a name and then a sentence"]
+            ),
+            problem(
+                "subject",
+                &["missing: write the name of a subject, like \"thing\""]
+            ),
+        ]
+    );
 }
 
 #[test]
@@ -712,7 +835,7 @@ fn a_reserved_check_that_is_also_written_wrong_lists_both_sorted() {
             "checks.$unique_ids",
             &[
                 "a name can't start with $",
-                "missing assert",
+                "missing assert: write a sentence",
                 "unknown field op"
             ]
         )]
@@ -750,7 +873,11 @@ fn a_check_that_is_a_string_or_a_proper_object_has_no_problem() {
 fn a_check_object_with_op_is_missing_assert_and_has_unknown_fields() {
     assert_eq!(
         check_problems(json!({"op": "present", "path": ["x"]})),
-        ["missing assert", "unknown field op", "unknown field path"]
+        [
+            "missing assert: write a sentence",
+            "unknown field op",
+            "unknown field path"
+        ]
     );
     assert_eq!(
         read_check(&json!({"op": "present"})).form,
@@ -780,7 +907,10 @@ fn an_assert_that_is_not_a_string_or_a_list_of_strings_is_invalid() {
             ["invalid assert"]
         );
     }
-    assert_eq!(check_problems(json!({"assert": []})), ["empty assert"]);
+    assert_eq!(
+        check_problems(json!({"assert": []})),
+        ["empty assert: write at least one sentence"]
+    );
 }
 
 #[test]
@@ -859,7 +989,10 @@ fn a_check_keeps_its_description_and_meta() {
 fn any_of_is_checked_option_by_option() {
     assert_eq!(check_problems(json!({"any_of": []})), ["invalid any_of"]);
     assert_eq!(check_problems(json!({"any_of": "x"})), ["invalid any_of"]);
-    assert_eq!(check_problems(json!({"any_of": {}})), ["empty any_of"]);
+    assert_eq!(
+        check_problems(json!({"any_of": {}})),
+        ["empty any_of: write at least one option, a name and then its sentences"]
+    );
     assert_eq!(
         check_problems(json!({"any_of": {"a": [], "b": 5, "c": ["x", 1], "d": null, "e": "x"}})),
         [

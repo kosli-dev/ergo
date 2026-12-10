@@ -236,7 +236,7 @@ fn extra_problems_given_for_a_requirement_fail_its_well_formed_row_and_nothing_e
 }
 
 #[test]
-fn a_requirement_that_is_not_an_object_lists_what_was_written() {
+fn a_requirement_that_is_not_an_object_says_what_to_write_under_it() {
     let report = report_of(policy(json!({"s": "x"})), Value::Null);
     let row = row_of_check(&report, "s", "$well_formed");
     assert_eq!(row["passed"], json!(false));
@@ -245,8 +245,12 @@ fn a_requirement_that_is_not_an_object_lists_what_was_written() {
         json!([
             {"name": "count(checks)", "value": 0, "locations": []},
             {"name": "require", "value": "every", "locations": []},
-            {"name": "requirement", "value": "x", "locations": []}
+            {"name": "requirement", "value": ["not an object: write \"subject\" and \"checks\" under it"], "locations": []}
         ])
+    );
+    assert_eq!(
+        row["message"],
+        json!("requirement: not an object: write \"subject\" and \"checks\" under it")
     );
     assert_eq!(row["subject"], json!({"type": "subject", "id": null}));
     assert_eq!(report["requirements"]["s"]["subject"], Value::Null);
@@ -336,7 +340,7 @@ fn a_requirement_with_no_checks_says_empty() {
         json!([
             {"name": "count(checks)", "value": 0, "locations": []},
             {"name": "require", "value": "every", "locations": []},
-            {"name": "checks", "value": ["empty"], "locations": []}
+            {"name": "checks", "value": ["empty: write at least one check, a name and then a sentence"], "locations": []}
         ])
     );
 }
@@ -370,7 +374,7 @@ fn a_subject_that_is_not_in_subjects_is_typed_as_written_and_named_null() {
     assert_eq!(report["requirements"]["s"]["subject"], Value::Null);
     assert_eq!(
         row_of_check(&report, "s", "$well_formed")["inputs"][2],
-        json!({"name": "subject", "value": ["not in subjects"], "locations": []})
+        json!({"name": "subject", "value": ["not in subjects: write \"thing\", or define \"nope\" under subjects"], "locations": []})
     );
 }
 
@@ -486,15 +490,24 @@ fn a_policy_with_no_requirements_has_a_requirement_of_its_own_that_says_what_is_
         row["inputs"],
         json!([
             {"name": "policy ergo_spec", "value": [format!("unsupported version v9.9, expected {SPEC}")], "locations": []},
-            {"name": "requirements", "value": ["missing"], "locations": []},
+            {"name": "requirements", "value": ["missing: write at least one requirement, with its subject and its checks"], "locations": []},
         ])
     );
     let listed = crate::violations(&report);
     assert_eq!(listed.as_array().unwrap().len(), 1);
     for (written, wanted) in [
-        (json!({"requirements": {}}), "empty"),
-        (json!({"requirements": []}), "not an object"),
-        (json!({"requirements": null}), "missing"),
+        (
+            json!({"requirements": {}}),
+            "empty: write at least one requirement, with its subject and its checks",
+        ),
+        (
+            json!({"requirements": []}),
+            "not an object: write each requirement's name, with its subject and checks under it",
+        ),
+        (
+            json!({"requirements": null}),
+            "missing: write at least one requirement, with its subject and its checks",
+        ),
     ] {
         let report = report_of(written, Value::Null);
         let row = row_of_check(&report, "$policy", "$well_formed");
@@ -509,7 +522,7 @@ fn a_policy_that_is_not_an_object_says_so_in_place_of_requirements() {
     let row = row_of_check(&report, "$policy", "$well_formed");
     assert_eq!(
         row["inputs"],
-        json!([{"name": "policy", "value": ["not an object"], "locations": []}])
+        json!([{"name": "policy", "value": ["not an object: write \"ergo_spec\", \"subjects\" and \"requirements\" in it"], "locations": []}])
     );
     let report = report_of(
         json!({"ergo_spec": SPEC, "requirements": [{"subject": "s", "checks": {"c": "x exists"}}]}),

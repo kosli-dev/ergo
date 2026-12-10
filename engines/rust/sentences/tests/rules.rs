@@ -393,13 +393,13 @@ fn contains_after_every_or_some_checks_each_item_of_the_last_list() {
 fn if_any_cannot_go_with_some() {
     assert_eq!(
         problems("some items, if any, exists"),
-        one("if any can't go with some")
+        one("\"if any\" can't go with \"some\"")
     );
     assert_eq!(problems("every items, if any, exists"), none());
     assert_eq!(problems("some items exists"), none());
     assert_eq!(
         for_problems(&for_line("some items, if any, as i"), &[]),
-        one("if any can't go with some")
+        one("\"if any\" can't go with \"some\"")
     );
     assert_eq!(
         for_problems(&for_line("every items, if any, as i"), &[]),
@@ -407,7 +407,7 @@ fn if_any_cannot_go_with_some() {
     );
     assert_eq!(
         from_problems(&from("x whose some y, if any, exists")),
-        one("if any can't go with some")
+        one("\"if any\" can't go with \"some\"")
     );
     assert_eq!(
         from_problems(&from("x whose every y, if any, exists")),
@@ -744,7 +744,7 @@ fn a_count_with_a_whose_that_compares_a_field_with_itself_says_to_write_the_subj
 fn a_sum_whose_whose_reads_a_name_against_the_focus_names_the_first_one() {
     let message = |name: &str| {
         one(&format!(
-            "whose {name}: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"
+            "whose {name}: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
         ))
     };
     assert_eq!(problems("sum of xs.v whose k is 1 is 3"), message("k"));
