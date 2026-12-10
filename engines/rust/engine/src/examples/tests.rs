@@ -2898,8 +2898,7 @@ fn artifact_policy() -> Value {
 }
 
 #[test]
-fn a_child_line_with_no_row_is_explained_by_the_min_subjects_row_of_its_parent_or_one_with_no_in()
-{
+fn a_child_line_with_no_row_is_explained_by_the_min_subjects_row_of_its_parent_or_one_with_no_in() {
     let policy = artifact_policy();
     let line = ["artifact web in deployment d1 fails signed"];
     let rows = |subject: Value| vec![min_subjects_row("due", subject, false, "m")];
@@ -2909,10 +2908,32 @@ fn a_child_line_with_no_row_is_explained_by_the_min_subjects_row_of_its_parent_o
     let in_d2 = json!({"type": "artifact", "id": null, "in": {"deployment": "d2"}});
     let no_in = json!({"type": "artifact", "id": null});
     let parent = json!({"type": "deployment", "id": null});
-    assert_eq!(problems_on_rows(&policy, rows(in_d1), &line), [because.clone()]);
+    assert_eq!(
+        problems_on_rows(&policy, rows(in_d1), &line),
+        [because.clone()]
+    );
     assert_eq!(problems_on_rows(&policy, rows(no_in), &line), [because]);
     assert_eq!(problems_on_rows(&policy, rows(in_d2), &line), [said]);
     assert_eq!(problems_on_rows(&policy, rows(parent), &line), [said]);
+}
+
+#[test]
+fn a_child_line_with_no_row_is_not_explained_by_a_min_subjects_row_whose_in_is_not_an_object() {
+    let policy = artifact_policy();
+    let rows = vec![min_subjects_row(
+        "due",
+        json!({"type": "artifact", "id": null, "in": "d1"}),
+        false,
+        "m",
+    )];
+    assert_eq!(
+        problems_on_rows(
+            &policy,
+            rows,
+            &["artifact web in deployment d1 fails signed"]
+        ),
+        ["the report has no row for artifact web in deployment d1 and signed in due"]
+    );
 }
 
 #[test]

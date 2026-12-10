@@ -658,16 +658,14 @@ fn inside_parents(subject: &Value, parents: &[(String, Value)]) -> bool {
 }
 
 fn failed_count<'a>(line: &Line, rows: &'a [Value]) -> Option<&'a Value> {
-    rows.iter()
-        .filter(|row| {
-            line.check != "$min_subjects"
-                && row["check"] == "$min_subjects"
-                && row["passed"] != true
-                && row["requirement"] == line.requirement.as_str()
-                && row["subject"]["type"] == line.subject.as_str()
-                && inside_parents(&row["subject"], &line.parents)
-        })
-        .max_by_key(|row| row["subject"]["in"].as_object().map_or(0, |given| given.len()))
+    rows.iter().find(|row| {
+        line.check != "$min_subjects"
+            && row["check"] == "$min_subjects"
+            && row["passed"] != true
+            && row["requirement"] == line.requirement.as_str()
+            && row["subject"]["type"] == line.subject.as_str()
+            && inside_parents(&row["subject"], &line.parents)
+    })
 }
 
 fn no_row(line: &Line, rows: &[Value], policy: &Value, policy_shape: &Shape) -> Vec<String> {

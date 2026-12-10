@@ -1083,12 +1083,10 @@ fn test_names_the_longest_check_that_fits_before_the_word_it_cannot_read() {
 
 #[test]
 fn test_says_why_the_report_has_no_row_for_a_subject_without_from_and_hints_at_from() {
-    let no_from = LOANS
-        .replace("    from: loans\n", "")
-        .replace(
-            "            - loan L1 fails due_date_set because due is missing\n",
-            "            - loan L1 fails due_date_set\n",
-        );
+    let no_from = LOANS.replace("    from: loans\n", "").replace(
+        "            - loan L1 fails due_date_set because due is missing\n",
+        "            - loan L1 fails due_date_set\n",
+    );
     let policy = file("test-no-from", "policy.yaml", &no_from);
     let Ok(Outcome::PrintAndFail(text, 2)) = run(&args(&["test", &policy])) else {
         panic!();
