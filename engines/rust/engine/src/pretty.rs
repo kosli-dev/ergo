@@ -205,8 +205,24 @@ fn either(words: &[&str]) -> String {
 fn hint(policy: &Value, problem: &Value) -> Option<String> {
     let place = problem["place"].as_str()?;
     let column = usize::try_from(problem["column"].as_u64()?).ok()?;
-    let sentence = policy.pointer(place)?.as_str()?.trim();
-    let word: String = sentence
+    let sentence = policy.pointer(place)?.as_str()?;
+    let expected: Vec<&str> = problem["expected"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    stopped(&format!("{place} "), sentence, column, &expected)
+}
+
+pub(crate) fn stopped(
+    place: &str,
+    line: &str,
+    column: usize,
+    expected: &[&str],
+) -> Option<String> {
+    let word: String = line
+        .trim()
         .chars()
         .skip(column.checked_sub(1)?)
         .take_while(|c| *c != ' ')
@@ -216,18 +232,12 @@ fn hint(policy: &Value, problem: &Value) -> Option<String> {
     } else {
         format!("at column {column} (\"{word}\")")
     };
-    let expected: Vec<&str> = problem["expected"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .collect();
     Some(if expected.is_empty() {
-        format!("hint: {place} stops reading {at}")
+        format!("hint: {place}stops reading {at}")
     } else {
         format!(
-            "hint: {place} stops reading {at}, where it expected {}",
-            either(&expected)
+            "hint: {place}stops reading {at}, where it expected {}",
+            either(expected)
         )
     })
 }
