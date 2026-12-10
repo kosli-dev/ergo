@@ -419,13 +419,14 @@ impl Parser {
 
     fn value(&self, i: usize) -> Reads<Value> {
         let mut out = Vec::new();
+        for kind in ["a number", "a string", "true", "false", "null"] {
+            self.expect(i, kind);
+        }
         match self.at(i) {
             Some('"') => out.extend(self.dq(i).map(|(s, j)| (Value::String(s), j))),
             Some('\'') => out.extend(self.sq(i).map(|(s, j)| (Value::String(s), j))),
             Some('-' | '0'..='9') => out.extend(self.number(i).map(|(n, j)| (Value::Number(n), j))),
             _ => {
-                self.expect(i, "a number");
-                self.expect(i, "a string");
                 if let Some(j) = self.lit(i, "true") {
                     out.push((Value::True, j));
                 } else if let Some(j) = self.lit(i, "false") {
