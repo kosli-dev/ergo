@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ergo.kosli.com/spec/0.10-dev/report.schema.json",
+  "$id": "https://ergo.finos.org/spec/0.10-dev/report.schema.json",
   "title": "Ergo report",
   "type": "object",
   "properties": {

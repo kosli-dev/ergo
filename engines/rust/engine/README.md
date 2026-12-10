@@ -1,6 +1,6 @@
 # ergo-policy-engine
 
-Part of [Ergo](https://github.com/kosli-dev/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is the Rust engine: it builds a report from a policy, an input and params, all as JSON. It aims at the same report as `ergo.rego`, the Rego engine. The verdicts agree on every spec case, but in some cases the `cause`, the `inputs` or the `failures` differ, and in more the message differs: see [`known-failures.txt`](../known-failures.txt) and [#573](https://github.com/kosli-dev/ergo/issues/573).
+Part of [Ergo](https://github.com/finos-labs/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is the Rust engine: it builds a report from a policy, an input and params, all as JSON. It aims at the same report as `ergo.rego`, the Rego engine. The verdicts agree on every spec case, but in some cases the `cause`, the `inputs` or the `failures` differ, and in more the message differs: see [`known-failures.txt`](../known-failures.txt) and [#573](https://github.com/finos-labs/ergo/issues/573).
 
 ```rust
 use ergo_policy_engine::{report, violations};

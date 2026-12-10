@@ -3,7 +3,7 @@ set -eu
 [ $# -eq 1 ] || { echo "usage: site/prepare-playground.sh <empty folder>" >&2; exit 2; }
 cd "$(git rev-parse --show-toplevel)"
 out=$1
-repo=kosli-dev/ergo
+repo=finos-labs/ergo
 releases=$(gh release list --repo "$repo" --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName')
 rego=$(printf '%s\n' "$releases" | site/latest-release.sh rego)
 rust=$(printf '%s\n' "$releases" | site/latest-release.sh rust)

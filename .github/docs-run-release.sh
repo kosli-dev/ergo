@@ -36,7 +36,7 @@ if [ -n "$preparing" ]; then
   echo "docs-run-release.sh: checking against dist/ergo.rego, because _spec or version in basics.rego has no -dev, so a release is being prepared and it is what the tag will contain"
   note="this compares README with dist/ergo.rego, because _spec or version in basics.rego has no -dev (a release is being prepared)"
 else
-  tag=$(gh_retry release list --repo kosli-dev/ergo --limit 100 --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
+  tag=$(gh_retry release list --repo finos-labs/ergo --limit 100 --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
   case $tag in
     "")
       echo "docs-run-release.sh: GitHub marks no release as Latest" >&2
@@ -49,7 +49,7 @@ else
       ;;
   esac
   mkdir "$dir/release"
-  gh_retry release download "$tag" --repo kosli-dev/ergo --pattern ergo.rego --dir "$dir/release"
+  gh_retry release download "$tag" --repo finos-labs/ergo --pattern ergo.rego --dir "$dir/release"
   if [ ! -s "$dir/release/ergo.rego" ]; then
     echo "docs-run-release.sh: $tag has no ergo.rego" >&2
     exit 1

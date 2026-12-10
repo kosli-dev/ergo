@@ -16,7 +16,7 @@ case ${1:-} in
     ;;
 esac
 
-repo=kosli-dev/ergo
+repo=finos-labs/ergo
 prepared=site/prepared
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

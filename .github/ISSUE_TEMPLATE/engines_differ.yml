@@ -57,7 +57,7 @@ body:
     id: expected
     attributes:
       label: What you expected
-      description: Which engine is right, or what both should say. If you know which rule of [`spec/semantics.md`](https://github.com/kosli-dev/ergo/blob/main/spec/semantics.md) says so, name it.
+      description: Which engine is right, or what both should say. If you know which rule of [`spec/semantics.md`](https://github.com/finos-labs/ergo/blob/main/spec/semantics.md) says so, name it.
     validations:
       required: true
   - type: textarea

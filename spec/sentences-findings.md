@@ -1,6 +1,6 @@
 # Sentence corpus and grammar: findings
 
-This file goes with [`sentences-corpus.md`](sentences-corpus.md) and [`syntax.md`](syntax.md). Both now follow [#174](https://github.com/kosli-dev/ergo/issues/174) as its body stood on 9 October 2026 at 15:22 UTC. This is the fourth pass. The third pass left one disagreement with the issue and filled three gaps. The issue now decides them, and this pass applies that. Step 2 of the plan, the readability test with someone who hasn't seen Ergo, still isn't done.
+This file goes with [`sentences-corpus.md`](sentences-corpus.md) and [`syntax.md`](syntax.md). Both now follow [#174](https://github.com/finos-labs/ergo/issues/174) as its body stood on 9 October 2026 at 15:22 UTC. This is the fourth pass. The third pass left one disagreement with the issue and filled three gaps. The issue now decides them, and this pass applies that. Step 2 of the plan, the readability test with someone who hasn't seen Ergo, still isn't done.
 
 ## What changed in this pass
 

@@ -21,10 +21,10 @@ This page follows the latest release of `ergo.rego`.
 
 You'll need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa) 1.20.1 or later to run it, and we test Ergo with OPA 1.22.0. Older versions give wrong results or don't load it: OPA 1.19 says `1 >= 100.0` is true, so a check can pass when it should fail, OPA 1.20.0 stops with `panic: illegal value` on `0.0 == 1.5`, and OPA 1.2 stops with `rego_parse_error: unexpected as keyword`. Run `opa version` to see which one you have. YAML reads differently before OPA 1.21: there `yes`, `no`, `on` and `off` are booleans, so `ergo.rego` and the `ergo` CLI read a YAML policy, input or params the same way only from OPA 1.21.
 
-Download `ergo.rego` from the [latest release](https://github.com/kosli-dev/ergo/releases/latest) into the directory that holds your policies:
+Download `ergo.rego` from the [latest release](https://github.com/finos-labs/ergo/releases/latest) into the directory that holds your policies:
 
 ```sh
-curl -L --create-dirs -o policy/ergo.rego https://github.com/kosli-dev/ergo/releases/latest/download/ergo.rego
+curl -L --create-dirs -o policy/ergo.rego https://github.com/finos-labs/ergo/releases/latest/download/ergo.rego
 ```
 
 ```
@@ -32,7 +32,7 @@ policy/
   ergo.rego
 ```
 
-Each release has a version, like `0.2.0`, and the file says which one it is. To stay on one, download it from that release instead of the latest, like `https://github.com/kosli-dev/ergo/releases/download/rego-v0.2.0/ergo.rego`.
+Each release has a version, like `0.2.0`, and the file says which one it is. To stay on one, download it from that release instead of the latest, like `https://github.com/finos-labs/ergo/releases/download/rego-v0.2.0/ergo.rego`.
 
 ## Run a policy
 

@@ -3,7 +3,7 @@ set -eu
 script=$(cd "$(dirname "$0")" && pwd)/release-notes.sh
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-base=https://github.com/kosli-dev/ergo/blob/spec-v0.2/spec/
+base=https://github.com/finos-labs/ergo/blob/spec-v0.2/spec/
 
 cat > "$dir/CHANGELOG.md" <<'MD'
 # Changelog
@@ -11,7 +11,7 @@ cat > "$dir/CHANGELOG.md" <<'MD'
 ## 0.2
 
 See [custom operators](OPEN.md#custom-operators) and [the syntax](syntax.md).
-Read [the README](../README.md#install), [the site](https://ergo.kosli.com/x.md) and [a heading](#paths).
+Read [the README](../README.md#install), [the site](https://ergo.finos.org/x.md) and [a heading](#paths).
 Not a link: syntax.md.
 
 ## 0.1
@@ -29,7 +29,7 @@ MD
 actual=$(sh "$script" "$dir/CHANGELOG.md" 0.2 "$base")
 expected="
 See [custom operators](${base}OPEN.md#custom-operators) and [the syntax](${base}syntax.md).
-Read [the README](${base}../README.md#install), [the site](https://ergo.kosli.com/x.md) and [a heading](#paths).
+Read [the README](${base}../README.md#install), [the site](https://ergo.finos.org/x.md) and [a heading](#paths).
 Not a link: syntax.md."
 if [ "$actual" != "$expected" ]; then
   printf 'release-notes.sh should print:\n%s\nand printed:\n%s\n' "$expected" "$actual" >&2

@@ -35,7 +35,7 @@ What a rule decides gives its class, so no rule repeats it:
 
 [AGENTS.md](../AGENTS.md#differences-between-the-engines) sorts the differences between two engines into three types, and its type 2 covers a row's `cause` and `inputs`. A type 1 or type 2 difference is a failure of the verdicts class, and a type 3 difference is a failure of the full report class only.
 
-Neither engine meets both classes in full today. The [nightly status page](https://github.com/kosli-dev/ergo/issues/573) says where each one stands against the cases, and [OPEN.md](OPEN.md) lists every known difference.
+Neither engine meets both classes in full today. The [nightly status page](https://github.com/finos-labs/ergo/issues/573) says where each one stands against the cases, and [OPEN.md](OPEN.md) lists every known difference.
 
 ## Terms
 

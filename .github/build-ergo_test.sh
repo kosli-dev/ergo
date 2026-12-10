@@ -107,7 +107,7 @@ echo "build-ergo.sh --release writes a release header, stamps the version and le
 SOURCE_DATE_EPOCH=1700000000 sh "$script" --release 0.6.1 abc123 "$dir"
 expected_head='# Ergo 0.6.1, the Rego engine. Implements spec v0.6.
 # Built from commit abc123 on 2023-11-14T22:13:20Z.
-# Project: https://github.com/kosli-dev/ergo
+# Project: https://github.com/finos-labs/ergo
 # Read about it in OPA.md in the project.
 # License: Apache-2.0. The notice below holds the license text.
 # This is a release file. If you edit your copy, the changes are yours.

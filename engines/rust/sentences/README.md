@@ -1,6 +1,6 @@
 # ergo-policy-sentences
 
-Part of [Ergo](https://github.com/kosli-dev/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is for tools that only need to read Ergo's sentences, like an editor or a linter.
+Part of [Ergo](https://github.com/finos-labs/ergo), which turns policy evaluation into a report that says what was checked, what failed and why. This crate is for tools that only need to read Ergo's sentences, like an editor or a linter.
 
 Reads Ergo's check sentences, `for` lines, `from` lines, paths, and an example's `when` and `for` lines into a tree, and prints a tree back as a canonical sentence. It doesn't build reports, and its only dependency is `regex-syntax`, which it uses to check the patterns of `matches`, so an editor or a linter can use it without the engine. It builds for `wasm32-unknown-unknown`.
 
@@ -60,7 +60,7 @@ assert_eq!(stopped[0].expected, ["boolean", "list", "non-empty", "number", "obje
 
 An editor reads each line with the `parse_` function for its kind, shows the `SyntaxError`s of a line that doesn't read, and the `_problems` of one that does.
 
-- `parse_check`, `parse_for`, `parse_from` and `parse_path` read what [`spec/sentences.abnf`](https://github.com/kosli-dev/ergo/blob/main/spec/sentences.abnf) allows and nothing else. Whitespace at both ends is dropped: every character with Unicode's `White_Space` property, as [sentence.ends](https://github.com/kosli-dev/ergo/blob/main/spec/syntax.md#the-grammar) lists them, which is what Rust's `str::trim` drops. Between words only spaces count, so a tab there doesn't read. A bare first key is never a word of the grammar: write `.empty` for a field called `empty`. A quoted first key, like `"empty"`, is read as `.empty`, and prints that way.
+- `parse_check`, `parse_for`, `parse_from` and `parse_path` read what [`spec/sentences.abnf`](https://github.com/finos-labs/ergo/blob/main/spec/sentences.abnf) allows and nothing else. Whitespace at both ends is dropped: every character with Unicode's `White_Space` property, as [sentence.ends](https://github.com/finos-labs/ergo/blob/main/spec/syntax.md#the-grammar) lists them, which is what Rust's `str::trim` drops. Between words only spaces count, so a tab there doesn't read. A bare first key is never a word of the grammar: write `.empty` for a field called `empty`. A quoted first key, like `"empty"`, is read as `.empty`, and prints that way.
 - When the grammar allows two readings, the tree is the one `ergo.rego` picks, and a line that the first choice can't finish is read the other way.
 - A failed read gives the messages `ergo.rego` gives for the same line, in its order, as `SyntaxError { column, expected, message }`. `column` counts characters of the trimmed line from 1, and is set when the message names a column. For a `from` line the columns in a message count from the text after a leading `every`, as `ergo.rego` does.
 - `doesn't parse` says nothing about where, so it also gets a hint that `ergo.rego` doesn't give: `column` is where the reading that got furthest stopped, and `expected` lists the words the line could have taken there, sorted, with `a path`, `a number`, `a string` or `a name` where one of those could go. They are the next words the reading could have taken at that point, which is not always what the author meant: `deployed_at is at most 7 days after built_at` stops at `days` and expects `and`, `followed`, `ignoring` or `plus`, but the author wants `days elapsed from built_at to deployed_at is at most 7`. The column counts in the trimmed line, for a `from` line too. A reading stops only between words, so `x isnt 1` stops at `isnt`, and when it reached the end of the line the column is one past the last character. `expected` is empty for every other message, and for `doesn't parse` when the line should have ended at the column, like `x becomes 1 plus 2`, where a `when` line ends after `1`.
@@ -123,7 +123,7 @@ The tree is not part of the spec and carries no promise of staying the same yet.
 
 `spec/check_grammar.py --rust <command>` reads thousands of sentences with this crate, `ergo.rego` and the ABNF, and fails when Rust and the ABNF disagree on whether a line reads, or when Rust and `ergo.rego` give a line different problems. `when` lines and an example's `for` lines are compared with the ABNF only, because `ergo.rego` doesn't read them. `<command>` runs `examples/read.rs`. `compared with itself` is left out of that comparison, because `ergo.rego` raises it later, from its check model. The tests in `tests/rules.rs` pin it instead.
 
-Run the checks in [`engines/rust/README.md`](https://github.com/kosli-dev/ergo/blob/main/engines/rust/README.md) from the root of the repo. They use `--all-features`, so the `serde` tests run too.
+Run the checks in [`engines/rust/README.md`](https://github.com/finos-labs/ergo/blob/main/engines/rust/README.md) from the root of the repo. They use `--all-features`, so the `serde` tests run too.
 
 `tests/oracle/mod.rs` holds what `ergo.rego` printed or said for a few hundred `from` lines and paths, taken by running it.
 

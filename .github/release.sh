@@ -97,7 +97,7 @@ not_out() {
   local tag=$1 crate version code why next out
   next="the next patch version"
   [[ $tag == spec-v* ]] && next="the next version of the spec"
-  if out=$(gh api "repos/kosli-dev/ergo/releases/tags/$tag" 2>&1 > /dev/null); then
+  if out=$(gh api "repos/finos-labs/ergo/releases/tags/$tag" 2>&1 > /dev/null); then
     fail "$tag is already released. Release $next instead."
   fi
   case $out in
