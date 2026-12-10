@@ -1521,7 +1521,7 @@
     "cases": [
       {
         "description": "counts the items of the list and keeps subjects with enough",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "sentence.phrase.order", "scope.out"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "sentence.phrase.order", "scope.out", "sentence.subject.applies.walk"],
         "input": {
           "pulls": [
             {
@@ -1700,7 +1700,7 @@
       },
       {
         "description": "fails the requirement as absent for a subject whose list is missing",
-        "rules": ["sentence.subject.condition", "scope.unreadable"],
+        "rules": ["sentence.subject.condition", "scope.unreadable", "sentence.subject.applies.walk"],
         "input": {
           "pulls": [
             {
@@ -1859,7 +1859,7 @@
     "cases": [
       {
         "description": "keeps a subject when some item of the list passes, and rules out one where none does or that has no items",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "scope.out", "sentence.whose.undecided", "scope.failures"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "scope.out", "sentence.whose.undecided", "scope.failures", "sentence.subject.applies.walk"],
         "input": {
           "releases": [
             {
@@ -2115,7 +2115,7 @@
       },
       {
         "description": "fails the requirement as absent, null or unusable for a subject whose list or field the condition can't read, even with min_subjects 0",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "scope.unreadable", "sentence.whose.undecided"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "scope.unreadable", "sentence.whose.undecided", "sentence.subject.applies.walk"],
         "input": {
           "releases": [
             {
@@ -2567,7 +2567,7 @@
     "cases": [
       {
         "description": "keeps a subject when every item passes, and rules out one with an item that fails or with no items",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "scope.out", "sentence.whose.every", "scope.failures"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "scope.out", "sentence.whose.every", "scope.failures", "sentence.subject.applies.walk"],
         "input": {
           "releases": [
             {
@@ -2823,7 +2823,7 @@
       },
       {
         "description": "fails the requirement for a subject whose list or field the condition can't read",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "scope.unreadable", "sentence.whose.undecided"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "scope.unreadable", "sentence.whose.undecided", "sentence.subject.applies.walk"],
         "input": {
           "releases": [
             {
@@ -3229,7 +3229,7 @@
     "cases": [
       {
         "description": "keeps a subject with no items, as every does in a check",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "scope.out", "sentence.whose.every"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "scope.out", "sentence.whose.every", "sentence.subject.applies.walk"],
         "input": {
           "releases": [
             {
@@ -3479,7 +3479,8 @@
           "scope.out",
           "sentence.whose.every",
           "location.each",
-          "location.read"
+          "location.read",
+          "sentence.subject.applies.walk"
         ],
         "input": {
           "releases": [
@@ -3756,7 +3757,7 @@
     "cases": [
       {
         "description": "joins the conditions with and in the expression, and keeps a subject that passes both",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "scope.out"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "subjects.sentence", "scope.out", "sentence.subject.applies.walk"],
         "input": {
           "releases": [
             {
@@ -4061,7 +4062,7 @@
     "cases": [
       {
         "description": "reads the parent's field by its name on the right side, and the item's field for a bare name",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "sentence.subject.chain", "sentence.resolve.root", "scope.out"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "sentence.subject.chain", "sentence.resolve.root", "scope.out", "sentence.subject.applies.walk", "sentence.subject.chain.parent"],
         "input": {
           "trail": {
             "artifacts": [
@@ -4434,7 +4435,7 @@
     "cases": [
       {
         "description": "keeps the releases of every artifact that pass the condition",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "sentence.subject.every", "scope.out"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "sentence.subject.every", "scope.out", "sentence.subject.applies.walk"],
         "input": {
           "artifacts": [
             {
@@ -4724,7 +4725,7 @@
     "cases": [
       {
         "description": "keeps the subjects of the parent that pass the condition",
-        "rules": ["sentence.subject.condition", "sentence.subject.applies", "sentence.subject.narrow", "scope.out"],
+        "rules": ["sentence.subject.condition", "sentence.subject.applies", "sentence.subject.narrow", "scope.out", "sentence.subject.applies.walk"],
         "input": {
           "releases": [
             {
@@ -5191,7 +5192,7 @@
     "cases": [
       {
         "description": "is written wrong, and $well_formed names the from line and is the requirement's only row",
-        "rules": ["sentence.subject.condition", "sentence.subject.from", "subjects.sentence"],
+        "rules": ["sentence.subject.condition", "sentence.subject.from", "subjects.sentence", "sentence.subject.condition.whose"],
         "input": {
           "releases": [
             {
@@ -5271,7 +5272,7 @@
     "cases": [
       {
         "description": "is written wrong, and $well_formed names the from line and is the requirement's only row",
-        "rules": ["sentence.subject.condition", "sentence.subject.from", "subjects.sentence"],
+        "rules": ["sentence.subject.condition", "sentence.subject.from", "subjects.sentence", "sentence.subject.condition.whose"],
         "input": {
           "releases": [
             {
@@ -12132,7 +12133,7 @@
     "cases": [
       {
         "description": "reads the parent's field for each of its subjects, like a check does",
-        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.applies", "scope.out"],
+        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.applies", "scope.out", "sentence.subject.chain.parent"],
         "input": {
           "bs": [
             {
@@ -12342,7 +12343,7 @@
       },
       {
         "description": "a parent with no such field fails $applies as absent",
-        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.applies", "scope.out"],
+        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.applies", "scope.out", "sentence.subject.chain.parent"],
         "input": {
           "bs": [
             {
@@ -12522,7 +12523,7 @@
     "cases": [
       {
         "description": "reads the child's own field, as on the left of any whose",
-        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.applies", "scope.out"],
+        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.applies", "scope.out", "sentence.subject.chain.parent"],
         "input": {
           "bs": [
             {
@@ -15649,7 +15650,7 @@
     "cases": [
       {
         "description": "is written wrong",
-        "rules": ["sentence.subject.every"],
+        "rules": ["sentence.subject.every.keys"],
         "input": {
           "artifacts": [
             {
@@ -16273,7 +16274,7 @@
     "cases": [
       {
         "description": "reads the child of the subject, and prints its from line and a sentence that starts with the subject's name quoted",
-        "rules": ["sentence.subject.quoted", "sentence.subject.chain", "sentence.words", "subjects.chain", "report.subjects"],
+        "rules": ["sentence.subject.quoted", "sentence.subject.chain", "sentence.words", "subjects.chain", "report.subjects", "sentence.subject.chain.parent"],
         "input": {
           "things": [
             {
@@ -16405,7 +16406,7 @@
         "description": "reads the child of the part, and prints its from line and a sentence that starts with the subject's name quoted",
         "rules": ["sentence.subject.quoted", "sentence.subject.chain", "sentence.words", "parts.chain", "parts.tag",
           "report.subjects",
-          "parts.tag.name"],
+          "parts.tag.name", "sentence.subject.chain.parent"],
         "input": {
           "things": [
             {
@@ -16610,7 +16611,7 @@
     "cases": [
       {
         "description": "reads the parent through its part, not a field of the child called x y",
-        "rules": ["sentence.subject.chain", "sentence.subject.quoted", "parts.chain"],
+        "rules": ["sentence.subject.chain", "sentence.subject.quoted", "parts.chain", "sentence.subject.chain.parent"],
         "input": {
           "things": [
             {
@@ -16697,7 +16698,8 @@
         "rules": [
           "sentence.subject.chain",
           "sentence.subject.quoted",
-          "sentence.path.start"
+          "sentence.path.start",
+          "sentence.subject.chain.parent"
         ],
         "input": {
           "things": [
@@ -16939,7 +16941,7 @@
     "cases": [
       {
         "description": "keeps the dot in the subject's from",
-        "rules": ["name.dot", "sentence.subject.condition"],
+        "rules": ["name.dot", "sentence.subject.condition", "sentence.subject.chain.parent"],
         "input": {"arts": [{"id": "a1", "k": 5, "xs": [1, 2], "items": [{"id": "i1", "art": {"k": 1, "xs": [5, 6]}, "v": 5}]}]},
         "report": {"subjects": {"art": {"description": "", "from": "arts", "identified_by": "id", "parts": {}}, "thing": {"description": "", "from": "every art.items whose v equals .art.k", "identified_by": "id", "parts": {}}}},
         "results": [
@@ -17015,7 +17017,7 @@
     "cases": [
       {
         "description": "keeps the dot in the failed item and in the subject's from",
-        "rules": ["name.dot", "sentence.subject.condition"],
+        "rules": ["name.dot", "sentence.subject.condition", "sentence.subject.chain.parent"],
         "input": {"arts": [{"id": "a1", "k": 5, "xs": [1, 2], "items": [{"id": "i1", "art": {"k": 1, "xs": [5, 6]}, "v": 5}]}]},
         "report": {"subjects": {"art": {"description": "", "from": "arts", "identified_by": "id", "parts": {}}, "thing": {"description": "", "from": "every art.items whose every .art.xs is 5", "identified_by": "id", "parts": {}}}},
         "results": [
@@ -17092,7 +17094,7 @@
     "cases": [
       {
         "description": "prints the dot the policy wrote, after the position words",
-        "rules": ["name.dot", "sentence.subject.condition"],
+        "rules": ["name.dot", "sentence.subject.condition", "sentence.subject.chain.parent"],
         "input": {"arts": [{"id": "a1", "k": 1, "xs": [5], "items": [{"id": "i1", "art": {"k": 1, "xs": [5]}, "v": 1, "cov": {"k": 1}, "leaves": [{"id": "l1", "v": 1, "art": {"k": 1}}]}]}]},
         "report": {"subjects": {"art": {"description": "", "from": "arts", "identified_by": "id", "parts": {}}, "thing": {"description": "", "from": "every art.items whose art.k is 1 and whose item 1 of .art.xs is 5", "identified_by": "id", "parts": {}}}},
         "results": [
@@ -17157,7 +17159,7 @@
     "cases": [
       {
         "description": "prints the dot the policy wrote",
-        "rules": ["name.dot", "sentence.subject.condition"],
+        "rules": ["name.dot", "sentence.subject.condition", "sentence.subject.chain.parent"],
         "input": {"arts": [{"id": "a1", "k": 1, "xs": [5], "items": [{"id": "i1", "art": {"k": 1, "xs": [5]}, "v": 1, "cov": {"k": 1}, "leaves": [{"id": "l1", "v": 1, "art": {"k": 1}}]}]}]},
         "report": {"subjects": {"art": {"description": "", "from": "arts", "identified_by": "id", "parts": {}}, "leaf": {"description": "", "from": "every thing.leaves whose .art.k is 1 and whose thing.v is 1", "identified_by": "id", "parts": {}}, "thing": {"description": "", "from": "every art.items", "identified_by": "id", "parts": {}}}},
         "results": [
@@ -17226,7 +17228,7 @@
     "cases": [
       {
         "description": "prints the dot the policy wrote",
-        "rules": ["name.dot", "sentence.subject.condition"],
+        "rules": ["name.dot", "sentence.subject.condition", "sentence.subject.chain.parent"],
         "input": {"arts": [{"id": "a1", "k": 1, "xs": [5], "items": [{"id": "i1", "art": {"k": 1, "xs": [5]}, "v": 1, "cov": {"k": 1}, "leaves": [{"id": "l1", "v": 1, "art": {"k": 1}}]}]}]},
         "report": {"subjects": {"art": {"description": "", "from": "arts", "identified_by": "id", "parts": {}}, "thing": {"description": "", "from": "every art.items whose count of .art.xs is 1 and whose .art.k is at most 2", "identified_by": "id", "parts": {}}}},
         "results": [

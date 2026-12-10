@@ -5,7 +5,7 @@
     "cases": [
       {
         "description": "each item is read as the subject, and the $applies row names it word",
-        "rules": ["sentence.path.subject", "sentence.subject.condition", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.path.subject", "sentence.subject.condition", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"ws": ["a", "bb", null, 3, "cc"]},
         "results": [
           {
@@ -268,7 +268,7 @@
     "cases": [
       {
         "description": "keeps the tag lists that have latest, and fails the requirement for a value that isn't a list",
-        "rules": ["sentence.path.subject", "sentence.subject.condition"],
+        "rules": ["sentence.path.subject", "sentence.subject.condition", "sentence.subject.applies.that", "subjects.one_type"],
         "input": {"releases": {"tags": [["v1", "latest"], ["v0"], "broken"]}},
         "results": [
           {
@@ -525,7 +525,7 @@
     "cases": [
       {
         "description": "each string is read as the subject, and the row names it w",
-        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"ws": ["bay", "apple"]},
         "results": [
           {
@@ -619,7 +619,7 @@
     "cases": [
       {
         "description": "every condition has to pass, and the $applies row joins them with and",
-        "rules": ["sentence.condition.word", "sentence.subject.applies"],
+        "rules": ["sentence.condition.word", "sentence.subject.applies", "sentence.subject.applies.that"],
         "input": {"ws": ["bay", "bee", "ally", null, 3]},
         "results": [
           {
@@ -882,7 +882,7 @@
     "cases": [
       {
         "description": "the two words mix, and each condition keeps its own reading",
-        "rules": ["sentence.condition.word", "sentence.subject.applies"],
+        "rules": ["sentence.condition.word", "sentence.subject.applies", "sentence.subject.applies.that"],
         "input": {"ws": ["bay", "bee", "ally"]},
         "results": [
           {
@@ -1019,7 +1019,7 @@
     "cases": [
       {
         "description": "a list of strings is read like the subject name is with every",
-        "rules": ["sentence.condition.word", "sentence.subject.condition"],
+        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies.that"],
         "input": {"ws": ["bay", "bee"]},
         "results": [
           {
@@ -2652,7 +2652,7 @@
     "cases": [
       {
         "description": "each string is read as the subject, and the row names it my w",
-        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"ws": ["bay", "apple"]},
         "results": [
           {
@@ -2746,7 +2746,7 @@
     "cases": [
       {
         "description": "the item that isn't text, the one that isn't an object, and the subject named my w in the row",
-        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"items": [{"kind": "a"}, "x"]},
         "results": [
           {
@@ -2865,7 +2865,7 @@
     "cases": [
       {
         "description": "each string is read as the subject, and the row names it item",
-        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"ws": ["bay", "apple"]},
         "results": [
           {
@@ -2959,7 +2959,7 @@
     "cases": [
       {
         "description": "the item that isn't text, the one that isn't an object, and the subject named item in the row",
-        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"items": [{"kind": "a"}, "x"]},
         "results": [
           {
@@ -3078,7 +3078,7 @@
     "cases": [
       {
         "description": "each string is read as the subject, and the row names it that",
-        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"ws": ["bay", "apple"]},
         "results": [
           {
@@ -3172,7 +3172,7 @@
     "cases": [
       {
         "description": "the item that isn't text, the one that isn't an object, and the subject named that in the row",
-        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.condition.word", "sentence.subject.condition", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"items": [{"kind": "a"}, "x"]},
         "results": [
           {
@@ -3291,7 +3291,7 @@
     "cases": [
       {
         "description": "the row names the subject it like any other name",
-        "rules": ["sentence.condition.word", "sentence.subject.applies", "scope.filters"],
+        "rules": ["sentence.condition.word", "sentence.subject.applies", "scope.filters", "sentence.subject.applies.that"],
         "input": {"ws": ["bee", "apple"]},
         "results": [
           {

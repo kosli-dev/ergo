@@ -40,11 +40,6 @@ sentence.print.written_wrong
 sentence.resolve.dot
 sentence.resolve.focus
 sentence.resolve.root
-sentence.subject.applies
-sentence.subject.chain
-sentence.subject.condition
-sentence.subject.every
-sentence.subject.member
 sentence.value.scalar
 sentence.walk.steps
 sentence.words
@@ -60,4 +55,3 @@ walk.items
 walk.member
 walk.member.not_an_object
 walk.start
-sentence.id.forms
