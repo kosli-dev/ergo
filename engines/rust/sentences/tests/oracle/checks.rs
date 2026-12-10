@@ -13378,6 +13378,48 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of distinct n of tests whose kind is $params.m named by d is 1",
+        "count of distinct n of tests whose kind equals $params.m named by d is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of n of tests whose kind is $params.m named by d is 1",
+        "count of n of tests whose kind equals $params.m named by d is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of n of tests whose kind is $params.m named by d.k is 1",
+        "count of n of tests whose kind equals $params.m named by d.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of n of tests whose kind is d.k is at least $params.min",
+        "count of n of tests whose kind equals d.k is at least $params.min",
+        &[],
+        &[],
+    ),
+    (
+        "count of n of tests whose kind is y is 1",
+        "count of n of tests whose kind equals y is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of tests whose kind is $params.m named by d is 1",
+        "sum of n of tests whose kind equals $params.m named by d is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of tests whose kind is y is 1",
+        "sum of n of tests whose kind equals y is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18525,6 +18567,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every $params.envs as d",
         "every $params.envs as d",
+        &[],
+        &[],
+    ),
+    (
+        "every envs as d, every d.ys, if any, as y",
+        "every envs as d, every d.ys, if any, as y",
         &[],
         &[],
     ),

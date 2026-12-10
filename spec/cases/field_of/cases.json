@@ -63212,5 +63212,965 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a tally of a field in front of a list whose whose reads $params through a named by key that is the for line's alias reads the key for each item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of n of tests whose kind is $params.m named by d is 1"
+            }
+          }
+        },
+        "a_distinct": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of distinct n of tests whose kind is $params.m named by d is 1"
+            }
+          }
+        },
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of n of tests whose kind is $params.m named by d is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is staging, which $params.m names unit, so only the unit test is kept, each tally is 1 and the row shows the line's list and the list the whose walks",
+        "rules": [
+          "sentence.for.alias",
+          "sentence.path.dynamic",
+          "for.named_by",
+          "for.roots",
+          "tally.whose",
+          "tally.field",
+          "tally.count",
+          "tally.distinct",
+          "tally.sum",
+          "for.inputs",
+          "walk.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                "staging"
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "staging"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "staging"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_distinct",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  "staging"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "m": {
+        "staging": "unit"
+      }
+    }
+  },
+  {
+    "description": "a tally of a field in front of a list whose whose reads the for line's alias, under a for line with if any whose list is empty, has nothing to check and passes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count_at_least": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs, if any, as d",
+              "assert": "count of n of tests whose kind is d.k is at least $params.min"
+            }
+          }
+        },
+        "a_count_named": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs, if any, as d",
+              "assert": "count of n of tests whose kind is $params.m named by d is 1"
+            }
+          }
+        },
+        "a_count_named_field": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs, if any, as d",
+              "assert": "count of n of tests whose kind is $params.m named by d.k is 1"
+            }
+          }
+        },
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs, if any, as d",
+              "assert": "sum of n of tests whose kind is d.k is 1"
+            }
+          }
+        },
+        "a_sum_named": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs, if any, as d",
+              "assert": "sum of n of tests whose kind is $params.m named by d is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty, so no item reads the alias or a path named by it, and each check passes with the row showing the line's list, the list the whose walks and the right side",
+        "rules": [
+          "sentence.for.alias",
+          "for.if_any",
+          "for.roots",
+          "for.second_items",
+          "tally.whose",
+          "tally.field",
+          "for.inputs",
+          "compare.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/min"
+                ],
+                "name": "$params.min",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count_at_least",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count_named",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count_named_field",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum_named",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "m": {
+        "staging": "unit"
+      },
+      "min": 1
+    }
+  },
+  {
+    "description": "a tally of a field in front of a list whose whose reads the second for line's alias reads it for each item of the second list, and has nothing to check when that list is empty with if any",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d, every d.ys, if any, as y",
+              "assert": "count of n of tests whose kind is y is 1"
+            }
+          }
+        },
+        "a_sum": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d, every d.ys, if any, as y",
+              "assert": "sum of n of tests whose kind is y is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the second list holds unit, so only the unit test is kept, each tally is 1 and the row shows both lines' lists and the list the whose walks",
+        "rules": [
+          "sentence.for.alias",
+          "for.walk",
+          "for.try",
+          "tally.whose",
+          "tally.field",
+          "tally.count",
+          "tally.sum",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "ys": [
+                    "unit"
+                  ]
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0/ys/0"
+                ],
+                "name": "d.ys[]",
+                "value": [
+                  "unit"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "ys": [
+                      "unit"
+                    ]
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0/ys/0"
+                ],
+                "name": "d.ys[]",
+                "value": [
+                  "unit"
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "ys": [
+                      "unit"
+                    ]
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the second list is empty, so each check reads its alias and has nothing to check, and the item of envs passes",
+        "rules": [
+          "sentence.for.alias",
+          "for.if_any",
+          "for.second_items",
+          "tally.field",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "ys": []
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "d.ys[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "ys": []
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_count",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "d.ys[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "ys": []
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a_sum",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a tally of a field in front of a list whose whose reads $params through a named by key that is the for line's alias, under a for line whose list is empty, fails as value on the empty list and never reads the key",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a_count_named_field": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of n of tests whose kind is $params.m named by d.k is 1"
+            }
+          }
+        },
+        "a_sum_named": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of n of tests whose kind is $params.m named by d is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty, so no item reads the key or the path it names, and the check fails as value with envs is []",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.whose",
+          "for.roots",
+          "sentence.for.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit",
+                  "n": 1
+                },
+                {
+                  "kind": "e2e",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/envs"
+                    ],
+                    "name": "envs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "envs is []",
+                "name": "envs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": [],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "envs is []",
+            "passed": false,
+            "requirement": "a_count_named_field",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/envs"
+                    ],
+                    "name": "envs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "envs is []",
+                "name": "envs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": [],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit",
+                    "n": 1
+                  },
+                  {
+                    "kind": "e2e",
+                    "n": 3
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "envs is []",
+            "passed": false,
+            "requirement": "a_sum_named",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "m": {
+        "staging": "unit"
+      }
+    }
   }
 ]
