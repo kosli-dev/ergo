@@ -171,7 +171,7 @@ cargo publish --locked -p ergo-policy-cli
 
 Then:
 
-1. For each crate, add a `kosli-dev` GitHub team and a second maintainer as owners, so publishing doesn't depend on one account: `cargo owner --add github:kosli-dev:<team> <crate>` and `cargo owner --add <login> <crate>`. Adding the team only works when the person running it is in that team, and when the `kosli-dev` organization lets crates.io read its teams, which an organization owner allows under the organization's third-party (OAuth app) access settings.
+1. For each crate, add a `finos-labs` GitHub team and a second maintainer as owners, so publishing doesn't depend on one account: `cargo owner --add github:finos-labs:<team> <crate>` and `cargo owner --add <login> <crate>`. Adding the team only works when the person running it is in that team, and when the `finos-labs` organization lets crates.io read its teams, which an organization owner allows under the organization's third-party (OAuth app) access settings.
 2. Create a GitHub environment named `crates-io` and limit it to `rust-v*` tags with a deployment tag rule, so only a tag can publish.
 3. For each crate, open its Settings on crates.io and add a trusted publisher for GitHub, with the owner `finos-labs`, the repository `ergo`, the workflow `release.yml` and the environment `crates-io`.
 4. Revoke the API token on crates.io straight away.
