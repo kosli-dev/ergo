@@ -13462,6 +13462,30 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of xs whose count of distinct u named by h is 1 is 1",
+        "count of xs whose count of distinct u named by h is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose days elapsed from ts named by artifact to t is at most 1 is 0",
+        "count of xs whose days elapsed from ts named by artifact to t is at most 1 is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose days elapsed from ts named by h to t is at most 1 is 1",
+        "count of xs whose days elapsed from ts named by h to t is at most 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of k of xs whose count of u named by h is 1 is 1",
+        "sum of k of xs whose count of u named by h is 1 is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18624,6 +18648,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every gs as h", "every gs as h", &[], &[]),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[

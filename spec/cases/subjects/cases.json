@@ -48419,5 +48419,553 @@
         ]
       }
     ]
+  },
+  {
+    "description": "days elapsed from … to … inside the whose of a count of, whose named by key is a for alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "artifact": {
+          "from": "artifact",
+          "identified_by": "id"
+        },
+        "release": {
+          "from": "every artifact.releases",
+          "identified_by": "v"
+        }
+      },
+      "requirements": {
+        "alias": {
+          "subject": "release",
+          "checks": {
+            "c": {
+              "for": "every gs as h",
+              "assert": "count of xs whose days elapsed from ts named by h to t is at most 1 is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads the key from the alias, not from each x's own h, so only the first x's time named by it is within a day of its t",
+        "rules": ["sentence.resolve.clause", "sentence.path.dynamic", "for.named_by", "tally.elapsed"],
+        "input": {
+          "artifact": {
+            "id": "a1",
+            "releases": [
+              {
+                "v": "r1",
+                "gs": [
+                  "q"
+                ],
+                "xs": [
+                  {
+                    "h": "p",
+                    "t": "2026-01-10",
+                    "ts": {
+                      "p": "2026-01-01",
+                      "q": "2026-01-10"
+                    }
+                  },
+                  {
+                    "h": "q",
+                    "t": "2026-01-10",
+                    "ts": {
+                      "p": "2026-01-10",
+                      "q": "2026-01-01"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/gs/0"
+                ],
+                "name": "gs[]",
+                "value": [
+                  "q"
+                ]
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "h": "p",
+                    "t": "2026-01-10",
+                    "ts": {
+                      "p": "2026-01-01",
+                      "q": "2026-01-10"
+                    }
+                  },
+                  {
+                    "h": "q",
+                    "t": "2026-01-10",
+                    "ts": {
+                      "p": "2026-01-10",
+                      "q": "2026-01-01"
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "alias",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "days elapsed from … to … inside the whose of a count of, whose named by key is a parent's name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "artifact": {
+          "from": "artifact",
+          "identified_by": "id"
+        },
+        "release": {
+          "from": "every artifact.releases",
+          "identified_by": "v"
+        }
+      },
+      "requirements": {
+        "parent": {
+          "subject": "release",
+          "checks": {
+            "c": "count of xs whose days elapsed from ts named by artifact to t is at most 1 is 0"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads the key from the parent, an object, which can't be a key, though each x has a field named artifact that is text",
+        "rules": ["sentence.resolve.clause", "subjects.chain.parent", "sentence.path.dynamic", "tally.elapsed"],
+        "input": {
+          "artifact": {
+            "id": "a1",
+            "releases": [
+              {
+                "v": "r1",
+                "xs": [
+                  {
+                    "artifact": "p",
+                    "t": "2026-01-10",
+                    "ts": {
+                      "p": "2026-01-01",
+                      "q": "2026-01-10"
+                    }
+                  },
+                  {
+                    "artifact": "q",
+                    "t": "2026-01-10",
+                    "ts": {
+                      "p": "2026-01-10",
+                      "q": "2026-01-01"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifact/releases/0/xs/0",
+                      "/artifact/releases/0/xs/1"
+                    ],
+                    "name": "count of xs whose days elapsed from ts named by artifact to t is at most 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/artifact"
+                    ],
+                    "name": "artifact",
+                    "outcome": "unusable",
+                    "value": {
+                      "id": "a1",
+                      "releases": [
+                        {
+                          "v": "r1",
+                          "xs": [
+                            {
+                              "artifact": "p",
+                              "t": "2026-01-10",
+                              "ts": {
+                                "p": "2026-01-01",
+                                "q": "2026-01-10"
+                              }
+                            },
+                            {
+                              "artifact": "q",
+                              "t": "2026-01-10",
+                              "ts": {
+                                "p": "2026-01-10",
+                                "q": "2026-01-01"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/parent/checks/c"
+                ],
+                "message": "artifact is an object with 2 keys, which isn't text",
+                "name": "count of xs whose days elapsed from ts named by artifact to t is at most 1 is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "count of xs whose days elapsed from ts named by artifact to t is at most 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "artifact": "p",
+                    "t": "2026-01-10",
+                    "ts": {
+                      "p": "2026-01-01",
+                      "q": "2026-01-10"
+                    }
+                  },
+                  {
+                    "artifact": "q",
+                    "t": "2026-01-10",
+                    "ts": {
+                      "p": "2026-01-10",
+                      "q": "2026-01-01"
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "artifact is an object with 2 keys, which isn't text",
+            "passed": false,
+            "requirement": "parent",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of inside the whose of a sum of a field in front of a list, whose named by key is a for alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "artifact": {
+          "from": "artifact",
+          "identified_by": "id"
+        },
+        "release": {
+          "from": "every artifact.releases",
+          "identified_by": "v"
+        }
+      },
+      "requirements": {
+        "alias": {
+          "subject": "release",
+          "checks": {
+            "c": {
+              "for": "every gs as h",
+              "assert": "sum of k of xs whose count of u named by h is 1 is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads the key from the alias, not from each x's own h, so only the first x is kept and its k is added up",
+        "rules": ["sentence.resolve.clause", "sentence.path.dynamic", "for.named_by", "tally.field"],
+        "input": {
+          "artifact": {
+            "id": "a1",
+            "releases": [
+              {
+                "v": "r1",
+                "gs": [
+                  "q"
+                ],
+                "xs": [
+                  {
+                    "h": "p",
+                    "k": 1,
+                    "u": {
+                      "p": [
+                        1,
+                        2
+                      ],
+                      "q": [
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "h": "q",
+                    "k": 5,
+                    "u": {
+                      "p": [
+                        1
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/gs/0"
+                ],
+                "name": "gs[]",
+                "value": [
+                  "q"
+                ]
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "h": "p",
+                    "k": 1,
+                    "u": {
+                      "p": [
+                        1,
+                        2
+                      ],
+                      "q": [
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "h": "q",
+                    "k": 5,
+                    "u": {
+                      "p": [
+                        1
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "alias",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of distinct inside the whose of a count of, whose named by key is a for alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "artifact": {
+          "from": "artifact",
+          "identified_by": "id"
+        },
+        "release": {
+          "from": "every artifact.releases",
+          "identified_by": "v"
+        }
+      },
+      "requirements": {
+        "alias": {
+          "subject": "release",
+          "checks": {
+            "c": {
+              "for": "every gs as h",
+              "assert": "count of xs whose count of distinct u named by h is 1 is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads the key from the alias, not from each x's own h, so only the first x's list named by it holds one distinct value",
+        "rules": ["sentence.resolve.clause", "sentence.path.dynamic", "for.named_by", "tally.distinct"],
+        "input": {
+          "artifact": {
+            "id": "a1",
+            "releases": [
+              {
+                "v": "r1",
+                "gs": [
+                  "q"
+                ],
+                "xs": [
+                  {
+                    "h": "p",
+                    "u": {
+                      "p": [
+                        1,
+                        2
+                      ],
+                      "q": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "h": "q",
+                    "u": {
+                      "p": [
+                        1
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/gs/0"
+                ],
+                "name": "gs[]",
+                "value": [
+                  "q"
+                ]
+              },
+              {
+                "locations": [
+                  "/artifact/releases/0/xs/0",
+                  "/artifact/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "h": "p",
+                    "u": {
+                      "p": [
+                        1,
+                        2
+                      ],
+                      "q": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "h": "q",
+                    "u": {
+                      "p": [
+                        1
+                      ],
+                      "q": [
+                        1,
+                        2
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "alias",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
