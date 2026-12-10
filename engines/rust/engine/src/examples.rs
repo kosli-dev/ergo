@@ -645,6 +645,20 @@ fn unreadable(outcome: &Value, requirements: &Value, policy_shape: &Shape) -> Ve
     problems
 }
 
+fn no_row(line: &Line, policy_shape: &Shape) -> Vec<String> {
+    vec![format!(
+        "the report has no row for {} and {} in {}",
+        outcome::subject_words(
+            &line.subject,
+            line.id.as_ref(),
+            &line.parents,
+            &policy_shape.positions
+        ),
+        line.check,
+        line.requirement
+    )]
+}
+
 fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Checked {
     checking_in(outcome, report, policy, &Shape::of(policy), given)
 }
@@ -761,17 +775,7 @@ pub(crate) fn checking_in(
         ));
         let matching: Vec<&Value> = rows.iter().filter(|row| same_row(row, line)).collect();
         if matching.is_empty() {
-            problems.push(format!(
-                "the report has no row for {} and {} in {}",
-                outcome::subject_words(
-                    &line.subject,
-                    line.id.as_ref(),
-                    &line.parents,
-                    &policy_shape.positions
-                ),
-                line.check,
-                line.requirement
-            ));
+            problems.extend(no_row(line, policy_shape));
         }
         let mut agreed = !matching.is_empty();
         if matching.is_empty()
