@@ -2910,9 +2910,12 @@ fn a_child_line_with_no_row_is_explained_by_the_min_subjects_row_of_its_parent_o
     let parent = json!({"type": "deployment", "id": null});
     assert_eq!(
         problems_on_rows(&policy, rows(in_d1), &line),
-        [because.clone()]
+        std::slice::from_ref(&because)
     );
-    assert_eq!(problems_on_rows(&policy, rows(no_in), &line), [because]);
+    assert_eq!(
+        problems_on_rows(&policy, rows(no_in), &line),
+        std::slice::from_ref(&because)
+    );
     assert_eq!(problems_on_rows(&policy, rows(in_d2), &line), [said]);
     assert_eq!(problems_on_rows(&policy, rows(parent), &line), [said]);
 }
