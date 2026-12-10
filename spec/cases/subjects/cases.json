@@ -12776,7 +12776,7 @@
     "cases": [
       {
         "description": "reads each release's own field, as on the left of any whose, so the parent's files keep no release",
-        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.condition", "sentence.resolve.nested", "scope.out", "subjects.chain.parent", "sentence.subject.chain.parent"],
+        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.condition", "sentence.resolve.nested", "sentence.resolve.clause", "scope.out", "subjects.chain.parent", "sentence.subject.chain.parent", "name.dot", "walk.inputs", "applies.inputs", "walk.failed_items", "scope.failures"],
         "input": {
           "artifact": {
             "id": "a1",
