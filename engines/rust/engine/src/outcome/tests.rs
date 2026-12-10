@@ -382,6 +382,81 @@ fn a_word_after_with_cause_that_is_not_a_failure_cause_is_refused() {
     }
 }
 
+#[test]
+fn a_line_that_names_a_check_and_then_a_word_it_cannot_read_says_what_it_expected_after_the_check()
+{
+    let expected = |check: &str, word: &str| {
+        Err(format!(
+            "after {check}, expected \"with cause\" or \"because\", found \"{word}\""
+        ))
+    };
+    assert_eq!(
+        read_with_checks("t 1 fails c becuase approver is missing", &["c"]),
+        expected("c", "becuase")
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c wiht cause absent", &["c"]),
+        expected("c", "wiht")
+    );
+    assert_eq!(
+        read_with_checks("fails $min_subjects becuase x", &["c"]),
+        expected("$min_subjects", "becuase")
+    );
+}
+
+#[test]
+fn a_line_that_names_two_checks_that_fit_says_what_it_expected_after_the_longest() {
+    assert_eq!(
+        read_with_checks("t 1 fails c d becuase m", &["c", "c d"]),
+        Err("after c d, expected \"with cause\" or \"because\", found \"becuase\"".to_string())
+    );
+    assert_eq!(
+        read_with_checks("t 1 fails c e becuase m", &["c", "c d"]),
+        Err("after c, expected \"with cause\" or \"because\", found \"e\"".to_string())
+    );
+}
+
+#[test]
+fn a_passes_line_ends_at_its_check_so_a_word_after_it_is_found_where_the_end_was_expected() {
+    for (text, word) in [
+        ("t 1 passes c becuase m", "becuase"),
+        ("t 1 passes c because m", "because"),
+        ("passes $min_subjects because x", "because"),
+    ] {
+        let check = text.split(' ').rev().nth(2).unwrap_or_default();
+        assert_eq!(
+            read_with_checks(text, &["c"]),
+            Err(format!(
+                "after {check}, expected the end of the line, found \"{word}\""
+            )),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_fails_line_with_nothing_after_because_says_so() {
+    assert_eq!(
+        read_with_checks("t 1 fails c because", &["c"]),
+        Err("it has nothing after because".to_string())
+    );
+}
+
+#[test]
+fn a_line_whose_rest_starts_with_no_check_name_still_names_no_check() {
+    for text in [
+        "t 1 fails x becuase m",
+        "t 1 fails cx becuase m",
+        "t 1 passes nothing",
+    ] {
+        assert_eq!(
+            read_with_checks(text, &["c"]),
+            Err("it names no check of r".to_string()),
+            "{text}"
+        );
+    }
+}
+
 fn policy_with_checks(checks: Value) -> Value {
     json!({
         "subjects": {"t": {"from": "ts", "identified_by": "id"}},
