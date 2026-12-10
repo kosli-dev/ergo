@@ -380,13 +380,13 @@ jobs:
         shell: bash
         run: |
           mkdir "$RUNNER_TEMP/pack" "$RUNNER_TEMP/stage"
-          cp "engines/rust/target/release/ergo${{ matrix.exe }}" LICENSE "$RUNNER_TEMP/stage/"
+          cp "engines/rust/target/release/ergo${{ matrix.exe }}" LICENSE NOTICE "$RUNNER_TEMP/stage/"
           name="ergo-${TAG#rust-v}-${{ matrix.name }}"
           cd "$RUNNER_TEMP/stage"
           if [ "${{ matrix.archive }}" = zip ]; then
-            7z a -tzip "$RUNNER_TEMP/pack/$name.zip" "ergo${{ matrix.exe }}" LICENSE
+            7z a -tzip "$RUNNER_TEMP/pack/$name.zip" "ergo${{ matrix.exe }}" LICENSE NOTICE
           else
-            tar -czf "$RUNNER_TEMP/pack/$name.tar.gz" ergo LICENSE
+            tar -czf "$RUNNER_TEMP/pack/$name.tar.gz" ergo LICENSE NOTICE
           fi
       - uses: actions/upload-artifact@v7
         with:
