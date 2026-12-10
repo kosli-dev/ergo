@@ -33,7 +33,7 @@ test_a_sentence_written_wrong_says_what_is_wrong if {
 	_read(`x is 'a"\q"b' and y is "\q"`) == {"problems": ["invalid string at column 24"]}
 	_read(`x is "cost $usd" and`) == {"problems": ["doesn't parse"]}
 	_read(`$foo is $bar and $foo exists`) == {"problems": ["unknown name $bar", "unknown name $foo"]}
-	_read(`some x, if any, is 1`) == {"problems": ["if any can't go with some"]}
+	_read(`some x, if any, is 1`) == {"problems": [`"if any" can't go with "some"`]}
 	_read(`every x some y is 1`) == {"problems": ["two quantifiers in one sentence: put them on a for line"]}
 	_read(`count is 1`) == {"problems": ["count is a word of the grammar: write .count"]}
 	_read(`x is empty_`) == {"assertions": [{"path": {"steps": ["x"]}, "phrase": {"op": "is", "terms": [{"steps": ["empty_"]}]}}]}
@@ -72,7 +72,7 @@ test_a_sentence_written_wrong_says_what_is_wrong if {
 	ergo._for_line(`every x as every`) == {"problems": ["every can't be an alias"]}
 	ergo._for_line(`every x as params`) == {"problems": ["params can't be an alias"]}
 	ergo._for_line(`every x as a, every y as b, every z as c`) == {"problems": ["a for line holds two items at most"]}
-	ergo._for_line(`some x, if any, as y`) == {"problems": ["if any can't go with some"]}
+	ergo._for_line(`some x, if any, as y`) == {"problems": [`"if any" can't go with "some"`]}
 	ergo._from_line(`count whose x is 1`) == {"problems": ["count is a word of the grammar: write .count"]}
 	ergo._from_line(`x is 1`) == {"problems": ["doesn't parse"]}
 	ergo._from_line(`$input named by each of "T"`) == {"problems": ["doesn't parse"]}

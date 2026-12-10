@@ -44,3 +44,18 @@ test_the_unknown_fields_of_a_policy_sort_by_name_with_its_other_problems if {
 	policy := {"meta": "m", "test": {}, "description": 5}
 	[i.name | some i in ergo._policy_problem_inputs(policy)] == ["policy description", "policy ergo_spec", "policy meta", "policy test"]
 }
+
+test_requirements_that_are_missing_empty_or_not_an_object_say_what_to_write if {
+	ergo._requirements_input({}) == [{"name": "requirements", "value": ["missing: write at least one requirement, with its subject and its checks"], "locations": []}]
+	ergo._requirements_input({"requirements": null}) == [{"name": "requirements", "value": ["missing: write at least one requirement, with its subject and its checks"], "locations": []}]
+	ergo._requirements_input({"requirements": {}}) == [{"name": "requirements", "value": ["empty: write at least one requirement, with its subject and its checks"], "locations": []}]
+	ergo._requirements_input({"requirements": []}) == [{"name": "requirements", "value": ["not an object: write each requirement's name, with its subject and checks under it"], "locations": []}]
+}
+
+test_a_policy_that_is_not_an_object_says_what_to_write_in_it if {
+	ergo._requirements_input("x") == [{"name": "policy", "value": [`not an object: write "ergo_spec", "subjects" and "requirements" in it`], "locations": []}]
+}
+
+test_a_missing_ergo_spec_says_to_write_the_spec_version if {
+	ergo._spec_problems(null) == {concat("", [`missing: write the spec version, like "`, ergo._spec, `"`])}
+}

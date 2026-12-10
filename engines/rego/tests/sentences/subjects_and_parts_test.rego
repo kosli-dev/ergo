@@ -45,7 +45,7 @@ _id_problems(from, id) := ergo._s_field_problems("d", {"from": from, "identified
 
 test_its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong if {
 	every from in ["builds.tests", "$input.ds", "art.pulls", "builds[0].tests", "art named by $params.k"] {
-		_id_problems(from, "its position") == ["its position needs a from line that reads a list: write its location"]
+		_id_problems(from, "its position") == [`"its position" needs a from line that reads a list: write "its location"`]
 	}
 }
 
@@ -67,7 +67,7 @@ test_a_form_on_a_keyed_subject_has_only_the_keyed_problem if {
 	}
 }
 
-_missing_id := `missing: write a path, like "id" or "build.number", or its location, its position or its value`
+_missing_id := `missing: write a path, like "id" or "build.number", or "its location", "its position" or "its value"`
 
 _missing_id_of(subjects, name) := ergo._s_missing_id_problem(name, subjects[name], subjects, ergo._p_lines(subjects))
 
@@ -139,5 +139,11 @@ test_the_whose_of_the_items_a_tally_keeps_a_field_from_reads_the_subjects_name_a
 		kept := ergo._p_side_one(_p_tally_side(text), _p_build, "s")
 		kept.kept.whose == items.whose
 		kept.kept.path == items.count_of
+	}
+}
+
+test_has_that_is_not_an_object_says_what_to_write if {
+	every has in ["x", [], null, 1] {
+		ergo._p_has_not_object({"from": "t", "has": has}) == {[["has"], "not an object: write each part's name, with its path after it"]}
 	}
 }
