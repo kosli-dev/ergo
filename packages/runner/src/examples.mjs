@@ -62,7 +62,8 @@ const ran = (found) =>
   (found.policy_problems === undefined || (Array.isArray(found.policy_problems) && found.policy_problems.length === 0)) &&
   (found.summary.not_run ?? 0) === 0 &&
   found.summary.examples === found.examples.length &&
-  found.summary.failed === found.examples.filter((one) => !one.passed).length;
+  (found.summary.refused ?? 0) === found.examples.filter((one) => one.refused === true).length &&
+  found.summary.failed + (found.summary.refused ?? 0) === found.examples.filter((one) => !one.passed).length;
 
 const readable = (found) =>
   Array.isArray(found?.examples) &&
@@ -72,6 +73,7 @@ const readable = (found) =>
   count(found.summary?.examples) &&
   count(found.summary.passed) &&
   count(found.summary.failed) &&
+  (found.summary.refused === undefined || count(found.summary.refused)) &&
   count(found.summary.missing) &&
   found.summary.missing === found.missing.length &&
   (found.findings === undefined || (Array.isArray(found.findings) && found.findings.every(finding) && found.summary.findings === found.findings.length)) &&
@@ -233,7 +235,7 @@ const allChanges = async (ask, size, { firstText, total, compiled }, { chunk, si
 /**
  * Runs the examples of `policy`, a policy as an object, on one engine, the way `ergo test` does, and gives a promise. `pool` runs each job of the run, from `makePool` (in a worker) or `inThreadPool` (on this thread), and `options.engine` names the engine whose tester in the worker's `loadEngines` builds the reports, `"opa"` or `"rust"`. The Rust engine reads the examples and their variations and checks each outcome, whichever engine builds the reports. The Rego engine compiles the policy once in the first round, with `ergo.compile`, and the first round gives the compiled policy back so that each chunk of changes builds its reports from it, each report in its own evaluation.
  *
- * Resolves to `null` when the policy has no `tests`, and otherwise to `{engine, examples, missing, findings, policy_problems, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, problems, expected, actual, variations}`, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, missing, findings, not_run}`. When the policy is written wrong, `policy_problems` says why once, each problem with its hints, `examples` is empty and `not_run` counts every example, because none was run. A missing check or a finding fails the run, as an example that failed does.
+ * Resolves to `null` when the policy has no `tests`, and otherwise to `{engine, examples, missing, findings, policy_problems, summary}`: `engine` is `{name, version}` from the first report, or `null` when no report says, each example is `{name, passed, refused, problems, expected, actual, variations}`, where `refused` is `true` for an example whose `for` or `when` lines are written wrong, which ran no report and whose `problems` say why, each line that doesn't parse followed by a `hint:` line, `missing` lists each check that no example shows failing, or none shows passing, like `no example shows approver_set of approved failing`, and each option of an `any_of` or sentence of a check that no example shows deciding its row, like `no example shows option authors of reviewed of four_eyes passing alone`, only when every example passed, `findings` lists each row a change of `vary` moved, as `{text, changes}`, only when every example passed, and `summary` is `{examples, passed, failed, refused, missing, findings, not_run}`. When the policy is written wrong, `policy_problems` says why once, each problem with its hints, `examples` is empty and `not_run` counts every example, because none was run. A missing check or a finding fails the run, as an example that failed does.
  *
  * `options.vary` is `"none"`, `"read"` or `"all"`, and `"read"` when left out, as `ergo test --vary` takes. With `"read"` or `"all"` each input the examples use is run again as written and with changes that must not matter, and a row that a change moves is a finding. It takes a second round of reports: the Rust engine says which inputs to change from the reports of the first. The changes go out in chunks, `options.chunk` of them first (32 when left out), up to `pool.size` at a time, and on a pool of more than one worker no chunk holds more than a third of one worker's even share of the changes, rounded up, and `options.onProgress` gets `{done, total}` as each chunk comes back. The findings keep the order of the changes, whatever order the chunks come back in.
  *
@@ -243,7 +245,7 @@ const allChanges = async (ask, size, { firstText, total, compiled }, { chunk, si
  *
  * `options.signal`, an `AbortSignal`, stops the run: no more jobs go out, the pool stops the job it is running, no more progress comes, and the promise rejects with kind `"aborted"`.
  *
- * Rejects with an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong, `"engine"` when the engine couldn't build a report, `"checker"` when the Rust engine isn't there, is too old to build the third round, or gives results this can't read, and `"worker"` when the pool's worker failed. An error that has `stopped` comes from a panic of the Rust engine. When one job fails, the run stops its other jobs that are still out, as an abort does, and rejects with that job's error. It never gives an example as passed when it couldn't tell.
+ * Rejects with an error whose `kind` says what went wrong: `"vary"` when `options.vary` isn't one of the three words, `"written"` when the examples are written wrong as a whole, like two examples with one name (an example whose own `for` or `when` lines are written wrong is refused alone, and the others run), `"engine"` when the engine couldn't build a report, `"checker"` when the Rust engine isn't there, is too old to build the third round, or gives results this can't read, and `"worker"` when the pool's worker failed. An error that has `stopped` comes from a panic of the Rust engine. When one job fails, the run stops its other jobs that are still out, as an abort does, and rejects with that job's error. It never gives an example as passed when it couldn't tell.
  */
 export const examples = async (pool, policy, source, { engine, vary = "read", chunk = FIRST_CHUNK, signal, onProgress = () => {} } = {}) => {
   if (!VARIES.includes(vary)) throw error("vary", "vary must be none, read or all");
@@ -339,7 +341,7 @@ const variationLines = (variations, all) => {
 };
 
 /**
- * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. With `all`, an example that gave its input a name in `tests.inputs` says it after its name, like `a good loan (a loan)`, and a passed example lists the lines of the report it covers one level below. Each missing check has the mark `"fail"`, and so has each finding, with its changes one level below, and the summary counts them, like `2 examples: 2 passed, 0 failed, 2 checks without an example, 1 finding`, when there are any.
+ * Turns what `examples` gives into the lines `ergo test --show all` prints, each `{depth, mark, text}`, where `mark` is `"pass"`, `"fail"`, `"therefore"` or `null`. The first line names the engine, from the reports or else from `engine`. Under an example with a `when` line come the first 3 variations that broke it and `and N more`, or, with `all`, every variation, marked. With `all`, an example that gave its input a name in `tests.inputs` says it after its name, like `a good loan (a loan)`, and a passed example lists the lines of the report it covers one level below. A refused example has the mark `"fail"` and its problems, with their `hint:` lines, one level below. Each missing check has the mark `"fail"`, and so has each finding, with its changes one level below, and the summary counts the refused examples, the missing checks and the findings, like `3 examples: 2 passed, 0 failed, 1 refused` or `2 examples: 2 passed, 0 failed, 2 checks without an example, 1 finding`, when there are any.
  */
 export const testLines = (found, { all = false, engine = "" } = {}) => {
   const lines = [];
@@ -357,9 +359,9 @@ export const testLines = (found, { all = false, engine = "" } = {}) => {
   }
   lines.push(...found.missing.map((one) => line(0, "fail", one)));
   for (const one of found.findings ?? []) lines.push(line(0, "fail", one.text), ...one.changes.map((change) => line(1, null, change)));
-  const { examples: total, passed, failed, missing, findings = 0, not_run: notRan = 0 } = found.summary;
+  const { examples: total, passed, failed, refused = 0, missing, findings = 0, not_run: notRan = 0 } = found.summary;
   if (notRan > 0) return [...lines, line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: not run`)];
-  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed${missing ? `, ${missing} check${missing === 1 ? "" : "s"} without an example` : ""}${findings ? `, ${findings} finding${findings === 1 ? "" : "s"}` : ""}`));
+  lines.push(line(0, "therefore", `${total} example${total === 1 ? "" : "s"}: ${passed} passed, ${failed} failed${refused ? `, ${refused} refused` : ""}${missing ? `, ${missing} check${missing === 1 ? "" : "s"} without an example` : ""}${findings ? `, ${findings} finding${findings === 1 ? "" : "s"}` : ""}`));
   return lines;
 };
 

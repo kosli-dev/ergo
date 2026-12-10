@@ -34,5 +34,5 @@ test("a Node script that waits on the pool's worker for its examples ends with t
   const run = spawnSync(process.execPath, [fileURLToPath(new URL("./fixtures/node-host.mjs", import.meta.url)), JSON.stringify(policy)], { encoding: "utf8", timeout: 60000 });
   assert.equal(run.stderr, "");
   assert.equal(run.status, 0);
-  assert.deepEqual(JSON.parse(run.stdout), { examples: 2, passed: 2, failed: 0, missing: 0, findings: 2, not_run: 0 });
+  assert.deepEqual(JSON.parse(run.stdout), { examples: 2, passed: 2, failed: 0, refused: 0, missing: 0, findings: 2, not_run: 0 });
 });

@@ -29,7 +29,7 @@ test("the two examples of CLI.md's policy pass on both engines, as ergo test say
       ["a deployment needs an approver", true],
       ["nobody approves their own deployment", true],
     ], name);
-    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 0, findings: 0, not_run: 0 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, refused: 0, missing: 0, findings: 0, not_run: 0 }, name);
     assert.deepEqual(found.missing, [], name);
     assert.equal(withoutEngine(await textOf(name, policyOf("approvals"))), "✓ a deployment needs an approver\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n  deployment d1 passes not_self_approved\n  deployment d2 fails not_self_approved\n\n∴ 2 examples: 2 passed, 0 failed\n", name);
   }
@@ -106,7 +106,7 @@ test("a policy written wrong is said once and none of its examples is run, on bo
     assert.deepEqual(found.examples, [], name);
     assert.equal(found.policy_problems.length, 1, name);
     assert.match(found.policy_problems[0], /^the policy is written wrong: /, name);
-    assert.deepEqual(found.summary, { examples: 2, passed: 0, failed: 0, missing: 0, findings: 0, not_run: 2 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 0, failed: 0, refused: 0, missing: 0, findings: 0, not_run: 2 }, name);
     const text = withoutEngine(await textOf(name, wrong()));
     assert.equal(text.match(/the policy is written wrong/g).length, 1, name);
     assert.ok(text.endsWith("\n∴ 2 examples: not run\n"), name);
@@ -178,7 +178,7 @@ test("when every example passed, each check no example shows failing or passing 
   for (const name of ["opa", "rust"]) {
     const found = await runOn(engines.testers[name], withTicket());
     assert.deepEqual(found.missing, ["no example shows has_ticket of approved failing", "no example shows has_ticket of approved passing"], name);
-    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, missing: 2, findings: 0, not_run: 0 }, name);
+    assert.deepEqual(found.summary, { examples: 2, passed: 2, failed: 0, refused: 0, missing: 2, findings: 0, not_run: 0 }, name);
     assert.equal(
       withoutEngine(await textOf(name, withTicket())),
       "✓ a deployment needs an approver\n  deployment d1 fails approver_set because approver is missing\n  deployment d2 passes approver_set\n✓ nobody approves their own deployment\n  deployment d1 passes not_self_approved\n  deployment d2 fails not_self_approved\n✗ no example shows has_ticket of approved failing\n✗ no example shows has_ticket of approved passing\n\n∴ 2 examples: 2 passed, 0 failed, 2 checks without an example\n",
