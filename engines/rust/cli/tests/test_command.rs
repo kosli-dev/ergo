@@ -1045,11 +1045,7 @@ fn test_says_what_an_outcome_line_expected_after_the_check_it_names() {
             "            - loan L1 fails due_date_set because due is missing\n",
             &format!("            - {line}\n"),
         );
-        let policy = file(
-            &format!("test-after-check-{n}"),
-            "policy.yaml",
-            &written,
-        );
+        let policy = file(&format!("test-after-check-{n}"), "policy.yaml", &written);
         let Ok(Outcome::PrintAndFail(text, 2)) = run(&args(&["test", &policy])) else {
             panic!("{line}");
         };
@@ -1078,7 +1074,9 @@ fn test_names_the_longest_check_that_fits_before_the_word_it_cannot_read() {
         panic!();
     };
     assert!(
-        text.contains(r#"after due_date_set twice, expected "with cause" or "because", found "becuase""#),
+        text.contains(
+            r#"after due_date_set twice, expected "with cause" or "because", found "becuase""#
+        ),
         "{text}"
     );
 }

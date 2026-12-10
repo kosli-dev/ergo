@@ -215,12 +215,7 @@ fn hint(policy: &Value, problem: &Value) -> Option<String> {
     stopped(&format!("{place} "), sentence, column, &expected)
 }
 
-pub(crate) fn stopped(
-    place: &str,
-    line: &str,
-    column: usize,
-    expected: &[&str],
-) -> Option<String> {
+pub(crate) fn stopped(place: &str, line: &str, column: usize, expected: &[&str]) -> Option<String> {
     let word: String = line
         .trim()
         .chars()

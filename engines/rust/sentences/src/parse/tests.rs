@@ -126,8 +126,8 @@ fn a_when_line_that_stops_at_a_number_it_cannot_take_lists_every_kind_of_value()
         Stop {
             column: 22,
             expected: words(&[
-                "a number", "a path", "a string", "false", "first", "item", "last", "null",
-                "the", "true",
+                "a number", "a path", "a string", "false", "first", "item", "last", "null", "the",
+                "true",
             ]),
         }
     );
