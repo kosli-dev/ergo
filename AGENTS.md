@@ -76,7 +76,7 @@ python3 -m venv /tmp/ergo-venv && /tmp/ergo-venv/bin/pip install --quiet jsonsch
 /tmp/ergo-venv/bin/python spec/check_grammar.py --rust 'docker run --rm -i -v "$PWD":/src -v ergo-rust-target:/target -v ergo-cargo-registry:/usr/local/cargo/registry ergo-rust cargo run --locked -q --release -p ergo-policy-sentences --example read'
 ```
 
-Run them from the repo root. The scripts behind the `_test.sh` lines, and the ones that only inform (`pr-facts.sh`, `pairs-facts.sh`, `matrix-facts.sh`, `mutants-facts.sh`, `body-facts.sh`, `sync-facts.sh`, `diff-types.py`, `property-check.py`), are described in [`.github/README.md`](.github/README.md). A pull request that changes Rust reports puts the output of `.github/pr-facts.sh` in its body. Run `.github/setup-merge-drivers.sh` once per clone so `engines/rust/known-failures.txt` merges without conflicts. The last three lines use a virtual environment that holds `jsonschema` and `abnf`, and the last one the Docker image that [`engines/rust/README.md`](engines/rust/README.md) builds; it's outside the repo, because some Pythons, like Homebrew's, refuse `pip install` outside one.
+Run them from the repo root. The scripts behind the `_test.sh` lines, and the ones that only inform (`pr-facts.sh`, `pairs-facts.sh`, `matrix-facts.sh`, `mutants-facts.sh`, `body-facts.sh`, `sync-facts.sh`, `diff-types.py`, `property-check.py`), are described in [`.github/SCRIPTS.md`](.github/SCRIPTS.md). A pull request that changes Rust reports puts the output of `.github/pr-facts.sh` in its body. Run `.github/setup-merge-drivers.sh` once per clone so `engines/rust/known-failures.txt` merges without conflicts. The last three lines use a virtual environment that holds `jsonschema` and `abnf`, and the last one the Docker image that [`engines/rust/README.md`](engines/rust/README.md) builds; it's outside the repo, because some Pythons, like Homebrew's, refuse `pip install` outside one.
 
 `opa fmt --list` should print nothing. If it prints file names, run `opa fmt -w` on them.
 
@@ -263,7 +263,7 @@ A change that touches code listed in a clean-up issue does that clean-up for wha
 
 When behaviour changes, update its rule in `spec/` and add or change cases for it, so `spec_test.rego` fails when one no longer matches. When a policy or a report changes shape, update `spec/policy/schema.json` or `spec/report/schema.json` too. Update `REFERENCE.md` in the same change. When it affects the first policy or its report, update `README.md` too, when it changes how `ergo.rego` runs, `OPA.md`, and when it changes the `ergo` command, `CLI.md`.
 
-Every output shown in the docs must come from actually running it, not from memory. To have CI run an example, put an `<!-- ergo-run: ... -->` marker before its code block and run `.github/docs-run.sh` after `.github/build-ergo.sh`. [`.github/README.md`](.github/README.md) has the markers.
+Every output shown in the docs must come from actually running it, not from memory. To have CI run an example, put an `<!-- ergo-run: ... -->` marker before its code block and run `.github/docs-run.sh` after `.github/build-ergo.sh`. [`.github/SCRIPTS.md`](.github/SCRIPTS.md) has the markers.
 
 ## Writing
 
