@@ -135,7 +135,7 @@ start:
               ergo.rego
               deploy.rego
         - engine: ergo CLI
-          body: Build it with Cargo, or download it for Linux (x86_64) or macOS (arm64) from the [latest release of the CLI](https://github.com/kosli-dev/ergo/releases?q=rust-v).
+          body: Build it with Cargo, or download it for Linux (x86_64) or macOS (arm64) from the [latest release of the CLI](https://github.com/finos-labs/ergo/releases?q=rust-v).
           code: cargo install --locked ergo-policy-cli
     - title: Read the report
       body: Every check, with what it read and why it passed or failed.

@@ -37,7 +37,7 @@ cat > bin/gh <<'GH'
 set -eu
 case $2 in
   list)
-    [ "$*" = 'release list --repo kosli-dev/ergo --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq .[].tagName' ]
+    [ "$*" = 'release list --repo finos-labs/ergo --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq .[].tagName' ]
     printf '%s\n' ${RELEASES-rego-v0.8.0 rust-v0.9.0 rego-v0.9.0 rust-v0.10.0 rego-v1.0.0-rc1 rust-v1.0.0-rc1}
     ;;
   download)

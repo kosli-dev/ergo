@@ -1,13 +1,13 @@
-baseURL = "https://ergo.kosli.com/"
+baseURL = "https://ergo.finos.org/"
 languageCode = "en-gb"
 title = "Ergo"
 disableKinds = ["taxonomy", "term", "rss"]
 
 [params]
   description = "Ergo is an open source language for writing explainable policies. Instead of a binary result, every decision returns an audit report of what was checked, and why it passed or failed."
-  repo = "https://github.com/kosli-dev/ergo"
+  repo = "https://github.com/finos-labs/ergo"
   googleAnalytics = "G-YNQZYNWD0Q"
-  fork = "https://github.com/kosli-dev/ergo/fork"
+  fork = "https://github.com/finos-labs/ergo/fork"
   opaVersion = "1.20"
 
 [markup.goldmark.renderer]

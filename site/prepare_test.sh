@@ -75,7 +75,7 @@ echo "<head></head><div></div>" > site/layouts/tutorial.html
 echo "---" > site/content/tutorial.md
 printf 'package ergo\n\nimport rego.v1\n\nversion := "0.1.0-dev"\n\n_spec := "v0.1"\n' > engines/rego/src/shared/basics.rego
 for name in policy report; do
-  printf '{\n  "$id": "https://ergo.kosli.com/spec/0.1/%s.schema.json"\n}\n' "$name" > "spec/$name/schema.json"
+  printf '{\n  "$id": "https://ergo.finos.org/spec/0.1/%s.schema.json"\n}\n' "$name" > "spec/$name/schema.json"
 done
 git add .
 git -c user.name=test -c user.email=test@example.com -c commit.gpgSign=false commit --quiet --message release
@@ -205,7 +205,7 @@ git -c tag.gpgSign=false -c tag.forceSignAnnotated=false tag spec-v0.2
 FAKE_RELEASES="rego-v0.10.0 spec-v0.1" FAKE_ASSET_VERSION=0.10.0 site/prepare.sh > /dev/null
 has site/static/spec/0.1/policy.schema.json
 lacks site/static/spec/0.2
-(FAKE_RELEASES="rego-v0.10.0"; FAKE_ASSET_VERSION=0.10.0; expected="kosli-dev/ergo has no published spec-vX.Y release"; fails)
+(FAKE_RELEASES="rego-v0.10.0"; FAKE_ASSET_VERSION=0.10.0; expected="finos-labs/ergo has no published spec-vX.Y release"; fails)
 (FAKE_RELEASES="rego-v0.10.0 spec-v0.1 spec-v0.3"; FAKE_ASSET_VERSION=0.10.0; expected="There's no spec-v0.3 tag here. Fetch the tags with: git fetch --tags"; fails)
 (FAKE_RELEASES="rego-v0.10.0 spec-v0.1"; FAKE_ASSET_VERSION=0.10.0; export FAKE_ASSET_SPEC=v0.2; expected="The ergo.rego of rego-v0.10.0 reads spec v0.2, and spec-v0.2 isn't published, so the site would link to schemas it doesn't have"; fails)
 (FAKE_RELEASES="rego-v0.10.0 spec-v0.1 rust-v0.3.0"; FAKE_ASSET_VERSION=0.10.0; expected="There's no rust-v0.3.0 tag here. Fetch the tags with: git fetch --tags"; fails)
@@ -233,7 +233,7 @@ says site/prepared/data/release.json '{"source": "working tree", "rego": "", "ru
 printf 'package ergo\n\nimport rego.v1\n\nversion := "0.2.0-dev"\n\n_spec := "v0.2-dev"\n' > engines/rego/src/shared/basics.rego
 
 (expected="usage: site/prepare.sh [--working-tree]"; fails --release)
-(FAKE_RELEASES="rego-v1.0.0-rc1 rego-vlatest spec-v0.1"; expected="kosli-dev/ergo has no published rego-vX.Y.Z release"; fails)
+(FAKE_RELEASES="rego-v1.0.0-rc1 rego-vlatest spec-v0.1"; expected="finos-labs/ergo has no published rego-vX.Y.Z release"; fails)
 (FAKE_RELEASES="rego-v0.4.0 spec-v0.1"; expected="There's no rego-v0.4.0 tag here. Fetch the tags with: git fetch --tags"; fails)
 (FAKE_RELEASES="rego-v0.10.0 spec-v0.1"; FAKE_ASSET_VERSION=0.1.0-dev; expected='The ergo.rego of release rego-v0.10.0 should say version := "0.10.0"'; fails)
 (export FAKE_GH_FAILS=1; expected="To build from this working tree instead, run: site/prepare.sh --working-tree"; fails)
@@ -269,7 +269,7 @@ has site/prepared/repo/OPA.md
 lacks site/prepared/repo/CLI.md
 consistent
 for name in policy report; do
-  printf '{\n  "$id": "https://ergo.kosli.com/spec/0.2/%s.schema.json"\n}\n' "$name" > "spec/$name/schema.json"
+  printf '{\n  "$id": "https://ergo.finos.org/spec/0.2/%s.schema.json"\n}\n' "$name" > "spec/$name/schema.json"
 done
 git add spec
 git -c user.name=test -c user.email=test@example.com -c commit.gpgSign=false commit --quiet --message "spec 0.2"

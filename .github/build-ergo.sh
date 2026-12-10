@@ -72,7 +72,7 @@ else
   printf '%s\n' \
     "# Ergo $release, the Rego engine. Implements spec $spec." \
     "# Built from commit $commit on $built." \
-    "# Project: https://github.com/kosli-dev/ergo" \
+    "# Project: https://github.com/finos-labs/ergo" \
     "# Read about it in OPA.md in the project." \
     "# License: Apache-2.0. The notice below holds the license text." \
     "# This is a release file. If you edit your copy, the changes are yours." \

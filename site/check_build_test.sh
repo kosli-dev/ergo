@@ -138,11 +138,11 @@ rm "$dir/public/index.html.bak"
 fits "a link to the playground under a base path"
 
 build
-echo '<urlset><url><loc>https://ergo.kosli.com/</loc></url><url><loc>https://ergo.kosli.com/playground/</loc></url></urlset>' > "$dir/public/sitemap.xml"
+echo '<urlset><url><loc>https://ergo.finos.org/</loc></url><url><loc>https://ergo.finos.org/playground/</loc></url></urlset>' > "$dir/public/sitemap.xml"
 fails "sitemap.xml lists the playground"
 
 build
-echo '<urlset><url><loc>https://ergo.kosli.com/</loc></url><url><loc>https://ergo.kosli.com/editor/</loc></url></urlset>' > "$dir/public/sitemap.xml"
+echo '<urlset><url><loc>https://ergo.finos.org/</loc></url><url><loc>https://ergo.finos.org/editor/</loc></url></urlset>' > "$dir/public/sitemap.xml"
 fails "sitemap.xml lists the old editor page"
 
 build
@@ -158,7 +158,7 @@ fits "the playground page is missing"
 
 docs_page() {
   mkdir -p "$dir/public/docs/$1"
-  printf '<a href="https://github.com/kosli-dev/ergo/blob/%s/%s">Source</a>\n' "$2" "$3" > "$dir/public/docs/$1/index.html"
+  printf '<a href="https://github.com/finos-labs/ergo/blob/%s/%s">Source</a>\n' "$2" "$3" > "$dir/public/docs/$1/index.html"
 }
 
 build

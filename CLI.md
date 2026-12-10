@@ -1,6 +1,6 @@
 # Ergo CLI
 
-The `ergo` command runs the Rust engine of Ergo. It reads a policy, an input and params from files, or from standard input, and prints the report or the violations as JSON. It aims at the same report as [`ergo.rego`](OPA.md), apart from `engine`, which says which one made it. On every spec case the verdicts agree. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs: see [#573](https://github.com/kosli-dev/ergo/issues/573), [`known-failures.txt`](engines/rust/known-failures.txt) and [`spec/OPEN.md`](spec/OPEN.md). What a policy can say, and what a report holds, is the same for both engines, so it is in the [README](README.md) and the [reference](REFERENCE.md).
+The `ergo` command runs the Rust engine of Ergo. It reads a policy, an input and params from files, or from standard input, and prints the report or the violations as JSON. It aims at the same report as [`ergo.rego`](OPA.md), apart from `engine`, which says which one made it. On every spec case the verdicts agree. In some cases the `cause`, the `inputs` or the entries under `failures` differ, and in more the message differs: see [#573](https://github.com/finos-labs/ergo/issues/573), [`known-failures.txt`](engines/rust/known-failures.txt) and [`spec/OPEN.md`](spec/OPEN.md). What a policy can say, and what a report holds, is the same for both engines, so it is in the [README](README.md) and the [reference](REFERENCE.md).
 
 This page follows the latest release of the CLI.
 
@@ -12,10 +12,10 @@ Install the `ergo` CLI from crates.io. You need Rust, which [rustup](https://rus
 cargo install --locked ergo-policy-cli
 ```
 
-Or download it, without Rust, for Linux (x86_64) or macOS (arm64) from the [latest release of the CLI](https://github.com/kosli-dev/ergo/releases?q=rust&expanded=true), unpack it and put `ergo` on your `PATH`:
+Or download it, without Rust, for Linux (x86_64) or macOS (arm64) from the [latest release of the CLI](https://github.com/finos-labs/ergo/releases?q=rust&expanded=true), unpack it and put `ergo` on your `PATH`:
 
 ```sh
-curl -L https://github.com/kosli-dev/ergo/releases/download/rust-v0.7.0/ergo-0.7.0-macos-arm64.tar.gz | tar xz
+curl -L https://github.com/finos-labs/ergo/releases/download/rust-v0.7.0/ergo-0.7.0-macos-arm64.tar.gz | tar xz
 mkdir -p ~/.local/bin && mv ergo ~/.local/bin/
 ergo --version
 ```
@@ -89,7 +89,7 @@ When `ergo.rego` can't be found, because there is no `--ergo-rego` and no `ERGO_
 ```
 ergo: --engine rego needs ergo.rego, and it was not found in --ergo-rego or ERGO_REGO.
 Get the release you run in production and pass its path. For ergo.rego 0.9.0, the latest release when this ergo was built:
-  curl -fsSL -o ergo.rego https://github.com/kosli-dev/ergo/releases/download/rego-v0.9.0/ergo.rego
+  curl -fsSL -o ergo.rego https://github.com/finos-labs/ergo/releases/download/rego-v0.9.0/ergo.rego
   ergo report --engine rego --ergo-rego ergo.rego ...
 ```
 

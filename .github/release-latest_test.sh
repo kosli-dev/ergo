@@ -52,7 +52,7 @@ copy
 printf '%s\n' 'jobs:' '  edit:' '    steps:' '      - run: gh release edit rego-v0.1.0 --latest' > "$dir/.github/workflows/other.yml"
 check "other.yml changes which release is the latest"
 copy
-printf '%s\n' 'gh api repos/kosli-dev/ergo/releases -f tag_name=spec-v0.2 -f make_latest=true' > "$dir/.github/publish.sh"
+printf '%s\n' 'gh api repos/finos-labs/ergo/releases -f tag_name=spec-v0.2 -f make_latest=true' > "$dir/.github/publish.sh"
 check "publish.sh changes which release is the latest"
 copy
 printf '%s\n' 'gh release create spec-v0.2 --latest=false' > "$dir/.github/publish.sh"

@@ -6,7 +6,7 @@ resolver = "3"
 version = "0.8.0-dev"
 edition = "2024"
 license = "Apache-2.0"
-repository = "https://github.com/kosli-dev/ergo"
+repository = "https://github.com/finos-labs/ergo"
 
 [profile.wasm]
 inherits = "release"

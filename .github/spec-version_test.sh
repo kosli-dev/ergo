@@ -13,8 +13,8 @@ reset_files() {
   echo '_spec := "v0.6-dev"' > engines/rego/src/shared/basics.rego
   echo 'version := "0.6.0-dev"' >> engines/rego/src/shared/basics.rego
   echo 'pub const SPEC: &str = "v0.6-dev";' > engines/rust/engine/src/policy.rs
-  printf '{\n  "$id": "https://ergo.kosli.com/spec/0.6-dev/policy.schema.json",\n  "const": "v0.6-dev"\n}\n' > spec/policy/schema.json
-  printf '{\n  "$id": "https://ergo.kosli.com/spec/0.6-dev/report.schema.json",\n  "ergo": {"const": "v0.6-dev"}\n}\n' > spec/report/schema.json
+  printf '{\n  "$id": "https://ergo.finos.org/spec/0.6-dev/policy.schema.json",\n  "const": "v0.6-dev"\n}\n' > spec/policy/schema.json
+  printf '{\n  "$id": "https://ergo.finos.org/spec/0.6-dev/report.schema.json",\n  "ergo": {"const": "v0.6-dev"}\n}\n' > spec/report/schema.json
   printf 'ergo_spec: v0.6-dev\nexpected ergo-rego 0.6.0-dev\nold v0.5 and v0.60-dev and v0.6-devx and v0.6\n' > REFERENCE.md
   echo 'ergo_spec: v0.6-dev' > OPA.md
   echo 'ergo_spec: v0.6-dev' > spec/syntax.md
@@ -72,9 +72,9 @@ for f in engines/rego/src/shared/basics.rego engines/rust/engine/src/policy.rs s
 done
 grep -qF '_spec := "v0.7-dev"' engines/rego/src/shared/basics.rego
 grep -qF 'pub const SPEC: &str = "v0.7-dev";' engines/rust/engine/src/policy.rs
-grep -qF '"https://ergo.kosli.com/spec/0.7-dev/policy.schema.json"' spec/policy/schema.json
+grep -qF '"https://ergo.finos.org/spec/0.7-dev/policy.schema.json"' spec/policy/schema.json
 grep -qF '"const": "v0.7-dev"' spec/policy/schema.json
-grep -qF '"https://ergo.kosli.com/spec/0.7-dev/report.schema.json"' spec/report/schema.json
+grep -qF '"https://ergo.finos.org/spec/0.7-dev/report.schema.json"' spec/report/schema.json
 grep -qF '"ergo": {"const": "v0.7-dev"}' spec/report/schema.json
 
 echo "set leaves README.md, CLI.md, changelogs, tests and engine versions alone"
@@ -113,7 +113,7 @@ echo "set leaves bare numbers alone when the old version is not a dev one"
 reset_files
 echo '_spec := "v0.7"' > engines/rego/src/shared/basics.rego
 printf 'const RATIO: &str = "0.7";\n' > engines/rust/engine/src/policy.rs
-printf '{\n  "$id": "https://ergo.kosli.com/spec/0.7/policy.schema.json",\n  "usd": 0.7\n}\n' > spec/policy/schema.json
+printf '{\n  "$id": "https://ergo.finos.org/spec/0.7/policy.schema.json",\n  "usd": 0.7\n}\n' > spec/policy/schema.json
 printf 'ratio is at least 0.7 and v0.7 and next() < 0.7\n' > REFERENCE.md
 git add .
 bash "$script" set v0.8-dev > /dev/null

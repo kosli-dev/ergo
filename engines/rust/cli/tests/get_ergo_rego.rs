@@ -7,7 +7,7 @@ fn a_missing_ergo_rego_is_met_with_a_command_to_paste_for_the_release() {
     assert_eq!(
         get::missing("report"),
         format!(
-            "--engine rego needs ergo.rego, and it was not found in --ergo-rego or ERGO_REGO.\nGet the release you run in production and pass its path. For ergo.rego {version}, the latest release when this ergo was built:\n  curl -fsSL -o ergo.rego https://github.com/kosli-dev/ergo/releases/download/{tag}/ergo.rego\n  ergo report --engine rego --ergo-rego ergo.rego ..."
+            "--engine rego needs ergo.rego, and it was not found in --ergo-rego or ERGO_REGO.\nGet the release you run in production and pass its path. For ergo.rego {version}, the latest release when this ergo was built:\n  curl -fsSL -o ergo.rego https://github.com/finos-labs/ergo/releases/download/{tag}/ergo.rego\n  ergo report --engine rego --ergo-rego ergo.rego ..."
         )
     );
     assert!(get::missing("test").ends_with("  ergo test --engine rego --ergo-rego ergo.rego ..."));
