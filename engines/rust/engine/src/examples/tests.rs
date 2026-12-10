@@ -2757,3 +2757,180 @@ fn plain_output_with_show_failed_lists_no_variation_of_a_passing_example() {
         "{text}"
     );
 }
+
+fn loan_policy(loan: Value) -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"loan": loan},
+        "requirements": {"due": {"subject": "loan", "checks": {"due_date_set": "due exists"}}}
+    })
+}
+
+fn min_subjects_row(requirement: &str, subject: Value, passed: bool, message: &str) -> Value {
+    json!({
+        "requirement": requirement,
+        "check": "$min_subjects",
+        "subject": subject,
+        "passed": passed,
+        "cause": "absent",
+        "message": message
+    })
+}
+
+fn problems_on_rows(policy: &Value, rows: Vec<Value>, lines: &[&str]) -> Vec<String> {
+    let report = json!({
+        "compliant": false,
+        "requirements": {"due": {"status": "not_met"}},
+        "results": rows
+    });
+    check(&json!([{ "due": lines }]), &report, policy).problems
+}
+
+fn loan_missing(passed: bool, message: &str) -> Vec<Value> {
+    vec![min_subjects_row(
+        "due",
+        json!({"type": "loan", "id": null}),
+        passed,
+        message,
+    )]
+}
+
+const NO_FROM_HINT: &str = r#"hint: loan has no "from", so it reads the input's field "loan": write "from" to name the list its subjects are in"#;
+
+#[test]
+fn a_line_with_no_row_says_why_with_the_failed_min_subjects_row_of_its_subject() {
+    let policy = loan_policy(json!({"from": "loans", "identified_by": "id"}));
+    assert_eq!(
+        problems_on_rows(
+            &policy,
+            loan_missing(false, "loans is missing"),
+            &["loan L1 fails due_date_set"]
+        ),
+        [
+            "the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loans is missing"
+        ]
+    );
+}
+
+#[test]
+fn a_line_with_no_row_of_a_subject_without_from_gets_a_hint_to_write_from() {
+    let policy = loan_policy(json!({"identified_by": "id"}));
+    assert_eq!(
+        problems_on_rows(
+            &policy,
+            loan_missing(false, "loan is missing"),
+            &["loan L1 fails due_date_set"]
+        ),
+        [
+            "the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing",
+            NO_FROM_HINT,
+        ]
+    );
+}
+
+#[test]
+fn a_line_with_no_row_says_only_that_when_the_min_subjects_row_of_its_subject_passed() {
+    let policy = loan_policy(json!({"identified_by": "id"}));
+    assert_eq!(
+        problems_on_rows(
+            &policy,
+            loan_missing(true, ""),
+            &["loan L1 fails due_date_set"]
+        ),
+        ["the report has no row for loan L1 and due_date_set in due"]
+    );
+}
+
+#[test]
+fn a_line_with_no_row_is_not_explained_by_the_min_subjects_row_of_another_requirement() {
+    let policy = loan_policy(json!({"identified_by": "id"}));
+    let rows = vec![min_subjects_row(
+        "other",
+        json!({"type": "loan", "id": null}),
+        false,
+        "loan is missing",
+    )];
+    assert_eq!(
+        problems_on_rows(&policy, rows, &["loan L1 fails due_date_set"]),
+        ["the report has no row for loan L1 and due_date_set in due"]
+    );
+}
+
+#[test]
+fn a_line_with_no_row_names_a_failed_min_subjects_row_without_a_message_with_no_colon() {
+    let policy = loan_policy(json!({"from": "loans", "identified_by": "id"}));
+    assert_eq!(
+        problems_on_rows(
+            &policy,
+            loan_missing(false, ""),
+            &["loan L1 fails due_date_set"]
+        ),
+        ["the report has no row for loan L1 and due_date_set in due, because $min_subjects fails"]
+    );
+}
+
+#[test]
+fn two_lines_with_no_row_of_a_subject_without_from_say_the_hint_once() {
+    let policy = loan_policy(json!({"identified_by": "id"}));
+    assert_eq!(
+        problems_on_rows(
+            &policy,
+            loan_missing(false, "loan is missing"),
+            &["loan L1 fails due_date_set", "loan L2 fails due_date_set"]
+        ),
+        [
+            "the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing",
+            NO_FROM_HINT,
+            "the report has no row for loan L2 and due_date_set in due, because $min_subjects fails: loan is missing",
+        ]
+    );
+}
+
+fn artifact_policy() -> Value {
+    json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {
+            "deployment": {"from": "deployments", "identified_by": "id"},
+            "artifact": {"from": "deployment.artifacts", "identified_by": "name"}
+        },
+        "requirements": {"due": {"subject": "artifact", "checks": {"signed": "signed is true"}}}
+    })
+}
+
+#[test]
+fn a_child_line_with_no_row_is_explained_by_the_min_subjects_row_of_its_parent_or_one_with_no_in()
+{
+    let policy = artifact_policy();
+    let line = ["artifact web in deployment d1 fails signed"];
+    let rows = |subject: Value| vec![min_subjects_row("due", subject, false, "m")];
+    let said = "the report has no row for artifact web in deployment d1 and signed in due";
+    let because = format!("{said}, because $min_subjects fails: m");
+    let in_d1 = json!({"type": "artifact", "id": null, "in": {"deployment": "d1"}});
+    let in_d2 = json!({"type": "artifact", "id": null, "in": {"deployment": "d2"}});
+    let no_in = json!({"type": "artifact", "id": null});
+    let parent = json!({"type": "deployment", "id": null});
+    assert_eq!(problems_on_rows(&policy, rows(in_d1), &line), [because.clone()]);
+    assert_eq!(problems_on_rows(&policy, rows(no_in), &line), [because]);
+    assert_eq!(problems_on_rows(&policy, rows(in_d2), &line), [said]);
+    assert_eq!(problems_on_rows(&policy, rows(parent), &line), [said]);
+}
+
+#[test]
+fn a_min_subjects_line_with_no_row_is_not_explained_by_another_min_subjects_row() {
+    let policy = artifact_policy();
+    let rows = vec![min_subjects_row(
+        "due",
+        json!({"type": "artifact", "id": null}),
+        false,
+        "m",
+    )];
+    let problems = problems_on_rows(
+        &policy,
+        rows,
+        &["artifact in deployment d1 fails $min_subjects"],
+    );
+    assert_eq!(
+        problems[0],
+        "the report has no row for artifact in deployment d1 and $min_subjects in due"
+    );
+}
