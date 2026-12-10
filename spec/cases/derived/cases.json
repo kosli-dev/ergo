@@ -43908,5 +43908,3653 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a count of a path that starts at a for alias and goes through the alias's list counts the alias's own values",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of d.xs.v is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "counts a null v as a value, so two values are counted",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": null
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "counts each value, copies included",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when one item of the list has no v, whatever the rest hold",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count",
+          "tally.fail",
+          "for.failed_items",
+          "path.absent"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/1"
+                            ],
+                            "name": "d.xs[1].v",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/1"
+                        ],
+                        "message": "v is missing",
+                        "name": "item 2 of d.xs",
+                        "value": {}
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v",
+                          "/builds/0/envs/0/xs/1"
+                        ],
+                        "name": "count of d.xs.v",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {
+                          "v": 1
+                        },
+                        {}
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d.xs.v is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {}
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: item 2 of d.xs: v is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says every item that has no v, in list order",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count",
+          "tally.fail",
+          "for.failed_items",
+          "path.absent"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {},
+                    {
+                      "v": 1
+                    },
+                    {}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/0"
+                            ],
+                            "name": "d.xs[0].v",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/0"
+                        ],
+                        "message": "v is missing",
+                        "name": "item 1 of d.xs",
+                        "value": {}
+                      },
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/2"
+                            ],
+                            "name": "d.xs[2].v",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/2"
+                        ],
+                        "message": "v is missing",
+                        "name": "item 3 of d.xs",
+                        "value": {}
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0",
+                          "/builds/0/envs/0/xs/1/v",
+                          "/builds/0/envs/0/xs/2"
+                        ],
+                        "name": "count of d.xs.v",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {},
+                        {
+                          "v": 1
+                        },
+                        {}
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d.xs.v is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {},
+                      {
+                        "v": 1
+                      },
+                      {}
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: item 1 of d.xs: v is missing; item 1 of envs: item 3 of d.xs: v is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of distinct of a path that starts at a for alias counts each value of the alias's list once",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of distinct d.xs.v is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "counts each different value once, so three values with two different ones count 2",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.distinct"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "counts a null value once, as a value",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.distinct"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": null
+                    },
+                    {
+                      "v": null
+                    },
+                    {
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": null
+                      },
+                      {
+                        "v": null
+                      },
+                      {
+                        "v": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when an item of the list has no v, though the other values are different",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.distinct",
+          "tally.fail",
+          "for.failed_items",
+          "path.absent"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 2
+                    },
+                    {}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/2"
+                            ],
+                            "name": "d.xs[2].v",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/2"
+                        ],
+                        "message": "v is missing",
+                        "name": "item 3 of d.xs",
+                        "value": {}
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v",
+                          "/builds/0/envs/0/xs/1/v",
+                          "/builds/0/envs/0/xs/2"
+                        ],
+                        "name": "count of distinct d.xs.v",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {
+                          "v": 1
+                        },
+                        {
+                          "v": 2
+                        },
+                        {}
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of distinct d.xs.v is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 2
+                      },
+                      {}
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: item 3 of d.xs: v is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a path that starts at a for alias adds the values of the alias's list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d.xs.v is 3"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "adds the values of the alias's list",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.sum"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "adds decimals exactly",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.sum"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1.5
+                    },
+                    {
+                      "v": 1.5
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1.5
+                      },
+                      {
+                        "v": 1.5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when a value is null, and as null only",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.sum",
+          "tally.fail",
+          "for.failed_items",
+          "path.null"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/1/v"
+                            ],
+                            "name": "d.xs[1].v",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/1"
+                        ],
+                        "message": "v is null",
+                        "name": "item 2 of d.xs",
+                        "value": {
+                          "v": null
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v",
+                          "/builds/0/envs/0/xs/1/v"
+                        ],
+                        "name": "sum of d.xs.v",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {
+                          "v": 1
+                        },
+                        {
+                          "v": null
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d.xs.v is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": null
+                      }
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: item 2 of d.xs: v is null",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when an item has no v",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.sum",
+          "tally.fail",
+          "for.failed_items",
+          "path.absent"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/1"
+                            ],
+                            "name": "d.xs[1].v",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/1"
+                        ],
+                        "message": "v is missing",
+                        "name": "item 2 of d.xs",
+                        "value": {}
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v",
+                          "/builds/0/envs/0/xs/1"
+                        ],
+                        "name": "sum of d.xs.v",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {
+                          "v": 1
+                        },
+                        {}
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d.xs.v is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {}
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: item 2 of d.xs: v is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when a value is text",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.sum",
+          "tally.fail",
+          "for.failed_items",
+          "path.unusable"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": "s"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/1/v"
+                            ],
+                            "name": "d.xs[1].v",
+                            "outcome": "unusable",
+                            "value": "s"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/1"
+                        ],
+                        "message": "v is \"s\", which isn't a number",
+                        "name": "item 2 of d.xs",
+                        "value": {
+                          "v": "s"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v",
+                          "/builds/0/envs/0/xs/1/v"
+                        ],
+                        "name": "sum of d.xs.v",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {
+                          "v": 1
+                        },
+                        {
+                          "v": "s"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d.xs.v is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": "s"
+                      }
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: item 2 of d.xs: v is \"s\", which isn't a number",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of distinct of a path that starts at a for alias adds each value of the alias's list once",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of distinct d.xs.v is 3"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "adds each different value once, so 1, 1 and 2 add up to 3",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.distinct"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when a value is text, though it is the same as another",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.distinct",
+          "tally.fail",
+          "for.failed_items",
+          "path.unusable"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": "s"
+                    },
+                    {
+                      "v": "s"
+                    },
+                    {
+                      "v": 3
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/0/v"
+                            ],
+                            "name": "d.xs[0].v",
+                            "outcome": "unusable",
+                            "value": "s"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/0"
+                        ],
+                        "message": "v is \"s\", which isn't a number",
+                        "name": "item 1 of d.xs",
+                        "value": {
+                          "v": "s"
+                        }
+                      },
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/builds/0/envs/0/xs/1/v"
+                            ],
+                            "name": "d.xs[1].v",
+                            "outcome": "unusable",
+                            "value": "s"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/builds/0/envs/0/xs/1"
+                        ],
+                        "message": "v is \"s\", which isn't a number",
+                        "name": "item 2 of d.xs",
+                        "value": {
+                          "v": "s"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v",
+                          "/builds/0/envs/0/xs/1/v",
+                          "/builds/0/envs/0/xs/2/v"
+                        ],
+                        "name": "sum of distinct d.xs.v",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {
+                          "v": "s"
+                        },
+                        {
+                          "v": "s"
+                        },
+                        {
+                          "v": 3
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of distinct d.xs.v is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": "s"
+                      },
+                      {
+                        "v": "s"
+                      },
+                      {
+                        "v": 3
+                      }
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: item 1 of d.xs: v is \"s\", which isn't a number; item 1 of envs: item 2 of d.xs: v is \"s\", which isn't a number",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a path that starts at a for alias, with a that, counts the values the that keeps",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of d.xs.v that is at least 2 is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "keeps the values that are at least 2, so one of 1 and 2 counts",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count",
+          "tally.field"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "keeps only the 2 of 2, 0 and 1, so the count is 1",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count",
+          "tally.field"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 2
+                    },
+                    {
+                      "v": 0
+                    },
+                    {
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 2
+                      },
+                      {
+                        "v": 0
+                      },
+                      {
+                        "v": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a path that starts at a for alias, with a that, adds the values the that keeps",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d.xs.v that is at least 2 is 5"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "adds only 2 and 3, so the sum is 5",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.sum",
+          "tally.field"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 2
+                    },
+                    {
+                      "v": 3
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      },
+                      {
+                        "v": 2
+                      },
+                      {
+                        "v": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list with a whose that reads a for alias on the right reads the alias once for each item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is unit, so one test is kept",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "tally.count"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias is e2e on the second item and unit on the first, so each item counts one test",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "tally.count"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                },
+                {
+                  "k": "e2e"
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0",
+                  "/builds/0/envs/1"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  },
+                  {
+                    "k": "e2e"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count and a sum of paths that start at a for alias, added with plus, add the number of the alias's items to the sum",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of d.xs plus sum of d.ys.v is 3"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "two items and a sum of 1 make 3",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "sentence.derived.plus",
+          "tally.count",
+          "tally.sum"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    1,
+                    2
+                  ],
+                  "ys": [
+                    {
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      1,
+                      2
+                    ],
+                    "ys": [
+                      {
+                        "v": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an alias's field added with plus to a count of the alias's list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "d.n plus count of d.xs is 3"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "a field of 1 and two items make 3",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "sentence.derived.plus",
+          "tally.count"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "n": 1,
+                  "xs": [
+                    1,
+                    2
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "n": 1,
+                    "xs": [
+                      1,
+                      2
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a path that starts at the alias of a for line over a list from $params",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every $params.envs as d",
+              "assert": "count of d.xs.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "envs": [
+        {
+          "xs": [
+            {
+              "v": 7
+            }
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "description": "the alias is read from $params, so one value is counted",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/envs/0"
+                ],
+                "name": "$params.envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 7
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a path that starts at a for alias counts the values of the alias's list, and says the number when it is not the one asked for",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of d.xs.v is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "an empty list counts 0, which fails as value",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count",
+          "tally.fail",
+          "for.failed_items"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of d.xs.v",
+                        "value": 0
+                      },
+                      {
+                        "locations": [],
+                        "name": "d.xs[].v",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "count of d.xs.v is 0",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": []
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d.xs.v is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": []
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: count of d.xs.v is 0",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "one value counts 1, which fails as value",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.count",
+          "tally.fail",
+          "for.failed_items"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v"
+                        ],
+                        "name": "count of d.xs.v",
+                        "value": 1
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v"
+                        ],
+                        "name": "d.xs[].v",
+                        "outcome": "usable",
+                        "value": [
+                          1
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "count of d.xs.v is 1",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {
+                          "v": 1
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of d.xs.v is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      }
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: count of d.xs.v is 1",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a path that starts at a for alias adds the values of the alias's list, and says the sum when it is not the one asked for",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "sum of d.xs.v is 3"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "a list of one value adds up to that value, which fails as value",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.sum",
+          "tally.fail",
+          "for.failed_items"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "xs": [
+                    {
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v"
+                        ],
+                        "name": "sum of d.xs.v",
+                        "value": 1
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/xs/0/v"
+                        ],
+                        "name": "d.xs[].v",
+                        "outcome": "usable",
+                        "value": [
+                          1
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "sum of d.xs.v is 1",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "xs": [
+                        {
+                          "v": 1
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "sum of d.xs.v is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "xs": [
+                      {
+                        "v": 1
+                      }
+                    ]
+                  }
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "message": "item 1 of envs: sum of d.xs.v is 1",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list with a whose that reads a for alias on the right fails the item of the line when the alias can't be read, even when the list is empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias has no k, so the item fails as absent",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "for.roots",
+          "path.absent"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {}
+              ],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0",
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "count of tests whose kind equals d.k",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d.k",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "d.k is missing",
+                    "name": "item 1 of envs",
+                    "value": {}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose kind equals d.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {}
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of envs: d.k is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias k is null, so the item fails as null",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "for.roots",
+          "path.null"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": null
+                }
+              ],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0",
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "count of tests whose kind equals d.k",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/k"
+                        ],
+                        "name": "d.k",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "d.k is null",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose kind equals d.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": null
+                  }
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of envs: d.k is null",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias has no k and the list is empty, so the item fails as absent all the same",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "for.roots",
+          "path.absent"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {}
+              ],
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of tests whose kind equals d.k",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0"
+                        ],
+                        "name": "d.k",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "d.k is missing",
+                    "name": "item 1 of envs",
+                    "value": {}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose kind equals d.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {}
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of envs: d.k is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list with a whose that compares with a for alias fails the item of the line when the alias isn't a number",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of tests whose n is at least d.min is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is text, which the compare can't read as a number, so the item fails as unusable",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "for.roots",
+          "path.unusable"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "min": "s"
+                }
+              ],
+              "tests": [
+                {
+                  "n": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0"
+                        ],
+                        "name": "count of tests whose n is at least d.min",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/0/min"
+                        ],
+                        "name": "d.min",
+                        "outcome": "unusable",
+                        "value": "s"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/0"
+                    ],
+                    "message": "d.min is \"s\", which isn't a number",
+                    "name": "item 1 of envs",
+                    "value": {
+                      "min": "s"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose n is at least d.min is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "min": "s"
+                  }
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of envs: d.min is \"s\", which isn't a number",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list with a whose that reads the alias of a for line with if any has nothing to check when the line's list is empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs, if any, as d",
+              "assert": "count of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty, so no item reads the alias and the check passes",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "for.if_any"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list with a whose that reads a for alias on the right fails only the item whose alias can't be read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the first item holds a k and the second doesn't, so only the second item fails as absent",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "for.roots",
+          "for.failed_items",
+          "path.absent"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                },
+                {}
+              ],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/tests/0",
+                          "/builds/0/tests/1"
+                        ],
+                        "name": "count of tests whose kind equals d.k",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/builds/0/envs/1"
+                        ],
+                        "name": "d.k",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/envs/1"
+                    ],
+                    "message": "d.k is missing",
+                    "name": "item 2 of envs",
+                    "value": {}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/a/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of tests whose kind equals d.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/envs/0",
+                  "/builds/0/envs/1"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  },
+                  {}
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of envs: d.k is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list from $params with a whose that reads a for alias on the right reads the alias once for each item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of $params.tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is unit, so one test is kept",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "tally.count"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/tests/0",
+                  "$params:/tests/1"
+                ],
+                "name": "$params.tests[]",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ],
+    "params": {
+      "tests": [
+        {
+          "kind": "unit"
+        },
+        {
+          "kind": "e2e"
+        }
+      ]
+    }
+  },
+  {
+    "description": "a count of a list from $input with a whose that reads a for alias on the right reads the alias once for each item of the line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of $input.tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias is unit, so one test is kept",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "tally.count"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [
+                {
+                  "k": "unit"
+                }
+              ]
+            }
+          ],
+          "tests": [
+            {
+              "kind": "unit"
+            },
+            {
+              "kind": "e2e"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/builds/0/envs/0"
+                ],
+                "name": "envs[]",
+                "value": [
+                  {
+                    "k": "unit"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count of a list with a whose that reads a for alias on the right, under a for line whose list is empty, fails as value on the empty list and never reads the alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "build",
+          "checks": {
+            "c": {
+              "for": "every envs as d",
+              "assert": "count of tests whose kind is d.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "envs is empty, so no item reads the alias and the check fails as value with envs is []",
+        "rules": [
+          "sentence.for.line",
+          "sentence.for.alias",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "tally.walk",
+          "tally.whose",
+          "for.roots",
+          "sentence.for.fail"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "envs": [],
+              "tests": [
+                {
+                  "kind": "unit"
+                },
+                {
+                  "kind": "e2e"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/envs"
+                    ],
+                    "name": "envs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "envs is []",
+                "name": "envs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "envs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/builds/0/tests/0",
+                  "/builds/0/tests/1"
+                ],
+                "name": "tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "unit"
+                  },
+                  {
+                    "kind": "e2e"
+                  }
+                ]
+              }
+            ],
+            "message": "envs is []",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "type": "build",
+              "id": "b1"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -83,6 +83,24 @@ impl Counted {
     pub fn adds_its_list(&self) -> bool {
         self.kind == Kind::Sum && self.read_alias().is_none()
     }
+
+    /// The list a `for` line's row shows for this `count of` or `sum of`:
+    /// the list in front of `whose` when a field of its kept items is
+    /// counted and the `whose` reads one of the `hidden` aliases, and its
+    /// path otherwise.
+    pub fn listed_path(&self, hidden: &[&str]) -> &Path {
+        match &self.keep {
+            Some(keep)
+                if keep
+                    .whose
+                    .iter()
+                    .any(|check| check_reads_hidden(check, hidden)) =>
+            {
+                &keep.list
+            }
+            _ => &self.path,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -331,17 +349,29 @@ impl Tally {
     }
 
     pub fn counted_paths(&self) -> Vec<&Path> {
-        let mut paths = Vec::new();
-        for side in std::iter::once(&self.left).chain(self.right.as_ref()) {
-            if let Side::Derived(derived) = side {
-                for term in &derived.terms {
-                    if let Term::Counted(counted) = term {
-                        paths.push(&counted.path);
-                    }
-                }
-            }
-        }
-        paths
+        self.counted().map(|counted| &counted.path).collect()
+    }
+
+    /// The list a `for` line's row shows for each `count of` or `sum of`
+    /// of this check, as [`Counted::listed_path`] says.
+    pub fn listed_paths(&self, hidden: &[&str]) -> Vec<&Path> {
+        self.counted()
+            .map(|counted| counted.listed_path(hidden))
+            .collect()
+    }
+
+    fn counted(&self) -> impl Iterator<Item = &Counted> {
+        std::iter::once(&self.left)
+            .chain(self.right.as_ref())
+            .filter_map(|side| match side {
+                Side::Derived(derived) => Some(derived),
+                Side::Plain(_) => None,
+            })
+            .flat_map(|derived| &derived.terms)
+            .filter_map(|term| match term {
+                Term::Counted(counted) => Some(counted),
+                _ => None,
+            })
     }
 
     pub fn unaliased_entries(&self, ctx: &Ctx, hidden: &[&str]) -> Vec<Input> {
@@ -376,7 +406,7 @@ impl Tally {
                 Side::Derived(derived) if reads_derived(derived, hidden) => {
                     for term in &derived.terms {
                         if let Term::Counted(counted) = term {
-                            paths.push(&counted.path);
+                            paths.push(counted.listed_path(hidden));
                         }
                     }
                 }

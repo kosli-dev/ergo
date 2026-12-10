@@ -993,7 +993,7 @@ _s_named_side(side, names) := _s_named_tally(side, names) if {
 
 _s_named_tally(side, names) := _s_named_path(side, names) if is_array(side)
 
-_s_named_tally(side, names) := object.union(side, {f: _s_named_path(side[f], names), "whose": [_s_named_cond(c, names) | some c in side.whose]}) if {
+_s_named_tally(side, names) := object.union(object.union(side, {f: _s_named_path(side[f], names), "whose": [_s_named_cond(c, names) | some c in side.whose]}), {"kept": object.union(side.kept, {"whose": [_s_named_cond(c, names) | some c in side.kept.whose]}) | is_object(object.get(side, "kept", null))}) if {
 	is_object(side)
 	some f in _tally_forms
 	f in object.keys(side)

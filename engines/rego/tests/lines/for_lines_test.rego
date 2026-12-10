@@ -577,6 +577,47 @@ test_a_sum_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_own_
 	[i.name | some i in ergo._tally_kept_inputs(check, subj, side)] == ["tests[]"] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 }
 
+test_a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_only_the_whole_list_on_the_for_row if {
+	tests := [{"kind": "unit", "n": 1}, {"kind": "e2e", "n": 3}]
+	subj := {"envs": [{"k": "unit"}], "tests": tests}
+	every sentence in [
+		"count of n of tests whose kind is d.k is 1",
+		"count of distinct n of tests whose kind is d.k is 1",
+		"sum of n of tests whose kind is d.k is 1",
+		"sum of distinct n of tests whose kind is d.k is 1",
+	] {
+		check := ergo._s_written_check({"for": "every envs as d", "assert": sentence})
+		side := check.checks[0].left
+		ergo._tally_named(check, side)
+		[[i.name, i.value] | some i in ergo._tally_kept_inputs(check, subj, side)] == [["tests[]", tests]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	}
+}
+
+test_a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_the_input_its_whose_reads_too if {
+	subj := {"envs": [{"k": "unit"}], "tests": [{"kind": "unit", "n": 1, "v": 3}]}
+	every sentence in [
+		"count of n of tests whose kind is d.k and whose v is at least $input.min is 1",
+		"sum of n of tests whose kind is d.k and whose v is at least $input.min is 1",
+	] {
+		check := ergo._s_written_check({"for": "every envs as d", "assert": sentence})
+		side := check.checks[0].left
+		{i.name | some i in ergo._tally_kept_inputs(check, subj, side)} == {"$input.min", "tests[]"} with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}, "min": 2}
+	}
+}
+
+test_an_alias_root_a_count_whose_cant_use_is_unusable_on_the_item_and_one_it_can_use_is_usable if {
+	every row in [
+		["count of tests whose n is at least d.min is 1", {"min": "s"}, "unusable"],
+		["count of tests whose n is at least d.min is 1", {"min": 0}, "usable"],
+	] {
+		subj := {"envs": [row[1]], "tests": [{"n": 1}]}
+		check := ergo._s_written_check({"for": "every envs as d", "assert": row[0]})
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", row[1], "/envs/0")
+		read := ergo._for_read(check.checks[0], subj) with input as {"ergo/names": names}
+		[ergo._with_outcome(i).outcome | some i in read; endswith(i.name, "d.min")] == [row[2]]
+	}
+}
+
 test_a_test_a_that_cant_decide_beside_an_earlier_alias_it_cant_use_is_said_once_in_the_row if {
 	every row in [
 		["every envs as d, every xs, if any, as x", [5], [], "item 1 of tests: e is missing; item 1 of envs: d is 5, which isn't text"],

@@ -6680,3 +6680,80 @@ fn the_part_before_a_named_by_key_that_is_the_alias_of_a_line_over_the_earlier_i
         );
     }
 }
+
+#[test]
+fn a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_reads_the_alias() {
+    for sentence in [
+        "count of n of tests whose kind is d.k is 1",
+        "count of distinct n of tests whose kind is d.k is 1",
+        "sum of n of tests whose kind is d.k is 1",
+        "sum of distinct n of tests whose kind is d.k is 1",
+    ] {
+        let reads = on_line(
+            "every envs as d",
+            &[sentence],
+            json!({"envs": [], "tests": []}),
+            json!({}),
+            |line, _| super::reads_alias(&line.sentences[0].check, "d"),
+        );
+        assert!(reads, "{sentence}");
+    }
+}
+
+#[test]
+fn a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_the_input_its_whose_reads_too() {
+    for sentence in [
+        "count of tests whose kind is d.k and whose v is at least $input.min is 1",
+        "count of n of tests whose kind is d.k and whose v is at least $input.min is 1",
+        "sum of n of tests whose kind is d.k and whose v is at least $input.min is 1",
+    ] {
+        let entries = on_line(
+            "every envs as d",
+            &[sentence],
+            json!({"envs": [{"k": "unit"}], "tests": [{"kind": "unit", "n": 1, "v": 3}]}),
+            json!({}),
+            |line, ctx| line.subject_inputs(ctx),
+        );
+        let mut names: Vec<&str> = entries.iter().map(|entry| entry.name.as_str()).collect();
+        names.sort_unstable();
+        assert_eq!(names, vec!["$input.min", "tests[]"], "{sentence}");
+    }
+}
+
+#[test]
+fn a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_the_whole_list_on_the_line() {
+    let tests = json!([{"kind": "unit", "n": 1}, {"kind": "e2e", "n": 3}]);
+    for sentence in [
+        "count of n of tests whose kind is d.k is 1",
+        "count of distinct n of tests whose kind is d.k is 1",
+        "sum of n of tests whose kind is d.k is 1",
+        "sum of distinct n of tests whose kind is d.k is 1",
+    ] {
+        let entries = on_line(
+            "every envs as d",
+            &[sentence],
+            json!({"envs": [{"k": "unit"}], "tests": tests}),
+            json!({}),
+            |line, ctx| line.subject_inputs(ctx),
+        );
+        let shown: Vec<(&str, &Value, Vec<&str>)> = entries
+            .iter()
+            .map(|entry| {
+                (
+                    entry.name.as_str(),
+                    &entry.value,
+                    entry.locations.iter().map(String::as_str).collect(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            shown,
+            vec![(
+                "tests[]",
+                &tests,
+                vec!["/things/0/tests/0", "/things/0/tests/1"]
+            )],
+            "{sentence}"
+        );
+    }
+}

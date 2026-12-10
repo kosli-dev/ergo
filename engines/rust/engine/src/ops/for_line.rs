@@ -133,7 +133,7 @@ fn tally_paths<'a>(tally: &'a Tally, hidden: &[&str]) -> (Vec<&'a Path>, Vec<&'a
         if let Side::Derived(derived) = side {
             for term in &derived.terms {
                 if let Term::Counted(counted) = term {
-                    for inner in &counted.whose {
+                    for inner in super::tally::all_whose(counted) {
                         whose.extend(item_paths(inner));
                     }
                 }
@@ -159,11 +159,11 @@ fn listed_walk(path: &Path, listed: &[*const Path], ctx: &Ctx, hidden: &[&str]) 
         .map(|walked| walked.input())
 }
 
-fn walked_paths(check: &Check) -> Vec<(&Path, bool)> {
+fn walked_paths<'a>(check: &'a Check, hidden: &[&str]) -> Vec<(&'a Path, bool)> {
     match check {
         Check::Walk(walk) => vec![(&walk.path, walk.if_any)],
         Check::Tally(tally) => tally
-            .counted_paths()
+            .listed_paths(hidden)
             .into_iter()
             .map(|p| (p, false))
             .collect(),
@@ -1796,7 +1796,7 @@ impl For {
         let walked: Vec<(&Path, bool)> = self
             .sentences
             .iter()
-            .flat_map(|sentence| walked_paths(&sentence.check))
+            .flat_map(|sentence| walked_paths(&sentence.check, &hidden))
             .collect();
         let listed: Vec<*const Path> = self
             .sentences
@@ -3796,7 +3796,7 @@ pub(crate) fn nested_checks(check: &Check) -> Vec<&Check> {
                 if let Side::Derived(derived) = side {
                     for term in &derived.terms {
                         if let Term::Counted(counted) = term {
-                            for inner in &counted.whose {
+                            for inner in super::tally::all_whose(counted) {
                                 out.extend(nested_checks(inner));
                             }
                         }
