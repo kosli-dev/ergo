@@ -167,7 +167,7 @@ fn format_outcome_refuses_a_heading_that_could_name_two_requirements() {
 }
 
 #[test]
-fn format_outcome_with_fail_exits_three_on_a_policy_written_wrong_as_json_does() {
+fn format_outcome_with_fail_exits_two_on_a_policy_written_wrong_as_json_does() {
     let wrong = POLICY.replace("approver is a non-empty string", "approver sparkles");
     let policy = file("format-written-wrong", "policy.yaml", &wrong);
     let input = file(
