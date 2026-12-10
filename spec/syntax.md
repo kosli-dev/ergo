@@ -257,7 +257,7 @@ Follows from:
 
 - [walk.member](semantics.md#every-and-some), [tally.member](semantics.md#counts-and-sums-in-sentences): what it reads there.
 
-**[sentence.subject.condition]** A condition in the `whose` of a `from` line is one line with no `whose` of its own. It is one of:
+**[sentence.subject.condition]** A condition of a `from` line comes after `whose` or after `that`, and is one line with no `whose` of its own. It is one of:
 
 - `whose`, a path and a phrase
 - `that` and a phrase, about the item itself
@@ -273,11 +273,12 @@ Follows from:
 
 **[sentence.subject.condition.whose]** A `some`, `every`, `count of` or `sum of` condition with a `whose` of its own is written wrong, with `a condition after whose can't have a whose of its own`.
 
-**[sentence.subject.applies]** A subject whose `from` line has conditions gets an `$applies` row. Its `expression` prints each condition without its `whose` or `that`.
+**[sentence.subject.applies]** A subject gets an `$applies` row when its definition has filters: the conditions of its `from` line, and those of the subjects it narrows. Its `expression` prints each condition without its `whose` or `that`.
 
 Follows from:
 
-- [scope.filters](semantics.md#scope): each subject gets one `$applies` row.
+- [scope.filters](semantics.md#scope): each subject gets one `$applies` row when the definition has filters.
+- [subjects.sentence.narrow](semantics.md#requirements): a subject that narrows another keeps the filters of the one it narrows, so a line with no conditions of its own still gets the row.
 - [subjects.sentence.whose](semantics.md#requirements): the `expression` has the conditions in the order written, each in the report's spelling, joined with ` and `.
 - [applies.inputs](semantics.md#present): the row lists each path the conditions read, once, sorted by name.
 - [scope.out](semantics.md#scope): a subject whose row passes is in scope, and one whose row fails with `value` is out of scope.
@@ -291,11 +292,11 @@ Follows from:
 | the entry in `inputs` and its message | plain, never quoted and never with a dot, because they are labels, and the message starts with `<name> is`         |
 | the `expression`                      | as a check has to write it: in double quotes when the name has a space or is a word of the grammar, bare otherwise |
 
-**[sentence.subject.applies.walk]** A `some`, `every`, `count of` or `sum of` condition gives the `inputs` and the cause that the same sentence gives as a check row, a path it reads outside its list included, like `artifact.owner` in `some files.owner is artifact.owner`.
+**[sentence.subject.applies.walk]** A `some`, `every`, `count of` or `sum of` condition gives the cause that the same sentence gives as a check row, and the same entries in `inputs`, sorted as [applies.inputs](semantics.md#present) says, a path it reads outside its list included, like `artifact.owner` in `some files.owner is artifact.owner`.
 
 Follows from:
 
-- [walk.inputs](semantics.md#every-and-some), [tally.inputs](semantics.md#counts-and-sums-in-sentences): the `inputs` of that check row.
+- [walk.inputs](semantics.md#every-and-some), [tally.inputs](semantics.md#counts-and-sums-in-sentences): the entries in `inputs` of that check row.
 - [sentence.every.empty](#every-some-and-whose), [sentence.every.if_any](#every-some-and-whose): an `every` over an empty list gives `value`, so the subject is out of scope, unless it has `, if any,`.
 
 **[sentence.subject.chain]** A `from` line whose path starts at another subject's name makes a child subject of it, as [subjects.chain](semantics.md#requirements) says, like `from: artifact.attestations_statuses named by $params.pr_attestation_name.pull_requests` with `artifact` a subject of the same policy. [sentences-findings.md](sentences-findings.md) lists the chains of the corpus.
@@ -306,12 +307,12 @@ Follows from:
 - [subjects.chain.count](semantics.md#requirements): `min_subjects` counts per parent.
 - [subjects.chain.dot](semantics.md#requirements): a first key written with a dot is the input field, never the parent.
 
-**[sentence.subject.chain.parent]** The parent's name reads the parent on the right side of a `whose` in the child's own `from` line, as it does in a check, like `from: artifact.pull_requests whose base is artifact.branch`. A grandchild's `from` line reads every ancestor by its name the same way.
+**[sentence.subject.chain.parent]** The parent's name reads the parent on the right side of a condition in the child's own `from` line, as it does in a check, like `from: artifact.pull_requests whose base is artifact.branch`. On the left of a `whose` there, a path after `some`, `every`, `count of` or `sum of` included, it is the candidate's field, so `every artifact.releases whose some artifact.files is "C"` reads each release's own `artifact.files`. A grandchild's `from` line reads every ancestor by its name the same way.
 
 Follows from:
 
-- [subjects.chain.parent](semantics.md#requirements), [subjects.chain.levels.read](semantics.md#requirements): a check reads the parent, and any ancestor, by its name.
-- [sentence.path.start](#paths), [sentence.resolve.clause](#where-a-name-resolves): the name reads like an alias, never right after `whose`, where it is the candidate's field, and `.artifact` is always the field.
+- [subjects.chain.parent](semantics.md#requirements), [subjects.chain.levels.read](semantics.md#requirements): a sentence reads the parent, and any ancestor, by its name, except on the left of a `whose` and after `sorted by`.
+- [subjects.chain.dot](semantics.md#requirements): `.artifact` is always the field.
 
 **[sentence.subject.quoted]** A subject whose name has a space starts a chain with the name quoted, like any key with a space: `from: "production deployment".pull_requests`. YAML won't take a plain value that starts with a quote and goes on after it, so the whole line goes in single quotes: `from: '"production deployment".pull_requests'`. The same goes for any sentence that starts with a quoted key. A subject named like a word of the grammar (see [sentence.words](#words-a-field-cant-be-called)) starts a chain quoted the same way, like `from: '"empty".items'`, because bare it would read a field, and the report prints it so, `"empty".items`, and so does a sentence that starts with it. A subject can't be named `$input` or `$params`, because those start a path at the input and at the params, so a requirement that uses one, directly or through a chain, is written wrong and `$well_formed` says `a subject can't be named $input` (or `$params`) under `subjects.$input` (or `subjects.$params`). No policy in the corpus needs it, though 19 of its subject names have a space. The tokenizer reads `"production deployment".pull_requests` one way, as a chain from that subject.
 

@@ -12523,7 +12523,7 @@
     "cases": [
       {
         "description": "reads the child's own field, as on the left of any whose",
-        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.applies", "scope.out", "sentence.subject.chain.parent"],
+        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.applies", "scope.out", "subjects.chain.parent", "sentence.subject.chain.parent"],
         "input": {
           "bs": [
             {
@@ -12735,6 +12735,432 @@
                 "b": "b1"
               },
               "type": "kid"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a from line whose some or every condition starts at the parent subject's name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "artifact": {
+          "identified_by": "id"
+        },
+        "some_release": {
+          "from": "every artifact.releases whose some artifact.files is \"C\"",
+          "identified_by": "v"
+        },
+        "every_release": {
+          "from": "every artifact.releases whose every artifact.files is \"C\"",
+          "identified_by": "v"
+        }
+      },
+      "requirements": {
+        "e": {
+          "subject": "every_release",
+          "checks": {
+            "c": "v exists"
+          }
+        },
+        "s": {
+          "subject": "some_release",
+          "checks": {
+            "c": "v exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads each release's own field, as on the left of any whose, so the parent's files keep no release",
+        "rules": ["subjects.chain", "sentence.subject.chain", "sentence.subject.condition", "sentence.resolve.nested", "scope.out", "subjects.chain.parent", "sentence.subject.chain.parent"],
+        "input": {
+          "artifact": {
+            "id": "a1",
+            "files": [
+              "C"
+            ],
+            "releases": [
+              {
+                "v": "r1",
+                "artifact": {
+                  "files": [
+                    "C"
+                  ]
+                }
+              },
+              {
+                "v": "r2",
+                "artifact": {
+                  "files": [
+                    "C",
+                    "D"
+                  ]
+                }
+              },
+              {
+                "v": "r3",
+                "artifact": {
+                  "files": [
+                    "D"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "expressions": {
+          "e": {
+            "$applies": "every .artifact.files is \"C\""
+          },
+          "s": {
+            "$applies": "some .artifact.files is \"C\""
+          }
+        },
+        "requirements": {
+          "e": {
+            "status": "met",
+            "subjects": {
+              "matching": 1,
+              "total": 3
+            }
+          },
+          "s": {
+            "status": "met",
+            "subjects": {
+              "matching": 2,
+              "total": 3
+            }
+          }
+        },
+        "compliant": true,
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/artifact/files/0"
+                ],
+                "name": ".artifact.files[]",
+                "value": [
+                  "C"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "e",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "every_release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/artifact/releases/1/artifact/files/1"
+                        ],
+                        "name": ".artifact.files[1]",
+                        "outcome": "usable",
+                        "value": "D"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/artifact/releases/1/artifact/files/1"
+                    ],
+                    "message": "item 2 of .artifact.files is \"D\"",
+                    "name": "item 2 of .artifact.files",
+                    "value": "D"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/every_release/from"
+                ],
+                "message": "",
+                "name": "every .artifact.files is \"C\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/1/artifact/files/0",
+                  "/artifact/releases/1/artifact/files/1"
+                ],
+                "name": ".artifact.files[]",
+                "outcome": "usable",
+                "value": [
+                  "C",
+                  "D"
+                ]
+              }
+            ],
+            "message": "item 2 of .artifact.files is \"D\"",
+            "passed": false,
+            "requirement": "e",
+            "subject": {
+              "id": "r2",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "every_release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/artifact/releases/2/artifact/files/0"
+                        ],
+                        "name": ".artifact.files[0]",
+                        "outcome": "usable",
+                        "value": "D"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/artifact/releases/2/artifact/files/0"
+                    ],
+                    "message": "item 1 of .artifact.files is \"D\"",
+                    "name": "item 1 of .artifact.files",
+                    "value": "D"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/every_release/from"
+                ],
+                "message": "",
+                "name": "every .artifact.files is \"C\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/2/artifact/files/0"
+                ],
+                "name": ".artifact.files[]",
+                "outcome": "usable",
+                "value": [
+                  "D"
+                ]
+              }
+            ],
+            "message": "item 1 of .artifact.files is \"D\"",
+            "passed": false,
+            "requirement": "e",
+            "subject": {
+              "id": "r3",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "every_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/artifact/files/0"
+                ],
+                "name": ".artifact.files[]",
+                "value": [
+                  "C"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "some_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/1/artifact/files/0",
+                  "/artifact/releases/1/artifact/files/1"
+                ],
+                "name": ".artifact.files[]",
+                "value": [
+                  "C",
+                  "D"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r2",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "some_release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/artifact/releases/2/artifact/files/0"
+                        ],
+                        "name": ".artifact.files[0]",
+                        "outcome": "usable",
+                        "value": "D"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/artifact/releases/2/artifact/files/0"
+                    ],
+                    "message": "item 1 of .artifact.files is \"D\"",
+                    "name": "item 1 of .artifact.files",
+                    "value": "D"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/some_release/from"
+                ],
+                "message": "",
+                "name": "some .artifact.files is \"C\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/2/artifact/files/0"
+                ],
+                "name": ".artifact.files[]",
+                "outcome": "usable",
+                "value": [
+                  "D"
+                ]
+              }
+            ],
+            "message": "item 1 of .artifact.files is \"D\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r3",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "some_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/v"
+                ],
+                "name": "v",
+                "value": "r1"
+              }
+            ],
+            "passed": true,
+            "requirement": "e",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "every_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/0/v"
+                ],
+                "name": "v",
+                "value": "r1"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "some_release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifact/releases/1/v"
+                ],
+                "name": "v",
+                "value": "r2"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r2",
+              "in": {
+                "artifact": "a1"
+              },
+              "type": "some_release"
             }
           }
         ]
@@ -19903,7 +20329,7 @@
     "cases": [
       {
         "description": "is written wrong under from, saying the name isn't a subject name",
-        "rules": ["subjects.sentence", "report.subjects", "subjects.sentence.blank", "report.subjects.from", "report.subjects.identified_by", "report.subjects.listed"],
+        "rules": ["subjects.sentence", "report.subjects", "subjects.sentence.blank", "ids.source", "report.subjects.from", "report.subjects.identified_by", "report.subjects.listed"],
         "input": {
           "things": [
             {
@@ -19998,7 +20424,7 @@
     "cases": [
       {
         "description": "is written wrong under from, saying the name isn't a subject name",
-        "rules": ["subjects.sentence", "report.subjects", "report.subjects.from"],
+        "rules": ["subjects.sentence", "report.subjects", "subjects.sentence.blank", "report.subjects.from"],
         "input": {
           "things": [
             {

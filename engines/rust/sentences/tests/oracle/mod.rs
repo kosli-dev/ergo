@@ -2160,6 +2160,14 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("every artifact.releases", "every artifact.releases"),
     (
+        "every artifact.releases whose every artifact.files is \"C\"",
+        "every artifact.releases whose every artifact.files is \"C\"",
+    ),
+    (
+        "every artifact.releases whose some artifact.files is \"C\"",
+        "every artifact.releases whose some artifact.files is \"C\"",
+    ),
+    (
         "every artifact.releases whose some files.owner is artifact.owner",
         "every artifact.releases whose some files.owner equals artifact.owner",
     ),

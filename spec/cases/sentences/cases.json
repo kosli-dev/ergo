@@ -36148,7 +36148,7 @@
     "cases": [
       {
         "description": "counts the item's own field, even when its first key is the parent subject's name",
-        "rules": ["sentence.path.start", "sentence.subject.chain", "sentence.subject.chain.parent"],
+        "rules": ["sentence.path.start", "sentence.subject.chain", "subjects.chain.parent", "sentence.subject.chain.parent"],
         "input": {
           "bs": [
             {
