@@ -802,6 +802,13 @@ fn a_part_path_with_distinct_or_member_of_before_it_is_written_wrong() {
 }
 
 #[test]
+fn an_identified_by_with_every_distinct_or_member_of_before_its_path_is_not_a_path() {
+    for text in ["member of id", "member of ms", "every id", "distinct id"] {
+        assert!(read_id(text).is_none(), "{text}");
+    }
+}
+
+#[test]
 fn part_problems_are_listed_under_the_alias() {
     let (_, r) = reading(json!({"r": {"from": "rs", "has": {
         "who": "art whose x exists", "in_params": "$params.x", "blank": " ",
