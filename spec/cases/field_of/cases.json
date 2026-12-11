@@ -4441,6 +4441,7 @@
           "sentence.resolve.clause",
           "walk.items"
         ],
+        "shown": ["walk.items"],
         "input": {
           "builds": [
             {
@@ -18595,7 +18596,8 @@
           "message.items",
           "row.parts",
           "sentence.of.form"
-        ]
+        ],
+        "shown": ["walk.inputs"]
       },
       {
         "description": "a commit has a null sha",

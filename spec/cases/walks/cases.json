@@ -37,6 +37,7 @@
       {
         "description": "fails as value when one item fails, and lists it with its position",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.phrase.is"],
+        "shown": ["walk.items"],
         "input": {"releases": [{"id": "r1", "commits": [{"signed": true}, {"signed": false}]}]},
         "results": [
           {
@@ -106,6 +107,7 @@
       {
         "description": "lists every item that fails, in list order",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items"],
+        "shown": ["walk.failed_items"],
         "input": {"releases": [{"id": "r1", "commits": [{"signed": false}, {"signed": true}, {"signed": false}]}]},
         "results": [
           {
@@ -428,6 +430,7 @@
       {
         "description": "fails as unusable when the list is an object, with nothing walked",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.unusable"],
+        "shown": ["walk.lists"],
         "input": {"releases": [{"id": "r1", "commits": {"signed": true}}]},
         "results": [
           {
@@ -686,6 +689,7 @@
       {
         "description": "takes the first cause in order when items fail differently, and lists both",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent"],
+        "shown": ["walk.every"],
         "input": {"releases": [{"id": "r1", "commits": [{"signed": false}, {}]}]},
         "results": [
           {
@@ -979,6 +983,7 @@
       {
         "description": "fails as value when one inner list is empty, even though the others pass",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.every.empty"],
+        "shown": ["walk.lists"],
         "input": {"releases": [{"id": "r1", "pull_requests": [{"commits": [{"signed": true}]}, {"commits": []}]}]},
         "results": [
           {
@@ -1055,6 +1060,7 @@
       {
         "description": "fails as null when one inner list is null",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.null"],
+        "shown": ["walk.failed_items"],
         "input": {"releases": [{"id": "r1", "pull_requests": [{"commits": [{"signed": true}]}, {"commits": null}]}]},
         "results": [
           {
@@ -2173,6 +2179,7 @@
       {
         "description": "passes when the outer list is empty",
         "rules": ["sentence.every.if_any", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items"],
+        "shown": ["walk.every"],
         "input": {"releases": [{"id": "r1", "pull_requests": []}]},
         "results": [
           {
@@ -2197,6 +2204,7 @@
       {
         "description": "passes when some inner lists are empty and the items of the others pass",
         "rules": ["sentence.every.if_any", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items"],
+        "shown": ["walk.lists"],
         "input": {"releases": [{"id": "r1", "pull_requests": [{"commits": []}, {"commits": [{"signed": true}]}]}]},
         "results": [
           {
@@ -2225,6 +2233,7 @@
       {
         "description": "still fails when an item fails",
         "rules": ["sentence.every.if_any", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items"],
+        "shown": ["walk.failed_items"],
         "input": {"releases": [{"id": "r1", "pull_requests": [{"commits": []}, {"commits": [{"signed": false}]}]}]},
         "results": [
           {
@@ -2749,6 +2758,7 @@
       {
         "description": "passes when one item passes, and failed_items is empty even though another item did not",
         "rules": ["sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.failed_items", "sentence.phrase.is"],
+        "shown": ["walk.some"],
         "input": {"releases": [{"id": "r1", "approvers": [{"state": "CHANGES"}, {"state": "APPROVED"}]}]},
         "results": [
           {
@@ -2872,6 +2882,7 @@
       {
         "description": "fails as value on an empty list",
         "rules": ["sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.failed_items", "sentence.phrase.is"],
+        "shown": ["walk.some"],
         "input": {"releases": [{"id": "r1", "approvers": []}]},
         "results": [
           {
@@ -3130,6 +3141,7 @@
       {
         "description": "fails with the first cause in order when an item has no field and none passes",
         "rules": ["sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.failed_items", "sentence.phrase.is", "path.absent"],
+        "shown": ["walk.some"],
         "input": {"releases": [{"id": "r1", "approvers": [{"state": "CHANGES"}, {}]}]},
         "results": [
           {
@@ -5460,7 +5472,7 @@
         "type": "thing"
       }
     }
-  ]}, {"description": "names kids, with 5, when kids is found but isn't a list", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side"], "input": {"things": [{"id": "t", "items": [{"kids": 5, "min": 1, "status": "ok"}]}]}, "results": [
+  ]}, {"description": "names kids, with 5, when kids is found but isn't a list", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side"], "shown": ["walk.failed_items.side"], "input": {"things": [{"id": "t", "items": [{"kids": 5, "min": 1, "status": "ok"}]}]}, "results": [
     {
       "cause": "unusable",
       "check": "c",
@@ -5792,7 +5804,7 @@
       }
     }
   ]}]},
-  {"description": "whose with two fields names the side that couldn't be read", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every items whose lo is at least hi exists"}}}}, "cases": [{"description": "names hi when only lo is there", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side"], "input": {"things": [{"id": "t", "items": [{"lo": 1, "status": "ok"}]}]}, "results": [
+  {"description": "whose with two fields names the side that couldn't be read", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every items whose lo is at least hi exists"}}}}, "cases": [{"description": "names hi when only lo is there", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side"], "shown": ["walk.failed_items.side"], "input": {"things": [{"id": "t", "items": [{"lo": 1, "status": "ok"}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
@@ -5985,7 +5997,7 @@
         "type": "thing"
       }
     }
-  ]}, {"description": "names the left side, lo, when both are found but cannot be compared", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side"], "input": {"things": [{"id": "t", "items": [{"lo": "x", "hi": 1, "status": "ok"}]}]}, "results": [
+  ]}, {"description": "names the left side, lo, when both are found but cannot be compared", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side"], "shown": ["walk.failed_items.side"], "input": {"things": [{"id": "t", "items": [{"lo": "x", "hi": 1, "status": "ok"}]}]}, "results": [
     {
       "cause": "unusable",
       "check": "c",
@@ -8874,6 +8886,7 @@
           "walk.failed_items",
           "sentence.phrase.is"
         ],
+        "shown": ["walk.inputs"],
         "input": {
           "trail": {
             "artifacts": [
@@ -21031,7 +21044,7 @@
             "path.ref_step",
             "row.parts.keys"
           ],
-          "shown": ["row.parts.keys"],
+          "shown": ["row.parts.keys", "walk.flaws"],
           "input": {
             "things": [
               {
@@ -21206,7 +21219,7 @@
             "path.ref_step",
             "row.parts.keys"
           ],
-          "shown": ["row.parts.keys"],
+          "shown": ["row.parts.keys", "walk.flaws"],
           "input": {
             "things": [
               {

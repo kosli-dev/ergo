@@ -16340,7 +16340,7 @@
       {
         "description": "an empty list is not said to be anything",
         "rules": ["message.items", "walk.flaws", "message.items.roots"],
-        "shown": ["message.items.roots"],
+        "shown": ["message.items.roots", "walk.flaws"],
         "input": {"prs": [{"id": "p", "xs": []}]},
         "results": [
           {

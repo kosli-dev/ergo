@@ -40,10 +40,5 @@ sentence.written_wrong.slot
 tally.elapsed
 tally.walk
 tally.whose
-walk.failed_items.side
 walk.flaws
 walk.inputs
-walk.items
-walk.member
-walk.member.not_an_object
-walk.start
