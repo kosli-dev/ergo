@@ -37,8 +37,5 @@ sentence.walk.steps
 sentence.words
 sentence.written_wrong.self
 sentence.written_wrong.slot
-tally.elapsed
-tally.walk
-tally.whose
 walk.flaws
 walk.inputs
