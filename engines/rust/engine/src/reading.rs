@@ -162,17 +162,24 @@ fn bad_alias(alias: &str) -> bool {
     !looks_like_part_alias(alias) || name::is_word(alias) || alias == "params" || alias == "input"
 }
 
+fn is_plain_path(line: &s::FromLine) -> bool {
+    let s::FromLine {
+        every,
+        distinct,
+        member,
+        path: _,
+        named_by_each_of,
+        whose,
+    } = line;
+    !(*every || *distinct || *member || named_by_each_of.is_some() || !whose.is_empty())
+}
+
 fn read_keyed(text: &str, what: &str) -> Result<(Vec<Step>, String), Vec<String>> {
     match s::parse_from(text) {
         Err(errors) => Err(errors.into_iter().map(|e| e.message).collect()),
         Ok(line) => {
             let mut problems = Vec::new();
-            if line.every
-                || line.distinct
-                || line.member
-                || line.named_by_each_of.is_some()
-                || !line.whose.is_empty()
-            {
+            if !is_plain_path(&line) {
                 problems.push(
                     "a part is a path: \"whose\" and \"named by each of\" can't go in it"
                         .to_string(),
@@ -804,12 +811,7 @@ fn read_id(text: &str) -> Option<(Id, String)> {
         return Some(form);
     }
     let line = s::parse_from(text).ok()?;
-    if line.every
-        || line.distinct
-        || line.member
-        || line.named_by_each_of.is_some()
-        || !line.whose.is_empty()
-    {
+    if !is_plain_path(&line) {
         return None;
     }
     let steps = lower::part_steps(&line.path).ok()?;
