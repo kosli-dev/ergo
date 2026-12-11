@@ -9386,7 +9386,8 @@
           "walk.start"
         ],
         "shown": [
-          "path.not_an_object"
+          "path.not_an_object",
+          "walk.start"
         ],
         "input": [
           {

@@ -6541,6 +6541,7 @@
       {
         "description": "an item without the name fails as absent and is said once",
         "rules": ["message.items", "walk.start", "walk.right.fail"],
+        "shown": ["walk.start"],
         "input": {"teams": [[{"name": "bob", "rows": [{"v": "bob"}]}, {"rows": [{"v": "bob"}]}]]},
         "results": [
           {
@@ -35015,6 +35016,7 @@
       {
         "description": "fails as a whole, naming the subject once",
         "rules": ["walk.start", "message.items"],
+        "shown": ["walk.start"],
         "input": {"things": [[{"owner": "a", "c": {"name": "a"}}]]},
         "results": [
           {

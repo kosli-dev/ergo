@@ -77420,6 +77420,7 @@
       {
         "description": "each item of the part is read",
         "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.inputs", "for.walk"],
+        "shown": ["walk.right.inputs"],
         "input": {"arts": [{"id": "a1", "xs": [{"ys": [{"n": 1}, {"n": 2}]}], "c": [{"z": 1}]}]},
         "results": [
           {

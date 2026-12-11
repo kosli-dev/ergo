@@ -1901,6 +1901,7 @@
           "message.items",
           "sentence.subject.member.elsewhere"
         ],
+        "shown": ["walk.member"],
         "input": {
           "things": [
             {
@@ -2024,6 +2025,7 @@
           "message.items",
           "sentence.path.string"
         ],
+        "shown": ["walk.member"],
         "input": {
           "things": [
             {
@@ -2172,6 +2174,7 @@
         "rules": [
           "walk.member.not_an_object"
         ],
+        "shown": ["walk.member.not_an_object"],
         "input": {
           "things": [
             {
@@ -2837,6 +2840,7 @@
           "walk.member.not_an_object",
           "row.parts"
         ],
+        "shown": ["walk.member.not_an_object"],
         "input": {
           "things": [
             {
@@ -4151,6 +4155,7 @@
           "message.items",
           "row.parts"
         ],
+        "shown": ["walk.member"],
         "input": {
           "things": [
             {
@@ -4495,6 +4500,7 @@
           "row.parts",
           "row.parts.outcome"
         ],
+        "shown": ["walk.member.not_an_object"],
         "input": {
           "things": [
             {
