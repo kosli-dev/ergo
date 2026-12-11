@@ -147,7 +147,7 @@ _subject_to_write := concat("", ["write the name of a subject, like ", _quoted_t
 	is_string(sort(object.keys(data.ergo_subjects))[0])
 } else := "write the name of a subject"
 
-_not_in_subjects(name) := concat("", ["not in subjects: ", _subjects_to_write(sort(object.keys(data.ergo_subjects))), "define ", _quoted_text(name), " under subjects"])
+_not_in_subjects(name) := concat("", ["not in subjects: ", _subjects_to_write(sort([n | some n in object.keys(data.ergo_subjects); is_string(n)])), "define ", _quoted_text(name), " under subjects"])
 
 _subjects_to_write([]) := ""
 
