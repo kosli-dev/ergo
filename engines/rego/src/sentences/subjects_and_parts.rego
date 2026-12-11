@@ -33,7 +33,7 @@ _p_shape_problems(entry) := (_p_unknown_entry_fields(entry) | _p_missing_from(en
 
 _p_unknown_entry_fields(entry) := {concat("", ["unknown field ", _text(f)]) | some f in object.keys(entry); not f in _subject_field_keys}
 
-_p_missing_from(entry) := {`missing from: write a path, like "build.number"` | not "from" in object.keys(entry)}
+_p_missing_from(entry) := {`missing "from": write a path, like "build.number"` | not "from" in object.keys(entry)}
 
 _p_invalid_entry_fields(entry) := {concat("", ["invalid ", f]) | some f in _subject_field_keys; f in object.keys(entry); not is_string(entry[f])}
 
