@@ -786,6 +786,22 @@ fn a_part_written_wrong_is_listed_as_best_it_can_be() {
 }
 
 #[test]
+fn a_part_path_with_distinct_or_member_of_before_it_is_written_wrong() {
+    let problem = "a part is a path: \"whose\" and \"named by each of\" can't go in it";
+    for text in ["distinct xs", "member of ms"] {
+        assert_eq!(
+            read_keyed(text, "from"),
+            Err(vec![format!("from: {problem}")]),
+            "{text}"
+        );
+    }
+    assert_eq!(
+        read_keyed("distinct id", "identified_by"),
+        Err(vec![format!("identified_by: {problem}")])
+    );
+}
+
+#[test]
 fn part_problems_are_listed_under_the_alias() {
     let (_, r) = reading(json!({"r": {"from": "rs", "has": {
         "who": "art whose x exists", "in_params": "$params.x", "blank": " ",
