@@ -18,7 +18,7 @@ const ASSERT_EMPTY: &str = "empty assert: write at least one sentence";
 const ANY_OF_EMPTY: &str = "empty any_of: write at least one option, a name and then its sentences";
 const OPTION_EMPTY: &str = "write at least one sentence";
 const META_NOT_AN_OBJECT: &str = "not an object: write each field's name, with its value after it";
-const PART_FROM_MISSING: &str = "missing from: write a path, like \"build.number\"";
+const PART_FROM_MISSING: &str = "missing \"from\": write a path, like \"build.number\"";
 const SUBJECT_NOT_A_NAME: &str = "empty or not a string";
 const SUBJECTS_NOT_AN_OBJECT: &str =
     "not an object: write each subject's name, with its fields under it";
