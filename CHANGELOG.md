@@ -6,6 +6,7 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 ### Changed
 
+- The compiled module needs about 330 KB of memory before it starts, more than the 5 pages (320 KB) that `@open-policy-agent/opa-wasm` gives when `loadPolicy` gets no memory argument. Give it more, like `{ initial: 16 }`, as [OPA.md](OPA.md) shows. Without it, loading fails with `data segment 4 is out of bounds`.
 - A problem in a `$well_formed` row says what to write and quotes the words of the grammar it names, as spec 0.10 says, like `"distinct" can't go with "every member of"`, and what to write after the subject's name, like `write "pr.k"`. A `meta` that isn't an object, a part without `from`, an empty option of an `any_of` and a `subject` that isn't a name say what to write too. `checks: empty` is now `checks: empty: write at least one check, a name and then a sentence`, a missing `subject` says `missing: write the name of a subject, like "deployment"`, and a typo for it says `not in subjects: write "deployment", or define "deploymnt" under subjects`. A `null` requirement lists what to write for `subject` and `checks`, and any other requirement that isn't an object shows `not an object: write "subject" and "checks" under it` in place of its value. Verdicts don't change. This changes the report of a policy written wrong.
 
 ### Fixed

@@ -94,7 +94,7 @@ const expected = (dir, file) => {
 };
 let ergo;
 const runErgoText = async (inputText, policy, paramsText) => {
-  ergo ??= await opa.loadPolicy(Buffer.from(/wasm: "([^"]+)"/.exec(html)[1], "base64"), undefined, { "time.parse_rfc3339_ns": parseTime });
+  ergo ??= await opa.loadPolicy(Buffer.from(/wasm: "([^"]+)"/.exec(html)[1], "base64"), { initial: 16 }, { "time.parse_rfc3339_ns": parseTime });
   return makeRunner((doc) => ergo.evaluate(doc))(reportDocument(inputText, policy, paramsText));
 };
 let rust;
@@ -253,7 +253,7 @@ test("the Rego Wasm inside the page compiles a policy with ergo.compile, and the
     subjects: { item: { from: "items", identified_by: "id" } },
     requirements: { r: { subject: "item", checks: { big: "n is at least 2" } } },
   };
-  const loaded = await opa.loadPolicy(Buffer.from(/wasm: "([^"]+)"/.exec(html)[1], "base64"), undefined, { "time.parse_rfc3339_ns": parseTime });
+  const loaded = await opa.loadPolicy(Buffer.from(/wasm: "([^"]+)"/.exec(html)[1], "base64"), { initial: 16 }, { "time.parse_rfc3339_ns": parseTime });
   assert.deepEqual(Object.keys(loaded.entrypoints).sort(), ["editor/compile", "editor/report"]);
   const [{ result: compiled }] = loaded.evaluate({ policy }, "editor/compile");
   const input = { items: [{ id: "a", n: 1 }, { id: "b", n: 3 }] };

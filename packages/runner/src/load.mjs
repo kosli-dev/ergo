@@ -44,7 +44,7 @@ export const loadEngines = ({ opaWasm, rustWasm, sentencesWasm }, { opa, rust, s
     }
     let policy;
     try {
-      policy = await opa.loadPolicy(opaWasm, undefined, { "time.parse_rfc3339_ns": parseTime });
+      policy = await opa.loadPolicy(opaWasm, { initial: 16 }, { "time.parse_rfc3339_ns": parseTime });
     } catch (e) {
       failed("opa", e);
       return;

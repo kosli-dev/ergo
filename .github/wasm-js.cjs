@@ -42,7 +42,7 @@ const builtinsOf = (policy) => {
   return Object.keys(JSON.parse(Buffer.from(memory.slice(start, memory.indexOf(0, start))).toString()));
 };
 
-Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 36 }), load(ergoDir)]).then(async ([policy, ergo]) => {
+Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 36 }), load(ergoDir, { initial: 16 })]).then(async ([policy, ergo]) => {
   const outside = builtinsOf(ergo).filter((b) => b !== "time.parse_rfc3339_ns");
   if (outside.length > 0) {
     console.error(`ergo uses built-ins that OPA's Wasm build runs outside the module: ${outside.join(", ")}`);
@@ -132,7 +132,7 @@ Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 36 }), load(ergoDi
     },
   };
   const measure = async (name, policy, rows, matching, budgetMB, params = {}, doc = document) => {
-    const fresh = await load(ergoDir);
+    const fresh = await load(ergoDir, { initial: 16 });
     const report = fresh.evaluate({ document: doc, policy, params }, "entrypoint/report")[0].result;
     const usedMB = (fresh.wasmInstance.exports.opa_heap_ptr_get() - fresh.baseHeapPtr) / 1e6;
     const sound = report.results.length === rows && report.requirements.approved.subjects.matching === matching;
@@ -166,7 +166,7 @@ Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 36 }), load(ergoDi
   const mixedPolicy = { ergo_spec: "v0.10-dev", subjects: { build: { from: "builds", identified_by: "id" } }, requirements: { r: { subject: "build", checks: mixedChecks } } };
   const mixedDoc = { builds: [{ id: "b1", n: 2, kind: "x", tests: [{ kind: "unit", status: "passed", cost: 4, count: 1 }, { kind: "e2e", status: "failed", cost: 9, count: 1 }, { kind: "unit", status: "failed", cost: 6, count: 1 }] }] };
   const mixed = await (async () => {
-    const fresh = await load(ergoDir);
+    const fresh = await load(ergoDir, { initial: 16 });
     try {
       const report = fresh.evaluate({ document: mixedDoc, policy: mixedPolicy, params: {} }, "entrypoint/report")[0].result;
       const usedMB = (fresh.wasmInstance.exports.opa_heap_ptr_get() - fresh.baseHeapPtr) / 1e6;
