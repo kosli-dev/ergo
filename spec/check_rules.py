@@ -37,6 +37,20 @@ for name in allowed:
         problems.append(f"spec/rules-long-allowed.txt: {name} isn't a rule")
     elif not failing[name]:
         problems.append(f"spec/rules-long-allowed.txt: {name} is short and holds no example value now: remove it from the list")
+unconverted = [l.strip() for l in open("spec/rules-unconverted.txt").read().split("\n") if l.strip()]
+out_of_format = {name: ["doesn't start a line of its own"] for name in rules if name not in texts}
+out_of_format.update({name: rule_text.format_problems(text) for name, text in texts.items()})
+for name in sorted(out_of_format):
+    if out_of_format[name] and name not in unconverted:
+        problems.append(f"{rules[name]}: {name} {' and '.join(out_of_format[name])}")
+for name in unconverted:
+    if name not in rules:
+        problems.append(f"spec/rules-unconverted.txt: {name} isn't a rule")
+    elif not out_of_format[name]:
+        problems.append(f"spec/rules-unconverted.txt: {name} is in the format now: remove it from the list")
+for f in docs:
+    for row, word in rule_text.keywords_outside(docs[f]):
+        problems.append(f"{f}:{row}: {word} is outside a rule's statement")
 for line in problems:
     print(line)
 sys.exit(1 if problems else 0)
