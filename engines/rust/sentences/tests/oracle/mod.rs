@@ -2350,6 +2350,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every t.rs whose v equals t.m named by $input.k",
     ),
     ("m named by $params.k", "m named by $params.k"),
+    ("ms named by each of $params.ks", "ms named by each of $params.ks"),
     (
         "things whose x is at least $params.min",
         "things whose x is at least $params.min",
