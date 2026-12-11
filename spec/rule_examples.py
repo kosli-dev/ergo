@@ -11,8 +11,8 @@ FILES = ["semantics.md", "syntax.md"]
 WIDTH = 100
 MOST = 3
 LINE_BREAKS = {ord(c): f"\\u{ord(c):04x}" for c in "\u2028\u2029\u0085"}
-LINE_RULES = ("subjects", "for", "walk", "any_of", "list_items", "message")
-NOTE = "Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, its `for` line and the names of its `any_of` options."
+LINE_RULES = ("subjects", "parts", "for", "walk", "any_of", "list_items", "message")
+NOTE = "Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a part, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, its `for` line and the names of its `any_of` options."
 
 
 def shown_cases(root):

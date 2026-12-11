@@ -128,6 +128,17 @@ class RuleExamplesTest(unittest.TestCase):
             self.assertEqual(run(directory), (0, ""))
             self.assertIn('`from: ts`<br>`identified_by: id`<br>`has: {pl: c, q: {"from": "d"}}`<br>`pl is 1`', read(directory))
 
+    def test_a_rule_about_parts_shows_the_subject_and_its_has_line(self):
+        semantics = SEMANTICS + "\n**[parts.swap]** Fourth rule.\n"
+        policy = {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "id", "has": {"pl": "c"}}}, "requirements": {"r": {"subject": "t", "checks": {"c": "pl is 1"}}}}
+        about = {**CASES[0], "policy": policy, "cases": [{**CASES[0]["cases"][0], "rules": ["parts.swap"], "shown": ["parts.swap"]}]}
+        with tempfile.TemporaryDirectory() as directory:
+            tree(directory, semantics=semantics, cases=[about])
+            self.assertEqual(run(directory), (0, ""))
+            text = read(directory)
+        self.assertIn("`from: ts`<br>`identified_by: id`<br>`has: {pl: c}`<br>`pl is 1`", text)
+        self.assertIn("a part,", text)
+
     def test_a_line_separator_in_the_input_is_written_as_an_escape(self):
         shown = {**CASES[0]["cases"][0], "input": {"ts": [{"id": "t1", "x": "a\u2028b\u2029c\u0085d"}]}}
         with tempfile.TemporaryDirectory() as directory:
