@@ -152,7 +152,7 @@ test_a_part_without_from_says_to_write_a_path if {
 	ergo._p_shape_problems({"identified_by": "id"}) == {`missing "from": write a path, like "build.number"`}
 }
 
-test_a_from_line_problem_quotes_the_words_of_the_grammar_it_names if {
+test_every_and_named_by_and_whose_problems_of_a_from_line_quote_the_words_of_the_grammar if {
 	ergo._s_every_unsupported("n", ergo._from_line("every deployment"), {"deployment": {}}) == {`deployment is a subject: write "deployment whose …" to narrow it, without "every"`}
 	ergo._s_every_unsupported("n", ergo._from_line("every x named by each of $params.p"), {}) == {`"every" can't go with "named by each of": start the from line at a subject to read its names one subject at a time`}
 	ergo._s_every_unsupported("n", ergo._from_line("every p1.p2.p3.p4.p5.p6.p7.p8.p9.p10.p11"), {}) == {`"every" over more than ten steps isn't supported yet`}
