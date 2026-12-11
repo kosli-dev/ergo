@@ -903,6 +903,24 @@ fn a_parent_that_is_not_an_object_belongs_to_the_requirement_of_its_child() {
 }
 
 #[test]
+fn a_child_whose_from_is_written_wrong_names_no_parent_so_the_parents_problem_is_left_out() {
+    for from in [
+        "distinct loan.lines",
+        "every distinct member of loan.lines",
+        "every loan whose ok is true",
+        "every loan.lines whose id is id",
+        "every loan.lines whose id is $foo",
+    ] {
+        let problems = requirement_problems(json!({
+            "loan": "loans",
+            "kid": {"from": from, "identified_by": "id"}
+        }));
+        assert!(problems.contains_key("subjects.kid.from"), "{from}");
+        assert!(!problems.contains_key("subjects.loan"), "{from}");
+    }
+}
+
+#[test]
 fn a_subject_that_narrows_a_parent_that_is_not_an_object_lists_the_parents_problem() {
     let problems = requirement_problems(json!({
         "loan": [1],

@@ -47248,5 +47248,135 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a child subject whose from is written wrong, and whose parent is written wrong too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "loan": "loans",
+        "line": {
+          "from": "distinct loan.lines",
+          "identified_by": "id"
+        },
+        "account": {
+          "from": "accounts",
+          "identified_by": 5
+        },
+        "entry": {
+          "from": "distinct account.entries",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "line",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "b": {
+          "subject": "entry",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "$well_formed lists only the child's from, because a from that can't be read names no parent",
+        "rules": ["subjects.chain.written_wrong", "written_wrong.row"],
+        "input": {
+          "loans": [
+            {
+              "id": "L1",
+              "lines": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ],
+          "accounts": [
+            {
+              "id": "A1",
+              "entries": [
+                {
+                  "id": "e"
+                }
+              ]
+            }
+          ]
+        },
+        "compliant": false,
+        "status": {
+          "a": "not_met",
+          "b": "not_met"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.line.from",
+                "value": [
+                  "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\""
+                ]
+              }
+            ],
+            "message": "subjects.line.from: on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "line"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.entry.from",
+                "value": [
+                  "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\""
+                ]
+              }
+            ],
+            "message": "subjects.entry.from: on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
+            "passed": false,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "entry"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
