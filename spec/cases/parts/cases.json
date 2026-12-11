@@ -12153,11 +12153,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "named by cov reads a part, which isn't supported yet"
+                  "\"named by cov\" reads a part, which isn't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: named by cov reads a part, which isn't supported yet",
+            "message": "checks.c: \"named by cov\" reads a part, which isn't supported yet",
             "passed": false,
             "requirement": "r",
             "subject": {

@@ -199,7 +199,7 @@ fn a_bare_name_after_named_by_is_a_field_step_unless_an_alias_has_the_name() {
 fn named_by_a_part_alias_is_written_wrong() {
     assert_eq!(
         scope().path(&path("m named by cov")).unwrap_err(),
-        ["named by cov reads a part, which isn't supported yet"]
+        ["\"named by cov\" reads a part, which isn't supported yet"]
     );
 }
 

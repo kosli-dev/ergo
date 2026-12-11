@@ -160,6 +160,10 @@ test_a_from_line_problem_quotes_the_words_of_the_grammar_it_names if {
 	ergo._p_path_extras(ergo._from_line("x whose y is 1")) == {`a part is a path: "whose" and "named by each of" can't go in it`}
 }
 
+test_named_by_a_part_quotes_the_words_as_written if {
+	ergo._p_named_by_message("cov", "pr") == `"named by cov" reads a part, which isn't supported yet`
+}
+
 test_a_subject_written_as_a_subject_quotes_it_in_what_to_write if {
 	ergo._s_every_unsupported("n", ergo._from_line(`every "my dep"`), {"my dep": {}}) == {`"my dep" is a subject: write "\"my dep\" whose …" to narrow it, without "every"`}
 }
