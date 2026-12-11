@@ -276,7 +276,7 @@ fn a_long_check_does_not_make_the_reader_slow() {
     let line = parts.join(" and ");
     assert_eq!(
         check_failure(&format!("{line} and empty is 1")),
-        vec!["empty is a word of the grammar: write .empty"]
+        vec!["\"empty\" is a word of the grammar: write \".empty\""]
     );
 }
 
@@ -403,7 +403,7 @@ fn member_of_prints_after_distinct_and_before_the_path() {
 
 #[test]
 fn member_of_with_distinct_is_written_wrong() {
-    let said = vec!["distinct can't go with every member of".to_string()];
+    let said = vec!["\"distinct\" can't go with \"every member of\"".to_string()];
     assert_eq!(problems("every distinct member of xs is 1"), said);
     assert_eq!(problems("count of distinct member of xs is 1"), said);
     assert_eq!(

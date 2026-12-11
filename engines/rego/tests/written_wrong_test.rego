@@ -547,7 +547,7 @@ test_last_of_after_a_parents_name_in_a_from_line_is_written_wrong_and_still_list
 	some row in rows_for(rep, "r", "$well_formed")
 	some entry in row.inputs
 	entry.name == "subjects.k.from"
-	entry.value == [`last of isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"`]
+	entry.value == [`"last of" isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"`]
 }
 
 test_the_largest_position_a_float_holds_exactly_is_well_written if {
@@ -653,18 +653,18 @@ test_a_number_out_of_range_is_written_wrong_without_opa_comparing_it if {
 
 test_forms_ergo_does_not_run_yet_are_written_wrong_as_not_supported_yet if {
 	every pair in [
-		[`every xs is y plus 1`, "count of, sum of and plus after every or some aren't supported yet"],
-		[`t is before y plus 1`, `"is before" can't take a count of, a sum of or a plus`],
-		[`count of xs whose sum of ys is 1 is 2`, "a sum of or a plus in the whose of a count of or a sum of isn't supported yet"],
-		[`count of xs whose n is count of ys plus 1 is 2`, "a sum of or a plus in the whose of a count of or a sum of isn't supported yet"],
-		[`last of xs is 1`, "last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""],
+		[`every xs is y plus 1`, "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"],
+		[`t is before y plus 1`, `"is before" can't take a "count of", a "sum of" or a "plus"`],
+		[`count of xs whose sum of ys is 1 is 2`, "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"],
+		[`count of xs whose n is count of ys plus 1 is 2`, "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"],
+		[`last of xs is 1`, "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""],
 	] {
 		_sentence_problems(pair[0]) == [pair[1]]
 	}
 	_sentence_problems({"assert": []}) == ["empty assert: write at least one sentence"]
 	_sentence_problems({"assert": ["x exists", 1]}) == ["invalid assert"]
 	_sentence_problems({"assert": ["x exists", "y is \"a"]}) == ["line 2: unclosed quote at column 6"]
-	_sentence_problems({"assert": ["x exists", "last of ys is 1"]}) == ["line 2: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""]
+	_sentence_problems({"assert": ["x exists", "last of ys is 1"]}) == ["line 2: \"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""]
 }
 
 test_is_not_null_is_written_wrong_because_it_could_only_fail if {
@@ -706,21 +706,21 @@ test_a_written_value_after_starts_with_that_isnt_text_is_written_wrong_because_i
 }
 
 test_forms_a_walk_cant_take_yet_are_written_wrong if {
-	_sentence_problems(`every xs whose last of ys is 1 is not empty`) == ["last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""]
-	_sentence_problems(`every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11.k12 is 1`) == ["every and some over more than ten steps aren't supported yet"]
+	_sentence_problems(`every xs whose last of ys is 1 is not empty`) == ["\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""]
+	_sentence_problems(`every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11.k12 is 1`) == ["\"every\" and \"some\" over more than ten steps aren't supported yet"]
 }
 
 test_a_walk_of_exactly_ten_steps_walks_its_last_list_and_eleven_is_written_wrong if {
 	doc := {"things": [{"id": "a", "p0": [{"p1": {"p2": {"p3": {"p4": {"p5": {"p6": {"p7": {"p8": {"p9": [""]}}}}}}}}}]}]}
 	_walk_rows({"c": "every p0.p1.p2.p3.p4.p5.p6.p7.p8.p9 is not empty"}, doc, {})[0][2] == "value"
-	_sentence_problems("every p0.p1.p2.p3.p4.p5.p6.p7.p8.p9.p10 is not empty") == ["every and some over more than ten steps aren't supported yet"]
+	_sentence_problems("every p0.p1.p2.p3.p4.p5.p6.p7.p8.p9.p10 is not empty") == ["\"every\" and \"some\" over more than ten steps aren't supported yet"]
 }
 
 test_a_position_is_a_step_of_a_walk_so_ten_steps_with_one_read_and_eleven_are_written_wrong if {
 	doc := {"things": [{"id": "a", "k1": [{"k2": {"k3": {"k4": {"k5": {"k6": {"k7": {"k8": {"k9": [true, false]}}}}}}}}]}, {"id": "b", "k1": [{"k2": {"k3": {"k4": {"k5": {"k6": {"k7": {"k8": {"k9": [false, true]}}}}}}}}]}]}
 	[[r[0], r[2]] | some r in _walk_rows({"c": "every first of k1.k2.k3.k4.k5.k6.k7.k8.k9 is true"}, doc, {})] == [["a", "satisfied"], ["b", "value"]]
 	[[r[0], r[2]] | some r in _walk_rows({"c": "every k1.k2.k3.k4.k5.k6.k7.k8.k9 is true"}, doc, {})] == [["a", "value"], ["b", "value"]]
-	_sentence_problems("every first of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 is true") == ["every and some over more than ten steps aren't supported yet"]
+	_sentence_problems("every first of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 is true") == ["\"every\" and \"some\" over more than ten steps aren't supported yet"]
 }
 
 test_a_count_of_over_more_than_ten_steps_is_written_wrong_inside_a_whose_a_for_line_and_an_any_of if {
@@ -729,7 +729,7 @@ test_a_count_of_over_more_than_ten_steps_is_written_wrong_inside_a_whose_a_for_l
 	_sentence_problems(concat("", ["count of xs whose n is count of ", _eleven, " is 1"])) == _too_long
 	_sentence_problems({"for": "every xs as x", "assert": concat("", ["n is count of ", _eleven])}) == _too_long
 	_sentence_problems({"for": "every xs as x", "assert": [concat("", ["x.n is at least sum of ", _eleven])]}) == _too_long
-	_sentence_problems({"any_of": {"a": concat("", ["n is count of ", _eleven]), "b": "n is 1"}}) == ["option a: every and some over more than ten steps aren't supported yet"]
+	_sentence_problems({"any_of": {"a": concat("", ["n is count of ", _eleven]), "b": "n is 1"}}) == ["option a: \"every\" and \"some\" over more than ten steps aren't supported yet"]
 }
 
 test_a_for_alias_is_a_step_of_a_count_of_on_the_right_so_a_check_that_read_before_is_written_wrong if {
@@ -754,8 +754,8 @@ test_every_straight_on_a_part_of_ten_steps_reads_and_a_part_of_eleven_is_written
 
 test_forms_ergo_does_not_run_yet_are_written_wrong_on_a_for_line_too if {
 	every pair in [
-		["every xs whose last of ys is 1 as x", "last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""],
-		["every b.c.d.e.f.g.h.i.j.k.l.m as x", "every and some over more than ten steps aren't supported yet"],
+		["every xs whose last of ys is 1 as x", "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""],
+		["every b.c.d.e.f.g.h.i.j.k.l.m as x", "\"every\" and \"some\" over more than ten steps aren't supported yet"],
 	] {
 		_sentence_problems({"assert": "x is 1", "for": pair[0]}) == [concat("", ["for: ", pair[1]])]
 	}
@@ -779,10 +779,10 @@ test_the_conditions_of_a_from_keep_the_order_they_were_written_in_past_ten if {
 
 test_a_from_condition_with_if_any_after_some_or_a_whose_of_its_own_is_written_wrong if {
 	_from_problems(_from_report(_releases, {"release": {"from": `releases whose some files.path, if any, matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": [`"if any" can't go with "some"`], "locations": []}]
-	_from_problems(_from_report(_releases, {"release": {"from": `releases whose some files whose kind is "src" matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["a condition after whose can't have a whose of its own"], "locations": []}]
-	_from_problems(_from_report(_releases, {"release": {"from": `releases whose ticket is "ok" and whose every files whose kind is "src" matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["a condition after whose can't have a whose of its own"], "locations": []}]
+	_from_problems(_from_report(_releases, {"release": {"from": `releases whose some files whose kind is "src" matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["a condition after \"whose\" can't have a \"whose\" of its own"], "locations": []}]
+	_from_problems(_from_report(_releases, {"release": {"from": `releases whose ticket is "ok" and whose every files whose kind is "src" matches "x"`}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["a condition after \"whose\" can't have a \"whose\" of its own"], "locations": []}]
 	every line in [`releases whose count of files whose path is "x" is at least 1`, `releases whose sum of files.size whose path is "x" is at least 1`, `releases whose ticket is "ok" and whose count of files whose path is "x" is at least 1`] {
-		_from_problems(_from_report(_releases, {"release": {"from": line}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["a condition after whose can't have a whose of its own"], "locations": []}]
+		_from_problems(_from_report(_releases, {"release": {"from": line}}, {"c": "ticket exists"}, {})) == [{"name": "subjects.release.from", "value": ["a condition after \"whose\" can't have a \"whose\" of its own"], "locations": []}]
 	}
 	_read(`count of files whose path is "x" is at least 1`).assertions[0].where != []
 	_from_problems(_from_report(_releases, {"release": {"from": `releases whose some files.path`}}, {"c": "ticket exists"}, {})) != []
@@ -831,7 +831,7 @@ test_a_chain_keeps_the_problems_of_a_check_written_wrong if {
 }
 
 test_elapsed_is_written_wrong_after_every_or_some_and_in_a_from_line if {
-	msg := "an elapsed time isn't supported yet after every or some, or in a from line"
+	msg := "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line"
 	every check in [
 		"every xs is days elapsed from p to q",
 		"some xs is days elapsed from p to q",
@@ -971,14 +971,14 @@ test_every_way_a_part_can_be_written_wrong_is_named_with_its_alias if {
 	problems["subjects.round.has.extra"] == ["unknown field other"]
 	problems["subjects.round.has.fromnum"] == ["invalid from"]
 	problems["subjects.round.has.idnum"] == ["invalid identified_by"]
-	problems["subjects.round.has.who"] == ["from: a part is a path: whose and named by each of can't go in it"]
-	problems["subjects.round.has.eacha"] == ["from: a part is a path: whose and named by each of can't go in it"]
+	problems["subjects.round.has.who"] == ["from: a part is a path: \"whose\" and \"named by each of\" can't go in it"]
+	problems["subjects.round.has.eacha"] == ["from: a part is a path: \"whose\" and \"named by each of\" can't go in it"]
 	problems["subjects.round.has.cnt"] == ["from: doesn't parse"]
 	problems["subjects.round.has.prm"] == ["from: a part reads inside its subject, so it can't start at $params or $input"]
 	problems["subjects.round.has.inp"] == ["from: a part reads inside its subject, so it can't start at $params or $input"]
 	problems["subjects.round.has.nobare"] == ["from: unknown alias foo"]
 	problems["subjects.round.has.emp"] == ["from: doesn't parse"]
-	problems["subjects.round.has.idbad"] == ["identified_by: a part is a path: whose and named by each of can't go in it"]
+	problems["subjects.round.has.idbad"] == ["identified_by: a part is a path: \"whose\" and \"named by each of\" can't go in it"]
 	problems["subjects.round.has.$dollar"] == ["a name can't start with $"]
 	problems["subjects.round.has.\"with space\""] == ["invalid alias"]
 	problems["subjects.round.has.item"] == ["invalid alias"]
@@ -1078,7 +1078,7 @@ test_a_chained_subject_that_starts_at_its_parents_part_shows_its_from_as_written
 }
 
 test_a_count_of_over_more_than_ten_steps_on_the_right_of_a_from_lines_whose_is_written_wrong if {
-	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _eleven]), "identified_by": "its location"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["every and some over more than ten steps aren't supported yet"], "locations": []}]
+	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _eleven]), "identified_by": "its location"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["\"every\" and \"some\" over more than ten steps aren't supported yet"], "locations": []}]
 	_from_problems(_from_report({"things": []}, {"s": {"from": concat("", ["things whose n is count of ", _ten]), "identified_by": "its location"}}, {"c": "x exists"}, {})) == []
 }
 
@@ -1179,12 +1179,12 @@ test_a_field_called_like_the_subject_is_written_with_a_dot_and_printed_with_one 
 }
 
 test_the_subjects_name_followed_by_brackets_is_written_wrong_but_first_of_and_item_n_of_are_read if {
-	_subject_problems("every xs", {"c": "s[0] is 1"}) == ["s[0]: nothing can follow s, which means the subject: for a field called s, write .s[0]"]
-	_subject_problems("every xs", {"c": "s[1] is 1"}) == ["s[1]: nothing can follow s, which means the subject: for a field called s, write .s[1]"]
-	_subject_problems("every xs", {"c": "every s[0] is 1"}) == ["s[0]: nothing can follow s, which means the subject: for a field called s, write .s[0]"]
-	_subject_problems("every xs", {"c": "count of s[0] is 1"}) == ["s[0]: nothing can follow s, which means the subject: for a field called s, write .s[0]"]
-	_subject_problems("every xs", {"c": "x is s[0]"}) == ["s[0]: nothing can follow s, which means the subject: for a field called s, write .s[0]"]
-	_subject_problems("every xs", {"c": "s[0][1] is 1"}) == ["s[0][1]: nothing can follow s, which means the subject: for a field called s, write .s[0][1]"]
+	_subject_problems("every xs", {"c": "s[0] is 1"}) == ["s[0]: nothing can follow s, which means the subject: for a field called s, write \".s[0]\""]
+	_subject_problems("every xs", {"c": "s[1] is 1"}) == ["s[1]: nothing can follow s, which means the subject: for a field called s, write \".s[1]\""]
+	_subject_problems("every xs", {"c": "every s[0] is 1"}) == ["s[0]: nothing can follow s, which means the subject: for a field called s, write \".s[0]\""]
+	_subject_problems("every xs", {"c": "count of s[0] is 1"}) == ["s[0]: nothing can follow s, which means the subject: for a field called s, write \".s[0]\""]
+	_subject_problems("every xs", {"c": "x is s[0]"}) == ["s[0]: nothing can follow s, which means the subject: for a field called s, write \".s[0]\""]
+	_subject_problems("every xs", {"c": "s[0][1] is 1"}) == ["s[0][1]: nothing can follow s, which means the subject: for a field called s, write \".s[0][1]\""]
 	_subject_has_no_problem("every xs", {"c": `"a b"[0] is 1`})
 	_subject_has_no_problem("every xs", {"c": "first of s is 1"})
 	_subject_has_no_problem("every xs", {"c": "item 2 of s is 1"})
@@ -1291,7 +1291,7 @@ test_a_part_named_like_a_part_of_a_grandparent_is_written_wrong_without_being_a_
 	_part_clash_problems_of(_clash3_subjects({"cap": "ys"}), "leaf") == [{"name": "subjects.leaf.has.cap", "value": ["cap can't be an alias: it's a part of gp"], "locations": []}]
 }
 
-_each_id_problem := [{"name": "subjects.suite.identified_by", "value": ["not allowed with named by each of: the key is the id"], "locations": []}]
+_each_id_problem := [{"name": "subjects.suite.identified_by", "value": ["not allowed with \"named by each of\": the key is the id"], "locations": []}]
 
 test_identified_by_is_written_wrong_on_every_form_of_a_from_line_listed_by_named_by_each_of if {
 	every from in [
@@ -1385,7 +1385,7 @@ test_a_contains_ref_that_meets_a_list_is_in_refs_as_written if {
 }
 
 test_named_by_each_of_a_field_or_a_subject_is_written_wrong_whatever_the_parent_holds if {
-	problem := [{"name": "subjects.k.from", "value": ["named by each of takes a list from $params or $input, so it can't start at a field or a subject"], "locations": []}]
+	problem := [{"name": "subjects.k.from", "value": ["\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"], "locations": []}]
 	some line in ["t named by each of t.keys", "t named by each of keys", "t named by each of .keys", "t named by each of t", "things named by each of t.keys", "t named by each of k.keys"]
 	some doc in [{"things": [{"id": "a", "keys": ["p"], "p": {"x": 1}}]}, {"things": [{"id": "a"}]}, {"things": [{"id": "a", "keys": null}]}, {"things": [{"id": "a", "keys": 3}]}, {"things": []}, {"things": null}, {}]
 	rep := _each_start_report(doc, line)

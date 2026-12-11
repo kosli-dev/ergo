@@ -179,7 +179,7 @@ fn a_for_line_otherwise_fails_as_a_check_does() {
     );
     assert_eq!(
         for_failure("every items whose empty is 1 as i"),
-        vec!["empty is a word of the grammar: write .empty"]
+        vec!["\"empty\" is a word of the grammar: write \".empty\""]
     );
     assert_eq!(
         for_failure("every items whose k is 1 j as i"),

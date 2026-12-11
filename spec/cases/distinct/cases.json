@@ -3114,18 +3114,18 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "distinct goes after every, some, count of or sum of"
+                  "\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "for: distinct goes after every, some, count of or sum of"
+                  "for: \"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\""
                 ]
               }
             ],
-            "message": "checks.a: distinct goes after every, some, count of or sum of; checks.b: for: distinct goes after every, some, count of or sum of",
+            "message": "checks.a: \"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\"; checks.b: for: \"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -3171,11 +3171,11 @@
                 "locations": [],
                 "name": "checks.d",
                 "value": [
-                  "distinct is a word of the grammar: write .distinct"
+                  "\"distinct\" is a word of the grammar: write \".distinct\""
                 ]
               }
             ],
-            "message": "checks.c: doesn't parse; checks.d: distinct is a word of the grammar: write .distinct",
+            "message": "checks.c: doesn't parse; checks.d: \"distinct\" is a word of the grammar: write \".distinct\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -3264,11 +3264,11 @@
                 "locations": [],
                 "name": "subjects.d.from",
                 "value": [
-                  "on a from line, distinct goes after every, like \"every distinct sbom.components\""
+                  "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\""
                 ]
               }
             ],
-            "message": "subjects.d.from: on a from line, distinct goes after every, like \"every distinct sbom.components\"",
+            "message": "subjects.d.from: on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -8044,18 +8044,18 @@
                 "locations": [],
                 "name": "checks.plus",
                 "value": [
-                  "count of, sum of and plus after every or some aren't supported yet"
+                  "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.pluszero",
                 "value": [
-                  "count of, sum of and plus after every or some aren't supported yet"
+                  "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.plus: count of, sum of and plus after every or some aren't supported yet; checks.pluszero: count of, sum of and plus after every or some aren't supported yet",
+            "message": "checks.plus: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet; checks.pluszero: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -8088,18 +8088,18 @@
                 "locations": [],
                 "name": "checks.plus",
                 "value": [
-                  "count of, sum of and plus after every or some aren't supported yet"
+                  "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.pluszero",
                 "value": [
-                  "count of, sum of and plus after every or some aren't supported yet"
+                  "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.plus: count of, sum of and plus after every or some aren't supported yet; checks.pluszero: count of, sum of and plus after every or some aren't supported yet",
+            "message": "checks.plus: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet; checks.pluszero: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -8132,18 +8132,18 @@
                 "locations": [],
                 "name": "checks.plus",
                 "value": [
-                  "count of, sum of and plus after every or some aren't supported yet"
+                  "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.pluszero",
                 "value": [
-                  "count of, sum of and plus after every or some aren't supported yet"
+                  "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.plus: count of, sum of and plus after every or some aren't supported yet; checks.pluszero: count of, sum of and plus after every or some aren't supported yet",
+            "message": "checks.plus: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet; checks.pluszero: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -8176,18 +8176,18 @@
                 "locations": [],
                 "name": "checks.plus",
                 "value": [
-                  "count of, sum of and plus after every or some aren't supported yet"
+                  "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.pluszero",
                 "value": [
-                  "count of, sum of and plus after every or some aren't supported yet"
+                  "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.plus: count of, sum of and plus after every or some aren't supported yet; checks.pluszero: count of, sum of and plus after every or some aren't supported yet",
+            "message": "checks.plus: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet; checks.pluszero: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -8737,11 +8737,11 @@
                 "locations": [],
                 "name": "checks.last",
                 "value": [
-                  "last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
+                  "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
                 ]
               }
             ],
-            "message": "checks.badfor: for: an item ends with \"as\" and a name, like \"every pull_requests as pr\"; checks.last: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\"",
+            "message": "checks.badfor: for: an item ends with \"as\" and a name, like \"every pull_requests as pr\"; checks.last: \"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -9032,7 +9032,7 @@
                 "locations": [],
                 "name": "checks.lastwhose",
                 "value": [
-                  "for: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
+                  "for: \"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
                 ]
               },
               {
@@ -9043,7 +9043,7 @@
                 ]
               }
             ],
-            "message": "checks.badalias: for: every can't be an alias; checks.lastwhose: for: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\"; checks.parse: for: an item ends with \"as\" and a name, like \"every pull_requests as pr\"",
+            "message": "checks.badalias: for: every can't be an alias; checks.lastwhose: for: \"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\"; checks.parse: for: an item ends with \"as\" and a name, like \"every pull_requests as pr\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -9089,18 +9089,18 @@
                 "locations": [],
                 "name": "checks.selfwhose",
                 "value": [
-                  "for: k is compared with itself, because in a whose it's read from the item: to read the subject's k, write s.k"
+                  "for: k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"s.k\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.sorted",
                 "value": [
-                  "for: \"sorted by\" goes after a position, like \"last of\", not after every or some"
+                  "for: \"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""
                 ]
               }
             ],
-            "message": "checks.part: pp can't be an alias: it's a part of s; checks.selfwhose: for: k is compared with itself, because in a whose it's read from the item: to read the subject's k, write s.k; checks.sorted: for: \"sorted by\" goes after a position, like \"last of\", not after every or some",
+            "message": "checks.part: pp can't be an alias: it's a part of s; checks.selfwhose: for: k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"s.k\"; checks.sorted: for: \"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -9146,7 +9146,7 @@
                 "locations": [],
                 "name": "checks.ten",
                 "value": [
-                  "for: every and some over more than ten steps aren't supported yet"
+                  "for: \"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               },
               {
@@ -9157,7 +9157,7 @@
                 ]
               }
             ],
-            "message": "checks.subject: s can't be an alias: it's a subject's name; checks.ten: for: every and some over more than ten steps aren't supported yet; checks.three: for: a for line holds two items at most",
+            "message": "checks.subject: s can't be an alias: it's a subject's name; checks.ten: for: \"every\" and \"some\" over more than ten steps aren't supported yet; checks.three: for: a for line holds two items at most",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -9344,18 +9344,18 @@
                 "locations": [],
                 "name": "checks.misplaced",
                 "value": [
-                  "for: distinct goes after every, some, count of or sum of"
+                  "for: \"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.word",
                 "value": [
-                  "for: distinct is a word of the grammar: write .distinct"
+                  "for: \"distinct\" is a word of the grammar: write \".distinct\""
                 ]
               }
             ],
-            "message": "checks.misplaced: for: distinct goes after every, some, count of or sum of; checks.word: for: distinct is a word of the grammar: write .distinct",
+            "message": "checks.misplaced: for: \"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\"; checks.word: for: \"distinct\" is a word of the grammar: write \".distinct\"",
             "passed": false,
             "requirement": "r",
             "subject": {

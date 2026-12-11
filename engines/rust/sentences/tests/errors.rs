@@ -191,15 +191,15 @@ fn a_bad_escape_in_a_key_is_an_invalid_string() {
 fn a_grammar_word_as_a_first_key_says_to_write_a_dot() {
     assert_eq!(
         failure("empty whose y is 1"),
-        vec!["empty is a word of the grammar: write .empty"]
+        vec!["\"empty\" is a word of the grammar: write \".empty\""]
     );
     assert_eq!(
         failure("x whose y equals empty"),
-        vec!["empty is a word of the grammar: write .empty"]
+        vec!["\"empty\" is a word of the grammar: write \".empty\""]
     );
     assert_eq!(
         failure("x whose y is one of first"),
-        vec!["first is a word of the grammar: write .first"]
+        vec!["\"first\" is a word of the grammar: write \".first\""]
     );
 }
 
@@ -208,8 +208,8 @@ fn several_grammar_words_are_listed_sorted_and_once() {
     assert_eq!(
         failure("x whose some of is 1 and whose count of every is 2 and whose of is 3"),
         vec![
-            "every is a word of the grammar: write .every",
-            "of is a word of the grammar: write .of",
+            "\"every\" is a word of the grammar: write \".every\"",
+            "\"of\" is a word of the grammar: write \".of\"",
         ]
     );
 }
@@ -218,12 +218,12 @@ fn several_grammar_words_are_listed_sorted_and_once() {
 fn a_word_that_is_a_phrase_start_is_still_a_word() {
     assert_eq!(
         failure("not"),
-        vec!["not is a word of the grammar: write .not"]
+        vec!["\"not\" is a word of the grammar: write \".not\""]
     );
-    assert_eq!(failure("a"), vec!["a is a word of the grammar: write .a"]);
+    assert_eq!(failure("a"), vec!["\"a\" is a word of the grammar: write \".a\""]);
     assert_eq!(
         failure("x named by each of in"),
-        vec!["in is a word of the grammar: write .in"]
+        vec!["\"in\" is a word of the grammar: write \".in\""]
     );
 }
 
@@ -245,8 +245,8 @@ fn word_problems_are_listed_in_order() {
     assert_eq!(
         failure("empty whose between.name is 1 and whose y equals x"),
         vec![
-            "between is a word of the grammar: write .between",
-            "empty is a word of the grammar: write .empty",
+            "\"between\" is a word of the grammar: write \".between\"",
+            "\"empty\" is a word of the grammar: write \".empty\"",
         ]
     );
 }
@@ -257,7 +257,7 @@ fn naming_a_key_with_a_word_is_reported() {
         failure("empty named by empty"),
         vec![
             "empty can't be an alias",
-            "empty is a word of the grammar: write .empty",
+            "\"empty\" is a word of the grammar: write \".empty\"",
         ]
     );
 }
@@ -331,7 +331,7 @@ fn an_unknown_name_is_listed_next_to_the_other_problems_of_a_line() {
     assert_eq!(
         failure("x whose empty is $z"),
         vec![
-            "empty is a word of the grammar: write .empty".to_string(),
+            "\"empty\" is a word of the grammar: write \".empty\"".to_string(),
             "unknown name $z".to_string()
         ]
     );
@@ -391,7 +391,7 @@ fn columns_after_every_count_from_the_text_that_follows_it() {
 
 #[test]
 fn a_whose_inside_a_condition_says_a_condition_cannot_have_one() {
-    let message = "a condition after whose can't have a whose of its own";
+    let message = "a condition after \"whose\" can't have a \"whose\" of its own";
     assert_eq!(failure("x whose some l whose m is 1 is 2"), vec![message]);
     assert_eq!(
         failure("x whose count of l whose m is 1 is 2"),
@@ -425,15 +425,15 @@ fn a_line_that_reads_in_no_way_does_not_parse() {
 fn a_condition_after_a_count_with_a_phrase_it_cannot_take_is_reported() {
     assert_eq!(
         failure("x whose count of l exists"),
-        vec!["exists can't follow a count of, a sum of or a plus"]
+        vec!["\"exists\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]
     );
     assert_eq!(
         failure("x whose count of l is empty"),
-        vec!["is empty can't follow a count of, a sum of or a plus"]
+        vec!["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]
     );
     assert_eq!(
         failure("x whose days elapsed from a1 to b1 is one of 1, 2"),
-        vec!["is one of can't follow a count of, a sum of or a plus"]
+        vec!["\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]
     );
 }
 
@@ -456,7 +456,7 @@ fn a_path_that_does_not_parse_has_the_same_messages() {
     assert_eq!(parse_path("$z").unwrap_err(), one("unknown name $z", None));
     assert_eq!(
         parse_path("empty").unwrap_err(),
-        one("empty is a word of the grammar: write .empty", None)
+        one("\"empty\" is a word of the grammar: write \".empty\"", None)
     );
     assert_eq!(
         parse_path("x whose y is 1").unwrap_err()[0].message,
@@ -476,15 +476,15 @@ fn the_error_of_a_path_keeps_every_in_the_text() {
 fn a_line_that_is_only_a_path_names_what_is_wrong_with_the_path_first() {
     assert_eq!(
         check_failure("and"),
-        ["and is a word of the grammar: write .and"]
+        ["\"and\" is a word of the grammar: write \".and\""]
     );
     assert_eq!(
         check_failure("every"),
-        ["every is a word of the grammar: write .every"]
+        ["\"every\" is a word of the grammar: write \".every\""]
     );
     assert_eq!(
         check_failure("whose"),
-        ["whose is a word of the grammar: write .whose"]
+        ["\"whose\" is a word of the grammar: write \".whose\""]
     );
     assert_eq!(
         check_failure("x named by between"),

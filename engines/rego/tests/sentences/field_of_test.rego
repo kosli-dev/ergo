@@ -102,7 +102,7 @@ test_a_sum_of_terms_that_starts_with_a_number_prints_with_no_field_in_front_of_a
 	ergo._s_check_text(ergo._sentence(`2 plus x is 3`)) == `2 plus x is 3`
 }
 
-_that_of := "a that in front of the list can't have of on its right side: put the list on a for line"
+_that_of := "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line"
 
 test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 	every text in [
@@ -125,7 +125,7 @@ test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 }
 
 test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong if {
-	ergo._sentence(`sum of seconds of tests whose kind is "unit" is at most 15`) == {"problems": ["seconds is a word of the grammar: write .seconds"]}
+	ergo._sentence(`sum of seconds of tests whose kind is "unit" is at most 15`) == {"problems": ["\"seconds\" is a word of the grammar: write \".seconds\""]}
 }
 
 test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong_without_whose_too if {
@@ -318,7 +318,7 @@ test_a_field_in_front_of_a_list_with_a_whose_counts_the_steps_of_the_list_and_th
 		`some k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1`,
 		`every m of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 whose kind is "unit" is 1`,
 	] {
-		ergo._s_unsupported(ergo._sentence(text)) == {"every and some over more than ten steps aren't supported yet"}
+		ergo._s_unsupported(ergo._sentence(text)) == {"\"every\" and \"some\" over more than ten steps aren't supported yet"}
 	}
 	every text in [
 		`count of k1.k2.k3.k4.k5.k6.k7.k8.k9 of tests whose kind is "unit" is 1`,
@@ -334,7 +334,7 @@ test_a_plus_in_the_that_of_a_tally_of_a_field_in_front_of_a_list_is_not_supporte
 		[`count of m that is n plus 1 of tests whose kind is "unit" is 1`, `count of tests.m that is n plus 1 is 1`],
 		[`sum of m that is $params.q plus 1 of tests whose kind is "unit" is 1`, `sum of tests.m that is $params.q plus 1 is 1`],
 	] {
-		ergo._s_unsupported(ergo._sentence(pair[0])) == {"a sum of or a plus in the whose of a count of or a sum of isn't supported yet"}
+		ergo._s_unsupported(ergo._sentence(pair[0])) == {"a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"}
 		ergo._s_unsupported(ergo._sentence(pair[0])) == ergo._s_unsupported(ergo._sentence(pair[1]))
 	}
 	ergo._s_unsupported(ergo._sentence(`count of m that is days elapsed from x to y of tests whose kind is "unit" is 1`)) == set()
@@ -368,7 +368,7 @@ test_a_pick_with_no_whose_after_the_list_still_doesnt_parse if {
 }
 
 test_a_pick_of_a_list_with_a_whose_and_no_field_still_says_where_the_whose_goes if {
-	ergo._sentence(`first of tests whose kind is "unit" exists`) == {"problems": ["a whose goes after every, some, count of or sum of"]}
+	ergo._sentence(`first of tests whose kind is "unit" exists`) == {"problems": ["a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\""]}
 }
 
 test_item_0_in_front_of_a_field_of_a_list_with_a_whose_still_doesnt_parse if {

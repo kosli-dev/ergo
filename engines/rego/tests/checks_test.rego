@@ -789,7 +789,7 @@ test_a_number_with_trailing_zeros_is_added_exactly if {
 
 test_a_between_does_not_make_an_and_a_bare_condition if {
 	_read(`every ws that is between 1 and 3 ends with`) == {"problems": ["doesn't parse"]}
-	_read(`every ws that is between 1 and 3 and ends with ends with`) == {"problems": ["a condition after and starts with whose or that"]}
+	_read(`every ws that is between 1 and 3 and ends with ends with`) == {"problems": ["a condition after \"and\" starts with \"whose\" or \"that\""]}
 	_read(`every ws that is "a and b" ends`) == {"problems": ["doesn't parse"]}
 }
 

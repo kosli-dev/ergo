@@ -611,7 +611,7 @@ test_a_pick_prints_as_written if {
 
 test_last_of_in_a_sentence_points_to_the_for_line if {
 	every text in ["last of xs is 1", "item 2 from last of xs is 1"] {
-		_sentence_problems({"assert": text}) == [`last of isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"`]
+		_sentence_problems({"assert": text}) == [`"last of" isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"`]
 	}
 }
 

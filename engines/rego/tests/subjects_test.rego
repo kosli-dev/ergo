@@ -545,6 +545,6 @@ test_the_subjects_name_in_a_plus_term_reads_the_subject_on_either_side if {
 }
 
 test_nothing_can_follow_a_subjects_name_in_an_any_of_option if {
-	_subject_problems("every xs", {"c": {"any_of": {"a": "s.name is 1", "b": "x exists"}}}) == ["option a: s.name: nothing can follow s, which means the subject: for a field called s, write .s.name"]
-	_subject_problems("every xs", {"c": {"any_of": {"a": ["x exists", "s.name is 1"], "b": "x exists"}}}) == ["option a: s.name: nothing can follow s, which means the subject: for a field called s, write .s.name"]
+	_subject_problems("every xs", {"c": {"any_of": {"a": "s.name is 1", "b": "x exists"}}}) == ["option a: s.name: nothing can follow s, which means the subject: for a field called s, write \".s.name\""]
+	_subject_problems("every xs", {"c": {"any_of": {"a": ["x exists", "s.name is 1"], "b": "x exists"}}}) == ["option a: s.name: nothing can follow s, which means the subject: for a field called s, write \".s.name\""]
 }

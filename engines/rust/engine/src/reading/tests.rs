@@ -388,9 +388,52 @@ fn every_reads_a_list_in_each_parent_but_never_stands_for_the_subject_itself() {
     for name in ["q", "w"] {
         assert_eq!(
             texts(&r, name, &format!("subjects.{name}.from")),
-            ["art is a subject: write art whose \u{2026} to narrow it, without every"]
+            ["art is a subject: write \"art whose \u{2026}\" to narrow it, without \"every\""]
         );
     }
+}
+
+#[test]
+fn a_from_line_problem_quotes_the_words_of_the_grammar_it_names() {
+    for (from, problem) in [
+        (
+            "x.a named by each of y.keys",
+            "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
+        ),
+        (
+            "distinct sbom.components",
+            "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
+        ),
+        (
+            "member of record.evidence",
+            "on a from line, \"member of\" goes after \"every\", like \"every member of record.evidence\"",
+        ),
+        (
+            "every p1.p2.p3.p4.p5.p6.p7.p8.p9.p10.p11",
+            "\"every\" over more than ten steps isn't supported yet",
+        ),
+    ] {
+        let (_, r) = reading(json!({ "s": { "from": from } }));
+        let found = texts(&r, "s", "subjects.s.from");
+        assert!(
+            found.iter().any(|text| text == problem),
+            "{from:?} gave {found:?}, not {problem:?}"
+        );
+    }
+}
+
+#[test]
+fn a_subject_with_a_space_in_its_name_is_quoted_inside_what_to_write() {
+    let (_, r) = reading(json!({
+        "my art": {"from": "arts"},
+        "q": {"from": "every \"my art\""}
+    }));
+    assert_eq!(
+        texts(&r, "q", "subjects.q.from"),
+        [
+            "\"my art\" is a subject: write \"\\\"my art\\\" whose \u{2026}\" to narrow it, without \"every\""
+        ]
+    );
 }
 
 #[test]
@@ -442,16 +485,16 @@ fn member_of_goes_after_every_and_never_with_distinct_or_named_by_each_of() {
     }));
     assert_eq!(
         texts(&r, "a", "subjects.a.from"),
-        [r#"on a from line, member of goes after every, like "every member of record.evidence""#]
+        [r#"on a from line, "member of" goes after "every", like "every member of record.evidence""#]
     );
     assert_eq!(
         texts(&r, "b", "subjects.b.from"),
-        ["distinct can't go with every member of"]
+        ["\"distinct\" can't go with \"every member of\""]
     );
     assert_eq!(
         texts(&r, "c", "subjects.c.from"),
         [
-            "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+            "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
         ]
     );
 }
@@ -462,7 +505,7 @@ fn every_cannot_go_with_named_by_each_of() {
     assert_eq!(
         texts(&r, "s", "subjects.s.from"),
         [
-            "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+            "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
         ]
     );
 }
@@ -508,7 +551,7 @@ fn every_takes_ten_steps_and_an_eleventh_is_written_wrong() {
     let (_, over) = reading(json!({"s": {"from": "every art.b.c.d.e.f.g.h.i.j.k"}}));
     assert_eq!(
         texts(&over, "s", "subjects.s.from"),
-        ["every over more than ten steps isn't supported yet"]
+        ["\"every\" over more than ten steps isn't supported yet"]
     );
     let (_, input) = reading(json!({"s": {"from": "every $input.art.b.c.d.e.f.g.h.i.j"}}));
     assert!(input.lowered("s").is_some());
@@ -749,7 +792,7 @@ fn part_problems_are_listed_under_the_alias() {
     let problems = &r.infos["r"].problems;
     assert_eq!(
         problems["subjects.r.has.who"].iter().collect::<Vec<_>>(),
-        ["from: a part is a path: whose and named by each of can't go in it"]
+        ["from: a part is a path: \"whose\" and \"named by each of\" can't go in it"]
     );
     assert!(
         problems["subjects.r.has.in_params"].contains(

@@ -3190,11 +3190,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               }
             ],
-            "message": "checks.c: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name",
+            "message": "checks.c: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"",
             "passed": false,
             "requirement": "allowed",
             "subject": {
@@ -3233,11 +3233,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "region.\"x y\": nothing can follow region, which means the subject: for a field called region, write .region.\"x y\""
+                  "region.\"x y\": nothing can follow region, which means the subject: for a field called region, write \".region.\\\"x y\\\"\""
                 ]
               }
             ],
-            "message": "checks.c: region.\"x y\": nothing can follow region, which means the subject: for a field called region, write .region.\"x y\"",
+            "message": "checks.c: region.\"x y\": nothing can follow region, which means the subject: for a field called region, write \".region.\\\"x y\\\"\"",
             "passed": false,
             "requirement": "allowed",
             "subject": {
@@ -3276,11 +3276,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "region named by $params.k: nothing can follow region, which means the subject: for a field called region, write .region named by $params.k"
+                  "region named by $params.k: nothing can follow region, which means the subject: for a field called region, write \".region named by $params.k\""
                 ]
               }
             ],
-            "message": "checks.c: region named by $params.k: nothing can follow region, which means the subject: for a field called region, write .region named by $params.k",
+            "message": "checks.c: region named by $params.k: nothing can follow region, which means the subject: for a field called region, write \".region named by $params.k\"",
             "passed": false,
             "requirement": "allowed",
             "subject": {
@@ -3990,11 +3990,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "first of region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "first of region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               }
             ],
-            "message": "checks.c: first of region.name: nothing can follow region, which means the subject: for a field called region, write .region.name",
+            "message": "checks.c: first of region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"",
             "passed": false,
             "requirement": "allowed",
             "subject": {
@@ -4033,11 +4033,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "region[0].name: nothing can follow region, which means the subject: for a field called region, write .region[0].name"
+                  "region[0].name: nothing can follow region, which means the subject: for a field called region, write \".region[0].name\""
                 ]
               }
             ],
-            "message": "checks.c: region[0].name: nothing can follow region, which means the subject: for a field called region, write .region[0].name",
+            "message": "checks.c: region[0].name: nothing can follow region, which means the subject: for a field called region, write \".region[0].name\"",
             "passed": false,
             "requirement": "allowed",
             "subject": {
@@ -6851,81 +6851,81 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "region.\"x y\": nothing can follow region, which means the subject: for a field called region, write .region.\"x y\""
+                  "region.\"x y\": nothing can follow region, which means the subject: for a field called region, write \".region.\\\"x y\\\"\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "region named by $params.k: nothing can follow region, which means the subject: for a field called region, write .region named by $params.k"
+                  "region named by $params.k: nothing can follow region, which means the subject: for a field called region, write \".region named by $params.k\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.d",
                 "value": [
-                  "region.items: nothing can follow region, which means the subject: for a field called region, write .region.items"
+                  "region.items: nothing can follow region, which means the subject: for a field called region, write \".region.items\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.e",
                 "value": [
-                  "region.items: nothing can follow region, which means the subject: for a field called region, write .region.items"
+                  "region.items: nothing can follow region, which means the subject: for a field called region, write \".region.items\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.f",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.g",
                 "value": [
-                  "region.n: nothing can follow region, which means the subject: for a field called region, write .region.n"
+                  "region.n: nothing can follow region, which means the subject: for a field called region, write \".region.n\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.h",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.i",
                 "value": [
-                  "first of region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "first of region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.j",
                 "value": [
-                  "region[0].name: nothing can follow region, which means the subject: for a field called region, write .region[0].name"
+                  "region[0].name: nothing can follow region, which means the subject: for a field called region, write \".region[0].name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.k",
                 "value": [
-                  "a is a word of the grammar: write .a"
+                  "\"a\" is a word of the grammar: write \".a\""
                 ]
               }
             ],
-            "message": "checks.a: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name; checks.b: region.\"x y\": nothing can follow region, which means the subject: for a field called region, write .region.\"x y\"; checks.c: region named by $params.k: nothing can follow region, which means the subject: for a field called region, write .region named by $params.k; checks.d: region.items: nothing can follow region, which means the subject: for a field called region, write .region.items; checks.e: region.items: nothing can follow region, which means the subject: for a field called region, write .region.items; checks.f: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name; checks.g: region.n: nothing can follow region, which means the subject: for a field called region, write .region.n; checks.h: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name; checks.i: first of region.name: nothing can follow region, which means the subject: for a field called region, write .region.name; checks.j: region[0].name: nothing can follow region, which means the subject: for a field called region, write .region[0].name; checks.k: a is a word of the grammar: write .a",
+            "message": "checks.a: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"; checks.b: region.\"x y\": nothing can follow region, which means the subject: for a field called region, write \".region.\\\"x y\\\"\"; checks.c: region named by $params.k: nothing can follow region, which means the subject: for a field called region, write \".region named by $params.k\"; checks.d: region.items: nothing can follow region, which means the subject: for a field called region, write \".region.items\"; checks.e: region.items: nothing can follow region, which means the subject: for a field called region, write \".region.items\"; checks.f: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"; checks.g: region.n: nothing can follow region, which means the subject: for a field called region, write \".region.n\"; checks.h: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"; checks.i: first of region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"; checks.j: region[0].name: nothing can follow region, which means the subject: for a field called region, write \".region[0].name\"; checks.k: \"a\" is a word of the grammar: write \".a\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -6964,25 +6964,25 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "region[0].name: nothing can follow region, which means the subject: for a field called region, write .region[0].name"
+                  "region[0].name: nothing can follow region, which means the subject: for a field called region, write \".region[0].name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               }
             ],
-            "message": "checks.a: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name; checks.b: region[0].name: nothing can follow region, which means the subject: for a field called region, write .region[0].name; checks.c: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name",
+            "message": "checks.a: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"; checks.b: region[0].name: nothing can follow region, which means the subject: for a field called region, write \".region[0].name\"; checks.c: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -7330,12 +7330,12 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "option a: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name",
-                  "option b: region.x: nothing can follow region, which means the subject: for a field called region, write .region.x"
+                  "option a: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"",
+                  "option b: region.x: nothing can follow region, which means the subject: for a field called region, write \".region.x\""
                 ]
               }
             ],
-            "message": "checks.c: option a: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name; checks.c: option b: region.x: nothing can follow region, which means the subject: for a field called region, write .region.x",
+            "message": "checks.c: option a: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"; checks.c: option b: region.x: nothing can follow region, which means the subject: for a field called region, write \".region.x\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -7374,25 +7374,25 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "region.items: nothing can follow region, which means the subject: for a field called region, write .region.items"
+                  "region.items: nothing can follow region, which means the subject: for a field called region, write \".region.items\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               }
             ],
-            "message": "checks.a: region.items: nothing can follow region, which means the subject: for a field called region, write .region.items; checks.b: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name; checks.c: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name",
+            "message": "checks.a: region.items: nothing can follow region, which means the subject: for a field called region, write \".region.items\"; checks.b: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"; checks.c: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -7431,32 +7431,32 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "region.name: nothing can follow region, which means the subject: for a field called region, write .region.name"
+                  "region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "region.names: nothing can follow region, which means the subject: for a field called region, write .region.names"
+                  "region.names: nothing can follow region, which means the subject: for a field called region, write \".region.names\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "region.n: nothing can follow region, which means the subject: for a field called region, write .region.n"
+                  "region.n: nothing can follow region, which means the subject: for a field called region, write \".region.n\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.d",
                 "value": [
-                  "region[0].y: nothing can follow region, which means the subject: for a field called region, write .region[0].y"
+                  "region[0].y: nothing can follow region, which means the subject: for a field called region, write \".region[0].y\""
                 ]
               }
             ],
-            "message": "checks.a: region.name: nothing can follow region, which means the subject: for a field called region, write .region.name; checks.b: region.names: nothing can follow region, which means the subject: for a field called region, write .region.names; checks.c: region.n: nothing can follow region, which means the subject: for a field called region, write .region.n; checks.d: region[0].y: nothing can follow region, which means the subject: for a field called region, write .region[0].y",
+            "message": "checks.a: region.name: nothing can follow region, which means the subject: for a field called region, write \".region.name\"; checks.b: region.names: nothing can follow region, which means the subject: for a field called region, write \".region.names\"; checks.c: region.n: nothing can follow region, which means the subject: for a field called region, write \".region.n\"; checks.d: region[0].y: nothing can follow region, which means the subject: for a field called region, write \".region[0].y\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -8447,11 +8447,11 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "it.name: nothing can follow it, which means the subject: for a field called it, write .it.name"
+                  "it.name: nothing can follow it, which means the subject: for a field called it, write \".it.name\""
                 ]
               }
             ],
-            "message": "checks.a: it.name: nothing can follow it, which means the subject: for a field called it, write .it.name",
+            "message": "checks.a: it.name: nothing can follow it, which means the subject: for a field called it, write \".it.name\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -10699,11 +10699,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"item\".name: nothing can follow item, which means the subject: for a field called item, write .item.name"
+                  "\"item\".name: nothing can follow item, which means the subject: for a field called item, write \".item.name\""
                 ]
               }
             ],
-            "message": "checks.c: \"item\".name: nothing can follow item, which means the subject: for a field called item, write .item.name",
+            "message": "checks.c: \"item\".name: nothing can follow item, which means the subject: for a field called item, write \".item.name\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -10742,11 +10742,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "first of \"item\".name: nothing can follow item, which means the subject: for a field called item, write .item.name"
+                  "first of \"item\".name: nothing can follow item, which means the subject: for a field called item, write \".item.name\""
                 ]
               }
             ],
-            "message": "checks.c: first of \"item\".name: nothing can follow item, which means the subject: for a field called item, write .item.name",
+            "message": "checks.c: first of \"item\".name: nothing can follow item, which means the subject: for a field called item, write \".item.name\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -10785,11 +10785,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"item\".x: nothing can follow item, which means the subject: for a field called item, write .item.x"
+                  "\"item\".x: nothing can follow item, which means the subject: for a field called item, write \".item.x\""
                 ]
               }
             ],
-            "message": "checks.c: \"item\".x: nothing can follow item, which means the subject: for a field called item, write .item.x",
+            "message": "checks.c: \"item\".x: nothing can follow item, which means the subject: for a field called item, write \".item.x\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -10828,11 +10828,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"item\"[0].x: nothing can follow item, which means the subject: for a field called item, write .item[0].x"
+                  "\"item\"[0].x: nothing can follow item, which means the subject: for a field called item, write \".item[0].x\""
                 ]
               }
             ],
-            "message": "checks.c: \"item\"[0].x: nothing can follow item, which means the subject: for a field called item, write .item[0].x",
+            "message": "checks.c: \"item\"[0].x: nothing can follow item, which means the subject: for a field called item, write \".item[0].x\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -10871,11 +10871,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"item\".xs: nothing can follow item, which means the subject: for a field called item, write .item.xs"
+                  "\"item\".xs: nothing can follow item, which means the subject: for a field called item, write \".item.xs\""
                 ]
               }
             ],
-            "message": "checks.c: \"item\".xs: nothing can follow item, which means the subject: for a field called item, write .item.xs",
+            "message": "checks.c: \"item\".xs: nothing can follow item, which means the subject: for a field called item, write \".item.xs\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -10914,12 +10914,12 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "option a: \"item\".name: nothing can follow item, which means the subject: for a field called item, write .item.name",
-                  "option b: \"item\".name: nothing can follow item, which means the subject: for a field called item, write .item.name"
+                  "option a: \"item\".name: nothing can follow item, which means the subject: for a field called item, write \".item.name\"",
+                  "option b: \"item\".name: nothing can follow item, which means the subject: for a field called item, write \".item.name\""
                 ]
               }
             ],
-            "message": "checks.c: option a: \"item\".name: nothing can follow item, which means the subject: for a field called item, write .item.name; checks.c: option b: \"item\".name: nothing can follow item, which means the subject: for a field called item, write .item.name",
+            "message": "checks.c: option a: \"item\".name: nothing can follow item, which means the subject: for a field called item, write \".item.name\"; checks.c: option b: \"item\".name: nothing can follow item, which means the subject: for a field called item, write \".item.name\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -13136,11 +13136,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"a<b\".x: nothing can follow a<b, which means the subject: for a field called a<b, write .\"a<b\".x"
+                  "\"a<b\".x: nothing can follow a<b, which means the subject: for a field called a<b, write \".\\\"a<b\\\".x\""
                 ]
               }
             ],
-            "message": "checks.c: \"a<b\".x: nothing can follow a<b, which means the subject: for a field called a<b, write .\"a<b\".x",
+            "message": "checks.c: \"a<b\".x: nothing can follow a<b, which means the subject: for a field called a<b, write \".\\\"a<b\\\".x\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -13298,11 +13298,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"a\\\"b\".x: nothing can follow a\"b, which means the subject: for a field called a\"b, write .\"a\\\"b\".x"
+                  "\"a\\\"b\".x: nothing can follow a\"b, which means the subject: for a field called a\"b, write \".\\\"a\\\\\\\"b\\\".x\""
                 ]
               }
             ],
-            "message": "checks.c: \"a\\\"b\".x: nothing can follow a\"b, which means the subject: for a field called a\"b, write .\"a\\\"b\".x",
+            "message": "checks.c: \"a\\\"b\".x: nothing can follow a\"b, which means the subject: for a field called a\"b, write \".\\\"a\\\\\\\"b\\\".x\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -13460,11 +13460,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"a\\\\b\".x: nothing can follow a\\b, which means the subject: for a field called a\\b, write .\"a\\\\b\".x"
+                  "\"a\\\\b\".x: nothing can follow a\\b, which means the subject: for a field called a\\b, write \".\\\"a\\\\\\\\b\\\".x\""
                 ]
               }
             ],
-            "message": "checks.c: \"a\\\\b\".x: nothing can follow a\\b, which means the subject: for a field called a\\b, write .\"a\\\\b\".x",
+            "message": "checks.c: \"a\\\\b\".x: nothing can follow a\\b, which means the subject: for a field called a\\b, write \".\\\"a\\\\\\\\b\\\".x\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -13622,67 +13622,67 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "rel[1]: nothing can follow rel, which means the subject: for a field called rel, write .rel[1]"
+                  "rel[1]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[1]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "rel[0].k: nothing can follow rel, which means the subject: for a field called rel, write .rel[0].k"
+                  "rel[0].k: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0].k\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.d",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.e",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.f",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.g",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.h",
                 "value": [
-                  "rel[0][1]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0][1]"
+                  "rel[0][1]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0][1]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.i",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               }
             ],
-            "message": "checks.a: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.b: rel[1]: nothing can follow rel, which means the subject: for a field called rel, write .rel[1]; checks.c: rel[0].k: nothing can follow rel, which means the subject: for a field called rel, write .rel[0].k; checks.d: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.e: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.f: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.g: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.h: rel[0][1]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0][1]; checks.i: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]",
+            "message": "checks.a: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.b: rel[1]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[1]\"; checks.c: rel[0].k: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0].k\"; checks.d: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.e: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.f: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.g: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.h: rel[0][1]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0][1]\"; checks.i: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -13715,67 +13715,67 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "rel[1]: nothing can follow rel, which means the subject: for a field called rel, write .rel[1]"
+                  "rel[1]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[1]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "rel[0].k: nothing can follow rel, which means the subject: for a field called rel, write .rel[0].k"
+                  "rel[0].k: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0].k\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.d",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.e",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.f",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.g",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.h",
                 "value": [
-                  "rel[0][1]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0][1]"
+                  "rel[0][1]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0][1]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.i",
                 "value": [
-                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]"
+                  "rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\""
                 ]
               }
             ],
-            "message": "checks.a: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.b: rel[1]: nothing can follow rel, which means the subject: for a field called rel, write .rel[1]; checks.c: rel[0].k: nothing can follow rel, which means the subject: for a field called rel, write .rel[0].k; checks.d: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.e: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.f: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.g: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]; checks.h: rel[0][1]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0][1]; checks.i: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write .rel[0]",
+            "message": "checks.a: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.b: rel[1]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[1]\"; checks.c: rel[0].k: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0].k\"; checks.d: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.e: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.f: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.g: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"; checks.h: rel[0][1]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0][1]\"; checks.i: rel[0]: nothing can follow rel, which means the subject: for a field called rel, write \".rel[0]\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -13958,7 +13958,7 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "\"my rel\"[0]: nothing can follow my rel, which means the subject: for a field called my rel, write .\"my rel\"[0]"
+                  "\"my rel\"[0]: nothing can follow my rel, which means the subject: for a field called my rel, write \".\\\"my rel\\\"[0]\""
                 ]
               },
               {
@@ -13969,7 +13969,7 @@
                 ]
               }
             ],
-            "message": "checks.a: \"my rel\"[0]: nothing can follow my rel, which means the subject: for a field called my rel, write .\"my rel\"[0]; checks.b: doesn't parse",
+            "message": "checks.a: \"my rel\"[0]: nothing can follow my rel, which means the subject: for a field called my rel, write \".\\\"my rel\\\"[0]\"; checks.b: doesn't parse",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -14008,18 +14008,18 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "\"a b\"[0]: nothing can follow a b, which means the subject: for a field called a b, write .\"a b\"[0]"
+                  "\"a b\"[0]: nothing can follow a b, which means the subject: for a field called a b, write \".\\\"a b\\\"[0]\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"a b\"[0].k: nothing can follow a b, which means the subject: for a field called a b, write .\"a b\"[0].k"
+                  "\"a b\"[0].k: nothing can follow a b, which means the subject: for a field called a b, write \".\\\"a b\\\"[0].k\""
                 ]
               }
             ],
-            "message": "checks.a: \"a b\"[0]: nothing can follow a b, which means the subject: for a field called a b, write .\"a b\"[0]; checks.c: \"a b\"[0].k: nothing can follow a b, which means the subject: for a field called a b, write .\"a b\"[0].k",
+            "message": "checks.a: \"a b\"[0]: nothing can follow a b, which means the subject: for a field called a b, write \".\\\"a b\\\"[0]\"; checks.c: \"a b\"[0].k: nothing can follow a b, which means the subject: for a field called a b, write \".\\\"a b\\\"[0].k\"",
             "passed": false,
             "requirement": "r",
             "subject": {

@@ -28,7 +28,7 @@ fn the_same_line_ending_in_an_error_is_rejected_within_five_seconds() {
     line.push_str(" and whose empty is 1");
     assert_eq!(
         within_seconds(5, || failure(&line)),
-        vec!["empty is a word of the grammar: write .empty"]
+        vec!["\"empty\" is a word of the grammar: write \".empty\""]
     );
 }
 

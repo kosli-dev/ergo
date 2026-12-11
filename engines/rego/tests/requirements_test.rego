@@ -761,5 +761,5 @@ test_a_field_compared_with_itself_in_a_requirement_without_a_subject_gives_no_ad
 	r.check == "$well_formed"
 	some i in r.inputs
 	i.name == "checks.c"
-	i.value == ["x is compared with itself, because in a whose it's read from the item"]
+	i.value == ["x is compared with itself, because in a \"whose\" it's read from the item"]
 }

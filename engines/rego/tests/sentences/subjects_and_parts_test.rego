@@ -29,15 +29,15 @@ test_every_member_of_a_subjects_name_is_a_child_and_never_narrows_it if {
 }
 
 test_member_of_goes_after_every_and_never_with_distinct if {
-	ergo._s_every_unsupported("a", {"member": true, "path": {"steps": ["x"]}}, {}) == {`on a from line, member of goes after every, like "every member of record.evidence"`}
-	ergo._s_every_unsupported("b", {"every": true, "distinct": true, "member": true, "path": {"steps": ["x"]}}, {}) == {"distinct can't go with every member of"}
+	ergo._s_every_unsupported("a", {"member": true, "path": {"steps": ["x"]}}, {}) == {`on a from line, "member of" goes after "every", like "every member of record.evidence"`}
+	ergo._s_every_unsupported("b", {"every": true, "distinct": true, "member": true, "path": {"steps": ["x"]}}, {}) == {"\"distinct\" can't go with \"every member of\""}
 }
 
 test_distinct_member_of_without_every_says_each_of_its_three_problems if {
 	ergo._s_every_unsupported("a", {"distinct": true, "member": true, "path": {"steps": ["x"]}}, {}) == {
-		"distinct can't go with every member of",
-		`on a from line, distinct goes after every, like "every distinct sbom.components"`,
-		`on a from line, member of goes after every, like "every member of record.evidence"`,
+		"\"distinct\" can't go with \"every member of\"",
+		`on a from line, "distinct" goes after "every", like "every distinct sbom.components"`,
+		`on a from line, "member of" goes after "every", like "every member of record.evidence"`,
 	}
 }
 
@@ -63,7 +63,7 @@ test_its_location_and_its_value_need_no_list if {
 
 test_a_form_on_a_keyed_subject_has_only_the_keyed_problem if {
 	every id in ["its location", "its position", "its value"] {
-		_id_problems("art.suites named by each of $params.names", id) == ["not allowed with named by each of: the key is the id"]
+		_id_problems("art.suites named by each of $params.names", id) == ["not allowed with \"named by each of\": the key is the id"]
 	}
 }
 
@@ -150,4 +150,21 @@ test_has_that_is_not_an_object_says_what_to_write if {
 
 test_a_part_without_from_says_to_write_a_path if {
 	ergo._p_shape_problems({"identified_by": "id"}) == {`missing from: write a path, like "build.number"`}
+}
+
+test_a_from_line_problem_quotes_the_words_of_the_grammar_it_names if {
+	ergo._s_every_unsupported("n", ergo._from_line("every deployment"), {"deployment": {}}) == {`deployment is a subject: write "deployment whose …" to narrow it, without "every"`}
+	ergo._s_every_unsupported("n", ergo._from_line("every x named by each of $params.p"), {}) == {`"every" can't go with "named by each of": start the from line at a subject to read its names one subject at a time`}
+	ergo._s_every_unsupported("n", ergo._from_line("every p1.p2.p3.p4.p5.p6.p7.p8.p9.p10.p11"), {}) == {`"every" over more than ten steps isn't supported yet`}
+	ergo._s_from_start_problems(ergo._from_line("x.a named by each of y.keys")) == {`"named by each of" takes a list from $params or $input, so it can't start at a field or a subject`}
+	ergo._p_path_extras(ergo._from_line("x whose y is 1")) == {`a part is a path: "whose" and "named by each of" can't go in it`}
+}
+
+test_a_subject_written_as_a_subject_quotes_it_in_what_to_write if {
+	ergo._s_every_unsupported("n", ergo._from_line(`every "my dep"`), {"my dep": {}}) == {`"my dep" is a subject: write "\"my dep\" whose …" to narrow it, without "every"`}
+}
+
+test_a_field_after_the_subjects_name_quotes_what_to_write if {
+	ergo._p_follow_text({"steps": ["region", "name"]}, {"subject": "region"}) == `region.name: nothing can follow region, which means the subject: for a field called region, write ".region.name"`
+	ergo._p_follow_text({"steps": ["region", "x y"]}, {"subject": "region"}) == `region."x y": nothing can follow region, which means the subject: for a field called region, write ".region.\"x y\""`
 }

@@ -87,7 +87,7 @@ test("a for line and a check are read with the aliases of the for line", () => {
 test("a for line is underlined from the message of forProblems and a from line from fromProblems", () => {
   const source = policy(["`x exists`"], "`for every xs as x, every x.ys as x`\n  ").replace("`items`", "`every`");
   const messages = sentenceProblems(markdownEntries(source)).map((p) => p.message);
-  assert.deepEqual(messages, ["every is a word of the grammar: write .every", "x is given twice"]);
+  assert.deepEqual(messages, ["\"every\" is a word of the grammar: write \".every\"", "x is given twice"]);
 });
 
 test("a sentence in the YAML view is underlined and a fixed one is not", () => {

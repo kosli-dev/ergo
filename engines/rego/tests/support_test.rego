@@ -359,7 +359,7 @@ badly_written := [
 	["n is", "", ["doesn't parse"]],
 	["n is at least 1e400", "", ["number out of range: 1e400"]],
 	["n is at least n", "", ["n is compared with itself"]],
-	["empty is 1", "", ["empty is a word of the grammar: write .empty"]],
+	["empty is 1", "", ["\"empty\" is a word of the grammar: write \".empty\""]],
 	["some xs, if any, exists", "", [`"if any" can't go with "some"`]],
 	[`t is before "yesterday"`, "", [`"is before" takes a time or a number`]],
 	[`every xs.v is one of 1, "a"`, "", ["values of mixed types"]],
@@ -479,9 +479,9 @@ _ten := "k1.k2.k3.k4.k5.k6.k7.k8.k9.k10"
 
 _eleven := "k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11"
 
-_too_long := ["every and some over more than ten steps aren't supported yet"]
+_too_long := ["\"every\" and \"some\" over more than ten steps aren't supported yet"]
 
-_for_too_long := "for: every and some over more than ten steps aren't supported yet"
+_for_too_long := "for: \"every\" and \"some\" over more than ten steps aren't supported yet"
 
 _reads(check) if {
 	some row in ergo.report({"things": []}, _sentence_policy({"c": check}), {}).results

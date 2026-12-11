@@ -110,7 +110,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "option o2: line 2: \"ends with\" can't take a count of, a sum of or a plus"
+                "option o2: line 2: \"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -259,7 +259,7 @@
               "locations": [],
               "name": "subjects.thing.from",
               "value": [
-                "whose: count of, sum of and plus after every or some aren't supported yet"
+                "whose: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
               ]
             }
           ],
@@ -416,7 +416,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "option o2: line 2: count of, sum of and plus after every or some aren't supported yet"
+                "option o2: line 2: \"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
               ]
             }
           ],
@@ -5044,7 +5044,7 @@
               "locations": [],
               "name": "subjects.thing.has.pp",
               "value": [
-                "from: a part is a path: whose and named by each of can't go in it"
+                "from: a part is a path: \"whose\" and \"named by each of\" can't go in it"
               ]
             }
           ],
@@ -7755,7 +7755,7 @@
               "locations": [],
               "name": "subjects.thing.from",
               "value": [
-                "an elapsed time isn't supported yet after every or some, or in a from line"
+                "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line"
               ]
             }
           ],
@@ -7904,7 +7904,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line"
+                "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
               ]
             }
           ],
@@ -8053,7 +8053,7 @@
               "locations": [],
               "name": "subjects.thing.from",
               "value": [
-                "whose: \"starts with\" can't take a count of, a sum of or a plus"
+                "whose: \"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -8202,7 +8202,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "\"ends with\" can't take a count of, a sum of or a plus"
+                "\"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -8356,7 +8356,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "for: \"starts with\" can't take a count of, a sum of or a plus"
+                "for: \"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -9060,7 +9060,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "count of, sum of and plus after every or some aren't supported yet"
+                "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
               ]
             }
           ],
@@ -9661,7 +9661,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "line 2: \"ends with\" can't take a count of, a sum of or a plus"
+                "line 2: \"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -9815,7 +9815,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "line 2: \"ends with\" can't take a count of, a sum of or a plus"
+                "line 2: \"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -11080,7 +11080,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "a sum of or a plus in the whose of a count of or a sum of isn't supported yet"
+                "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"
               ]
             }
           ],
@@ -11636,7 +11636,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "option o2: \"ends with\" can't take a count of, a sum of or a plus"
+                "option o2: \"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -11794,7 +11794,7 @@
               "name": "checks.c",
               "value": [
                 "option o2: line 1: unclosed quote at column 7",
-                "option o2: line 2: \"ends with\" can't take a count of, a sum of or a plus"
+                "option o2: line 2: \"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -11943,8 +11943,8 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "an elapsed time isn't supported yet after every or some, or in a from line",
-                "count of, sum of and plus after every or some aren't supported yet"
+                "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line",
+                "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
               ]
             }
           ],
@@ -12093,7 +12093,7 @@
               "locations": [],
               "name": "subjects.thing.from",
               "value": [
-                "an elapsed time isn't supported yet after every or some, or in a from line"
+                "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line"
               ]
             }
           ],
@@ -13674,7 +13674,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "\"does not contain\" can't take a count of, a sum of or a plus"
+                "\"does not contain\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -13823,7 +13823,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "\"is alphabetically before\" can't take a count of, a sum of or a plus"
+                "\"is alphabetically before\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -13972,7 +13972,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "\"is before\" can't take a count of, a sum of or a plus"
+                "\"is before\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],
@@ -14121,7 +14121,7 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "\"starts with\" can't take a count of, a sum of or a plus"
+                "\"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
               ]
             }
           ],

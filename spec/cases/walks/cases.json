@@ -7966,11 +7966,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"does not contain\" after every or some would check each item of the last list, not the list: put the walk on a for line"
+                  "\"does not contain\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
                 ]
               }
             ],
-            "message": "checks.c: \"does not contain\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "message": "checks.c: \"does not contain\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
             "passed": false,
             "requirement": "s",
             "subject": {

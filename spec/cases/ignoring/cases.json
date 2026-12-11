@@ -1136,11 +1136,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"is at least\" can't take ignoring case"
+                  "\"is at least\" can't take \"ignoring case\""
                 ]
               }
             ],
-            "message": "checks.c: \"is at least\" can't take ignoring case",
+            "message": "checks.c: \"is at least\" can't take \"ignoring case\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -4897,7 +4897,7 @@
                 "locations": [],
                 "name": "checks.matches",
                 "value": [
-                  "\"matches\" can't take ignoring case"
+                  "\"matches\" can't take \"ignoring case\""
                 ]
               },
               {
@@ -4908,7 +4908,7 @@
                 ]
               }
             ],
-            "message": "checks.matches: \"matches\" can't take ignoring case; checks.order: \"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\"",
+            "message": "checks.matches: \"matches\" can't take \"ignoring case\"; checks.order: \"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -8196,46 +8196,46 @@
                 "locations": [],
                 "name": "checks.named_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.named_spaces",
                 "value": [
-                  "\"is not in\" can't take ignoring surrounding spaces yet"
+                  "\"is not in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.part_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.part_spaces",
                 "value": [
-                  "\"is not in\" can't take ignoring surrounding spaces yet"
+                  "\"is not in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.position_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.position_spaces",
                 "value": [
-                  "\"is in\" can't take ignoring surrounding spaces yet"
+                  "\"is in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               }
             ],
-            "message": "checks.named_case: \"is in\" can't take ignoring case yet; checks.named_spaces: \"is not in\" can't take ignoring surrounding spaces yet; checks.part_case: \"is in\" can't take ignoring case yet; checks.part_spaces: \"is not in\" can't take ignoring surrounding spaces yet; checks.position_case: \"is in\" can't take ignoring case yet; checks.position_spaces: \"is in\" can't take ignoring surrounding spaces yet",
+            "message": "checks.named_case: \"is in\" can't take \"ignoring case\" yet; checks.named_spaces: \"is not in\" can't take \"ignoring surrounding spaces\" yet; checks.part_case: \"is in\" can't take \"ignoring case\" yet; checks.part_spaces: \"is not in\" can't take \"ignoring surrounding spaces\" yet; checks.position_case: \"is in\" can't take \"ignoring case\" yet; checks.position_spaces: \"is in\" can't take \"ignoring surrounding spaces\" yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -8268,46 +8268,46 @@
                 "locations": [],
                 "name": "checks.named_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.named_spaces",
                 "value": [
-                  "\"is not in\" can't take ignoring surrounding spaces yet"
+                  "\"is not in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.part_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.part_spaces",
                 "value": [
-                  "\"is not in\" can't take ignoring surrounding spaces yet"
+                  "\"is not in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.position_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.position_spaces",
                 "value": [
-                  "\"is in\" can't take ignoring surrounding spaces yet"
+                  "\"is in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               }
             ],
-            "message": "checks.named_case: \"is in\" can't take ignoring case yet; checks.named_spaces: \"is not in\" can't take ignoring surrounding spaces yet; checks.part_case: \"is in\" can't take ignoring case yet; checks.part_spaces: \"is not in\" can't take ignoring surrounding spaces yet; checks.position_case: \"is in\" can't take ignoring case yet; checks.position_spaces: \"is in\" can't take ignoring surrounding spaces yet",
+            "message": "checks.named_case: \"is in\" can't take \"ignoring case\" yet; checks.named_spaces: \"is not in\" can't take \"ignoring surrounding spaces\" yet; checks.part_case: \"is in\" can't take \"ignoring case\" yet; checks.part_spaces: \"is not in\" can't take \"ignoring surrounding spaces\" yet; checks.position_case: \"is in\" can't take \"ignoring case\" yet; checks.position_spaces: \"is in\" can't take \"ignoring surrounding spaces\" yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -8340,46 +8340,46 @@
                 "locations": [],
                 "name": "checks.named_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.named_spaces",
                 "value": [
-                  "\"is not in\" can't take ignoring surrounding spaces yet"
+                  "\"is not in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.part_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.part_spaces",
                 "value": [
-                  "\"is not in\" can't take ignoring surrounding spaces yet"
+                  "\"is not in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.position_case",
                 "value": [
-                  "\"is in\" can't take ignoring case yet"
+                  "\"is in\" can't take \"ignoring case\" yet"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.position_spaces",
                 "value": [
-                  "\"is in\" can't take ignoring surrounding spaces yet"
+                  "\"is in\" can't take \"ignoring surrounding spaces\" yet"
                 ]
               }
             ],
-            "message": "checks.named_case: \"is in\" can't take ignoring case yet; checks.named_spaces: \"is not in\" can't take ignoring surrounding spaces yet; checks.part_case: \"is in\" can't take ignoring case yet; checks.part_spaces: \"is not in\" can't take ignoring surrounding spaces yet; checks.position_case: \"is in\" can't take ignoring case yet; checks.position_spaces: \"is in\" can't take ignoring surrounding spaces yet",
+            "message": "checks.named_case: \"is in\" can't take \"ignoring case\" yet; checks.named_spaces: \"is not in\" can't take \"ignoring surrounding spaces\" yet; checks.part_case: \"is in\" can't take \"ignoring case\" yet; checks.part_spaces: \"is not in\" can't take \"ignoring surrounding spaces\" yet; checks.position_case: \"is in\" can't take \"ignoring case\" yet; checks.position_spaces: \"is in\" can't take \"ignoring surrounding spaces\" yet",
             "passed": false,
             "requirement": "s",
             "subject": {

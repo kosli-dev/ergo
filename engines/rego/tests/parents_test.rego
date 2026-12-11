@@ -72,7 +72,7 @@ test_a_parent_part_in_the_whose_of_every_some_or_a_for_item_is_still_counted_at_
 }
 
 test_a_for_alias_named_like_a_parent_subject_still_counts_the_parents_part_beside_the_clash if {
-	_parent_part_problems({"x": _ten}, {"for": "every xs as b", "assert": "every b.x.z is 1"}) == [["b can't be an alias: it's a subject's name", "every and some over more than ten steps aren't supported yet"]]
+	_parent_part_problems({"x": _ten}, {"for": "every xs as b", "assert": "every b.x.z is 1"}) == [["b can't be an alias: it's a subject's name", "\"every\" and \"some\" over more than ten steps aren't supported yet"]]
 }
 
 test_an_applies_row_of_a_child_subject_and_of_a_subject_that_reads_its_parent_has_the_same_fields if {

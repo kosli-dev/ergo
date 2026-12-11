@@ -16598,11 +16598,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "empty is a word of the grammar: write .empty"
+                  "\"empty\" is a word of the grammar: write \".empty\""
                 ]
               }
             ],
-            "message": "checks.c: empty is a word of the grammar: write .empty",
+            "message": "checks.c: \"empty\" is a word of the grammar: write \".empty\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -16926,11 +16926,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: type is compared with itself, because in a whose it's read from the item: to read the subject's type, write thing.type"
+                  "for: type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"thing.type\""
                 ]
               }
             ],
-            "message": "checks.c: for: type is compared with itself, because in a whose it's read from the item: to read the subject's type, write thing.type",
+            "message": "checks.c: for: type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"thing.type\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -47428,18 +47428,18 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "\"contains some of\" after every or some would check each item of the last list, not the list: put the walk on a for line"
+                  "\"contains some of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "\"does not contain all of\" after every or some would check each item of the last list, not the list: put the walk on a for line"
+                  "\"does not contain all of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
                 ]
               }
             ],
-            "message": "checks.a: \"contains some of\" after every or some would check each item of the last list, not the list: put the walk on a for line; checks.b: \"does not contain all of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "message": "checks.a: \"contains some of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line; checks.b: \"does not contain all of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -54394,35 +54394,35 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "\"is at least\" can't take followed by"
+                  "\"is at least\" can't take \"followed by\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "\"is before\" can't take followed by"
+                  "\"is before\" can't take \"followed by\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"within\" can't take followed by"
+                  "\"within\" can't take \"followed by\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.d",
                 "value": [
-                  "\"followed by\" can't follow a count of, a sum of or a plus"
+                  "\"followed by\" can't follow a \"count of\", a \"sum of\" or a \"plus\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.e",
                 "value": [
-                  "\"followed by\" can't take a count of, a sum of or a plus"
+                  "\"followed by\" can't take a \"count of\", a \"sum of\" or a \"plus\""
                 ]
               },
               {
@@ -54461,7 +54461,7 @@
                 ]
               }
             ],
-            "message": "checks.a: \"is at least\" can't take followed by; checks.b: \"is before\" can't take followed by; checks.c: \"within\" can't take followed by; checks.d: \"followed by\" can't follow a count of, a sum of or a plus; checks.e: \"followed by\" can't take a count of, a sum of or a plus; checks.f: doesn't parse; checks.g: doesn't parse; checks.h: doesn't parse; checks.i: doesn't parse; checks.j: doesn't parse",
+            "message": "checks.a: \"is at least\" can't take \"followed by\"; checks.b: \"is before\" can't take \"followed by\"; checks.c: \"within\" can't take \"followed by\"; checks.d: \"followed by\" can't follow a \"count of\", a \"sum of\" or a \"plus\"; checks.e: \"followed by\" can't take a \"count of\", a \"sum of\" or a \"plus\"; checks.f: doesn't parse; checks.g: doesn't parse; checks.h: doesn't parse; checks.i: doesn't parse; checks.j: doesn't parse",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -54500,32 +54500,32 @@
                 "locations": [],
                 "name": "checks.a",
                 "value": [
-                  "\"followed by\" isn't supported yet after every or some, or in a whose"
+                  "\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.b",
                 "value": [
-                  "\"followed by\" isn't supported yet after every or some, or in a whose"
+                  "\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: \"followed by\" isn't supported yet after every or some, or in a whose"
+                  "for: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""
                 ]
               },
               {
                 "locations": [],
                 "name": "checks.d",
                 "value": [
-                  "\"followed by\" isn't supported yet after every or some, or in a whose"
+                  "\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""
                 ]
               }
             ],
-            "message": "checks.a: \"followed by\" isn't supported yet after every or some, or in a whose; checks.b: \"followed by\" isn't supported yet after every or some, or in a whose; checks.c: for: \"followed by\" isn't supported yet after every or some, or in a whose; checks.d: \"followed by\" isn't supported yet after every or some, or in a whose",
+            "message": "checks.a: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"; checks.b: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"; checks.c: for: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"; checks.d: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -57264,11 +57264,11 @@
                 "locations": [],
                 "name": "subjects.thing.from",
                 "value": [
-                  "\"followed by\" isn't supported yet after every or some, or in a whose"
+                  "\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""
                 ]
               }
             ],
-            "message": "subjects.thing.from: \"followed by\" isn't supported yet after every or some, or in a whose",
+            "message": "subjects.thing.from: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -57307,11 +57307,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: \"followed by\" isn't supported yet after every or some, or in a whose"
+                  "for: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""
                 ]
               }
             ],
-            "message": "checks.c: for: \"followed by\" isn't supported yet after every or some, or in a whose",
+            "message": "checks.c: for: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -90422,11 +90422,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "pr.author: nothing can follow pr, which means the subject: for a field called pr, write .pr.author"
+            "pr.author: nothing can follow pr, which means the subject: for a field called pr, write \".pr.author\""
           ]
         }
       ],
-      "message": "checks.c: pr.author: nothing can follow pr, which means the subject: for a field called pr, write .pr.author",
+      "message": "checks.c: pr.author: nothing can follow pr, which means the subject: for a field called pr, write \".pr.author\"",
       "passed": false,
       "requirement": "after_every",
       "subject": {
@@ -90474,11 +90474,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "pr.author: nothing can follow pr, which means the subject: for a field called pr, write .pr.author"
+            "pr.author: nothing can follow pr, which means the subject: for a field called pr, write \".pr.author\""
           ]
         }
       ],
-      "message": "checks.c: pr.author: nothing can follow pr, which means the subject: for a field called pr, write .pr.author",
+      "message": "checks.c: pr.author: nothing can follow pr, which means the subject: for a field called pr, write \".pr.author\"",
       "passed": false,
       "requirement": "outside",
       "subject": {
@@ -90504,11 +90504,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "option outside: pr.author: nothing can follow pr, which means the subject: for a field called pr, write .pr.author"
+            "option outside: pr.author: nothing can follow pr, which means the subject: for a field called pr, write \".pr.author\""
           ]
         }
       ],
-      "message": "checks.c: option outside: pr.author: nothing can follow pr, which means the subject: for a field called pr, write .pr.author",
+      "message": "checks.c: option outside: pr.author: nothing can follow pr, which means the subject: for a field called pr, write \".pr.author\"",
       "passed": false,
       "requirement": "outside_in_an_option",
       "subject": {
@@ -91787,11 +91787,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "pr named by k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by k"
+            "pr named by k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by k\""
           ]
         }
       ],
-      "message": "checks.c: pr named by k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by k",
+      "message": "checks.c: pr named by k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by k\"",
       "passed": false,
       "requirement": "outside",
       "subject": {
@@ -91986,11 +91986,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "pr named by k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by k"
+            "pr named by k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by k\""
           ]
         }
       ],
-      "message": "checks.c: pr named by k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by k",
+      "message": "checks.c: pr named by k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by k\"",
       "passed": false,
       "requirement": "outside",
       "subject": {
@@ -92735,11 +92735,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write pr.x"
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"pr.x\""
           ]
         }
       ],
-      "message": "checks.c: x is compared with itself, because in a whose it's read from the item: to read the subject's x, write pr.x",
+      "message": "checks.c: x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"pr.x\"",
       "passed": false,
       "requirement": "check",
       "subject": {
@@ -92765,11 +92765,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "m.b is compared with itself, because in a whose it's read from the item: to read the subject's m.b, write pr.m.b"
+            "m.b is compared with itself, because in a \"whose\" it's read from the item: to read the subject's m.b, write \"pr.m.b\""
           ]
         }
       ],
-      "message": "checks.c: m.b is compared with itself, because in a whose it's read from the item: to read the subject's m.b, write pr.m.b",
+      "message": "checks.c: m.b is compared with itself, because in a \"whose\" it's read from the item: to read the subject's m.b, write \"pr.m.b\"",
       "passed": false,
       "requirement": "dotted",
       "subject": {
@@ -92795,11 +92795,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "for: type is compared with itself, because in a whose it's read from the item: to read the subject's type, write pr.type"
+            "for: type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"pr.type\""
           ]
         }
       ],
-      "message": "checks.c: for: type is compared with itself, because in a whose it's read from the item: to read the subject's type, write pr.type",
+      "message": "checks.c: for: type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"pr.type\"",
       "passed": false,
       "requirement": "for_item",
       "subject": {
@@ -92855,11 +92855,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "option o: x is compared with itself, because in a whose it's read from the item: to read the subject's x, write pr.x"
+            "option o: x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"pr.x\""
           ]
         }
       ],
-      "message": "checks.c: option o: x is compared with itself, because in a whose it's read from the item: to read the subject's x, write pr.x",
+      "message": "checks.c: option o: x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"pr.x\"",
       "passed": false,
       "requirement": "option",
       "subject": {
@@ -92885,11 +92885,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "x is compared with itself, because in a whose it's read from the item"
+            "x is compared with itself, because in a \"whose\" it's read from the item"
           ]
         }
       ],
-      "message": "checks.c: x is compared with itself, because in a whose it's read from the item",
+      "message": "checks.c: x is compared with itself, because in a \"whose\" it's read from the item",
       "passed": false,
       "requirement": "spaced",
       "subject": {
@@ -94071,11 +94071,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
           ]
         }
       ],
-      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
+      "message": "checks.c: whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
       "passed": false,
       "requirement": "field",
       "subject": {
@@ -94101,11 +94101,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
           ]
         }
       ],
-      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
+      "message": "checks.c: whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
       "passed": false,
       "requirement": "items",
       "subject": {
@@ -94153,11 +94153,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "whose lo: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
+            "whose lo: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
           ]
         }
       ],
-      "message": "checks.c: whose lo: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
+      "message": "checks.c: whose lo: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
       "passed": false,
       "requirement": "right",
       "subject": {
@@ -96668,11 +96668,11 @@
           "name": "checks.c",
           "value": [
             "named by pr: pr is the whole subject, so it can't name a key",
-            "pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by pr.k"
+            "pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by pr.k\""
           ]
         }
       ],
-      "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key; checks.c: pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by pr.k",
+      "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key; checks.c: pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by pr.k\"",
       "passed": false,
       "requirement": "outside",
       "subject": {
@@ -96796,11 +96796,11 @@
           "name": "checks.c",
           "value": [
             "named by pr: pr is the whole subject, so it can't name a key",
-            "pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by pr.k"
+            "pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by pr.k\""
           ]
         }
       ],
-      "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key; checks.c: pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by pr.k",
+      "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key; checks.c: pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by pr.k\"",
       "passed": false,
       "requirement": "outside",
       "subject": {
@@ -96965,11 +96965,11 @@
           "name": "checks.c",
           "value": [
             "named by pr: pr is the whole subject, so it can't name a key",
-            "pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by pr.k"
+            "pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by pr.k\""
           ]
         }
       ],
-      "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key; checks.c: pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by pr.k",
+      "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key; checks.c: pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by pr.k\"",
       "passed": false,
       "requirement": "outside",
       "subject": {
@@ -97134,11 +97134,11 @@
           "name": "checks.c",
           "value": [
             "named by pr: pr is the whole subject, so it can't name a key",
-            "pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by pr.k"
+            "pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by pr.k\""
           ]
         }
       ],
-      "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key; checks.c: pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write .pr named by pr.k",
+      "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key; checks.c: pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write \".pr named by pr.k\"",
       "passed": false,
       "requirement": "outside",
       "subject": {
@@ -97451,11 +97451,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "v is compared with itself, because in a whose it's read from the item"
+            "v is compared with itself, because in a \"whose\" it's read from the item"
           ]
         }
       ],
-      "message": "checks.c: v is compared with itself, because in a whose it's read from the item",
+      "message": "checks.c: v is compared with itself, because in a \"whose\" it's read from the item",
       "passed": false,
       "requirement": "spaced",
       "subject": {
@@ -97481,11 +97481,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "v is compared with itself, because in a whose it's read from the item"
+            "v is compared with itself, because in a \"whose\" it's read from the item"
           ]
         }
       ],
-      "message": "checks.c: v is compared with itself, because in a whose it's read from the item",
+      "message": "checks.c: v is compared with itself, because in a \"whose\" it's read from the item",
       "passed": false,
       "requirement": "word",
       "subject": {
@@ -97513,11 +97513,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "that k: sum of adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write pr.k"
+            "that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \"pr.k\""
           ]
         }
       ],
-      "message": "checks.c: that k: sum of adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write pr.k",
+      "message": "checks.c: that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \"pr.k\"",
       "passed": false,
       "requirement": "equals",
       "subject": {
@@ -97543,11 +97543,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write pr.lo"
+            "that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"pr.lo\""
           ]
         }
       ],
-      "message": "checks.c: that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write pr.lo",
+      "message": "checks.c: that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"pr.lo\"",
       "passed": false,
       "requirement": "least",
       "subject": {
@@ -97595,11 +97595,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "that k: sum of adds up numbers, which have no fields, so k can't be read from one"
+            "that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one"
           ]
         }
       ],
-      "message": "checks.c: that k: sum of adds up numbers, which have no fields, so k can't be read from one",
+      "message": "checks.c: that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one",
       "passed": false,
       "requirement": "quoted",
       "subject": {
@@ -101844,11 +101844,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "that k: sum of adds up numbers, which have no fields, so k can't be read from one"
+            "that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one"
           ]
         }
       ],
-      "message": "checks.c: that k: sum of adds up numbers, which have no fields, so k can't be read from one",
+      "message": "checks.c: that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one",
       "passed": false,
       "requirement": "quoted",
       "subject": {
@@ -101896,11 +101896,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "that k: sum of adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write pr.k"
+            "that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \"pr.k\""
           ]
         }
       ],
-      "message": "checks.c: that k: sum of adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write pr.k",
+      "message": "checks.c: that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \"pr.k\"",
       "passed": false,
       "requirement": "that",
       "subject": {
@@ -101926,11 +101926,11 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
           ]
         }
       ],
-      "message": "checks.c: whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
+      "message": "checks.c: whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
       "passed": false,
       "requirement": "whose",
       "subject": {

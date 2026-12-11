@@ -1649,11 +1649,11 @@
                 "locations": [],
                 "name": "subjects.w.from",
                 "value": [
-                  "a condition after and starts with whose or that"
+                  "a condition after \"and\" starts with \"whose\" or \"that\""
                 ]
               }
             ],
-            "message": "subjects.w.from: a condition after and starts with whose or that",
+            "message": "subjects.w.from: a condition after \"and\" starts with \"whose\" or \"that\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -1692,11 +1692,11 @@
                 "locations": [],
                 "name": "subjects.w.from",
                 "value": [
-                  "a condition after and starts with whose or that"
+                  "a condition after \"and\" starts with \"whose\" or \"that\""
                 ]
               }
             ],
-            "message": "subjects.w.from: a condition after and starts with whose or that",
+            "message": "subjects.w.from: a condition after \"and\" starts with \"whose\" or \"that\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -1864,11 +1864,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a condition after and starts with whose or that"
+                  "a condition after \"and\" starts with \"whose\" or \"that\""
                 ]
               }
             ],
-            "message": "checks.c: a condition after and starts with whose or that",
+            "message": "checks.c: a condition after \"and\" starts with \"whose\" or \"that\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -1950,11 +1950,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "that is a word of the grammar: write .that"
+                  "\"that\" is a word of the grammar: write \".that\""
                 ]
               }
             ],
-            "message": "checks.c: that is a word of the grammar: write .that",
+            "message": "checks.c: \"that\" is a word of the grammar: write \".that\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -2587,11 +2587,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a condition after and starts with whose or that"
+                  "a condition after \"and\" starts with \"whose\" or \"that\""
                 ]
               }
             ],
-            "message": "checks.c: a condition after and starts with whose or that",
+            "message": "checks.c: a condition after \"and\" starts with \"whose\" or \"that\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -2630,11 +2630,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a that goes after every, some, count of or sum of"
+                  "a \"that\" goes after \"every\", \"some\", \"count of\" or \"sum of\""
                 ]
               }
             ],
-            "message": "checks.c: a that goes after every, some, count of or sum of",
+            "message": "checks.c: a \"that\" goes after \"every\", \"some\", \"count of\" or \"sum of\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -3406,11 +3406,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a is a word of the grammar: write .a"
+                  "\"a\" is a word of the grammar: write \".a\""
                 ]
               }
             ],
-            "message": "checks.c: a is a word of the grammar: write .a",
+            "message": "checks.c: \"a\" is a word of the grammar: write \".a\"",
             "passed": false,
             "requirement": "r",
             "subject": {

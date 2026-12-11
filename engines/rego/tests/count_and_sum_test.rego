@@ -214,7 +214,7 @@ test_a_count_or_sum_carries_a_part_tag_only_when_its_list_is_read_from_the_part 
 
 test_a_part_in_an_option_of_an_any_of_counts_the_parts_path if {
 	has := {"x": _ten}
-	_part_walk_problems(has, {"any_of": {"a": "every x.z is 1", "b": "n is 1"}}) == ["option a: every and some over more than ten steps aren't supported yet"]
+	_part_walk_problems(has, {"any_of": {"a": "every x.z is 1", "b": "n is 1"}}) == ["option a: \"every\" and \"some\" over more than ten steps aren't supported yet"]
 	_part_walk_reads({"x": _nine}, {"any_of": {"a": "every x.z is 1", "b": "n is 1"}})
 }
 

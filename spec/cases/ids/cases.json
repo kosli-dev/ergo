@@ -2328,11 +2328,11 @@
                 "locations": [],
                 "name": "subjects.s.identified_by",
                 "value": [
-                  "not allowed with named by each of: the key is the id"
+                  "not allowed with \"named by each of\": the key is the id"
                 ]
               }
             ],
-            "message": "subjects.s.identified_by: not allowed with named by each of: the key is the id",
+            "message": "subjects.s.identified_by: not allowed with \"named by each of\": the key is the id",
             "passed": false,
             "requirement": "r",
             "subject": {

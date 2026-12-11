@@ -11306,7 +11306,7 @@
           "locations": [],
           "name": "checks.c",
           "value": [
-            "k is compared with itself, because in a whose it's read from the item: to read the subject's k, write thing.k",
+            "k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"thing.k\"",
             "values of mixed types"
           ]
         },
@@ -11314,12 +11314,12 @@
           "locations": [],
           "name": "checks.l",
           "value": [
-            "line 2: k is compared with itself, because in a whose it's read from the item: to read the subject's k, write thing.k",
+            "line 2: k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"thing.k\"",
             "line 2: values of mixed types"
           ]
         }
       ],
-      "message": "checks.c: k is compared with itself, because in a whose it's read from the item: to read the subject's k, write thing.k; checks.c: values of mixed types; checks.l: line 2: k is compared with itself, because in a whose it's read from the item: to read the subject's k, write thing.k; checks.l: line 2: values of mixed types",
+      "message": "checks.c: k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"thing.k\"; checks.c: values of mixed types; checks.l: line 2: k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"thing.k\"; checks.l: line 2: values of mixed types",
       "passed": false,
       "requirement": "s",
       "subject": {
@@ -11347,11 +11347,11 @@
           "locations": [],
           "name": "checks.i",
           "value": [
-            "for: \"starts with\" can't take a count of, a sum of or a plus"
+            "for: \"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
           ]
         }
       ],
-      "message": "checks.i: for: \"starts with\" can't take a count of, a sum of or a plus",
+      "message": "checks.i: for: \"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\"",
       "passed": false,
       "requirement": "s",
       "subject": {

@@ -1525,7 +1525,7 @@ test_a_position_on_the_subjects_name_names_the_item_the_way_a_field_does if {
 	_subject_rows({"xs": ["s"]}, "every xs", "first of s is 'a'", {})[0][2] == "unusable"
 	_subject_rows({"xs": [null]}, "every xs", "first of s is 'a'", {})[0][2] == "null"
 	_subject_report({"xs": [["a"]]}, "every xs", {"c": "item 2 of s is 'a'"}, {}).requirements.r.checks.c.expression == "item 2 of s is \"a\""
-	_subject_problems("every xs", {"c": "first of s.k is 1"}) == ["first of s.k: nothing can follow s, which means the subject: for a field called s, write .s.k"]
+	_subject_problems("every xs", {"c": "first of s.k is 1"}) == ["first of s.k: nothing can follow s, which means the subject: for a field called s, write \".s.k\""]
 }
 
 test_a_walk_from_a_for_alias_that_is_null_fails_as_null_like_a_field_that_is_null if {
@@ -1639,7 +1639,7 @@ test_identified_by_stays_allowed_with_named_by_and_without_each_of if {
 
 test_identified_by_that_cannot_be_read_on_a_subject_listed_by_named_by_each_of_gives_both_problems if {
 	rep := _from_report({"suites": {}}, {"suite": {"from": "suites named by each of $params.names", "identified_by": "a b c"}}, {"c": "id exists"}, {"names": ["a"]})
-	_from_problems(rep) == [{"name": "subjects.suite.identified_by", "value": ["identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"", "not allowed with named by each of: the key is the id"], "locations": []}]
+	_from_problems(rep) == [{"name": "subjects.suite.identified_by", "value": ["identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"", "not allowed with \"named by each of\": the key is the id"], "locations": []}]
 }
 
 _pick_reads_first_cause(item, xs, ys) := [r.cause |

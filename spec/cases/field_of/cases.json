@@ -1282,11 +1282,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a that in front of the list can't have of on its right side: put the list on a for line"
+                  "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line"
                 ]
               }
             ],
-            "message": "checks.c: a that in front of the list can't have of on its right side: put the list on a for line",
+            "message": "checks.c: a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -1379,11 +1379,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a that in front of the list can't have of on its right side: put the list on a for line"
+                  "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line"
                 ]
               }
             ],
-            "message": "checks.c: a that in front of the list can't have of on its right side: put the list on a for line",
+            "message": "checks.c: a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -2304,11 +2304,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a whose goes after every, some, count of or sum of"
+                  "a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\""
                 ]
               }
             ],
-            "message": "checks.c: a whose goes after every, some, count of or sum of",
+            "message": "checks.c: a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -2600,11 +2600,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "seconds is a word of the grammar: write .seconds"
+                  "\"seconds\" is a word of the grammar: write \".seconds\""
                 ]
               }
             ],
-            "message": "checks.c: seconds is a word of the grammar: write .seconds",
+            "message": "checks.c: \"seconds\" is a word of the grammar: write \".seconds\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -2682,11 +2682,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "count is a word of the grammar: write .count"
+                  "\"count\" is a word of the grammar: write \".count\""
                 ]
               }
             ],
-            "message": "checks.c: count is a word of the grammar: write .count",
+            "message": "checks.c: \"count\" is a word of the grammar: write \".count\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -2764,11 +2764,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "seconds is a word of the grammar: write .seconds"
+                  "\"seconds\" is a word of the grammar: write \".seconds\""
                 ]
               }
             ],
-            "message": "checks.c: seconds is a word of the grammar: write .seconds",
+            "message": "checks.c: \"seconds\" is a word of the grammar: write \".seconds\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -33824,11 +33824,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write build.key"
+                  "that key: \"sum of\" adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \"build.key\""
                 ]
               }
             ],
-            "message": "checks.c: that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write build.key",
+            "message": "checks.c: that key: \"sum of\" adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \"build.key\"",
             "passed": false,
             "requirement": "keyed",
             "subject": {
@@ -33854,11 +33854,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write build.lo"
+                  "that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"build.lo\""
                 ]
               }
             ],
-            "message": "checks.c: that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write build.lo",
+            "message": "checks.c: that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"build.lo\"",
             "passed": false,
             "requirement": "least",
             "subject": {
@@ -33961,11 +33961,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "counted",
             "subject": {
@@ -33991,11 +33991,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "distinct",
             "subject": {
@@ -34021,11 +34021,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "list",
             "subject": {

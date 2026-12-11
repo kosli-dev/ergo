@@ -11,12 +11,12 @@ RULES = {"check": "_sentence", "for-line": "_for_line", "from-line": "_from_line
 NON_SYNTAX = [
     re.compile(p)
     for p in [
-        r" is a word of the grammar: write \.",
+        r'" is a word of the grammar: write "\.',
         r" can't be an alias$",
         r" is given twice$",
         r'^"if any" can\'t go with "some"$',
-        r"^distinct can't go with every member of$",
-        r"^a that in front of the list can't have of on its right side: put the list on a for line$",
+        r'^"distinct" can\'t go with "every member of"$',
+        r'^a "that" in front of the list can\'t have "of" on its right side: put the list on a for line$',
         r'^a pick goes on a for line, like "for: first of items whose ok is true as x"$',
         r"^unknown name ",
         r"^unknown alias ",
@@ -29,22 +29,22 @@ NON_SYNTAX = [
         r'^"[^"]*" takes text$',
         r'^"[^"]*" takes a time or a number$',
         r'^"[^"]*" takes a number$',
-        r"^\"[^\"]*\" after every or some would check each item of the last list",
+        r'^"[^"]*" after "every" or "some" would check each item of the last list',
         r'^"within" only compares numbers$',
         r'^"within" needs a number of 0 or more$',
         r'^"sorted by" reads a field of the item, not ',
-        r'^"[^"]*" can\'t take followed by$',
-        r'^"followed by" can\'t take a count of, a sum of or a plus$',
-        r'^"followed by" can\'t follow a count of, a sum of or a plus$',
-        r'^"followed by" isn\'t supported yet after every or some, or in a whose$',
-        r'^"[^"]*" can\'t take ignoring ',
-        r'^"ignoring [^"]*" can\'t take a count of, a sum of or a plus$',
-        r'^"ignoring [^"]*" can\'t follow a count of, a sum of or a plus$',
+        r'^"[^"]*" can\'t take "followed by"$',
+        r'^"followed by" can\'t take a "count of", a "sum of" or a "plus"$',
+        r'^"followed by" can\'t follow a "count of", a "sum of" or a "plus"$',
+        r'^"followed by" isn\'t supported yet after "every" or "some", or in a "whose"$',
+        r'^"[^"]*" can\'t take "ignoring ',
+        r'^"ignoring [^"]*" can\'t take a "count of", a "sum of" or a "plus"$',
+        r'^"ignoring [^"]*" can\'t follow a "count of", a "sum of" or a "plus"$',
         r'^"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"$',
     ]
 ]
 
-LATER = re.compile(r" is compared with itself|: sum of adds up numbers")
+LATER = re.compile(r' is compared with itself|: "sum of" adds up numbers')
 WHITE_SPACE = "\t\n\x0b\x0c\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
 NOT_WHITE_SPACE = ["\ufeff", "\u200b", "\x1c"]
 EDGED_EVERY = 5

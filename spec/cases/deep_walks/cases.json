@@ -1443,11 +1443,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -1654,11 +1654,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -1810,11 +1810,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -1973,11 +1973,11 @@
                 "locations": [],
                 "name": "subjects.thing.from",
                 "value": [
-                  "every over more than ten steps isn't supported yet"
+                  "\"every\" over more than ten steps isn't supported yet"
                 ]
               }
             ],
-            "message": "subjects.thing.from: every over more than ten steps isn't supported yet",
+            "message": "subjects.thing.from: \"every\" over more than ten steps isn't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2140,11 +2140,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2184,11 +2184,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2333,11 +2333,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2377,11 +2377,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: every and some over more than ten steps aren't supported yet"
+                  "for: \"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: for: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: for: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2420,11 +2420,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: every and some over more than ten steps aren't supported yet"
+                  "for: \"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: for: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: for: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2622,11 +2622,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: every and some over more than ten steps aren't supported yet",
+            "message": "checks.c: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "s",
             "subject": {

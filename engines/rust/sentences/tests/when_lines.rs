@@ -406,7 +406,7 @@ fn gets_after_a_position_names_the_position_and_gets_in_the_order_written() {
     assert_eq!(
         when_failure("every first of d.approvers gets \"x\""),
         [
-            "in a when line, a position takes the place of every and one of",
+            "in a when line, a position takes the place of \"every\" and \"one of\"",
             "gets takes no every or one of: to add to lists inside lists, put them on the for line",
         ]
     );
@@ -475,11 +475,11 @@ fn a_lone_path_says_a_change_is_expected() {
 fn a_word_of_the_grammar_is_written_with_a_dot_on_either_side() {
     assert_eq!(
         when_failure("empty becomes 1"),
-        ["empty is a word of the grammar: write .empty"]
+        ["\"empty\" is a word of the grammar: write \".empty\""]
     );
     assert_eq!(
         when_failure("x becomes every"),
-        ["every is a word of the grammar: write .every"]
+        ["\"every\" is a word of the grammar: write \".every\""]
     );
     assert_eq!(
         when(".empty becomes 1"),
@@ -536,7 +536,7 @@ fn a_line_that_reads_lists_what_a_check_would_say_about_its_names_and_numbers() 
 
 #[test]
 fn every_and_one_of_walk_ten_steps_at_most() {
-    let message = "every and one of over more than ten steps aren't supported yet";
+    let message = "\"every\" and \"one of\" over more than ten steps aren't supported yet";
     assert!(when_problems(&when("every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 goes missing")).is_empty());
     assert_eq!(
         when_problems(&when("one of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11 becomes 1")),
@@ -548,7 +548,7 @@ fn every_and_one_of_walk_ten_steps_at_most() {
         )),
         [
             message,
-            "in a when line, a position takes the place of every and one of"
+            "in a when line, a position takes the place of \"every\" and \"one of\""
         ]
     );
     assert!(
@@ -606,7 +606,7 @@ fn a_path_into_the_input_is_a_part_of_it() {
 
 #[test]
 fn a_position_picks_one_item_and_takes_the_place_of_every_and_one_of() {
-    let message = "in a when line, a position takes the place of every and one of";
+    let message = "in a when line, a position takes the place of \"every\" and \"one of\"";
     for line in [
         "first of d.approvers becomes \"x\"",
         "last of d.approvers goes missing",
