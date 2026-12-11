@@ -1549,10 +1549,10 @@ Follows from:
 
 **[for.pass]** The check MUST pass or fail as the first item does, by its `every` or `some`, with its items tried as [for.try](#for) says, and:
 
-- A sentence that reads no alias MUST be run and judged on its own whatever the walk does, and fail the check when it fails: when the list fails while walking or a `named by` key on the line can't be read, as when the items are fine. So MUST one that reads the first alias but not the second, for an item of the first list whose second list fails.
+- A sentence that reads no alias MUST be run and judged on its own whatever the walk does, and fail the check when it fails: when the list fails while walking or a `named by` key on the line can't be read, as for fine items. So MUST one that reads the first alias but not the second, for an item of the first list whose second list fails.
 - A sentence that reads an alias isn't run when the walk breaks.
-- An item of the first list that is an object fails when what a later line or a sentence reads through its alias is missing, `null` or of the wrong type, even when nothing is checked for it.
-- That doesn't hold for an item that isn't an object, apart from an alias read whole, so when nothing is checked for it, it passes.
+- An object item of the first list fails when what a later line or a sentence reads through its alias is missing, `null` or of the wrong type, even when nothing is checked for it.
+- That doesn't hold for an item that isn't an object, apart from an alias read whole and [for.roots](#for) item 4, so it passes when nothing is checked.
 
 The message SHOULD say the sentences that read no alias first, as written, and then what the walk broke, and each SHOULD have its own `assertion` entry, beside the walk's `list` entry or the key in the row's `inputs`. When no item passes, each problem read through an alias SHOULD be said with its item in front.
 
@@ -1699,7 +1699,7 @@ Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
 
 - A first list that failed while walking is a `list` entry, like `xs`.
 - What [for.second_failures](#for) lists that is the same for every item of the first list sits on the row once: a second list that doesn't start at the first item's alias and failed while walking, and, when none of the second item's `whose` checks reads that alias either, the items that can't be read or that a `whose` couldn't decide.
-- What it lists for one item of the first list sits under that item's `item` entry on the row, with an empty message, like `item 2 of ws` holding the `list` entry `w2.ys`.
+- What [for.second_failures](#for) lists for one item sits under that item's `item` entry on the row, with an empty message, like `item 2 of ws` holding the `list` entry `w2.ys`.
 
 This is the one exception to the order of levels in [row.parts.order](#what-a-row-shows). An item that failed a sentence still sits under that sentence. An item of the first list that failed only because of what sits on the row once isn't listed, and one that is listed has as its cause the first, in the order of causes, among the causes of its sentences and of what's still under it. Where these entries sit MUST NOT change the row's cause.
 
@@ -1739,6 +1739,8 @@ Follows from:
 - [walk.start](#every-and-some): a list subject is walked.
 - [for.second_failures](#for), [for.shared_failures](#for): where a second item's path whose ref step can't be read is listed.
 
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
 <!-- examples: for.flaws -->
 
 **Examples**
@@ -1758,12 +1760,12 @@ Follows from:
    - `is at least`, `is at most`, `is more than` and `is less than`;
    - `starts with`, `ends with`, `does not start with`, `does not end with` and `is alphabetically …`;
    - `is before`, `is after`, `is on or before` and `is on or after`, when the value isn't a time at all;
-   - `is … within` and `is not … within`.
+   - `is … within`, `is not … within`, `equals … within` and `does not equal … within`.
 
    On the right, they are the compares and `is in`. In `count of w.z`, the first step that can't be read is the one named, an object at the end is named as not a list, and a list along the path is walked as usual.
 2. A root read any other way, like after `every` or before `exists`, is read for each item, and once when there's no item.
 3. A name that depends on the item keeps the item in front: the line's own alias, a `named by` key read from the item, and a path read through such a key, the part before the key included. Such a path is read with each item, and not at all when there is none.
-4. An alias of an earlier line read through a field that can't be read fails only its item, so with `some` first the check still passes when another item passes. That holds for an item that is an object, and an item that isn't is judged only as [for.try](#for) says and isn't named here. An alias read whole doesn't need its item to be an object, and fails like any other root when its value can't be read. An item that is a list fails when a field read through its alias can't be read on one of its members, even when nothing is checked for it.
+4. An alias of an earlier line read through a field that can't be read fails only its item, so with `some` first the check still passes when another item passes. That holds for an item that is an object, and an item that isn't is judged only as [for.try](#for) says and isn't named here. An alias read whole doesn't need its item to be an object, and fails like any other root when its value can't be read. An item that is a list fails when a field read through its alias, on the right of a phrase [walk.right](#compare) names, can't be read on one of its members, even when nothing is checked for it. A field read anywhere else through the alias of such an item is judged as [for.pass](#for) says.
 
 The row's cause MUST be the worst of everything it says, the roots' included, and `failures` SHOULD list every item that failed under its sentence, also when the message names a root once.
 
