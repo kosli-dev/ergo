@@ -4429,6 +4429,75 @@
     ]
   },
   {
+    "description": "an identified_by that starts with member of",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "s": {
+          "from": "every ss",
+          "identified_by": "member of id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "s",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because it isn't a path",
+        "rules": [
+          "sentence.id.forms",
+          "subjects.id",
+          "subjects.sentence"
+        ],
+        "input": {
+          "ss": [
+            {
+              "id": "a"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.identified_by",
+                "value": [
+                  "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
+                ]
+              }
+            ],
+            "message": "subjects.s.identified_by: identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a subject without identified_by that reads its own items",
     "policy": {
       "ergo_spec": "{{spec}}",

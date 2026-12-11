@@ -259,6 +259,7 @@ for / some on a position of the params, with params as a number / fails as unusa
 for / the failed items of a list beside the first keep the values only on the sentences / a list that can't be walked is listed once with no sentences, and the item that failed a sentence has its values
 for / the latest commit picked on a for line / fails as ambiguous when another item ties with the one picked, and names every tied item
 for / two items over sibling lists, with two assertions / an approver who breaks both sentences lists both, in the order written
+ids / an identified_by that starts with member of / is written wrong, because it isn't a path
 in / a count of or a sum of that is on both sides of a comparison is named once when its list is missing or null / says the list is missing once
 in / a count of or a sum of that is on both sides of a comparison is named once when its list is missing or null / says the list is null once
 in / a field that is on both sides of a phrase is named once in the message / says the value once
