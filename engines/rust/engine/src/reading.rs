@@ -1356,7 +1356,13 @@ impl Reading {
         let mut seen: Vec<String> = Vec::new();
         let mut todo = vec![name.to_string()];
         while let Some(next) = todo.pop() {
-            if seen.contains(&next) || !self.infos.contains_key(&next) {
+            if seen.contains(&next) {
+                continue;
+            }
+            if !self.infos.contains_key(&next) {
+                if !only_read && next != name && self.names.contains(&next) {
+                    seen.push(next);
+                }
                 continue;
             }
             seen.push(next.clone());
