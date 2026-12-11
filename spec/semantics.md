@@ -83,7 +83,7 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **Examples**
 
-Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a part, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, its `for` line and the names of its `any_of` options.
+Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a part, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, the `has` line of a parent its `from` line names, its `for` line and the names of its `any_of` options.
 
 | Check             | Input                                                  | Result                                        |
 |-------------------|--------------------------------------------------------|-----------------------------------------------|
@@ -2170,14 +2170,18 @@ Follows from:
 - [sentence.path.start](syntax.md#paths): where a bare first key reads the subject.
 - [parts.narrow](#parts): a subject that narrows another keeps its parts.
 
-**[parts.where.clause]** Inside a relative clause, a part's alias MUST be read as the part on the right side, and on the left only in the conditions of its subject's own `from` line, where it reads the part of each candidate. The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it MUST read the part too, and a name written with a dot there is the subject's field. So a name on the left of a `whose` is the item's own field, and the same name on the right of a one-line `every` reads the part.
+**[parts.where.clause]** Inside a relative clause, a part's alias MUST be read as the part on the right side, and on the left only in the conditions of its subject's own `from` line, where it reads the part of each candidate. The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it MUST read the part too, and a name written with a dot there is the subject's field. So in a check, a name on the left of a `whose` is the item's own field, and the same name on the right of a one-line `every` reads the part.
 
 Follows from:
 
 - [sentence.resolve.clause](syntax.md#where-a-name-resolves): which names in a relative clause are a field of the focus.
 - [sentence.resolve.root](syntax.md#where-a-name-resolves): a name on the right side reads its own root.
 
-**[parts.where.terms]** An alias in any term of a `plus` on the right side MUST read the part as [parts.where.clause](#parts) says, and so MUST an alias in each path of an elapsed time there. A parent's name in a term of a `plus` or in the path of an elapsed time there MUST read the parent. A term that isn't an alias or a parent's name, like a bare field after `plus`, reads the item's own field.
+**[parts.where.terms]** An alias in any term of a `plus` on the right side MUST read the part as [parts.where.clause](#parts) says, and so MUST an alias in each path of an elapsed time there. A parent's name in a term of a `plus` or in the path of an elapsed time there MUST read the parent. A bare field in a term of a `plus` inside a `whose` reads the item's own field.
+
+Follows from:
+
+- [sentence.resolve.clause](syntax.md#where-a-name-resolves): which names in a relative clause are a field of the focus.
 
 **[parts.where.tally]** A `count of` or `sum of` counts as a side in a relative clause: on the right it MUST read the part, and on the left the item's own path. After `that` it MUST read the part whatever the items are, and the subject's own name MUST be read the same way. So after `that`, a part's alias reads the part even when each item is a number, and the subject's own name followed by a field reads that field of the subject.
 
@@ -2214,9 +2218,9 @@ Follows from:
 
 **Examples**
 
-| Check                                                                   | Input                                                              | Result    |
-|-------------------------------------------------------------------------|--------------------------------------------------------------------|-----------|
-| `from: every "x y".pa.items`<br>`identified_by: n`<br>`"x y".pa.k is 1` | `{"things": [{"id": "a", "meta": {"k": 1, "items": [{"n": 1}]}}]}` | satisfied |
+| Check                                                                                              | Input                                                              | Result    |
+|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|-----------|
+| `"x y" has: {pa: meta}`<br>`from: every "x y".pa.items`<br>`identified_by: n`<br>`"x y".pa.k is 1` | `{"things": [{"id": "a", "meta": {"k": 1, "items": [{"n": 1}]}}]}` | satisfied |
 
 <!-- end examples -->
 

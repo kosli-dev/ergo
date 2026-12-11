@@ -49,7 +49,7 @@ Follows from:
 - [sentence.path.string](#paths): how keys are written in a path.
 - [parts.written_wrong](#parts): what a path written another way gives.
 
-**[parts.alias]** An alias is a bare word that starts with an ASCII letter or `_` and goes on with ASCII letters, digits, `_` or `-`, and that isn't a word of the grammar, `params` or `input`. Any other alias MUST make the part written wrong with `invalid alias`, but an empty one gives the problem of [names.empty.part](semantics.md#requirements), one with a space or an invisible character at its edge that of [names.edge.both](semantics.md#requirements), and one that starts with `$` that of [names.dollar](semantics.md#requirements), in place of `invalid alias`. A name always means one thing, so a part's alias MUST NOT be named like:
+**[parts.alias]** An alias is a bare word that starts with an ASCII letter or `_` and goes on with ASCII letters, digits, `_` or `-`, and that isn't a word of the grammar, `params` or `input`. Any other alias MUST make the part written wrong with `invalid alias`, but an empty one gives the problem of [names.empty.part](semantics.md#requirements), one with a space or an invisible character at its edge that of [names.edge.problem](semantics.md#requirements), and one that starts with `$` that of [names.dollar](semantics.md#requirements), in place of `invalid alias`. A name always means one thing, so a part's alias MUST NOT be named like:
 
 - a subject of the policy, its own, its parent or any other, which is written wrong with `<alias> can't be an alias: it's a subject's name`.
 - a part of a parent or grandparent subject, or a part the subject keeps from a subject it narrows, which is written wrong with `<alias> can't be an alias: it's a part of <subject>`. The part MUST get one problem for each subject that declares it, which names that subject and puts a name that isn't a bare word in double quotes.
@@ -59,7 +59,8 @@ A `for` alias in a check follows the same rule.
 Follows from:
 
 - [sentence.words](#words-a-field-cant-be-called): the words of the grammar.
-- [names.dollar](semantics.md#requirements), [names.empty.part](semantics.md#requirements), [names.edge.both](semantics.md#requirements): the problem of a name that starts with `$`, is empty, or starts or ends with a space or an invisible character.
+- [names.dollar](semantics.md#requirements), [names.empty.part](semantics.md#requirements), [names.edge.problem](semantics.md#requirements): the problem of a name that starts with `$`, is empty, or starts or ends with a space or an invisible character.
+- [names.edge.both](semantics.md#requirements): an alias with the problem about `$` and the one about its edge lists both, the edge one first, in place of `invalid alias`.
 - [sentence.for.alias](#the-for-line): the same rule for a `for` alias.
 
 **[parts.written_wrong]** A part written wrong MUST make its subject written wrong, so the `$well_formed` row of every requirement that uses the subject fails. The row MUST list each problem under the part's alias, like `subjects.<subject>.has.<alias>`, or under `subjects.<subject>.has` when `has` isn't an object:
