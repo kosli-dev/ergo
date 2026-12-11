@@ -6668,7 +6668,7 @@
       }
     }
   ]}]},
-  {"description": "whose with a part of the subject on one side names the part when it isn't there", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"w": "meta.w"}}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every items whose lo is at least w exists"}}}}, "cases": [{"description": "names w, the part, with the subject's location, when the part isn't there", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side", "parts.swap"], "input": {"things": [{"id": "t", "items": [{"lo": 1, "status": "ok"}], "meta": {}}]}, "results": [
+  {"description": "whose with a part of the subject on one side names the part when it isn't there", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"w": "meta.w"}}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every items whose lo is at least w exists"}}}}, "cases": [{"description": "names w, the part, with the subject's location, when the part isn't there", "shown": ["parts.swap"], "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side", "parts.swap"], "input": {"things": [{"id": "t", "items": [{"lo": 1, "status": "ok"}], "meta": {}}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
