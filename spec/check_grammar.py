@@ -14,7 +14,7 @@ NON_SYNTAX = [
         r" is a word of the grammar: write \.",
         r" can't be an alias$",
         r" is given twice$",
-        r"^if any can't go with some$",
+        r'^"if any" can\'t go with "some"$',
         r"^distinct can't go with every member of$",
         r"^a that in front of the list can't have of on its right side: put the list on a for line$",
         r'^a pick goes on a for line, like "for: first of items whose ok is true as x"$',
