@@ -23,14 +23,8 @@ contains_some.values
 empty_string_or_list.fail
 equals.pass
 examples.ignored
-for.failed_items
-for.failure_inputs
-for.flaws
 for.inputs
 for.roots
-for.second_failures
-for.second_items
-for.shared_failures
 has_type.fail
 has_type.pass
 ids.filters

@@ -1045,6 +1045,7 @@
           "for.failed_items",
           "sentence.phrase.is"
         ],
+        "shown": ["for.failed_items"],
         "input": {
           "releases": [
             {
@@ -6481,6 +6482,7 @@
           "for.flaws",
           "for.pass"
         ],
+        "shown": ["for.flaws"],
         "input": {
           "releases": [
             {
@@ -10068,6 +10070,7 @@
           "for.failed_items",
           "for.second_items"
         ],
+        "shown": ["for.second_items"],
         "input": {
           "pull_requests": [
             {
@@ -10595,6 +10598,7 @@
           "for.failure_inputs",
           "path.field_step"
         ],
+        "shown": ["for.failure_inputs"],
         "input": {
           "releases": [
             {
@@ -11069,7 +11073,8 @@
           "for.shared_failures",
           "for.pick",
           "for.walk"
-        ]
+        ],
+        "shown": ["for.shared_failures"]
       },
       {
         "input": {
@@ -19361,6 +19366,7 @@
           "sentence.for.alias",
           "for.shared_failures"
         ],
+        "shown": ["for.shared_failures"],
         "input": {
           "pr": {
             "xs": [
@@ -19660,6 +19666,7 @@
       {
         "description": "names the position with the alias as the sentence writes it",
         "rules": ["for.failure_inputs", "location.read"],
+        "shown": ["for.failure_inputs"],
         "input": {"items": [{"id": "t1", "m": [{"q": [{"z": 1}]}]}]},
         "results": [
           {
@@ -26076,6 +26083,7 @@
           "for.flaws",
           "for.failed_items"
         ],
+        "shown": ["for.flaws"],
         "input": {
           "releases": [
             {
@@ -27970,6 +27978,7 @@
           "for.failed_items",
           "for.try"
         ],
+        "shown": ["for.failure_inputs"],
         "input": {
           "things": [
             {
@@ -30142,6 +30151,7 @@
       {
         "description": "a first item its whose can't decide is listed beside the second list",
         "rules": ["for.shared_failures", "for.failed_items", "sentence.for.pick"],
+        "shown": ["for.shared_failures"],
         "input": {
           "things": [
             {
@@ -41277,6 +41287,7 @@
       {
         "description": "a list subject is walked, whatever it holds",
         "rules": ["for.flaws", "walk.start"],
+        "shown": ["for.flaws"],
         "input": {"xs": [[1, 2]]},
         "results": [
           {
@@ -110984,6 +110995,7 @@
             "for.second_failures",
             "row.parts.keys"
           ],
+          "shown": ["for.second_failures"],
           "input": {
             "things": [
               {
