@@ -804,7 +804,12 @@ fn read_id(text: &str) -> Option<(Id, String)> {
         return Some(form);
     }
     let line = s::parse_from(text).ok()?;
-    if line.every || line.distinct || line.named_by_each_of.is_some() || !line.whose.is_empty() {
+    if line.every
+        || line.distinct
+        || line.member
+        || line.named_by_each_of.is_some()
+        || !line.whose.is_empty()
+    {
         return None;
     }
     let steps = lower::part_steps(&line.path).ok()?;
