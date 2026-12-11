@@ -1435,7 +1435,7 @@ Follows from:
 
 `for` takes `items`, one or two, each with `every` or `some`, a path, `whose`, `if_any`, an alias and, when the item has it, `distinct` or `member`, and `checks` and `assertions`, as `all_of` does. It's what a check with a `for` line reads into, see [sentence.for.line](syntax.md#the-for-line).
 
-**[for.walk]** Each item's path MUST be walked as an `every` or `some` path is, and its alias stands for the value the path ends at in each item of the innermost list walked. That value is the focus, which the item's `whose` checks read. An item `whose` keeps MUST fail, without its checks being run, when its path ends at a value that's missing, as `absent`, or that can't be read, as `unusable`, and when the path goes on into an item that isn't an object, `null` included, as `not_an_object`. The second item's path and its `whose` checks can start at the first item's alias, and then the second item is walked again for each item of the first list, reading an alias that holds a list item by item. An item with `member of` reads each member of the object its path ends at as one item, and its alias stands for the member's value.
+**[for.walk]** Each item's path MUST be walked as an `every` or `some` path is, and its alias stands for the value the path ends at in each item of the innermost list walked. That value is the focus, which the item's `whose` checks read. An item `whose` keeps MUST fail, without its checks being run, when its path ends at a value that's missing, as `absent`, or that can't be read, as `unusable`, and when the path goes on into an item that isn't an object, `null` included, as `not_an_object`, with a position or `some` too. The second item's path and its `whose` checks can start at the first item's alias, and then the second item is walked again for each item of the first list, reading an alias that holds a list item by item. When the second item's path goes on into an item of the first list that isn't an object, that item fails as `not_an_object`. An item with `member of` reads each member of the object its path ends at as one item, and its alias stands for the member's value.
 
 Follows from:
 
@@ -1459,9 +1459,11 @@ Follows from:
 
 1. An item the `whose` can't decide fails the check with its cause.
 2. With `sorted by`, the items are ordered by the field read on each, the focus: numbers, RFC 3339 times and dates as [time.pass](#compare_time) compares them, or with `alphabetically` strings as [compare.alphabetical](#compare) does. A field that's missing fails its item as `absent`, a `null` one as `null`, one on an item that isn't an object as `not_an_object`, and any other the order can't use as `unusable`. When numbers, times and dates mix, the items of the first kind in that order are kept and the others fail as `unusable`. Without `sorted by`, the order is the walk's.
-3. The position counts from 1, from the start of that order, or from its end with `last of` and `from last`. A position past the end, an empty list included, fails the check as `absent`, with no item in `failures`.
-4. When another item's field equals the picked item's, the check fails as `ambiguous`, and so does each item with that value, with the value as its `value`.
+3. The position counts from 1, from the start of that order, or from its end with `last of` and `from last`. A position past the end, an empty list included, fails the check as `absent`.
+4. When another item's field equals the picked item's, the check fails as `ambiguous`.
 5. Otherwise the alias stands for the picked item, tried as an `every` over that one item.
+
+A position past the end SHOULD give no item in `failures`. On a tie, each item with that value SHOULD be in `failures` as `ambiguous`, with the value as its `value`.
 
 A pick fails the same way written first or second, unless it reads the first item's alias in its path, `whose` or `sorted by`: then it is picked again for each item of the first list. An item of the first list that picks nothing fails as `absent` and SHOULD NOT be listed in `failures`, and one whose pick fails another way SHOULD be, with that failure under it.
 
@@ -1470,6 +1472,8 @@ Follows from:
 - [time.pass](#compare_time): how times and dates are ordered.
 - [compare.alphabetical](#compare): how strings are ordered with `alphabetically`.
 - [for.try](#for): how the picked item is tried.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 <!-- examples: for.pick -->
 
@@ -1483,7 +1487,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[for.try]** The checks MUST read the subject, with each alias standing for its item. With one item, an item passes when all the checks pass. With two, an item of the first list passes when the second item passes for it, by its `every` or `some`, where an item of the second list passes when all the checks pass. A failed item's cause MUST be the first, in the order of causes, among the checks that failed, or what failed in the second item's walk.
+**[for.try]** The checks MUST read the subject, with each alias standing for its item. A check reads an alias when a path in it starts at the alias, a `whose` included, or has a step `named by` it, and not when a quoted string holds the alias's name. With one item, an item passes when all the checks pass. With two, an item of the first list passes when the second item passes for it, by its `every` or `some`, where an item of the second list passes when all the checks pass. A failed item's cause MUST be the first, in the order of causes, among the checks that failed, or what failed in the second item's walk.
 
 Follows from:
 
@@ -1501,10 +1505,10 @@ Follows from:
 
 <!-- end examples -->
 
-**[for.if_any]** A list is left empty when it is empty with `, if any,` or its `whose` leaves no item. Then the checks that don't read that item's alias MUST still run, as when the list fails, and a check that reads it has nothing to check and MUST be left out.
+**[for.if_any]** When an item's list is empty with `, if any,`, or its `whose` leaves no item in it, the checks that don't read that item's alias MUST still run, as when the list fails, and a check that reads the alias has nothing to check and MUST be left out.
 
-- When the second item's list is left empty, an item of the first list is tried with only the checks that don't read the second item's alias, so it passes when every check reads it. This holds with `every` or `some` first, and for an item that isn't an object too, apart from an alias read whole.
-- When the first item's list is left empty, the check reads as a `for` line with only the second item and the checks that don't read the first item's alias would, and the second list can still fail while walking. When every check reads the first item's alias, the check passes whatever the second list holds. A second item whose path, `whose` or `sorted by` reads the first item's alias is left out with it.
+- When that is the second item's list, an item of the first list is tried with only the checks that don't read the second item's alias, so the item passes when every check reads that alias. This holds with `every` or `some` first, and for an item that isn't an object too, apart from an alias read whole.
+- When that is the first item's list, the check reads as a `for` line with only the second item and the checks that don't read the first item's alias would, and the second list can still fail while walking. When every check reads the first item's alias, the check passes whatever the second list holds. A second item whose path, `whose` or `sorted by` reads the first item's alias is left out with it.
 - With no item left, the checks that read no alias run once, and the row SHOULD name what they read with no item in front, with no items under the sentence.
 
 In every case the row's `inputs` MUST be those of the whole `for` line.
@@ -1512,11 +1516,12 @@ In every case the row's `inputs` MUST be those of the whole `for` line.
 Follows from:
 
 - [for.pass](#for): the checks that read no alias run when the list fails too.
-- [for.second_items](#for): when a check reads an alias.
-- [for.try](#for), [walk.every](#every-and-some): how an item is tried with one item, and that it passes when nothing is checked.
+- [for.try](#for), [walk.every](#every-and-some): when a check reads an alias, how an item is tried with one item, and that it passes when nothing is checked.
 - [for.walk](#for), [row.parts.kinds](#what-a-row-shows): how a list fails while walking.
 - [for.roots](#for): an alias read whole, and the names said with no item in front.
 - [for.inputs](#for): the row's `inputs`.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- examples: for.if_any -->
 
@@ -1533,6 +1538,8 @@ Follows from:
 Follows from:
 
 - [path.ref_step](#reading-a-path): how a ref step reads a key.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[for.distinct]** An item with `distinct` MUST drop the items its `whose` keeps whose value is the same as an earlier one's, and its alias stands for the first of them. A second item is walked for the first copy only, so what lies under the other copies isn't read or shown. Its `item` entry in `failures` SHOULD list the location of every copy, in the order the walk reads them, and the entries under it what the sentences read through the alias on the first copy.
 
@@ -1553,8 +1560,10 @@ Follows from:
 
 - [walk.every](#every-and-some), [walk.some](#every-and-some): how the first item passes or fails.
 - [for.roots](#for): what is read through an alias, and an alias read whole.
-- [for.if_any](#for): when a list is left empty.
+- [for.if_any](#for): a list that is empty with `, if any,`, or that its `whose` leaves empty.
 - [row.parts.keys](#what-a-row-shows): a key that can't be read sits in the row's `inputs`.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
 
 <!-- examples: for.pass -->
 
@@ -1572,7 +1581,7 @@ Follows from:
 
 - Each item's list, named after its path with `[]` after each list walked, holding the values its alias stands for. A second item that starts at the first item's alias, or at a parent's name, is named with it, like `pr.approvers[]`, and holds, in order, the items of every list it walked under the items the first item kept. A picked item is named where it is, like `item 1 of commits`, and holds the item. When nothing is picked, the list is shown as for any item, and so is the second item's list when the first list is empty, even when its `whose` or `sorted by` reads the first item's alias.
 - What the checks and the line's own `whose` would show on their own, apart from paths that start at an alias: a list or patterns read from `$params` or `$input`, a list an `every` or `some` walks from `$params` and a field a `named by` reads from the subject included.
-- For a path that reads through an alias further on, the part before the name, like `shas` for `shas named by persona`. An `every`, `some`, `count of` or `sum of` through an alias shows that part too, unless it walks a list, but not what it reads through the alias or a count's number. It shows the parent values its check, its right side or its `whose` reads, also through an alias, and its own list when that doesn't start at an alias.
+- For a path, an `every`, a `some`, a `count of` or a `sum of` that reads through an alias, what [walk.inputs](#every-and-some) lists for it, but never what it reads through the alias or the number a count or a sum works out.
 
 What lies under an item the first item's `whose` leaves out, or can't decide, was never read, so it isn't shown, but the first item's own entry holds every item of its list.
 
@@ -1581,6 +1590,8 @@ Follows from:
 - [walk.inputs](#every-and-some): the inputs of a walk, the items a `whose` leaves out, and a list a phrase walks.
 - [path.right_inputs](#what-a-row-shows): a list or patterns read from `$params` or `$input`.
 - [compare.join](#compare): the pieces of a `followed by`.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- examples: for.inputs -->
 
@@ -1602,6 +1613,8 @@ Follows from:
 - [for.second_items](#for): the items of the second list under an item of the first.
 - [for.shared_failures](#for): what the `for` line's own walk breaks sits on the row.
 
+Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
+
 <!-- examples: for.failed_items -->
 
 **Examples**
@@ -1612,10 +1625,11 @@ Follows from:
 
 <!-- end examples -->
 
-**[for.second_items]** With two items, a sentence that reads the second item's alias SHOULD have, under each item of the first list it failed for, the items of the second list that it failed for, in path order. Each is an `item` entry with its own `cause`, named like `item 2 of commits`, or with the first item's alias when the second item starts at it, like `item 1 of pr.approvers`, and holding the inputs that pair read. An item of the second list that failed before any sentence was checked for it isn't under a sentence. A sentence reads the alias when a path in it starts at the alias, a `whose` included, or has a step `named by` it. A quoted string that holds the alias's name doesn't.
+**[for.second_items]** With two items, a sentence that reads the second item's alias SHOULD have, under each item of the first list it failed for, the items of the second list that it failed for, in path order. Each is an `item` entry with its own `cause`, named like `item 2 of commits`, or with the first item's alias when the second item starts at it, like `item 1 of pr.approvers`, and holding the inputs that pair read. An item of the second list that failed before any sentence was checked for it isn't under a sentence.
 
 Follows from:
 
+- [for.try](#for): when a sentence reads an alias.
 - [for.second_failures](#for): where an item of the second list that failed before any sentence goes.
 
 <!-- examples: for.second_items -->
@@ -1628,7 +1642,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[for.failure_inputs]** An `item` entry under a sentence, and an `assertion` entry with no items, SHOULD have `inputs`, however many items failed, and they never change `passed`, `cause` or an item's name. They hold:
+**[for.failure_inputs]** An `item` entry under a sentence, and an `assertion` entry with no items, SHOULD have `inputs`, however many items failed, and these `inputs` MUST NOT change `passed`, `cause` or an item's name. They hold:
 
 - when the sentence walks a list on the item, through the alias or not, or a `count of` or a `sum of` there can't read an item: only what the sentence read through the alias outside that list and the value a `count of` or a `sum of` works out, as the list's items sit under the item;
 - otherwise: the entries the sentence would show in its own row's `inputs` on that item, or on that pair for an item of the second list, in that order and with each alias named as the sentence writes it, but never the list it walks.
@@ -1643,6 +1657,8 @@ Follows from:
 - [walk.inputs](#every-and-some), [walk.right](#compare): the entries of an `every` or `some`, and a list walked on the right.
 - [row.inputs_once](#what-a-row-shows), [location.merged](#where-a-value-was-read): a value read twice, and entries with the same name.
 - [location.failed_items](#where-a-value-was-read), [location.read](#where-a-value-was-read): where a path through an alias starts and stops.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
 
 <!-- examples: for.failure_inputs -->
 
@@ -1667,6 +1683,8 @@ Follows from:
 
 - [row.parts.keys](#what-a-row-shows): a `named by` key that can't be read is said once and gives no `list` entry.
 
+Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
+
 <!-- examples: for.second_failures -->
 
 **Examples**
@@ -1677,17 +1695,20 @@ Follows from:
 
 <!-- end examples -->
 
-**[for.shared_failures]** When the second item doesn't start at the first item's alias, what [for.second_failures](#for) lists that is the same for every item of the first list SHOULD sit on the row once, after the assertion entries, and not under each sentence that reads the alias or under each item of the first list, which would say it twice. That is:
+**[for.shared_failures]** What the `for` line's own walk breaks SHOULD sit on the row, after the assertion entries, and not under each sentence that reads an alias:
 
-- a list that failed while walking: a first list as a `list` entry on the row, like `xs`, and a second list that fails for an item as an `item` entry on the row, like `item 2 of ws`, with an empty message, holding the `list` entry, like `w2.ys`;
-- when none of the second item's `whose` checks reads the first item's alias, the items that can't be read or that a `whose` couldn't decide.
+- A first list that failed while walking is a `list` entry, like `xs`.
+- What [for.second_failures](#for) lists that is the same for every item of the first list sits on the row once: a second list that doesn't start at the first item's alias and failed while walking, and, when none of the second item's `whose` checks reads that alias either, the items that can't be read or that a `whose` couldn't decide.
+- What it lists for one item of the first list sits under that item's `item` entry on the row, with an empty message, like `item 2 of ws` holding the `list` entry `w2.ys`.
 
-This is the one exception to the order of levels in [row.parts.order](#what-a-row-shows). An item that failed a sentence still sits under that sentence. An item of the first list that failed only because of them isn't listed, and one that is listed has as its cause the first, in the order of causes, among the causes of its sentences and of what's still under it. Where these entries sit MUST NOT change the row's cause.
+This is the one exception to the order of levels in [row.parts.order](#what-a-row-shows). An item that failed a sentence still sits under that sentence. An item of the first list that failed only because of what sits on the row once isn't listed, and one that is listed has as its cause the first, in the order of causes, among the causes of its sentences and of what's still under it. Where these entries sit MUST NOT change the row's cause.
 
 Follows from:
 
 - [problems.all_said](#which-problems-a-message-says): every problem is said once.
 - [Causes](#causes): the order of causes.
+
+Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
 
 <!-- examples: for.shared_failures -->
 
@@ -1703,12 +1724,13 @@ Follows from:
 
 **[for.flaws]** A `for` line MUST fail in these cases:
 
-- When a ref the check reads can't be used, or the input or params hold something JSON can't, it fails as `unusable`, with no `item` entries.
+- When a ref the check reads can't be used, or the input or params hold something JSON can't, it fails as `unusable`.
 - When an item's path starts at a subject that isn't an object, it fails as `not_an_object`, unless the subject is a list and the item has no position: then the item walks it.
-- An item of the innermost list that isn't an object, `null` included, fails as `not_an_object` when the item's path goes on into it, also with a position or `some`, and in a second item's path through the first alias. The message SHOULD name it by its value, as in `item 2 of t is 3, which isn't an object`, and its `value` in `failures` SHOULD be `null`.
-- When a ref step in the first item's path can't be read, it fails with its cause, with no `item` entries, and that path's input holds `[]`. In the second item's path, the first list's item fails with the ref's cause instead.
+- When a ref step in the first item's path can't be read, it fails with the ref's cause, and that path's input holds `[]`. In the second item's path, the first list's item fails with the ref's cause instead.
 
-A root of a second item's `whose` that reads the first item's alias is read for each item of the first list, before the second list's items, even when it's empty, and SHOULD be said under that item, after the roots that don't read an alias.
+In the first and the last case, the row SHOULD have no `item` entries. An item that fails as `not_an_object` because a path goes on into it SHOULD be named by its value in the message, and its `value` in `failures` SHOULD be `null`.
+
+A root of a second item's `whose` that reads the first item's alias MUST be read for each item of the first list, before the second list's items, even when that list is empty, and SHOULD be said under that item, after the roots that don't read an alias.
 
 Follows from:
 
@@ -1731,30 +1753,36 @@ Follows from:
 
 **[for.roots]** A root is a name under a `for` line whose value doesn't depend on the item: a field of the subject or of a part, `$params` or `$input` alone or with a path, an alias of an earlier line, and a list on a later line that doesn't depend on the item, in the line's own `whose` as much as in its sentences. Each root MUST be read once, before any item.
 
-1. A root that a compare or `is in` phrase reads as a value, one that a `count of` or `sum of` reads, and a `named by` key MUST fail the check when it is missing, `null` or of a type the phrase can't read, even when the list is empty, with or without `, if any,`. So MUST an item that the `whose` or `that` of such a `count of` or `sum of` can't decide, whatever its phrase, when that `whose` reads no alias of the line. On the left, the phrases are `is`, `equals`, `is not`, `does not equal`, the number and text compares, the time compares when the value isn't a time at all, and `is … within` and `is not … within`. On the right, they are the compares and `is in`. In `count of w.z`, the first step that can't be read is the one named, an object at the end is named as not a list, and a list along the path is walked as usual.
-2. A root of the right type that doesn't match can still be read, so it doesn't fail here, but on an empty list with `, if any,` the check still runs and fails with it.
-3. A root read any other way, like after `every` or before `exists`, is read for each item, and once when there's no item.
-4. A name that depends on the item keeps the item in front: the line's own alias, a `named by` key read from the item, and a path read through such a key, the part before the key included. Such a path is read with each item, and not at all when there is none.
-5. An alias of an earlier line read through a field that can't be read fails only its item, so with `some` first the check still passes when another item passes. That holds for an item that is an object, and an item that isn't is judged only as [for.try](#for) says and isn't named here. An alias read whole doesn't need its item to be an object, and fails like any other root when its value can't be read. An item that is a list is walked by a field read like any list, and a member that can't be read fails the item as [walk.right.fail](#compare) says, even when nothing is checked for it.
-6. A part or a parent's name that holds a list is walked on the right of the phrases [walk.right](#compare) names, as it is without a `for` line.
-7. When the params aren't an object, a check under the line fails as `unusable`, whether it reads `$params` or not, also when an item isn't an object. Only `ambiguous` ranks above `unusable` there.
+1. A root that a compare or `is in` phrase reads as a value, one that a `count of` or `sum of` reads, and a `named by` key MUST fail the check when it is missing, `null` or of a type the phrase can't read, even when the list is empty, with or without `, if any,`. So MUST an item that the `whose` or `that` of such a `count of` or `sum of` can't decide, whatever its phrase, when that `whose` reads no alias of the line. On the left, the phrases are:
+   - `is`, `equals`, `is not` and `does not equal`;
+   - `is at least`, `is at most`, `is more than` and `is less than`;
+   - `starts with`, `ends with`, `does not start with`, `does not end with` and `is alphabetically …`;
+   - `is before`, `is after`, `is on or before` and `is on or after`, when the value isn't a time at all;
+   - `is … within` and `is not … within`.
+
+   On the right, they are the compares and `is in`. In `count of w.z`, the first step that can't be read is the one named, an object at the end is named as not a list, and a list along the path is walked as usual.
+2. A root read any other way, like after `every` or before `exists`, is read for each item, and once when there's no item.
+3. A name that depends on the item keeps the item in front: the line's own alias, a `named by` key read from the item, and a path read through such a key, the part before the key included. Such a path is read with each item, and not at all when there is none.
+4. An alias of an earlier line read through a field that can't be read fails only its item, so with `some` first the check still passes when another item passes. That holds for an item that is an object, and an item that isn't is judged only as [for.try](#for) says and isn't named here. An alias read whole doesn't need its item to be an object, and fails like any other root when its value can't be read. An item that is a list fails when a field read through its alias can't be read on one of its members, even when nothing is checked for it.
 
 The row's cause MUST be the worst of everything it says, the roots' included, and `failures` SHOULD list every item that failed under its sentence, also when the message names a root once.
 
 The message SHOULD say what [problems.all_said](#which-problems-a-message-says) gives, in this order:
 
 1. the sentences that read no alias, each with its own roots;
-2. the roots of the line's own `whose`, then those of each other sentence in the order written, each group worst cause first and then by name, each root once, as its phrase says it elsewhere, with no item in front, and with the sentence not said again after them. A count's item that its `whose` can't decide is said there once, as the count says it alone. A root that a later line's `whose` reads is said once, with no item of that line's list and before the items of that list that can't be read on their own, and when it is the first line's alias, under each item of the first list;
+2. the roots of the line's own `whose`, then those of each other sentence in the order written, each group worst cause first and then by name, each root once, as its phrase says it elsewhere, with no item in front, and with the sentence not said again after them. A count's item that its `whose` can't decide is said there once, as the count says it alone;
 3. each item, without the roots again. An alias of an earlier line is said with that line's item in front, and a `null` item under a `named by` key read from it is said once, as the item being `null`. A root in a relative clause doesn't hide what an item says on its own.
-
-When the params aren't an object, a check that reads `$params` SHOULD say only that, naming the params once, followed by a tie when a pick ties, and a check that doesn't read them SHOULD give its usual message.
 
 Follows from:
 
-- [problems.where_said](#which-problems-a-message-says): a root read outside the item is said once, with no item in front.
+- [problems.where_said](#which-problems-a-message-says): a root read outside the item is said once, with no item in front, a root of a later line's `whose` included.
 - [problems.all_said](#which-problems-a-message-says): every problem is said, and the cause is the worst of them.
-- [for.pass](#for), [for.if_any](#for): the sentences that read no alias run whatever the walk does, and on an empty list.
-- [walk.right](#compare), [walk.right.fail](#compare): a list walked on the right of a phrase, and a member that can't be read.
+- [problems.all_said](#which-problems-a-message-says), [path.start](#reading-a-path): params that aren't an object, and the cause and the message of a check that doesn't read them.
+- [for.pass](#for), [for.if_any](#for): the sentences that read no alias run whatever the walk does, and on an empty list, where a root of the right type that doesn't match fails the check.
+- [for.flaws](#for): a root of a later line's `whose` that reads the first item's alias, said under each item of the first list.
+- [walk.right](#compare), [walk.right.fail](#compare): a part, a parent's name or an item that holds a list is walked on the right of a phrase, and how a member that can't be read fails.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule), [differs from the general rules](OPEN.md#differs-from-the-general-rules), and params that aren't an object under [left for a later PR](OPEN.md#left-for-a-later-pr)
 
 <!-- examples: for.roots -->
 
