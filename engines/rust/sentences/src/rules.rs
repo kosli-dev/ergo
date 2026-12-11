@@ -2,7 +2,7 @@ use crate::numbers::{
     Decimal, above_list_position, out_of_range, too_long, unusable_number, valid_pattern,
     written_time,
 };
-use crate::print::{increment, json_string, number_text, print_path};
+use crate::print::{increment, json_string, number_text, one_line, print_path};
 use crate::tree::*;
 use crate::words::is_word;
 use std::cmp::Ordering;
@@ -1059,7 +1059,7 @@ fn self_term(phrase: &Phrase) -> Option<&Path> {
 pub const SUBJECT_MARK: char = '\u{1}';
 
 fn marked_example(path: &str) -> String {
-    let quoted = json_string(&format!(".{path}"));
+    let quoted = one_line(&json_string(&format!(".{path}")));
     format!("\"{SUBJECT_MARK}{}", quoted.trim_start_matches('"'))
 }
 

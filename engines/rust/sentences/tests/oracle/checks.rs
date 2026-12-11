@@ -2736,6 +2736,26 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every items whose k.\"a\u{2028}b\" equals k.\"a\u{2028}b\" is empty",
+        "every items whose k.\"a\u{2028}b\" equals k.\"a\u{2028}b\" is empty",
+        &[
+            "k.\"a\u{2028}b\" is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k.\"a\u{2028}b\", write \"\u{1}.k.\\\"a\\u2028b\\\"\"",
+        ],
+        &[
+            "k.\"a\u{2028}b\" is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k.\"a\u{2028}b\", write \"\u{1}.k.\\\"a\\u2028b\\\"\"",
+        ],
+    ),
+    (
+        "sum of xs.v that is at least k.\"a\u{85}b\" is 3",
+        "sum of xs.v that is at least k.\"a\u{85}b\" is 3",
+        &[
+            "that k.\"a\u{85}b\": \"sum of\" adds up numbers, which have no fields, so k.\"a\u{85}b\" can't be read from one: to read the subject's k.\"a\u{85}b\", write \"\u{1}.k.\\\"a\\u0085b\\\"\"",
+        ],
+        &[
+            "that k.\"a\u{85}b\": \"sum of\" adds up numbers, which have no fields, so k.\"a\u{85}b\" can't be read from one: to read the subject's k.\"a\u{85}b\", write \"\u{1}.k.\\\"a\\u0085b\\\"\"",
+        ],
+    ),
+    (
         "count of k1[$params.k].q equals 'b\\c'",
         "count of k1 named by $params.k.q is 'b\\c'",
         &[],
