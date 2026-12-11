@@ -147,3 +147,7 @@ test_has_that_is_not_an_object_says_what_to_write if {
 		ergo._p_has_not_object({"from": "t", "has": has}) == {[["has"], "not an object: write each part's name, with its path after it"]}
 	}
 }
+
+test_a_part_without_from_says_to_write_a_path if {
+	ergo._p_shape_problems({"identified_by": "id"}) == {`missing from: write a path, like "build.number"`}
+}

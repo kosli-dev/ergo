@@ -143,6 +143,19 @@ fn policy_description_and_meta_take_text_and_an_object_or_null() {
 }
 
 #[test]
+fn a_policy_meta_that_is_not_an_object_says_what_to_write() {
+    let mut policy = one(valid());
+    policy["meta"] = json!("DEV");
+    assert_eq!(
+        policy_problems_of(policy),
+        [problem(
+            "policy meta",
+            &["not an object: write each field's name, with its value after it"]
+        )]
+    );
+}
+
+#[test]
 fn policy_problems_are_named_in_words_and_listed_by_name() {
     let mut policy = one(valid());
     policy["description"] = json!(5);
@@ -358,7 +371,7 @@ fn a_subject_that_is_not_in_subjects_of_a_policy_with_none_says_to_define_it() {
 }
 
 #[test]
-fn a_subject_that_is_blank_or_not_a_string_says_empty_or_not_a_string() {
+fn a_subject_that_is_blank_or_not_a_string_says_to_write_the_name_of_a_subject() {
     for subject in [
         json!(""),
         json!(" "),
@@ -368,7 +381,20 @@ fn a_subject_that_is_blank_or_not_a_string_says_empty_or_not_a_string() {
     ] {
         assert_eq!(
             requirement_problems(one(json!({"subject": subject, "checks": {"c": "x"}})), "s"),
-            [problem("subject", &["empty or not a string"])]
+            [problem(
+                "subject",
+                &["empty or not a string: write the name of a subject, like \"thing\""]
+            )]
+        );
+    }
+    for subjects in [json!({}), json!("things")] {
+        let policy = json!({"ergo_spec": SPEC, "subjects": subjects, "requirements": {"s": {"subject": 5, "checks": {"c": "x"}}}});
+        assert_eq!(
+            requirement_problems(policy, "s"),
+            [problem(
+                "subject",
+                &["empty or not a string: write the name of a subject"]
+            )]
         );
     }
 }
@@ -537,7 +563,10 @@ fn a_part_object_is_checked_field_by_field() {
         })),
         [
             problem("subjects.round.has.extra", &["unknown field zz"]),
-            problem("subjects.round.has.no_from", &["missing from"]),
+            problem(
+                "subjects.round.has.no_from",
+                &["missing from: write a path, like \"build.number\""]
+            ),
             problem("subjects.round.has.wrong_from", &["invalid from"]),
             problem("subjects.round.has.wrong_id", &["invalid identified_by"]),
         ]
@@ -759,7 +788,10 @@ fn requirement_description_and_meta_take_text_and_an_object_or_null() {
         requirement_problems(one(v.clone()), "s"),
         [
             problem("description", &["not a string"]),
-            problem("meta", &["not an object"]),
+            problem(
+                "meta",
+                &["not an object: write each field's name, with its value after it"]
+            ),
         ]
     );
     let r = read(one(v));
@@ -1008,7 +1040,7 @@ fn any_of_is_checked_option_by_option() {
     assert_eq!(
         check_problems(json!({"any_of": {"a": [], "b": 5, "c": ["x", 1], "d": null, "e": "x"}})),
         [
-            "empty option a",
+            "empty option a: write at least one sentence",
             "invalid option b",
             "invalid option c",
             "invalid option d"

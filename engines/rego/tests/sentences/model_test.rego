@@ -60,3 +60,7 @@ test_an_empty_any_of_says_to_write_at_least_one_option if {
 test_a_requirement_with_nothing_at_all_is_read_as_one_with_no_fields if {
 	ergo._p_requirements({"r": null}, {}, {}) == {"r": {}}
 }
+
+test_an_empty_option_says_to_write_at_least_one_sentence if {
+	ergo._s_option_shape("o", []) == "empty option o: write at least one sentence"
+}

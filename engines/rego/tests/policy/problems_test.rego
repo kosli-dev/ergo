@@ -68,3 +68,19 @@ test_a_requirement_that_is_not_an_object_says_what_to_write_under_it if {
 		ergo._not_an_object_inputs(req) == [{"name": "requirement", "value": [`not an object: write "subject" and "checks" under it`], "locations": []}]
 	}
 }
+
+test_a_meta_that_is_not_an_object_says_what_to_write if {
+	ergo._type_problems({"subject": "s", "checks": {"c": "x exists"}, "meta": 3}) == {["meta", "not an object: write each field's name, with its value after it"]}
+}
+
+test_a_subject_that_is_empty_or_not_a_string_says_to_write_the_name_of_a_subject if {
+	every subjects, text in {
+		{"zed": {}, "able": {}}: `empty or not a string: write the name of a subject, like "able"`,
+		{}: "empty or not a string: write the name of a subject",
+		"things": "empty or not a string: write the name of a subject",
+	} {
+		every subject in ["", " ", 3, null] {
+			ergo._type_problems({"subject": subject, "checks": {"c": "x exists"}}) == {["subject", text]} with data.ergo_subjects as subjects
+		}
+	}
+}

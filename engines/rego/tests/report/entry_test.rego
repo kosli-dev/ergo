@@ -59,3 +59,7 @@ test_a_policy_that_is_not_an_object_says_what_to_write_in_it if {
 test_a_missing_ergo_spec_says_to_write_the_spec_version if {
 	ergo._spec_problems(null) == {concat("", [`missing: write the spec version, like "`, ergo._spec, `"`])}
 }
+
+test_a_policy_meta_that_is_not_an_object_says_what_to_write if {
+	ergo._policy_problems_at("meta", {"meta": 3}) == {"not an object: write each field's name, with its value after it"}
+}
