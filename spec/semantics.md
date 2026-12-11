@@ -205,7 +205,7 @@ Follows from:
 - [walk.lists](#every-and-some), [tally.walk](#counts-and-sums-in-sentences): an empty list after the step fails a walk unless `if_any` is true, and adds nothing to a `count of` or a `sum of`.
 - [compare.fail](#compare), [tally.fail](#counts-and-sums-in-sentences): in a check that reads two paths the worse wins, in a one-line `every` or `some` and on a `for` line too.
 - [message.cause](#messages): a row names only what is in the state of its cause, so the `$applies` row of a `from` line whose condition reads the key names only that.
-- [tally.whose](#counts-and-sums-in-sentences): in the `whose` of a `count of`, the key is said once, before any item, and each item takes the cause of its own paths.
+- [tally.whose](#counts-and-sums-in-sentences): in the `whose` of a `count of`, the key is read once, before any item, and each item takes the cause of its own paths.
 - [path.not_an_object.key](#reading-a-path): a ref from an input that isn't an object.
 
 <!-- examples: path.ref_step -->
