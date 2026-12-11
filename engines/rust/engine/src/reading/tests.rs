@@ -835,6 +835,38 @@ fn the_problems_of_a_parent_belong_to_the_requirement_of_its_child() {
 }
 
 #[test]
+fn a_parent_that_is_not_an_object_belongs_to_the_requirement_of_its_child() {
+    for (parent, problem) in [
+        (
+            json!("loans"),
+            "not an object: write \"from\" and \"identified_by\" under it, like \"from: loans\"",
+        ),
+        (
+            json!(3),
+            "not an object: write \"from\" and \"identified_by\" under it",
+        ),
+    ] {
+        let problems = requirement_problems(json!({
+            "loan": parent,
+            "kid": {"from": "every loan.lines", "identified_by": "id"}
+        }));
+        assert_eq!(
+            problems.get("subjects.loan"),
+            Some(&BTreeSet::from([problem.to_string()]))
+        );
+    }
+}
+
+#[test]
+fn a_subject_that_narrows_a_parent_that_is_not_an_object_lists_the_parents_problem() {
+    let problems = requirement_problems(json!({
+        "loan": [1],
+        "kid": {"from": "loan whose n is 1"}
+    }));
+    assert!(problems.contains_key("subjects.loan"));
+}
+
+#[test]
 fn the_condition_texts_of_a_chain_start_with_the_outermost() {
     let (_, r) = reading(json!({
         "art": {"from": "arts whose x exists"}, "n": {"from": "art whose y exists"},

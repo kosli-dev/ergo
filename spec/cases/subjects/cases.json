@@ -47124,5 +47124,129 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a child subject whose parent is written as text or as a number",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "loan": "loans",
+        "line": {
+          "from": "every loan.lines",
+          "identified_by": "id"
+        },
+        "amount": 3,
+        "part": {
+          "from": "every amount.parts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "line",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "b": {
+          "subject": "part",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the parent's problem makes the child's requirement written wrong, so it gets only the $well_formed row",
+        "rules": ["subjects.chain.written_wrong", "written_wrong.what_to_write"],
+        "input": {
+          "loans": [
+            {
+              "id": "L1",
+              "lines": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ],
+          "amount": {
+            "parts": [
+              {
+                "id": "p"
+              }
+            ]
+          }
+        },
+        "compliant": false,
+        "status": {
+          "a": "not_met",
+          "b": "not_met"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.loan",
+                "value": [
+                  "not an object: write \"from\" and \"identified_by\" under it, like \"from: loans\""
+                ]
+              }
+            ],
+            "message": "subjects.loan: not an object: write \"from\" and \"identified_by\" under it, like \"from: loans\"",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "line"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.amount",
+                "value": [
+                  "not an object: write \"from\" and \"identified_by\" under it"
+                ]
+              }
+            ],
+            "message": "subjects.amount: not an object: write \"from\" and \"identified_by\" under it",
+            "passed": false,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "part"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
