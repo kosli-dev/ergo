@@ -254,7 +254,7 @@ test_a_subject_with_no_from_reads_the_input_field_named_like_it if {
 		[[r[1], r[2]] | some r in _from_rows(_from_report(doc, {"artifact": def}, {"c": "signed is true"}, {}))] == [["c", "satisfied"]]
 	}
 	every def in [null, {}] {
-		_from_problems(_from_report(doc, {"artifact": def}, {"c": "signed is true"}, {})) == [{"name": "subjects.artifact.identified_by", "value": ["missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value"], "locations": []}]
+		_from_problems(_from_report(doc, {"artifact": def}, {"c": "signed is true"}, {})) == [{"name": "subjects.artifact.identified_by", "value": ["missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""], "locations": []}]
 	}
 	[[r[0], r[2]] | some r in _from_rows(_from_report(doc, {"artifact": {"from": "$input", "identified_by": "artifact.fingerprint"}}, {"c": ".artifact.signed is true"}, {}))] == [["sha256:abc", "satisfied"]]
 }
@@ -545,6 +545,6 @@ test_the_subjects_name_in_a_plus_term_reads_the_subject_on_either_side if {
 }
 
 test_nothing_can_follow_a_subjects_name_in_an_any_of_option if {
-	_subject_problems("every xs", {"c": {"any_of": {"a": "s.name is 1", "b": "x exists"}}}) == ["option a: s.name: nothing can follow s, which means the subject: for a field called s, write .s.name"]
-	_subject_problems("every xs", {"c": {"any_of": {"a": ["x exists", "s.name is 1"], "b": "x exists"}}}) == ["option a: s.name: nothing can follow s, which means the subject: for a field called s, write .s.name"]
+	_subject_problems("every xs", {"c": {"any_of": {"a": "s.name is 1", "b": "x exists"}}}) == ["option a: s.name: nothing can follow s, which means the subject: for a field called s, write \".s.name\""]
+	_subject_problems("every xs", {"c": {"any_of": {"a": ["x exists", "s.name is 1"], "b": "x exists"}}}) == ["option a: s.name: nothing can follow s, which means the subject: for a field called s, write \".s.name\""]
 }

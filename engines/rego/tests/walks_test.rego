@@ -299,16 +299,20 @@ test_subjects_that_are_not_an_object_fail_every_requirement_that_names_one if {
 	every subjects in [null, "deployment", ["deployment"], 1] {
 		rep := ergo.report(deployments_doc, subject_policy(subjects, {"s": approved_req("deployment")}), {})
 		rep.requirements.s.status == "not_met"
-		well_formed_problems(rep, "s") == [{"name": "subjects", "value": ["not an object"], "locations": []}]
+		well_formed_problems(rep, "s") == [{"name": "subjects", "value": ["not an object: write each subject's name, with its fields under it"], "locations": []}]
 	}
 }
 
 test_a_subject_that_is_not_an_object_fails_every_requirement_that_names_it if {
-	every def in ["deployments", [], 1] {
+	every def, text in {
+		"deployments": `not an object: write "from" and "identified_by" under it, like "from: deployments"`,
+		[]: `not an object: write "from" and "identified_by" under it`,
+		1: `not an object: write "from" and "identified_by" under it`,
+	} {
 		rep := ergo.report(deployments_doc, subject_policy({"deployment": def}, {"a": approved_req("deployment"), "t": tested_req("deployment")}), {})
 		[rep.requirements.a.status, rep.requirements.t.status] == ["not_met", "not_met"]
-		[i | some i in well_formed_problems(rep, "a"); i.name == "subjects.deployment"] == [{"name": "subjects.deployment", "value": ["not an object"], "locations": []}]
-		[i | some i in well_formed_problems(rep, "t"); i.name == "subjects.deployment"] == [{"name": "subjects.deployment", "value": ["not an object"], "locations": []}]
+		[i | some i in well_formed_problems(rep, "a"); i.name == "subjects.deployment"] == [{"name": "subjects.deployment", "value": [text], "locations": []}]
+		[i | some i in well_formed_problems(rep, "t"); i.name == "subjects.deployment"] == [{"name": "subjects.deployment", "value": [text], "locations": []}]
 	}
 }
 
@@ -1521,7 +1525,7 @@ test_a_position_on_the_subjects_name_names_the_item_the_way_a_field_does if {
 	_subject_rows({"xs": ["s"]}, "every xs", "first of s is 'a'", {})[0][2] == "unusable"
 	_subject_rows({"xs": [null]}, "every xs", "first of s is 'a'", {})[0][2] == "null"
 	_subject_report({"xs": [["a"]]}, "every xs", {"c": "item 2 of s is 'a'"}, {}).requirements.r.checks.c.expression == "item 2 of s is \"a\""
-	_subject_problems("every xs", {"c": "first of s.k is 1"}) == ["first of s.k: nothing can follow s, which means the subject: for a field called s, write .s.k"]
+	_subject_problems("every xs", {"c": "first of s.k is 1"}) == ["first of s.k: nothing can follow s, which means the subject: for a field called s, write \".s.k\""]
 }
 
 test_a_walk_from_a_for_alias_that_is_null_fails_as_null_like_a_field_that_is_null if {
@@ -1635,7 +1639,7 @@ test_identified_by_stays_allowed_with_named_by_and_without_each_of if {
 
 test_identified_by_that_cannot_be_read_on_a_subject_listed_by_named_by_each_of_gives_both_problems if {
 	rep := _from_report({"suites": {}}, {"suite": {"from": "suites named by each of $params.names", "identified_by": "a b c"}}, {"c": "id exists"}, {"names": ["a"]})
-	_from_problems(rep) == [{"name": "subjects.suite.identified_by", "value": ["identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value", "not allowed with named by each of: the key is the id"], "locations": []}]
+	_from_problems(rep) == [{"name": "subjects.suite.identified_by", "value": ["identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"", "not allowed with \"named by each of\": the key is the id"], "locations": []}]
 }
 
 _pick_reads_first_cause(item, xs, ys) := [r.cause |
@@ -1704,7 +1708,7 @@ test_subjects_that_narrow_each_other_with_unknown_names_list_each_other_and_have
 test_a_requirements_list_with_items_is_read_as_no_requirements if {
 	rep := ergo.report({"xs": [{"x": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "xs", "identified_by": "its location"}}, "requirements": [{"subject": "s", "checks": {"c": "x exists"}}]}, {})
 	object.keys(rep.requirements) == {"$policy"}
-	[i.value | some i in rows_for(rep, "$policy", "$well_formed")[0].inputs; i.name == "requirements"] == [["not an object"]]
+	[i.value | some i in rows_for(rep, "$policy", "$well_formed")[0].inputs; i.name == "requirements"] == [["not an object: write each requirement's name, with its subject and checks under it"]]
 	count(rep.results) == 1
 }
 

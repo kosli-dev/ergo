@@ -127,7 +127,7 @@ test_a_part_in_the_whose_of_a_from_line_counts_the_parts_path if {
 	_from_problems(reads) == []
 	[[r.subject.id, r.cause] | some r in reads.results; r.check == "$applies"] == [["a", "satisfied"], ["b", "value"]]
 	wrong := _from_report(doc, {"s": {"from": "things whose n is count of x.z", "identified_by": "id", "has": {"x": _ten}}}, {"c": "id exists"}, {})
-	_from_problems(wrong) == [{"name": "subjects.s.from", "value": ["every and some over more than ten steps aren't supported yet"], "locations": []}]
+	_from_problems(wrong) == [{"name": "subjects.s.from", "value": ["\"every\" and \"some\" over more than ten steps aren't supported yet"], "locations": []}]
 }
 
 test_a_from_named_by_a_param_or_by_each_of_a_param_list if {
@@ -226,7 +226,7 @@ test_a_subject_named_with_a_dollar_sign_gets_only_the_name_problem_with_a_that_f
 test_every_condition_of_a_from_line_needs_its_own_word_after_an_and if {
 	doc := {"ws": ["bay", "bee"]}
 	every line in [`every ws that starts with "b" and ends with "y"`, `every ws whose it starts with "b" and ends with "y"`] {
-		_from_problems(_from_report(doc, {"w": {"from": line, "identified_by": "its value"}}, {"c": "w is not empty"}, {})) == [{"name": "subjects.w.from", "value": ["a condition after and starts with whose or that"], "locations": []}]
+		_from_problems(_from_report(doc, {"w": {"from": line, "identified_by": "its value"}}, {"c": "w is not empty"}, {})) == [{"name": "subjects.w.from", "value": ["a condition after \"and\" starts with \"whose\" or \"that\""], "locations": []}]
 	}
 	every line in [`every ws that starts with "b" that ends with "y"`, `every ws that`] {
 		_from_problems(_from_report(doc, {"w": {"from": line, "identified_by": "its value"}}, {"c": "w is not empty"}, {})) == [{"name": "subjects.w.from", "value": ["doesn't parse"], "locations": []}]
@@ -269,7 +269,7 @@ test_named_by_a_bare_word_in_a_from_line_or_an_id_is_an_unknown_name_since_there
 	from := ergo.report({"things": [{"id": 1, "k": "a"}]}, {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "every things named by k", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "id exists"}}}}, {})
 	[i.value | some r in from.results; r.check == "$well_formed"; some i in r.inputs; i.name == "subjects.thing.from"] == [["unknown alias k"]]
 	id := ergo.report({"things": [{"id": {"a": 1}, "k": "a"}]}, {"ergo_spec": ergo._spec, "subjects": {"thing": {"from": "things", "identified_by": "id named by k"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "k exists"}}}}, {})
-	[i.value | some r in id.results; r.check == "$well_formed"; some i in r.inputs; i.name == "subjects.thing.identified_by"] == [[`identified_by is a path, like "id" or "build.number", or its location, its position or its value`]]
+	[i.value | some r in id.results; r.check == "$well_formed"; some i in r.inputs; i.name == "subjects.thing.identified_by"] == [[`identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`]]
 }
 
 test_a_from_line_named_by_a_bare_word_is_an_unknown_name if {
@@ -393,10 +393,10 @@ test_every_in_a_from_line_cant_stand_for_a_subject_or_go_with_named_by_each_of_o
 	subjects := {"artifact": {"from": "artifacts", "identified_by": "fingerprint"}, "pull request": {"from": "every artifact.pull_requests", "identified_by": "url"}}
 	_from_problems(ergo.report(_flows_doc, {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": "pull request", "checks": {"c": "url exists"}}}}, {})) == []
 	narrow := {"artifact": {"from": "artifacts", "identified_by": "fingerprint"}, "kept": {"from": "every artifact"}, "picked": {"from": `every artifact whose env is "prod"`}}
-	_from_problems(ergo.report(_flows_doc, {"ergo_spec": ergo._spec, "subjects": narrow, "requirements": {"r": {"subject": "kept", "checks": {"c": "url exists"}}}}, {})) == [{"name": "subjects.kept.from", "value": ["artifact is a subject: write artifact whose … to narrow it, without every"], "locations": []}]
-	_from_problems(ergo.report(_flows_doc, {"ergo_spec": ergo._spec, "subjects": narrow, "requirements": {"r": {"subject": "picked", "checks": {"c": "url exists"}}}}, {})) == [{"name": "subjects.picked.from", "value": ["artifact is a subject: write artifact whose … to narrow it, without every"], "locations": []}]
-	_from_problems(_from_report(_flows_doc, {"s": {"from": "every artifacts named by each of $params.names"}}, {"c": "x exists"}, {"names": ["a"]})) == [{"name": "subjects.s.from", "value": ["every can't go with named by each of: start the from line at a subject to read its names one subject at a time"], "locations": []}]
-	_from_problems(_from_report(_flows_doc, {"s": {"from": "every x.b.c.d.e.f.g.h.i.j.k", "identified_by": "its location"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["every over more than ten steps isn't supported yet"], "locations": []}]
+	_from_problems(ergo.report(_flows_doc, {"ergo_spec": ergo._spec, "subjects": narrow, "requirements": {"r": {"subject": "kept", "checks": {"c": "url exists"}}}}, {})) == [{"name": "subjects.kept.from", "value": ["artifact is a subject: write \"artifact whose …\" to narrow it, without \"every\""], "locations": []}]
+	_from_problems(ergo.report(_flows_doc, {"ergo_spec": ergo._spec, "subjects": narrow, "requirements": {"r": {"subject": "picked", "checks": {"c": "url exists"}}}}, {})) == [{"name": "subjects.picked.from", "value": ["artifact is a subject: write \"artifact whose …\" to narrow it, without \"every\""], "locations": []}]
+	_from_problems(_from_report(_flows_doc, {"s": {"from": "every artifacts named by each of $params.names"}}, {"c": "x exists"}, {"names": ["a"]})) == [{"name": "subjects.s.from", "value": ["\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"], "locations": []}]
+	_from_problems(_from_report(_flows_doc, {"s": {"from": "every x.b.c.d.e.f.g.h.i.j.k", "identified_by": "its location"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["\"every\" over more than ten steps isn't supported yet"], "locations": []}]
 	_from_problems(_from_report(_flows_doc, {"s": {"from": "every x.b.c.d.e.f.g.h.i.j", "identified_by": "its location"}}, {"c": "x exists"}, {})) == []
 }
 
@@ -419,7 +419,7 @@ test_a_from_line_with_every_does_not_count_input_as_a_step if {
 	rep := _from_report(doc, {"s": {"from": "every $input.k1.k2.k3.k4.k5.k6.k7.k8.k9.k10", "identified_by": "id"}}, {"c": "id exists"}, {})
 	_from_problems(rep) == []
 	[[r.subject.id, r.cause] | some r in rep.results; r.check == "c"] == [["a", "satisfied"], ["b", "satisfied"]]
-	_from_problems(_from_report(doc, {"s": {"from": "every $input.k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11", "identified_by": "its location"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["every over more than ten steps isn't supported yet"], "locations": []}]
+	_from_problems(_from_report(doc, {"s": {"from": "every $input.k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11", "identified_by": "its location"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["\"every\" over more than ten steps isn't supported yet"], "locations": []}]
 }
 
 test_subject_name_after_whose_in_its_own_from_line_reads_each_items_own_field if {

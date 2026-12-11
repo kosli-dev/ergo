@@ -8889,11 +8889,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: \"sorted by\" goes after a position, like \"last of\", not after every or some"
+                  "for: \"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""
                 ]
               }
             ],
-            "message": "checks.c: for: \"sorted by\" goes after a position, like \"last of\", not after every or some",
+            "message": "checks.c: for: \"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -22919,12 +22919,12 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a is a word of the grammar: write .a",
+                  "\"a\" is a word of the grammar: write \".a\"",
                   "for: a can't be an alias"
                 ]
               }
             ],
-            "message": "checks.c: a is a word of the grammar: write .a; checks.c: for: a can't be an alias",
+            "message": "checks.c: \"a\" is a word of the grammar: write \".a\"; checks.c: for: a can't be an alias",
             "passed": false,
             "requirement": "r05",
             "subject": {
@@ -22950,12 +22950,12 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a is a word of the grammar: write .a",
+                  "\"a\" is a word of the grammar: write \".a\"",
                   "for: a can't be an alias"
                 ]
               }
             ],
-            "message": "checks.c: a is a word of the grammar: write .a; checks.c: for: a can't be an alias",
+            "message": "checks.c: \"a\" is a word of the grammar: write \".a\"; checks.c: for: a can't be an alias",
             "passed": false,
             "requirement": "r06",
             "subject": {
@@ -23011,12 +23011,12 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "a is a word of the grammar: write .a",
+                  "\"a\" is a word of the grammar: write \".a\"",
                   "for: a can't be an alias"
                 ]
               }
             ],
-            "message": "checks.c: a is a word of the grammar: write .a; checks.c: for: a can't be an alias",
+            "message": "checks.c: \"a\" is a word of the grammar: write \".a\"; checks.c: for: a can't be an alias",
             "passed": false,
             "requirement": "r08",
             "subject": {

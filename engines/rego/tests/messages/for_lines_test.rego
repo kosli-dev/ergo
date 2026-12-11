@@ -792,3 +792,8 @@ test_an_alias_that_cant_hold_the_next_key_is_a_clause_that_isnt_an_object if {
 	name := ergo._m_marked_alias("$e")
 	ergo._m_aliases_blocked(check) == [ergo._m_clause("root", name, "not_an_object", concat("", [name, " is 3, which isn't an object"]))] with input as {"ergo/names": {"e": 3}}
 }
+
+test_a_well_formed_row_that_fails_with_no_problem_text_still_says_the_policy_is_written_wrong if {
+	ergo._m_problems_row({"passed": false, "inputs": []}).message == "the policy isn't written correctly"
+	ergo._m_problems_row({"passed": false, "inputs": [{"name": "x", "value": "y", "locations": []}]}).message == "the policy isn't written correctly"
+}

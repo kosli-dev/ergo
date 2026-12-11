@@ -12488,11 +12488,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "is empty can't follow a count of, a sum of or a plus"
+                  "\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""
                 ]
               }
             ],
-            "message": "checks.c: is empty can't follow a count of, a sum of or a plus",
+            "message": "checks.c: \"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -13702,11 +13702,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "is empty can't follow a count of, a sum of or a plus"
+                  "\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""
                 ]
               }
             ],
-            "message": "checks.c: is empty can't follow a count of, a sum of or a plus",
+            "message": "checks.c: \"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -18279,11 +18279,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "days is a word of the grammar: write .days"
+                  "\"days\" is a word of the grammar: write \".days\""
                 ]
               }
             ],
-            "message": "checks.c: days is a word of the grammar: write .days",
+            "message": "checks.c: \"days\" is a word of the grammar: write \".days\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -20971,11 +20971,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "is empty can't follow a count of, a sum of or a plus"
+                  "\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""
                 ]
               }
             ],
-            "message": "checks.c: is empty can't follow a count of, a sum of or a plus",
+            "message": "checks.c: \"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "passed": false,
             "requirement": "s",
             "subject": {

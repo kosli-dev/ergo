@@ -45,6 +45,26 @@ test_member_of_reads_into_a_walk_a_tally_and_a_for_item_that_say_member if {
 	not f.items[0].member
 }
 
+test_a_check_without_assert_says_to_write_a_sentence if {
+	ergo._s_assert_problems({"for": "every xs as x"}) == {"missing assert: write a sentence"}
+}
+
+test_an_empty_assert_says_to_write_at_least_one_sentence if {
+	ergo._s_assert_problem([]) == {"empty assert: write at least one sentence"}
+}
+
+test_an_empty_any_of_says_to_write_at_least_one_option if {
+	ergo._s_options_shape({}) == {"empty any_of: write at least one option, a name and then its sentences"}
+}
+
+test_a_requirement_with_nothing_at_all_is_read_as_one_with_no_fields if {
+	ergo._p_requirements({"r": null}, {}, {}) == {"r": {}}
+}
+
+test_an_empty_option_says_to_write_at_least_one_sentence if {
+	ergo._s_option_shape("o", []) == "empty option o: write at least one sentence"
+}
+
 test_a_name_as_the_named_by_key_of_a_count_on_the_left_of_a_count_whose_reads_that_name if {
 	c := {"cmp": "eq", "left": {"count_of": ["u", {"named_by_field": "artifact"}], "text": "count of u named by artifact", "whose": []}, "op": "compare", "right": {"literal": 1}}
 	named := ergo._s_named_cond(c, {"artifact"})

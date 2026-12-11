@@ -39,7 +39,7 @@ fn nothing_can_follow_the_subject_name() {
         rows(&report, "$well_formed"),
         [(
             "value".to_string(),
-            "checks.c: thing.x: nothing can follow thing, which means the subject: for a field called thing, write .thing.x".to_string()
+            "checks.c: thing.x: nothing can follow thing, which means the subject: for a field called thing, write \".thing.x\"".to_string()
         )]
     );
 }

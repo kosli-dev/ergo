@@ -475,11 +475,11 @@ fn a_lone_path_says_a_change_is_expected() {
 fn a_word_of_the_grammar_is_written_with_a_dot_on_either_side() {
     assert_eq!(
         when_failure("empty becomes 1"),
-        ["empty is a word of the grammar: write .empty"]
+        ["\"empty\" is a word of the grammar: write \".empty\""]
     );
     assert_eq!(
         when_failure("x becomes every"),
-        ["every is a word of the grammar: write .every"]
+        ["\"every\" is a word of the grammar: write \".every\""]
     );
     assert_eq!(
         when(".empty becomes 1"),

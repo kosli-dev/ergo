@@ -1662,11 +1662,11 @@
                 "locations": [],
                 "name": "subjects.a.from",
                 "value": [
-                  "on a from line, member of goes after every, like \"every member of record.evidence\""
+                  "on a from line, \"member of\" goes after \"every\", like \"every member of record.evidence\""
                 ]
               }
             ],
-            "message": "subjects.a.from: on a from line, member of goes after every, like \"every member of record.evidence\"",
+            "message": "subjects.a.from: on a from line, \"member of\" goes after \"every\", like \"every member of record.evidence\"",
             "passed": false,
             "requirement": "a",
             "subject": {
@@ -1692,11 +1692,11 @@
                 "locations": [],
                 "name": "subjects.b.from",
                 "value": [
-                  "distinct can't go with every member of"
+                  "\"distinct\" can't go with \"every member of\""
                 ]
               }
             ],
-            "message": "subjects.b.from: distinct can't go with every member of",
+            "message": "subjects.b.from: \"distinct\" can't go with \"every member of\"",
             "passed": false,
             "requirement": "b",
             "subject": {
@@ -1722,11 +1722,11 @@
                 "locations": [],
                 "name": "subjects.c.from",
                 "value": [
-                  "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+                  "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
                 ]
               }
             ],
-            "message": "subjects.c.from: every can't go with named by each of: start the from line at a subject to read its names one subject at a time",
+            "message": "subjects.c.from: \"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time",
             "passed": false,
             "requirement": "c",
             "subject": {
@@ -1752,11 +1752,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "distinct can't go with every member of"
+                  "\"distinct\" can't go with \"every member of\""
                 ]
               }
             ],
-            "message": "checks.c: distinct can't go with every member of",
+            "message": "checks.c: \"distinct\" can't go with \"every member of\"",
             "passed": false,
             "requirement": "d",
             "subject": {
@@ -1782,11 +1782,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "distinct can't go with every member of"
+                  "\"distinct\" can't go with \"every member of\""
                 ]
               }
             ],
-            "message": "checks.c: distinct can't go with every member of",
+            "message": "checks.c: \"distinct\" can't go with \"every member of\"",
             "passed": false,
             "requirement": "e",
             "subject": {
@@ -1812,11 +1812,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: distinct can't go with every member of"
+                  "for: \"distinct\" can't go with \"every member of\""
                 ]
               }
             ],
-            "message": "checks.c: for: distinct can't go with every member of",
+            "message": "checks.c: for: \"distinct\" can't go with \"every member of\"",
             "passed": false,
             "requirement": "f",
             "subject": {
@@ -1856,13 +1856,13 @@
                 "locations": [],
                 "name": "subjects.g.from",
                 "value": [
-                  "distinct can't go with every member of",
-                  "on a from line, distinct goes after every, like \"every distinct sbom.components\"",
-                  "on a from line, member of goes after every, like \"every member of record.evidence\""
+                  "\"distinct\" can't go with \"every member of\"",
+                  "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
+                  "on a from line, \"member of\" goes after \"every\", like \"every member of record.evidence\""
                 ]
               }
             ],
-            "message": "subjects.g.from: distinct can't go with every member of; subjects.g.from: on a from line, distinct goes after every, like \"every distinct sbom.components\"; subjects.g.from: on a from line, member of goes after every, like \"every member of record.evidence\"",
+            "message": "subjects.g.from: \"distinct\" can't go with \"every member of\"; subjects.g.from: on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"; subjects.g.from: on a from line, \"member of\" goes after \"every\", like \"every member of record.evidence\"",
             "passed": false,
             "requirement": "g",
             "subject": {

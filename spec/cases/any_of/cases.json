@@ -1458,12 +1458,12 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "every is a word of the grammar: write .every",
+                  "\"every\" is a word of the grammar: write \".every\"",
                   "unknown field zz"
                 ]
               }
             ],
-            "message": "checks.c: every is a word of the grammar: write .every; checks.c: unknown field zz",
+            "message": "checks.c: \"every\" is a word of the grammar: write \".every\"; checks.c: unknown field zz",
             "passed": false,
             "requirement": "s",
             "subject": {

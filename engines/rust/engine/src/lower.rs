@@ -95,7 +95,7 @@ fn index_of(number: &str) -> Result<u64, Vec<String>> {
 
 fn last_unsupported() -> Vec<String> {
     vec![
-        "last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
+        "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
             .to_string(),
     ]
 }
@@ -301,7 +301,8 @@ impl Scope {
                     }
                     if self.parts.contains_key(name) {
                         return Err(vec![format!(
-                            "named by {name} reads a part, which isn't supported yet"
+                            "{} reads a part, which isn't supported yet",
+                            crate::ops::message::quoted(&format!("named by {name}"))
                         )]);
                     }
                     if self.for_aliases.contains(name) || self.parents.contains_key(name) {
@@ -463,7 +464,8 @@ impl Scope {
             &names,
         );
         Some(format!(
-            "{text}: nothing can follow {subject}{FOLLOW_MARK}{subject}, write {field}"
+            "{text}: nothing can follow {subject}{FOLLOW_MARK}{subject}, write {}",
+            crate::ops::message::quoted(&field)
         ))
     }
 
@@ -608,7 +610,8 @@ fn number(text: &str) -> Result<Value, Vec<String>> {
     serde_json::from_str::<Value>(text).map_err(|_| out_of_range())
 }
 
-const AFTER_QUANTIFIER: &str = "count of, sum of and plus after every or some aren't supported yet";
+const AFTER_QUANTIFIER: &str =
+    "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet";
 
 fn phrase_terms(phrase: &s::Phrase) -> &[s::Term] {
     let phrase = phrase.bare();
@@ -690,13 +693,13 @@ fn argument_problems(phrase: &s::Phrase) -> Vec<String> {
         return Vec::new();
     }
     vec![format!(
-        "\"{}\" can't take a count of, a sum of or a plus",
+        "\"{}\" can't take a \"count of\", a \"sum of\" or a \"plus\"",
         phrase_words(phrase)
     )]
 }
 
 const JOINED_AFTER_QUANTIFIER: &str =
-    "\"followed by\" isn't supported yet after every or some, or in a whose";
+    "\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"";
 
 fn joined_problems(phrase: &s::Phrase) -> Vec<String> {
     let phrase = phrase.bare();
@@ -733,9 +736,8 @@ fn after_quantifier_problems(phrase: &s::Phrase) -> Vec<String> {
 }
 
 pub const ELAPSED_AFTER_QUANTIFIER: &str =
-    "an elapsed time isn't supported yet after every or some, or in a from line";
-const IN_COUNT_WHOSE: &str =
-    "a sum of or a plus in the whose of a count of or a sum of isn't supported yet";
+    "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line";
+const IN_COUNT_WHOSE: &str = "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet";
 
 fn has_elapsed(terms: &[s::Term]) -> bool {
     terms.iter().any(|term| match term {
@@ -751,7 +753,7 @@ fn has_elapsed(terms: &[s::Term]) -> bool {
 pub fn in_from_line(found: Vec<String>) -> Vec<String> {
     let mut out = Vec::new();
     for problem in found {
-        let argument = problem.ends_with(" can't take a count of, a sum of or a plus");
+        let argument = problem.ends_with(" can't take a \"count of\", a \"sum of\" or a \"plus\"");
         if problem == ELAPSED_AFTER_QUANTIFIER {
             out.push(problem.clone());
         }
@@ -1027,7 +1029,7 @@ pub(crate) fn walk_too_long_before(
 ) -> Option<String> {
     let field_steps = field.map_or(0, |field| 1 + field.path.steps.len());
     (walk_steps(path) + field_steps > MOST_WALK_STEPS)
-        .then(|| "every and some over more than ten steps aren't supported yet".to_string())
+        .then(|| "\"every\" and \"some\" over more than ten steps aren't supported yet".to_string())
 }
 
 pub(crate) fn names_a_for_alias(field: &s::FieldOf, scope: &Scope) -> bool {

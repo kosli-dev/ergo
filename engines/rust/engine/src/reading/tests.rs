@@ -117,7 +117,7 @@ fn a_near_miss_of_a_form_names_the_forms() {
         assert_eq!(
             texts(&r, "d", "subjects.d.identified_by"),
             [
-                "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
             ],
             "{written}"
         );
@@ -130,7 +130,7 @@ fn a_path_in_identified_by_that_does_not_parse_is_listed_under_identified_by() {
     assert_eq!(
         texts(&r, "d", "subjects.d.identified_by"),
         [
-            "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+            "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
         ]
     );
 }
@@ -388,9 +388,52 @@ fn every_reads_a_list_in_each_parent_but_never_stands_for_the_subject_itself() {
     for name in ["q", "w"] {
         assert_eq!(
             texts(&r, name, &format!("subjects.{name}.from")),
-            ["art is a subject: write art whose \u{2026} to narrow it, without every"]
+            ["art is a subject: write \"art whose \u{2026}\" to narrow it, without \"every\""]
         );
     }
+}
+
+#[test]
+fn a_from_line_problem_quotes_the_words_of_the_grammar_it_names() {
+    for (from, problem) in [
+        (
+            "x.a named by each of y.keys",
+            "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
+        ),
+        (
+            "distinct sbom.components",
+            "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
+        ),
+        (
+            "member of record.evidence",
+            "on a from line, \"member of\" goes after \"every\", like \"every member of record.evidence\"",
+        ),
+        (
+            "every p1.p2.p3.p4.p5.p6.p7.p8.p9.p10.p11",
+            "\"every\" over more than ten steps isn't supported yet",
+        ),
+    ] {
+        let (_, r) = reading(json!({ "s": { "from": from } }));
+        let found = texts(&r, "s", "subjects.s.from");
+        assert!(
+            found.iter().any(|text| text == problem),
+            "{from:?} gave {found:?}, not {problem:?}"
+        );
+    }
+}
+
+#[test]
+fn a_subject_with_a_space_in_its_name_is_quoted_inside_what_to_write() {
+    let (_, r) = reading(json!({
+        "my art": {"from": "arts"},
+        "q": {"from": "every \"my art\""}
+    }));
+    assert_eq!(
+        texts(&r, "q", "subjects.q.from"),
+        [
+            "\"my art\" is a subject: write \"\\\"my art\\\" whose \u{2026}\" to narrow it, without \"every\""
+        ]
+    );
 }
 
 #[test]
@@ -442,16 +485,18 @@ fn member_of_goes_after_every_and_never_with_distinct_or_named_by_each_of() {
     }));
     assert_eq!(
         texts(&r, "a", "subjects.a.from"),
-        [r#"on a from line, member of goes after every, like "every member of record.evidence""#]
+        [
+            r#"on a from line, "member of" goes after "every", like "every member of record.evidence""#
+        ]
     );
     assert_eq!(
         texts(&r, "b", "subjects.b.from"),
-        ["distinct can't go with every member of"]
+        ["\"distinct\" can't go with \"every member of\""]
     );
     assert_eq!(
         texts(&r, "c", "subjects.c.from"),
         [
-            "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+            "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
         ]
     );
 }
@@ -462,7 +507,7 @@ fn every_cannot_go_with_named_by_each_of() {
     assert_eq!(
         texts(&r, "s", "subjects.s.from"),
         [
-            "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+            "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
         ]
     );
 }
@@ -508,7 +553,7 @@ fn every_takes_ten_steps_and_an_eleventh_is_written_wrong() {
     let (_, over) = reading(json!({"s": {"from": "every art.b.c.d.e.f.g.h.i.j.k"}}));
     assert_eq!(
         texts(&over, "s", "subjects.s.from"),
-        ["every over more than ten steps isn't supported yet"]
+        ["\"every\" over more than ten steps isn't supported yet"]
     );
     let (_, input) = reading(json!({"s": {"from": "every $input.art.b.c.d.e.f.g.h.i.j"}}));
     assert!(input.lowered("s").is_some());
@@ -600,7 +645,7 @@ fn its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong() {
         }));
         assert_eq!(
             texts(&r, "d", "subjects.d.identified_by"),
-            ["its position needs a from line that reads a list: write its location"],
+            ["\"its position\" needs a from line that reads a list: write \"its location\""],
             "{from}"
         );
     }
@@ -672,7 +717,7 @@ fn the_keyed_id_problem_sorts_with_a_problem_of_the_path() {
     assert_eq!(
         texts(&r, "s", "subjects.s.identified_by"),
         [
-            "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value".to_string(),
+            "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"".to_string(),
             KEYED_ID_PROBLEM.to_string()
         ]
     );
@@ -749,7 +794,7 @@ fn part_problems_are_listed_under_the_alias() {
     let problems = &r.infos["r"].problems;
     assert_eq!(
         problems["subjects.r.has.who"].iter().collect::<Vec<_>>(),
-        ["from: a part is a path: whose and named by each of can't go in it"]
+        ["from: a part is a path: \"whose\" and \"named by each of\" can't go in it"]
     );
     assert!(
         problems["subjects.r.has.in_params"].contains(
@@ -823,6 +868,17 @@ fn the_subjects_a_requirement_uses_are_the_subject_and_everything_it_reads_from(
 }
 
 #[test]
+fn a_subject_that_starts_at_a_subject_that_is_not_an_object_lists_it_but_does_not_use_it() {
+    let (_, r) = reading(json!({
+        "loan": "loans", "line": {"from": "every loan.lines", "identified_by": "id"},
+        "amount": [1], "part": {"from": "amount whose n is 1"},
+    }));
+    assert_eq!(r.listed("line"), ["line", "loan"]);
+    assert_eq!(r.listed("part"), ["amount", "part"]);
+    assert_eq!(r.used("line"), ["line"]);
+}
+
+#[test]
 fn the_problems_of_a_parent_belong_to_the_requirement_of_its_child() {
     let policy = Policy::read(&json!({
         "ergo_spec": SPEC,
@@ -832,6 +888,56 @@ fn the_problems_of_a_parent_belong_to_the_requirement_of_its_child() {
     let reading = Reading::of(&policy);
     let problems = reading.problems_of(&policy, &policy.requirements["r"]);
     assert!(problems.contains_key("subjects.art.from"));
+}
+
+#[test]
+fn a_parent_that_is_not_an_object_belongs_to_the_requirement_of_its_child() {
+    for (parent, problem) in [
+        (
+            json!("loans"),
+            "not an object: write \"from\" and \"identified_by\" under it, like \"from: loans\"",
+        ),
+        (
+            json!(3),
+            "not an object: write \"from\" and \"identified_by\" under it",
+        ),
+    ] {
+        let problems = requirement_problems(json!({
+            "loan": parent,
+            "kid": {"from": "every loan.lines", "identified_by": "id"}
+        }));
+        assert_eq!(
+            problems.get("subjects.loan"),
+            Some(&BTreeSet::from([problem.to_string()]))
+        );
+    }
+}
+
+#[test]
+fn a_child_whose_from_is_written_wrong_names_no_parent_so_the_parents_problem_is_left_out() {
+    for from in [
+        "distinct loan.lines",
+        "every distinct member of loan.lines",
+        "every loan whose ok is true",
+        "every loan.lines whose id is id",
+        "every loan.lines whose id is $foo",
+    ] {
+        let problems = requirement_problems(json!({
+            "loan": "loans",
+            "kid": {"from": from, "identified_by": "id"}
+        }));
+        assert!(problems.contains_key("subjects.kid.from"), "{from}");
+        assert!(!problems.contains_key("subjects.loan"), "{from}");
+    }
+}
+
+#[test]
+fn a_subject_that_narrows_a_parent_that_is_not_an_object_lists_the_parents_problem() {
+    let problems = requirement_problems(json!({
+        "loan": [1],
+        "kid": {"from": "loan whose n is 1"}
+    }));
+    assert!(problems.contains_key("subjects.loan"));
 }
 
 #[test]
@@ -994,7 +1100,7 @@ fn only_a_source_with_each_of_is_keyed() {
     assert!(!r.lowered("plain").unwrap().source.is_keyed());
 }
 
-const MISSING_ID: &str = "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value";
+const MISSING_ID: &str = "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"";
 
 #[test]
 fn a_subject_that_reads_its_own_items_without_identified_by_is_written_wrong() {

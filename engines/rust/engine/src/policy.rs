@@ -7,6 +7,69 @@ pub const SPEC: &str = "v0.10-dev";
 
 pub use crate::names::written_name_problems;
 
+use crate::ops::message::quoted;
+
+const CHECKS_MISSING: &str = "missing: write at least one check, a name and then a sentence";
+const CHECKS_EMPTY: &str = "empty: write at least one check, a name and then a sentence";
+const CHECKS_NOT_AN_OBJECT: &str =
+    "not an object: write each check's name, with its sentence after it";
+const ASSERT_MISSING: &str = "missing assert: write a sentence";
+const ASSERT_EMPTY: &str = "empty assert: write at least one sentence";
+const ANY_OF_EMPTY: &str = "empty any_of: write at least one option, a name and then its sentences";
+const OPTION_EMPTY: &str = "write at least one sentence";
+const META_NOT_AN_OBJECT: &str = "not an object: write each field's name, with its value after it";
+const PART_FROM_MISSING: &str = "missing \"from\": write a path, like \"build.number\"";
+const SUBJECT_NOT_A_NAME: &str = "empty or not a string";
+const SUBJECTS_NOT_AN_OBJECT: &str =
+    "not an object: write each subject's name, with its fields under it";
+const HAS_NOT_AN_OBJECT: &str = "not an object: write each part's name, with its path after it";
+const SUBJECT_NOT_AN_OBJECT: &str = "not an object: write \"from\" and \"identified_by\" under it";
+pub const REQUIREMENT_NOT_AN_OBJECT: &str =
+    "not an object: write \"subject\" and \"checks\" under it";
+const POLICY_NOT_AN_OBJECT: &str =
+    "not an object: write \"ergo_spec\", \"subjects\" and \"requirements\" in it";
+const REQUIREMENTS_MISSING: &str =
+    "missing: write at least one requirement, with its subject and its checks";
+const REQUIREMENTS_EMPTY: &str =
+    "empty: write at least one requirement, with its subject and its checks";
+const REQUIREMENTS_NOT_AN_OBJECT: &str =
+    "not an object: write each requirement's name, with its subject and checks under it";
+
+fn subject_not_an_object(value: &Value) -> String {
+    match value {
+        Value::String(text) => format!(
+            "{SUBJECT_NOT_AN_OBJECT}, like {}",
+            quoted(&format!("from: {text}"))
+        ),
+        _ => SUBJECT_NOT_AN_OBJECT.to_string(),
+    }
+}
+
+const SUBJECT_TO_WRITE: &str = "write the name of a subject";
+
+fn subject_to_write(problem: &str, subjects: &Subjects) -> String {
+    match subjects {
+        Subjects::Map(map) => match map.keys().next() {
+            Some(first) => format!("{problem}: {SUBJECT_TO_WRITE}, like {}", quoted(first)),
+            None => format!("{problem}: {SUBJECT_TO_WRITE}"),
+        },
+        Subjects::NotAnObject => format!("{problem}: {SUBJECT_TO_WRITE}"),
+    }
+}
+
+fn not_in_subjects(name: &str, defined: &BTreeMap<String, Subject>) -> String {
+    let names: Vec<String> = defined.keys().map(|n| quoted(n)).collect();
+    let define = format!("define {} under subjects", quoted(name));
+    match names.as_slice() {
+        [] => format!("not in subjects: {define}"),
+        [one] => format!("not in subjects: write {one}, or {define}"),
+        [rest @ .., last] => format!(
+            "not in subjects: write one of {} or {last}, or {define}",
+            rest.join(", ")
+        ),
+    }
+}
+
 pub type Problems = BTreeMap<String, BTreeSet<String>>;
 
 pub const LISTED_LAST: char = '\u{1}';
@@ -132,7 +195,7 @@ pub enum SubjectName {
 pub struct Requirement {
     pub description: String,
     pub meta: Value,
-    pub not_an_object: Option<Value>,
+    pub not_an_object: bool,
     pub subject: SubjectName,
     pub require: Value,
     pub min_subjects: Value,
@@ -207,7 +270,10 @@ fn is_version(text: &str) -> bool {
 
 fn spec_problem(value: Option<&Value>) -> Option<String> {
     match value {
-        None | Some(Value::Null) => Some("missing".to_string()),
+        None | Some(Value::Null) => Some(format!(
+            "missing: write the spec version, like {}",
+            quoted(SPEC)
+        )),
         Some(Value::String(text)) => {
             if !is_version(text) {
                 Some(format!("not a version {text}"))
@@ -275,7 +341,7 @@ fn policy_problems(map: &Map<String, Value>) -> Problems {
         map.get("meta"),
         None | Some(Value::Null) | Some(Value::Object(_))
     ) {
-        add_problem(&mut problems, "policy meta".to_string(), "not an object");
+        add_problem(&mut problems, "policy meta".to_string(), META_NOT_AN_OBJECT);
     }
     for flaw in meta_number_flaws(map) {
         add_problem(&mut problems, "policy meta".to_string(), flaw);
@@ -297,7 +363,7 @@ fn read_part(value: &Value, name: &str, alias: &str, problems: &mut Problems) ->
                 }
             }
             if !map.contains_key("from") {
-                add_problem(problems, at.clone(), "missing from");
+                add_problem(problems, at.clone(), PART_FROM_MISSING);
             }
             for key in ["from", "identified_by"] {
                 if text_of(map, key) == Text::Invalid {
@@ -332,7 +398,7 @@ fn read_has(map: &Map<String, Value>, name: &str, problems: &mut Problems) -> Ha
             add_problem(
                 problems,
                 field_name(&["subjects", name, "has"]),
-                "not an object",
+                HAS_NOT_AN_OBJECT,
             );
             Has::NotAnObject
         }
@@ -387,11 +453,11 @@ fn read_subject(name: &str, value: &Value) -> Subject {
                 says_how: map.contains_key("applies_to") || map.contains_key("of"),
             })
         }
-        _ => {
+        other => {
             add_problem(
                 &mut problems,
                 field_name(&["subjects", name]),
-                "not an object",
+                subject_not_an_object(other),
             );
             None
         }
@@ -443,7 +509,7 @@ fn read_any_of(
 ) -> Option<BTreeMap<String, OptionLines>> {
     match value {
         Value::Object(options) if options.is_empty() => {
-            problems.insert("empty any_of".to_string());
+            problems.insert(ANY_OF_EMPTY.to_string());
             Some(BTreeMap::new())
         }
         Value::Object(options) => Some(
@@ -459,7 +525,7 @@ fn read_any_of(
                             }
                         }
                         OptionLines::Lines(lines) if lines.is_empty() => {
-                            problems.insert(format!("empty option {name}"));
+                            problems.insert(format!("empty option {name}: {OPTION_EMPTY}"));
                         }
                         OptionLines::Invalid => {
                             problems.insert(format!("invalid option {name}"));
@@ -480,12 +546,12 @@ fn read_any_of(
 fn read_assert(map: &Map<String, Value>, problems: &mut BTreeSet<String>) -> Vec<Option<String>> {
     match map.get("assert") {
         None => {
-            problems.insert("missing assert".to_string());
+            problems.insert(ASSERT_MISSING.to_string());
             Vec::new()
         }
         Some(Value::String(text)) => vec![Some(text.clone())],
         Some(Value::Array(items)) if items.is_empty() => {
-            problems.insert("empty assert".to_string());
+            problems.insert(ASSERT_EMPTY.to_string());
             Vec::new()
         }
         Some(Value::Array(items)) => {
@@ -574,7 +640,7 @@ fn read_check(value: &Value) -> Check {
                 for_line,
             }
         } else {
-            problems.insert("missing assert".to_string());
+            problems.insert(ASSERT_MISSING.to_string());
             Form::MissingAssert
         }
     };
@@ -635,13 +701,15 @@ fn read_min_subjects(map: &Map<String, Value>, problems: &mut Problems) -> (Valu
 }
 
 fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
+    let nothing = Map::new();
     let map = match value {
         Value::Object(map) => map,
-        other => {
+        Value::Null => &nothing,
+        _ => {
             return Requirement {
                 description: String::new(),
                 meta: empty_meta(),
-                not_an_object: Some(other.clone()),
+                not_an_object: true,
                 subject: SubjectName::Missing,
                 require: Value::from("every"),
                 min_subjects: Value::from(1),
@@ -655,18 +723,28 @@ fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
     let mut problems = Problems::new();
     let subject = subject_name(map);
     match &subject {
-        SubjectName::Missing => add_problem(&mut problems, "subject".to_string(), "missing"),
+        SubjectName::Missing => add_problem(
+            &mut problems,
+            "subject".to_string(),
+            subject_to_write("missing", subjects),
+        ),
         SubjectName::Invalid(_) => add_problem(
             &mut problems,
             "subject".to_string(),
-            "empty or not a string",
+            subject_to_write(SUBJECT_NOT_A_NAME, subjects),
         ),
         SubjectName::Named(name) => match subjects {
-            Subjects::NotAnObject => {
-                add_problem(&mut problems, "subjects".to_string(), "not an object")
-            }
+            Subjects::NotAnObject => add_problem(
+                &mut problems,
+                "subjects".to_string(),
+                SUBJECTS_NOT_AN_OBJECT,
+            ),
             Subjects::Map(map) => match map.get(name) {
-                None => add_problem(&mut problems, "subject".to_string(), "not in subjects"),
+                None => add_problem(
+                    &mut problems,
+                    "subject".to_string(),
+                    not_in_subjects(name, map),
+                ),
                 Some(found) => merge_problems(&mut problems, &found.problems),
             },
         },
@@ -693,7 +771,7 @@ fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
         map.get("meta"),
         None | Some(Value::Null) | Some(Value::Object(_))
     ) {
-        add_problem(&mut problems, "meta".to_string(), "not an object");
+        add_problem(&mut problems, "meta".to_string(), META_NOT_AN_OBJECT);
     }
     for flaw in meta_number_flaws(map) {
         add_problem(&mut problems, "meta".to_string(), flaw);
@@ -714,12 +792,12 @@ fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
     }
     let checks: BTreeMap<String, Check> = match map.get("checks") {
         None => {
-            add_problem(&mut problems, "checks".to_string(), "missing");
+            add_problem(&mut problems, "checks".to_string(), CHECKS_MISSING);
             BTreeMap::new()
         }
         Some(Value::Object(checks)) => {
             if checks.is_empty() {
-                add_problem(&mut problems, "checks".to_string(), "empty");
+                add_problem(&mut problems, "checks".to_string(), CHECKS_EMPTY);
             }
             checks
                 .iter()
@@ -727,7 +805,7 @@ fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
                 .collect()
         }
         Some(_) => {
-            add_problem(&mut problems, "checks".to_string(), "not an object");
+            add_problem(&mut problems, "checks".to_string(), CHECKS_NOT_AN_OBJECT);
             BTreeMap::new()
         }
     };
@@ -746,7 +824,7 @@ fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
     Requirement {
         description: reported_description(map),
         meta: reported_meta(map),
-        not_an_object: None,
+        not_an_object: false,
         subject,
         require,
         min_subjects,
@@ -765,7 +843,7 @@ impl Policy {
                 let mut problems = Problems::new();
                 problems.insert(
                     "policy".to_string(),
-                    BTreeSet::from(["not an object".to_string()]),
+                    BTreeSet::from([POLICY_NOT_AN_OBJECT.to_string()]),
                 );
                 return Policy {
                     description: String::new(),
@@ -786,10 +864,10 @@ impl Policy {
             _ => BTreeMap::new(),
         };
         let requirements_problem = match map.get("requirements") {
-            None | Some(Value::Null) => "missing",
-            Some(Value::Object(found)) if found.is_empty() => "empty",
+            None | Some(Value::Null) => REQUIREMENTS_MISSING,
+            Some(Value::Object(found)) if found.is_empty() => REQUIREMENTS_EMPTY,
             Some(Value::Object(_)) => "",
-            Some(_) => "not an object",
+            Some(_) => REQUIREMENTS_NOT_AN_OBJECT,
         };
         Policy {
             description: reported_description(map),

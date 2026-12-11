@@ -227,6 +227,12 @@ pub(crate) fn json_string(text: &str) -> String {
     out
 }
 
+pub(crate) fn one_line(text: &str) -> String {
+    text.replace('\u{2028}', "\\u2028")
+        .replace('\u{2029}', "\\u2029")
+        .replace('\u{85}', "\\u0085")
+}
+
 fn string_text(text: &str) -> String {
     let single = text.contains('\\')
         && !text.contains('\'')

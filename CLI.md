@@ -326,7 +326,7 @@ With no check in the policy, there is no report to compare. `ergo test` says onc
 <!-- ergo-run: cli-first-red role=output -->
 
 ```
-the policy is written wrong: approved: checks: empty
+the policy is written wrong: approved: checks: empty: write at least one check, a name and then a sentence
 1 example: not run
 ```
 

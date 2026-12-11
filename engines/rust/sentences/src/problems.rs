@@ -98,7 +98,7 @@ fn messages(text: &str, kind: Kind) -> Vec<String> {
         )];
     }
     if kind == Kind::From && whose_inside_whose(&c) {
-        return vec!["a condition after whose can't have a whose of its own".to_string()];
+        return vec!["a condition after \"whose\" can't have a \"whose\" of its own".to_string()];
     }
     if bare_and(&c) {
         return vec![BARE_AND.to_string()];
@@ -109,7 +109,7 @@ fn messages(text: &str, kind: Kind) -> Vec<String> {
     vec!["doesn't parse".to_string()]
 }
 
-const BARE_AND: &str = "a condition after and starts with whose or that";
+const BARE_AND: &str = "a condition after \"and\" starts with \"whose\" or \"that\"";
 
 fn distinct_misplaced(c: &[char]) -> bool {
     let blanked = blanked(c);

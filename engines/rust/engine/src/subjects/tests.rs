@@ -1537,7 +1537,7 @@ fn a_keyed_parent_with_identified_by_is_written_wrong_under_the_childs_requireme
         well_formed["inputs"][2],
         json!({
             "name": "subjects.suite.identified_by",
-            "value": ["not allowed with named by each of: the key is the id"],
+            "value": ["not allowed with \"named by each of\": the key is the id"],
             "locations": []
         })
     );
@@ -1558,7 +1558,7 @@ fn identified_by_that_is_not_a_string_next_to_named_by_each_of_lists_both_proble
                 "name": "subjects.thing.identified_by",
                 "value": [
                     "not a string",
-                    "not allowed with named by each of: the key is the id"
+                    "not allowed with \"named by each of\": the key is the id"
                 ],
                 "locations": []
             }),

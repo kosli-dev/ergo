@@ -170,7 +170,7 @@ problem_inputs_of(row) := [i |
 badly_written_requirements := {
 	"require_most": [{"require": "most"}, [{"name": "require", "value": ["neither every nor some"], "locations": []}]],
 	"require_number": [{"require": 5}, [{"name": "require", "value": ["neither every nor some"], "locations": []}]],
-	"checks_empty": [{"checks": {}}, [{"name": "require", "value": "every", "locations": []}, {"name": "checks", "value": ["empty"], "locations": []}]],
+	"checks_empty": [{"checks": {}}, [{"name": "require", "value": "every", "locations": []}, {"name": "checks", "value": ["empty: write at least one check, a name and then a sentence"], "locations": []}]],
 	"min_out_of_range": [{"min_subjects": 1e400}, [{"name": "require", "value": "every", "locations": []}, {"name": "min_subjects", "value": ["number out of range"], "locations": []}]],
 }
 
@@ -359,8 +359,8 @@ badly_written := [
 	["n is", "", ["doesn't parse"]],
 	["n is at least 1e400", "", ["number out of range: 1e400"]],
 	["n is at least n", "", ["n is compared with itself"]],
-	["empty is 1", "", ["empty is a word of the grammar: write .empty"]],
-	["some xs, if any, exists", "", ["if any can't go with some"]],
+	["empty is 1", "", ["\"empty\" is a word of the grammar: write \".empty\""]],
+	["some xs, if any, exists", "", [`"if any" can't go with "some"`]],
 	[`t is before "yesterday"`, "", [`"is before" takes a time or a number`]],
 	[`every xs.v is one of 1, "a"`, "", ["values of mixed types"]],
 	[`count of xs whose v is one of 1, "a" is 0`, "", ["values of mixed types"]],
@@ -376,9 +376,9 @@ badly_written := [
 	[{"assert": "n exists", "meta": []}, "", ["invalid meta"]],
 	[{"assert": "n exists", "zz": 1}, "", ["unknown field zz"]],
 	[{"assert": 5}, "", ["invalid assert"]],
-	[{"assert": []}, "", ["empty assert"]],
+	[{"assert": []}, "", ["empty assert: write at least one sentence"]],
 	[{"assert": ["n exists", "n is"]}, "", ["line 2: doesn't parse"]],
-	[{"for": "every xs as x"}, "", ["missing assert"]],
+	[{"for": "every xs as x"}, "", ["missing assert: write a sentence"]],
 	[{"assert": "x exists", "for": "every xs"}, "", [`for: an item ends with "as" and a name, like "every pull_requests as pr"`]],
 	[{"assert": "x exists", "for": "every xs as x, every x.ys as x"}, "", ["for: x is given twice"]],
 	[{"assert": "x exists", "for": `every xs whose v is one of 1, "a" as x`}, "", ["for: values of mixed types"]],
@@ -393,8 +393,8 @@ badly_written := [
 	[{"any_of": {"a": "n exists and n exists", "b": "n is one of 1, \"a\""}}, "", ["option b: values of mixed types"]],
 	[{"any_of": {"a": "n exists", "b": "n exists and every xs is one of 1, \"a\""}}, "", ["option b: values of mixed types"]],
 	[{"any_of": {"a": ["n exists", "every xs is one of 1, \"a\""], "b": "n is one of 1, \"a\""}}, "", ["option a: line 2: values of mixed types", "option b: values of mixed types"]],
-	[{"any_of": {}}, "", ["empty any_of"]],
-	[{"any_of": {"o": []}}, "", ["empty option o"]],
+	[{"any_of": {}}, "", ["empty any_of: write at least one option, a name and then its sentences"]],
+	[{"any_of": {"o": []}}, "", ["empty option o: write at least one sentence"]],
 	[{"any_of": "o"}, "", ["invalid any_of"]],
 	[{"any_of": {"o": "n exists"}, "assert": "n exists"}, "", ["unknown field any_of"]],
 	[5, "", ["invalid check"]],
@@ -479,9 +479,9 @@ _ten := "k1.k2.k3.k4.k5.k6.k7.k8.k9.k10"
 
 _eleven := "k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11"
 
-_too_long := ["every and some over more than ten steps aren't supported yet"]
+_too_long := ["\"every\" and \"some\" over more than ten steps aren't supported yet"]
 
-_for_too_long := "for: every and some over more than ten steps aren't supported yet"
+_for_too_long := "for: \"every\" and \"some\" over more than ten steps aren't supported yet"
 
 _reads(check) if {
 	some row in ergo.report({"things": []}, _sentence_policy({"c": check}), {}).results

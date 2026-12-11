@@ -153,3 +153,9 @@ _literal_text(v) := _json_text(v) if not _out_of_range(v)
 _text(x) := x if is_string(x)
 
 _text(x) := _literal_text(x) if not is_string(x)
+
+_quoted_text(s) := _one_line(concat("", [`"`, s, `"`])) if not regex.match(`["\\\x00-\x1f\x7f]`, s)
+
+_quoted_text(s) := _one_line(_json_text(s)) if regex.match(`["\\\x00-\x1f\x7f]`, s)
+
+_one_line(t) := strings.replace_n({"\u2028": "\\u2028", "\u2029": "\\u2029", "\u0085": "\\u0085"}, t)

@@ -33,14 +33,14 @@ test_a_sentence_written_wrong_says_what_is_wrong if {
 	_read(`x is 'a"\q"b' and y is "\q"`) == {"problems": ["invalid string at column 24"]}
 	_read(`x is "cost $usd" and`) == {"problems": ["doesn't parse"]}
 	_read(`$foo is $bar and $foo exists`) == {"problems": ["unknown name $bar", "unknown name $foo"]}
-	_read(`some x, if any, is 1`) == {"problems": ["if any can't go with some"]}
+	_read(`some x, if any, is 1`) == {"problems": [`"if any" can't go with "some"`]}
 	_read(`every x some y is 1`) == {"problems": ["two quantifiers in one sentence: put them on a for line"]}
-	_read(`count is 1`) == {"problems": ["count is a word of the grammar: write .count"]}
+	_read(`count is 1`) == {"problems": ["\"count\" is a word of the grammar: write \".count\""]}
 	_read(`x is empty_`) == {"assertions": [{"path": {"steps": ["x"]}, "phrase": {"op": "is", "terms": [{"steps": ["empty_"]}]}}]}
-	_read(`a plus b whose c is 1 is 2`) == {"problems": ["a is a word of the grammar: write .a", "a whose goes after every, some, count of or sum of"]}
-	_read(`x whose k is 1 is 2`) == {"problems": ["a whose goes after every, some, count of or sum of"]}
-	_read(`count of approvers is empty`) == {"problems": ["is empty can't follow a count of, a sum of or a plus"]}
-	_read(`x plus y matches "a"`) == {"problems": ["matches can't follow a count of, a sum of or a plus"]}
+	_read(`a plus b whose c is 1 is 2`) == {"problems": ["\"a\" is a word of the grammar: write \".a\"", "a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\""]}
+	_read(`x whose k is 1 is 2`) == {"problems": ["a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\""]}
+	_read(`count of approvers is empty`) == {"problems": ["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]}
+	_read(`x plus y matches "a"`) == {"problems": ["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]}
 	_read(`5 is 5`) == {"problems": ["a number can't start a sentence"]}
 	_read(`1 plus x is 5`).assertions[0].terms == [1, {"steps": ["x"]}]
 	_read(`x named by every is 1`) == {"problems": ["every can't be an alias"]}
@@ -72,8 +72,8 @@ test_a_sentence_written_wrong_says_what_is_wrong if {
 	ergo._for_line(`every x as every`) == {"problems": ["every can't be an alias"]}
 	ergo._for_line(`every x as params`) == {"problems": ["params can't be an alias"]}
 	ergo._for_line(`every x as a, every y as b, every z as c`) == {"problems": ["a for line holds two items at most"]}
-	ergo._for_line(`some x, if any, as y`) == {"problems": ["if any can't go with some"]}
-	ergo._from_line(`count whose x is 1`) == {"problems": ["count is a word of the grammar: write .count"]}
+	ergo._for_line(`some x, if any, as y`) == {"problems": [`"if any" can't go with "some"`]}
+	ergo._from_line(`count whose x is 1`) == {"problems": ["\"count\" is a word of the grammar: write \".count\""]}
 	ergo._from_line(`x is 1`) == {"problems": ["doesn't parse"]}
 	ergo._from_line(`$input named by each of "T"`) == {"problems": ["doesn't parse"]}
 }
@@ -135,8 +135,8 @@ test_the_report_lists_a_subject_from_the_line_read_with_the_policy_not_by_readin
 test_a_field_called_every_in_a_from_line_is_written_with_a_dot if {
 	rep := _from_report({"every": {"x": [{"id": 1}]}}, {"s": {"from": "every .every.x", "identified_by": "id"}}, {"c": "id exists"}, {})
 	[[r.subject.id, r.cause] | some r in rep.results; r.check == "c"] == [[1, "satisfied"]]
-	_from_problems(_from_report({"every": [1]}, {"s": {"from": "every"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["every is a word of the grammar: write .every"], "locations": []}]
-	_from_problems(_from_report({}, {"s": {"from": "every count.x"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["count is a word of the grammar: write .count"], "locations": []}]
+	_from_problems(_from_report({"every": [1]}, {"s": {"from": "every"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["\"every\" is a word of the grammar: write \".every\""], "locations": []}]
+	_from_problems(_from_report({}, {"s": {"from": "every count.x"}}, {"c": "x exists"}, {})) == [{"name": "subjects.s.from", "value": ["\"count\" is a word of the grammar: write \".count\""], "locations": []}]
 	ergo._sentence(`every x whose k is 1`) == {"problems": ["doesn't parse"]}
 }
 
@@ -166,10 +166,10 @@ test_ignoring_words_after_another_phrase_or_in_another_order_are_written_wrong i
 		[`x exists ignoring case`, "exists"],
 		[`x is a non-empty string ignoring case`, "is a non-empty string"],
 	] {
-		_read(pair[0]) == {"problems": [concat("", [`"`, pair[1], `" can't take ignoring case`])]}
+		_read(pair[0]) == {"problems": [concat("", [`"`, pair[1], `" can't take "ignoring case"`])]}
 	}
-	_read(`x is y plus 1 ignoring case`) == {"problems": [`"ignoring case" can't take a count of, a sum of or a plus`]}
-	_read(`count of xs is "a" ignoring case`) == {"problems": [`"ignoring case" can't follow a count of, a sum of or a plus`]}
+	_read(`x is y plus 1 ignoring case`) == {"problems": [`"ignoring case" can't take a "count of", a "sum of" or a "plus"`]}
+	_read(`count of xs is "a" ignoring case`) == {"problems": [`"ignoring case" can't follow a "count of", a "sum of" or a "plus"`]}
 	_read(`x is y ignoring case and y is 1 ignoring surrounding spaces`) == {"problems": [`"ignoring surrounding spaces" takes text`]}
 	every line in [`x is 1 ignoring case`, `x is null ignoring case`, `x is not true ignoring case`, `x is one of "a", 1 ignoring case`, `x is one of "a", null ignoring case`] {
 		`"ignoring case" takes text` in _read(line).problems
@@ -202,26 +202,26 @@ test_ignoring_words_after_a_list_from_a_path_are_read if {
 
 test_ignoring_words_after_a_list_from_a_path_of_more_than_one_step_are_written_wrong_for_now if {
 	every pair in [
-		[`x is in pl.name ignoring case`, `"is in" can't take ignoring case yet`],
-		[`x is in xs[0] ignoring surrounding spaces`, `"is in" can't take ignoring surrounding spaces yet`],
-		[`x is in item 2 of xs ignoring case`, `"is in" can't take ignoring case yet`],
-		[`x is in first of xs ignoring case`, `"is in" can't take ignoring case yet`],
-		[`x is in $input.cs named by k ignoring case`, `"is in" can't take ignoring case yet`],
-		[`x is in $input.cs.name ignoring case and surrounding spaces`, `"is in" can't take ignoring case and surrounding spaces yet`],
-		[`x is one of $params.cs.name ignoring case`, `"is in" can't take ignoring case yet`],
-		[`x is not in $input.cs[0] ignoring case`, `"is not in" can't take ignoring case yet`],
-		[`x is not one of it.x ignoring case`, `"is not in" can't take ignoring case yet`],
-		[`x is in $params[k].l ignoring case`, `"is in" can't take ignoring case yet`],
-		[`count of xs whose v is in thing.ys ignoring case is 1`, `"is in" can't take ignoring case yet`],
-		[`every xs.v is in .a.b ignoring case`, `"is in" can't take ignoring case yet`],
+		[`x is in pl.name ignoring case`, `"is in" can't take "ignoring case" yet`],
+		[`x is in xs[0] ignoring surrounding spaces`, `"is in" can't take "ignoring surrounding spaces" yet`],
+		[`x is in item 2 of xs ignoring case`, `"is in" can't take "ignoring case" yet`],
+		[`x is in first of xs ignoring case`, `"is in" can't take "ignoring case" yet`],
+		[`x is in $input.cs named by k ignoring case`, `"is in" can't take "ignoring case" yet`],
+		[`x is in $input.cs.name ignoring case and surrounding spaces`, `"is in" can't take "ignoring case and surrounding spaces" yet`],
+		[`x is one of $params.cs.name ignoring case`, `"is in" can't take "ignoring case" yet`],
+		[`x is not in $input.cs[0] ignoring case`, `"is not in" can't take "ignoring case" yet`],
+		[`x is not one of it.x ignoring case`, `"is not in" can't take "ignoring case" yet`],
+		[`x is in $params[k].l ignoring case`, `"is in" can't take "ignoring case" yet`],
+		[`count of xs whose v is in thing.ys ignoring case is 1`, `"is in" can't take "ignoring case" yet`],
+		[`every xs.v is in .a.b ignoring case`, `"is in" can't take "ignoring case" yet`],
 	] {
 		_read(pair[0]) == {"problems": [pair[1]]}
 	}
-	_read(`count of xs is in ps.b ignoring case`) == {"problems": [`"is in" can't take ignoring case yet`, "is one of can't follow a count of, a sum of or a plus"]}
-	ergo._for_line(`every xs whose v is not in $params.a.l ignoring case as x`) == {"problems": [`"is not in" can't take ignoring case yet`]}
+	_read(`count of xs is in ps.b ignoring case`) == {"problems": [`"is in" can't take "ignoring case" yet`, "\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]}
+	ergo._for_line(`every xs whose v is not in $params.a.l ignoring case as x`) == {"problems": [`"is not in" can't take "ignoring case" yet`]}
 	_read(`x is in ps.b ignoring surrounding spaces and case`) == {"problems": [
 		`"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`,
-		`"is in" can't take ignoring surrounding spaces and case yet`,
+		`"is in" can't take "ignoring surrounding spaces and case" yet`,
 	]}
 }
 
@@ -241,7 +241,7 @@ test_ignoring_words_dont_read_after_contains_or_starts_with_yet if {
 }
 
 test_ignoring_is_a_word_of_the_grammar if {
-	_read(`ignoring is 1`) == {"problems": ["ignoring is a word of the grammar: write .ignoring"]}
+	_read(`ignoring is 1`) == {"problems": ["\"ignoring\" is a word of the grammar: write \".ignoring\""]}
 	_read(`.ignoring is 1`).assertions[0].path == {"steps": ["ignoring"], "dot": true}
 	ergo._s_word("ignoring")
 	ergo._s_word("every")
@@ -292,7 +292,7 @@ test_member_of_writes_back_as_it_reads if {
 }
 
 test_distinct_with_member_of_is_written_wrong_everywhere if {
-	said := ["distinct can't go with every member of"]
+	said := ["\"distinct\" can't go with \"every member of\""]
 	ergo._sentence(`every distinct member of xs is 1`).problems == said
 	ergo._sentence(`count of distinct member of xs is 1`).problems == said
 	ergo._for_line(`every distinct member of xs as m`).problems == said

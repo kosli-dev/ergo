@@ -5153,11 +5153,11 @@
                 "locations": [],
                 "name": "subjects.release.from",
                 "value": [
-                  "if any can't go with some"
+                  "\"if any\" can't go with \"some\""
                 ]
               }
             ],
-            "message": "subjects.release.from: if any can't go with some",
+            "message": "subjects.release.from: \"if any\" can't go with \"some\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -5233,11 +5233,11 @@
                 "locations": [],
                 "name": "subjects.release.from",
                 "value": [
-                  "a condition after whose can't have a whose of its own"
+                  "a condition after \"whose\" can't have a \"whose\" of its own"
                 ]
               }
             ],
-            "message": "subjects.release.from: a condition after whose can't have a whose of its own",
+            "message": "subjects.release.from: a condition after \"whose\" can't have a \"whose\" of its own",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -5313,11 +5313,11 @@
                 "locations": [],
                 "name": "subjects.release.from",
                 "value": [
-                  "a condition after whose can't have a whose of its own"
+                  "a condition after \"whose\" can't have a \"whose\" of its own"
                 ]
               }
             ],
-            "message": "subjects.release.from: a condition after whose can't have a whose of its own",
+            "message": "subjects.release.from: a condition after \"whose\" can't have a \"whose\" of its own",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -9405,11 +9405,11 @@
                 "locations": [],
                 "name": "subjects.suite.identified_by",
                 "value": [
-                  "not allowed with named by each of: the key is the id"
+                  "not allowed with \"named by each of\": the key is the id"
                 ]
               }
             ],
-            "message": "subjects.suite.identified_by: not allowed with named by each of: the key is the id",
+            "message": "subjects.suite.identified_by: not allowed with \"named by each of\": the key is the id",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -9490,11 +9490,11 @@
                 "locations": [],
                 "name": "subjects.suite.identified_by",
                 "value": [
-                  "not allowed with named by each of: the key is the id"
+                  "not allowed with \"named by each of\": the key is the id"
                 ]
               }
             ],
-            "message": "subjects.suite.identified_by: not allowed with named by each of: the key is the id",
+            "message": "subjects.suite.identified_by: not allowed with \"named by each of\": the key is the id",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -9707,11 +9707,11 @@
                 "locations": [],
                 "name": "subjects.suite.identified_by",
                 "value": [
-                  "not allowed with named by each of: the key is the id"
+                  "not allowed with \"named by each of\": the key is the id"
                 ]
               }
             ],
-            "message": "subjects.suite.identified_by: not allowed with named by each of: the key is the id",
+            "message": "subjects.suite.identified_by: not allowed with \"named by each of\": the key is the id",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -9867,11 +9867,11 @@
                 "name": "subjects.suite.identified_by",
                 "value": [
                   "not a string",
-                  "not allowed with named by each of: the key is the id"
+                  "not allowed with \"named by each of\": the key is the id"
                 ]
               }
             ],
-            "message": "subjects.suite.identified_by: not a string; subjects.suite.identified_by: not allowed with named by each of: the key is the id",
+            "message": "subjects.suite.identified_by: not a string; subjects.suite.identified_by: not allowed with \"named by each of\": the key is the id",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -9950,11 +9950,11 @@
                 "name": "subjects.suite.identified_by",
                 "value": [
                   "not a string",
-                  "not allowed with named by each of: the key is the id"
+                  "not allowed with \"named by each of\": the key is the id"
                 ]
               }
             ],
-            "message": "subjects.suite.identified_by: not a string; subjects.suite.identified_by: not allowed with named by each of: the key is the id",
+            "message": "subjects.suite.identified_by: not a string; subjects.suite.identified_by: not allowed with \"named by each of\": the key is the id",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -10035,11 +10035,11 @@
                 "name": "subjects.suite.identified_by",
                 "value": [
                   "not a string",
-                  "not allowed with named by each of: the key is the id"
+                  "not allowed with \"named by each of\": the key is the id"
                 ]
               }
             ],
-            "message": "subjects.suite.identified_by: not a string; subjects.suite.identified_by: not allowed with named by each of: the key is the id",
+            "message": "subjects.suite.identified_by: not a string; subjects.suite.identified_by: not allowed with \"named by each of\": the key is the id",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -10919,11 +10919,11 @@
                 "locations": [],
                 "name": "subjects.deployment.identified_by",
                 "value": [
-                  "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.deployment.identified_by: identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.deployment.identified_by: identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -16034,11 +16034,11 @@
                 "locations": [],
                 "name": "subjects.mid.from",
                 "value": [
-                  "parent is a subject: write parent whose … to narrow it, without every"
+                  "parent is a subject: write \"parent whose …\" to narrow it, without \"every\""
                 ]
               }
             ],
-            "message": "subjects.mid.from: parent is a subject: write parent whose … to narrow it, without every",
+            "message": "subjects.mid.from: parent is a subject: write \"parent whose …\" to narrow it, without \"every\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -16112,11 +16112,11 @@
                 "locations": [],
                 "name": "subjects.scan.from",
                 "value": [
-                  "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+                  "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
                 ]
               }
             ],
-            "message": "subjects.scan.from: every can't go with named by each of: start the from line at a subject to read its names one subject at a time",
+            "message": "subjects.scan.from: \"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -18912,11 +18912,11 @@
                 "locations": [],
                 "name": "subjects.s.from",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "subjects.s.from: every and some over more than ten steps aren't supported yet",
+            "message": "subjects.s.from: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -18974,11 +18974,11 @@
                 "locations": [],
                 "name": "subjects.s.from",
                 "value": [
-                  "every and some over more than ten steps aren't supported yet"
+                  "\"every\" and \"some\" over more than ten steps aren't supported yet"
                 ]
               }
             ],
-            "message": "subjects.s.from: every and some over more than ten steps aren't supported yet",
+            "message": "subjects.s.from: \"every\" and \"some\" over more than ten steps aren't supported yet",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -25576,11 +25576,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
+                  "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
                 ]
               }
             ],
-            "message": "subjects.k.from: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\"",
+            "message": "subjects.k.from: \"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -26541,11 +26541,11 @@
                 "locations": [],
                 "name": "subjects.kid.from",
                 "value": [
-                  "parent is a subject: write parent whose … to narrow it, without every"
+                  "parent is a subject: write \"parent whose …\" to narrow it, without \"every\""
                 ]
               }
             ],
-            "message": "subjects.kid.from: parent is a subject: write parent whose … to narrow it, without every",
+            "message": "subjects.kid.from: parent is a subject: write \"parent whose …\" to narrow it, without \"every\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -34333,11 +34333,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "named by each of takes a list from $params or $input, so it can't start at a field or a subject"
+                  "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"
                 ]
               }
             ],
-            "message": "subjects.k.from: named by each of takes a list from $params or $input, so it can't start at a field or a subject",
+            "message": "subjects.k.from: \"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -34383,11 +34383,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "named by each of takes a list from $params or $input, so it can't start at a field or a subject"
+                  "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"
                 ]
               }
             ],
-            "message": "subjects.k.from: named by each of takes a list from $params or $input, so it can't start at a field or a subject",
+            "message": "subjects.k.from: \"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -34434,11 +34434,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "named by each of takes a list from $params or $input, so it can't start at a field or a subject"
+                  "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"
                 ]
               }
             ],
-            "message": "subjects.k.from: named by each of takes a list from $params or $input, so it can't start at a field or a subject",
+            "message": "subjects.k.from: \"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -34485,11 +34485,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "named by each of takes a list from $params or $input, so it can't start at a field or a subject"
+                  "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"
                 ]
               }
             ],
-            "message": "subjects.k.from: named by each of takes a list from $params or $input, so it can't start at a field or a subject",
+            "message": "subjects.k.from: \"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -34531,11 +34531,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "named by each of takes a list from $params or $input, so it can't start at a field or a subject"
+                  "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"
                 ]
               }
             ],
-            "message": "subjects.k.from: named by each of takes a list from $params or $input, so it can't start at a field or a subject",
+            "message": "subjects.k.from: \"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -34614,11 +34614,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "named by each of takes a list from $params or $input, so it can't start at a field or a subject"
+                  "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"
                 ]
               }
             ],
-            "message": "subjects.k.from: named by each of takes a list from $params or $input, so it can't start at a field or a subject",
+            "message": "subjects.k.from: \"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -34697,11 +34697,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "named by each of takes a list from $params or $input, so it can't start at a field or a subject"
+                  "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"
                 ]
               }
             ],
-            "message": "subjects.k.from: named by each of takes a list from $params or $input, so it can't start at a field or a subject",
+            "message": "subjects.k.from: \"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -34780,11 +34780,11 @@
                 "locations": [],
                 "name": "subjects.k.from",
                 "value": [
-                  "named by each of takes a list from $params or $input, so it can't start at a field or a subject"
+                  "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject"
                 ]
               }
             ],
-            "message": "subjects.k.from: named by each of takes a list from $params or $input, so it can't start at a field or a subject",
+            "message": "subjects.k.from: \"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -40899,11 +40899,11 @@
                 "locations": [],
                 "name": "subjects.every.from",
                 "value": [
-                  "deployment is a subject: write deployment whose … to narrow it, without every"
+                  "deployment is a subject: write \"deployment whose …\" to narrow it, without \"every\""
                 ]
               }
             ],
-            "message": "subjects.every.from: deployment is a subject: write deployment whose … to narrow it, without every",
+            "message": "subjects.every.from: deployment is a subject: write \"deployment whose …\" to narrow it, without \"every\"",
             "passed": false,
             "requirement": "e",
             "subject": {
@@ -40951,11 +40951,11 @@
                 "locations": [],
                 "name": "subjects.\"every whose\".from",
                 "value": [
-                  "deployment is a subject: write deployment whose … to narrow it, without every"
+                  "deployment is a subject: write \"deployment whose …\" to narrow it, without \"every\""
                 ]
               }
             ],
-            "message": "subjects.\"every whose\".from: deployment is a subject: write deployment whose … to narrow it, without every",
+            "message": "subjects.\"every whose\".from: deployment is a subject: write \"deployment whose …\" to narrow it, without \"every\"",
             "passed": false,
             "requirement": "w",
             "subject": {
@@ -41134,11 +41134,11 @@
                 "locations": [],
                 "name": "subjects.\"every batch\".from",
                 "value": [
-                  "batch is a subject: write batch whose … to narrow it, without every"
+                  "batch is a subject: write \"batch whose …\" to narrow it, without \"every\""
                 ]
               }
             ],
-            "message": "subjects.\"every batch\".from: batch is a subject: write batch whose … to narrow it, without every",
+            "message": "subjects.\"every batch\".from: batch is a subject: write \"batch whose …\" to narrow it, without \"every\"",
             "passed": false,
             "requirement": "b",
             "subject": {
@@ -47537,11 +47537,11 @@
                 "locations": [],
                 "name": "subjects.d.identified_by",
                 "value": [
-                  "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                  "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
                 ]
               }
             ],
-            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+            "message": "subjects.d.identified_by: identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -48965,6 +48965,342 @@
             }
           }
         ]
+      }
+    ]
+  },
+  {
+    "description": "a child subject whose parent is written as text or as a number",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "loan": "loans",
+        "line": {
+          "from": "every loan.lines",
+          "identified_by": "id"
+        },
+        "amount": 3,
+        "part": {
+          "from": "every amount.parts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "line",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "b": {
+          "subject": "part",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the parent's problem makes the child's requirement written wrong, so it gets only the $well_formed row",
+        "rules": ["subjects.chain.written_wrong", "written_wrong.what_to_write"],
+        "input": {
+          "loans": [
+            {
+              "id": "L1",
+              "lines": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ],
+          "amount": {
+            "parts": [
+              {
+                "id": "p"
+              }
+            ]
+          }
+        },
+        "compliant": false,
+        "status": {
+          "a": "not_met",
+          "b": "not_met"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.loan",
+                "value": [
+                  "not an object: write \"from\" and \"identified_by\" under it, like \"from: loans\""
+                ]
+              }
+            ],
+            "message": "subjects.loan: not an object: write \"from\" and \"identified_by\" under it, like \"from: loans\"",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "line"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.amount",
+                "value": [
+                  "not an object: write \"from\" and \"identified_by\" under it"
+                ]
+              }
+            ],
+            "message": "subjects.amount: not an object: write \"from\" and \"identified_by\" under it",
+            "passed": false,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "part"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a child subject whose from is written wrong, and whose parent is written wrong too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "loan": "loans",
+        "line": {
+          "from": "distinct loan.lines",
+          "identified_by": "id"
+        },
+        "account": {
+          "from": "accounts",
+          "identified_by": 5
+        },
+        "entry": {
+          "from": "distinct account.entries",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "line",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "b": {
+          "subject": "entry",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "$well_formed lists only the child's from, because a from that can't be read names no parent",
+        "rules": ["subjects.chain.written_wrong", "written_wrong.row"],
+        "input": {
+          "loans": [
+            {
+              "id": "L1",
+              "lines": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ],
+          "accounts": [
+            {
+              "id": "A1",
+              "entries": [
+                {
+                  "id": "e"
+                }
+              ]
+            }
+          ]
+        },
+        "compliant": false,
+        "status": {
+          "a": "not_met",
+          "b": "not_met"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.line.from",
+                "value": [
+                  "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\""
+                ]
+              }
+            ],
+            "message": "subjects.line.from: on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "line"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.entry.from",
+                "value": [
+                  "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\""
+                ]
+              }
+            ],
+            "message": "subjects.entry.from: on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
+            "passed": false,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "entry"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a subject that reads from, or narrows, a subject that isn't an object",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "loan": "loans",
+        "line": {
+          "from": "every loan.lines",
+          "identified_by": "id"
+        },
+        "amount": [1],
+        "part": {
+          "from": "amount whose n is 1"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "line",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "b": {
+          "subject": "part",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "lists the subject that isn't an object too, with its entry, because the line starts at it",
+        "rules": [
+          "report.subjects.listed",
+          "report.subjects.from",
+          "report.subjects.identified_by"
+        ],
+        "input": {
+          "loans": [
+            {
+              "id": "L1",
+              "lines": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "report": {
+          "subjects": {
+            "amount": {
+              "description": "",
+              "from": "<invalid from>",
+              "identified_by": null,
+              "parts": {}
+            },
+            "line": {
+              "description": "",
+              "from": "every loan.lines",
+              "identified_by": "id",
+              "parts": {}
+            },
+            "loan": {
+              "description": "",
+              "from": "<invalid from>",
+              "identified_by": null,
+              "parts": {}
+            },
+            "part": {
+              "description": "",
+              "from": "amount whose n is 1",
+              "identified_by": null,
+              "parts": {}
+            }
+          }
+        },
+        "results": []
       }
     ]
   }

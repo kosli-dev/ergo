@@ -6,7 +6,7 @@ _s_sentence_problems(parsed, pat) := ((_s_base_problems(parsed) | _s_join_proble
 
 else := (_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)
 
-_s_that_of_problems(parsed) := {"a that in front of the list can't have of on its right side: put the list on a for line" |
+_s_that_of_problems(parsed) := {"a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line" |
 	some a in object.get(parsed, "assertions", [])
 	some node in _s_kept_places(a)
 	some c in object.get(node, "field_of_where", [])
@@ -21,11 +21,11 @@ _s_ignoring_problems(parsed) := (({concat("", [`"ignoring surrounding spaces and
 	some node in _s_nodes(parsed)
 	is_object(node)
 	object.get(node, "ignoring", "") == "surrounding spaces and case"
-} | {concat("", [`"`, _s_ignoring_op(node), `" can't take ignoring `, node.ignoring]) |
+} | {concat("", [`"`, _s_ignoring_op(node), `" can't take "ignoring `, node.ignoring, `"`]) |
 	some node in _s_nodes(parsed)
 	_s_ignoring_node(node)
 	not _s_takes_ignoring(node)
-}) | {concat("", [`"`, _s_ignoring_list_op[node.op], `" can't take ignoring `, node.ignoring, ` yet`]) |
+}) | {concat("", [`"`, _s_ignoring_list_op[node.op], `" can't take "ignoring `, node.ignoring, `" yet`]) |
 	some node in _s_nodes(parsed)
 	_s_ignoring_node(node)
 	_s_ignoring_long_list_path(node)
@@ -62,11 +62,11 @@ _s_ignoring_op(node) := "within" if "within" in object.keys(node)
 
 else := node.op
 
-_s_ignoring_flaw(holder, node) := concat("", [`"ignoring `, node.ignoring, `" can't follow a count of, a sum of or a plus`]) if {
+_s_ignoring_flaw(holder, node) := concat("", [`"ignoring `, node.ignoring, `" can't follow a "count of", a "sum of" or a "plus"`]) if {
 	"terms" in object.keys(holder)
 } else := concat("", [`"ignoring `, node.ignoring, `" takes text`]) if {
 	_s_not_text_written(node)
-} else := concat("", [`"ignoring `, node.ignoring, `" can't take a count of, a sum of or a plus`]) if {
+} else := concat("", [`"ignoring `, node.ignoring, `" can't take a "count of", a "sum of" or a "plus"`]) if {
 	terms := object.get(node, "terms", [])
 	terms != []
 	not _s_one_path(terms)
@@ -106,20 +106,20 @@ _s_join_flaws(nodes) := ((({`"followed by" takes text` |
 	some piece in object.get(node, "join", [])
 	"value" in object.keys(piece)
 	not is_string(piece.value)
-} | {`"followed by" can't take a count of, a sum of or a plus` |
+} | {`"followed by" can't take a "count of", a "sum of" or a "plus"` |
 	some node in nodes
 	some piece in object.get(node, "join", [])
 	"terms" in object.keys(piece)
 	not _s_one_path(piece.terms)
-}) | {concat("", [`"`, node.op, `" can't take followed by`]) |
+}) | {concat("", [`"`, node.op, `" can't take "followed by"`]) |
 	some node in nodes
 	"join" in object.keys(node)
 	node.op in object.keys(_s_takes)
-}) | {`"within" can't take followed by` |
+}) | {`"within" can't take "followed by"` |
 	some node in nodes
 	"join" in object.keys(node)
 	"within" in object.keys(node)
-}) | {`"followed by" can't follow a count of, a sum of or a plus` |
+}) | {`"followed by" can't follow a "count of", a "sum of" or a "plus"` |
 	some node in nodes
 	"terms" in object.keys(node)
 	"join" in object.keys(object.get(node, "phrase", {}))
@@ -132,11 +132,11 @@ _s_text_names(text) := {concat("", ["unknown name ", m[1]]) |
 
 else := set()
 
-_s_base_problems(parsed) := (((((((((((((((((({concat("", [node.bare_word, " is a word of the grammar: write .", node.bare_word]) |
+_s_base_problems(parsed) := (((((((((((((((((({concat("", [`"`, node.bare_word, `" is a word of the grammar: write ".`, node.bare_word, `"`]) |
 	some node in nodes
 	is_object(node)
 	"bare_word" in object.keys(node)
-} | {"distinct can't go with every member of" |
+} | {"\"distinct\" can't go with \"every member of\"" |
 	some node in nodes
 	is_object(node)
 	object.get(node, "member", false) == true
@@ -156,19 +156,19 @@ _s_base_problems(parsed) := (((((((((((((((((({concat("", [node.bare_word, " is 
 	name := item.as
 	parsed.items[j].as == name
 	j < i
-}) | _s_pick_problems(parsed)) | {"if any can't go with some" |
+}) | _s_pick_problems(parsed)) | {`"if any" can't go with "some"` |
 	some node in nodes
 	is_object(node)
 	"some" in object.keys(node)
 	object.get(node, "if_any", false) == true
-}) | {concat("", ["a ", _s_place_word(node), " goes after every, some, count of or sum of"]) |
+}) | {concat("", [`a "`, _s_place_word(node), `" goes after "every", "some", "count of" or "sum of"`]) |
 	some node in nodes
 	node != parsed
 	is_object(node)
 	"where" in object.keys(node)
 	object.keys(node) & _item_quantifier_keys == set()
 	not _s_derived_term(object.get(node, "terms", [null])[count(object.get(node, "terms", [null])) - 1])
-}) | {concat("", [node.phrase.op, " can't follow a count of, a sum of or a plus"]) |
+}) | {concat("", [`"`, node.phrase.op, `" can't follow a "count of", a "sum of" or a "plus"`]) |
 	some node in nodes
 	is_object(node)
 	"terms" in object.keys(node)
@@ -218,7 +218,7 @@ _s_base_problems(parsed) := (((((((((((((((((({concat("", [node.bare_word, " is 
 	node.op in object.keys(_s_takes)
 	"value" in object.keys(node)
 	not _s_takes_value(node.op, node.value)
-}) | {concat("", [`"`, node.phrase.op, `" after every or some would check each item of the last list, not the list: put the walk on a for line`]) |
+}) | {concat("", [`"`, node.phrase.op, `" after "every" or "some" would check each item of the last list, not the list: put the walk on a for line`]) |
 	some node in nodes
 	is_object(node)
 	object.keys(node) & _quantifier_keys != set()
@@ -273,12 +273,12 @@ _s_self_problems(assertions) := ({concat("", [_s_path_text(a.path, "left"), " is
 	_s_self_compared(a)
 } | _s_whose_self_problems(assertions)) | _s_sum_whose_problems(assertions)
 
-_s_sum_whose_problems(assertions) := {concat("", ["whose ", names[0], ": sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"]) |
+_s_sum_whose_problems(assertions) := {concat("", ["whose ", names[0], `: "sum of" adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`]) |
 	some a in assertions
 	_s_sums(a)
 	names := [n | some c in object.get(a, "where", []); not _s_that(c); some n in _s_focus_names(c)]
 	count(names) > 0
-} | {concat("", ["that ", names[0], ": sum of adds up numbers, which have no fields, so ", names[0], " can't be read from one: to read the subject's ", names[0], ", write ", _s_subject_mark, ".", names[0]]) |
+} | {concat("", ["that ", names[0], ": \"sum of\" adds up numbers, which have no fields, so ", names[0], " can't be read from one: to read the subject's ", names[0], ", write ", _s_marked_example(names[0])]) |
 	some a in assertions
 	some conds in _s_sum_thats(a)
 	names := [n | some c in conds; _s_that(c); some n in _s_focus_names(c)]
@@ -353,16 +353,18 @@ _s_focus_read(p) if {
 
 _s_unmarked_text(p) := _s_path_text(object.remove(p, ["dot", "field", "own", "part", "alias"]), "left")
 
-_s_whose_self_problems(holders) := {concat("", [_s_unmarked_text(w.path), " is compared with itself, because in a whose it's read from the item", _s_whose_advice(w)]) |
+_s_whose_self_problems(holders) := {concat("", [_s_unmarked_text(w.path), " is compared with itself, because in a \"whose\" it's read from the item", _s_whose_advice(w)]) |
 	some h in holders
 	some w in object.get(h, "where", [])
 	is_object(w)
 	_s_self_compared(w)
 }
 
-_s_whose_advice(w) := concat("", [": to read the subject's ", _s_unmarked_text(w.path), ", write ", _s_subject_mark, ".", _s_unmarked_text(w.path)])
+_s_whose_advice(w) := concat("", [": to read the subject's ", _s_unmarked_text(w.path), ", write ", _s_marked_example(_s_unmarked_text(w.path))])
 
 _s_subject_mark := "\u0001"
+
+_s_marked_example(path) := concat("", [`"`, _s_subject_mark, trim_prefix(_quoted_text(concat("", [".", path])), `"`)])
 
 _s_marked(p, names, own) := object.union(p, {"field": true, "own": own}) if {
 	_s_markable(p, names.all)
@@ -484,7 +486,7 @@ _s_pick_field_in(text, pat) := a if {
 	"where" in object.keys(a)
 }
 
-_s_distinct_misplaced := "distinct goes after every, some, count of or sum of"
+_s_distinct_misplaced := "\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\""
 
 _s_distinct_misplaced_in(text, pat) if {
 	tokens := [m[0] | some m in regex.find_all_string_submatch_n(concat("", [`(?:`, pat.strings, `|[^ ])+`]), trim_space(text), -1)]
@@ -503,7 +505,7 @@ _s_distinct_after(before) if {
 	before[1] == "of"
 }
 
-_s_bare_and := "a condition after and starts with whose or that"
+_s_bare_and := "a condition after \"and\" starts with \"whose\" or \"that\""
 
 _s_bare_and_in(text, pat) if {
 	tokens := [m[0] | some m in regex.find_all_string_submatch_n(concat("", [`(?:`, pat.strings, `|[^ ])+`]), trim_space(text), -1)]

@@ -213,7 +213,7 @@ fn a_bare_name_after_named_by_is_a_field_step_unless_an_alias_has_the_name() {
 fn named_by_a_part_alias_is_written_wrong() {
     assert_eq!(
         scope().path(&path("m named by cov")).unwrap_err(),
-        ["named by cov reads a part, which isn't supported yet"]
+        ["\"named by cov\" reads a part, which isn't supported yet"]
     );
 }
 
@@ -238,7 +238,7 @@ fn a_last_position_and_one_counted_from_the_end_are_not_read_yet() {
         assert_eq!(
             problems,
             [
-                "last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
+                "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
             ]
         );
     }
@@ -493,7 +493,7 @@ fn a_walk_of_ten_steps_reads_and_one_of_eleven_is_written_wrong() {
     eleven.steps.push(Step::Key("k11".into()));
     assert_eq!(
         walk_too_long(&eleven).as_deref(),
-        Some("every and some over more than ten steps aren't supported yet")
+        Some("\"every\" and \"some\" over more than ten steps aren't supported yet")
     );
 }
 
@@ -502,7 +502,7 @@ fn a_field_in_front_of_a_list_with_a_whose_counts_the_steps_of_the_list_and_the_
     let scope = Scope::new();
     let lower = |text: &str| lower_assertion(&s::parse_check(text).unwrap().assertions[0], &scope);
     let too_long = Some(vec![
-        "every and some over more than ten steps aren't supported yet".to_string(),
+        "\"every\" and \"some\" over more than ten steps aren't supported yet".to_string(),
     ]);
     for text in [
         r#"count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 of tests whose kind is "unit" is 1"#,

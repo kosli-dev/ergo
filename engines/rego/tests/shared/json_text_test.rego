@@ -26,3 +26,10 @@ test_contains_reads_one_value_so_a_list_its_right_side_meets_fails_as_unusable i
 		}
 	}
 }
+
+test_a_quoted_text_is_quoted_as_json_writes_it_on_one_line if {
+	ergo._quoted_text("loan") == `"loan"`
+	ergo._quoted_text(`x"y`) == `"x\"y"`
+	ergo._quoted_text("a\nb") == `"a\nb"`
+	ergo._quoted_text("a\u2028b") == `"a\u2028b"`
+}

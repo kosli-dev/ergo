@@ -224,7 +224,7 @@ fn a_sentence_that_reads_but_is_written_wrong_is_listed_and_has_no_plan() {
 #[test]
 fn values_of_mixed_types_are_listed_beside_a_field_compared_with_itself_in_a_whose() {
     let sentence = "every xs whose k is at least k is one of 1, 'a'";
-    let itself = "k is compared with itself, because in a whose it's read from the item: to read the subject's k, write t.k";
+    let itself = "k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"t.k\"";
     let read = one(json!({"c": sentence}));
     assert_eq!(problems(&read), [itself, "values of mixed types"]);
     let read = one(json!({"c": {"assert": ["x exists", sentence]}}));
@@ -250,11 +250,11 @@ fn the_advice_to_write_the_subjects_name_is_left_out_when_the_name_needs_quotes(
     let read = read_checks(&reading, &policy.requirements["r"]);
     assert_eq!(
         problems(&read["c"]),
-        ["k is compared with itself, because in a whose it's read from the item"]
+        ["k is compared with itself, because in a \"whose\" it's read from the item"]
     );
     assert_eq!(
         problems(&read["d"]),
-        ["that lo: sum of adds up numbers, which have no fields, so lo can't be read from one"]
+        ["that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one"]
     );
 }
 
@@ -310,7 +310,7 @@ fn every_problem_found_while_lowering_the_for_line_starts_with_for() {
         one(json!({"c": {"for": "every xs.a.b.c.d.e.f.g.h.i.j.k as x", "assert": "x exists"}}));
     assert_eq!(
         problems(&read),
-        ["for: every and some over more than ten steps aren't supported yet"]
+        ["for: \"every\" and \"some\" over more than ten steps aren't supported yet"]
     );
     let read =
         one(json!({"c": {"for": "every xs as x", "assert": "x starts with count of ys plus 1"}}));
@@ -326,13 +326,13 @@ fn a_phrase_that_cannot_take_a_count_or_a_plus_is_written_wrong() {
     let read = one(json!({"c": "x ends with y plus z"}));
     assert_eq!(
         problems(&read),
-        ["\"ends with\" can't take a count of, a sum of or a plus"]
+        ["\"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""]
     );
     assert!(read.plan.is_none());
     let read = one(json!({"c": "x does not contain y plus 1"}));
     assert_eq!(
         problems(&read),
-        ["\"does not contain\" can't take a count of, a sum of or a plus"]
+        ["\"does not contain\" can't take a \"count of\", a \"sum of\" or a \"plus\""]
     );
 }
 
@@ -353,7 +353,7 @@ fn a_written_wrong_for_check_keeps_its_for_line_in_the_expression() {
     );
     assert_eq!(
         problems(&read),
-        ["line 2: \"ends with\" can't take a count of, a sum of or a plus"]
+        ["line 2: \"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""]
     );
 }
 
@@ -374,7 +374,7 @@ fn an_option_with_a_syntax_problem_on_one_line_and_a_lowering_problem_on_another
         problems(&read),
         [
             "option a: line 1: unclosed quote at column 6",
-            "option a: line 2: \"ends with\" can't take a count of, a sum of or a plus"
+            "option a: line 2: \"ends with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
         ]
     );
 }
@@ -385,7 +385,7 @@ fn a_line_with_a_syntax_problem_is_not_lowered() {
     assert_eq!(
         problems(&read),
         [
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line"
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
         ]
     );
 }
@@ -395,7 +395,7 @@ fn a_problem_found_while_lowering_one_of_several_lines_names_the_line() {
     let read = one(json!({"c": {"assert": ["x exists", "y starts with z plus 1"]}}));
     assert_eq!(
         problems(&read),
-        ["line 2: \"starts with\" can't take a count of, a sum of or a plus"]
+        ["line 2: \"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\""]
     );
 }
 
@@ -407,7 +407,7 @@ fn a_for_line_whose_with_a_phrase_that_cannot_take_a_count_is_written_wrong() {
     }}));
     assert_eq!(
         problems(&read),
-        ["for: \"starts with\" can't take a count of, a sum of or a plus"]
+        ["for: \"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\""]
     );
     assert!(read.plan.is_none());
     assert_eq!(
@@ -421,17 +421,50 @@ fn a_count_or_a_plus_after_every_or_some_is_written_wrong() {
     let read = one(json!({"c": "every xs.y is less than k plus 1"}));
     assert_eq!(
         problems(&read),
-        ["count of, sum of and plus after every or some aren't supported yet"]
+        ["\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"]
     );
     let read = one(json!({"c": "every xs.y starts with count of zs"}));
     assert_eq!(
         problems(&read),
         [
-            "\"starts with\" can't take a count of, a sum of or a plus",
-            "count of, sum of and plus after every or some aren't supported yet"
+            "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet",
+            "\"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
         ]
     );
     assert!(read.plan.is_none());
+}
+
+#[test]
+fn a_check_that_is_not_supported_yet_quotes_the_words_of_the_grammar_it_names() {
+    for (check, problem) in [
+        (
+            "every xs is \"a\" followed by y",
+            "\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"",
+        ),
+        (
+            "count of xs whose y is z plus 1 is 1",
+            "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet",
+        ),
+        (
+            "some xs is days elapsed from p to q",
+            "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line",
+        ),
+        (
+            "sum of xs.v whose k is 1 is 0",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
+        ),
+        (
+            "count of xs whose k equals k is 1",
+            "k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"t.k\"",
+        ),
+    ] {
+        let read = one(json!({ "c": check }));
+        assert!(
+            problems(&read).contains(&problem),
+            "{check:?} gave {:?}, not {problem:?}",
+            problems(&read)
+        );
+    }
 }
 
 #[test]
@@ -541,7 +574,7 @@ fn a_sentence_written_wrong_where_it_is_lowered_keeps_the_text_as_written() {
     let read = one(json!({"c": "n is count of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10.k11"}));
     assert_eq!(
         problems(&read),
-        ["every and some over more than ten steps aren't supported yet"]
+        ["\"every\" and \"some\" over more than ten steps aren't supported yet"]
     );
     assert_eq!(
         read.expression,
@@ -597,7 +630,7 @@ fn an_assert_with_a_word_of_the_grammar_next_to_a_field_no_check_has_keeps_its_p
     let read = one(json!({"c": {"assert": "every", "zz": 1}}));
     assert!(has_problem(
         &read,
-        "every is a word of the grammar: write .every"
+        "\"every\" is a word of the grammar: write \".every\""
     ));
 }
 

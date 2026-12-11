@@ -123,7 +123,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of tests.v that equals $params.m named by pr.key is 0",
         "sum of tests.v that equals $params.m named by pr.key is 0",
         &[
-            "that pr: sum of adds up numbers, which have no fields, so pr can't be read from one: to read the subject's pr, write \u{1}.pr",
+            "that pr: \"sum of\" adds up numbers, which have no fields, so pr can't be read from one: to read the subject's pr, write \"\u{1}.pr\"",
         ],
         &[],
     ),
@@ -233,7 +233,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of tests.v whose $params.m named by pr.key is 1 is 0",
         "sum of tests.v whose $params.m named by pr.key is 1 is 0",
         &[
-            "whose pr: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose pr: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[],
     ),
@@ -337,7 +337,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of tests.v that equals x.m is 0",
         "sum of tests.v that equals x.m is 0",
         &[
-            "that x.m: sum of adds up numbers, which have no fields, so x.m can't be read from one: to read the subject's x.m, write \u{1}.x.m",
+            "that x.m: \"sum of\" adds up numbers, which have no fields, so x.m can't be read from one: to read the subject's x.m, write \"\u{1}.x.m\"",
         ],
         &[],
     ),
@@ -826,10 +826,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of zw.k that is at most y.rv is at most x.n",
         "sum of zw.k that is at most y.rv is at most x.n",
         &[
-            "that y.rv: sum of adds up numbers, which have no fields, so y.rv can't be read from one: to read the subject's y.rv, write \u{1}.y.rv",
+            "that y.rv: \"sum of\" adds up numbers, which have no fields, so y.rv can't be read from one: to read the subject's y.rv, write \"\u{1}.y.rv\"",
         ],
         &[
-            "that y.rv: sum of adds up numbers, which have no fields, so y.rv can't be read from one: to read the subject's y.rv, write \u{1}.y.rv",
+            "that y.rv: \"sum of\" adds up numbers, which have no fields, so y.rv can't be read from one: to read the subject's y.rv, write \"\u{1}.y.rv\"",
         ],
     ),
     (
@@ -854,7 +854,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of zv.k that is x.v is at most x.n",
         "sum of zv.k that equals x.v is at most x.n",
         &[
-            "that x.v: sum of adds up numbers, which have no fields, so x.v can't be read from one: to read the subject's x.v, write \u{1}.x.v",
+            "that x.v: \"sum of\" adds up numbers, which have no fields, so x.v can't be read from one: to read the subject's x.v, write \"\u{1}.x.v\"",
         ],
         &[],
     ),
@@ -886,7 +886,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of zw.k that is at most $input.m named by x is at most 100",
         "sum of zw.k that is at most $input.m named by x is at most 100",
         &[
-            "that x: sum of adds up numbers, which have no fields, so x can't be read from one: to read the subject's x, write \u{1}.x",
+            "that x: \"sum of\" adds up numbers, which have no fields, so x can't be read from one: to read the subject's x, write \"\u{1}.x\"",
         ],
         &[],
     ),
@@ -1496,10 +1496,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of es.v that is in pl.z is 0",
         "sum of es.v that is in pl.z is 0",
         &[
-            "that pl.z: sum of adds up numbers, which have no fields, so pl.z can't be read from one: to read the subject's pl.z, write \u{1}.pl.z",
+            "that pl.z: \"sum of\" adds up numbers, which have no fields, so pl.z can't be read from one: to read the subject's pl.z, write \"\u{1}.pl.z\"",
         ],
         &[
-            "that pl.z: sum of adds up numbers, which have no fields, so pl.z can't be read from one: to read the subject's pl.z, write \u{1}.pl.z",
+            "that pl.z: \"sum of\" adds up numbers, which have no fields, so pl.z can't be read from one: to read the subject's pl.z, write \"\u{1}.pl.z\"",
         ],
     ),
     (
@@ -1644,10 +1644,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of items.v whose n is b.n is 2",
         "sum of items.v whose n equals b.n is 2",
         &[
-            "whose n: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose n: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose n: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose n: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -1708,10 +1708,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of items.v whose n is count of fam.z is 1",
         "sum of items.v whose n equals count of fam.z is 1",
         &[
-            "whose n: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose n: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose n: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose n: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -1736,20 +1736,20 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of items.n whose w is pa.w is 3",
         "sum of items.n whose w equals pa.w is 3",
         &[
-            "whose w: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose w: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose w: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose w: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
         "sum of pa.items.n whose w is 2 is 5",
         "sum of pa.items.n whose w is 2 is 5",
         &[
-            "whose w: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose w: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose w: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose w: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -1772,20 +1772,20 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of items.x whose k is \"a\" is 1",
         "sum of items.x whose k is \"a\" is 1",
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
         "sum of items.x.y whose k is \"a\" is 1",
         "sum of items.x.y whose k is \"a\" is 1",
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     ("approvals exists", "approvals exists", &[], &[]),
@@ -2721,19 +2721,39 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "count of items whose x equals .x is 1",
         "count of items whose x equals x is 1",
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
     ),
     (
         "count of items whose x equals x is 1",
         "count of items whose x equals x is 1",
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
         &[],
+    ),
+    (
+        "every items whose k.\"a\u{2028}b\" equals k.\"a\u{2028}b\" is empty",
+        "every items whose k.\"a\u{2028}b\" equals k.\"a\u{2028}b\" is empty",
+        &[
+            "k.\"a\u{2028}b\" is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k.\"a\u{2028}b\", write \"\u{1}.k.\\\"a\\u2028b\\\"\"",
+        ],
+        &[
+            "k.\"a\u{2028}b\" is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k.\"a\u{2028}b\", write \"\u{1}.k.\\\"a\\u2028b\\\"\"",
+        ],
+    ),
+    (
+        "sum of xs.v that is at least k.\"a\u{85}b\" is 3",
+        "sum of xs.v that is at least k.\"a\u{85}b\" is 3",
+        &[
+            "that k.\"a\u{85}b\": \"sum of\" adds up numbers, which have no fields, so k.\"a\u{85}b\" can't be read from one: to read the subject's k.\"a\u{85}b\", write \"\u{1}.k.\\\"a\\u0085b\\\"\"",
+        ],
+        &[
+            "that k.\"a\u{85}b\": \"sum of\" adds up numbers, which have no fields, so k.\"a\u{85}b\" can't be read from one: to read the subject's k.\"a\u{85}b\", write \"\u{1}.k.\\\"a\\u0085b\\\"\"",
+        ],
     ),
     (
         "count of k1[$params.k].q equals 'b\\c'",
@@ -2806,10 +2826,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of xs.v whose n is count of x.z is 2",
         "sum of xs.v whose n equals count of x.z is 2",
         &[
-            "whose n: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose n: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose n: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose n: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -2822,10 +2842,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of rows.v whose n is count of g is 2",
         "sum of rows.v whose n equals count of g is 2",
         &[
-            "whose n: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose n: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose n: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose n: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -4101,10 +4121,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "every xs whose k is at least k is one of 1, 'a'",
         "every xs whose k is at least k is one of 1, \"a\"",
         &[
-            "k is compared with itself, because in a whose it's read from the item: to read the subject's k, write \u{1}.k",
+            "k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"\u{1}.k\"",
         ],
         &[
-            "k is compared with itself, because in a whose it's read from the item: to read the subject's k, write \u{1}.k",
+            "k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"\u{1}.k\"",
         ],
     ),
     (
@@ -4915,40 +4935,40 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of items.usd whose kind is \"a\" is 0",
         "sum of items.usd whose kind is \"a\" is 0",
         &[
-            "whose kind: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose kind: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose kind: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose kind: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
         "sum of items.usd whose kind is \"a\" is 10",
         "sum of items.usd whose kind is \"a\" is 10",
         &[
-            "whose kind: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose kind: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose kind: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose kind: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
         "sum of prs.n whose count of reviews is at least 2 is 5",
         "sum of prs.n whose count of reviews is at least 2 is 5",
         &[
-            "whose reviews: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose reviews: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose reviews: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose reviews: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
         "sum of x named by k whose k1.q.\"\" contains none of null equals null and \"$s\" named by k named by $input.q equals 0.10 and x.\"é\" equals true",
         "sum of x named by k whose k1.q.\"\" contains none of null is null and \"$s\" named by k named by $input.q is 0.1 and x.\"é\" is true",
         &[
-            "whose k1.q.\"\": sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k1.q.\"\": \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose k1.q.\"\": sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k1.q.\"\": \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -5010,6 +5030,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("v exists", "v exists", &[], &[]),
     ("d exists", "d exists", &[], &[]),
+    ("due exists", "due exists", &[], &[]),
     ("name is \"ann\"", "name is \"ann\"", &[], &[]),
     ("u exists", "u exists", &[], &[]),
     ("up is true", "up is true", &[], &[]),
@@ -5823,10 +5844,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of \"q r\"._k named by $params.k whose count of y does not equal y plus count of x plus first of .\"a.b\" within 2 is \"a\\u00e9\"",
         "sum of \"q r\"._k named by $params.k whose count of y does not equal y plus count of x plus first of .\"a.b\" within 2 is \"aé\"",
         &[
-            "whose y: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose y: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose y: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose y: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -6849,10 +6870,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of commits.n whose kind is \"code\" is 5",
         "sum of commits.n whose kind is \"code\" is 5",
         &[
-            "whose kind: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose kind: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose kind: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose kind: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     ("y.k is 9", "y.k is 9", &[], &[]),
@@ -7199,10 +7220,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of deps.n whose name is in $input.sbom.components.name is 2",
         "sum of deps.n whose name is in $input.sbom.components.name is 2",
         &[
-            "whose name: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose name: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose name: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose name: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -8185,10 +8206,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of xs whose \"item\" is 1 is 1",
         "sum of xs whose .item is 1 is 1",
         &[
-            "whose .item: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose .item: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose .item: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose .item: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     ("x.id is \"b\"", "x.id is \"b\"", &[], &[]),
@@ -8822,7 +8843,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "count of xs whose x equals x is 2",
         "count of xs whose x equals x is 2",
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
         &[],
     ),
@@ -8860,10 +8881,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "every xs whose m.b equals m.b exists",
         "every xs whose m.b equals m.b exists",
         &[
-            "m.b is compared with itself, because in a whose it's read from the item: to read the subject's m.b, write \u{1}.m.b",
+            "m.b is compared with itself, because in a \"whose\" it's read from the item: to read the subject's m.b, write \"\u{1}.m.b\"",
         ],
         &[
-            "m.b is compared with itself, because in a whose it's read from the item: to read the subject's m.b, write \u{1}.m.b",
+            "m.b is compared with itself, because in a \"whose\" it's read from the item: to read the subject's m.b, write \"\u{1}.m.b\"",
         ],
     ),
     (
@@ -8909,10 +8930,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of xs whose k is 1 is 3",
         "sum of xs whose k is 1 is 3",
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -8931,20 +8952,20 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of xs.v whose $params.k is lo is 3",
         "sum of xs.v whose $params.k equals lo is 3",
         &[
-            "whose lo: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose lo: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose lo: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose lo: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
         "sum of xs.v whose k is 1 is 3",
         "sum of xs.v whose k is 1 is 3",
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
@@ -9014,10 +9035,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "count of xs whose v equals v is 1",
         "count of xs whose v equals v is 1",
         &[
-            "v is compared with itself, because in a whose it's read from the item: to read the subject's v, write \u{1}.v",
+            "v is compared with itself, because in a \"whose\" it's read from the item: to read the subject's v, write \"\u{1}.v\"",
         ],
         &[
-            "v is compared with itself, because in a whose it's read from the item: to read the subject's v, write \u{1}.v",
+            "v is compared with itself, because in a \"whose\" it's read from the item: to read the subject's v, write \"\u{1}.v\"",
         ],
     ),
     (
@@ -9036,10 +9057,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "every xs whose v equals v is an object",
         "every xs whose v equals v is an object",
         &[
-            "v is compared with itself, because in a whose it's read from the item: to read the subject's v, write \u{1}.v",
+            "v is compared with itself, because in a \"whose\" it's read from the item: to read the subject's v, write \"\u{1}.v\"",
         ],
         &[
-            "v is compared with itself, because in a whose it's read from the item: to read the subject's v, write \u{1}.v",
+            "v is compared with itself, because in a \"whose\" it's read from the item: to read the subject's v, write \"\u{1}.v\"",
         ],
     ),
     (
@@ -9082,10 +9103,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of xs.n that equals k is 1",
         "sum of xs.n that equals k is 1",
         &[
-            "that k: sum of adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \u{1}.k",
+            "that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \"\u{1}.k\"",
         ],
         &[
-            "that k: sum of adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \u{1}.k",
+            "that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \"\u{1}.k\"",
         ],
     ),
     (
@@ -9098,10 +9119,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of xs.n that is at least lo is 1",
         "sum of xs.n that is at least lo is 1",
         &[
-            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo",
+            "that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"\u{1}.lo\"",
         ],
         &[
-            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo",
+            "that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"\u{1}.lo\"",
         ],
     ),
     (
@@ -9259,27 +9280,27 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of xs whose $params.m named by k equals 1 is 1",
         "sum of xs whose $params.m named by k is 1 is 1",
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
         &[
-            "whose k: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose",
+            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
         ],
     ),
     (
         "sum of xs.n that equals $params.m named by k is 1",
         "sum of xs.n that equals $params.m named by k is 1",
         &[
-            "that k: sum of adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \u{1}.k",
+            "that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \"\u{1}.k\"",
         ],
         &[
-            "that k: sum of adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \u{1}.k",
+            "that k: \"sum of\" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write \"\u{1}.k\"",
         ],
     ),
     (
         "sum of xs.n that equals $params.m named by pr.k is 1",
         "sum of xs.n that equals $params.m named by pr.k is 1",
         &[
-            "that pr: sum of adds up numbers, which have no fields, so pr can't be read from one: to read the subject's pr, write \u{1}.pr",
+            "that pr: \"sum of\" adds up numbers, which have no fields, so pr can't be read from one: to read the subject's pr, write \"\u{1}.pr\"",
         ],
         &[],
     ),
@@ -10567,10 +10588,10 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of rows.n that is in c.pos.name is 0",
         "sum of rows.n that is in c.pos.name is 0",
         &[
-            "that c.pos.name: sum of adds up numbers, which have no fields, so c.pos.name can't be read from one: to read the subject's c.pos.name, write \u{1}.c.pos.name",
+            "that c.pos.name: \"sum of\" adds up numbers, which have no fields, so c.pos.name can't be read from one: to read the subject's c.pos.name, write \"\u{1}.c.pos.name\"",
         ],
         &[
-            "that c.pos.name: sum of adds up numbers, which have no fields, so c.pos.name can't be read from one: to read the subject's c.pos.name, write \u{1}.c.pos.name",
+            "that c.pos.name: \"sum of\" adds up numbers, which have no fields, so c.pos.name can't be read from one: to read the subject's c.pos.name, write \"\u{1}.c.pos.name\"",
         ],
     ),
     (
@@ -12744,20 +12765,20 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of m that is at least lo of tests whose kind is \"unit\" is 1",
         "sum of m that is at least lo of tests whose kind is \"unit\" is 1",
         &[
-            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo",
+            "that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"\u{1}.lo\"",
         ],
         &[
-            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo",
+            "that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"\u{1}.lo\"",
         ],
     ),
     (
         "sum of m that is not $params.p named by key of tests whose kind is \"unit\" is 1",
         "sum of m that does not equal $params.p named by key of tests whose kind is \"unit\" is 1",
         &[
-            "that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \u{1}.key",
+            "that key: \"sum of\" adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \"\u{1}.key\"",
         ],
         &[
-            "that key: sum of adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \u{1}.key",
+            "that key: \"sum of\" adds up numbers, which have no fields, so key can't be read from one: to read the subject's key, write \"\u{1}.key\"",
         ],
     ),
     (
@@ -13215,50 +13236,50 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of e that is d of tests whose kind is \"unit\" is 0",
         "sum of e that equals d of tests whose kind is \"unit\" is 0",
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
     ),
     (
         "sum of e that is d of tests whose kind is \"unit\" is 5",
         "sum of e that equals d of tests whose kind is \"unit\" is 5",
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
     ),
     (
         "sum of e that is d of tests whose kind is \"unit\" is x",
         "sum of e that equals d of tests whose kind is \"unit\" equals x",
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
     ),
     (
         "sum of e that is not d of tests whose kind is \"unit\" is 0",
         "sum of e that does not equal d of tests whose kind is \"unit\" is 0",
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
     ),
     (
         "sum of e that starts with d of tests whose kind is \"unit\" is 0",
         "sum of e that starts with d of tests whose kind is \"unit\" is 0",
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
         &[
-            "that d: sum of adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \u{1}.d",
+            "that d: \"sum of\" adds up numbers, which have no fields, so d can't be read from one: to read the subject's d, write \"\u{1}.d\"",
         ],
     ),
     (
@@ -13491,15 +13512,15 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "sum of seconds of tests whose kind is \"unit\" is at most 15",
-        &["seconds is a word of the grammar: write .seconds"],
+        &["\"seconds\" is a word of the grammar: write \".seconds\""],
     ),
     (
         "every count of tests is 1",
-        &["count is a word of the grammar: write .count"],
+        &["\"count\" is a word of the grammar: write \".count\""],
     ),
     (
         "count of seconds of tests is 2",
-        &["seconds is a word of the grammar: write .seconds"],
+        &["\"seconds\" is a word of the grammar: write \".seconds\""],
     ),
     (
         "every status of whose kind is \"unit\" is \"passed\"",
@@ -13520,16 +13541,22 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every ws that is \"a\" and is \"b\"",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "ws that is \"a\" is \"a\"",
-        &["a that goes after every, some, count of or sum of"],
+        &["a \"that\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
     ),
-    ("a is 9", &["a is a word of the grammar: write .a"]),
-    ("every", &["every is a word of the grammar: write .every"]),
+    ("a is 9", &["\"a\" is a word of the grammar: write \".a\""]),
+    (
+        "every",
+        &["\"every\" is a word of the grammar: write \".every\""],
+    ),
     ("nonsense words", &["doesn't parse"]),
-    ("a is at least 2", &["a is a word of the grammar: write .a"]),
+    (
+        "a is at least 2",
+        &["\"a\" is a word of the grammar: write \".a\""],
+    ),
     ("every items whose cov is 2 has n is 1", &["doesn't parse"]),
     (
         "every items.zs whose it is 1 has .cov is 1",
@@ -13553,7 +13580,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "\"$s\".y is a string and sum of k1._k whose first of $params.p is a is true",
-        &["a is a word of the grammar: write .a"],
+        &["\"a\" is a word of the grammar: write \".a\""],
     ),
     (
         "\"q r\" equals k1 plus -2.50 and 5 plus hours elapsed from .\"a.b\" to \"q r\" equals \"a\\u00e9\" and \"$s\".q matches -2.50, 'b\\c' and",
@@ -13577,7 +13604,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "$params.p is a list and count of \"$s\"._k.\"é\" whose some ._x-1 named by $params.\"x y\", if any, is not sum of x plus count of k1 within 2 and y contains none of true is between 1 and 3 and count of .it.z does not equal \"a\\u00e9\" plus 5",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "$params.p whose sum of ._x-1[$params.k] is one of item 2 from last of \"$s\" is empty",
@@ -13593,7 +13620,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         ".\"a.b\".y named by $params.\"x y\" plus $input.i is less than 'b\\c' and sum of \"q r\" whose every item 3 of $params.p[\"s t\"].q, if any, is k1 plus null and weeks elapsed from $params.p to .it is x plus $params.p plus sum of \"$s\" is between 2.5 and 3 and count of .\"a.b\"[\"s t\"].\"\" whose every x[$params.k] is at most .empty.q.\"w v\" and $params.p.\"é\".\"\" ends with hours elapsed from .it to k1.\"é\".\"\" is null",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     ("._x-1 is between and 3", &["doesn't parse"]),
     (
@@ -13624,100 +13651,100 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         ".true is between 2.5 and 4e2 and sum of x is not empty and every $params.p whose count of k1 is less than sum of k1 plus .\"a.b\" and whose .\"a.b\".\"é\".\"\" is \"s\" and whose $input.i does not contain 1e2 contains x",
         &[
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line",
-            "is not empty can't follow a count of, a sum of or a plus",
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+            "\"is not empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
         ],
     ),
     (
         ".true plus hours elapsed from .true.\"é\"._k to item 0 of y[$params.k] plus count of zz named by $params.k is between -1 and 4e2 and some x whose .empty is in 1 and x equals days elapsed from .empty to item 2 from last of $input.i is at most .\"a.b\" plus 5 and sum of item 3 of zz does not contain null",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "1 plus y contains 1",
-        &["contains can't follow a count of, a sum of or a plus"],
+        &["\"contains\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "1 plus y contains none of \"a\"",
-        &["contains none of can't follow a count of, a sum of or a plus"],
+        &["\"contains none of\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "1 plus y is a non-empty string",
-        &["is a non-empty string can't follow a count of, a sum of or a plus"],
+        &["\"is a non-empty string\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "1 plus y is after \"2020-00-01\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "1 plus y is in l[9007199254740993]",
         &[
+            "\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "9007199254740993 can't be a list position",
-            "is one of can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "1 plus y is one of 1e999, 2",
         &[
-            "is one of can't follow a count of, a sum of or a plus",
+            "\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "number out of range: 1e999",
         ],
     ),
     (
         "1 plus y matches \"(a{1000}){2}\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"(a{1000}){2}\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "1 plus y matches \"[a\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"[a\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "1 plus y matches \"\\\\PL\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "1 plus y matches \"a\", \"b\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "1 plus y matches \"a++\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"a++\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "1 plus y matches \"a{2,1}\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"a{2,1}\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "1 plus y matches null",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern null",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "1 plus y matches true",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern true",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "1 plus y starts with \"a\"",
-        &["starts with can't follow a count of, a sum of or a plus"],
+        &["\"starts with\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     ("c.ts is 1 or c.v is 2", &["doesn't parse"]),
     (
@@ -13738,162 +13765,162 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "count of approvers is empty",
-        &["is empty can't follow a count of, a sum of or a plus"],
+        &["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of first of named by $params.\"x y\".\"\" whose \"q r\" is 5 plus .empty.\"w v\"._k and days elapsed from \"$s\"[0] named by kk to ._x-1 equals 'b\\c' is \"s\"",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "count of item 2 from last of \"q r\"._k.\"é\" whose every $input.i.\"\" named by kk equals days elapsed from $input.i to item 0 of $input.i and weeks elapsed from ._x-1.\"é\" to .\"a.b\" named by $params.k equals count of \"q r\" plus sum of .empty plus item 2 from last of ._x-1[$params.k].\"\" is empty",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "count of items contains 1e999",
         &[
-            "contains can't follow a count of, a sum of or a plus",
+            "\"contains\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "number out of range: 1e999",
         ],
     ),
     (
         "count of items is before \"2020-01-01\"",
-        &["is before can't follow a count of, a sum of or a plus"],
+        &["\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items is before null",
         &[
+            "\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is before\" takes a time or a number",
-            "is before can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items is one of 1e999, 2",
         &[
-            "is one of can't follow a count of, a sum of or a plus",
+            "\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "number out of range: 1e999",
         ],
     ),
     (
         "count of items matches \"[z-a]\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"[z-a]\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items matches \"\\\\1(a)\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"\\\\1(a)\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items matches \"\\\\p{Greek}\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items matches \"a++\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"a++\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items matches \"a{1000}\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items matches \"a{2,1}\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"a{2,1}\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items starts with 1",
         &[
+            "\"starts with\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"starts with\" takes text",
-            "starts with can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items whose k is 1 is after \"1678-01-01\"",
-        &["is after can't follow a count of, a sum of or a plus"],
+        &["\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items whose k is 1 is after \"2020-01-01T23:59:59.5Z\"",
-        &["is after can't follow a count of, a sum of or a plus"],
+        &["\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items whose k is 1 is after \"2020-02-30\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items whose k is 1 is after \"20200101\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items whose k is 1 is after \"2021-02-29\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items whose k is 1 is alphabetically after y",
-        &["is alphabetically after can't follow a count of, a sum of or a plus"],
+        &["\"is alphabetically after\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items whose k is 1 is before null",
         &[
+            "\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is before\" takes a time or a number",
-            "is before can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items whose k is 1 matches \"(?s).*\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items whose k is 1 matches \"(?x)a\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"(?x)a\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "count of items whose k is 1 matches \"[[:word:]]\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items whose k is 1 matches \"\\\\PL\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items whose k is 1 matches \"\\\\pL\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of items whose k is 1 matches \"\\\\pZ\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of last of $input.i whose some $input.i is 'b\\c' and k1 is not -2.50 plus count of x.q.\"é\" plus 5 within 2 is at most -2.50 and sum of .it.y whose every .true is true is on or after sum of $params.p named by kk.z and some item 0 of zz whose count of .\"a.b\" equals .it, if any, is true",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     ("count of x is count of y whose a is 1", &["doesn't parse"]),
     (
         "count of y.\"w v\" is \"s\" and item 3 of .\"a.b\" plus 5 plus hours elapsed from y named by $input.q to \"$s\" whose $params.p is true is alphabetically after 1",
         &[
+            "\"is alphabetically after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is alphabetically after\" takes text",
-            "a whose goes after every, some, count of or sum of",
-            "is alphabetically after can't follow a count of, a sum of or a plus",
+            "a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\"",
         ],
     ),
     (
@@ -13902,72 +13929,75 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "days elapsed from a1 to b1 is after \"1678-01-01T00:00:00+00:00\"",
-        &["is after can't follow a count of, a sum of or a plus"],
+        &["\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "days elapsed from a1 to b1 is after \"2020-01-00\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "days elapsed from a1 to b1 is after \"2020-01-01T23:59:59.123456789012Z\"",
-        &["is after can't follow a count of, a sum of or a plus"],
+        &["\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "days elapsed from a1 to b1 is after \"2261-12-31\"",
-        &["is after can't follow a count of, a sum of or a plus"],
+        &["\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "days elapsed from a1 to b1 is before \"2020-01-01\"",
-        &["is before can't follow a count of, a sum of or a plus"],
+        &["\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "days elapsed from a1 to b1 is one of \"a\",\"b\"",
-        &["is one of can't follow a count of, a sum of or a plus"],
+        &["\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "days elapsed from a1 to b1 matches \"[a\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"[a\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "days elapsed from a1 to b1 matches \"\\\\p{L}\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "days elapsed from a1 to b1 matches \"a**\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"a**\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "days elapsed from a1 to b1 matches \"a*?\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "days elapsed from a1 to b1 starts with null",
         &[
+            "\"starts with\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"starts with\" takes text",
-            "starts with can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "days elapsed from a1 to b1 whose k is 1 is 3",
-        &["a whose goes after every, some, count of or sum of"],
+        &["a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
     ),
     (
         "days elapsed from started to ended is empty",
-        &["is empty can't follow a count of, a sum of or a plus"],
+        &["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
-    ("days is 1", &["days is a word of the grammar: write .days"]),
+    (
+        "days is 1",
+        &["\"days\" is a word of the grammar: write \".days\""],
+    ),
     (
         "empty is 1",
-        &["empty is a word of the grammar: write .empty"],
+        &["\"empty\" is a word of the grammar: write \".empty\""],
     ),
     ("environment is \"prod", &["unclosed quote at column 16"]),
     ("equals $input.i.y and .\"a.b\" is in 1", &["doesn't parse"]),
@@ -13978,7 +14008,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every $params.p whose .it._k.\"w v\" equals .it and .true is .it plus sum of k1 plus item 2 from last of .true, if any, equals count of k1 named by $input.q._k and ._x-1 equals 5 x",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     ("every .empty equals", &["doesn't parse"]),
     (
@@ -14332,7 +14362,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "k1 equals count of zz and some zz.q whose sum of $params.p is between 2.5 and 4e2 and weeks elapsed from item 3 of $params.p to $input.i equals \"q r\"[0] named by $input.q equals \"$s\"",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "k1 equals true and some .true whose ._x-1 named by $params.\"x y\" named by $input.q is first of zz and item 2 from last of x is y plus \"q r\".z plus 'b\\c' and $params.p[$params.k].\"\" equals 'b\\c', if any, matches k1",
@@ -14357,7 +14387,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ("of .\"a.b\".z equals 1", &["doesn't parse"]),
     (
         "some $input.i whose weeks elapsed from k1 to k1 is count of .\"a.b\" named by $input.q plus 5 plus item 0 of y and k1.z.\"w v\" is not empty, if any, is empty",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "some .\"a.b\" whose .empty named of by kk is equal to \"a\\u00e9\" within 2 and $input.i does not equal 0.10 is -2.50 and sum of zz is not in .empty",
@@ -14389,7 +14419,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "some zz.q.y whose item 3 of \"q r\".q.\"é\" is at least 1 equals null plus 5",
-        &["null is a word of the grammar: write .null"],
+        &["\"null\" is a word of the grammar: write \".null\""],
     ),
     (
         "some zz.z matches 0.10 and item 0 of zz is empty .it.z is not one of .\"a.b\"",
@@ -14413,7 +14443,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "sum of $params.p whose item 3 of x named by kk.q is count of $params.p named by $params.\"x y\" and .empty is equal to first of \"q r\" is at least \"s\" and some .true named by k equals sum of y.q plus days elapsed from \"q r\" to item 0 of y",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "sum of $params.p[k].y whose days elapsed from item 0 of \"$s\" named by $params.\"x y\" to .true is more than true and sum of zz.\"\" is at least x plus 5 is 1",
@@ -14422,8 +14452,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "sum of .true whose sum of .\"a.b\".\"\"[3] equals -2.50 and whose sum of .\"a.b\".\"w v\" is \"s\" within 2 is before 5 plus days elapsed from .true to zz._k.\"w v\" plus .it",
         &[
+            "\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"within\" only compares numbers",
-            "is before can't follow a count of, a sum of or a plus",
         ],
     ),
     (
@@ -14432,52 +14462,52 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "sum of items.p contains y",
-        &["contains can't follow a count of, a sum of or a plus"],
+        &["\"contains\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "sum of items.p is after \"1900-02-29\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "sum of items.p is after \"2020-01-01T23:59:59.Z\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "sum of items.p is after \"2020-13-01\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "sum of items.p is after \"2261-12-31T23:59:59Z\"",
-        &["is after can't follow a count of, a sum of or a plus"],
+        &["\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "sum of items.p is alphabetically before y",
-        &["is alphabetically before can't follow a count of, a sum of or a plus"],
+        &["\"is alphabetically before\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "sum of items.p matches \"[[:word:]]\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "sum of items.p matches \"\\\\pZ\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "sum of items.p matches \"a|\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "sum of items.usd is empty",
-        &["is empty can't follow a count of, a sum of or a plus"],
+        &["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "sum of y.z.q whose k1 \"s\" contains none of -2.50",
@@ -14496,8 +14526,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "x is more than count of .true plus hours elapsed from \"$s\" to .it[\"s t\"] plus sum of k1 and sum of $input.i.\"w v\" whose days elapsed from \"q r\" to $params.p is a string equals item 2 from last of y.q.q and count of y does not match \"a\\u00e9\"",
         &[
-            "does not match can't follow a count of, a sum of or a plus",
-            "is a can't follow a count of, a sum of or a plus",
+            "\"does not match\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
         ],
     ),
     (
@@ -14507,73 +14537,73 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ("y is \"a", &["unclosed quote at column 6"]),
     (
         "y plus 1 contains 1",
-        &["contains can't follow a count of, a sum of or a plus"],
+        &["\"contains\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 contains y",
-        &["contains can't follow a count of, a sum of or a plus"],
+        &["\"contains\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 does not exist",
-        &["does not exist can't follow a count of, a sum of or a plus"],
+        &["\"does not exist\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 is a list",
-        &["is a can't follow a count of, a sum of or a plus"],
+        &["\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 is a non-empty string",
-        &["is a non-empty string can't follow a count of, a sum of or a plus"],
+        &["\"is a non-empty string\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 is after \"2020-01-01\\n\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "y plus 1 is after \"2020-1-1\"",
         &[
+            "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is after\" takes a time or a number",
-            "is after can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "y plus 1 is after \"2261-12-31T23:59:59Z\"",
-        &["is after can't follow a count of, a sum of or a plus"],
+        &["\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 is empty",
-        &["is empty can't follow a count of, a sum of or a plus"],
+        &["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 matches \"\\\\\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"\\\\\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "y plus 1 matches \"\\\\_\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 matches \"\\\\p{Greek}\"",
-        &["matches can't follow a count of, a sum of or a plus"],
+        &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "y plus 1 matches \"a{2,1}\"",
         &[
+            "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "invalid pattern \"a{2,1}\"",
-            "matches can't follow a count of, a sum of or a plus",
         ],
     ),
     (
         "y plus 1 starts with null",
         &[
+            "\"starts with\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"starts with\" takes text",
-            "starts with can't follow a count of, a sum of or a plus",
         ],
     ),
     (
@@ -14594,29 +14624,32 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ("v matches \"x\" followed by t", &["doesn't parse"]),
     (
         "every items whose a is 1 and b is 2 is not empty",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     ("every ws that is not empty", &["doesn't parse"]),
     (
         "distinct is 1",
-        &["distinct is a word of the grammar: write .distinct"],
+        &["\"distinct\" is a word of the grammar: write \".distinct\""],
     ),
     ("distinct xs is 1", &["doesn't parse"]),
     ("count of distinct xs is", &["doesn't parse"]),
     ("every distinct xs is", &["doesn't parse"]),
     (
         "every xs whose distinct y is 1",
-        &["distinct goes after every, some, count of or sum of"],
+        &["\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
     ),
     (
         "every that is not empty",
-        &["that is a word of the grammar: write .that"],
+        &["\"that\" is a word of the grammar: write \".that\""],
     ),
     ("x is \"my rel\"[0]", &["doesn't parse"]),
-    ("a exists", &["a is a word of the grammar: write .a"]),
+    (
+        "a exists",
+        &["\"a\" is a word of the grammar: write \".a\""],
+    ),
     (
         "every region.items whose a is 1 is 2",
-        &["a is a word of the grammar: write .a"],
+        &["\"a\" is a word of the grammar: write \".a\""],
     ),
     ("x starts with \"a\" ignoring case", &["doesn't parse"]),
     ("x contains \"a\" ignoring case", &["doesn't parse"]),
@@ -14627,7 +14660,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ("x is \"a\" ignoring spaces", &["doesn't parse"]),
     (
         "ignoring is \"a\"",
-        &["ignoring is a word of the grammar: write .ignoring"],
+        &["\"ignoring\" is a word of the grammar: write \".ignoring\""],
     ),
     ("first of status of tests is \"passed\"", &["doesn't parse"]),
     (
@@ -14636,7 +14669,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "first of tests whose kind is \"unit\" exists",
-        &["a whose goes after every, some, count of or sum of"],
+        &["a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
     ),
 ];
 
@@ -14644,13 +14677,13 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every cost that is at least count of $params.allowed of tests is 1",
         &[
-            "a that in front of the list can't have of on its right side: put the list on a for line",
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
         ],
     ),
     (
         "every status that is first of $params.allowed of tests whose kind is \"unit\" is \"passed\"",
         &[
-            "a that in front of the list can't have of on its right side: put the list on a for line",
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
         ],
     ),
     (
@@ -14687,11 +14720,11 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "every distinct member of xs is 1",
-        &["distinct can't go with every member of"],
+        &["\"distinct\" can't go with \"every member of\""],
     ),
     (
         "count of distinct member of xs is 1",
-        &["distinct can't go with every member of"],
+        &["\"distinct\" can't go with \"every member of\""],
     ),
     (
         "count of items whose k is 1 is between 12345678901234567891 and 12345678901234567890",
@@ -14753,7 +14786,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ("$foo.x exists", &["unknown name $foo"]),
     (
         "\"$s\".\"\" is 'b\\c' and \"$s\" named by $params.k contains none of 1e2, -2.50, -2.50 and some .true, if any, is at most 0.10",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "\"q r\" named by $params.k named by k does not exist and k1.y.q is less than 'b\\c' and every y._k named by $input.q, if any, is a string",
@@ -14770,7 +14803,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ("$params.p._k.q matches -2.50", &["invalid pattern -2.5"]),
     (
         "$params.p.q equals 1 and sum of item 3 of .empty whose $params.p.\"é\".q equals \"s\" equals 1 and some last of \"$s\", if any, is .true named by $params.\"x y\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         ".\"a.b\" does not match true, \"a\\u00e9\"",
@@ -14778,7 +14811,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         ".\"a.b\" exists and some \"$s\" named by k, if any, is equal to .\"a.b\" plus k1.\"w v\" named by $params.\"x y\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "._x-1 equals days elapsed from \"q r\" to .empty named by $input.q and item 3 of ._x-1.y named by k is at most 'b\\c'",
@@ -14790,7 +14823,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "._x-1 equals x and .\"a.b\" named by kk.z is null and some y, if any, is ._x-1",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "._x-1 is null within 2",
@@ -14842,7 +14875,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "count of .it.y.\"é\" is true and sum of zz is x plus x[0] and some \"q r\".\"é\"._k whose count of y equals days elapsed from \"q r\" to ._x-1 and whose .empty equals $input.i plus hours elapsed from .it[$params.k] to ._x-1.q, if any, is days elapsed from $params.p to .empty",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "count of item 3 of .true whose y equals 0.10 and whose y does not match 1e2 equals 0.10",
@@ -14876,14 +14909,14 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "count of zz equals .true and sum of .empty whose weeks elapsed from item 3 of .true named by k to item 3 of $params.p is between 1 and 4e2 equals -2.50 and some $params.p.\"é\".q, if any, is not in \"a\\u00e9\", 1e2, null",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "count of zz plus 5 equals 1e2 and some .\"a.b\", if any, contains all of 1e2 and some $input.i, if any, contains none of .it.\"\"",
         &[
-            "\"contains all of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
-            "\"contains none of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
-            "if any can't go with some",
+            "\"contains all of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+            "\"if any\" can't go with \"some\"",
         ],
     ),
     (
@@ -14905,7 +14938,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every \"$s\".y.q, if any, contains 1e2",
         &[
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -14915,7 +14948,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every .\"a.b\" contains none of -2.50",
         &[
-            "\"contains none of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -14925,13 +14958,13 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every first of .it.\"é\" named by kk contains none of true and .true is last of .\"a.b\"",
         &[
-            "\"contains none of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
         "every it contains 1",
         &[
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -14970,7 +15003,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every items contains y",
         &[
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -15014,7 +15047,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every items whose k is 1 contains 1",
         &[
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -15197,13 +15230,13 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every pull_requests.labels does not contain \"hotfix\"",
         &[
-            "\"does not contain\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"does not contain\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
         "every x contains none of \"a\"",
         &[
-            "\"contains none of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -15241,7 +15274,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every x.y contains y",
         &[
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -15330,7 +15363,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ("it matches \"a++\"", &["invalid pattern \"a++\""]),
     (
         "item 3 of y equals .\"a.b\" and some last of k1, if any, is between 1 and 4e2",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "items[9007199254740992] does not exist",
@@ -15354,23 +15387,23 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some $input.i, if any, equals 1",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some $params.p contains hours elapsed from .it to k1 plus sum of \"$s\".\"\" plus sum of x",
         &[
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
         "some $params.p named by k does not contain y plus count of ._x-1 and count of .empty is null and .it contains true",
         &[
-            "\"does not contain\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"does not contain\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
         "some .\"a.b\".q[$params.k], if any, is -2.50",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some ._x-1 is at most true",
@@ -15379,34 +15412,34 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some ._x-1, if any, is null and .it is null and .\"a.b\" is less than \"s\"",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is less than\" takes a number",
-            "if any can't go with some",
         ],
     ),
     (
         "some ._x-1.q, if any, is between -1 and 3 and $params.p[3]._k is one of x and .empty plus zz.z.q is at least null",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is at least\" takes a number",
-            "if any can't go with some",
         ],
     ),
     (
         "some ._x-1.z, if any, is on or after $params.p and .empty is a list",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some .it, if any, contains none of -2.50, 0.10, 'b\\c' and ._x-1 is equal to k1.q.\"\"",
         &[
-            "\"contains none of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
-            "if any can't go with some",
+            "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+            "\"if any\" can't go with \"some\"",
         ],
     ),
     (
         "some .it.y whose .it._k.\"\" equals $params.p, if any, equals true within 2 and some ._x-1 is at most \"s\"",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is at most\" takes a number",
             "\"within\" only compares numbers",
-            "if any can't go with some",
         ],
     ),
     (
@@ -15446,158 +15479,176 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ("some items matches \"a?+\"", &["invalid pattern \"a?+\""]),
     (
         "some items, if any, equals .x1",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, equals x.y",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, equals y",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, equals y.x",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is 1 within -1e999",
-        &["if any can't go with some", "number out of range: -1e999"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "number out of range: -1e999",
+        ],
     ),
     (
         "some items, if any, is after \" 2020-01-01\"",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is after\" takes a time or a number",
-            "if any can't go with some",
         ],
     ),
     (
         "some items, if any, is after \"2020-00-01\"",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is after\" takes a time or a number",
-            "if any can't go with some",
         ],
     ),
     (
         "some items, if any, is after \"2020-01-01T23:59:59.Z\"",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is after\" takes a time or a number",
-            "if any can't go with some",
         ],
     ),
     (
         "some items, if any, is after \"2020-02-29\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is after \"2021-02-29\"",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is after\" takes a time or a number",
-            "if any can't go with some",
         ],
     ),
     (
         "some items, if any, is alphabetically before \"a\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is at least 0e999",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is at least 1e999",
-        &["if any can't go with some", "number out of range: 1e999"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "number out of range: 1e999",
+        ],
     ),
     (
         "some items, if any, is at most y",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is before 5",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is before y",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is between 1 and 1e-400",
-        &["if any can't go with some", "number out of range: 1e-400"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "number out of range: 1e-400",
+        ],
     ),
     (
         "some items, if any, is between 1.0 and 1",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is between 100 and 1e2",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is between 1e2 and 99",
-        &["if any can't go with some", "min above max"],
+        &["\"if any\" can't go with \"some\"", "min above max"],
     ),
     (
         "some items, if any, is between 1e999 and 1e999",
-        &["if any can't go with some", "number out of range: 1e999"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "number out of range: 1e999",
+        ],
     ),
     (
         "some items, if any, is less than null",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"is less than\" takes a number",
-            "if any can't go with some",
         ],
     ),
     (
         "some items, if any, is more than first of l",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is more than item 9007199254740992 of l",
         &[
+            "\"if any\" can't go with \"some\"",
             "9007199254740992 can't be a list position",
-            "if any can't go with some",
         ],
     ),
     (
         "some items, if any, is not one of 1, 2",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is on or after \"2020-01-01\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is one of \"a\",\"b\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, is one of true, null",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, matches \"(?#c)a\"",
-        &["if any can't go with some", "invalid pattern \"(?#c)a\""],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "invalid pattern \"(?#c)a\"",
+        ],
     ),
     (
         "some items, if any, matches \"(?:a)\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, matches \"(?U)a\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some items, if any, matches \"a**\"",
-        &["if any can't go with some", "invalid pattern \"a**\""],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "invalid pattern \"a**\"",
+        ],
     ),
     (
         "some items, if any, matches \"a{1\"",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some k1 is equal to 5 and some .true[0].\"w v\" whose ._x-1 is not one of true does not contain item 2 from last of $input.i.\"é\" plus sum of item 2 from last of zz",
         &[
-            "\"does not contain\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"does not contain\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -15607,7 +15658,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some zz contains none of first of .\"a.b\".y named by kk",
         &[
-            "\"contains none of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -15771,13 +15822,13 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every l contains some of \"a\"",
         &[
-            "\"contains some of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"contains some of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
         "some l does not contain all of \"a\"",
         &[
-            "\"does not contain all of\" after every or some would check each item of the last list, not the list: put the walk on a for line",
+            "\"does not contain all of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (
@@ -15808,8 +15859,8 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some .true, if any, does not equal 'b\\c' within 2",
         &[
+            "\"if any\" can't go with \"some\"",
             "\"within\" only compares numbers",
-            "if any can't go with some",
         ],
     ),
     (
@@ -15818,11 +15869,11 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "count of l is \"x\" followed by t",
-        &["\"followed by\" can't follow a count of, a sum of or a plus"],
+        &["\"followed by\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "n is \"x\" followed by t within 1",
-        &["\"within\" can't take followed by"],
+        &["\"within\" can't take \"followed by\""],
     ),
     ("v is \"x\" followed by 1", &["\"followed by\" takes text"]),
     (
@@ -15831,11 +15882,11 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "v is at least \"x\" followed by t",
-        &["\"is at least\" can't take followed by"],
+        &["\"is at least\" can't take \"followed by\""],
     ),
     (
         "v is before \"x\" followed by t",
-        &["\"is before\" can't take followed by"],
+        &["\"is before\" can't take \"followed by\""],
     ),
     (
         "v is not true followed by t",
@@ -15843,7 +15894,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "v is y plus 1 followed by \"a\"",
-        &["\"followed by\" can't take a count of, a sum of or a plus"],
+        &["\"followed by\" can't take a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "v starts with \"x\" followed by 1.5",
@@ -15857,15 +15908,15 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "x is at least 1 ignoring case",
-        &["\"is at least\" can't take ignoring case"],
+        &["\"is at least\" can't take \"ignoring case\""],
     ),
     (
         "x is 1 within 2 ignoring case",
-        &["\"within\" can't take ignoring case"],
+        &["\"within\" can't take \"ignoring case\""],
     ),
     (
         "x matches \"a\" ignoring case",
-        &["\"matches\" can't take ignoring case"],
+        &["\"matches\" can't take \"ignoring case\""],
     ),
     (
         "x is in ys ignoring surrounding spaces and case",
@@ -15875,11 +15926,11 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "x matches ys ignoring case",
-        &["\"matches\" can't take ignoring case"],
+        &["\"matches\" can't take \"ignoring case\""],
     ),
     (
         "x exists ignoring surrounding spaces",
-        &["\"exists\" can't take ignoring surrounding spaces"],
+        &["\"exists\" can't take \"ignoring surrounding spaces\""],
     ),
     ("x is 1 ignoring case", &["\"ignoring case\" takes text"]),
     (
@@ -15888,39 +15939,39 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "x is y plus 1 ignoring case",
-        &["\"ignoring case\" can't take a count of, a sum of or a plus"],
+        &["\"ignoring case\" can't take a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "count of xs is \"a\" ignoring case",
-        &["\"ignoring case\" can't follow a count of, a sum of or a plus"],
+        &["\"ignoring case\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "v is in $input.cs named by k ignoring case",
-        &["\"is in\" can't take ignoring case yet"],
+        &["\"is in\" can't take \"ignoring case\" yet"],
     ),
     (
         "v is in pl.name ignoring case",
-        &["\"is in\" can't take ignoring case yet"],
+        &["\"is in\" can't take \"ignoring case\" yet"],
     ),
     (
         "v is in xs[0] ignoring case",
-        &["\"is in\" can't take ignoring case yet"],
+        &["\"is in\" can't take \"ignoring case\" yet"],
     ),
     (
         "v is not in pl.name ignoring surrounding spaces",
-        &["\"is not in\" can't take ignoring surrounding spaces yet"],
+        &["\"is not in\" can't take \"ignoring surrounding spaces\" yet"],
     ),
     (
         "v is not one of $input.cs named by k ignoring surrounding spaces",
-        &["\"is not in\" can't take ignoring surrounding spaces yet"],
+        &["\"is not in\" can't take \"ignoring surrounding spaces\" yet"],
     ),
     (
         "v is one of xs[0] ignoring surrounding spaces",
-        &["\"is in\" can't take ignoring surrounding spaces yet"],
+        &["\"is in\" can't take \"ignoring surrounding spaces\" yet"],
     ),
     (
         "some m named by $params.k of tests whose kind is \"unit\", if any, is 1",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
 ];
 
@@ -16115,10 +16166,10 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "every ts whose k equals k as t",
         "every ts whose k equals k as t",
         &[
-            "k is compared with itself, because in a whose it's read from the item: to read the subject's k, write \u{1}.k",
+            "k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"\u{1}.k\"",
         ],
         &[
-            "k is compared with itself, because in a whose it's read from the item: to read the subject's k, write \u{1}.k",
+            "k is compared with itself, because in a \"whose\" it's read from the item: to read the subject's k, write \"\u{1}.k\"",
         ],
     ),
     (
@@ -16496,7 +16547,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "every items as pr, every other whose x equals x as j",
         "every items as pr, every other whose x equals x as j",
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
         &[],
     ),
@@ -16529,17 +16580,17 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "every items whose pr equals .pr as i",
         "every items whose pr equals pr as i",
         &[
-            "pr is compared with itself, because in a whose it's read from the item: to read the subject's pr, write \u{1}.pr",
+            "pr is compared with itself, because in a \"whose\" it's read from the item: to read the subject's pr, write \"\u{1}.pr\"",
         ],
         &[
-            "pr is compared with itself, because in a whose it's read from the item: to read the subject's pr, write \u{1}.pr",
+            "pr is compared with itself, because in a \"whose\" it's read from the item: to read the subject's pr, write \"\u{1}.pr\"",
         ],
     ),
     (
         "every items whose pr equals pr as i",
         "every items whose pr equals pr as i",
         &[
-            "pr is compared with itself, because in a whose it's read from the item: to read the subject's pr, write \u{1}.pr",
+            "pr is compared with itself, because in a \"whose\" it's read from the item: to read the subject's pr, write \"\u{1}.pr\"",
         ],
         &[],
     ),
@@ -16547,17 +16598,17 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "every items whose x equals .x as i",
         "every items whose x equals x as i",
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
     ),
     (
         "every items whose x equals x as i",
         "every items whose x equals x as i",
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
         &[],
     ),
@@ -16937,7 +16988,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "last of items whose x equals x as i",
         "last of items whose x equals x as i",
         &[
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
         ],
         &[],
     ),
@@ -17122,10 +17173,10 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "some conditions whose type equals type as condition",
         "some conditions whose type equals type as condition",
         &[
-            "type is compared with itself, because in a whose it's read from the item: to read the subject's type, write \u{1}.type",
+            "type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"\u{1}.type\"",
         ],
         &[
-            "type is compared with itself, because in a whose it's read from the item: to read the subject's type, write \u{1}.type",
+            "type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"\u{1}.type\"",
         ],
     ),
     ("some items as i", "some items as i", &[], &[]),
@@ -17873,10 +17924,10 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "some conditions whose type equals type as c",
         "some conditions whose type equals type as c",
         &[
-            "type is compared with itself, because in a whose it's read from the item: to read the subject's type, write \u{1}.type",
+            "type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"\u{1}.type\"",
         ],
         &[
-            "type is compared with itself, because in a whose it's read from the item: to read the subject's type, write \u{1}.type",
+            "type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"\u{1}.type\"",
         ],
     ),
     ("every ys as y", "every ys as y", &[], &[]),
@@ -18654,11 +18705,11 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     (
         "every ts as t, distinct first of ts as u",
-        &["distinct goes after every, some, count of or sum of"],
+        &["\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
     ),
     (
         "every ts whose distinct is 1 as t",
-        &["distinct is a word of the grammar: write .distinct"],
+        &["\"distinct\" is a word of the grammar: write \".distinct\""],
     ),
     (
         "every ts",
@@ -18670,7 +18721,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every ts sorted by k as t",
-        &["\"sorted by\" goes after a position, like \"last of\", not after every or some"],
+        &["\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""],
     ),
     (
         "every ys as y whose y is 1",
@@ -18678,7 +18729,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every xs as x, distinct first of ys as y",
-        &["distinct goes after every, some, count of or sum of"],
+        &["\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
     ),
     (
         "every items as y, every .y.zs as z, every .cov.xs as w",
@@ -18765,13 +18816,13 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     (
         "every as i",
         &[
+            "\"every\" is a word of the grammar: write \".every\"",
             "an item starts with \"every\", \"some\" or a position, like \"last of\"",
-            "every is a word of the grammar: write .every",
         ],
     ),
     (
         "every commits sorted by timestamp as commit",
-        &["\"sorted by\" goes after a position, like \"last of\", not after every or some"],
+        &["\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""],
     ),
     ("every item 0 of .it.z, if any, as k1", &["doesn't parse"]),
     (
@@ -18780,7 +18831,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every item 3 of k1, if any, as j, some .\"a.b\", if any, as every first of $params.p.\"w v\" whose \"$s\" is in -2.50, 1, -2.50 and .\"a.b\" is between -1 and 3 as i",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "every items as",
@@ -18833,15 +18884,15 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every items sorted by k as i",
-        &["\"sorted by\" goes after a position, like \"last of\", not after every or some"],
+        &["\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""],
     ),
     (
         "every items whose count of l exists as i",
-        &["exists can't follow a count of, a sum of or a plus"],
+        &["\"exists\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
         "every items whose k is 1 sorted by k as i",
-        &["\"sorted by\" goes after a position, like \"last of\", not after every or some"],
+        &["\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""],
     ),
     ("every items whose some it is 1 as i", &["doesn't parse"]),
     (
@@ -18854,7 +18905,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every x whose every ._x-1, if any, equals 'b\\c' and .true is not \"s\" within 2, if any, as k1, some k1 named by $params.k.\"\" whose sum of zz is \"s\" plus .\"a.b\".q and sum of zz is more than 5 as params",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     ("every x.$params as i", &["doesn't parse"]),
     (
@@ -18867,7 +18918,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every y whose .\"a.b\" is y plus \"q r\" named by kk.y plus .\"a.b\" and .it._k is not in \"q r\"[\"s t\"] as it, some $input.i.\"é\" as k1",
-        &["a condition after and starts with whose or that"],
+        &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
         "every y, if any, as j, item 0 of item 3 of ._x-1 sorted by i as i, item 2 from last of $input.i sorted by x as l",
@@ -18908,7 +18959,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "first of y sorted by k1.y.\"é\", if any, as i, some .true as j",
-        &["if any can't go with a position"],
+        &["\"if any\" can't go with a position"],
     ),
     (
         "item 0 of .\"a.b\" sorted by zz named by $params.\"x y\" named by k as i",
@@ -18997,7 +19048,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "last of $input.i sorted by .i, if any, as pr",
-        &["if any can't go with a position"],
+        &["\"if any\" can't go with a position"],
     ),
     (
         "last of items sorted by $input.x as l",
@@ -19009,7 +19060,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "last of items sorted by empty as l",
-        &["empty is a word of the grammar: write .empty"],
+        &["\"empty\" is a word of the grammar: write \".empty\""],
     ),
     (
         "last of items sorted by first of x as l",
@@ -19021,11 +19072,11 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "last of items whose k is 1, if any, as i",
-        &["if any can't go with a position"],
+        &["\"if any\" can't go with a position"],
     ),
     (
         "last of items, if any, as i",
-        &["if any can't go with a position"],
+        &["\"if any\" can't go with a position"],
     ),
     (
         "some \"$s\" whose every $input.i is .empty, if any, as j, first of .true.z named by $input.q, if any, as x",
@@ -19092,14 +19143,14 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "every items sorted by it as i",
-        &["\"sorted by\" goes after a position, like \"last of\", not after every or some"],
+        &["\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""],
     ),
 ];
 
 pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every distinct member of xs as m",
-        &["distinct can't go with every member of"],
+        &["\"distinct\" can't go with \"every member of\""],
     ),
     ("every ts as every", &["every can't be an alias"]),
     ("every ts as t, every t.fs as t", &["t is given twice"]),
@@ -19128,7 +19179,7 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "every ._x-1.\"é\" as x, some zz, if any, as i",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "every .it as params, some .\"a.b\".q as pr",
@@ -19142,11 +19193,11 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ("every items as i, every x as i", &["i is given twice"]),
     (
         "every items as i, last of other sorted by i as l",
-        &["\"sorted by\" reads a field of the item, not i: write .i"],
+        &["\"sorted by\" reads a field of the item, not i: write \".i\""],
     ),
     (
         "every items as i, last of other sorted by i.x as l",
-        &["\"sorted by\" reads a field of the item, not i: write .i"],
+        &["\"sorted by\" reads a field of the item, not i: write \".i\""],
     ),
     ("every items as i, some other as i", &["i is given twice"]),
     ("every items as input", &["input can't be an alias"]),
@@ -19205,7 +19256,7 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "item 2 of x sorted by i as i",
-        &["\"sorted by\" reads a field of the item, not i: write .i"],
+        &["\"sorted by\" reads a field of the item, not i: write \".i\""],
     ),
     (
         "item 9007199254740992 of items as t",
@@ -19213,11 +19264,11 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "last of items sorted by i as l, last of other as i",
-        &["\"sorted by\" reads a field of the item, not i: write .i"],
+        &["\"sorted by\" reads a field of the item, not i: write \".i\""],
     ),
     (
         "last of items sorted by l as l",
-        &["\"sorted by\" reads a field of the item, not l: write .l"],
+        &["\"sorted by\" reads a field of the item, not l: write \".l\""],
     ),
     ("some \"$s\" as params", &["params can't be an alias"]),
     (
@@ -19226,16 +19277,19 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some \"$s\"._k.y, if any, as j",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some \"q r\" as x, every x.z whose .it is at least \"$s\", if any, as i",
         &["\"is at least\" takes a number"],
     ),
-    ("some \"q r\", if any, as x", &["if any can't go with some"]),
+    (
+        "some \"q r\", if any, as x",
+        &["\"if any\" can't go with \"some\""],
+    ),
     (
         "some $input.i, if any, as i",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some $params.p as params, every .\"a.b\".q as j",
@@ -19254,16 +19308,25 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "some .true whose sum of zz named by kk[k] is between -1 and 3 as params, every .empty.\"\" as i",
         &["params can't be an alias"],
     ),
-    ("some items, if any, as i", &["if any can't go with some"]),
-    ("some k1.z, if any, as i", &["if any can't go with some"]),
+    (
+        "some items, if any, as i",
+        &["\"if any\" can't go with \"some\""],
+    ),
+    (
+        "some k1.z, if any, as i",
+        &["\"if any\" can't go with \"some\""],
+    ),
     (
         "some y named by $params.k as pr, every $params.p, if any, as params",
         &["params can't be an alias"],
     ),
-    ("some zz, if any, as i", &["if any can't go with some"]),
+    (
+        "some zz, if any, as i",
+        &["\"if any\" can't go with \"some\""],
+    ),
     (
         "every x as j, some \"$s\" whose .true named by kk is not in $input.i and whose k1 is days elapsed from .true to \"$s\", if any, as it",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some \"$s\" whose $input.i is count of zz plus item 3 of $params.p.\"\".\"w v\" plus $params.p and whose .it[$params.k] is alphabetically after 1e2 as it, every item 2 from last of k1.q as j",
@@ -19271,15 +19334,15 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some ._x-1, if any, as pr, every .it named by kk whose k1 is not one of k1 named by $params.k._k as it",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
     (
         "some item 2 from last of zz whose .empty.q.z is between 2.5 and 3, if any, as it, every .true.\"é\" as it",
-        &["if any can't go with some", "it is given twice"],
+        &["\"if any\" can't go with \"some\"", "it is given twice"],
     ),
     (
         "some item 3 of zz, if any, as it, some \"q r\".y as j",
-        &["if any can't go with some"],
+        &["\"if any\" can't go with \"some\""],
     ),
 ];
 

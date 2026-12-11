@@ -13328,7 +13328,7 @@
               "locations": [],
               "name": "subjects.A.from",
               "value": [
-                "whose is a word of the grammar: write .whose"
+                "\"whose\" is a word of the grammar: write \".whose\""
               ]
             }
           ],
@@ -13475,7 +13475,7 @@
               "locations": [],
               "name": "subjects.A.from",
               "value": [
-                "whose is a word of the grammar: write .whose"
+                "\"whose\" is a word of the grammar: write \".whose\""
               ]
             }
           ],
@@ -13622,7 +13622,7 @@
               "locations": [],
               "name": "subjects.A.from",
               "value": [
-                "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+                "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
               ]
             }
           ],
@@ -13768,7 +13768,7 @@
               "locations": [],
               "name": "subjects.A.from",
               "value": [
-                "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+                "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
               ]
             }
           ],
@@ -14667,7 +14667,7 @@
               "locations": [],
               "name": "subjects.A.from",
               "value": [
-                "whose is a word of the grammar: write .whose"
+                "\"whose\" is a word of the grammar: write \".whose\""
               ]
             }
           ],
@@ -14824,7 +14824,7 @@
               "locations": [],
               "name": "subjects.A.from",
               "value": [
-                "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+                "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
               ]
             }
           ],
@@ -15745,7 +15745,7 @@
               "locations": [],
               "name": "subjects.A.from",
               "value": [
-                "whose is a word of the grammar: write .whose"
+                "\"whose\" is a word of the grammar: write \".whose\""
               ]
             }
           ],
@@ -15901,7 +15901,7 @@
               "locations": [],
               "name": "subjects.A.from",
               "value": [
-                "every can't go with named by each of: start the from line at a subject to read its names one subject at a time"
+                "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
               ]
             }
           ],
@@ -16434,7 +16434,7 @@
               "locations": [],
               "name": "subjects.d.identified_by",
               "value": [
-                "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value"
+                "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
               ]
             }
           ],
@@ -47554,7 +47554,7 @@
               "locations": [],
               "name": "subjects.d.from",
               "value": [
-                "every is a word of the grammar: write .every"
+                "\"every\" is a word of the grammar: write \".every\""
               ]
             }
           ],
@@ -50246,7 +50246,7 @@
               "locations": [],
               "name": "subjects.d.from",
               "value": [
-                "whose is a word of the grammar: write .whose"
+                "\"whose\" is a word of the grammar: write \".whose\""
               ]
             }
           ],
@@ -51551,7 +51551,7 @@
               "locations": [],
               "name": "subjects.e.identified_by",
               "value": [
-                "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+                "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
                 "not allowed on a subject that narrows another"
               ]
             }
@@ -53500,7 +53500,7 @@
               "locations": [],
               "name": "subjects.d.from",
               "value": [
-                "to is a word of the grammar: write .to"
+                "\"to\" is a word of the grammar: write \".to\""
               ]
             }
           ],
@@ -53646,7 +53646,7 @@
               "locations": [],
               "name": "subjects.x.from",
               "value": [
-                "whose is a word of the grammar: write .whose"
+                "\"whose\" is a word of the grammar: write \".whose\""
               ]
             }
           ],

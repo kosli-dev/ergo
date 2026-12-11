@@ -58,7 +58,7 @@ class RuleTextTest(unittest.TestCase):
             self.assertTrue(rule_text.example_values(text), text)
 
     def test_names_paths_and_empty_literals_are_not_example_values(self):
-        for text in ["`$params.a is missing`", "`x[0].y`", "`xs[]`", "an empty list `[]` or `{}`", 'a number 3 and "text"']:
+        for text in ["`$params.a is missing`", "`x[0].y`", "`xs[]`", "an empty list `[]` or `{}`", 'a number 3 and "text"', 'says `not allowed with "x y": the key is the id`']:
             self.assertEqual(rule_text.example_values(text), [], text)
 
     def test_a_rule_over_the_limit_is_too_long(self):

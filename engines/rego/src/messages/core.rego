@@ -107,11 +107,9 @@ _m_text(s) := _m_quoted(s) if count(s) <= 60
 
 _m_text(s) := concat("", [trim_suffix(_m_quoted(substring(s, 0, 60)), `"`), `…"`]) if count(s) > 60
 
-_m_quoted(s) := _m_one_line(concat("", [`"`, s, `"`])) if not regex.match(`["\\\x00-\x1f\x7f]`, s)
+_m_quoted(s) := _quoted_text(s)
 
-_m_quoted(s) := _m_one_line(_json_text(s)) if regex.match(`["\\\x00-\x1f\x7f]`, s)
-
-_m_one_line(t) := strings.replace_n({"\u2028": "\\u2028", "\u2029": "\\u2029", "\u0085": "\\u0085"}, t)
+_m_one_line(t) := _one_line(t)
 
 _m_kind(v) := "text" if is_string(v)
 

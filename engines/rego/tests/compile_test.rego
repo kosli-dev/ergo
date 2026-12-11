@@ -131,7 +131,7 @@ test_a_compiled_policy_from_another_engine_is_read_from_its_policy_because_its_o
 	stale := object.union(form, {"requirements": {}, "sentences": [], "resolved": {}, "ahead": {}})
 	_stale_rows(stale) == _stale_rows(form)
 	_stale_rows(object.union(form, {"policy": _sentence_policy({"c": {"op": "empty", "path": ["xs"]}})})) == [["s", "$well_formed", false, [
-		{"name": "checks.c", "value": ["missing assert", "unknown field op", "unknown field path"], "locations": []},
+		{"name": "checks.c", "value": ["missing assert: write a sentence", "unknown field op", "unknown field path"], "locations": []},
 		{"name": "ergo/compiled engine", "value": ["missing"], "locations": []},
 	]]]
 }
@@ -140,7 +140,7 @@ test_a_compiled_policy_from_another_engine_lists_its_engine_before_the_policys_o
 	form := object.remove(ergo.compile(object.remove(_sentence_policy({"c": "x is 1"}), ["ergo_spec"]))["ergo/compiled"], ["engine"])
 	_stale_rows(form) == [["s", "$well_formed", false, [
 		{"name": "ergo/compiled engine", "value": ["missing"], "locations": []},
-		{"name": "policy ergo_spec", "value": ["missing"], "locations": []},
+		{"name": "policy ergo_spec", "value": [concat("", [`missing: write the spec version, like "`, ergo._spec, `"`])], "locations": []},
 	]]]
 }
 

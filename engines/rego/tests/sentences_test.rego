@@ -223,8 +223,8 @@ test_an_any_of_of_sentences_fails_as_unusable_when_the_input_holds_something_jso
 test_an_any_of_of_sentences_is_written_wrong_when_its_shape_or_a_line_is if {
 	every pair in [
 		[{"any_of": "x is 1"}, ["invalid any_of"], "<invalid any_of>"],
-		[{"any_of": {}}, ["empty any_of"], "one of: <empty options>"],
-		[{"any_of": {"a": []}}, ["empty option a"], "one of: a(<empty option>)"],
+		[{"any_of": {}}, ["empty any_of: write at least one option, a name and then its sentences"], "one of: <empty options>"],
+		[{"any_of": {"a": []}}, ["empty option a: write at least one sentence"], "one of: a(<empty option>)"],
 		[{"any_of": {"a": 1, "b": "x is 1"}}, ["invalid option a"], "one of: a(<invalid option>) | b(x is 1)"],
 		[{"any_of": {"a": ["x is 1", 2]}}, ["invalid option a"], "one of: a(<invalid option>)"],
 		[{"any_of": {"a": "x is 1"}, "for": "every xs as x"}, ["unknown field for"], "one of: a(x is 1)"],
@@ -562,7 +562,7 @@ test_elapsed_prints_its_sentence_in_the_reports_spelling if {
 
 test_elapsed_words_start_a_sentence_so_a_field_with_that_name_needs_a_dot if {
 	every w in ["seconds", "minutes", "hours", "days", "weeks", "to"] {
-		_sentence_problems(concat("", [w, " is 1"])) == [concat("", [w, " is a word of the grammar: write .", w])]
+		_sentence_problems(concat("", [w, " is 1"])) == [concat("", [`"`, w, `" is a word of the grammar: write ".`, w, `"`])]
 		_elapsed_rows(concat("", [".", w, " is 1"]), [{"id": 1, w: 1}], {})[0][1] == true
 	}
 	_elapsed_first("days elapsed from .to to .days is 1", [{"id": 1, "to": 0, "days": 86400}], {}) == [true, "satisfied"]
@@ -611,7 +611,7 @@ test_a_pick_prints_as_written if {
 
 test_last_of_in_a_sentence_points_to_the_for_line if {
 	every text in ["last of xs is 1", "item 2 from last of xs is 1"] {
-		_sentence_problems({"assert": text}) == [`last of isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"`]
+		_sentence_problems({"assert": text}) == [`"last of" isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"`]
 	}
 }
 

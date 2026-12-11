@@ -13,14 +13,14 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const INVALID_FROM: &str = "<invalid from>";
 
 pub const INVALID_IDENTIFIED_BY: &str = "<invalid identified_by>";
-pub const KEYED_ID_PROBLEM: &str = "not allowed with named by each of: the key is the id";
-pub const MISSING_ID_PROBLEM: &str = "missing: write a path, like \"id\" or \"build.number\", or its location, its position or its value";
+pub const KEYED_ID_PROBLEM: &str = "not allowed with \"named by each of\": the key is the id";
+pub const MISSING_ID_PROBLEM: &str = "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"";
 pub const POSITION_ID_PROBLEM: &str =
-    "its position needs a from line that reads a list: write its location";
+    "\"its position\" needs a from line that reads a list: write \"its location\"";
 pub fn keeps_id_text(problem: &str) -> bool {
     problem == KEYED_ID_PROBLEM || problem == POSITION_ID_PROBLEM || problem == MISSING_ID_PROBLEM
 }
-pub const EACH_START_PROBLEM: &str = "named by each of takes a list from $params or $input, so it can't start at a field or a subject";
+pub const EACH_START_PROBLEM: &str = "\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject";
 const MAX_WALK_STEPS: usize = 10;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -169,7 +169,8 @@ fn read_keyed(text: &str, what: &str) -> Result<(Vec<Step>, String), Vec<String>
             let mut problems = Vec::new();
             if line.every || line.named_by_each_of.is_some() || !line.whose.is_empty() {
                 problems.push(
-                    "a part is a path: whose and named by each of can't go in it".to_string(),
+                    "a part is a path: \"whose\" and \"named by each of\" can't go in it"
+                        .to_string(),
                 );
             }
             match lower::part_steps(&line.path) {
@@ -587,12 +588,13 @@ impl Raws<'_, '_> {
                     &[],
                 );
                 problems.push(format!(
-                    "{shown} is a subject: write {shown} whose \u{2026} to narrow it, without every"
+                    "{shown} is a subject: write {} to narrow it, without \"every\"",
+                    crate::ops::message::quoted(&format!("{shown} whose \u{2026}"))
                 ));
             }
         }
         if line.every && line.named_by_each_of.is_some() {
-            problems.push("every can't go with named by each of: start the from line at a subject to read its names one subject at a time".to_string());
+            problems.push("\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time".to_string());
         }
         if line.distinct && !line.every {
             problems.push(DISTINCT_ON_FROM.to_string());
@@ -601,7 +603,7 @@ impl Raws<'_, '_> {
             problems.push(MEMBER_ON_FROM.to_string());
         }
         if line.member && line.distinct {
-            problems.push("distinct can't go with every member of".to_string());
+            problems.push("\"distinct\" can't go with \"every member of\"".to_string());
         }
         if line.path.start == s::Start::Params {
             problems.push("a from reads the input, so it can't start at $params".to_string());
@@ -616,7 +618,8 @@ impl Raws<'_, '_> {
                 let counted =
                     steps.len() + usize::from(matches!(line.path.start, s::Start::Field { .. }));
                 if line.every && counted > MAX_WALK_STEPS {
-                    problems.push("every over more than ten steps isn't supported yet".to_string());
+                    problems
+                        .push("\"every\" over more than ten steps isn't supported yet".to_string());
                 }
             }
             Err(found) => problems.extend(found),
@@ -748,10 +751,10 @@ impl Raws<'_, '_> {
 }
 
 const DISTINCT_ON_FROM: &str =
-    r#"on a from line, distinct goes after every, like "every distinct sbom.components""#;
+    r#"on a from line, "distinct" goes after "every", like "every distinct sbom.components""#;
 
 const MEMBER_ON_FROM: &str =
-    r#"on a from line, member of goes after every, like "every member of record.evidence""#;
+    r#"on a from line, "member of" goes after "every", like "every member of record.evidence""#;
 
 fn plain_text(steps: &[Step]) -> String {
     if steps.is_empty() {
@@ -1244,7 +1247,7 @@ impl Reading {
                     None => add_problem(
                         &mut problems,
                         id_at.clone(),
-                        "identified_by is a path, like \"id\" or \"build.number\", or its location, its position or its value",
+                        "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
                     ),
                 },
                 Text::Missing | Text::Invalid => {}
@@ -1353,7 +1356,13 @@ impl Reading {
         let mut seen: Vec<String> = Vec::new();
         let mut todo = vec![name.to_string()];
         while let Some(next) = todo.pop() {
-            if seen.contains(&next) || !self.infos.contains_key(&next) {
+            if seen.contains(&next) {
+                continue;
+            }
+            if !self.infos.contains_key(&next) {
+                if !only_read && next != name && self.names.contains(&next) {
+                    seen.push(next);
+                }
                 continue;
             }
             seen.push(next.clone());
@@ -1381,6 +1390,14 @@ impl Reading {
             for used in self.used(name) {
                 merge_problems(&mut problems, &self.infos[&used].problems);
                 if let Some(subject) = policy.subject(&used) {
+                    merge_problems(&mut problems, &subject.problems);
+                }
+                if self.infos[&used].from_read
+                    && let Relation::Narrows(parent) | Relation::Child(parent) =
+                        &self.infos[&used].relation
+                    && !self.infos.contains_key(parent)
+                    && let Some(subject) = policy.subject(parent)
+                {
                     merge_problems(&mut problems, &subject.problems);
                 }
             }

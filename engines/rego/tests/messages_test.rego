@@ -69,17 +69,17 @@ test_a_min_subjects_that_is_not_a_number_says_so_even_holding_a_number_out_of_ra
 
 test_a_requirement_without_checks_says_they_are_missing if {
 	row := rows_for(report({"items": [{"id": 1}]}, {"s": {"from": "items", "identified_by": "its location"}}), "s", "$well_formed")[0]
-	row.inputs == [{"name": "count(checks)", "value": 0, "locations": []}, {"name": "require", "value": "every", "locations": []}, {"name": "checks", "value": ["missing"], "locations": []}]
+	row.inputs == [{"name": "count(checks)", "value": 0, "locations": []}, {"name": "require", "value": "every", "locations": []}, {"name": "checks", "value": ["missing: write at least one check, a name and then a sentence"], "locations": []}]
 }
 
 wrong_type_problems := {
-	"checks": "not an object",
+	"checks": "not an object: write each check's name, with its sentence after it",
 	"from": "not a string",
 	"identified_by": "not a string",
 	"min_subjects": "not a whole number from 0 to 1000000",
-	"subject_type": "empty or not a string",
+	"subject_type": "empty or not a string: write the name of a subject",
 	"description": "not a string",
-	"meta": "not an object",
+	"meta": "not an object: write each field's name, with its value after it",
 }
 
 test_a_field_of_the_wrong_type_fails_well_formed_and_says_what_it_should_be if {
@@ -184,7 +184,7 @@ test_each_phrase_reads_into_its_op if {
 }
 
 test_a_whose_that_compares_a_field_with_itself_says_to_read_the_subjects_field_by_its_name if {
-	message := "type is compared with itself, because in a whose it's read from the item: to read the subject's type, write thing.type"
+	message := "type is compared with itself, because in a \"whose\" it's read from the item: to read the subject's type, write \"thing.type\""
 	_sentence_problems(`some conditions.status whose type equals type is "OK"`) == [message]
 	_sentence_problems({"for": "some conditions whose type equals type as condition", "assert": `condition.status is "OK"`}) == [concat("", ["for: ", message])]
 }
@@ -210,16 +210,16 @@ test_a_walk_that_is_already_written_wrong_for_another_reason_gets_no_ten_step_me
 	has := {"x": _ten}
 	_part_walk_problems(has, {"for": "every xs as x", "assert": "every x.z is 1"}) == ["x can't be an alias: it's a part of thing"]
 	_part_walk_problems(has, {"for": "every xs as x", "assert": "count of x.z is 1"}) == ["x can't be an alias: it's a part of thing"]
-	_parent_part_problems(has, "count of xs whose sum of b.x.z is 1 is 0") == [["a sum of or a plus in the whose of a count of or a sum of isn't supported yet"]]
+	_parent_part_problems(has, "count of xs whose sum of b.x.z is 1 is 0") == [["a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"]]
 }
 
 test_a_parent_part_on_the_right_of_a_count_whose_gets_the_ten_step_message_beside_another_problem if {
-	_parent_part_problems({"x": _ten}, "count of xs whose n is sum of b.x.z is 0") == [["a sum of or a plus in the whose of a count of or a sum of isn't supported yet", "every and some over more than ten steps aren't supported yet"]]
+	_parent_part_problems({"x": _ten}, "count of xs whose n is sum of b.x.z is 0") == [["\"every\" and \"some\" over more than ten steps aren't supported yet", "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"]]
 }
 
 test_a_list_phrase_after_every_or_some_is_written_wrong_because_the_last_list_is_walked_too if {
-	_sentence_problems(`every pull_requests.labels does not contain "hotfix"`) == [`"does not contain" after every or some would check each item of the last list, not the list: put the walk on a for line`]
-	_sentence_problems(`some xs contains all of 1, 2`) == [`"contains all of" after every or some would check each item of the last list, not the list: put the walk on a for line`]
+	_sentence_problems(`every pull_requests.labels does not contain "hotfix"`) == [`"does not contain" after "every" or "some" would check each item of the last list, not the list: put the walk on a for line`]
+	_sentence_problems(`some xs contains all of 1, 2`) == [`"contains all of" after "every" or "some" would check each item of the last list, not the list: put the walk on a for line`]
 }
 
 test_a_for_line_written_wrong_says_why if {
@@ -229,7 +229,7 @@ test_a_for_line_written_wrong_says_why if {
 	_sentence_problems({"assert": "x.a exists", "for": "xs as x"}) == [`for: an item starts with "every", "some" or a position, like "last of"`]
 	_sentence_problems({"assert": "x.a exists", "for": "every xs as x, every ys as x"}) == ["for: x is given twice"]
 	_sentence_problems({"assert": "x.a is 1", "for": "every xs as params"}) == ["for: params can't be an alias"]
-	_sentence_problems({"assert": "x.a is 1", "for": "some xs, if any, as x"}) == ["for: if any can't go with some"]
+	_sentence_problems({"assert": "x.a is 1", "for": "some xs, if any, as x"}) == [`for: "if any" can't go with "some"`]
 	_sentence_problems({"assert": "x is $foo", "for": "every xs as x"}) == ["unknown name $foo"]
 }
 
@@ -276,9 +276,9 @@ test_a_failed_item_of_an_applies_row_says_where_its_value_was_read_in_the_input_
 test_a_from_or_id_written_wrong_says_why_in_well_formed if {
 	every pair in [
 		[{"from": "xs whose", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["doesn't parse"], "locations": []}],
-		[{"from": "xs whose last of ys is 1", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["whose: last of isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""], "locations": []}],
-		[{"from": "xs whose a is 1", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["a is a word of the grammar: write .a"], "locations": []}],
-		[{"from": "xs", "identified_by": "id is 1"}, {"name": "subjects.x.identified_by", "value": [`identified_by is a path, like "id" or "build.number", or its location, its position or its value`], "locations": []}],
+		[{"from": "xs whose last of ys is 1", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["whose: \"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""], "locations": []}],
+		[{"from": "xs whose a is 1", "identified_by": "its location"}, {"name": "subjects.x.from", "value": ["\"a\" is a word of the grammar: write \".a\""], "locations": []}],
+		[{"from": "xs", "identified_by": "id is 1"}, {"name": "subjects.x.identified_by", "value": [`identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`], "locations": []}],
 		[{"from": "xs whose id exists", "applies_to": {"a": {"op": "present", "path": ["id"]}}, "identified_by": "its location"}, {"name": "subjects.x.applies_to", "value": ["unknown field"], "locations": []}],
 	] {
 		_from_problems(_from_report({"xs": [{"id": 1}]}, {"x": pair[0]}, {"c": "id exists"}, {})) == [pair[1]]
@@ -507,14 +507,14 @@ test_an_elapsed_time_goes_in_a_plus_on_either_side_of_a_phrase if {
 }
 
 test_elapsed_cant_take_a_phrase_that_takes_no_number if {
-	_sentence_problems("days elapsed from p to q is empty") == ["is empty can't follow a count of, a sum of or a plus"]
-	_sentence_problems("days elapsed from p to q is before c") == ["is before can't follow a count of, a sum of or a plus"]
+	_sentence_problems("days elapsed from p to q is empty") == ["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]
+	_sentence_problems("days elapsed from p to q is before c") == ["\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]
 }
 
 test_a_whose_in_a_count_compared_with_itself_says_to_read_the_subjects_field_by_its_name if {
-	message := "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write thing.x"
+	message := "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"thing.x\""
 	_sentence_problems("count of xs whose x equals x is 2") == [message]
-	_sentence_problems("sum of xs.y whose x equals .x is 2") == ["whose x: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose", message]
+	_sentence_problems("sum of xs.y whose x equals .x is 2") == ["whose x: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"", message]
 }
 
 test_a_time_phrase_with_a_written_value_fails_closed_on_every_kind_of_field if {
@@ -567,12 +567,12 @@ test_named_by_works_after_each_phrase_that_takes_a_list if {
 
 test_a_pick_written_wrong_says_why if {
 	_sentence_problems({"assert": "x exists", "for": "xs as x"}) == [`for: an item starts with "every", "some" or a position, like "last of"`]
-	_sentence_problems({"assert": "x exists", "for": "every xs sorted by t as x"}) == [`for: "sorted by" goes after a position, like "last of", not after every or some`]
-	_sentence_problems({"assert": "x exists", "for": "last of xs, if any, as x"}) == ["for: if any can't go with a position"]
+	_sentence_problems({"assert": "x exists", "for": "every xs sorted by t as x"}) == [`for: "sorted by" goes after a position, like "last of", not after "every" or "some"`]
+	_sentence_problems({"assert": "x exists", "for": "last of xs, if any, as x"}) == ["for: \"if any\" can't go with a position"]
 	_sentence_problems({"assert": "x exists", "for": "last of xs sorted by $params.t as x"}) == [`for: "sorted by" reads a field of each item`]
 	_sentence_problems({"assert": "x exists", "for": "last of xs sorted by last of t as x"}) == [`for: "sorted by" reads a field of each item`]
-	_sentence_problems({"assert": "x exists", "for": "last of xs sorted by y.t as x, every ys as y"}) == [`for: "sorted by" reads a field of the item, not y: write .y`]
-	_sentence_problems({"assert": "x exists", "for": "last of xs sorted by x as x"}) == [`for: "sorted by" reads a field of the item, not x: write .x`]
+	_sentence_problems({"assert": "x exists", "for": "last of xs sorted by y.t as x, every ys as y"}) == [`for: "sorted by" reads a field of the item, not y: write ".y"`]
+	_sentence_problems({"assert": "x exists", "for": "last of xs sorted by x as x"}) == [`for: "sorted by" reads a field of the item, not x: write ".x"`]
 }
 
 test_a_number_out_of_range_after_a_time_or_order_phrase_is_reported_once if {
@@ -632,13 +632,13 @@ test_a_walk_on_a_missing_list_has_no_values_and_its_failed_item_says_where_it_st
 }
 
 test_nothing_can_follow_a_subjects_name_and_the_problem_says_to_write_a_dot_for_a_field if {
-	_subject_problems("every xs", {"c": "s.name is 1"}) == ["s.name: nothing can follow s, which means the subject: for a field called s, write .s.name"]
-	_subject_problems("every xs", {"c": `s."x y" is 1`}) == [`s."x y": nothing can follow s, which means the subject: for a field called s, write .s."x y"`]
-	_subject_problems("every xs", {"c": "every s.name is 1"}) == ["s.name: nothing can follow s, which means the subject: for a field called s, write .s.name"]
-	_subject_problems("every xs", {"c": "x is s.k"}) == ["s.k: nothing can follow s, which means the subject: for a field called s, write .s.k"]
-	_subject_problems("every xs", {"c": "count of s.k is 1"}) == ["s.k: nothing can follow s, which means the subject: for a field called s, write .s.k"]
-	_subject_problems("every xs", {"c": "s[0].k is 1"}) == ["s[0].k: nothing can follow s, which means the subject: for a field called s, write .s[0].k"]
-	_subject_problems("every xs", {"c": "first of s.k is 1"}) == ["first of s.k: nothing can follow s, which means the subject: for a field called s, write .s.k"]
+	_subject_problems("every xs", {"c": "s.name is 1"}) == ["s.name: nothing can follow s, which means the subject: for a field called s, write \".s.name\""]
+	_subject_problems("every xs", {"c": `s."x y" is 1`}) == [`s."x y": nothing can follow s, which means the subject: for a field called s, write ".s.\"x y\""`]
+	_subject_problems("every xs", {"c": "every s.name is 1"}) == ["s.name: nothing can follow s, which means the subject: for a field called s, write \".s.name\""]
+	_subject_problems("every xs", {"c": "x is s.k"}) == ["s.k: nothing can follow s, which means the subject: for a field called s, write \".s.k\""]
+	_subject_problems("every xs", {"c": "count of s.k is 1"}) == ["s.k: nothing can follow s, which means the subject: for a field called s, write \".s.k\""]
+	_subject_problems("every xs", {"c": "s[0].k is 1"}) == ["s[0].k: nothing can follow s, which means the subject: for a field called s, write \".s[0].k\""]
+	_subject_problems("every xs", {"c": "first of s.k is 1"}) == ["first of s.k: nothing can follow s, which means the subject: for a field called s, write \".s.k\""]
 }
 
 test_the_subjects_name_on_the_right_of_a_phrase_reads_the_subject if {
@@ -660,13 +660,13 @@ test_a_subject_name_with_a_space_is_quoted_in_the_message if {
 
 test_a_policy_that_is_not_an_object_says_so_in_place_of_requirements if {
 	rep := ergo.report({}, ["x"], {})
-	rows_for(rep, "$policy", "$well_formed")[0].inputs == [{"name": "policy", "value": ["not an object"], "locations": []}]
+	rows_for(rep, "$policy", "$well_formed")[0].inputs == [{"name": "policy", "value": [`not an object: write "ergo_spec", "subjects" and "requirements" in it`], "locations": []}]
 }
 
 test_a_requirement_whose_subject_is_empty_says_so_under_subject if {
 	policy := {"ergo_spec": ergo._spec, "subjects": {"": {"from": "xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "", "checks": {"c": "x exists"}}}}
 	rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
-	[i.value | some i in rows_for(rep, "r", "$well_formed")[0].inputs; i.name == "subject"] == [["empty or not a string"]]
+	[i.value | some i in rows_for(rep, "r", "$well_formed")[0].inputs; i.name == "subject"] == [[`empty or not a string: write the name of a subject, like ""`]]
 }
 
 test_message_names_the_object_that_cant_hold_a_key_read_from_a_field if {

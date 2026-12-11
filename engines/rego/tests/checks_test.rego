@@ -462,7 +462,7 @@ test_the_policys_own_problems_are_sorted_by_name if {
 	_spec_rows(two_reqs_policy({"ergo_spec": 1, "description": 5, "meta": "x"}))[1][0] == ["s", false, [
 		{"name": "policy description", "value": ["not a string"], "locations": []},
 		{"name": "policy ergo_spec", "value": ["not a string"], "locations": []},
-		{"name": "policy meta", "value": ["not an object"], "locations": []},
+		{"name": "policy meta", "value": ["not an object: write each field's name, with its value after it"], "locations": []},
 	]]
 }
 
@@ -472,7 +472,7 @@ test_problems_with_several_fields_are_listed_by_field if {
 	row.inputs == [
 		{"name": "count(checks)", "value": 0, "locations": []},
 		{"name": "require", "value": ["neither every nor some"], "locations": []},
-		{"name": "checks", "value": ["empty"], "locations": []},
+		{"name": "checks", "value": ["empty: write at least one check, a name and then a sentence"], "locations": []},
 		{"name": "min_subjects", "value": ["not a whole number from 0 to 1000000"], "locations": []},
 		{"name": "zz", "value": ["unknown field"], "locations": []},
 		{"name": "subjects.subject.from", "value": ["not a string"], "locations": []},
@@ -789,7 +789,7 @@ test_a_number_with_trailing_zeros_is_added_exactly if {
 
 test_a_between_does_not_make_an_and_a_bare_condition if {
 	_read(`every ws that is between 1 and 3 ends with`) == {"problems": ["doesn't parse"]}
-	_read(`every ws that is between 1 and 3 and ends with ends with`) == {"problems": ["a condition after and starts with whose or that"]}
+	_read(`every ws that is between 1 and 3 and ends with ends with`) == {"problems": ["a condition after \"and\" starts with \"whose\" or \"that\""]}
 	_read(`every ws that is "a and b" ends`) == {"problems": ["doesn't parse"]}
 }
 

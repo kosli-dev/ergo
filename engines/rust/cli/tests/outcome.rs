@@ -293,7 +293,7 @@ fn the_outcome_of_a_report_on_a_policy_written_wrong_is_an_error() {
     policy["requirements"]["approved"]["subject"] = json!("nothing");
     assert_eq!(
         shown(policy, json!({"deployments": []})),
-        Err("requirement approved is written wrong: subject: not in subjects".to_string())
+        Err("requirement approved is written wrong: subject: not in subjects: write one of \"artifact\" or \"deployment\", or define \"nothing\" under subjects".to_string())
     );
 }
 

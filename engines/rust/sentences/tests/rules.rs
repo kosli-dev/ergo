@@ -371,7 +371,7 @@ fn contains_after_every_or_some_checks_each_item_of_the_last_list() {
         "contains none of",
     ] {
         let message = format!(
-            "\"{op}\" after every or some would check each item of the last list, not the list: put the walk on a for line"
+            "\"{op}\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
         );
         assert_eq!(
             problems(&format!("every items {op} 1")),
@@ -393,13 +393,13 @@ fn contains_after_every_or_some_checks_each_item_of_the_last_list() {
 fn if_any_cannot_go_with_some() {
     assert_eq!(
         problems("some items, if any, exists"),
-        one("if any can't go with some")
+        one("\"if any\" can't go with \"some\"")
     );
     assert_eq!(problems("every items, if any, exists"), none());
     assert_eq!(problems("some items exists"), none());
     assert_eq!(
         for_problems(&for_line("some items, if any, as i"), &[]),
-        one("if any can't go with some")
+        one("\"if any\" can't go with \"some\"")
     );
     assert_eq!(
         for_problems(&for_line("every items, if any, as i"), &[]),
@@ -407,7 +407,7 @@ fn if_any_cannot_go_with_some() {
     );
     assert_eq!(
         from_problems(&from("x whose some y, if any, exists")),
-        one("if any can't go with some")
+        one("\"if any\" can't go with \"some\"")
     );
     assert_eq!(
         from_problems(&from("x whose every y, if any, exists")),
@@ -445,7 +445,7 @@ fn a_word_of_the_grammar_is_not_a_first_key_in_a_tree() {
     };
     assert_eq!(
         check_problems(&tree, &[]),
-        one("empty is a word of the grammar: write .empty")
+        one("\"empty\" is a word of the grammar: write \".empty\"")
     );
     let dotted_tree = Check {
         assertions: vec![Assertion::Plain {
@@ -574,19 +574,19 @@ fn it_in_a_from_line_is_an_ordinary_field() {
 fn a_count_cannot_take_a_phrase_that_is_not_a_comparison() {
     assert_eq!(
         check_failure("count of items exists"),
-        one("exists can't follow a count of, a sum of or a plus")
+        one("\"exists\" can't follow a \"count of\", a \"sum of\" or a \"plus\"")
     );
     assert_eq!(
         check_failure("sum of items.p is empty"),
-        one("is empty can't follow a count of, a sum of or a plus")
+        one("\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\"")
     );
     assert_eq!(
         check_failure("1 plus y matches \"a\""),
-        one("matches can't follow a count of, a sum of or a plus")
+        one("\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"")
     );
     assert_eq!(
         failure("x whose count of y exists"),
-        one("exists can't follow a count of, a sum of or a plus")
+        one("\"exists\" can't follow a \"count of\", a \"sum of\" or a \"plus\"")
     );
     for ok in [
         "is 1",
@@ -686,7 +686,7 @@ fn after_every_or_some_a_field_on_the_right_is_the_subjects_so_it_is_not_compare
     assert_eq!(
         problems("every items.x contains x"),
         one(
-            "\"contains\" after every or some would check each item of the last list, not the list: put the walk on a for line"
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
         )
     );
     assert_eq!(problems("every items.x equals $params.x"), none());
@@ -698,7 +698,7 @@ fn after_every_or_some_a_field_on_the_right_is_the_subjects_so_it_is_not_compare
 fn in_a_whose_the_left_is_the_item_and_the_right_is_the_subject() {
     let message = |path: &str| {
         one(&format!(
-            "{path} is compared with itself, because in a whose it's read from the item: to read the subject's {path}, write \u{1}.{path}"
+            "{path} is compared with itself, because in a \"whose\" it's read from the item: to read the subject's {path}, write \"\u{1}.{path}\""
         ))
     };
     assert_eq!(
@@ -730,11 +730,35 @@ fn in_a_whose_the_left_is_the_item_and_the_right_is_the_subject() {
 }
 
 #[test]
+fn the_subjects_path_to_write_escapes_line_separators_and_next_line() {
+    for (ch, escaped) in [
+        ('\u{2028}', "\\u2028"),
+        ('\u{2029}', "\\u2029"),
+        ('\u{85}', "\\u0085"),
+    ] {
+        let path = format!("x.\"a{ch}b\"");
+        let example = format!("\"\u{1}.x.\\\"a{escaped}b\\\"\"");
+        assert_eq!(
+            problems(&format!("every items whose {path} equals {path} is empty")),
+            one(&format!(
+                "{path} is compared with itself, because in a \"whose\" it's read from the item: to read the subject's {path}, write {example}"
+            ))
+        );
+        assert_eq!(
+            problems(&format!("sum of xs.v that is at least {path} is 3")),
+            one(&format!(
+                "that {path}: \"sum of\" adds up numbers, which have no fields, so {path} can't be read from one: to read the subject's {path}, write {example}"
+            ))
+        );
+    }
+}
+
+#[test]
 fn a_count_with_a_whose_that_compares_a_field_with_itself_says_to_write_the_subjects_name() {
     assert_eq!(
         problems("count of items whose x equals x is 1"),
         one(
-            "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x"
+            "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\""
         )
     );
     assert_eq!(problems("count of items whose x equals y is 1"), none());
@@ -744,7 +768,7 @@ fn a_count_with_a_whose_that_compares_a_field_with_itself_says_to_write_the_subj
 fn a_sum_whose_whose_reads_a_name_against_the_focus_names_the_first_one() {
     let message = |name: &str| {
         one(&format!(
-            "whose {name}: sum of adds up numbers, which have no fields: to keep numbers by their value, write that instead of whose"
+            "whose {name}: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
         ))
     };
     assert_eq!(problems("sum of xs.v whose k is 1 is 3"), message("k"));
@@ -765,7 +789,7 @@ fn a_sum_whose_whose_reads_a_name_against_the_focus_names_the_first_one() {
     assert_eq!(
         problems("sum of xs.v that is at least lo is 3"),
         one(
-            "that lo: sum of adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \u{1}.lo"
+            "that lo: \"sum of\" adds up numbers, which have no fields, so lo can't be read from one: to read the subject's lo, write \"\u{1}.lo\""
         )
     );
     assert_eq!(
@@ -824,7 +848,7 @@ fn a_sum_of_a_field_in_front_of_a_list_is_written_wrong_as_the_dot_path_when_its
 #[test]
 fn a_for_item_whose_is_compared_with_the_aliases_before_it() {
     let message = one(
-        "x is compared with itself, because in a whose it's read from the item: to read the subject's x, write \u{1}.x",
+        "x is compared with itself, because in a \"whose\" it's read from the item: to read the subject's x, write \"\u{1}.x\"",
     );
     assert_eq!(
         for_problems(&for_line("every items whose x equals x as i"), &[]),
@@ -843,7 +867,7 @@ fn a_for_item_whose_is_compared_with_the_aliases_before_it() {
             &[]
         ),
         one(
-            "pr is compared with itself, because in a whose it's read from the item: to read the subject's pr, write \u{1}.pr"
+            "pr is compared with itself, because in a \"whose\" it's read from the item: to read the subject's pr, write \"\u{1}.pr\""
         )
     );
     assert_eq!(
@@ -877,14 +901,14 @@ fn sorted_by_reads_a_field_of_each_item() {
 fn sorted_by_does_not_read_an_alias_without_a_dot() {
     assert_eq!(
         for_problems(&for_line("last of items sorted by l as l"), &[]),
-        one("\"sorted by\" reads a field of the item, not l: write .l")
+        one("\"sorted by\" reads a field of the item, not l: write \".l\"")
     );
     assert_eq!(
         for_problems(
             &for_line("every items as i, last of other sorted by i.x as l"),
             &[]
         ),
-        one("\"sorted by\" reads a field of the item, not i: write .i")
+        one("\"sorted by\" reads a field of the item, not i: write \".i\"")
     );
     assert_eq!(
         for_problems(&for_line("last of items sorted by .l as l"), &[]),
@@ -912,7 +936,9 @@ fn a_for_item_without_every_some_or_a_position_is_reported() {
 fn sorted_by_after_every_or_some_is_reported() {
     assert_eq!(
         for_failure("every items sorted by k as i"),
-        vec!["\"sorted by\" goes after a position, like \"last of\", not after every or some"]
+        vec![
+            "\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""
+        ]
     );
 }
 
@@ -920,13 +946,13 @@ fn sorted_by_after_every_or_some_is_reported() {
 fn if_any_after_a_position_is_reported() {
     assert_eq!(
         for_failure("last of items, if any, as i"),
-        vec!["if any can't go with a position"]
+        vec!["\"if any\" can't go with a position"]
     );
 }
 
 #[test]
 fn a_whose_after_a_plain_path_is_reported() {
-    let message = "a whose goes after every, some, count of or sum of";
+    let message = "a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\"";
     assert_eq!(check_failure("items whose k is 1 is empty"), vec![message]);
     assert_eq!(check_failure("y plus 1 whose k is 1 is 3"), vec![message]);
     assert_eq!(
@@ -979,15 +1005,15 @@ fn a_parse_failure_lists_the_tree_problems_of_the_lenient_reading_too() {
     assert_eq!(
         check_failure("empty matches \"(\" and y is not null"),
         vec![
+            "\"empty\" is a word of the grammar: write \".empty\"",
             "\"is not null\" is written \"exists\"",
-            "empty is a word of the grammar: write .empty",
             "invalid pattern \"(\"",
         ]
     );
     assert_eq!(
         failure("empty whose y is between 2 and 1"),
         vec![
-            "empty is a word of the grammar: write .empty",
+            "\"empty\" is a word of the grammar: write \".empty\"",
             "min above max"
         ]
     );
@@ -1070,23 +1096,23 @@ fn followed_by_takes_text_and_goes_where_text_goes() {
     );
     assert_eq!(
         problems("x is at least \"a\" followed by y"),
-        one("\"is at least\" can't take followed by")
+        one("\"is at least\" can't take \"followed by\"")
     );
     assert_eq!(
         problems("x is before \"a\" followed by y"),
-        one("\"is before\" can't take followed by")
+        one("\"is before\" can't take \"followed by\"")
     );
     assert_eq!(
         problems("x is \"a\" followed by y within 1"),
-        one("\"within\" can't take followed by")
+        one("\"within\" can't take \"followed by\"")
     );
     assert_eq!(
         problems("count of xs is \"a\" followed by y"),
-        one("\"followed by\" can't follow a count of, a sum of or a plus")
+        one("\"followed by\" can't follow a \"count of\", a \"sum of\" or a \"plus\"")
     );
     assert_eq!(
         problems("x is y plus 1 followed by \"a\""),
-        one("\"followed by\" can't take a count of, a sum of or a plus")
+        one("\"followed by\" can't take a \"count of\", a \"sum of\" or a \"plus\"")
     );
 }
 
@@ -1146,51 +1172,51 @@ fn ignoring_words_after_a_list_from_a_path_of_more_than_one_step_are_written_wro
     for (line, problem) in [
         (
             "x is in pl.name ignoring case",
-            "\"is in\" can't take ignoring case yet",
+            "\"is in\" can't take \"ignoring case\" yet",
         ),
         (
             "x is in xs[0] ignoring surrounding spaces",
-            "\"is in\" can't take ignoring surrounding spaces yet",
+            "\"is in\" can't take \"ignoring surrounding spaces\" yet",
         ),
         (
             "x is in item 2 of xs ignoring case",
-            "\"is in\" can't take ignoring case yet",
+            "\"is in\" can't take \"ignoring case\" yet",
         ),
         (
             "x is in first of xs ignoring case",
-            "\"is in\" can't take ignoring case yet",
+            "\"is in\" can't take \"ignoring case\" yet",
         ),
         (
             "x is in $input.cs named by k ignoring case",
-            "\"is in\" can't take ignoring case yet",
+            "\"is in\" can't take \"ignoring case\" yet",
         ),
         (
             "x is in $input.cs.name ignoring case and surrounding spaces",
-            "\"is in\" can't take ignoring case and surrounding spaces yet",
+            "\"is in\" can't take \"ignoring case and surrounding spaces\" yet",
         ),
         (
             "x is one of $params.cs.name ignoring case",
-            "\"is in\" can't take ignoring case yet",
+            "\"is in\" can't take \"ignoring case\" yet",
         ),
         (
             "x is not in $input.cs[0] ignoring case",
-            "\"is not in\" can't take ignoring case yet",
+            "\"is not in\" can't take \"ignoring case\" yet",
         ),
         (
             "x is not one of it.x ignoring case",
-            "\"is not in\" can't take ignoring case yet",
+            "\"is not in\" can't take \"ignoring case\" yet",
         ),
         (
             "x is in $params[k].l ignoring case",
-            "\"is in\" can't take ignoring case yet",
+            "\"is in\" can't take \"ignoring case\" yet",
         ),
         (
             "count of xs whose v is in thing.ys ignoring case is 1",
-            "\"is in\" can't take ignoring case yet",
+            "\"is in\" can't take \"ignoring case\" yet",
         ),
         (
             "every xs.v is in .a.b ignoring case",
-            "\"is in\" can't take ignoring case yet",
+            "\"is in\" can't take \"ignoring case\" yet",
         ),
     ] {
         assert_eq!(problems(line), one(problem), "{line}");
@@ -1200,14 +1226,14 @@ fn ignoring_words_after_a_list_from_a_path_of_more_than_one_step_are_written_wro
             &for_line("every xs whose v is not in $params.a.l ignoring case as x"),
             &[]
         ),
-        one("\"is not in\" can't take ignoring case yet")
+        one("\"is not in\" can't take \"ignoring case\" yet")
     );
     assert_eq!(
         problems("x is in ps.b ignoring surrounding spaces and case"),
         vec![
             "\"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\""
                 .to_string(),
-            "\"is in\" can't take ignoring surrounding spaces and case yet".to_string(),
+            "\"is in\" can't take \"ignoring surrounding spaces and case\" yet".to_string(),
         ]
     );
 }
@@ -1239,13 +1265,13 @@ fn other_phrases_cant_take_ignoring_words() {
     ] {
         assert_eq!(
             problems(line),
-            one(&format!("\"{op}\" can't take ignoring case")),
+            one(&format!("\"{op}\" can't take \"ignoring case\"")),
             "{line}"
         );
     }
     assert_eq!(
         problems("x is 1 within 2 ignoring surrounding spaces"),
-        one("\"within\" can't take ignoring surrounding spaces")
+        one("\"within\" can't take \"ignoring surrounding spaces\"")
     );
 }
 
@@ -1265,11 +1291,11 @@ fn ignoring_words_take_text() {
     }
     assert_eq!(
         problems("x is y plus 1 ignoring case"),
-        one("\"ignoring case\" can't take a count of, a sum of or a plus")
+        one("\"ignoring case\" can't take a \"count of\", a \"sum of\" or a \"plus\"")
     );
     assert_eq!(
         problems("count of xs is \"a\" ignoring case"),
-        one("\"ignoring case\" can't follow a count of, a sum of or a plus")
+        one("\"ignoring case\" can't follow a \"count of\", a \"sum of\" or a \"plus\"")
     );
     assert_eq!(
         problems("x is y ignoring case and y is 1 ignoring surrounding spaces"),
@@ -1281,7 +1307,7 @@ fn ignoring_words_take_text() {
 fn ignoring_is_a_word_of_the_grammar() {
     assert_eq!(
         check_failure("ignoring is 1"),
-        one("ignoring is a word of the grammar: write .ignoring")
+        one("\"ignoring\" is a word of the grammar: write \".ignoring\"")
     );
     assert_eq!(problems(".ignoring is 1"), none());
 }
@@ -1294,8 +1320,7 @@ fn a_field_compared_with_itself_ignoring_case_is_written_wrong() {
     );
 }
 
-const THAT_OF: &str =
-    "a that in front of the list can't have of on its right side: put the list on a for line";
+const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
 #[test]
 fn a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong() {
@@ -1353,7 +1378,7 @@ fn a_pick_beside_no_whose_no_field_or_item_0_keeps_its_old_reading() {
     );
     assert_eq!(
         check_failure(r#"first of tests whose kind is "unit" exists"#),
-        one("a whose goes after every, some, count of or sum of")
+        one("a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\"")
     );
     assert_eq!(problems(r#"first of tests.status is "passed""#), none());
     for line in [
@@ -1376,7 +1401,7 @@ fn a_pick_beside_no_whose_no_field_or_item_0_keeps_its_old_reading() {
 fn a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong() {
     assert_eq!(
         check_failure(r#"sum of seconds of tests whose kind is "unit" is at most 15"#),
-        one("seconds is a word of the grammar: write .seconds")
+        one("\"seconds\" is a word of the grammar: write \".seconds\"")
     );
 }
 

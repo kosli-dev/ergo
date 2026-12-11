@@ -59,18 +59,18 @@ _policy_row(policy) := {
 	"inputs": [i | some i in sort(array.concat(_policy_problem_inputs(policy), _requirements_input(policy)))],
 }
 
-_requirements_input(policy) := [{"name": "policy", "value": ["not an object"], "locations": []}] if not is_object(policy)
+_requirements_input(policy) := [{"name": "policy", "value": [`not an object: write "ergo_spec", "subjects" and "requirements" in it`], "locations": []}] if not is_object(policy)
 
 _requirements_input(policy) := [{"name": "requirements", "value": [_requirements_problem(policy)], "locations": []}] if is_object(policy)
 
-_requirements_problem(policy) := "missing" if not _has_requirements(policy)
+_requirements_problem(policy) := "missing: write at least one requirement, with its subject and its checks" if not _has_requirements(policy)
 
-_requirements_problem(policy) := "not an object" if {
+_requirements_problem(policy) := "not an object: write each requirement's name, with its subject and checks under it" if {
 	_has_requirements(policy)
 	not is_object(policy.requirements)
 }
 
-_requirements_problem(policy) := "empty" if {
+_requirements_problem(policy) := "empty: write at least one requirement, with its subject and its checks" if {
 	_has_requirements(policy)
 	is_object(policy.requirements)
 	count(policy.requirements) == 0
@@ -251,7 +251,7 @@ _policy_problems_at("ergo_spec", policy) := _spec_problems(object.get(policy, "e
 
 _policy_problems_at(f, policy) := _policy_field_problems(f, policy[f]) if f in {"description", "meta"}
 
-_spec_problems(v) := {"missing"} if v == null
+_spec_problems(v) := {concat("", ["missing: write the spec version, like ", _quoted_text(_spec)])} if v == null
 
 else := {"not a string"} if not is_string(v)
 

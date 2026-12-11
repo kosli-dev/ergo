@@ -201,10 +201,10 @@ const parseTime = (v) => {
   return JSON.rawJSON(String(BigInt(Date.parse(time + zone)) / 1000n * 1000000000n + BigInt(fraction.padEnd(9, "0").slice(0, 9))));
 };
 
-const policy = await loadPolicy(wasm, undefined, { "time.parse_rfc3339_ns": parseTime });
+const policy = await loadPolicy(wasm, { initial: 16 }, { "time.parse_rfc3339_ns": parseTime });
 ```
 
-The module needs about 270 KB of memory before it starts, for the data `ergo.rego` compiles to. `@open-policy-agent/opa-wasm` gives a module 5 pages of 64 KB, 320 KB, when `loadPolicy` gets no memory argument, and that is enough today. If your host creates its own `WebAssembly.Memory`, give it more than that, for example `{ initial: 16 }` (1 MB), to leave room. The number can change between releases. When the memory is too small, loading fails before anything is evaluated, with an error like `WebAssembly.instantiate(): data segment 4 is out of bounds`.
+The module needs about 330 KB of memory before it starts, for the data `ergo.rego` compiles to. `@open-policy-agent/opa-wasm` gives a module 5 pages of 64 KB, 320 KB, when `loadPolicy` gets no memory argument, and that is too little: loading fails before anything is evaluated, with an error like `WebAssembly.instantiate(): data segment 4 is out of bounds`. Give it more, as the example above does with `{ initial: 16 }` (1 MB), which leaves room. The number can change between releases.
 
 ## A sentence that doesn't parse
 
@@ -223,7 +223,7 @@ The output of `ergo.compile` only works with the exact `ergo.rego` that made it,
 Treat a compiled policy like a compiler's object file. Make it in the build that uses it, don't commit it, and make it again whenever the policy or your copy of `ergo.rego` changes. Its shape is Ergo's own and changes between versions. A compiled policy holds the `engine` that compiled it, the same name and version a report gives. When it's missing or isn't the one running, `ergo.report` reads the policy the compiled one came from and fails every requirement's `$well_formed` row with an input like:
 
 ```json
-{"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.9.1-dev"], "locations": []}
+{"name": "ergo/compiled engine", "value": ["compiled by another engine, expected ergo-rego 0.10.0-dev"], "locations": []}
 ```
 
 or `["missing"]` when the compiled policy has no `engine`. That only tells released versions apart: every copy of `ergo.rego` between two releases has the same `-dev` version, so a compiled policy from an older copy of the same version still runs and can give a wrong report. Ergo reads a compiled policy as written and trusts it. One with a top-level field missing, except `engine`, fails like a policy Ergo can't read: `ergo/compiled` is then a top-level field a policy doesn't take, so the row lists `policy "ergo/compiled"` with `["unknown field"]`, next to `policy ergo_spec` and `requirements`, both `["missing"]`. One that was edited by hand or by a tool gives no guarantee, and the only protection is outside Ergo, like a hash of the file that the build checks. Compiling a compiled policy gives it back unchanged, even one from another engine.
@@ -358,7 +358,7 @@ subjects:
     identified_by: id
 ```
 
-`signed` is still in the old form, so it is written wrong, with `["missing assert", "unknown field check", "unknown field op", "unknown field path"]`. To fix it, write `every commits.signed is true`.
+`signed` is still in the old form, so it is written wrong, with `["missing assert: write a sentence", "unknown field check", "unknown field op", "unknown field path"]`. To fix it, write `every commits.signed is true`.
 
 These have no sentence form, so `as_sentences` leaves them as they are:
 

@@ -12,7 +12,7 @@ const TEXT_LIMIT: usize = 60;
 const OBJECT_LIMIT: usize = 80;
 const LIST_LIMIT: usize = 3;
 
-fn quoted(text: &str) -> String {
+pub(crate) fn quoted(text: &str) -> String {
     let shown = if text
         .chars()
         .any(|c| c == '"' || c == '\\' || c.is_control())
