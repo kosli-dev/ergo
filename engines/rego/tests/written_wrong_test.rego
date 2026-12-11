@@ -967,7 +967,7 @@ test_every_way_a_part_can_be_written_wrong_is_named_with_its_alias if {
 	}
 	problems := _parts_problems(_parts_report(has, {"c": "name is \"t1\""}, {}))
 	problems["subjects.round.has.num"] == ["not a string or an object"]
-	problems["subjects.round.has.nofrom"] == [`missing from: write a path, like "build.number"`]
+	problems["subjects.round.has.nofrom"] == [`missing "from": write a path, like "build.number"`]
 	problems["subjects.round.has.extra"] == ["unknown field other"]
 	problems["subjects.round.has.fromnum"] == ["invalid from"]
 	problems["subjects.round.has.idnum"] == ["invalid identified_by"]

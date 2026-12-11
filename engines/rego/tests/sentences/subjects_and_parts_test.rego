@@ -149,7 +149,7 @@ test_has_that_is_not_an_object_says_what_to_write if {
 }
 
 test_a_part_without_from_says_to_write_a_path if {
-	ergo._p_shape_problems({"identified_by": "id"}) == {`missing from: write a path, like "build.number"`}
+	ergo._p_shape_problems({"identified_by": "id"}) == {`missing "from": write a path, like "build.number"`}
 }
 
 test_a_from_line_problem_quotes_the_words_of_the_grammar_it_names if {
