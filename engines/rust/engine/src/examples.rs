@@ -42,7 +42,7 @@ pub enum NotRun {
 /// What checking an outcome against a report found.
 #[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub struct Checked {
-    /// Each way the report differs from the outcome, empty when the example passes. A line the report has no row for says why when its subject's `$min_subjects` row failed, like `the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing`, followed by a `hint:` line when the subject has no `from`.
+    /// Each way the report differs from the outcome, empty when the example passes. A line the report has no row for says why when its subject's `$min_subjects` row failed, like `the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing`, and, once for the example, a `hint:` line when the subject has no `from`.
     pub problems: Vec<String>,
     /// The outcome as written.
     pub expected: Vec<Item>,
