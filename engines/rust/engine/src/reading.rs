@@ -167,7 +167,12 @@ fn read_keyed(text: &str, what: &str) -> Result<(Vec<Step>, String), Vec<String>
         Err(errors) => Err(errors.into_iter().map(|e| e.message).collect()),
         Ok(line) => {
             let mut problems = Vec::new();
-            if line.every || line.named_by_each_of.is_some() || !line.whose.is_empty() {
+            if line.every
+                || line.distinct
+                || line.member
+                || line.named_by_each_of.is_some()
+                || !line.whose.is_empty()
+            {
                 problems.push(
                     "a part is a path: \"whose\" and \"named by each of\" can't go in it"
                         .to_string(),
