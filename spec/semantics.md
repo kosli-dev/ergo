@@ -359,7 +359,7 @@ Follows from:
 
 - [subjects.failed_items.empty](#requirements): a failed `$min_subjects` row has `failures`, empty when nothing broke, whatever its `from` line.
 - [subjects.every.broken.list](#requirements), [subjects.every.broken.item](#requirements), [subjects.every.broken.key](#requirements): the entries and the `inputs` of a `$min_subjects` row whose `from` line has `every`.
-- [unique_ids.failures](#requirements): an entry for each subject without an id.
+- [unique_ids.failures](#requirements), [unique_ids.not_item](#requirements): an `item` entry for each subject without an id that is an item of a list its `from` line reads, or is read from inside one, and none for the others.
 - [problems.all_said](#which-problems-a-message-says): the row's cause is the worst of everything it says.
 
 **[row.parts.kinds]** Each entry SHOULD have `kind`, `name`, `cause`, `inputs`, `failures` and `message`. `failures` holds the parts under it that failed, and is `[]` at a leaf. `inputs` is `[]` when the part read nothing itself. There are four kinds:
@@ -2329,12 +2329,12 @@ Follows from:
 
 Follows from:
 
-- [problems.where_said](#which-problems-a-message-says): what is worked out across all the subjects is said first.
+- [problems.where_said](#which-problems-a-message-says): a problem outside an item is said apart from one inside it.
 - [message.items](#messages): how an item is named.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
-**[unique_ids.message.shapes]** A subject that is `null` SHOULD be named as `null`, with no path of its id after it. A subject that isn't an object, when `identified_by` is a path, and one that is an object or a list, with `its value`, SHOULD be named with its value and what it isn't. Its entry's input SHOULD have the `outcome` its read ends with: `null`, `not_an_object` or `unusable`.
+**[unique_ids.message.shapes]** A subject that is `null` SHOULD be named as `null`, with no path of its id after it, and the entry's input SHOULD be the read of the subject, not of its id, with the `outcome` `null`. A subject that isn't an object, when `identified_by` is a path, and one that is an object or a list, with `its value`, SHOULD be named with its value and what it isn't. Its entry's input SHOULD have the `outcome` its read ends with: `null`, `not_an_object` or `unusable`.
 
 Follows from:
 
@@ -2353,7 +2353,7 @@ Follows from:
 
 - [message.items](#messages): what a plain walk says after the item.
 
-**[unique_ids.not_item]** A subject that is neither an item of a list its `from` line reads nor read from inside such an item SHOULD have no entry in `failures`. The read of its id MUST be added to the row's `inputs`, with its `outcome`, and the message SHOULD name it from where the subject was read.
+**[unique_ids.not_item]** A subject that is neither an item of a list its `from` line reads nor read from inside such an item SHOULD have no entry in `failures`. The read of its id, or of the subject when the subject is `null`, MUST be added to the row's `inputs`, with its `outcome`, and the message SHOULD name it from where the subject was read.
 
 Follows from:
 
@@ -2367,14 +2367,15 @@ Follows from:
 
 - [subjects.chain](#requirements), [subjects.chain.levels](#requirements): what a child subject is, and how deep a chain goes.
 
-**[unique_ids.ancestors.follow]** A `$unique_ancestor_ids` row MUST check the ids of the ancestor's subjects as a `$unique_ids` row checks those of a requirement's subjects: it fails for an id that repeats and for an ancestor without an id, with the same causes, and it counts the subjects the ancestor's filters leave out. An ancestor without an id SHOULD be named from where it was read, as a subject without an id is.
+**[unique_ids.ancestors.follow]** A `$unique_ancestor_ids` row MUST check the ids of the ancestor's subjects as a `$unique_ids` row checks those of a requirement's subjects: it fails for an id that repeats and for an ancestor without an id, with the same causes, and it counts the subjects the ancestor's filters leave out. An ancestor without an id SHOULD be named from where it was read, as a subject without an id is, and the row's `failures` SHOULD have the same entries as a `$unique_ids` row's.
 
 Follows from:
 
 - [unique_ids](#requirements), [unique_ids.fails](#requirements), [unique_ids.filters](#requirements), [unique_ids.cause](#requirements): when the row fails, which subjects count, and with which cause.
 - [unique_ids.message](#requirements), [unique_ids.not_item](#requirements): how a subject without an id is named.
+- [unique_ids.failures](#requirements), [unique_ids.inside](#requirements): the entries of its `failures`.
 
-**[unique_ids.ancestors.id]** An ancestor that has no `identified_by` and needs one is written wrong, so a requirement on its child subjects MUST fail its `$well_formed` row and get no other row.
+**[unique_ids.ancestors.id]** An ancestor that has no `identified_by` and needs one is written wrong, so a requirement on a subject below it MUST fail its `$well_formed` row and get no other row.
 
 Follows from:
 
@@ -2401,7 +2402,7 @@ Follows from:
 
 - [subjects.chain.levels.undecided](#requirements): nothing below such an ancestor is read.
 
-**[unique_ids.ancestors.some]** Under `some` too, two parents that share an id MUST fail the `$unique_ancestor_ids` row, so the requirement isn't met, even though their child subjects carry the same `in` and count as the child subjects of one parent.
+**[unique_ids.ancestors.some]** Under `some` too, two parents that share an id MUST fail the `$unique_ancestor_ids` row, so the requirement isn't met, even though their child subjects carry the same `in` and count as one parent under `some` ([require.some.parent](#requirements)).
 
 Follows from:
 
