@@ -565,7 +565,7 @@ fn a_part_object_is_checked_field_by_field() {
             problem("subjects.round.has.extra", &["unknown field zz"]),
             problem(
                 "subjects.round.has.no_from",
-                &["missing from: write a path, like \"build.number\""]
+                &["missing \"from\": write a path, like \"build.number\""]
             ),
             problem("subjects.round.has.wrong_from", &["invalid from"]),
             problem("subjects.round.has.wrong_id", &["invalid identified_by"]),
