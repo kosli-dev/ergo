@@ -40,10 +40,10 @@ def example_values(text):
     return found
 
 
-def counted(text):
+def statement_lines(lines):
     kept = []
     in_list = False
-    for line in text.split("\n"):
+    for i, line in enumerate(lines):
         if line == "Follows from:":
             in_list = True
             continue
@@ -52,10 +52,61 @@ def counted(text):
         in_list = False
         if line.startswith("Known gaps: "):
             continue
-        kept.append(line)
-    while kept and kept[-1].strip() == "":
+        kept.append(i)
+    while kept and lines[kept[-1]].strip() == "":
         kept.pop()
-    return "\n".join(kept)
+    return kept
+
+
+def counted(text):
+    lines = text.split("\n")
+    return "\n".join(lines[i] for i in statement_lines(lines))
+
+
+KEYWORD = re.compile(r"\b(MUST|SHOULD|MAY)\b")
+FOLLOWS = re.compile(r"- \[[^\]]+\]\([^)]+\)(, \[[^\]]+\]\([^)]+\))*: \S")
+READING = "## How to read this spec"
+
+
+def follows_from_problems(lines):
+    if "Follows from:" not in lines:
+        return []
+    i = lines.index("Follows from:") + 1
+    if i + 1 >= len(lines) or lines[i] != "" or not lines[i + 1].startswith("- "):
+        return ["has a Follows from list that isn't a list of links, each with a colon and what it gives"]
+    i += 1
+    while i < len(lines) and lines[i].startswith("- "):
+        if not FOLLOWS.match(lines[i]):
+            return ["has a Follows from list that isn't a list of links, each with a colon and what it gives"]
+        i += 1
+    if any(line.strip() and not line.startswith("Known gaps: ") for line in lines[i:]):
+        return ["has text after its Follows from list"]
+    return []
+
+
+def format_problems(text):
+    why = []
+    if not KEYWORD.search(counted(text)):
+        why.append("has no MUST, SHOULD or MAY in its statement")
+    if "```" in text:
+        why.append("has a code block")
+    return why + follows_from_problems(text.split("\n"))
+
+
+def keywords_outside(text):
+    lines = text.split("\n")
+    allowed = set()
+    for start, end in rule_blocks(lines).values():
+        allowed.update(start + i for i in statement_lines(lines[start:end]))
+    found = []
+    reading = False
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            reading = line == READING
+        if reading or i in allowed:
+            continue
+        found += [(i + 1, word) for word in KEYWORD.findall(line)]
+    return found
 
 
 def too_long(text):
