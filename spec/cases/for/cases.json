@@ -3124,6 +3124,7 @@
           "for.pass",
           "sentence.phrase.is"
         ],
+        "shown": ["for.inputs"],
         "input": {
           "releases": [
             {
@@ -9219,6 +9220,7 @@
           "compare.alphabetical",
           "sentence.path.index"
         ],
+        "shown": ["for.inputs"],
         "input": {
           "teams": [
             {
@@ -17750,6 +17752,7 @@
           "for.walk",
           "sentence.for.line"
         ],
+        "shown": ["for.inputs"],
         "input": {
           "things": [
             {
@@ -54234,6 +54237,7 @@
       {
         "description": "names a key of the wrong type once under its first item, on an empty list too",
         "rules": ["for.roots", "for.flaws"],
+        "shown": ["for.roots"],
         "input": {"prs": [{"id": "p0", "ks": [3], "xs": []}]},
         "results": [
           {
@@ -59402,7 +59406,8 @@
         ],
         "rules": [
           "for.roots"
-        ]
+        ],
+        "shown": ["for.roots"]
       }
     ],
     "description": "a second for line over a root list that can't be read",
@@ -63480,6 +63485,7 @@
           "walk.right",
           "tally.whose"
         ],
+        "shown": ["for.roots"],
         "input": {
           "prs": [
             {

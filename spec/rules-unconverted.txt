@@ -23,8 +23,6 @@ contains_some.values
 empty_string_or_list.fail
 equals.pass
 examples.ignored
-for.inputs
-for.roots
 has_type.fail
 has_type.pass
 ids.filters
