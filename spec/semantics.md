@@ -2119,7 +2119,7 @@ Follows from:
 
 A subject can have parts: named paths inside itself, each with an alias, written as [syntax.md](syntax.md#parts) says. A part is a short name for a long path, so a policy that reads the same attestation in six checks writes where it is once.
 
-**[parts.swap]** A part's alias stands for its path inside the subject. A check that starts a path with the alias MUST give the rows that the same check gives with the path written out in its place, with the same `passed`, the same `cause` and the same values. So a part that is missing, `null` or of the wrong type MUST fail the check as the full path would, with `absent`, `null` or `unusable`, or with `not_an_object` when the subject isn't an object, and so MUST a `named by` in the part's path that can't be read. Only the names differ: a row's `expression`, its `inputs` and the names under its `failures` keep the alias.
+**[parts.swap]** A part's alias stands for its path inside the subject. A check that starts a path with the alias MUST give exactly the rows that the same check gives with the path written out in its place, with the same `passed`, the same `cause` and the same values. So a part that is missing, `null` or of the wrong type MUST fail the check as the full path would, with `absent`, `null` or `unusable`, or with `not_an_object` when the subject isn't an object, and so MUST a `named by` in the part's path that can't be read. Only the names differ: a row's `expression`, its `inputs` and the names under its `failures` keep the alias.
 
 Follows from:
 
@@ -2137,18 +2137,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[parts.tag]** An entry in a row's `inputs` that was read through a part MUST have `part`, an object with the `name` and the `id` of the part, besides its own `name` and `value`, and so MUST the same entry in a violation's `inputs`. An entry under `failures` SHOULD have the tag in its `inputs` the same way. An entry that reads through two parts in one value, like the sum of a `count of` of one and a field of another, and an entry that doesn't go through a part MUST NOT have `part`. The tag MUST NOT change `passed`, `cause` or a value.
+**[parts.tag]** An entry in a row's `inputs` that was read through a part MUST have `part`, an object with the `name` and the `id` of the part, besides its own `name` and `value`, and so MUST the same entry in a violation's `inputs`. An entry under `failures` SHOULD have the tag in its `inputs` the same way. An entry that reads through two parts in one value, like a sum of the `count of` a list of one part and a field of another, and an entry that doesn't go through a part MUST NOT have `part`. The tag MUST NOT change `passed`, `cause` or a value.
 
 Follows from:
 
 - [for.failure_inputs](#for): the `inputs` of an entry under `failures`.
 
-**[parts.tag.name]** The `name` of the tag MUST be the alias as the check writes it, which is also a key of the subject's `parts` in the report. For a part of a child subject's parent, it MUST be the parent's name and the alias, with the parent's name written as a check writes it, so a parent named like a word of the grammar is quoted:
-
-| The part read                  | The `name` of the tag     |
-| ------------------------------ | ------------------------- |
-| `pr_attestation` of `artifact` | `artifact.pr_attestation` |
-| `pa` of a parent `empty`       | `"empty".pa`              |
+**[parts.tag.name]** The `name` of the tag MUST be the alias as the check writes it, which is also a key of the subject's `parts` in the report. For a part of a child subject's parent, it MUST be the parent's name and the alias, joined by a dot, with the parent's name written as a check writes it, so a parent named like a word of the grammar is quoted.
 
 Follows from:
 
@@ -2157,12 +2152,7 @@ Follows from:
 
 **[parts.tag.id]** The `id` of the tag MUST be the value at the part's `identified_by`, read inside the part for the row's subject, or for the parent for a parent's part, as it is: any JSON value. It MUST be `null` when the part has no `identified_by`, or when that path leads nowhere or to `null`.
 
-**[parts.tag.walk]** An entry of a walk that goes through a list inside the part MUST keep its tag, and is named with the full path. A `count of` or `sum of` entry MUST have the tag only when the list it counts or adds up starts at the part, because that is where its value comes from. An entry for a part that the `whose` of a `count of` or `sum of` reads MUST have the tag either way, so in the second of these the count has no tag, because its `whose` only picks which of the subject's own items to count:
-
-| Sentence                            | Tag on the count's entry | Tag on the entry for `pa.w` |
-| ----------------------------------- | ------------------------ | --------------------------- |
-| `count of pa.items whose w is pa.w` | yes                      | yes                         |
-| `count of items whose w is pa.w`    | no                       | yes                         |
+**[parts.tag.walk]** An entry of a walk that goes through a list inside the part MUST keep its tag, and is named with the full path. A `count of` or `sum of` entry MUST have the tag only when the list it counts or adds up starts at the part, because that is where its value comes from. An entry for a part that the `whose` of a `count of` or `sum of` reads MUST have the tag either way, so when the list starts at the subject and only the `whose` reads a part, the count has no tag, because the `whose` only picks which of the subject's own items to count, and the entry for the part has one.
 
 Follows from:
 
@@ -2180,51 +2170,29 @@ Follows from:
 - [sentence.path.start](syntax.md#paths): where a bare first key reads the subject.
 - [parts.narrow](#parts): a subject that narrows another keeps its parts.
 
-**[parts.where.clause]** Inside a relative clause, a part's alias MUST be read as the part on the right side, and on the left only in the conditions of its subject's own `from` line, where it reads the part of each candidate. The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it MUST read the part too, and a name written with a dot there is the subject's field. So:
-
-| Sentence                        | Reads              |
-| ------------------------------- | ------------------ |
-| `whose cov is at least 5`       | the item's `cov`   |
-| `every lst.x is at least cov.x` | the part's `cov.x` |
+**[parts.where.clause]** Inside a relative clause, a part's alias MUST be read as the part on the right side, and on the left only in the conditions of its subject's own `from` line, where it reads the part of each candidate. The focus's own field on the right of a `whose` is written with a dot. The right side of a one-line `every` or `some` resolves from the root, so it MUST read the part too, and a name written with a dot there is the subject's field. So a name on the left of a `whose` is the item's own field, and the same name on the right of a one-line `every` reads the part.
 
 Follows from:
 
 - [sentence.resolve.clause](syntax.md#where-a-name-resolves): which names in a relative clause are a field of the focus.
 - [sentence.resolve.root](syntax.md#where-a-name-resolves): a name on the right side reads its own root.
 
-**[parts.where.terms]** An alias in any term of a `plus` on the right side MUST read the part as [parts.where.clause](#parts) says, and so MUST an alias in each path of an elapsed time there. A parent's name in a term of a `plus` or in the path of an elapsed time there MUST read the parent. So:
+**[parts.where.terms]** An alias in any term of a `plus` on the right side MUST read the part as [parts.where.clause](#parts) says, and so MUST an alias in each path of an elapsed time there. A parent's name in a term of a `plus` or in the path of an elapsed time there MUST read the parent. A term that isn't an alias or a parent's name, like a bare field after `plus`, reads the item's own field.
 
-| Sentence                                             | Reads                                  |
-| ---------------------------------------------------- | -------------------------------------- |
-| `whose lo is at least cov.x plus hi`                 | the part's `cov.x` and the item's `hi` |
-| `whose lo is at least days elapsed from cov.t to hi` | the part's `cov.t`                     |
-
-**[parts.where.tally]** A `count of` or `sum of` counts as a side in a relative clause: on the right it MUST read the part, and on the left the item's own path. After `that` it MUST read the part whatever the items are, and the subject's own name MUST be read the same way. So:
-
-| Sentence                                          | Reads                                            |
-| ------------------------------------------------- | ------------------------------------------------ |
-| `every lst.x whose n is count of cov.z is 1`      | the part's `cov.z`                               |
-| `whose count of cov.z is 1`                       | the item's own `cov.z`                           |
-| `count of xs that is count of cov.z is 1`         | the part's `cov.z`, even when each x is a number |
-| `count of xs that is count of pr.coverage.z is 1` | the subject's own `pr.coverage.z`                |
+**[parts.where.tally]** A `count of` or `sum of` counts as a side in a relative clause: on the right it MUST read the part, and on the left the item's own path. After `that` it MUST read the part whatever the items are, and the subject's own name MUST be read the same way. So after `that`, a part's alias reads the part even when each item is a number, and the subject's own name followed by a field reads that field of the subject.
 
 Follows from:
 
-- [parts.where.clause](#parts): an alias is read on the right side of a relative clause, and not on the left.
+- [parts.where.clause](#parts): an alias is read on the right side of a relative clause, and, except in the conditions of the subject's own `from` line, not on the left.
 
-**[parts.where.parent]** A parent's name MUST be read as a part's alias is, in a `count of` or a `sum of` on the right side of a `whose`, in `every`, `some`, `count of` and `sum of`, and for a `for` item. A parent's name written with a dot on the right MUST read the item's field. A parent whose field is missing, `null` or not a list MUST fail the check as `absent`, `null` or `unusable`. So, with a parent named `fam`:
-
-| Sentence                                        | Reads                   |
-| ----------------------------------------------- | ----------------------- |
-| `count of items whose n is count of fam.z is 1` | the parent's `z`        |
-| `count of items whose count of fam.z is 1 is 3` | each item's own `fam.z` |
+**[parts.where.parent]** A parent's name MUST be read as a part's alias is, in a `count of` or a `sum of` on the right side of a `whose`, in `every`, `some`, `count of` and `sum of`, and for a `for` item. A parent's name written with a dot on the right MUST read the item's field. A parent whose field is missing, `null` or not a list MUST fail the check as `absent`, `null` or `unusable`. So on the right of a `whose`, the parent's name followed by a field reads the parent's field, and on the left it is the item's own field of that name.
 
 Follows from:
 
 - [parts.where.tally](#parts): how a `count of` or `sum of` in a relative clause reads an alias.
 - [path.not_an_object](#reading-a-path), [tally.walk](#counts-and-sums-in-sentences): how a field that is missing, `null` or not a list fails.
 
-**[parts.shadow]** A part's alias MUST shadow a field of the subject with the same name, so `cov.x` reads the part `cov` and not the field `cov`. A first key written with a dot MUST read the field, as it reads a field named like a word of the grammar, so `.cov.x` reads the subject's field `cov`.
+**[parts.shadow]** A part's alias MUST shadow a field of the subject with the same name, so a path that starts with it reads the part and not the field. A first key written with a dot MUST read the field, as it reads a field named like a word of the grammar.
 
 Follows from:
 
@@ -2236,11 +2204,21 @@ Follows from:
 
 - [report.subjects.parts](#statuses): the report lists the parts it keeps.
 
-**[parts.chain]** The name of a child subject's parent MUST give everything the parent has, its fields and its parts, so `artifact.pr_attestation.approvers` reads the part `pr_attestation` of `artifact`, and a `from` line can start from one, like `from: artifact.pr_attestation.pull_requests`. A part is only reached through its subject: a bare first key in a check of the child subject named like a part of the parent MUST read the child subject's own field, and a part of the child subject MUST NOT be read as one of the parent's.
+**[parts.chain]** The name of a child subject's parent MUST give everything the parent has, its fields and its parts, so a path that starts with the parent's name and goes on with a part's alias reads that part, and a `from` line can start from one. A part is only reached through its subject: a bare first key in a check of the child subject named like a part of the parent MUST read the child subject's own field, and a part of the child subject MUST NOT be read as one of the parent's.
 
 Follows from:
 
 - [subjects.chain.parent](#requirements): a check reads the parent by its name.
+
+<!-- examples: parts.chain -->
+
+**Examples**
+
+| Check                                                                   | Input                                                              | Result    |
+|-------------------------------------------------------------------------|--------------------------------------------------------------------|-----------|
+| `from: every "x y".pa.items`<br>`identified_by: n`<br>`"x y".pa.k is 1` | `{"things": [{"id": "a", "meta": {"k": 1, "items": [{"n": 1}]}}]}` | satisfied |
+
+<!-- end examples -->
 
 ## Scope
 
