@@ -398,6 +398,7 @@ messages / two roots in one relative clause that fail in different ways / names 
 messages / two roots in one relative clause that fail in different ways / names them in front of what the items say when an item fails in a worse way
 parts / a count of or sum of a parent's part on the right side of a whose, alone and in a plus / counts the parent's part, not the parent's field of the same name, so a part with too many items fails
 parts / a param on the right side of a whose with plus / reads the param, and not the item's own field of the same name
+parts / a part written with distinct or member of before its path / fails $well_formed, because a part's path is only keys, positions and named by
 parts / the same check written with an alias and with the path it stands for / gives the same rows when the part is missing, null or a string
 requirements / a child subject of the whole input when it is a list / reads the child under each item, though the items aren't all of one type
 row_parts / a count of and a sum of on a for line name the items they can't read under the item of the for line / items named through the alias, an inner list that is missing, a sentence that doesn't read the alias, and a second list
