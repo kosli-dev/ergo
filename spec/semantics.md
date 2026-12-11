@@ -1739,7 +1739,7 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[names.empty.part]** For a part, `a name can't be empty` comes in place of `invalid alias`.
 
-**[names.empty.subject]** A subject with an empty name can't be named by a requirement, because a requirement whose `subject` is an empty string is written wrong with `empty or not a string` under `subject`, so such a subject is never read and adds no problem of its own, as a subject starting with `$` that no requirement names adds none.
+**[names.empty.subject]** A subject with an empty name can't be named by a requirement, because a requirement whose `subject` is an empty string is written wrong with `empty or not a string`, followed by what [written_wrong.what_to_write](syntax.md#written-wrong) says to write, under `subject`, so such a subject is never read and adds no problem of its own, as a subject starting with `$` that no requirement names adds none.
 
 **[names.empty.for]** A `for` alias can't be empty, because the line doesn't parse.
 

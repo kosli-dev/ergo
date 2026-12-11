@@ -13111,7 +13111,7 @@
                 "locations": [],
                 "name": "subjects.round.has.nofrom",
                 "value": [
-                  "missing from"
+                  "missing from: write a path, like \"build.number\""
                 ]
               },
               {
@@ -13129,7 +13129,7 @@
                 ]
               }
             ],
-            "message": "subjects.round.has.\"with space\": invalid alias; subjects.round.has.$dollar: a name can't start with $; subjects.round.has.bare_by: from: unknown alias foo; subjects.round.has.blank: from: doesn't parse; subjects.round.has.each_of: from: a part is a path: whose and named by each of can't go in it; subjects.round.has.every: invalid alias; subjects.round.has.extra: unknown field other; subjects.round.has.fromnum: invalid from; subjects.round.has.idbad: identified_by: a part is a path: whose and named by each of can't go in it; subjects.round.has.idnum: invalid identified_by; subjects.round.has.in_input: from: a part reads inside its subject, so it can't start at $params or $input; subjects.round.has.in_params: from: a part reads inside its subject, so it can't start at $params or $input; subjects.round.has.nofrom: missing from; subjects.round.has.num: not a string or an object; subjects.round.has.who: from: a part is a path: whose and named by each of can't go in it",
+            "message": "subjects.round.has.\"with space\": invalid alias; subjects.round.has.$dollar: a name can't start with $; subjects.round.has.bare_by: from: unknown alias foo; subjects.round.has.blank: from: doesn't parse; subjects.round.has.each_of: from: a part is a path: whose and named by each of can't go in it; subjects.round.has.every: invalid alias; subjects.round.has.extra: unknown field other; subjects.round.has.fromnum: invalid from; subjects.round.has.idbad: identified_by: a part is a path: whose and named by each of can't go in it; subjects.round.has.idnum: invalid identified_by; subjects.round.has.in_input: from: a part reads inside its subject, so it can't start at $params or $input; subjects.round.has.in_params: from: a part reads inside its subject, so it can't start at $params or $input; subjects.round.has.nofrom: missing from: write a path, like \"build.number\"; subjects.round.has.num: not a string or an object; subjects.round.has.who: from: a part is a path: whose and named by each of can't go in it",
             "passed": false,
             "requirement": "r",
             "subject": {

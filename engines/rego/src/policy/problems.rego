@@ -59,9 +59,9 @@ _not_an_object_inputs(req) := [] if is_object(req)
 _wrong_type_problems := {
 	"checks": "not an object: write each check's name, with its sentence after it",
 	"min_subjects": "not a whole number from 0 to 1000000",
-	"subject": "empty or not a string",
+	"subject": concat("", ["empty or not a string: ", _subject_to_write]),
 	"description": "not a string",
-	"meta": "not an object",
+	"meta": "not an object: write each field's name, with its value after it",
 }
 
 _subject_wrong_type_problems := {
@@ -139,10 +139,12 @@ _subject_ref_problems(req) := (({["subject", _subject_missing] |
 	not is_object(data.ergo_subjects[req.subject])
 }
 
-_subject_missing := concat("", ["missing: write the name of a subject, like ", _quoted_text(sort(object.keys(data.ergo_subjects))[0])]) if {
+_subject_missing := concat("", ["missing: ", _subject_to_write])
+
+_subject_to_write := concat("", ["write the name of a subject, like ", _quoted_text(sort(object.keys(data.ergo_subjects))[0])]) if {
 	is_object(data.ergo_subjects)
 	count(data.ergo_subjects) > 0
-} else := "missing: write the name of a subject"
+} else := "write the name of a subject"
 
 _not_in_subjects(name) := concat("", ["not in subjects: ", _subjects_to_write(sort(object.keys(data.ergo_subjects))), "define ", _quoted_text(name), " under subjects"])
 

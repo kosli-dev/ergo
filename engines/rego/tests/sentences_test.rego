@@ -224,7 +224,7 @@ test_an_any_of_of_sentences_is_written_wrong_when_its_shape_or_a_line_is if {
 	every pair in [
 		[{"any_of": "x is 1"}, ["invalid any_of"], "<invalid any_of>"],
 		[{"any_of": {}}, ["empty any_of: write at least one option, a name and then its sentences"], "one of: <empty options>"],
-		[{"any_of": {"a": []}}, ["empty option a"], "one of: a(<empty option>)"],
+		[{"any_of": {"a": []}}, ["empty option a: write at least one sentence"], "one of: a(<empty option>)"],
 		[{"any_of": {"a": 1, "b": "x is 1"}}, ["invalid option a"], "one of: a(<invalid option>) | b(x is 1)"],
 		[{"any_of": {"a": ["x is 1", 2]}}, ["invalid option a"], "one of: a(<invalid option>)"],
 		[{"any_of": {"a": "x is 1"}, "for": "every xs as x"}, ["unknown field for"], "one of: a(x is 1)"],

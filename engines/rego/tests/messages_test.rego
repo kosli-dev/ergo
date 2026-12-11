@@ -77,9 +77,9 @@ wrong_type_problems := {
 	"from": "not a string",
 	"identified_by": "not a string",
 	"min_subjects": "not a whole number from 0 to 1000000",
-	"subject_type": "empty or not a string",
+	"subject_type": "empty or not a string: write the name of a subject",
 	"description": "not a string",
-	"meta": "not an object",
+	"meta": "not an object: write each field's name, with its value after it",
 }
 
 test_a_field_of_the_wrong_type_fails_well_formed_and_says_what_it_should_be if {
@@ -666,7 +666,7 @@ test_a_policy_that_is_not_an_object_says_so_in_place_of_requirements if {
 test_a_requirement_whose_subject_is_empty_says_so_under_subject if {
 	policy := {"ergo_spec": ergo._spec, "subjects": {"": {"from": "xs", "identified_by": "its location"}}, "requirements": {"r": {"subject": "", "checks": {"c": "x exists"}}}}
 	rep := ergo.report({"xs": [{"x": 1}]}, policy, {})
-	[i.value | some i in rows_for(rep, "r", "$well_formed")[0].inputs; i.name == "subject"] == [["empty or not a string"]]
+	[i.value | some i in rows_for(rep, "r", "$well_formed")[0].inputs; i.name == "subject"] == [[`empty or not a string: write the name of a subject, like ""`]]
 }
 
 test_message_names_the_object_that_cant_hold_a_key_read_from_a_field if {

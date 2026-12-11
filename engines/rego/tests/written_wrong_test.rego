@@ -317,8 +317,8 @@ test_a_policy_description_or_meta_written_wrong_fails_every_requirement_and_is_n
 	]
 	rows == [
 		["", {}, false, [
-			["s", false, [{"name": "policy description", "value": ["not a string"], "locations": []}, {"name": "policy meta", "value": ["not an object"], "locations": []}]],
-			["t", false, [{"name": "policy description", "value": ["not a string"], "locations": []}, {"name": "policy meta", "value": ["not an object"], "locations": []}]],
+			["s", false, [{"name": "policy description", "value": ["not a string"], "locations": []}, {"name": "policy meta", "value": ["not an object: write each field's name, with its value after it"], "locations": []}]],
+			["t", false, [{"name": "policy description", "value": ["not a string"], "locations": []}, {"name": "policy meta", "value": ["not an object: write each field's name, with its value after it"], "locations": []}]],
 		]],
 		["", {}, false, [
 			["s", false, [{"name": "policy meta", "value": ["holds a key that isn't a string"], "locations": []}]],
@@ -441,7 +441,7 @@ test_an_empty_subject_name_fails_well_formed_because_rows_and_descriptions_would
 	every name in ["", " ", "\t "] {
 		rep := ergo.report({"items": [{"id": 1}]}, named_subject_policy(name), {})
 		row := rows_for(rep, "s", "$well_formed")[0]
-		[row.passed, row.inputs[count(row.inputs) - 1]] == [false, {"name": "subject", "value": ["empty or not a string"], "locations": []}]
+		[row.passed, row.inputs[count(row.inputs) - 1]] == [false, {"name": "subject", "value": [concat("", ["empty or not a string: write the name of a subject, like ", ergo._quoted_text(name)])], "locations": []}]
 	}
 	rep := ergo.report({"items": [{"id": 1}]}, named_subject_policy("a b"), {})
 	rows_for(rep, "s", "$well_formed")[0].passed == true
@@ -967,7 +967,7 @@ test_every_way_a_part_can_be_written_wrong_is_named_with_its_alias if {
 	}
 	problems := _parts_problems(_parts_report(has, {"c": "name is \"t1\""}, {}))
 	problems["subjects.round.has.num"] == ["not a string or an object"]
-	problems["subjects.round.has.nofrom"] == ["missing from"]
+	problems["subjects.round.has.nofrom"] == [`missing from: write a path, like "build.number"`]
 	problems["subjects.round.has.extra"] == ["unknown field other"]
 	problems["subjects.round.has.fromnum"] == ["invalid from"]
 	problems["subjects.round.has.idnum"] == ["invalid identified_by"]

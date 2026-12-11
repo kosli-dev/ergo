@@ -212,7 +212,7 @@ _s_option_messages(nm, o) := set() if {
 	_s_option_shape(nm, o) == ""
 }
 
-_s_option_shape(nm, o) := concat("", ["empty option ", _text(nm)]) if o == []
+_s_option_shape(nm, o) := concat("", ["empty option ", _text(nm), ": write at least one sentence"]) if o == []
 
 else := concat("", ["invalid option ", _text(nm)]) if not _s_option_written(o)
 

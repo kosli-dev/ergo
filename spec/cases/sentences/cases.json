@@ -35292,7 +35292,7 @@
                 "locations": [],
                 "name": "checks.empty_option",
                 "value": [
-                  "empty option o"
+                  "empty option o: write at least one sentence"
                 ]
               },
               {
@@ -35317,7 +35317,7 @@
                 ]
               }
             ],
-            "message": "checks.bad_line: option o: line 2: doesn't parse; checks.empty: empty any_of: write at least one option, a name and then its sentences; checks.empty_option: empty option o; checks.not_object: invalid any_of; checks.number: invalid option o; checks.with_for: unknown field for",
+            "message": "checks.bad_line: option o: line 2: doesn't parse; checks.empty: empty any_of: write at least one option, a name and then its sentences; checks.empty_option: empty option o: write at least one sentence; checks.not_object: invalid any_of; checks.number: invalid option o; checks.with_for: unknown field for",
             "passed": false,
             "requirement": "s",
             "subject": {

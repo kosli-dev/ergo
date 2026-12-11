@@ -462,7 +462,7 @@ test_the_policys_own_problems_are_sorted_by_name if {
 	_spec_rows(two_reqs_policy({"ergo_spec": 1, "description": 5, "meta": "x"}))[1][0] == ["s", false, [
 		{"name": "policy description", "value": ["not a string"], "locations": []},
 		{"name": "policy ergo_spec", "value": ["not a string"], "locations": []},
-		{"name": "policy meta", "value": ["not an object"], "locations": []},
+		{"name": "policy meta", "value": ["not an object: write each field's name, with its value after it"], "locations": []},
 	]]
 }
 

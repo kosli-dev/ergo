@@ -394,7 +394,7 @@ badly_written := [
 	[{"any_of": {"a": "n exists", "b": "n exists and every xs is one of 1, \"a\""}}, "", ["option b: values of mixed types"]],
 	[{"any_of": {"a": ["n exists", "every xs is one of 1, \"a\""], "b": "n is one of 1, \"a\""}}, "", ["option a: line 2: values of mixed types", "option b: values of mixed types"]],
 	[{"any_of": {}}, "", ["empty any_of: write at least one option, a name and then its sentences"]],
-	[{"any_of": {"o": []}}, "", ["empty option o"]],
+	[{"any_of": {"o": []}}, "", ["empty option o: write at least one sentence"]],
 	[{"any_of": "o"}, "", ["invalid any_of"]],
 	[{"any_of": {"o": "n exists"}, "assert": "n exists"}, "", ["unknown field any_of"]],
 	[5, "", ["invalid check"]],

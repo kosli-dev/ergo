@@ -3123,7 +3123,7 @@
                 "locations": [],
                 "name": "policy meta",
                 "value": [
-                  "not an object"
+                  "not an object: write each field's name, with its value after it"
                 ]
               },
               {
@@ -3134,7 +3134,7 @@
                 ]
               }
             ],
-            "message": "policy description: not a string; policy meta: not an object; requirements: empty: write at least one requirement, with its subject and its checks",
+            "message": "policy description: not a string; policy meta: not an object: write each field's name, with its value after it; requirements: empty: write at least one requirement, with its subject and its checks",
             "requirement": "$policy",
             "subject": {
               "id": "$policy",
@@ -3159,7 +3159,7 @@
                 "locations": [],
                 "name": "policy meta",
                 "value": [
-                  "not an object"
+                  "not an object: write each field's name, with its value after it"
                 ]
               },
               {
@@ -3170,7 +3170,7 @@
                 ]
               }
             ],
-            "message": "policy description: not a string; policy meta: not an object; requirements: empty: write at least one requirement, with its subject and its checks",
+            "message": "policy description: not a string; policy meta: not an object: write each field's name, with its value after it; requirements: empty: write at least one requirement, with its subject and its checks",
             "passed": false,
             "requirement": "$policy",
             "subject": {
@@ -6814,11 +6814,11 @@
                 "locations": [],
                 "name": "policy meta",
                 "value": [
-                  "not an object"
+                  "not an object: write each field's name, with its value after it"
                 ]
               }
             ],
-            "message": "policy description: not a string; policy meta: not an object",
+            "message": "policy description: not a string; policy meta: not an object: write each field's name, with its value after it",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -6851,11 +6851,11 @@
                 "locations": [],
                 "name": "policy meta",
                 "value": [
-                  "not an object"
+                  "not an object: write each field's name, with its value after it"
                 ]
               }
             ],
-            "message": "policy description: not a string; policy meta: not an object",
+            "message": "policy description: not a string; policy meta: not an object: write each field's name, with its value after it",
             "passed": false,
             "requirement": "t",
             "subject": {
@@ -8096,11 +8096,11 @@
                 "locations": [],
                 "name": "policy meta",
                 "value": [
-                  "not an object"
+                  "not an object: write each field's name, with its value after it"
                 ]
               }
             ],
-            "message": "policy description: not a string; policy ergo_spec: not a string; policy meta: not an object",
+            "message": "policy description: not a string; policy ergo_spec: not a string; policy meta: not an object: write each field's name, with its value after it",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -8140,11 +8140,11 @@
                 "locations": [],
                 "name": "policy meta",
                 "value": [
-                  "not an object"
+                  "not an object: write each field's name, with its value after it"
                 ]
               }
             ],
-            "message": "policy description: not a string; policy ergo_spec: not a string; policy meta: not an object",
+            "message": "policy description: not a string; policy ergo_spec: not a string; policy meta: not an object: write each field's name, with its value after it",
             "passed": false,
             "requirement": "t",
             "subject": {
@@ -11009,11 +11009,11 @@
                 "locations": [],
                 "name": "subject",
                 "value": [
-                  "empty or not a string"
+                  "empty or not a string: write the name of a subject, like \"\""
                 ]
               }
             ],
-            "message": "subject: empty or not a string",
+            "message": "subject: empty or not a string: write the name of a subject, like \"\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -20423,7 +20423,7 @@
         "compliant": false,
         "status": {"s": "not_met"},
         "results": [
-          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "requires", "value": ["unknown field"]}, {"locations": [], "name": "policy example_params", "value": ["unknown field"]}, {"locations": [], "name": "policy examples", "value": ["unknown field"]}, {"locations": [], "name": "policy meta", "value": ["not an object"]}, {"locations": [], "name": "policy owner", "value": ["unknown field"]}], "message": "requires: unknown field; policy example_params: unknown field; policy examples: unknown field; policy meta: not an object; policy owner: unknown field", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}}
+          {"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 1}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "requires", "value": ["unknown field"]}, {"locations": [], "name": "policy example_params", "value": ["unknown field"]}, {"locations": [], "name": "policy examples", "value": ["unknown field"]}, {"locations": [], "name": "policy meta", "value": ["not an object: write each field's name, with its value after it"]}, {"locations": [], "name": "policy owner", "value": ["unknown field"]}], "message": "requires: unknown field; policy example_params: unknown field; policy examples: unknown field; policy meta: not an object: write each field's name, with its value after it; policy owner: unknown field", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}}
         ]
       }
     ]

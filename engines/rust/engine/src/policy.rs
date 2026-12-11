@@ -16,6 +16,10 @@ const CHECKS_NOT_AN_OBJECT: &str =
 const ASSERT_MISSING: &str = "missing assert: write a sentence";
 const ASSERT_EMPTY: &str = "empty assert: write at least one sentence";
 const ANY_OF_EMPTY: &str = "empty any_of: write at least one option, a name and then its sentences";
+const OPTION_EMPTY: &str = "write at least one sentence";
+const META_NOT_AN_OBJECT: &str = "not an object: write each field's name, with its value after it";
+const PART_FROM_MISSING: &str = "missing from: write a path, like \"build.number\"";
+const SUBJECT_NOT_A_NAME: &str = "empty or not a string";
 const SUBJECTS_NOT_AN_OBJECT: &str =
     "not an object: write each subject's name, with its fields under it";
 const HAS_NOT_AN_OBJECT: &str = "not an object: write each part's name, with its path after it";
@@ -41,15 +45,15 @@ fn subject_not_an_object(value: &Value) -> String {
     }
 }
 
-const SUBJECT_MISSING: &str = "missing: write the name of a subject";
+const SUBJECT_TO_WRITE: &str = "write the name of a subject";
 
-fn subject_missing(subjects: &Subjects) -> String {
+fn subject_to_write(problem: &str, subjects: &Subjects) -> String {
     match subjects {
         Subjects::Map(map) => match map.keys().next() {
-            Some(first) => format!("{SUBJECT_MISSING}, like {}", quoted(first)),
-            None => SUBJECT_MISSING.to_string(),
+            Some(first) => format!("{problem}: {SUBJECT_TO_WRITE}, like {}", quoted(first)),
+            None => format!("{problem}: {SUBJECT_TO_WRITE}"),
         },
-        Subjects::NotAnObject => SUBJECT_MISSING.to_string(),
+        Subjects::NotAnObject => format!("{problem}: {SUBJECT_TO_WRITE}"),
     }
 }
 
@@ -337,7 +341,7 @@ fn policy_problems(map: &Map<String, Value>) -> Problems {
         map.get("meta"),
         None | Some(Value::Null) | Some(Value::Object(_))
     ) {
-        add_problem(&mut problems, "policy meta".to_string(), "not an object");
+        add_problem(&mut problems, "policy meta".to_string(), META_NOT_AN_OBJECT);
     }
     for flaw in meta_number_flaws(map) {
         add_problem(&mut problems, "policy meta".to_string(), flaw);
@@ -359,7 +363,7 @@ fn read_part(value: &Value, name: &str, alias: &str, problems: &mut Problems) ->
                 }
             }
             if !map.contains_key("from") {
-                add_problem(problems, at.clone(), "missing from");
+                add_problem(problems, at.clone(), PART_FROM_MISSING);
             }
             for key in ["from", "identified_by"] {
                 if text_of(map, key) == Text::Invalid {
@@ -521,7 +525,7 @@ fn read_any_of(
                             }
                         }
                         OptionLines::Lines(lines) if lines.is_empty() => {
-                            problems.insert(format!("empty option {name}"));
+                            problems.insert(format!("empty option {name}: {OPTION_EMPTY}"));
                         }
                         OptionLines::Invalid => {
                             problems.insert(format!("invalid option {name}"));
@@ -722,12 +726,12 @@ fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
         SubjectName::Missing => add_problem(
             &mut problems,
             "subject".to_string(),
-            subject_missing(subjects),
+            subject_to_write("missing", subjects),
         ),
         SubjectName::Invalid(_) => add_problem(
             &mut problems,
             "subject".to_string(),
-            "empty or not a string",
+            subject_to_write(SUBJECT_NOT_A_NAME, subjects),
         ),
         SubjectName::Named(name) => match subjects {
             Subjects::NotAnObject => add_problem(
@@ -767,7 +771,7 @@ fn read_requirement(value: &Value, subjects: &Subjects) -> Requirement {
         map.get("meta"),
         None | Some(Value::Null) | Some(Value::Object(_))
     ) {
-        add_problem(&mut problems, "meta".to_string(), "not an object");
+        add_problem(&mut problems, "meta".to_string(), META_NOT_AN_OBJECT);
     }
     for flaw in meta_number_flaws(map) {
         add_problem(&mut problems, "meta".to_string(), flaw);
