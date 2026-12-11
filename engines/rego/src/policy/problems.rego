@@ -95,7 +95,7 @@ _member_problems(members) := union({
 		_has_type("of", of)
 		not of in object.keys(data.ergo_subjects)
 	},
-	{[["subjects", m], _subject_not_an_object(_written_subject(m))] |
+	{[["subjects", m], _subject_not_an_object(object.get(_object_or_empty(data.ergo_subjects), m, null))] |
 		some m in members
 		not _raw_subject(m)
 	},
@@ -151,10 +151,6 @@ _subjects_to_write([]) := ""
 _subjects_to_write([name]) := concat("", ["write ", _quoted_text(name), ", or "])
 
 _subjects_to_write(names) := concat("", ["write one of ", concat(", ", [_quoted_text(n) | some n in array.slice(names, 0, count(names) - 1)]), " or ", _quoted_text(names[count(names) - 1]), ", or "]) if count(names) > 1
-
-_written_subject(name) := object.get(data.ergo_subjects, name, null) if is_object(data.ergo_subjects)
-
-else := null
 
 _subject_not_an_object(def) := concat("", [`not an object: write "from" and "identified_by" under it, like `, _quoted_text(concat("", ["from: ", def]))]) if is_string(def)
 
