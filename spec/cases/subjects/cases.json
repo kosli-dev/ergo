@@ -47378,5 +47378,87 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a subject that reads from, or narrows, a subject that isn't an object",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "loan": "loans",
+        "line": {
+          "from": "every loan.lines",
+          "identified_by": "id"
+        },
+        "amount": [1],
+        "part": {
+          "from": "amount whose n is 1"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "line",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "b": {
+          "subject": "part",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "lists the subject that isn't an object too, with its entry, because the line starts at it",
+        "rules": [
+          "report.subjects.listed",
+          "report.subjects.from",
+          "report.subjects.identified_by"
+        ],
+        "input": {
+          "loans": [
+            {
+              "id": "L1",
+              "lines": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "report": {
+          "subjects": {
+            "amount": {
+              "description": "",
+              "from": "<invalid from>",
+              "identified_by": null,
+              "parts": {}
+            },
+            "line": {
+              "description": "",
+              "from": "every loan.lines",
+              "identified_by": "id",
+              "parts": {}
+            },
+            "loan": {
+              "description": "",
+              "from": "<invalid from>",
+              "identified_by": null,
+              "parts": {}
+            },
+            "part": {
+              "description": "",
+              "from": "amount whose n is 1",
+              "identified_by": null,
+              "parts": {}
+            }
+          }
+        },
+        "results": []
+      }
+    ]
   }
 ]

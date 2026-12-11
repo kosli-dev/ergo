@@ -868,6 +868,17 @@ fn the_subjects_a_requirement_uses_are_the_subject_and_everything_it_reads_from(
 }
 
 #[test]
+fn a_subject_that_starts_at_a_subject_that_is_not_an_object_lists_it_but_does_not_use_it() {
+    let (_, r) = reading(json!({
+        "loan": "loans", "line": {"from": "every loan.lines", "identified_by": "id"},
+        "amount": [1], "part": {"from": "amount whose n is 1"},
+    }));
+    assert_eq!(r.listed("line"), ["line", "loan"]);
+    assert_eq!(r.listed("part"), ["amount", "part"]);
+    assert_eq!(r.used("line"), ["line"]);
+}
+
+#[test]
 fn the_problems_of_a_parent_belong_to_the_requirement_of_its_child() {
     let policy = Policy::read(&json!({
         "ergo_spec": SPEC,
