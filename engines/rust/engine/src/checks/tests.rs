@@ -427,8 +427,8 @@ fn a_count_or_a_plus_after_every_or_some_is_written_wrong() {
     assert_eq!(
         problems(&read),
         [
-            "\"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\"",
-            "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
+            "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet",
+            "\"starts with\" can't take a \"count of\", a \"sum of\" or a \"plus\""
         ]
     );
     assert!(read.plan.is_none());

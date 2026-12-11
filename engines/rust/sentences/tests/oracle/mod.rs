@@ -26,6 +26,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("every mid.leaves", "every mid.leaves"),
     ("every top.mids", "every top.mids"),
+    ("every loan.lines", "every loan.lines"),
+    ("every amount.parts", "every amount.parts"),
     ("jobs", "jobs"),
     ("licenses", "licenses"),
     ("licenses that is \"MIT\"", "licenses that is \"MIT\""),
@@ -2428,10 +2430,10 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         &[
             "\"a\" is a word of the grammar: write \".a\"",
             "\"does not match\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
-            "empty can't be an alias",
             "\"first\" is a word of the grammar: write \".first\"",
             "\"item\" is a word of the grammar: write \".item\"",
             "\"plus\" is a word of the grammar: write \".plus\"",
+            "empty can't be an alias",
         ],
     ),
     (
@@ -2469,8 +2471,14 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         "empty whose not equals true and $params.p equals 1e2 not is plus plus count of count",
         &["doesn't parse"],
     ),
-    ("every", &["\"every\" is a word of the grammar: write \".every\""]),
-    ("every  ", &["\"every\" is a word of the grammar: write \".every\""]),
+    (
+        "every",
+        &["\"every\" is a word of the grammar: write \".every\""],
+    ),
+    (
+        "every  ",
+        &["\"every\" is a word of the grammar: write \".every\""],
+    ),
     (
         "every .empty whose weeks elapsed from zz to .it ends with days elapsed from y to ._x-1 plus .empty",
         &["\"ends with\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
@@ -2540,7 +2548,10 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         "every y named by each of .\"a.b\" whose count of .true is equal 5 within 2 and some $input.i.\"é\" equals days elapsed from \"$s\" to .true within 2 and \"$s\" is between 1 and 4e2",
         &["doesn't parse"],
     ),
-    ("every.x", &["\"every\" is a word of the grammar: write \".every\""]),
+    (
+        "every.x",
+        &["\"every\" is a word of the grammar: write \".every\""],
+    ),
     ("first of first of x", &["doesn't parse"]),
     (
         "item 0 of $input.i whose x matches 1, \"a\\u00e9\", 1e2",
@@ -2638,10 +2649,10 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         "plus[3] named by empty whose days elapsed from count to \"q r\" named by $params.k is at least sum of item and whose k1 starts with sum of it plus days elapsed from first of \"q r\".a to first of not",
         &[
             "\"count\" is a word of the grammar: write \".count\"",
-            "empty can't be an alias",
             "\"item\" is a word of the grammar: write \".item\"",
             "\"not\" is a word of the grammar: write \".not\"",
             "\"plus\" is a word of the grammar: write \".plus\"",
+            "empty can't be an alias",
         ],
     ),
     (
@@ -2698,10 +2709,10 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         &[
             "\"a\" is a word of the grammar: write \".a\"",
             "\"count\" is a word of the grammar: write \".count\"",
-            "empty can't be an alias",
             "\"first\" is a word of the grammar: write \".first\"",
             "\"is not one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"named\" is a word of the grammar: write \".named\"",
+            "empty can't be an alias",
         ],
     ),
     ("x where aa is 1", &["doesn't parse"]),
@@ -2818,7 +2829,10 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
     ("x whose aa is 1e", &["doesn't parse"]),
     ("x whose aa is 1e+", &["doesn't parse"]),
     ("x whose aa is [$aa", &["doesn't parse"]),
-    ("x whose aa is a", &["\"a\" is a word of the grammar: write \".a\""]),
+    (
+        "x whose aa is a",
+        &["\"a\" is a word of the grammar: write \".a\""],
+    ),
     ("x whose aa is a empty", &["doesn't parse"]),
     ("x whose aa is a nonempty string", &["doesn't parse"]),
     ("x whose aa is a thing", &["doesn't parse"]),
@@ -3222,8 +3236,8 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
         "\"q r\" whose some $input.i.it.a, if any, contains none of \"s\", 1e2, 1e2 and whose some first of empty, if any, does not match \"s\", 0.10, 1",
         &[
             "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
-            "\"if any\" can't go with \"some\"",
             "\"empty\" is a word of the grammar: write \".empty\"",
+            "\"if any\" can't go with \"some\"",
             "invalid pattern 0.1",
             "invalid pattern 1",
         ],
@@ -3231,16 +3245,16 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
     (
         "\"q r\" whose some plus is one of first of first.it and whose some is, if any, is less than .empty plus $input.i and whose plus is \"s\"",
         &[
-            "\"if any\" can't go with \"some\"",
             "\"first\" is a word of the grammar: write \".first\"",
+            "\"if any\" can't go with \"some\"",
             "\"plus\" is a word of the grammar: write \".plus\"",
         ],
     ),
     (
         "$input.i.\"w v\" whose plus is at most count of is.it and whose sum of zz.q.q is more than \"s\" and whose days elapsed from zz to one is an object",
         &[
-            "\"is more than\" takes a number",
             "\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is more than\" takes a number",
             "\"one\" is a word of the grammar: write \".one\"",
             "\"plus\" is a word of the grammar: write \".plus\"",
         ],
@@ -3255,16 +3269,16 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
     (
         "a whose some it does not contain empty",
         &[
-            "\"does not contain\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
             "\"a\" is a word of the grammar: write \".a\"",
+            "\"does not contain\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
             "\"empty\" is a word of the grammar: write \".empty\"",
         ],
     ),
     (
         "every in.q.it whose sum of named is at most \"s\"",
         &[
-            "\"is at most\" takes a number",
             "\"in\" is a word of the grammar: write \".in\"",
+            "\"is at most\" takes a number",
             "\"named\" is a word of the grammar: write \".named\"",
         ],
     ),
@@ -3279,38 +3293,38 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
     (
         "every named whose plus.empty.a does not match every.q[3] and whose y equals some named by empty.q plus is plus first of $input.i and whose .empty.q named by empty is not null",
         &[
-            "\"is not null\" is written \"exists\"",
-            "empty can't be an alias",
             "\"every\" is a word of the grammar: write \".every\"",
+            "\"is not null\" is written \"exists\"",
             "\"named\" is a word of the grammar: write \".named\"",
             "\"plus\" is a word of the grammar: write \".plus\"",
             "\"some\" is a word of the grammar: write \".some\"",
+            "empty can't be an alias",
         ],
     ),
     (
         "first of count named by $params.k whose every last of it.q.q, if any, is equal to -2.50 within 2 and whose weeks elapsed from plus to a is equal to null within 2",
         &[
-            "\"within\" only compares numbers",
             "\"a\" is a word of the grammar: write \".a\"",
             "\"count\" is a word of the grammar: write \".count\"",
             "\"plus\" is a word of the grammar: write \".plus\"",
+            "\"within\" only compares numbers",
         ],
     ),
     (
         "first of some.a named by each of empty whose \"q r\" named by empty named by $input.q is between 2.5 and 3 and whose count of .empty is at most \"s\" and whose some y, if any, is equal to 1e2",
         &[
+            "\"empty\" is a word of the grammar: write \".empty\"",
             "\"if any\" can't go with \"some\"",
             "\"is at most\" takes a number",
-            "empty can't be an alias",
-            "\"empty\" is a word of the grammar: write \".empty\"",
             "\"some\" is a word of the grammar: write \".some\"",
+            "empty can't be an alias",
         ],
     ),
     (
         "first whose not is less than \"a\\u00e9\"",
         &[
-            "\"is less than\" takes a number",
             "\"first\" is a word of the grammar: write \".first\"",
+            "\"is less than\" takes a number",
             "\"not\" is a word of the grammar: write \".not\"",
         ],
     ),
@@ -3324,11 +3338,11 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
     (
         "is.empty named by it named by each of .it.\"w v\" named by $params.k whose sum of named named by it.empty contains sum of empty and whose some empty is days elapsed from count.empty to $input.i and whose some a.y.q, if any, is between 2.5 and 3",
         &[
-            "\"if any\" can't go with \"some\"",
             "\"a\" is a word of the grammar: write \".a\"",
             "\"contains\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"count\" is a word of the grammar: write \".count\"",
             "\"empty\" is a word of the grammar: write \".empty\"",
+            "\"if any\" can't go with \"some\"",
             "\"named\" is a word of the grammar: write \".named\"",
         ],
     ),
@@ -3343,17 +3357,17 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
         "last.q.q whose .empty.it.it contains 'b\\c' and whose last of every.z is between -1 and 3 and whose every .it, if any, matches 'b\\c', true",
         &[
             "\"every\" is a word of the grammar: write \".every\"",
+            "\"last\" is a word of the grammar: write \".last\"",
             "invalid pattern \"b\\\\c\"",
             "invalid pattern true",
-            "\"last\" is a word of the grammar: write \".last\"",
         ],
     ),
     (
         "not named by it[0] whose empty does not equal 1e2 and whose some not.z, if any, is null plus days elapsed from first of every.a to last",
         &[
-            "\"if any\" can't go with \"some\"",
             "\"empty\" is a word of the grammar: write \".empty\"",
             "\"every\" is a word of the grammar: write \".every\"",
+            "\"if any\" can't go with \"some\"",
             "\"last\" is a word of the grammar: write \".last\"",
             "\"not\" is a word of the grammar: write \".not\"",
             "\"null\" is a word of the grammar: write \".null\"",
@@ -3376,8 +3390,8 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
     (
         "y whose days elapsed from empty named by k.q to $input.i is not last plus days elapsed from in to first of not plus hours elapsed from not.z to empty and whose some of named by k, if any, does not exist",
         &[
-            "\"if any\" can't go with \"some\"",
             "\"empty\" is a word of the grammar: write \".empty\"",
+            "\"if any\" can't go with \"some\"",
             "\"in\" is a word of the grammar: write \".in\"",
             "\"last\" is a word of the grammar: write \".last\"",
             "\"not\" is a word of the grammar: write \".not\"",

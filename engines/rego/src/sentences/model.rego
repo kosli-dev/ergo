@@ -413,7 +413,7 @@ _s_unsupported(parsed) := {u | some a in parsed.assertions; some u in _s_asserti
 
 _s_assertion_unsupported(a) := _s_kind_unsupported(a)
 
-_s_kind_unsupported(a) := ((((_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | {u | some c in object.get(a, "where", []); some u in _s_cond_unsupported(c)}) | _s_walk_too_long(a)) | _s_derived_too_long(a)) | {"count of, sum of and plus after every or some aren't supported yet" |
+_s_kind_unsupported(a) := ((((_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | {u | some c in object.get(a, "where", []); some u in _s_cond_unsupported(c)}) | _s_walk_too_long(a)) | _s_derived_too_long(a)) | {"\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet" |
 	terms := object.get(a.phrase, "terms", [])
 	terms != []
 	not _s_one_path(terms)
@@ -423,7 +423,7 @@ _s_cond_unsupported(c) := _s_derived_unsupported(c) if "terms" in object.keys(c)
 
 _s_cond_unsupported(c) := _s_argument_unsupported(c.phrase) | _s_derived_too_long(c) if not "terms" in object.keys(c)
 
-_s_walk_too_long(a) := {"every and some over more than ten steps aren't supported yet" | count(_walk_steps(_s_model_path(a[_s_quantifier_of(a)]))) + _s_field_of_steps(a) > 10}
+_s_walk_too_long(a) := {"\"every\" and \"some\" over more than ten steps aren't supported yet" | count(_walk_steps(_s_model_path(a[_s_quantifier_of(a)]))) + _s_field_of_steps(a) > 10}
 
 _s_field_of_steps(node) := count(_s_model_path(node.field_of)) if "field_of" in object.keys(node)
 
@@ -438,17 +438,17 @@ _s_field_of_thats(a) := object.get(a.terms[0], "field_of_where", []) if {
 	is_object(a.terms[0])
 } else := []
 
-_s_derived_too_long(a) := {"every and some over more than ten steps aren't supported yet" |
+_s_derived_too_long(a) := {"\"every\" and \"some\" over more than ten steps aren't supported yet" |
 	some t in _s_nodes(a)
 	_s_derived_term(t)
 	count(_walk_steps(_s_model_path(object.get(t, "count", object.get(t, "sum", null))))) + _s_field_of_steps(t) > 10
 }
 
-_s_tally_cond_unsupported(c) := ({"a sum of or a plus in the whose of a count of or a sum of isn't supported yet" |
+_s_tally_cond_unsupported(c) := ({"a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet" |
 	"terms" in object.keys(c)
 	not _s_one_elapsed(c.terms)
 	not _s_one_count(c.terms)
-} | {"a sum of or a plus in the whose of a count of or a sum of isn't supported yet" |
+} | {"a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet" |
 	terms := object.get(c.phrase, "terms", [])
 	terms != []
 	not _s_one_path(terms)
@@ -503,7 +503,7 @@ _s_steps_after(p) := array.concat([p[0].literal], array.slice(p, 1, count(p))) i
 
 _s_kept_items(a) := object.union(object.remove(a, ["field_of", "field_of_where", "where"]), {"where": array.concat(object.get(a, "where", []), object.get(a, "field_of_where", []))})
 
-_s_paths_unsupported(a) := ({`last of isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"` |
+_s_paths_unsupported(a) := ({`"last of" isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"` |
 	some node in _s_nodes(a)
 	is_object(node)
 	_s_from_last(node)
@@ -511,7 +511,7 @@ _s_paths_unsupported(a) := ({`last of isn't supported yet here: pick the item on
 
 _s_join_unsupported(a) := set() if not _s_joins(a)
 
-_s_join_unsupported(a) := {`"followed by" isn't supported yet after every or some, or in a whose` |
+_s_join_unsupported(a) := {`"followed by" isn't supported yet after "every" or "some", or in a "whose"` |
 	_s_joins(a)
 	some node in _s_nodes(a)
 	is_object(node)
@@ -529,7 +529,7 @@ _s_from_last(node) if object.get(node, "from_last", false) == true
 
 _s_elapsed_unsupported(a) := _s_elapsed_flaw(_s_whose_stripped(_s_without_terms(a)))
 
-_s_elapsed_flaw(x) := {"an elapsed time isn't supported yet after every or some, or in a from line" |
+_s_elapsed_flaw(x) := {"an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line" |
 	some node in _s_nodes(x)
 	is_object(node)
 	"elapsed_from" in object.keys(node)
@@ -560,7 +560,7 @@ _s_from_paths_unsupported(a) := _s_paths_unsupported(a) | {concat("", ["unknown 
 	not "start" in object.keys(ref)
 }
 
-_s_argument_unsupported(ph) := {concat("", [`"`, _s_phrase_words(ph), `" can't take a count of, a sum of or a plus`])} if {
+_s_argument_unsupported(ph) := {concat("", [`"`, _s_phrase_words(ph), `" can't take a "count of", a "sum of" or a "plus"`])} if {
 	terms := object.get(ph, "terms", [])
 	terms != []
 	not _s_one_path(terms)

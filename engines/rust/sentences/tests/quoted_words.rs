@@ -99,7 +99,7 @@ fn a_for_line_problem_quotes_the_words_of_the_grammar_it_names() {
             r#""sorted by" reads a field of the item, not i: write ".i""#,
         ),
     ] {
-        let found = messages(parse_for(line).map(|_| Vec::new()));
+        let found = messages(parse_for(line).map(|read| for_problems(&read, &[])));
         assert!(
             found.iter().any(|message| message == problem),
             "{line:?} gave {found:?}, not {problem:?}"
@@ -119,7 +119,7 @@ fn a_from_line_problem_quotes_the_words_of_the_grammar_it_names() {
             r#"a condition after "and" starts with "whose" or "that""#,
         ),
     ] {
-        let found = messages(parse_from(line).map(|_| Vec::new()));
+        let found = messages(parse_from(line).map(|read| from_problems(&read)));
         assert!(
             found.iter().any(|message| message == problem),
             "{line:?} gave {found:?}, not {problem:?}"

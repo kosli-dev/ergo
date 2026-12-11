@@ -13462,9 +13462,15 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["a \"that\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
     ),
     ("a is 9", &["\"a\" is a word of the grammar: write \".a\""]),
-    ("every", &["\"every\" is a word of the grammar: write \".every\""]),
+    (
+        "every",
+        &["\"every\" is a word of the grammar: write \".every\""],
+    ),
     ("nonsense words", &["doesn't parse"]),
-    ("a is at least 2", &["\"a\" is a word of the grammar: write \".a\""]),
+    (
+        "a is at least 2",
+        &["\"a\" is a word of the grammar: write \".a\""],
+    ),
     ("every items whose cov is 2 has n is 1", &["doesn't parse"]),
     (
         "every items.zs whose it is 1 has .cov is 1",
@@ -13582,15 +13588,15 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "1 plus y is after \"2020-00-01\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
         "1 plus y is in l[9007199254740993]",
         &[
-            "9007199254740993 can't be a list position",
             "\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "9007199254740993 can't be a list position",
         ],
     ),
     (
@@ -13603,15 +13609,15 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "1 plus y matches \"(a{1000}){2}\"",
         &[
-            "invalid pattern \"(a{1000}){2}\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"(a{1000}){2}\"",
         ],
     ),
     (
         "1 plus y matches \"[a\"",
         &[
-            "invalid pattern \"[a\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"[a\"",
         ],
     ),
     (
@@ -13625,29 +13631,29 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "1 plus y matches \"a++\"",
         &[
-            "invalid pattern \"a++\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"a++\"",
         ],
     ),
     (
         "1 plus y matches \"a{2,1}\"",
         &[
-            "invalid pattern \"a{2,1}\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"a{2,1}\"",
         ],
     ),
     (
         "1 plus y matches null",
         &[
-            "invalid pattern null",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern null",
         ],
     ),
     (
         "1 plus y matches true",
         &[
-            "invalid pattern true",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern true",
         ],
     ),
     (
@@ -13697,8 +13703,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "count of items is before null",
         &[
-            "\"is before\" takes a time or a number",
             "\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is before\" takes a time or a number",
         ],
     ),
     (
@@ -13711,15 +13717,15 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "count of items matches \"[z-a]\"",
         &[
-            "invalid pattern \"[z-a]\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"[z-a]\"",
         ],
     ),
     (
         "count of items matches \"\\\\1(a)\"",
         &[
-            "invalid pattern \"\\\\1(a)\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"\\\\1(a)\"",
         ],
     ),
     (
@@ -13729,8 +13735,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "count of items matches \"a++\"",
         &[
-            "invalid pattern \"a++\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"a++\"",
         ],
     ),
     (
@@ -13740,15 +13746,15 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "count of items matches \"a{2,1}\"",
         &[
-            "invalid pattern \"a{2,1}\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"a{2,1}\"",
         ],
     ),
     (
         "count of items starts with 1",
         &[
-            "\"starts with\" takes text",
             "\"starts with\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"starts with\" takes text",
         ],
     ),
     (
@@ -13762,22 +13768,22 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "count of items whose k is 1 is after \"2020-02-30\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
         "count of items whose k is 1 is after \"20200101\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
         "count of items whose k is 1 is after \"2021-02-29\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
@@ -13787,8 +13793,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "count of items whose k is 1 is before null",
         &[
-            "\"is before\" takes a time or a number",
             "\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is before\" takes a time or a number",
         ],
     ),
     (
@@ -13798,8 +13804,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "count of items whose k is 1 matches \"(?x)a\"",
         &[
-            "invalid pattern \"(?x)a\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"(?x)a\"",
         ],
     ),
     (
@@ -13826,9 +13832,9 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "count of y.\"w v\" is \"s\" and item 3 of .\"a.b\" plus 5 plus hours elapsed from y named by $input.q to \"$s\" whose $params.p is true is alphabetically after 1",
         &[
+            "\"is alphabetically after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is alphabetically after\" takes text",
             "a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\"",
-            "\"is alphabetically after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
         ],
     ),
     (
@@ -13842,8 +13848,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "days elapsed from a1 to b1 is after \"2020-01-00\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
@@ -13865,8 +13871,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "days elapsed from a1 to b1 matches \"[a\"",
         &[
-            "invalid pattern \"[a\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"[a\"",
         ],
     ),
     (
@@ -13876,8 +13882,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "days elapsed from a1 to b1 matches \"a**\"",
         &[
-            "invalid pattern \"a**\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"a**\"",
         ],
     ),
     (
@@ -13887,8 +13893,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "days elapsed from a1 to b1 starts with null",
         &[
-            "\"starts with\" takes text",
             "\"starts with\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"starts with\" takes text",
         ],
     ),
     (
@@ -13899,7 +13905,10 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         "days elapsed from started to ended is empty",
         &["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
-    ("days is 1", &["\"days\" is a word of the grammar: write \".days\""]),
+    (
+        "days is 1",
+        &["\"days\" is a word of the grammar: write \".days\""],
+    ),
     (
         "empty is 1",
         &["\"empty\" is a word of the grammar: write \".empty\""],
@@ -14357,8 +14366,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "sum of .true whose sum of .\"a.b\".\"\"[3] equals -2.50 and whose sum of .\"a.b\".\"w v\" is \"s\" within 2 is before 5 plus days elapsed from .true to zz._k.\"w v\" plus .it",
         &[
-            "\"within\" only compares numbers",
             "\"is before\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"within\" only compares numbers",
         ],
     ),
     (
@@ -14372,22 +14381,22 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "sum of items.p is after \"1900-02-29\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
         "sum of items.p is after \"2020-01-01T23:59:59.Z\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
         "sum of items.p is after \"2020-13-01\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
@@ -14463,15 +14472,15 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "y plus 1 is after \"2020-01-01\\n\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
         "y plus 1 is after \"2020-1-1\"",
         &[
-            "\"is after\" takes a time or a number",
             "\"is after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"is after\" takes a time or a number",
         ],
     ),
     (
@@ -14485,8 +14494,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "y plus 1 matches \"\\\\\"",
         &[
-            "invalid pattern \"\\\\\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"\\\\\"",
         ],
     ),
     (
@@ -14500,15 +14509,15 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "y plus 1 matches \"a{2,1}\"",
         &[
-            "invalid pattern \"a{2,1}\"",
             "\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "invalid pattern \"a{2,1}\"",
         ],
     ),
     (
         "y plus 1 starts with null",
         &[
-            "\"starts with\" takes text",
             "\"starts with\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "\"starts with\" takes text",
         ],
     ),
     (
@@ -14548,7 +14557,10 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["\"that\" is a word of the grammar: write \".that\""],
     ),
     ("x is \"my rel\"[0]", &["doesn't parse"]),
-    ("a exists", &["\"a\" is a word of the grammar: write \".a\""]),
+    (
+        "a exists",
+        &["\"a\" is a word of the grammar: write \".a\""],
+    ),
     (
         "every region.items whose a is 1 is 2",
         &["\"a\" is a word of the grammar: write \".a\""],
@@ -18711,8 +18723,8 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     (
         "every as i",
         &[
-            "an item starts with \"every\", \"some\" or a position, like \"last of\"",
             "\"every\" is a word of the grammar: write \".every\"",
+            "an item starts with \"every\", \"some\" or a position, like \"last of\"",
         ],
     ),
     (

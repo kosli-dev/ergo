@@ -728,7 +728,7 @@ Follows from:
 
 **[when.line.path]** `member of` can follow `every` and `one of`, as it follows `every` in a check. `gets`, `goes in reverse order` and `appears as` take neither, because [walk.lists](semantics.md#every-and-some) would walk into the list they change, and each makes one change. So a line with them MUST be written wrong ([when.refused_words](#examples)), and lists inside lists go on the `for` line.
 
-A path can start with a position, as [sentence.path.index](#paths) writes it, which picks that one item and takes the place of `every` and `one of`. A line with both is written wrong, and SHOULD say `in a when line, a position takes the place of "every" and "one of"`. A number in brackets isn't a position here: it is one more step of the path, so the line reads and changes that one item, and it reads after `every` or `one of` too, with no problem.
+A path can start with a position, as [sentence.path.index](#paths) writes it, which picks that one item and takes the place of `every` and `one of`. A line with both is written wrong, and SHOULD say `in a when line, a position takes the place of every and one of`. A number in brackets isn't a position here: it is one more step of the path, so the line reads and changes that one item, and it reads after `every` or `one of` too, with no problem.
 
 `goes missing` and `goes in reverse order` are fixed phrases, so `missing`, `reverse` and `order` never stand where a path or a value is read. `becomes`, `gets`, `goes`, `missing`, `reverse`, `order` and `appears` aren't words of the grammar ([sentence.words](#words-a-field-cant-be-called)), so a field with one of those names needs no dot.
 
@@ -738,7 +738,7 @@ Follows from:
 
 **[when.reading]** A `when` line and an example's `for` line MUST be read with the rules of a check's paths, walks and aliases, and SHOULD give the messages a check gives for the same rule. Their paths start at the input, so a bare name is a field of the input, as in a `from` line. In every `when` line of the example, a bare name that is an alias of the example's `for` line is the alias, and the same name after a dot is the input's field. With no `for` line there is no alias.
 
-The path after `every` or `one of`, and the path of a position on the `for` line, MUST take ten steps at most, and SHOULD say `"every" and "one of" over more than ten steps aren't supported yet`. A line that is only a path SHOULD say `nothing after the path at column <n>: expected a change, like "becomes", "gets" or "goes missing"`.
+The path after `every` or `one of`, and the path of a position on the `for` line, MUST take ten steps at most, and SHOULD say `every and one of over more than ten steps aren't supported yet`. A line that is only a path SHOULD say `nothing after the path at column <n>: expected a change, like "becomes", "gets" or "goes missing"`.
 
 Follows from:
 
@@ -764,7 +764,7 @@ Follows from:
 
 **[when.for]** An example can have a `for` line next to its `when` line. It holds one or two items separated by `, `. Each item is `every` or `one of`, an optional `member of`, a path and `as` an alias, or a position, as [sentence.for.pick](#the-for-line) writes it, a path and `as` an alias. A second item can start at the first item's alias. These are written wrong, and SHOULD say:
 
-- `every` or `one of` with a position: `in an example's for line, a position takes the place of "every" and "one of"`.
+- `every` or `one of` with a position: `in an example's for line, a position takes the place of every and one of`.
 - a third item: `a for line holds two items at most`.
 - an item that starts with anything else: `an item starts with "every", "one of" or a position, like "last of"`.
 - an item without an alias: `an item ends with "as" and a name, like "every deployments as d"`.

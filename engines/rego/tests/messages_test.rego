@@ -214,7 +214,7 @@ test_a_walk_that_is_already_written_wrong_for_another_reason_gets_no_ten_step_me
 }
 
 test_a_parent_part_on_the_right_of_a_count_whose_gets_the_ten_step_message_beside_another_problem if {
-	_parent_part_problems({"x": _ten}, "count of xs whose n is sum of b.x.z is 0") == [["a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet", "\"every\" and \"some\" over more than ten steps aren't supported yet"]]
+	_parent_part_problems({"x": _ten}, "count of xs whose n is sum of b.x.z is 0") == [["\"every\" and \"some\" over more than ten steps aren't supported yet", "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"]]
 }
 
 test_a_list_phrase_after_every_or_some_is_written_wrong_because_the_last_list_is_walked_too if {

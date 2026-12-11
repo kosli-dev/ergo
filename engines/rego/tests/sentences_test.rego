@@ -562,7 +562,7 @@ test_elapsed_prints_its_sentence_in_the_reports_spelling if {
 
 test_elapsed_words_start_a_sentence_so_a_field_with_that_name_needs_a_dot if {
 	every w in ["seconds", "minutes", "hours", "days", "weeks", "to"] {
-		_sentence_problems(concat("", [w, " is 1"])) == [concat("", [w, " is a word of the grammar: write .", w])]
+		_sentence_problems(concat("", [w, " is 1"])) == [concat("", [`"`, w, `" is a word of the grammar: write ".`, w, `"`])]
 		_elapsed_rows(concat("", [".", w, " is 1"]), [{"id": 1, w: 1}], {})[0][1] == true
 	}
 	_elapsed_first("days elapsed from .to to .days is 1", [{"id": 1, "to": 0, "days": 86400}], {}) == [true, "satisfied"]

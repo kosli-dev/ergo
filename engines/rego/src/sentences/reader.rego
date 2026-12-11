@@ -243,7 +243,7 @@ _from_line(raw) := line if {
 	count(names) > 0
 } else := {"problems": _from_problems(_s_after_every(trim_space(raw)), _s_patterns_for(raw))}
 
-_from_problems(text, pat) := ["a condition after whose can't have a whose of its own"] if {
+_from_problems(text, pat) := ["a condition after \"whose\" can't have a \"whose\" of its own"] if {
 	_s_problems(text, pat) in [["doesn't parse"], [_s_bare_and]]
 	regex.match(` +whose +(?:.* +and +whose +)?(?:(?:every|some) +|(?:count|sum) +of +)\S+ +whose +`, text)
 } else := _s_problems(text, pat)
@@ -255,18 +255,18 @@ _s_pick_problems(parsed) := (((({_s_distinct_misplaced |
 } | {`an item starts with "every", "some" or a position, like "last of"` |
 	some item in object.get(parsed, "items", [])
 	not "position" in object.keys(object.get(item, "pick", {"position": 1}))
-}) | {`"sorted by" goes after a position, like "last of", not after every or some` |
+}) | {`"sorted by" goes after a position, like "last of", not after "every" or "some"` |
 	some item in object.get(parsed, "items", [])
 	"sorted_by" in object.keys(item)
 	not "pick" in object.keys(item)
-}) | {"if any can't go with a position" |
+}) | {"\"if any\" can't go with a position" |
 	some item in object.get(parsed, "items", [])
 	"pick" in object.keys(item)
 	object.get(item, "if_any", false) == true
 }) | {`"sorted by" reads a field of each item` |
 	some item in object.get(parsed, "items", [])
 	object.keys(item.sorted_by) & _sort_keys != set()
-}) | {concat("", [`"sorted by" reads a field of the item, not `, name, ": write .", name]) |
+}) | {concat("", [`"sorted by" reads a field of the item, not `, name, `: write ".`, name, `"`]) |
 	some item in object.get(parsed, "items", [])
 	object.keys(item.sorted_by) & _sort_keys == set()
 	object.get(item.sorted_by, "dot", false) != true

@@ -439,7 +439,7 @@ impl Walk {
     fn member_with_distinct(&mut self, distinct: bool, member: bool) {
         if distinct && member {
             self.out
-                .insert("distinct can't go with every member of".to_string());
+                .insert("\"distinct\" can't go with \"every member of\"".to_string());
         }
     }
 
@@ -463,8 +463,9 @@ impl Walk {
         }
         match &path.start {
             Start::Field { key, dot: false } if is_word(key) => {
-                self.out
-                    .insert(format!("{key} is a word of the grammar: write .{key}"));
+                self.out.insert(format!(
+                    "\"{key}\" is a word of the grammar: write \".{key}\""
+                ));
             }
             Start::Unknown(name) => {
                 self.out.insert(format!("unknown name {name}"));
@@ -540,7 +541,7 @@ impl Walk {
         };
         if within {
             self.out
-                .insert("\"within\" can't take followed by".to_string());
+                .insert("\"within\" can't take \"followed by\"".to_string());
         }
         for piece in pieces {
             match piece {
@@ -549,7 +550,8 @@ impl Walk {
                 }
                 Operand::Field(terms) if !matches!(terms.as_slice(), [Term::Path(_)]) => {
                     self.out.insert(
-                        "\"followed by\" can't take a count of, a sum of or a plus".to_string(),
+                        "\"followed by\" can't take a \"count of\", a \"sum of\" or a \"plus\""
+                            .to_string(),
                     );
                 }
                 _ => {}
@@ -577,7 +579,7 @@ impl Walk {
             )
         {
             self.out.insert(format!(
-                "\"{op}\" after every or some would check each item of the last list, not the list: put the walk on a for line"
+                "\"{op}\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
             ));
         }
         match phrase {
@@ -611,7 +613,8 @@ impl Walk {
             }
             Phrase::Order { operand, .. } => {
                 if matches!(operand, Operand::Joined(_)) {
-                    self.out.insert(format!("\"{op}\" can't take followed by"));
+                    self.out
+                        .insert(format!("\"{op}\" can't take \"followed by\""));
                 }
                 self.joined(operand, false);
                 if let Operand::Value(value) = operand
@@ -623,7 +626,8 @@ impl Walk {
             }
             Phrase::Time { operand, .. } => {
                 if matches!(operand, Operand::Joined(_)) {
-                    self.out.insert(format!("\"{op}\" can't take followed by"));
+                    self.out
+                        .insert(format!("\"{op}\" can't take \"followed by\""));
                 }
                 self.joined(operand, false);
                 if let Operand::Value(value) = operand {
@@ -721,7 +725,8 @@ impl Walk {
             && written_steps(path) > 1
         {
             let op = if *not { "is not in" } else { "is in" };
-            self.out.insert(format!("\"{op}\" can't take {words} yet"));
+            self.out
+                .insert(format!("\"{op}\" can't take \"{words}\" yet"));
             return;
         }
         if !takes_ignoring(phrase) {
@@ -731,12 +736,12 @@ impl Walk {
                 } => "within",
                 other => op_name(other),
             };
-            self.out.insert(format!("\"{op}\" can't take {words}"));
+            self.out.insert(format!("\"{op}\" can't take \"{words}\""));
             return;
         }
         if counted {
             self.out.insert(format!(
-                "\"{words}\" can't follow a count of, a sum of or a plus"
+                "\"{words}\" can't follow a \"count of\", a \"sum of\" or a \"plus\""
             ));
             return;
         }
@@ -762,7 +767,7 @@ impl Walk {
             && !matches!(terms.as_slice(), [Term::Path(_)])
         {
             self.out.insert(format!(
-                "\"{words}\" can't take a count of, a sum of or a plus"
+                "\"{words}\" can't take a \"count of\", a \"sum of\" or a \"plus\""
             ));
         }
     }
@@ -794,12 +799,14 @@ impl Walk {
             ..
         } = phrase.bare()
         {
-            self.out
-                .insert("\"followed by\" can't follow a count of, a sum of or a plus".to_string());
+            self.out.insert(
+                "\"followed by\" can't follow a \"count of\", a \"sum of\" or a \"plus\""
+                    .to_string(),
+            );
         }
         if !comparable(phrase) {
             self.out.insert(format!(
-                "{} can't follow a count of, a sum of or a plus",
+                "\"{}\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
                 op_name(phrase)
             ));
         }
@@ -944,7 +951,7 @@ impl Walk {
                             && aliases.contains(&name)
                         {
                             self.out.insert(format!(
-                                "\"sorted by\" reads a field of the item, not {name}: write .{name}"
+                                "\"sorted by\" reads a field of the item, not {name}: write \".{name}\""
                             ));
                         }
                     }
@@ -1051,6 +1058,11 @@ fn self_term(phrase: &Phrase) -> Option<&Path> {
 /// Stands for the subject's name in a problem, and the engine writes the name in its place.
 pub const SUBJECT_MARK: char = '\u{1}';
 
+fn marked_example(path: &str) -> String {
+    let quoted = json_string(&format!(".{path}"));
+    format!("\"{SUBJECT_MARK}{}", quoted.trim_start_matches('"'))
+}
+
 fn phrase_operand_terms(phrase: &Phrase) -> &[Term] {
     match phrase.bare() {
         Phrase::Is { operand, .. }
@@ -1087,8 +1099,7 @@ fn phrase_list_path(phrase: &Phrase) -> Option<&Path> {
 pub(crate) const PICK_PLACE: &str =
     r#"a pick goes on a for line, like "for: first of items whose ok is true as x""#;
 
-pub(crate) const THAT_OF: &str =
-    "a that in front of the list can't have of on its right side: put the list on a for line";
+pub(crate) const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
 fn term_holds_of(term: &Term) -> bool {
     match term {
@@ -1198,12 +1209,13 @@ fn sum_whose(whose: &[Condition], aliases: &[&str]) -> Vec<String> {
     let mut out = Vec::new();
     if let Some(name) = first(false) {
         out.push(format!(
-            "whose {name}: sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
+            "whose {name}: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
         ));
     }
     if let Some(name) = first(true) {
         out.push(format!(
-            "that {name}: sum of adds up numbers, which have no fields, so {name} can't be read from one: to read the subject's {name}, write {SUBJECT_MARK}.{name}"
+            "that {name}: \"sum of\" adds up numbers, which have no fields, so {name} can't be read from one: to read the subject's {name}, write {}",
+            marked_example(&name)
         ));
     }
     out
@@ -1224,7 +1236,8 @@ fn whose_self(whose: &[Condition], aliases: &[&str]) -> BTreeSet<String> {
         if same_path(path, term, aliases, true) {
             let text = print_path(path, Side::Left, &[]);
             out.insert(format!(
-                "{text} is compared with itself, because in a whose it's read from the item: to read the subject's {text}, write {SUBJECT_MARK}.{text}"
+                "{text} is compared with itself, because in a \"whose\" it's read from the item: to read the subject's {text}, write {}",
+                marked_example(&text)
             ));
         }
     }

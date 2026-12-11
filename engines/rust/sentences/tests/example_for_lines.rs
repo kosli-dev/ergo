@@ -212,7 +212,7 @@ fn an_alias_that_is_a_word_of_the_grammar_is_written_wrong() {
 
 #[test]
 fn every_one_of_and_a_position_take_ten_steps_at_most() {
-    let message = "\"every\" and \"one of\" over more than ten steps aren't supported yet";
+    let message = "every and one of over more than ten steps aren't supported yet";
     assert!(
         example_for_problems(&example_for("every k1.k2.k3.k4.k5.k6.k7.k8.k9.k10 as x")).is_empty()
     );
@@ -377,7 +377,7 @@ fn a_position_on_the_whole_input_reads_as_a_from_line_reads_it() {
 
 #[test]
 fn a_position_takes_the_place_of_every_and_one_of() {
-    let message = "in an example's for line, a position takes the place of \"every\" and \"one of\"";
+    let message = "in an example's for line, a position takes the place of every and one of";
     for line in [
         "every first of deployments as d",
         "one of last of deployments as d",

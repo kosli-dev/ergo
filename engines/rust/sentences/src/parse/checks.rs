@@ -8,8 +8,10 @@ pub(crate) enum Note {
 
 pub(crate) type Notes = Vec<Note>;
 
-pub(crate) const WHOSE_PLACE: &str = "a whose goes after every, some, count of or sum of";
-pub(crate) const THAT_PLACE: &str = "a that goes after every, some, count of or sum of";
+pub(crate) const WHOSE_PLACE: &str =
+    "a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\"";
+pub(crate) const THAT_PLACE: &str =
+    "a \"that\" goes after \"every\", \"some\", \"count of\" or \"sum of\"";
 
 fn place_note(whose: &Chain<Condition>) -> Note {
     match chain_items(whose).first() {
@@ -20,9 +22,10 @@ fn place_note(whose: &Chain<Condition>) -> Note {
 pub(crate) const ITEM_START: &str =
     r#"an item starts with "every", "some" or a position, like "last of""#;
 pub(crate) const SORTED_AFTER: &str =
-    r#""sorted by" goes after a position, like "last of", not after every or some"#;
-pub(crate) const IF_ANY_POSITION: &str = "if any can't go with a position";
-pub(crate) const DISTINCT_PLACE: &str = "distinct goes after every, some, count of or sum of";
+    r#""sorted by" goes after a position, like "last of", not after "every" or "some""#;
+pub(crate) const IF_ANY_POSITION: &str = "\"if any\" can't go with a position";
+pub(crate) const DISTINCT_PLACE: &str =
+    "\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\"";
 
 fn flatten<T: Clone>(chain: &Chain<Noted<T>>) -> (Vec<T>, Notes) {
     let mut items = Vec::new();

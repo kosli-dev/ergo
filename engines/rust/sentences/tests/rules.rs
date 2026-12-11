@@ -912,7 +912,9 @@ fn a_for_item_without_every_some_or_a_position_is_reported() {
 fn sorted_by_after_every_or_some_is_reported() {
     assert_eq!(
         for_failure("every items sorted by k as i"),
-        vec!["\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""]
+        vec![
+            "\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""
+        ]
     );
 }
 
@@ -979,8 +981,8 @@ fn a_parse_failure_lists_the_tree_problems_of_the_lenient_reading_too() {
     assert_eq!(
         check_failure("empty matches \"(\" and y is not null"),
         vec![
-            "\"is not null\" is written \"exists\"",
             "\"empty\" is a word of the grammar: write \".empty\"",
+            "\"is not null\" is written \"exists\"",
             "invalid pattern \"(\"",
         ]
     );
@@ -1294,8 +1296,7 @@ fn a_field_compared_with_itself_ignoring_case_is_written_wrong() {
     );
 }
 
-const THAT_OF: &str =
-    "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
+const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
 #[test]
 fn a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong() {

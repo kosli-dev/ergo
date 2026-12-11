@@ -220,7 +220,10 @@ fn a_word_that_is_a_phrase_start_is_still_a_word() {
         failure("not"),
         vec!["\"not\" is a word of the grammar: write \".not\""]
     );
-    assert_eq!(failure("a"), vec!["\"a\" is a word of the grammar: write \".a\""]);
+    assert_eq!(
+        failure("a"),
+        vec!["\"a\" is a word of the grammar: write \".a\""]
+    );
     assert_eq!(
         failure("x named by each of in"),
         vec!["\"in\" is a word of the grammar: write \".in\""]
@@ -256,8 +259,8 @@ fn naming_a_key_with_a_word_is_reported() {
     assert_eq!(
         failure("empty named by empty"),
         vec![
-            "empty can't be an alias",
             "\"empty\" is a word of the grammar: write \".empty\"",
+            "empty can't be an alias",
         ]
     );
 }

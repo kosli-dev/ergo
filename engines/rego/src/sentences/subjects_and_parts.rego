@@ -91,7 +91,7 @@ _p_path_problems(fl) := {p | some p in object.get(fl, "problems", ["doesn't pars
 
 _p_path_problems(fl) := (_p_path_extras(fl) | _p_path_start_params(fl)) | _s_from_paths_unsupported({"path": fl.path}) if "path" in object.keys(fl)
 
-_p_path_extras(fl) := {"a part is a path: whose and named by each of can't go in it" | object.keys(fl) != {"path"}}
+_p_path_extras(fl) := {"a part is a path: \"whose\" and \"named by each of\" can't go in it" | object.keys(fl) != {"path"}}
 
 _p_path_start_params(fl) := {"a part reads inside its subject, so it can't start at $params or $input" | "start" in object.keys(fl.path)}
 
@@ -309,7 +309,7 @@ _s_text_has(text, name) if {
 	contains(text, "\\\\")
 }
 
-_whose_problem(p) := p if p == "every and some over more than ten steps aren't supported yet"
+_whose_problem(p) := p if p == "\"every\" and \"some\" over more than ten steps aren't supported yet"
 
 else := concat("", ["whose: ", substring(p, 0, indexof(p, " is compared with itself") + count(" is compared with itself"))]) if contains(p, " is compared with itself")
 
@@ -425,7 +425,7 @@ _s_plain_from_step(st) := st.literal if {
 	object.keys(st) == {"literal"}
 } else := st
 
-_s_from_start_problems(fl) := {"a from reads the input, so it can't start at $params" | object.get(fl.path, "start", "") == "params"} | {"named by each of takes a list from $params or $input, so it can't start at a field or a subject" | _s_each_starts_elsewhere(fl)}
+_s_from_start_problems(fl) := {"a from reads the input, so it can't start at $params" | object.get(fl.path, "start", "") == "params"} | {"\"named by each of\" takes a list from $params or $input, so it can't start at a field or a subject" | _s_each_starts_elsewhere(fl)}
 
 _s_each_starts_elsewhere(fl) if {
 	"named_by_each_of" in object.keys(fl)
@@ -460,22 +460,22 @@ _s_filter_name(i, n) := concat("", ["whose ", strings.replace_n({" ": "0"}, spri
 
 _s_every_unsupported(_, fl, _) := ({_s_distinct_on_from | object.get(fl, "distinct", false) == true} | {_s_member_on_from | object.get(fl, "member", false) == true}) | _s_member_with_distinct(fl) if object.get(fl, "every", false) != true
 
-_s_distinct_on_from := `on a from line, distinct goes after every, like "every distinct sbom.components"`
+_s_distinct_on_from := `on a from line, "distinct" goes after "every", like "every distinct sbom.components"`
 
-_s_member_on_from := `on a from line, member of goes after every, like "every member of record.evidence"`
+_s_member_on_from := `on a from line, "member of" goes after "every", like "every member of record.evidence"`
 
 _s_every_unsupported(name, fl, subjects) := ((_s_every_over_subject(name, fl, subjects) | _s_every_with_each_of(fl)) | _s_every_too_long(fl)) | _s_member_with_distinct(fl) if object.get(fl, "every", false) == true
 
-_s_member_with_distinct(fl) := {"distinct can't go with every member of" | object.get(fl, "member", false) == true; object.get(fl, "distinct", false) == true}
+_s_member_with_distinct(fl) := {"\"distinct\" can't go with \"every member of\"" | object.get(fl, "member", false) == true; object.get(fl, "distinct", false) == true}
 
-_s_every_over_subject(name, fl, subjects) := {concat("", [t, " is a subject: write ", t, " whose … to narrow it, without every"]) |
+_s_every_over_subject(name, fl, subjects) := {concat("", [t, " is a subject: write ", _quoted_text(concat("", [t, " whose …"])), " to narrow it, without \"every\""]) |
 	_s_narrows(name, fl, subjects)
 	t := _s_path_text({"steps": [fl.path.steps[0]], "quoted": true}, "left")
 }
 
-_s_every_with_each_of(fl) := {"every can't go with named by each of: start the from line at a subject to read its names one subject at a time" | "named_by_each_of" in object.keys(fl)}
+_s_every_with_each_of(fl) := {"\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time" | "named_by_each_of" in object.keys(fl)}
 
-_s_every_too_long(fl) := {"every over more than ten steps isn't supported yet" | count(_walk_steps(_s_model_path(fl.path))) > 10}
+_s_every_too_long(fl) := {"\"every\" over more than ten steps isn't supported yet" | count(_walk_steps(_s_model_path(fl.path))) > 10}
 
 _s_chain_unsupported(name, fl, subjects, chains) := {"a chain of more than three subjects isn't supported yet" |
 	_s_descends(name, fl, subjects)
@@ -672,7 +672,7 @@ _s_has_from(def) if {
 	"from" in object.keys(def)
 }
 
-_s_keyed_id_problem(line) := {"not allowed with named by each of: the key is the id"} if "named_by_each_of" in object.keys(line)
+_s_keyed_id_problem(line) := {"not allowed with \"named by each of\": the key is the id"} if "named_by_each_of" in object.keys(line)
 
 _s_keyed_id_problem(line) := set() if not "named_by_each_of" in object.keys(line)
 
@@ -760,7 +760,7 @@ _p_subject_follow_problems(check, lines, ftext, pc) := {_p_follow_text(written, 
 	written := _p_as_written(node)
 } if is_string(object.get(pc, "subject", null))
 
-_p_follow_text(written, pc) := concat("", [_s_path_text(object.union(written, {"quoted": true}), "left"), ": nothing can follow ", pc.subject, ", which means the subject: for a field called ", pc.subject, ", write ", concat("", [_s_step_text(st) | some st in written.steps])])
+_p_follow_text(written, pc) := concat("", [_s_path_text(object.union(written, {"quoted": true}), "left"), ": nothing can follow ", pc.subject, ", which means the subject: for a field called ", pc.subject, ", write ", _quoted_text(concat("", [_s_step_text(st) | some st in written.steps]))])
 
 _p_followed(node) if count(node.steps) > 1
 
@@ -797,7 +797,7 @@ _p_read_on_item(at) if "field_of_where" in at
 
 _p_part_walk_problems(_, _, pc) := set() if _p_idle(pc)
 
-_p_part_walk_problems(lines, ftext, pc) := {concat("", [prefix, "every and some over more than ten steps aren't supported yet"]) |
+_p_part_walk_problems(lines, ftext, pc) := {concat("", [prefix, "\"every\" and \"some\" over more than ten steps aren't supported yet"]) |
 	some [prefix, p] in _p_part_walks(lines, ftext, pc)
 	_p_part_walk_steps(p, pc) > 10
 } if not _p_idle(pc)

@@ -137,7 +137,7 @@ test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wron
 		[`every that.x of tests is 1`, "that"],
 		[`every distinct null of tests, if any, is 1`, "null"],
 	] {
-		ergo._sentence(pair[0]) == {"problems": [concat("", [pair[1], " is a word of the grammar: write .", pair[1]])]}
+		ergo._sentence(pair[0]) == {"problems": [concat("", [`"`, pair[1], `" is a word of the grammar: write ".`, pair[1], `"`])]}
 	}
 	ergo._sentence(`every "count" of tests is 1`) == ergo._sentence(`every tests.count is 1`)
 }

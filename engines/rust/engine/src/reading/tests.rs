@@ -485,7 +485,9 @@ fn member_of_goes_after_every_and_never_with_distinct_or_named_by_each_of() {
     }));
     assert_eq!(
         texts(&r, "a", "subjects.a.from"),
-        [r#"on a from line, "member of" goes after "every", like "every member of record.evidence""#]
+        [
+            r#"on a from line, "member of" goes after "every", like "every member of record.evidence""#
+        ]
     );
     assert_eq!(
         texts(&r, "b", "subjects.b.from"),

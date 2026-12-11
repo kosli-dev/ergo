@@ -64,8 +64,12 @@ test_a_sum_or_a_self_comparison_in_a_whose_quotes_the_words_of_the_grammar_and_w
 		"sum of tests.v that equals $params.m named by k is 0": concat("", [`that k: "sum of" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write "`, "\u0001", `.k"`]),
 		"sum of tests.v whose k is 1 is 0": `whose k: "sum of" adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`,
 		"count of items whose x equals x is 1": concat("", [`x is compared with itself, because in a "whose" it's read from the item: to read the subject's x, write "`, "\u0001", `.x"`]),
-		`count of items whose "a b" equals "a b" is 1`: concat("", [`"a b" is compared with itself, because in a "whose" it's read from the item: to read the subject's "a b", write "`, "\u0001", `.\"a b\""`]),
 	} {
 		problem in ergo._s_self_problems([ergo._s_aliased(a, ergo._s_names(set(), set())) | some a in ergo._sentence(sentence).assertions])
 	}
+}
+
+test_what_to_write_after_the_subjects_name_is_quoted_and_escaped_after_the_mark if {
+	ergo._s_marked_example("x") == concat("", [`"`, "\u0001", `.x"`])
+	ergo._s_marked_example(`"a b"`) == concat("", [`"`, "\u0001", `.\"a b\""`])
 }

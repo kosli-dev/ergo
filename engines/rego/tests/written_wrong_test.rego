@@ -762,7 +762,7 @@ test_forms_ergo_does_not_run_yet_are_written_wrong_on_a_for_line_too if {
 }
 
 test_a_sum_whose_whose_reads_a_name_against_the_focus_is_written_wrong if {
-	message := "sum of adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
+	message := "\"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
 	_sentence_problems(`sum of items.x whose k is "a" is 1`) == [concat("", ["whose k: ", message])]
 	_sentence_problems(`sum of items whose k is "a" is 1`) == [concat("", ["whose k: ", message])]
 	_sentence_problems(`sum of items.x whose $params.k is lo is 1`) == [concat("", ["whose lo: ", message])]

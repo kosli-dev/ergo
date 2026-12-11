@@ -11943,8 +11943,8 @@
               "locations": [],
               "name": "checks.c",
               "value": [
-                "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line",
-                "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"
+                "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet",
+                "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line"
               ]
             }
           ],
