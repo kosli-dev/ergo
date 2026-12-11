@@ -730,6 +730,30 @@ fn in_a_whose_the_left_is_the_item_and_the_right_is_the_subject() {
 }
 
 #[test]
+fn the_subjects_path_to_write_escapes_line_separators_and_next_line() {
+    for (ch, escaped) in [
+        ('\u{2028}', "\\u2028"),
+        ('\u{2029}', "\\u2029"),
+        ('\u{85}', "\\u0085"),
+    ] {
+        let path = format!("x.\"a{ch}b\"");
+        let example = format!("\"\u{1}.x.\\\"a{escaped}b\\\"\"");
+        assert_eq!(
+            problems(&format!("every items whose {path} equals {path} is empty")),
+            one(&format!(
+                "{path} is compared with itself, because in a \"whose\" it's read from the item: to read the subject's {path}, write {example}"
+            ))
+        );
+        assert_eq!(
+            problems(&format!("sum of xs.v that is at least {path} is 3")),
+            one(&format!(
+                "that {path}: \"sum of\" adds up numbers, which have no fields, so {path} can't be read from one: to read the subject's {path}, write {example}"
+            ))
+        );
+    }
+}
+
+#[test]
 fn a_count_with_a_whose_that_compares_a_field_with_itself_says_to_write_the_subjects_name() {
     assert_eq!(
         problems("count of items whose x equals x is 1"),
