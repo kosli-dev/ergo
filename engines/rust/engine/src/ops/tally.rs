@@ -1409,8 +1409,8 @@ fn lower_term(
             _ => Ok(None),
         },
         s::Term::Elapsed(elapsed) => {
-            let from = scope.path(&elapsed.from);
-            let to = scope.path(&elapsed.to);
+            let from = scope.term_path(&elapsed.from);
+            let to = scope.term_path(&elapsed.to);
             match (from, to) {
                 (Ok(from), Ok(to)) => Ok(Some(Term::Elapsed(Elapsed {
                     text: term_text(term, names, scope_left),
