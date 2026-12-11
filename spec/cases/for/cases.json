@@ -187,6 +187,7 @@
           "for.failed_items",
           "sentence.phrase.is"
         ],
+        "shown": ["for.try"],
         "input": {
           "releases": [
             {
@@ -1044,6 +1045,7 @@
           "for.failed_items",
           "sentence.phrase.is"
         ],
+        "shown": ["for.failed_items"],
         "input": {
           "releases": [
             {
@@ -1388,6 +1390,7 @@
           "for.inputs",
           "for.failed_items"
         ],
+        "shown": ["for.pass"],
         "input": {
           "releases": [
             {
@@ -3121,6 +3124,7 @@
           "for.pass",
           "sentence.phrase.is"
         ],
+        "shown": ["for.inputs"],
         "input": {
           "releases": [
             {
@@ -4571,6 +4575,7 @@
           "for.failed_items",
           "sentence.for.fail"
         ],
+        "shown": ["for.try"],
         "input": {
           "releases": [
             {
@@ -4646,6 +4651,7 @@
           "for.failed_items",
           "for.second_items"
         ],
+        "shown": ["for.walk"],
         "input": {
           "releases": [
             {
@@ -6477,6 +6483,7 @@
           "for.flaws",
           "for.pass"
         ],
+        "shown": ["for.flaws"],
         "input": {
           "releases": [
             {
@@ -7174,6 +7181,7 @@
           "for.failed_items",
           "sentence.for.fail"
         ],
+        "shown": ["for.walk"],
         "input": {
           "releases": [
             {
@@ -8799,6 +8807,7 @@
           "for.failed_items",
           "sentence.path.index"
         ],
+        "shown": ["for.pick"],
         "input": {
           "releases": [
             {
@@ -8937,6 +8946,7 @@
           "for.failed_items",
           "compare.alphabetical"
         ],
+        "shown": ["for.pick"],
         "input": {
           "teams": [
             {
@@ -9072,6 +9082,7 @@
           "for.inputs",
           "for.failed_items"
         ],
+        "shown": ["for.pick"],
         "input": {
           "teams": [
             {
@@ -9209,6 +9220,7 @@
           "compare.alphabetical",
           "sentence.path.index"
         ],
+        "shown": ["for.inputs"],
         "input": {
           "teams": [
             {
@@ -10060,6 +10072,7 @@
           "for.failed_items",
           "for.second_items"
         ],
+        "shown": ["for.second_items"],
         "input": {
           "pull_requests": [
             {
@@ -10587,6 +10600,7 @@
           "for.failure_inputs",
           "path.field_step"
         ],
+        "shown": ["for.failure_inputs"],
         "input": {
           "releases": [
             {
@@ -11061,7 +11075,8 @@
           "for.shared_failures",
           "for.pick",
           "for.walk"
-        ]
+        ],
+        "shown": ["for.shared_failures"]
       },
       {
         "input": {
@@ -17737,6 +17752,7 @@
           "for.walk",
           "sentence.for.line"
         ],
+        "shown": ["for.inputs"],
         "input": {
           "things": [
             {
@@ -19353,6 +19369,7 @@
           "sentence.for.alias",
           "for.shared_failures"
         ],
+        "shown": ["for.shared_failures"],
         "input": {
           "pr": {
             "xs": [
@@ -19652,6 +19669,7 @@
       {
         "description": "names the position with the alias as the sentence writes it",
         "rules": ["for.failure_inputs", "location.read"],
+        "shown": ["for.failure_inputs"],
         "input": {"items": [{"id": "t1", "m": [{"q": [{"z": 1}]}]}]},
         "results": [
           {
@@ -26068,6 +26086,7 @@
           "for.flaws",
           "for.failed_items"
         ],
+        "shown": ["for.flaws"],
         "input": {
           "releases": [
             {
@@ -27962,6 +27981,7 @@
           "for.failed_items",
           "for.try"
         ],
+        "shown": ["for.failure_inputs"],
         "input": {
           "things": [
             {
@@ -30134,6 +30154,7 @@
       {
         "description": "a first item its whose can't decide is listed beside the second list",
         "rules": ["for.shared_failures", "for.failed_items", "sentence.for.pick"],
+        "shown": ["for.shared_failures"],
         "input": {
           "things": [
             {
@@ -41269,6 +41290,7 @@
       {
         "description": "a list subject is walked, whatever it holds",
         "rules": ["for.flaws", "walk.start"],
+        "shown": ["for.flaws"],
         "input": {"xs": [[1, 2]]},
         "results": [
           {
@@ -54215,6 +54237,7 @@
       {
         "description": "names a key of the wrong type once under its first item, on an empty list too",
         "rules": ["for.roots", "for.flaws"],
+        "shown": ["for.roots"],
         "input": {"prs": [{"id": "p0", "ks": [3], "xs": []}]},
         "results": [
           {
@@ -59383,7 +59406,8 @@
         ],
         "rules": [
           "for.roots"
-        ]
+        ],
+        "shown": ["for.roots"]
       }
     ],
     "description": "a second for line over a root list that can't be read",
@@ -63461,6 +63485,7 @@
           "walk.right",
           "tally.whose"
         ],
+        "shown": ["for.roots"],
         "input": {
           "prs": [
             {
@@ -109384,6 +109409,7 @@
             "row.parts",
             "message.join"
           ],
+          "shown": ["for.pass"],
           "input": {
             "things": [
               {
@@ -109727,6 +109753,7 @@
             "row.parts",
             "message.join"
           ],
+          "shown": ["for.pass"],
           "input": {
             "things": [
               {
@@ -110974,6 +111001,7 @@
             "for.second_failures",
             "row.parts.keys"
           ],
+          "shown": ["for.second_failures"],
           "input": {
             "things": [
               {

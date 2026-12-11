@@ -1,16 +1,9 @@
 added.causes
 added.inputs
 added.text
-for.failure_inputs
-for.flaws
-for.if_any
 for.inputs
-for.pass
 for.pick
 for.roots
-for.second_items
-for.shared_failures
-for.walk
 name.dot
 name.index
 name.ref_step
