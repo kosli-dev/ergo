@@ -2,7 +2,11 @@
 
 This file is about `ergo.rego` only. The Rust engine's changes are in [engines/rust/CHANGELOG.md](engines/rust/CHANGELOG.md), and the spec's in [spec/CHANGELOG.md](spec/CHANGELOG.md). Each release names the version of the spec it follows.
 
-## 0.9.1
+## 0.10.0
+
+### Changed
+
+- A problem in a `$well_formed` row says what to write and quotes the words of the grammar it names, as spec 0.10 says. `checks: empty` is now `checks: empty: write at least one check, a name and then a sentence`, a missing `subject` says `missing: write the name of a subject, like "deployment"`, and a typo for it says `not in subjects: write "deployment", or define "deploymnt" under subjects`. A `null` requirement lists what to write for `subject` and `checks`, and any other requirement that isn't an object shows `not an object: write "subject" and "checks" under it` in place of its value. Verdicts don't change. This changes the report of a policy written wrong.
 
 ### Fixed
 
