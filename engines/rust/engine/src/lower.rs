@@ -255,7 +255,7 @@ impl Scope {
     pub fn sort_key_path(&self, written: &s::Path) -> s::Path {
         match &written.start {
             s::Start::Field { key, dot: false } | s::Start::Quoted(key)
-                if self.parents.contains_key(key) =>
+                if self.parents.contains_key(key) || self.parts.contains_key(key) =>
             {
                 name_dotted(written, key)
             }

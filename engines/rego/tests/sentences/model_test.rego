@@ -44,3 +44,10 @@ test_member_of_reads_into_a_walk_a_tally_and_a_for_item_that_say_member if {
 	f.items[1].member == true
 	not f.items[0].member
 }
+
+test_a_name_as_the_named_by_key_of_a_count_on_the_left_of_a_count_whose_reads_that_name if {
+	c := {"cmp": "eq", "left": {"count_of": ["u", {"named_by_field": "artifact"}], "text": "count of u named by artifact", "whose": []}, "op": "compare", "right": {"literal": 1}}
+	named := ergo._s_named_cond(c, {"artifact"})
+	named.left.count_of == ["u", {"named_by": "artifact"}]
+	named.right == {"literal": 1}
+}

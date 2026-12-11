@@ -1009,9 +1009,9 @@ _s_named_tally(side, _) := side if {
 	object.keys(side) & {"count_of", "sum_of", "elapsed_from"} == set()
 }
 
-_s_named_cond(c, names) := object.union(object.union(c, {f: _s_named_path(c[f], names) | some f in _ref_fields; is_array(object.get(c, f, null))}), {"right": _s_named_right(c.right, names) | is_object(object.get(c, "right", null))})
+_s_named_cond(c, names) := object.union(c, object.union({f: _s_named_path(c[f], names) | some f in _ref_fields; is_array(object.get(c, f, null))}, {f: _s_named_tally_paths(c[f], names) | some f in {"left", "right"}; is_object(object.get(c, f, null))}))
 
-_s_named_right(side, names) := object.union(side, {f: _s_named_path(side[f], names) | some f in _tally_path_keys; is_array(object.get(side, f, null))})
+_s_named_tally_paths(side, names) := object.union(side, {f: _s_named_path(side[f], names) | some f in _tally_path_keys; is_array(object.get(side, f, null))})
 
 _s_named_path(p, names) := [_s_named_step(i, step, names) | some i, step in p]
 
