@@ -35,7 +35,7 @@ def example_values(text):
     for span in re.findall(r"`([^`]+)`", text):
         if re.fullmatch(r"[\[{].*[\]}]", span) and span not in ("[]", "{}"):
             found.append(span)
-        elif re.fullmatch(r'"[^"]*"', span) or re.search(r'"[^"]*"\s*:', span):
+        elif re.fullmatch(r'"[^"]*"', span) or re.search(r'(?:^|[{,]\s*)"[^"]*"\s*:', span):
             found.append(span)
     return found
 
