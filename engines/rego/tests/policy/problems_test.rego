@@ -23,7 +23,7 @@ test_a_requirement_with_no_subject_says_to_write_the_first_subject_by_name if {
 }
 
 test_a_requirement_with_no_subject_and_no_subject_to_borrow_says_what_to_write_without_an_example if {
-	every subjects in [{}, "things"] {
+	every subjects in [{}, "things", {3: {}}] {
 		ergo._subject_ref_problems({"checks": {}}) == {["subject", "missing: write the name of a subject"]} with data.ergo_subjects as subjects
 	}
 }

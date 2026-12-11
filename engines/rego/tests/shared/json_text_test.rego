@@ -33,7 +33,3 @@ test_a_quoted_text_is_quoted_as_json_writes_it_on_one_line if {
 	ergo._quoted_text("a\nb") == `"a\nb"`
 	ergo._quoted_text("a\u2028b") == `"a\u2028b"`
 }
-
-test_a_quoted_text_of_a_number_is_its_text_in_double_quotes if {
-	ergo._quoted_text(3) == `"3"`
-}

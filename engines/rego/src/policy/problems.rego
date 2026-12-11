@@ -144,6 +144,7 @@ _subject_missing := concat("", ["missing: ", _subject_to_write])
 _subject_to_write := concat("", ["write the name of a subject, like ", _quoted_text(sort(object.keys(data.ergo_subjects))[0])]) if {
 	is_object(data.ergo_subjects)
 	count(data.ergo_subjects) > 0
+	is_string(sort(object.keys(data.ergo_subjects))[0])
 } else := "write the name of a subject"
 
 _not_in_subjects(name) := concat("", ["not in subjects: ", _subjects_to_write(sort(object.keys(data.ergo_subjects))), "define ", _quoted_text(name), " under subjects"])
