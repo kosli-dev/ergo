@@ -20,9 +20,7 @@ Draft 0.3. This file says how a policy is written: its sections and fields, its 
 
 ## Parts
 
-A subject can have parts, named paths inside itself. What a part means is in [semantics.md](semantics.md#parts), and how a sentence reads one in [Paths](#paths).
-
-**[parts.syntax]** `has` on a subject definition is an object. Each key is a part's alias, and each value is the part: a path in a string, or an object with `from`, a path in a string, and optionally `identified_by`, a path in a string that is read inside the part. The report shows `identified_by`, and tags the inputs read through the part with the id it leads to, see [parts.tag](semantics.md#parts). A part is written the same way whichever syntax the subject's checks use. A subject whose from line narrows another can have `has` too.
+A subject can have parts, named paths inside itself. What a part means is in [semantics.md](semantics.md#parts), and how a sentence reads one in [Paths](#paths). A subject `round` with two parts, one written as a path and one with its own id:
 
 ```yaml
 subjects:
@@ -36,12 +34,52 @@ subjects:
         identified_by: attestation_id
 ```
 
-**[parts.path]** A part's path is written as a path in a `from` line is (see [sentence.path.string](#paths)): keys joined by `.`, keys in double quotes, positions, and `named by` a key of `$params` or `$input`. It is a path inside the subject, so it can't start at `$params` or `$input`, and it has no `whose`, `count of` or `named by each of`. A part is as often a path to one value as to a whole attestation.
-A part's path has only keys, positions and `named by`, so any other word, like `every`, `distinct`, `member of`, `that`, `some` or `sum of`, makes the part written wrong too.
+**[parts.syntax]** A subject definition MAY have `has`, an object whose keys are the aliases of its parts and whose values are the parts, also when its `from` line narrows another subject. A part is a path in a string, or an object with `from`, a path in a string, and optionally `identified_by`, a path in a string that is read inside the part, and one written another way is written wrong as [parts.written_wrong](#parts) says. A part is written the same way whichever syntax the subject's checks use.
 
-**[parts.alias]** An alias is a bare word that starts with an ASCII letter or `_` and goes on with ASCII letters, digits, `_` or `-`. It isn't a word of the grammar (see [sentence.words](#words-a-field-cant-be-called)), `params` or `input`, or it's written wrong with `invalid alias`. A part's alias is also written wrong when it is named like a subject of the policy, its own, its parent or any other, with `<alias> can't be an alias: it's a subject's name`, like a part of a parent or grandparent subject, or like a part the subject keeps from a subject it narrows, with `<alias> can't be an alias: it's a part of <subject>`. The message names each subject that declares the part, and puts a name that isn't a bare word, like `pull request`, in double quotes. A name always means one thing, so nobody has to wonder whether it reads the subject or the alias. A `for` alias in a check follows the same rule ([sentence.for.alias](#the-for-line)).
+Follows from:
 
-**[parts.written_wrong]** A part written wrong makes its subject written wrong, so the `$well_formed` row of every requirement that uses the subject fails. It lists the problems under the part's alias, like `subjects.round.has.coverage`, and under `subjects.round.has` when `has` isn't an object, which is written `not an object: write each part's name, with its path after it`. A part that's neither a string nor an object is written `not a string or an object`, and an object without `from` `missing "from": write a path, like "build.number"`. A field other than `from` and `identified_by` is written `unknown field <name>`, and a `from` or `identified_by` that isn't a string `invalid from` or `invalid identified_by`. A path that can't be read is written `from: <problem>` or `identified_by: <problem>`, with the problems of a path in a `from` line, or `a part is a path: "whose" and "named by each of" can't go in it` and `a part reads inside its subject, so it can't start at $params or $input`. A bad alias is written `invalid alias`, and one named like a subject, or like a part of a parent, a grandparent or a subject it narrows, is written as [parts.alias] says. A part written wrong is never read as an alias, and the report still lists it, see [report.subjects](semantics.md#statuses).
+- [parts.written_wrong](#parts): what a `has` or a part written another way gives.
+- [report.subjects.parts](semantics.md#statuses): the report shows each part's `from` and `identified_by`.
+- [parts.tag](semantics.md#parts): the inputs read through a part are tagged with the id its `identified_by` leads to.
+
+**[parts.path]** A part's path is written as a path in a `from` line is: keys joined by `.`, keys in double quotes, positions, and `named by` a key of `$params` or `$input`. It is a path inside the subject, so a path that starts at `$params` or `$input`, or has `every`, `distinct`, `member of`, `that`, `some`, `sum of`, `count of`, `whose` or `named by each of`, MUST make the part written wrong, as [parts.written_wrong](#parts) says. A part is as often a path to one value as to a whole attestation.
+
+Follows from:
+
+- [sentence.path.string](#paths): how keys are written in a path.
+- [parts.written_wrong](#parts): what a path written another way gives.
+
+**[parts.alias]** An alias is a bare word that starts with an ASCII letter or `_` and goes on with ASCII letters, digits, `_` or `-`, and that isn't a word of the grammar, `params` or `input`. Any other alias MUST make the part written wrong with `invalid alias`, but an empty one gives the problem of [names.empty.part](semantics.md#requirements), one with a space or an invisible character at its edge that of [names.edge.problem](semantics.md#requirements), and one that starts with `$` that of [names.dollar](semantics.md#requirements), in place of `invalid alias`. A name always means one thing, so a part's alias MUST NOT be named like:
+
+- a subject of the policy, its own, its parent or any other, which is written wrong with `<alias> can't be an alias: it's a subject's name`.
+- a part of a parent or grandparent subject, or a part the subject keeps from a subject it narrows, which is written wrong with `<alias> can't be an alias: it's a part of <subject>`. The part MUST get one problem for each subject that declares it, which names that subject and puts a name that isn't a bare word in double quotes.
+
+A `for` alias in a check follows the same rule.
+
+Follows from:
+
+- [sentence.words](#words-a-field-cant-be-called): the words of the grammar.
+- [names.dollar](semantics.md#requirements), [names.empty.part](semantics.md#requirements), [names.edge.problem](semantics.md#requirements): the problem of a name that starts with `$`, is empty, or starts or ends with a space or an invisible character.
+- [names.edge.both](semantics.md#requirements): an alias with the problem about `$` and the one about its edge lists both, the edge one first, in place of `invalid alias`.
+- [sentence.for.alias](#the-for-line): the same rule for a `for` alias.
+
+**[parts.written_wrong]** A part written wrong MUST make its subject written wrong, so the `$well_formed` row of every requirement that uses the subject fails. The row MUST list each problem under the part's alias, like `subjects.<subject>.has.<alias>`, or under `subjects.<subject>.has` when `has` isn't an object:
+
+- a `has` that isn't an object: `not an object: write each part's name, with its path after it`
+- a part that's neither a string nor an object: `not a string or an object`
+- an object without `from`: `missing "from": write a path, like "build.number"`
+- a field other than `from` and `identified_by`: `unknown field <name>`
+- a `from` or `identified_by` that isn't a string: `invalid from` or `invalid identified_by`
+- a path that can't be read: `from: <problem>` or `identified_by: <problem>`, with the problems of a path in a `from` line, or `a part is a path: "whose" and "named by each of" can't go in it` and `a part reads inside its subject, so it can't start at $params or $input`
+- an alias that isn't one: the problem [parts.alias](#parts) gives
+
+A part written wrong MUST NOT be read as an alias, and the report still lists it.
+
+Follows from:
+
+- [parts.syntax](#parts), [parts.path](#parts), [parts.alias](#parts): how a part is written.
+- [written_wrong.row](#written-wrong): how the `$well_formed` row lists a subject's problems.
+- [report.subjects.parts](semantics.md#statuses): how the report lists a part written wrong.
 
 ## The shape of a sentence
 
