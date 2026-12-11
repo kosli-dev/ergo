@@ -92898,7 +92898,7 @@
       }
     }
   ]}]},
-  {"description": "distinct with a bare name on the right, read from the subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every distinct items.b is at least lo"}}}}, "cases": [{"description": "passes, with lo read as the subject's, whichever copy is dropped", "rules": ["sentence.distinct", "walk.distinct", "sentence.resolve.root"], "input": {"prs": [{"id": "p", "lo": 3, "items": [{"b": 5, "lo": 1}, {"b": 5, "lo": 9}]}]}, "results": [
+  {"description": "distinct with a bare name on the right, read from the subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every distinct items.b is at least lo"}}}}, "cases": [{"description": "passes, with lo read as the subject's, whichever copy is dropped", "rules": ["sentence.distinct", "walk.distinct", "sentence.resolve.root"], "shown": ["walk.distinct"], "input": {"prs": [{"id": "p", "lo": 3, "items": [{"b": 5, "lo": 1}, {"b": 5, "lo": 9}]}]}, "results": [
     {
       "cause": "satisfied",
       "check": "c",
@@ -95360,7 +95360,7 @@
         "type": "kid"
       }
     }
-  ]}, {"description": "fails as absent once when the subject has no such key", "rules": ["sentence.resolve.root", "path.field_step", "walk.inputs"], "input": {"arts": [{"id": "a1", "p": {"lo": 2}, "kids": [{"id": "b1", "xs": [{"n": 4, "k": "lo"}]}]}]}, "results": [
+  ]}, {"description": "fails as absent once when the subject has no such key", "rules": ["sentence.resolve.root", "path.field_step", "walk.inputs"], "shown": ["walk.inputs"], "input": {"arts": [{"id": "a1", "p": {"lo": 2}, "kids": [{"id": "b1", "xs": [{"n": 4, "k": "lo"}]}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",

@@ -10492,7 +10492,7 @@
           "walk.every",
           "row.parts.kinds"
         ],
-        "shown": ["row.parts.kinds"],
+        "shown": ["row.parts.kinds", "walk.every"],
         "input": {
           "releases": [
             {
@@ -10780,6 +10780,7 @@
           "walk.every",
           "path.null"
         ],
+        "shown": ["walk.items"],
         "input": {
           "releases": [
             {
