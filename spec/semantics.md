@@ -1435,19 +1435,138 @@ Follows from:
 
 `for` takes `items`, one or two, each with `every` or `some`, a path, `whose`, `if_any`, an alias and, when the item has it, `distinct` or `member`, and `checks` and `assertions`, as `all_of` does. It's what a check with a `for` line reads into, see [sentence.for.line](syntax.md#the-for-line).
 
-**[for.walk]** Each item's path is walked as an `every` or `some` path is, see [walk.lists](#every-and-some), and its alias stands for the value the path ends at in each item of the innermost list walked. The `whose` checks read from that value, the focus, and an item is undecided or left out as [walk.items](#every-and-some) says. An item `whose` keeps, whose path ends at a value that's missing or that can't be read, fails as `absent` or `unusable`, or as `not_an_object` when the item isn't an object, `null` included, and the path goes on into it, without its checks being run. The second item's path and its `whose` checks can start at the first item's alias, and then it's walked again for each item of the first list. An alias that holds a list is read item by item there, as [walk.start](#every-and-some) says: with `deps` `[[{"name": "a"}, {"name": "b"}]]`, `for: every deps as d, every d.name as n` with `n is "a"` fails `item 2 of d` as `value`. An item with `member of` reads each member of the object its path ends at as one item, as [walk.member](#every-and-some) says, and its alias stands for the member's value.
+**[for.walk]** Each item's path MUST be walked as an `every` or `some` path is, and its alias stands for the value the path ends at in each item of the innermost list walked. That value is the focus, which the item's `whose` checks read. An item `whose` keeps MUST fail, without its checks being run, when its path ends at a value that's missing, as `absent`, or that can't be read, as `unusable`, and when the path goes on into an item that isn't an object, `null` included, as `not_an_object`. The second item's path and its `whose` checks can start at the first item's alias, and then the second item is walked again for each item of the first list, reading an alias that holds a list item by item. An item with `member of` reads each member of the object its path ends at as one item, and its alias stands for the member's value.
 
-**[for.pick]** An item with a position walks its path as [for.walk](#for) says, with an empty list allowed along the way, and keeps the items its `whose` keeps. An item the `whose` can't decide fails the check with its cause, and nothing is picked. With `sorted by`, the field is read on the value each item kept stands for, the focus: numbers are ordered by value, RFC 3339 times by the moment they name, and dates by day, as [time.pass](#compare_time) says. With `alphabetically`, the field has to be a string, and strings are ordered code point by code point, as [compare.alphabetical](#compare) says. A field that's missing fails its item as `absent`, a `null` one as `null`, one on an item that isn't an object as `not_an_object`, and anything else, without `alphabetically` a string that isn't a time or a date included, as `unusable`. When the fields mix numbers, RFC 3339 times and dates, the items of the first kind in that order are kept and the others fail as `unusable`, so with numbers and times the times fail. When any item fails, nothing is picked. The position counts from 1, from the start of that order or from its end with `last of` and `from last`. Without `sorted by`, the order is the order the walk reads the items. A position past the end, an empty list included, fails the check as `absent`, and there's no item to list in `failures`. When another item's field equals the picked item's, it fails as `ambiguous`, and each item with that value fails as `ambiguous` too, with the value as its `value`. Otherwise the alias stands for the picked item and it is tried as [for.try](#for) says, as an `every` over that one item. A picked item that doesn't start at the first item's alias fails the check the same way whether it's written first or second. When its `whose` or its `sorted by` reads the first item's alias, like `first of es sorted by m named by x` under `every xs as x`, it's picked again for each item of the first list, so with no item of the first list nothing is picked. An item of the first list that picks nothing fails the check as `absent` and isn't listed in `failures`, and one whose pick fails another way is listed, with that failure under it.
+Follows from:
 
-**[for.try]** The checks read the subject, with each alias standing for its item. With one item, an item passes when all the checks pass. With two, an item of the first list passes when the second item passes for it, as [walk.every](#every-and-some) or [walk.some](#every-and-some) says, where an item of the second list passes when all the checks pass. A failed item's cause is the first, in the order of [causes](#causes), among the checks that failed, or what failed in the second item's walk.
+- [walk.lists](#every-and-some): how a path is walked, and how a list along it fails.
+- [walk.items](#every-and-some): when an item is undecided or left out by its `whose`.
+- [walk.start](#every-and-some): an alias that holds a list is read item by item.
+- [walk.member](#every-and-some): `member of` reads each member of an object as one item.
 
-**[for.if_any]** When an item's list is empty with `, if any,`, or its `whose` leaves no item in it, the checks that don't read that item's alias still run, as they do when the list fails ([for.pass](#for)), and a check that reads it, as [for.second_items](#for) says, has nothing to check and is left out. When the second item's list is like that, an item of the first list is tried with the checks that don't read the second item's alias, as [for.try](#for) says for one item, and passes when they all pass, so when every check reads that alias, the item passes, as [walk.every](#every-and-some) says. This holds whether the first item has `every` or `some`, and for an item of the first list that isn't an object too, apart from an alias read whole, as [for.roots](#for) says. With `for: some approvers as ap, every commits, if any, as c`, `ap.state is "APPROVED"`, approvers `[{"u": "ada"}, {"u": "g", "state": "REJECTED"}]` and `commits` holding `[]`, the check fails as `absent` with `item 1 of approvers: ap.state is missing; item 2 of approvers: ap.state is "REJECTED"`, and `failures` lists both approvers under that sentence, as it would with commits. With `c.author is ap.u` instead, it passes. When the first item's list is like that, the check reads as a `for` line with only the second item and the checks that don't read the first item's alias would: `for: every commits, if any, as c, some approvers as ap` with the same approvers, sentence and `commits` fails as `absent` with `item 1 of approvers: state is missing; item 2 of approvers: state is "REJECTED"`. The second list still fails as [for.walk](#for) says when it's empty without `, if any,`, missing, `null` or not a list, so approvers `[]` fail as `value` with `approvers is []`. When every check reads the first item's alias, nothing is left to check and the check passes, whatever the second list holds. A second item whose path, `whose` or `sorted by` reads the first item's alias is left out with it. With no item left, the checks that read no alias run once, the row names what they read with no item in front, as [for.roots](#for) does, and the sentence has no items: `for: every xs, if any, as m` with `z is 1`, `z` holding `3` and `xs` holding `[]` fails as `value` with `z is 3`. In every case the row's `inputs` are those of the whole `for` line, as [for.inputs](#for) says.
+<!-- examples: for.walk -->
 
-**[for.named_by]** A path with a `named_by` step reads the key that the step's alias holds for the item being tried, as a ref step reads a key from the params. When the alias holds `null`, the check fails as `null`, and when it holds anything else that isn't a string, a number included, as `unusable`. The alias has to be given before it's used: in the `assert` lines, or in a later item's path or `whose`. Sentences write such a step as `<path> named by <alias>`.
+**Examples**
 
-**[for.distinct]** An item with `distinct` drops the items its `whose` keeps whose value is the same as an earlier one's, as [walk.distinct](#every-and-some) says, and its alias stands for the first of them. Its `item` entry in `failures` lists the location of every copy, in the order the walk reads them. What the sentences read through the alias, in the entries under it, is what they read on the first copy. A second item is walked for the first copy only, so what lies under the other copies isn't read or shown.
+| Check                                                                                           | Input                                                                               | Result                                                                       |
+|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| `for: some pull_requests as pr, every pr.commits, if any, as commit`<br>`commit.signed is true` | `{"releases": [{"id": "r1", "pull_requests": [{"commits": [{"signed": false}]}]}]}` | value, item 1 of pull_requests: item 1 of pr.commits: commit.signed is false |
+| `for: every pull_requests.title as t`<br>`t is not "WIP"`                                       | `{"releases": [{"id": "r1", "pull_requests": [{"title": "Fix"}, {}]}]}`             | absent, item 2 of pull_requests: title is missing                            |
 
-**[for.pass]** The check passes or fails as the first item does, by [walk.every](#every-and-some) or [walk.some](#every-and-some), with its items judged as [for.try](#for) says. A sentence that reads no alias, like `z is 3` under `for: every xs as x`, doesn't depend on the item, so it is run and judged on its own whatever the walk does, and fails the check when it fails: when the list is missing, `null`, not a list or empty, and when a `named by` key on the line can't be read, as much as when the items are fine. So does a sentence that reads the first alias but not the second, for an item of the first list whose second list fails. The message says such sentences first, in the order they're written, and then what the walk broke: with `z` holding `2`, `x is 1` and `z is 3` say `z is 2; xs is missing` with no `xs`, `z is 2; xs is []` when `xs` holds `[]`, and `z is 2; $params.k is missing` under `for: every o named by $params.k as x` with no `k`. Each such sentence has its own `assertion` entry, with the message `z is 2`, beside the walk's `list` entry on the row, or beside the key in the row's `inputs` ([row.parts.keys](#what-a-row-shows)). A sentence that reads the alias isn't run when the walk breaks. An item of the first list that is an object, where what a later line or a sentence reads through its alias is missing, `null` or of the wrong type, as [for.roots](#for) says, fails for that item, even when nothing is checked for it because the second list is empty with `, if any,` or its `whose` leaves nothing, and every check reads the second item's alias, as [for.if_any](#for) says. An item that isn't an object is judged only as [for.try](#for) and [for.if_any](#for) say, apart from an alias read whole, as [for.roots](#for) says, so when nothing is checked for it, it passes. So with `some` first, the check passes when one item passes, whatever item comes after it, and then what the other items' aliases hold isn't named. With `some approvers as approver, every commits, if any, as commit`, `commit.author is approver.u` and `commits` holding `[]`, approvers `[{"username": "ada"}, {"username": "grace", "u": "grace"}]` pass, through grace, `["str", {"username": "b"}]` pass, through `"str"`, and `[{"username": "ada"}]` fail as `absent` with `item 1 of approvers: approver.u is missing`. When no item passes, each of those problems is named with its item in front.
+<!-- end examples -->
+
+**[for.pick]** An item with a position MUST walk its path as [for.walk](#for) says, with an empty list allowed along the way, and pick one of the items its `whose` keeps in these steps. When an item fails at any step, nothing is picked.
+
+1. An item the `whose` can't decide fails the check with its cause.
+2. With `sorted by`, the items are ordered by the field read on each, the focus: numbers, RFC 3339 times and dates as [time.pass](#compare_time) compares them, or with `alphabetically` strings as [compare.alphabetical](#compare) does. A field that's missing fails its item as `absent`, a `null` one as `null`, one on an item that isn't an object as `not_an_object`, and any other the order can't use as `unusable`. When numbers, times and dates mix, the items of the first kind in that order are kept and the others fail as `unusable`. Without `sorted by`, the order is the walk's.
+3. The position counts from 1, from the start of that order, or from its end with `last of` and `from last`. A position past the end, an empty list included, fails the check as `absent`, with no item in `failures`.
+4. When another item's field equals the picked item's, the check fails as `ambiguous`, and so does each item with that value, with the value as its `value`.
+5. Otherwise the alias stands for the picked item, tried as an `every` over that one item.
+
+A pick fails the same way written first or second, unless it reads the first item's alias in its path, `whose` or `sorted by`: then it is picked again for each item of the first list. An item of the first list that picks nothing fails as `absent` and SHOULD NOT be listed in `failures`, and one whose pick fails another way SHOULD be, with that failure under it.
+
+Follows from:
+
+- [time.pass](#compare_time): how times and dates are ordered.
+- [compare.alphabetical](#compare): how strings are ordered with `alphabetically`.
+- [for.try](#for): how the picked item is tried.
+
+<!-- examples: for.pick -->
+
+**Examples**
+
+| Check                                                                                  | Input                                                                                       | Result                                             |
+|----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|----------------------------------------------------|
+| `for: last of tags as tag`<br>`tag is "v2"`                                            | `{"releases": [{"id": "r1", "tags": ["v10", "v2"]}]}`                                       | satisfied                                          |
+| `for: first of owners sorted by name alphabetically as owner`<br>`owner.name is "Zoe"` | `{"teams": [{"id": "t1", "owners": [{"name": "adam"}, {"name": "Zoe"}, {"name": "bob"}]}]}` | satisfied                                          |
+| `for: first of owners sorted by name alphabetically as owner`<br>`owner.name is "Zoe"` | `{"teams": [{"id": "t1", "owners": [{"name": "Zoe"}, {"name": "Zoe"}, {"name": "adam"}]}]}` | ambiguous, item 1 and item 2 of owners tie on name |
+
+<!-- end examples -->
+
+**[for.try]** The checks MUST read the subject, with each alias standing for its item. With one item, an item passes when all the checks pass. With two, an item of the first list passes when the second item passes for it, by its `every` or `some`, where an item of the second list passes when all the checks pass. A failed item's cause MUST be the first, in the order of causes, among the checks that failed, or what failed in the second item's walk.
+
+Follows from:
+
+- [walk.every](#every-and-some), [walk.some](#every-and-some): when the second item passes for an item of the first list.
+- [Causes](#causes): the order of causes.
+
+<!-- examples: for.try -->
+
+**Examples**
+
+| Check                                                                                           | Input                                                                                                | Result                                                                                                      |
+|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
+| `for: every commits as c`<br>`c.signed is true`                                                 | `{"releases": [{"id": "r1", "commits": [{"signed": false}, {"signed": true}, {"signed": 1}]}]}`      | unusable, item 1 of commits: c.signed is false; item 3 of commits: c.signed is 1, which isn't true or false |
+| `for: some pull_requests as pr, every pr.commits, if any, as commit`<br>`commit.signed is true` | `{"releases": [{"id": "r1", "pull_requests": [{"commits": [{"signed": false}]}, {"commits": []}]}]}` | satisfied                                                                                                   |
+
+<!-- end examples -->
+
+**[for.if_any]** A list is left empty when it is empty with `, if any,` or its `whose` leaves no item. Then the checks that don't read that item's alias MUST still run, as when the list fails, and a check that reads it has nothing to check and MUST be left out.
+
+- When the second item's list is left empty, an item of the first list is tried with only the checks that don't read the second item's alias, so it passes when every check reads it. This holds with `every` or `some` first, and for an item that isn't an object too, apart from an alias read whole.
+- When the first item's list is left empty, the check reads as a `for` line with only the second item and the checks that don't read the first item's alias would, and the second list can still fail while walking. When every check reads the first item's alias, the check passes whatever the second list holds. A second item whose path, `whose` or `sorted by` reads the first item's alias is left out with it.
+- With no item left, the checks that read no alias run once, and the row SHOULD name what they read with no item in front, with no items under the sentence.
+
+In every case the row's `inputs` MUST be those of the whole `for` line.
+
+Follows from:
+
+- [for.pass](#for): the checks that read no alias run when the list fails too.
+- [for.second_items](#for): when a check reads an alias.
+- [for.try](#for), [walk.every](#every-and-some): how an item is tried with one item, and that it passes when nothing is checked.
+- [for.walk](#for), [row.parts.kinds](#what-a-row-shows): how a list fails while walking.
+- [for.roots](#for): an alias read whole, and the names said with no item in front.
+- [for.inputs](#for): the row's `inputs`.
+
+<!-- examples: for.if_any -->
+
+**Examples**
+
+| Check                                                                      | Input                                                                                  | Result    |
+|----------------------------------------------------------------------------|----------------------------------------------------------------------------------------|-----------|
+| `for: every envs, if any, as d`<br>`count of tests whose kind is d.k is 1` | `{"builds": [{"id": "b1", "envs": [], "tests": [{"kind": "unit"}, {"kind": "e2e"}]}]}` | satisfied |
+
+<!-- end examples -->
+
+**[for.named_by]** A path with a `named_by` step MUST read the key that the step's alias holds for the item being tried, as a ref step reads a key from the params. When the alias holds `null`, the check fails as `null`, and when it holds anything else that isn't a string, a number included, as `unusable`. The alias has to be given before it's used: in the `assert` lines, or in a later item's path or `whose`. Sentences write such a step as `<path> named by <alias>`.
+
+Follows from:
+
+- [path.ref_step](#reading-a-path): how a ref step reads a key.
+
+**[for.distinct]** An item with `distinct` MUST drop the items its `whose` keeps whose value is the same as an earlier one's, and its alias stands for the first of them. A second item is walked for the first copy only, so what lies under the other copies isn't read or shown. Its `item` entry in `failures` SHOULD list the location of every copy, in the order the walk reads them, and the entries under it what the sentences read through the alias on the first copy.
+
+Follows from:
+
+- [walk.distinct](#every-and-some): which items have the same value.
+
+**[for.pass]** The check MUST pass or fail as the first item does, by its `every` or `some`, with its items tried as [for.try](#for) says, and:
+
+- A sentence that reads no alias MUST be run and judged on its own whatever the walk does, and fail the check when it fails: when the list fails while walking or a `named by` key on the line can't be read, as when the items are fine. So MUST one that reads the first alias but not the second, for an item of the first list whose second list fails.
+- A sentence that reads an alias isn't run when the walk breaks.
+- An item of the first list that is an object fails when what a later line or a sentence reads through its alias is missing, `null` or of the wrong type, even when nothing is checked for it.
+- That doesn't hold for an item that isn't an object, apart from an alias read whole, so when nothing is checked for it, it passes.
+
+The message SHOULD say the sentences that read no alias first, as written, and then what the walk broke, and each SHOULD have its own `assertion` entry, beside the walk's `list` entry or the key in the row's `inputs`. When no item passes, each problem read through an alias SHOULD be said with its item in front.
+
+Follows from:
+
+- [walk.every](#every-and-some), [walk.some](#every-and-some): how the first item passes or fails.
+- [for.roots](#for): what is read through an alias, and an alias read whole.
+- [for.if_any](#for): when a list is left empty.
+- [row.parts.keys](#what-a-row-shows): a key that can't be read sits in the row's `inputs`.
+
+<!-- examples: for.pass -->
+
+**Examples**
+
+| Check                                          | Input                                                             | Result                        |
+|------------------------------------------------|-------------------------------------------------------------------|-------------------------------|
+| `for: some commits as c`<br>`c.signed is true` | `{"releases": [{"id": "r1", "commits": [{}, {"signed": true}]}]}` | satisfied                     |
+| `for: every xs as x`<br>`x is 1`<br>`z is 3`   | `{"things": [{"id": "t", "z": 2}]}`                               | absent, z is 2; xs is missing |
+| `for: every xs as x`<br>`x is 1`<br>`z is 3`   | `{"things": [{"id": "t", "z": 3, "xs": []}]}`                     | value, xs is []               |
+
+<!-- end examples -->
 
 **[for.inputs]** The row shows each item's list once, named after its path with `[]` after each list walked, holding the values its alias stands for, and the inputs the checks would show on their own, a list or patterns read from `$params` or `$input` included, like `$params.l` for `x.n is in $params.l` ([path.right_inputs](#what-a-row-shows)), a list an `every` or `some` walks from `$params`, like `$params.q[]` for `every $params.q is 1`, a piece of a `followed by`, like `$params.x` for `i.tags contains i.v followed by $params.x` ([compare.join](#compare)), and a list a phrase walks, like `t[].name` for `r.v is in name` on a subject `t` that is a list, as [walk.inputs](#every-and-some) says, in the line's own `whose` too, like `pos[].name` with its `part` tag for `every rows whose v is in pos.name as r`, leaving out paths that start at an alias, once each, even when no check was run, all sorted by name. A second item that starts at the first item's alias is named with that alias, like `pr.approvers[]`, and one that starts at a parent's name is named with that name, like `artifact.map named by k[]`, and both hold, in order, the items of every list they walked under the items the first item kept. What lies under an item the first item's `whose` leaves out, or can't decide, was never read, so it isn't shown. The first item's own entry still holds every item of its list, those its `whose` leaves out included, as [walk.inputs](#every-and-some) lists them. A picked item is named where it is in the input, like `item 1 of commits`, and holds the item. When nothing is picked, the list is shown as for any item, and so is the second item's list when the first list is empty, even when its `whose` or its `sorted by` reads the first item's alias. Paths that start at an alias aren't shown, but a path that starts at a parent's name is, like `t.x`, with the parent's value, as a check without a `for` line shows it. A path that reads through an alias further on, like `shas named by persona`, shows the part before the name, `shas`. A field a `named by` reads from the subject is shown too, like `k` for `row.w named by k`, sorted with the rest by name. An `every`, `some`, `count of` or `sum of` through an alias doesn't show the values it reads through the alias, or a count's number, but does show the part before the name, like `artifact.map` in `some artifact.map named by k is at least 1`, unless that part walks a list, like `artifact.ls.m` in `every artifact.ls.m named by k is at least 1`, where nothing of it is shown because it would hold a value for each item, and the parent values its check, its right side or its `whose` reads, also when it reads them through an alias, like `artifact.nums` in `some rows.n is at least artifact.nums named by k`, and a `count of` or `sum of` whose own list doesn't start at an alias shows that list, like `artifact.people[]` in `count of artifact.people whose name is c.author is at least 1`.
 

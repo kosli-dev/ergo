@@ -187,6 +187,7 @@
           "for.failed_items",
           "sentence.phrase.is"
         ],
+        "shown": ["for.try"],
         "input": {
           "releases": [
             {
@@ -1388,6 +1389,7 @@
           "for.inputs",
           "for.failed_items"
         ],
+        "shown": ["for.pass"],
         "input": {
           "releases": [
             {
@@ -4571,6 +4573,7 @@
           "for.failed_items",
           "sentence.for.fail"
         ],
+        "shown": ["for.try"],
         "input": {
           "releases": [
             {
@@ -4646,6 +4649,7 @@
           "for.failed_items",
           "for.second_items"
         ],
+        "shown": ["for.walk"],
         "input": {
           "releases": [
             {
@@ -7174,6 +7178,7 @@
           "for.failed_items",
           "sentence.for.fail"
         ],
+        "shown": ["for.walk"],
         "input": {
           "releases": [
             {
@@ -8799,6 +8804,7 @@
           "for.failed_items",
           "sentence.path.index"
         ],
+        "shown": ["for.pick"],
         "input": {
           "releases": [
             {
@@ -8937,6 +8943,7 @@
           "for.failed_items",
           "compare.alphabetical"
         ],
+        "shown": ["for.pick"],
         "input": {
           "teams": [
             {
@@ -9072,6 +9079,7 @@
           "for.inputs",
           "for.failed_items"
         ],
+        "shown": ["for.pick"],
         "input": {
           "teams": [
             {
@@ -109384,6 +109392,7 @@
             "row.parts",
             "message.join"
           ],
+          "shown": ["for.pass"],
           "input": {
             "things": [
               {
@@ -109727,6 +109736,7 @@
             "row.parts",
             "message.join"
           ],
+          "shown": ["for.pass"],
           "input": {
             "things": [
               {
