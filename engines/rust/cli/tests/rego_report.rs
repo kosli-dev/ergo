@@ -429,7 +429,7 @@ fn report_with_engine_rego_gives_opa_one_data_file_it_removes() {
         ]),
         &environment,
     ));
-    assert_eq!(code, 3);
+    assert_eq!(code, 2);
 }
 
 #[test]

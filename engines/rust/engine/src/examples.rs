@@ -42,7 +42,7 @@ pub enum NotRun {
 /// What checking an outcome against a report found.
 #[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub struct Checked {
-    /// Each way the report differs from the outcome, empty when the example passes.
+    /// Each way the report differs from the outcome, empty when the example passes. A line the report has no row for says why when its subject's `$min_subjects` row failed, like `the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing`, and, once for the example, a `hint:` line when the subject has no `from`.
     pub problems: Vec<String>,
     /// The outcome as written.
     pub expected: Vec<Item>,
@@ -645,6 +645,61 @@ fn unreadable(outcome: &Value, requirements: &Value, policy_shape: &Shape) -> Ve
     problems
 }
 
+fn inside_parents(subject: &Value, parents: &[(String, Value)]) -> bool {
+    match subject.get("in") {
+        None => true,
+        Some(Value::Object(given)) => given.iter().all(|(name, id)| {
+            parents
+                .iter()
+                .any(|(parent, own)| parent == name && outcome::same_id(own, id))
+        }),
+        Some(_) => false,
+    }
+}
+
+fn failed_count<'a>(line: &Line, rows: &'a [Value]) -> Option<&'a Value> {
+    rows.iter().find(|row| {
+        line.check != "$min_subjects"
+            && row["check"] == "$min_subjects"
+            && row["passed"] != true
+            && row["requirement"] == line.requirement.as_str()
+            && row["subject"]["type"] == line.subject.as_str()
+            && inside_parents(&row["subject"], &line.parents)
+    })
+}
+
+fn no_row(line: &Line, rows: &[Value], policy: &Value, policy_shape: &Shape) -> Vec<String> {
+    let said = format!(
+        "the report has no row for {} and {} in {}",
+        outcome::subject_words(
+            &line.subject,
+            line.id.as_ref(),
+            &line.parents,
+            &policy_shape.positions
+        ),
+        line.check,
+        line.requirement
+    );
+    let Some(count) = failed_count(line, rows) else {
+        return vec![said];
+    };
+    let mut problems = vec![match count["message"].as_str().unwrap_or_default() {
+        "" => format!("{said}, because $min_subjects fails"),
+        message => format!("{said}, because $min_subjects fails: {message}"),
+    }];
+    if policy["subjects"][&line.subject]
+        .as_object()
+        .is_some_and(|definition| !definition.contains_key("from"))
+    {
+        problems.push(format!(
+            "hint: {} has no \"from\", so it reads the input's field {}: write \"from\" to name the list its subjects are in",
+            line.subject,
+            outcome::json_quoted(&line.subject)
+        ));
+    }
+    problems
+}
+
 fn checking(outcome: &Value, report: &Value, policy: &Value, given: Given) -> Checked {
     checking_in(outcome, report, policy, &Shape::of(policy), given)
 }
@@ -761,17 +816,7 @@ pub(crate) fn checking_in(
         ));
         let matching: Vec<&Value> = rows.iter().filter(|row| same_row(row, line)).collect();
         if matching.is_empty() {
-            problems.push(format!(
-                "the report has no row for {} and {} in {}",
-                outcome::subject_words(
-                    &line.subject,
-                    line.id.as_ref(),
-                    &line.parents,
-                    &policy_shape.positions
-                ),
-                line.check,
-                line.requirement
-            ));
+            problems.extend(no_row(line, rows, policy, policy_shape));
         }
         let mut agreed = !matching.is_empty();
         if matching.is_empty()
@@ -927,7 +972,7 @@ pub struct ExampleResult {
     pub passed: bool,
     /// Whether the example was refused because its `for` or `when` lines are written wrong, so it didn't run. A refused example hasn't passed.
     pub refused: bool,
-    /// Each way the report differs from the outcome, why the example's change failed, or why it was refused, each line that doesn't parse followed by a `hint:` line. Empty when it passed.
+    /// Each way the report differs from the outcome, why the example's change failed, or why it was refused, each line that doesn't parse, and each line the report has no row for whose subject has no `from` and failed its `$min_subjects` row, followed by a `hint:` line. Empty when it passed.
     pub problems: Vec<String>,
     /// The outcome as written. Empty when the outcome couldn't be read.
     pub expected: Vec<Item>,

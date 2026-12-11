@@ -64,3 +64,10 @@ test_a_requirement_with_nothing_at_all_is_read_as_one_with_no_fields if {
 test_an_empty_option_says_to_write_at_least_one_sentence if {
 	ergo._s_option_shape("o", []) == "empty option o: write at least one sentence"
 }
+
+test_a_name_as_the_named_by_key_of_a_count_on_the_left_of_a_count_whose_reads_that_name if {
+	c := {"cmp": "eq", "left": {"count_of": ["u", {"named_by_field": "artifact"}], "text": "count of u named by artifact", "whose": []}, "op": "compare", "right": {"literal": 1}}
+	named := ergo._s_named_cond(c, {"artifact"})
+	named.left.count_of == ["u", {"named_by": "artifact"}]
+	named.right == {"literal": 1}
+}

@@ -35831,7 +35831,7 @@
     "cases": [
       {
         "description": "reads the parent by its name in each option",
-        "rules": ["sentence.any_of", "sentence.subject.chain"],
+        "rules": ["sentence.any_of", "sentence.subject.chain", "sentence.subject.chain.parent"],
         "input": {
           "prs": [
             {
@@ -36148,7 +36148,7 @@
     "cases": [
       {
         "description": "counts the item's own field, even when its first key is the parent subject's name",
-        "rules": ["sentence.path.start", "sentence.subject.chain"],
+        "rules": ["sentence.path.start", "sentence.subject.chain", "subjects.chain.parent", "sentence.subject.chain.parent"],
         "input": {
           "bs": [
             {
@@ -36303,7 +36303,7 @@
     "cases": [
       {
         "description": "reads the parent on the right, in every, some and count of, and the item's field on the left and after a dot",
-        "rules": ["sentence.path.start", "sentence.subject.chain"],
+        "rules": ["sentence.path.start", "sentence.subject.chain", "sentence.subject.chain.parent"],
         "input": {"bs": [{"id": "b1", "n": 1, "ks": [1], "kids": [{"id": "k1", "items": [{"n": 1, "v": 1, "b": {"n": 9, "ks": [1, 1, 1]}}, {"n": 1, "v": 1, "b": {"n": 9, "ks": [1, 1, 1]}}, {"n": 3, "v": 5, "b": {"n": 9, "ks": [1, 1, 1]}}]}]}]},
         "results": [
           {

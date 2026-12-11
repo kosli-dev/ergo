@@ -1640,7 +1640,7 @@
     "cases": [
       {
         "description": "goes right after every on a from line, without distinct or named by each of, and after every, some, count of or sum of elsewhere, never with distinct",
-        "rules": ["sentence.subject.member"],
+        "rules": ["sentence.subject.member.place", "sentence.subject.member.elsewhere", "sentence.subject.every.keys"],
         "input": {},
         "compliant": false,
         "results": [
@@ -1834,7 +1834,7 @@
     "cases": [
       {
         "description": "says each of its three problems: distinct with member of, distinct without every and member of without every",
-        "rules": ["sentence.subject.member", "problems.all_said"],
+        "rules": ["problems.all_said", "sentence.subject.member.place", "sentence.distinct.place"],
         "input": {"records": [{"evidence": {"a": {"status": "ok"}}}]},
         "requirements": {"g": {"status": "not_met"}},
         "results": [
@@ -1898,7 +1898,8 @@
         "description": "lists each member that fails, named by its key",
         "rules": [
           "walk.member",
-          "message.items"
+          "message.items",
+          "sentence.subject.member.elsewhere"
         ],
         "input": {
           "things": [
@@ -2976,7 +2977,8 @@
       {
         "description": "counts the members that pass the whose",
         "rules": [
-          "tally.member"
+          "tally.member",
+          "sentence.subject.member.elsewhere"
         ],
         "input": {
           "things": [
@@ -3645,7 +3647,8 @@
         "rules": [
           "walk.member",
           "message.items",
-          "row.parts"
+          "row.parts",
+          "sentence.subject.member.elsewhere"
         ],
         "input": {
           "things": [

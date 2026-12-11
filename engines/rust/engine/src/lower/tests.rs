@@ -147,6 +147,20 @@ fn a_named_by_key_after_a_for_alias_in_front_of_a_list_reads_the_item() {
 }
 
 #[test]
+fn a_sort_key_named_like_a_part_or_a_parent_is_a_field_of_the_item() {
+    let item = scope().in_item();
+    for (text, first) in [("cov.s", "cov"), ("artifact.s", "artifact")] {
+        let written = path(text);
+        let p = item
+            .item_scope_for_sort_key(&written)
+            .path(&item.sort_key_path(&written))
+            .unwrap();
+        assert_eq!(p.start, Start::Own, "{text}");
+        assert_eq!(p.steps, [key(first), key("s")], "{text}");
+    }
+}
+
+#[test]
 fn a_for_alias_starts_at_the_alias() {
     let p = lowered(&scope(), "pr.author");
     assert_eq!(p.start, Start::Alias("pr".into()));
@@ -417,6 +431,34 @@ fn a_count_on_the_left_of_a_from_condition_never_reads_a_parent() {
     let paths = found.paths();
     assert_eq!(paths[0].start, Start::Own);
     assert_eq!(paths[0].steps, [key("artifact"), key("xs")]);
+}
+
+#[test]
+fn both_paths_of_an_elapsed_time_on_the_left_of_a_whose_are_fields_of_the_item_whatever_their_first_name()
+ {
+    for (text, first) in [
+        ("days elapsed from artifact.t to t is at most 1", "artifact"),
+        ("days elapsed from s to artifact.u is at most 1", "artifact"),
+        ("days elapsed from cov.t to t is at most 1", "cov"),
+        ("days elapsed from pr.t to t is at most 1", "pr"),
+    ] {
+        let Ok(Check::Tally(found)) = lower_condition(&condition(text), &scope().in_item()) else {
+            panic!("not a tally: {text}");
+        };
+        let paths = found.paths();
+        assert!(
+            paths
+                .iter()
+                .all(|p| matches!(p.start, Start::Own | Start::Subject)),
+            "{text}: {paths:?}"
+        );
+        assert!(
+            paths
+                .iter()
+                .any(|p| p.start == Start::Own && p.steps.first() == Some(&key(first))),
+            "{text}: {paths:?}"
+        );
+    }
 }
 
 #[test]
