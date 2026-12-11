@@ -17038,6 +17038,7 @@
       {
         "description": "reads the parent through its part, not a field of the child called x y",
         "rules": ["sentence.subject.chain", "sentence.subject.quoted", "parts.chain", "sentence.subject.chain.parent"],
+        "shown": ["parts.chain"],
         "input": {
           "things": [
             {

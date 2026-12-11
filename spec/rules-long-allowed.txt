@@ -7,7 +7,6 @@ for.roots
 name.dot
 name.index
 name.ref_step
-parts.written_wrong
 policy.no_requirements
 policy.old_fields
 policy.unknown_fields
