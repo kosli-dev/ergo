@@ -473,6 +473,7 @@ Every rule needs a case, apart from the ones listed here. The `sentence` rules h
 - `outcome.ids.reading`
 - `outcome.match`
 - `outcome.match.row`
+- `outcome.match.no_row`
 - `outcome.coverage`
 - `outcome.policy_wrong`
 - `outcome.missing`

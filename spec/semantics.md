@@ -1973,6 +1973,8 @@ When several rows share that check, subject type and id, and the same ids after 
 
 An id that is a number MUST match an id that is a number of the same value, however either is written, and never a string. Any other id matches an equal JSON value, and the ids after `in` match the same way.
 
+**[outcome.match.no_row]** When a check line names a row the report doesn't have, and the `$min_subjects` row of the line's subject in the heading's requirement failed, the runner SHOULD say so with that row's message, like `the report has no row for loan L1 and due_date_set in due, because $min_subjects fails: loan is missing`. For a child subject, that row is one whose `in` names some or all of the subjects the line names after `in`, with the same ids, or one with no `in` ([subjects.chain.count](#requirements)). A line for `$min_subjects` itself only says that the row is missing. When the subject's definition has no `from`, so that it reads the input's field named like the subject ([subjects.no_from](#requirements)), the runner SHOULD add a hint that says so and that `from` names the list its subjects are in, once for the example. The report doesn't change: the advice is the runner's, not the row's ([message.row](#messages)).
+
 **[outcome.coverage]** Each line covers a part of the report, and every row that failed inside what the lines cover MUST be named by a `fails` line. Outside what the lines cover, nothing is checked.
 
 | Line                                           | Covers                         |
