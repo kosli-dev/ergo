@@ -2,7 +2,7 @@
 
 These are the helper scripts that `AGENTS.md` points to. Each `_test.sh` file tests the script of the same name.
 
-`spec/check_rules_test.py` tests the length and example-value check of `spec/check_rules.py` and its allow-list, `spec/rule_examples_test.py` tests `spec/rule_examples.py`, which writes the examples under each rule of the spec from the cases marked `"shown": [rules]`, and `checks.sh` and CI run `python3 spec/rule_examples.py --check`; `spec/README.md` explains both.
+`spec/check_rules_test.py` tests the length and example-value check and the format check of `spec/check_rules.py` and their allow-lists, `spec/rule_examples_test.py` tests `spec/rule_examples.py`, which writes the examples under each rule of the spec from the cases marked `"shown": [rules]`, and `checks.sh` and CI run `python3 spec/rule_examples.py --check`; `spec/README.md` explains both.
 
 `.github/dump-diff_test.sh` tests `.github/dump-diff.sh`, which lists the files that differ between two folders.
 
