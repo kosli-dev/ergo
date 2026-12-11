@@ -49,7 +49,7 @@ Follows from:
 - [sentence.path.string](#paths): how keys are written in a path.
 - [parts.written_wrong](#parts): what a path written another way gives.
 
-**[parts.alias]** An alias MUST be a bare word that starts with an ASCII letter or `_` and goes on with ASCII letters, digits, `_` or `-`, and that isn't a word of the grammar, `params` or `input`, or the part is written wrong with `invalid alias`. A name always means one thing, so a part's alias MUST NOT be named like:
+**[parts.alias]** An alias MUST be a bare word that starts with an ASCII letter or `_` and goes on with ASCII letters, digits, `_` or `-`, and that isn't a word of the grammar, `params` or `input`, or the part is written wrong with `invalid alias`, or as [names.dollar](semantics.md#requirements) says when the alias starts with `$`. A name always means one thing, so a part's alias MUST NOT be named like:
 
 - a subject of the policy, its own, its parent or any other, which is written wrong with `<alias> can't be an alias: it's a subject's name`.
 - a part of a parent or grandparent subject, or a part the subject keeps from a subject it narrows, which is written wrong with `<alias> can't be an alias: it's a part of <subject>`. The problem MUST name each subject that declares the part, and put a name that isn't a bare word in double quotes.
@@ -59,7 +59,7 @@ A `for` alias in a check follows the same rule.
 Follows from:
 
 - [sentence.words](#words-a-field-cant-be-called): the words of the grammar.
-- [names.dollar](semantics.md#requirements): an alias that starts with `$` is written wrong with its own problem.
+- [names.dollar](semantics.md#requirements): the problem of a name that starts with `$`.
 - [sentence.for.alias](#the-for-line): the same rule for a `for` alias.
 
 **[parts.written_wrong]** A part written wrong MUST make its subject written wrong, so the `$well_formed` row of every requirement that uses the subject fails. The row MUST list each problem under the part's alias, like `subjects.<subject>.has.<alias>`, or under `subjects.<subject>.has` when `has` isn't an object:
