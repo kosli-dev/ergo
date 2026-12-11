@@ -2237,7 +2237,7 @@ for `prod: environment is "prod`. `x is not null` is written wrong too, because 
 Ergo doesn't run every sentence the spec describes yet. These are written wrong for now, with `isn't supported yet` in the `$well_formed` row: `last of` and `item <n> from last of` anywhere but at the start of a `for` item, a `sum of` or a `plus` in the `whose` of a `count of` or a `sum of`, a `plus` in the phrase of an `every` or `some`, and an elapsed time after `every` or `some` or in a `from` line. So `last_signed: last of commits.signed is true` gives:
 
 ```json
-{"name": "checks.last_signed", "value": [""last of" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""], "locations": []}
+{"name": "checks.last_signed", "value": ["\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""], "locations": []}
 ```
 
 Pick the item on a `for` line instead, as the message says.

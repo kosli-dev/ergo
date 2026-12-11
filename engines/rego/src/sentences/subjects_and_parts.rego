@@ -733,7 +733,7 @@ _p_in_clause(at) if "field_of_where" in at
 
 _p_named_by_message(name, subject) := concat("", ["named by ", name, ": ", name, " is the whole subject, so it can't name a key"]) if name == subject
 
-_p_named_by_message(name, subject) := concat("", ["named by ", name, " reads a part, which isn't supported yet"]) if name != subject
+_p_named_by_message(name, subject) := concat("", [_quoted_text(concat("", ["named by ", name])), " reads a part, which isn't supported yet"]) if name != subject
 
 _p_named_by_problems(_, _, aliases, _) := set() if aliases == set()
 

@@ -301,7 +301,8 @@ impl Scope {
                     }
                     if self.parts.contains_key(name) {
                         return Err(vec![format!(
-                            "named by {name} reads a part, which isn't supported yet"
+                            "{} reads a part, which isn't supported yet",
+                            crate::ops::message::quoted(&format!("named by {name}"))
                         )]);
                     }
                     if self.for_aliases.contains(name) || self.parents.contains_key(name) {
