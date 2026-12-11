@@ -1383,6 +1383,13 @@ impl Reading {
                 if let Some(subject) = policy.subject(&used) {
                     merge_problems(&mut problems, &subject.problems);
                 }
+                if let Relation::Narrows(parent) | Relation::Child(parent) =
+                    &self.infos[&used].relation
+                    && !self.infos.contains_key(parent)
+                    && let Some(subject) = policy.subject(parent)
+                {
+                    merge_problems(&mut problems, &subject.problems);
+                }
             }
         }
         problems
