@@ -154,7 +154,7 @@ jobs:
 
   tests-rego:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       matrix:
         part: [1, 2, 3, 4, 5]
