@@ -206,6 +206,8 @@ const policy = await loadPolicy(wasm, { initial: 16 }, { "time.parse_rfc3339_ns"
 
 The module needs about 330 KB of memory before it starts, for the data `ergo.rego` compiles to. `@open-policy-agent/opa-wasm` gives a module 5 pages of 64 KB, 320 KB, when `loadPolicy` gets no memory argument, and that is too little: loading fails before anything is evaluated, with an error like `WebAssembly.instantiate(): data segment 4 is out of bounds`. Give it more, as the example above does with `{ initial: 16 }` (1 MB), which leaves room. The number can change between releases.
 
+A policy that reads the patterns of `matches` or `does not match` from the data can stop the Wasm module. OPA's Wasm runtime keeps 100 compiled patterns, and once that cache is full it can free a pattern that is still in use. With about 120 subjects that each hold a different pattern, the evaluation stops with `memory access out of bounds` and gives no report, never a wrong one. With 50 subjects it works. Native OPA isn't affected. If your policy reads such patterns from data, test it under Wasm with as many different patterns as the real data has. See [spec/OPEN.md](spec/OPEN.md#many-different-patterns-under-wasm).
+
 ## A sentence that doesn't parse
 
 A sentence that `ergo.rego` can't read gives `doesn't parse` in the `$well_formed` row, like `checks.approved: doesn't parse`, and nothing more. A host that runs only OPA sees that and no column.
