@@ -101,12 +101,9 @@ impl Failure {
         }
     }
 
-    /// The exit code: 3 when, with `--fail`, the policy is written wrong, and 2 for a wrong command line, a bad file and output that can't be written alike.
+    /// The exit code: always 2, for a wrong command line, a bad file, a policy written wrong and output that can't be written alike.
     pub fn code(&self) -> i32 {
-        match self {
-            Failure::WrittenWrong(_) => 3,
-            _ => 2,
-        }
+        2
     }
 }
 
@@ -178,8 +175,8 @@ Exit codes:
   1  with --fail, a check failed; with test, an example failed, a check is
      missing or a change made a finding
   2  the command line is wrong, a file can't be read, the output couldn't be written,
-     or, with test, the policy or its examples are written wrong
-  3  with --fail, the policy is written wrong or has no requirements
+     or the policy is written wrong or has no requirements (with --fail), or, with
+     test, the policy or its examples are written wrong
 ";
 
 /// The usage text, with `->` in place of the therefore sign unless the locale in `terminal` names UTF-8.
@@ -207,11 +204,11 @@ pub fn error_line(message: &str) -> String {
 pub enum Outcome {
     /// Text for stdout, exit code 0.
     Print(String),
-    /// Text for stdout, then a non-zero exit code: 1 when a check failed and 3 when the policy is written wrong or has no requirements.
+    /// Text for stdout, then a non-zero exit code: 1 when a check failed and 2 when the policy is written wrong or has no requirements.
     PrintAndFail(String, u8),
 }
 
-/// The exit code `--fail` gives a report: 3 when a `$well_formed` row failed or no check ran, 0 when it's compliant, and 1 otherwise.
+/// The exit code `--fail` gives a report: 2 when a `$well_formed` row failed or no check ran, 0 when it's compliant, and 1 otherwise.
 pub fn fail_code(report: &serde_json::Value) -> u8 {
     let written_wrong = report["results"].as_array().is_none_or(|rows| {
         rows.is_empty()
@@ -220,7 +217,7 @@ pub fn fail_code(report: &serde_json::Value) -> u8 {
                 .any(|row| row["check"] == "$well_formed" && row["passed"] != true)
     });
     if written_wrong {
-        3
+        2
     } else if report["compliant"] == true {
         0
     } else {
@@ -513,7 +510,7 @@ pub fn run_with(
     let text = match (options.command, options.format) {
         (_, Format::Outcome) => outcome::yaml(&outcome::of(&report, &policy).map_err(
             |problem| match code {
-                3 => Failure::WrittenWrong(format!(
+                2 => Failure::WrittenWrong(format!(
                     "{} is written wrong, so the report can't be shown as an outcome: {problem}",
                     files::name("policy", &options.policy)
                 )),
