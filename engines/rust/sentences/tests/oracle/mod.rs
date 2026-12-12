@@ -32,6 +32,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("amount whose n is 1", "amount whose n is 1"),
     ("distinct account.entries", "distinct account.entries"),
     ("distinct loan.lines", "distinct loan.lines"),
+    ("distinct xs", "distinct xs"),
+    ("member of ms", "member of ms"),
     ("jobs", "jobs"),
     ("licenses", "licenses"),
     ("licenses that is \"MIT\"", "licenses that is \"MIT\""),
@@ -2272,6 +2274,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every s.items whose t is 1 and whose t is 1",
     ),
     ("every s.mids", "every s.mids"),
+    ("every ss", "every ss"),
     ("every suite.items", "every suite.items"),
     (
         "every suites named by $params.group",
@@ -2347,6 +2350,10 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every t.rs whose v equals t.m named by $input.k",
     ),
     ("m named by $params.k", "m named by $params.k"),
+    (
+        "ms named by each of $params.ks",
+        "ms named by each of $params.ks",
+    ),
     (
         "things whose x is at least $params.min",
         "things whose x is at least $params.min",
@@ -3554,6 +3561,10 @@ pub const PATH_ERRORS: &[&str] = &[
     "empty",
     "environment is",
     "every x",
+    "distinct id",
+    "distinct xs",
+    "member of ms",
+    "member of id",
     "item 0 of x",
     "x $a",
     "x named by each of $params.k",

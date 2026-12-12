@@ -1243,7 +1243,7 @@ _tagging_of(req) if {
 
 _tagged(inputs, _, req, _) := inputs if not _tagging(req)
 
-_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | some p in parts; _mentions(_tag_source(i, check), p.patterns)}) | some i in inputs] if {
+_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | some p in parts; _mentions(_tag_source(i, check), p.tokens)}) | some i in inputs] if {
 	_tagging(req)
 	parts := _check_parts(check, req)
 }
@@ -1255,14 +1255,14 @@ _tagged_input(i, matches) := object.union(i, {"part": tag}) if {
 
 _tagged_input(i, matches) := i if count(matches) != 1
 
-_check_parts(check, req) := [{"patterns": _check_patterns(m, ms, steps), "name": _tag_name(m), "ms": ms, "steps": steps, "read": read} |
+_check_parts(check, req) := [{"tokens": _check_tokens(m, ms, steps), "name": _tag_name(m), "ms": ms, "steps": steps, "read": read} |
 	some ms in {x[0] | walk(check, [_, x]); is_array(x); _part_start(x)}
 	m := json.unmarshal(substring(ms, 1, -1))
 	read := data.ergo_subject_sentences.parts[_marker_owner(req, m)][m.alias]
 	steps := read.from.path
 ]
 
-_check_patterns(m, ms, steps) := [_mention_pattern(_steps_name([_p_marker(m.alias, m.n, m.of, false)])), _mention_pattern(_steps_name([ms])), _mention_pattern(_steps_name(array.concat([_p_marker(m.alias, -1, m.of, m.old)], steps)))]
+_check_tokens(m, ms, steps) := [_steps_name([_p_marker(m.alias, m.n, m.of, false)]), _steps_name([ms]), _steps_name(array.concat([_p_marker(m.alias, -1, m.of, m.old)], steps))]
 
 _marker_owner(req, m) := req.subject if m.of == null
 
@@ -1295,11 +1295,31 @@ _value_source(name) := substring(name, 0, min(cuts)) if {
 	count(cuts) > 0
 } else := name
 
-_mentions(name, patterns) if {
-	some pattern in patterns
-	regex.match(pattern, replace(name, "[]", ""))
+_mentions(name, tokens) if {
+	text := replace(name, "[]", "")
+	some token in tokens
+	_mentions_token(text, replace(token, "[]", ""))
 }
 
-_mention_pattern(token) := concat("", [`(^|[^A-Za-z0-9_."$-])`, _quoted(replace(token, "[]", "")), `($|[^A-Za-z0-9_-])`])
+_mentions_token(text, token) if {
+	contains(text, token)
+	size := count(token)
+	some i in numbers.range(0, count(text) - size)
+	substring(text, i, size) == token
+	_mention_opens(text, i)
+	_mention_closes(text, i + size)
+}
 
-_quoted(text) := strings.replace_n({`\`: `\\`, ".": `\.`, "+": `\+`, "*": `\*`, "?": `\?`, "(": `\(`, ")": `\)`, "|": `\|`, "[": `\[`, "]": `\]`, "{": `\{`, "}": `\}`, "^": `\^`, "$": `\$`}, text)
+_mention_opens(_, 0)
+
+_mention_opens(text, i) if {
+	i > 0
+	not contains(`ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_."$-`, substring(text, i - 1, 1))
+}
+
+_mention_closes(text, i) if i == count(text)
+
+_mention_closes(text, i) if {
+	i < count(text)
+	not contains(`ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-`, substring(text, i, 1))
+}

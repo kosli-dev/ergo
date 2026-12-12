@@ -42,7 +42,7 @@ Follows from:
 - [report.subjects.parts](semantics.md#statuses): the report shows each part's `from` and `identified_by`.
 - [parts.tag](semantics.md#parts): the inputs read through a part are tagged with the id its `identified_by` leads to.
 
-**[parts.path]** A part's path is written as a path in a `from` line is: keys joined by `.`, keys in double quotes, positions, and `named by` a key of `$params` or `$input`. It is a path inside the subject, so a path that starts at `$params` or `$input`, or has `whose` or `named by each of`, MUST make the part written wrong, as [parts.written_wrong](#parts) says. A part is as often a path to one value as to a whole attestation.
+**[parts.path]** A part's path is written as a path in a `from` line is: keys joined by `.`, keys in double quotes, positions, and `named by` a key of `$params` or `$input`. It is a path inside the subject, so a path that starts at `$params` or `$input`, or has `every`, `distinct`, `member of`, `that`, `some`, `sum of`, `count of`, `whose` or `named by each of`, MUST make the part written wrong, as [parts.written_wrong](#parts) says. A part is as often a path to one value as to a whole attestation.
 
 Follows from:
 

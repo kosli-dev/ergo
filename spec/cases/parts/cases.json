@@ -13142,6 +13142,118 @@
     ]
   },
   {
+    "description": "a part written with distinct or member of before its path",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "s": {
+          "from": "ss",
+          "identified_by": "id",
+          "has": {
+            "d": "distinct xs",
+            "m": "member of ms",
+            "k": {
+              "from": "xs",
+              "identified_by": "distinct id"
+            }
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "s",
+          "checks": {
+            "c": "count of d is 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails $well_formed, because a part's path is only keys, positions and named by",
+        "rules": ["parts.path", "parts.written_wrong"],
+        "input": {
+          "ss": [
+            {
+              "id": "a",
+              "xs": [1, 1, 2],
+              "ms": {"k": 1}
+            }
+          ]
+        },
+        "report": {
+          "subjects": {
+            "s": {
+              "description": "",
+              "from": "ss",
+              "identified_by": "id",
+              "parts": {
+                "d": {
+                  "from": "<invalid from>",
+                  "identified_by": null
+                },
+                "k": {
+                  "from": "xs",
+                  "identified_by": "<invalid identified_by>"
+                },
+                "m": {
+                  "from": "<invalid from>",
+                  "identified_by": null
+                }
+              }
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.has.d",
+                "value": [
+                  "from: a part is a path: \"whose\" and \"named by each of\" can't go in it"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.has.k",
+                "value": [
+                  "identified_by: a part is a path: \"whose\" and \"named by each of\" can't go in it"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.has.m",
+                "value": [
+                  "from: a part is a path: \"whose\" and \"named by each of\" can't go in it"
+                ]
+              }
+            ],
+            "message": "subjects.s.has.d: from: a part is a path: \"whose\" and \"named by each of\" can't go in it; subjects.s.has.k: identified_by: a part is a path: \"whose\" and \"named by each of\" can't go in it; subjects.s.has.m: from: a part is a path: \"whose\" and \"named by each of\" can't go in it",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "checks whose names need quoting in the report",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"$x\ty": "id exists", "$x y": "id exists", "$x\"y": "id exists", "$x": "id exists", "$a-b": "id exists"}}}},
     "cases": [
