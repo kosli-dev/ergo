@@ -6,6 +6,7 @@
       {
         "description": "a passed row has no message",
         "rules": ["message.row"],
+        "shown": ["message.row"],
         "input": {"things": [{"id": "t1", "x": 3}]},
         "results": [
           {
@@ -32,6 +33,7 @@
       {
         "description": "a failed row names the value it found, not the one it wanted",
         "rules": ["message.row", "message.value"],
+        "shown": ["message.row", "message.value"],
         "input": {"things": [{"id": "t1", "x": 4}]},
         "results": [
           {
@@ -182,6 +184,7 @@
       {
         "description": "a field of another type says which kind it isn't",
         "rules": ["message.cause"],
+        "shown": ["message.cause"],
         "input": {"things": [{"id": "t1", "x": "3"}]},
         "results": [
           {
@@ -232,6 +235,7 @@
       {
         "description": "a subject that isn't an object says so",
         "rules": ["message.cause"],
+        "shown": ["message.cause"],
         "input": {"things": ["t1"]},
         "results": [
           {
@@ -288,6 +292,7 @@
       {
         "description": "both values are named",
         "rules": ["message.value"],
+        "shown": ["message.value"],
         "input": {"things": [{"id": "t1", "approver": "ana", "author": "ana"}]},
         "results": [
           {
@@ -1748,6 +1753,7 @@
       {
         "description": "items that tie are named",
         "rules": ["message.cause"],
+        "shown": ["message.cause"],
         "input": {"things": [{"id": "t1", "commits": [{"ts": 1, "ok": true}, {"ts": 1, "ok": true}]}]},
         "results": [
           {
@@ -1916,6 +1922,7 @@
       {
         "description": "a time later than the deadline names both times",
         "rules": ["message.value"],
+        "shown": ["message.value"],
         "input": {"things": [{"id": "t", "opened": "2026-10-02T10:00:00Z"}]},
         "results": [
           {
@@ -3787,6 +3794,7 @@
       {
         "description": "one step before the part",
         "rules": ["message.part"],
+        "shown": ["message.part"],
         "input": {"things": [{"id": "t", "reports": "none"}]},
         "results": [
           {
@@ -3845,6 +3853,7 @@
       {
         "description": "a part that is reached but can't take the next step is named as the value",
         "rules": ["message.part"],
+        "shown": ["message.part"],
         "input": {"things": [{"id": "t", "reports": {"coverage": "x"}}]},
         "results": [
           {
@@ -3973,6 +3982,7 @@
       {
         "description": "the part is named, and the kind is a list or an object",
         "rules": ["message.part"],
+        "shown": ["message.part"],
         "input": {"things": [{"id": "t", "reports": "none"}]},
         "results": [
           {
