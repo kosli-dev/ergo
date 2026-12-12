@@ -1901,7 +1901,7 @@
           "message.items",
           "sentence.subject.member.elsewhere"
         ],
-        "shown": ["walk.member"],
+        "shown": ["walk.member", "sentence.subject.member.elsewhere"],
         "input": {
           "things": [
             {

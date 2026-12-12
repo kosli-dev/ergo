@@ -20,6 +20,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("every distinct licenses", "every distinct licenses"),
     ("every distinct tops", "every distinct tops"),
     ("every member of flags", "every member of flags"),
+    ("every member of member", "every member of member"),
+    ("every member.x", "every member.x"),
     (
         "every member of record.evidence",
         "every member of record.evidence",

@@ -4205,6 +4205,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("id exists", "id exists", &[], &[]),
+    ("id is \"a\"", "id is \"a\"", &[], &[]),
     ("input is 1", "input is 1", &[], &[]),
     ("it contains y", "it contains y", &[], &[]),
     ("it does not equal y", "it does not equal y", &[], &[]),
@@ -15830,6 +15831,24 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "some l does not contain all of \"a\"",
         &[
             "\"does not contain all of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+        ],
+    ),
+    (
+        "every l contains \"a\"",
+        &[
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+        ],
+    ),
+    (
+        "some l contains all of \"a\"",
+        &[
+            "\"contains all of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+        ],
+    ),
+    (
+        "every l contains none of \"a\"",
+        &[
+            "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     (

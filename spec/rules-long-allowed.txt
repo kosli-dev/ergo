@@ -16,7 +16,6 @@ sentence.derived.elapsed
 sentence.derived.sum
 sentence.distinct.place
 sentence.ends
-sentence.every.walk
 sentence.flat
 sentence.for.pick
 sentence.for.scope
@@ -33,7 +32,6 @@ sentence.resolve.dot
 sentence.resolve.focus
 sentence.resolve.root
 sentence.value.scalar
-sentence.walk.steps
 sentence.words
 sentence.written_wrong.self
 sentence.written_wrong.slot
