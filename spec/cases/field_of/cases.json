@@ -27,7 +27,8 @@
           "walk.kept"
         ],
         "shown": [
-          "walk.kept"
+          "walk.kept",
+          "sentence.of.kept"
         ],
         "input": {
           "builds": [
@@ -938,6 +939,7 @@
         "rules": [
           "sentence.of.dot"
         ],
+        "shown": ["sentence.of.dot"],
         "input": {
           "builds": [
             {
@@ -4441,7 +4443,7 @@
           "sentence.resolve.clause",
           "walk.items"
         ],
-        "shown": ["walk.items"],
+        "shown": ["walk.items", "sentence.resolve.clause"],
         "input": {
           "builds": [
             {
@@ -8137,7 +8139,8 @@
           "walk.kept",
           "walk.lists",
           "walk.every"
-        ]
+        ],
+        "shown": ["sentence.of.kept"]
       },
       {
         "description": "a commit whose sha is null",
@@ -9652,7 +9655,8 @@
           "walk.kept",
           "walk.lists",
           "walk.every"
-        ]
+        ],
+        "shown": ["sentence.of.form"]
       },
       {
         "description": "commits is text in the only kept pull request",
@@ -22645,7 +22649,8 @@
           "sentence.of.kept",
           "walk.kept",
           "walk.every"
-        ]
+        ],
+        "shown": ["sentence.of.that"]
       },
       {
         "description": "the test the whose leaves out has a status that is null, and isn't read",
@@ -26754,7 +26759,8 @@
           "location.each",
           "tally.distinct",
           "walk.distinct"
-        ]
+        ],
+        "shown": ["sentence.of.form"]
       }
     ]
   },
@@ -27708,7 +27714,8 @@
           "tally.inputs",
           "walk.kept",
           "location.each"
-        ]
+        ],
+        "shown": ["sentence.of.form"]
       },
       {
         "description": "nothing kept: a sum over no item is 0",
@@ -30608,7 +30615,7 @@
           "message.items",
           "row.parts"
         ],
-        "shown": ["tally.count"]
+        "shown": ["tally.count", "sentence.of.dot"]
       }
     ]
   },

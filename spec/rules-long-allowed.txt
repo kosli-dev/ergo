@@ -22,17 +22,8 @@ sentence.for.pick
 sentence.for.scope
 sentence.grammar
 sentence.operand.followed_by
-sentence.path.argument
-sentence.path.start
-sentence.path.string
-sentence.path.subject
-sentence.path.subject.step
 sentence.phrase.ignoring
 sentence.print.written_wrong
-sentence.resolve.dot
-sentence.resolve.focus
-sentence.resolve.root
-sentence.value.scalar
 sentence.walk.steps
 sentence.words
 sentence.written_wrong.self
