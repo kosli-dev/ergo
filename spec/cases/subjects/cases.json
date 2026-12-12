@@ -9538,6 +9538,7 @@
           "unique_ids.keyed",
           "subjects.sentence.keys"
         ],
+        "shown": ["subjects.keyed.id", "subjects.sentence.keys"],
         "input": {
           "suites": {
             "a": {
@@ -9601,6 +9602,7 @@
           "subjects.keyed.id",
           "subjects.sentence"
         ],
+        "shown": ["subjects.keyed.id"],
         "input": {
           "suites": {
             "g": [
@@ -49302,6 +49304,132 @@
           }
         },
         "results": []
+      }
+    ]
+  },
+  {
+    "description": "subjects listed by named by each of whose values are of more than one type",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"scan": {"from": "scans named by each of $params.required"}}, "requirements": {"s": {"subject": "scan", "min_subjects": 0, "checks": {"c": "scan exists"}}}},
+    "params": {"required": ["sast", "sca"]},
+    "cases": [
+      {
+        "description": "fail min_subjects as unusable even with min_subjects 0, as the items of a list do, and are still listed and checked",
+        "rules": [
+          "subjects.one_type",
+          "subjects.sentence.keys"
+        ],
+        "input": {
+          "scans": {
+            "sast": {
+              "x": 1
+            },
+            "sca": "done"
+          }
+        },
+        "compliant": false,
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "scan"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/scans/sast",
+                  "/scans/sca"
+                ],
+                "name": "in-scope scan count",
+                "value": 2
+              }
+            ],
+            "message": "scans.sast is an object, scans.sca is text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "scan"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated scan ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "scan"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/scans/sast"
+                ],
+                "name": "scan",
+                "value": {
+                  "x": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "sast",
+              "type": "scan"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/scans/sca"
+                ],
+                "name": "scan",
+                "value": "done"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "sca",
+              "type": "scan"
+            }
+          }
+        ]
       }
     ]
   }

@@ -2262,69 +2262,197 @@ A policy has two sections. `subjects` defines each kind of subject once, and `re
 
 **[requirement.subject]** A requirement checks the subjects of the definition it names, with its own rows. Several requirements can name the same definition. A requirement that names none, or one that isn't in `subjects`, is written wrong, so its `$well_formed` row fails. The name of the definition is the `type` in each row's `subject`.
 
-**[subjects.from]** A subject definition's `from` is a path into the input. When it ends `found` on a list, each item is a subject, in list order, unless the path has more than one name ([subjects.from.list](#requirements)). When it ends `found` on an object, that object is the only subject, and when it ends on text, a number or true or false, that value is the only subject ([subjects.from.value](#requirements)).
+**[subjects.from]** A subject definition's `from` is a path into the input. For a line without `every` or `named by each of` that doesn't start at another subject's name, when its path has one name and ends `found` on a list, each item MUST be a subject, in list order, and when its path ends `found` on an object, that object MUST be the only subject. The other lines give their subjects as the rules this one follows from say.
 
-**[subjects.from.input]** With no steps, a `from` line reads the whole input, which may be a list. Steps that start with a position, like `$input[0]` or `first of $input`, read that list as `things[0]` reads a list in a field.
+Follows from:
 
-**[subjects.from.unreadable]** A path that ends missing or `null`, or that can't be read, gives no subjects, and the requirement's `$min_subjects` row fails with the path's outcome, `absent`, `null` or `unusable`. That holds even with `min_subjects: 0`, because that's what a typo in `from` looks like.
+- [subjects.from.list](#requirements): a path with more than one name that meets a list without `every`.
+- [subjects.from.value](#requirements): a path that ends at text, a number or true or false.
+- [subjects.every](#requirements): the subjects of a line with `every`.
+- [subjects.sentence.keys](#requirements): the subjects of a line with `named by each of`.
+- [subjects.sentence.narrow](#requirements), [subjects.chain](#requirements): the subjects of a line that starts at another subject's name.
 
-**[subjects.from.keys]** A `from` line with `named by each of` still makes a subject of each key when its path can't be read, as [subjects.sentence.keys.path](#requirements) says, unless it's a child subject whose parent isn't an object ([subjects.chain.not_an_object](#requirements)).
+**[subjects.from.input]** With no steps, a `from` line MUST read the whole input, so a list input gives each of its items as a subject when the line has no `named by each of`, as [subjects.from](#requirements) says. A position right after `$input`, in square brackets or with `first of`, MUST read the input's list as a position reads a list in a field.
 
-**[subjects.from.every]** A `from` line with `every` whose `named by` reads a param or an input value that can't be used reads no subjects the same way, and its requirement stays in the report.
+Follows from:
 
-**[subjects.from.names]** The names of a `from` line are `$input`, the name of another subject it starts at, each field, and each key a `named by` reads.
+- [sentence.path.index](syntax.md#paths): how a position reads a list.
+- [subjects.from.value.input](#requirements): a whole input that is text, a number or true or false.
 
-**[subjects.from.names.dot]** A dot in front of the first name isn't a name, so `.deployments` is one name, like `deployments`. A position, like an index in square brackets or `first of`, isn't one either, because it picks one item.
+**[subjects.from.unreadable]** A `from` path that ends missing or `null`, or that can't be read, MUST give no subjects, apart from the keys of [subjects.from.keys](#requirements), and the requirement's `$min_subjects` row MUST fail with the path's outcome, `absent`, `null` or `unusable`, even with `min_subjects: 0`, because that is what a typo in `from` looks like.
 
-**[subjects.from.names.count]** The path `deployments` has one name, and `$input.deployments`, `build.tests`, `build named by $params.k` and `builds[0].tests` have two.
+Follows from:
 
-**[subjects.from.list]** A `from` line with more than one name and no `every` meets a list when a name along it, or the value it starts at when that is `$input` or another subject, holds a list and isn't followed by a position, or when it ends at a list. Then it gives no subjects, and `$min_subjects` fails as `unusable`, even with `min_subjects: 0`, with a message that names the list and the fix: `trails is a list: write every trails.r.prs to read each item`. When the list is the parent subject itself, it fails as `not_an_object`, as [subjects.chain.not_an_object](#requirements) says, with the same message, like `batch is a list: write every batch.owner to read each item`. The data decides whether a value is a list, so the line isn't written wrong. A list read through a position, like `builds[0].tests[0]`, isn't met.
+- [path.absent](#reading-a-path), [path.null](#reading-a-path), [path.unusable](#reading-a-path): the outcome a path ends with.
 
-**[subjects.from.value]** A `from` line that ends at text, a number or true or false gives that value as one subject, whatever the number of names, and a check reads it by the subject's name.
+**[subjects.from.keys]** A `from` line with `named by each of` MUST still make a subject of each key when its path can't be read, unless the line is a child subject whose parent isn't an object.
 
-**[subjects.from.value.input]** A `from` line that reads the whole input, when the input is itself text, a number or true or false, still gives no subject and fails `$min_subjects` as `unusable`.
+Follows from:
 
-**[subjects.one_type]** Every subject a `from` line gives must be of the same type: an object, a list, text, a number or true or false, so `1` and `1.5` are both numbers. An item that is `null` is still a subject and has no type here. When the types differ, `$min_subjects` fails as `unusable`, even with `min_subjects: 0`, and its message names the first value of each type, like `item 1 of builds: version is text, item 2 of builds: version is an object`, and `item 1 of xs[0] is text, item 2 of xs[0] is an object` for `from: xs[0]`, with the path as written. Its `failures` has an `item` entry for each value it names ([subjects.failed_items](#requirements)). The subjects are still listed and checked. A child subject's subjects are counted per parent, so the types only have to match within each parent.
+- [subjects.sentence.keys.path](#requirements): the keys stay subjects and `$min_subjects` fails.
+- [subjects.chain.not_an_object](#requirements): a child subject whose parent isn't an object.
 
-**[subjects.one_type.children]** A line whose subjects mix types still has its child subjects read one parent at a time, as [subjects.chain](#requirements) says: the failure shows on the `$min_subjects` row of the line that mixes them, and nowhere else.
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
-**[subjects.one_type.children.rows]** The requirements on a child subject of such a line get a `$min_subjects` row for each parent. A parent that is an object gets the row it would get anyway, and a parent that isn't an object fails its row as `not_an_object`, with a message that says what the parent is, and the child's own rows are kept.
+**[subjects.from.every]** A `from` line with `every` whose `named by` key, read from `$params` or `$input`, can't be used MUST give no subjects and fail `$min_subjects` with the key's outcome, as [subjects.from.unreadable](#requirements) says, and its requirement MUST stay in the report.
 
-**[subjects.failed_items]** A failing `$min_subjects` row whose message names items has an `item` entry in `failures` for each item it names, in list order, as [subjects.every.broken](#requirements) says. That holds for [subjects.one_type](#requirements), which names the first value of each type, and for [subjects.every.same](#requirements), which names each item where the name is a list and where it isn't.
+Follows from:
 
-**[subjects.failed_items.entry]** Each entry has `unusable` as its cause, the clause the message says about that item as its `message`, and the value it read as its input, with the outcome `usable`, because the value itself reads fine. A value that is itself an item of the list keeps its name in its `message`.
+- [path.ref_step](#reading-a-path): when a key can't be used, and the outcome it ends with.
+- [subjects.from.unreadable](#requirements): no subjects, and a failed `$min_subjects` row even with `min_subjects: 0`.
 
-**[subjects.failed_items.nested]** An item inside an item's list is an entry under that item's entry.
+**[subjects.from.names]** The names of a `from` line MUST be `$input` when the line starts there, the name of another subject it starts at, each field, and each key a `named by` reads, and nothing else.
 
-**[subjects.failed_items.once]** An item that both rules name has one entry, and a clause both rules give is said once, the first time ([message.join](#messages)).
+**[subjects.from.names.dot]** A dot in front of the first name MUST NOT count as a name, so a field written with a leading dot is one name, as it is without the dot. A position, like an index in square brackets or `first of`, MUST NOT count as a name either, because it picks one item.
 
-**[subjects.failed_items.empty]** Every failed `$min_subjects` row has `failures`, `[]` when it has no entries, whatever its `from` line, and a row that fails only for too few subjects too.
+**[subjects.from.names.count]** So a path of one field MUST have one name, and each of these MUST have two: `$input` and a field, two fields, another subject's name and a field, a field `named by` a key, and two fields with a position between them.
 
-**[subjects.failed_items.root]** A line without `every` walks nothing, so a path it can't read is no entry: the read is one of the row's `inputs` after the count, named as written, with its `outcome` and the `locations` where it stopped, and so is a key it reads with `named by` that can't be read.
+**[subjects.from.list]** A `from` line with more than one name and no `every` meets a list when a name along it holds a list and isn't followed by a position, when the value it starts at is a list and is `$input` or another subject, or when it ends at a list. Such a line MUST give no subjects, and `$min_subjects` MUST fail as `unusable`, even with `min_subjects: 0`, or as `not_an_object` when the list is the parent subject itself. The data decides whether a value is a list, so the line MUST NOT be written wrong. A list read through a position isn't met.
 
-**[subjects.no_from]** A subject definition without `from`, or with nothing at all, `null` in YAML, reads the input field named like the subject, as `from: <name>` would. So `artifact:` alone reads `artifact`. `from: $input` reads the whole input. Either way the subject needs `identified_by` ([ids.source](#ids)), so `artifact:` alone is written wrong.
+The message SHOULD name the list and the fix, as `<list> is a list: write every <path> to read each item`, where `<list>` names the list as [message.from](#messages) names the place a read stopped, and `<path>` is the line's path as written.
 
-**[subjects.sentence]** `from` is a string, read as a `from` line (see [sentence.subject.from](syntax.md#subjects)), and `identified_by` a string, read as a path. A `from` or an `identified_by` written any other way, like a list, is written wrong (see [policy.old_fields](syntax.md#policies)).
+Follows from:
 
-**[subjects.sentence.path]** A `from` line's path reads into the input, and `named by` reads a key the way a ref step does. A path that starts at `$input` reads into the input as one without it does, and `$input` alone reads the whole input. A path can't start at `$params`.
+- [subjects.from.names](#requirements): the names of a line.
+- [subjects.chain.not_an_object](#requirements): a parent subject that isn't an object.
 
-**[subjects.sentence.keys]** `named by each of` makes each key in the list a subject. Each key is a subject even when the object doesn't have it, with the object as its location, so a missing attestation fails its own checks instead of being skipped.
+**[subjects.from.value]** A `from` line without `every` that ends at text, a number or true or false MUST give that value as one subject, whatever the number of names, and a check MUST read it by the subject's name.
 
-**[subjects.sentence.keys.path]** When the path before `named by each of` doesn't end `found` on an object, each key is still a subject, unless it's a child subject whose parent isn't an object, as [subjects.chain.not_an_object](#requirements) says. `$min_subjects` fails with the path's outcome, or with `unusable` when it read something that isn't an object, a list included, so the requirement is never met, even when every check passes.
+Follows from:
 
-**[subjects.sentence.keys.list]** The list must be a list of strings, or there are no subjects and `$min_subjects` fails as `unusable`, as a ref that reads the wrong kind of value does ([value.ref](#values)), and as `absent` or `null` when the ref reads nothing.
+- [subjects.from.value.input](#requirements): a whole input that is text, a number or true or false gives no subject.
+- [subjects.every.broken.no_list](#requirements): a line with `every` that reads no list fails at such a value.
 
-**[subjects.sentence.keys.order]** The path is read before the list, left to right, so a ref in the path that is missing, `null` or not a string decides that cause, `absent`, `null` or `unusable`, whatever the list holds. Only when every ref in the path reads a string does the list decide.
+**[subjects.from.value.input]** A `from` line that reads the whole input, when the input is itself text, a number or true or false, MUST give no subject and fail `$min_subjects` as `unusable`, even with `min_subjects: 0`.
 
-**[subjects.sentence.whose]** The `whose` conditions of a `from` line are the subject's filters, in the order written, so the `$applies` row joins them with ` and ` in that order, each printed in the report's spelling.
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
-**[subjects.sentence.narrow]** A `from` line whose path is another subject's name and nothing more narrows that subject: its subjects are that subject's, kept when they pass that subject's filters and its own, and the `$applies` row prints the conditions of from lines along the chain outermost first. One that goes on into another subject is a chain, see [subjects.chain](#requirements).
+**[subjects.one_type]** All the subjects a `from` line gives MUST be of one type: an object, a list, text, a number or true or false, so a whole number and a decimal are both numbers. A subject that is `null` has no type here and is still a subject. When the types differ, `$min_subjects` MUST fail as `unusable`, even with `min_subjects: 0`, and the subjects MUST still be listed and checked. A child subject's subjects are counted per parent, so the types only have to match within each parent.
 
-**[subjects.sentence.position]** A position after the name, like `p[1]`, `first of p` or `item 2 of p`, is more than the name, so the line isn't narrowing: it is a child subject that reads that position inside each parent, as [subjects.chain.not_an_object](#requirements) says, and the position is never dropped.
+The message SHOULD name the first value of each type, in list order, each with what it is, joined with `, `, naming each value as [message.items](#messages) names an item, with the path as written, and `failures` SHOULD have an `item` entry for each value it names.
 
-**[subjects.sentence.loop]** A loop in that chain is named after `from`.
+Follows from:
 
-**[subjects.sentence.blank]** A `from` line that starts at a subject whose name is blank is written wrong, with the problem that the quoted name isn't a subject name, because no requirement can name that subject either. Such a line narrows nothing, for the same reason, though the report still lists that subject ([report.subjects.listed](#statuses)).
+- [subjects.failed_items](#requirements): the entries of the values the message names.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+**[subjects.one_type.children]** A line whose subjects mix types MUST still have its child subjects read one parent at a time, and the mix MUST fail only the `$min_subjects` row of the line that mixes them.
+
+Follows from:
+
+- [subjects.chain](#requirements): a child subject is read from each subject of its parent in turn.
+
+**[subjects.one_type.children.rows]** The requirements on a child subject of such a line MUST get a `$min_subjects` row for each parent. A parent that is an object MUST get the row it would get anyway, a parent that isn't one MUST fail its row as [subjects.chain.not_an_object](#requirements) says, apart from a list parent that the line reads with `every`, and the child's own rows MUST be kept. The message of a row that fails SHOULD say what the parent is.
+
+Follows from:
+
+- [subjects.every.child](#requirements): a parent that is a list, under a line with `every`.
+
+**[subjects.failed_items]** A failing `$min_subjects` row whose message names items SHOULD have an `item` entry in `failures` for each item it names, in list order: the first value of each type that [subjects.one_type](#requirements) names, and each item that [subjects.every.same](#requirements) names, where the name is a list and where it isn't.
+
+Follows from:
+
+- [subjects.every.broken.failures](#requirements): the entries of the `$min_subjects` row of a line with `every`.
+
+**[subjects.failed_items.entry]** Each entry SHOULD have `unusable` as its cause, the clause the message says about that item as its `message`, and the value it read as its input, with the outcome `usable`, because the value itself reads fine. When that value is the item itself, its `message` SHOULD keep the item's name.
+
+**[subjects.failed_items.nested]** An item inside an item's list SHOULD be an entry under that item's entry.
+
+**[subjects.failed_items.once]** An item that both [subjects.one_type](#requirements) and [subjects.every.same](#requirements) name SHOULD have one entry, and a clause both give SHOULD be said once, the first time.
+
+Follows from:
+
+- [message.join](#messages): a clause that repeats one before it is left out.
+
+**[subjects.failed_items.empty]** Every failed `$min_subjects` row SHOULD have `failures`, `[]` when it has no entries, whatever its `from` line, and a row that fails only for too few subjects too.
+
+**[subjects.failed_items.root]** A line without `every` walks nothing, so a path it can't read SHOULD NOT be an entry in `failures`. The read of that path MUST be one of the row's `inputs` after the count, named as written, with its `outcome` and the `locations` where it stopped, and so MUST the read of a key the line reads with `named by` that can't be read.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[subjects.no_from]** A subject definition without `from`, or with nothing at all, `null` in YAML, MUST read the input field named like the subject, as `from: <name>` would, and `from: $input` reads the whole input. Either way the subject needs `identified_by`, so a definition that is `null` MUST be written wrong.
+
+Follows from:
+
+- [ids.source](#ids): a subject that reads its own items and has no `identified_by` is written wrong.
+
+**[subjects.sentence]** `from` MUST be a string, read as a `from` line, and `identified_by` a string, read as a path or one of the forms. A `from` or an `identified_by` written any other way, like a list, a number or `null`, MUST be written wrong, with `not a string` under `subjects.<name>.from` or `subjects.<name>.identified_by`.
+
+Follows from:
+
+- [sentence.subject.from](syntax.md#subjects): how a `from` line is written.
+- [ids.forms](#ids): `its location`, `its position` and `its value`.
+- [policy.old_fields](syntax.md#policies): the fields of a subject definition.
+
+**[subjects.sentence.path]** A `from` line's path MUST read into the input, and `named by` MUST read a key as a ref step does. A path that starts at `$input` MUST read into the input as one without it does, and `$input` alone the whole input. A path that starts at `$params` MUST be written wrong, with `a from reads the input, so it can't start at $params` under `subjects.<name>.from`.
+
+Follows from:
+
+- [path.ref_step](#reading-a-path): how a key is read.
+
+**[subjects.sentence.keys]** `named by each of` MUST make each key in the list a subject. Each key MUST be a subject even when the object doesn't have it, with the object as its location, so a key the object lacks fails its own checks instead of being skipped.
+
+Follows from:
+
+- [location.start](#where-a-value-was-read): where a subject the object doesn't have points.
+
+<!-- examples: subjects.sentence.keys -->
+
+**Examples**
+
+| Check                                                        | Input                                                        | Result    |
+|--------------------------------------------------------------|--------------------------------------------------------------|-----------|
+| `from: suites named by each of $params.names`<br>`id exists` | `{"suites": {"a": {"id": 1}}}`<br>params: `{"names": ["a"]}` | satisfied |
+
+<!-- end examples -->
+
+**[subjects.sentence.keys.path]** When the path before `named by each of` doesn't end `found` on an object, each key MUST still be a subject, unless the line is a child subject whose parent isn't an object ([subjects.chain.not_an_object](#requirements)). `$min_subjects` MUST then fail with the path's outcome, or with `unusable` when it read something that isn't an object, a list included, even with `min_subjects: 0`, so the requirement is never met, even when every check passes.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
+
+**[subjects.sentence.keys.list]** When the list is read but isn't a list of strings, there MUST be no subjects, and `$min_subjects` MUST fail as `unusable`, even with `min_subjects: 0`. When the path of the list ends anything but `found`, `$min_subjects` MUST fail with that outcome, as a ref does.
+
+Follows from:
+
+- [value.ref](#values): a ref that ends anything but `found` fails the check with its outcome.
+- [subjects.keyed.list](#requirements): how the path of the list is read.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[subjects.sentence.keys.order]** The path MUST be read before the list, left to right, so a ref in the path that is missing, `null` or not a string MUST decide the cause, `absent`, `null` or `unusable`, whatever the list holds. Only when every ref in the path reads a string does the list decide.
+
+**[subjects.sentence.whose]** The `whose` conditions of a `from` line MUST be the subject's filters, and the expression of its `$applies` entry SHOULD join them with ` and `, in the order written, each printed in the report's spelling.
+
+Follows from:
+
+- [scope.filters](#scope): what a filter decides.
+
+**[subjects.sentence.narrow]** A `from` line whose path is another subject's name and nothing more narrows that subject: its subjects MUST be that subject's, kept when they pass that subject's filters and its own. The expression of its `$applies` entry SHOULD give the conditions of the `from` lines along the chain, outermost first.
+
+Follows from:
+
+- [subjects.chain](#requirements): a line that goes on into another subject.
+
+**[subjects.sentence.position]** A position right after another subject's name, in square brackets or with `first of` or `item N of`, is more than the name, so the line MUST NOT narrow that subject: it MUST make a child subject that reads that position inside each parent, and MUST NOT drop the position.
+
+Follows from:
+
+- [subjects.chain.not_an_object.position](#requirements): how a position after the parent's name is read.
+
+**[subjects.sentence.loop]** A `from` line whose chain of narrowed subjects comes back to its own subject MUST be written wrong, with its problem listed under `subjects.<name>.from`.
+
+Follows from:
+
+- [subjects.chain.loop](#requirements): the problem of a chain that comes back to a subject already in it.
+
+**[subjects.sentence.blank]** A `from` line that starts at a subject whose name is blank MUST be written wrong, with the problem that the quoted name isn't a subject name, because no requirement can name that subject either. Such a line MUST NOT narrow anything, for the same reason, though the report still lists that subject.
+
+Follows from:
+
+- [report.subjects.listed](#statuses): which subjects the report lists.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[subjects.narrow.id]** A subject that narrows another has the id of the one it narrows, so it can't have its own `identified_by`. One that does is written wrong, and `$well_formed` lists `not allowed on a subject that narrows another` under `subjects.<name>.identified_by`. That holds for `its location`, `its position` and `its value` too ([ids.source](#ids)). A policy that wants another id writes a second subject that reads the same path, with its own `identified_by`.
 
@@ -2432,35 +2560,100 @@ Follows from:
 
 **[subjects.every.member.id]** The id of a subject read with `every member of` is its key. When the subject has `identified_by`, the id is the value at that path inside the member instead, as for an item of a list ([subjects.id](#requirements)). So `every member of records.evidence` with `sign-off` in two records fails `$unique_ids` with `repeated evidence ids is ["sign-off"]`, and with `identified_by: attestation_id` the two have the ids `a-11` and `a-12`. A member whose `identified_by` is missing or `null` has no id and fails `$unique_ids` ([unique_ids](#requirements)). `its position` and `its location` replace the key as a field does, and the key is the last part of the position, as [ids.forms](#ids) says. `its value` is the member's own value.
 
-**[subjects.keyed.list_before]** A `from` line whose path meets a list before `named by each of`, like `build.test_runs named by each of $params.kinds` with `test_runs` a list, or `builds.test_runs` with `builds` a list, fails `$min_subjects` as `unusable`, as [subjects.sentence.keys.path](#requirements) says, and its keys are still subjects. The message names the list and points to a child subject: `build.test_runs is a list, but named by each of reads the keys of one object: make each item a subject and read the keys in it`. The list can be the value the line starts at, when that is `$input` or another subject: `$input named by each of $params.kinds` on a list input says `$input is a list, but …`. A parent subject that is a list fails as `not_an_object`, as [subjects.chain.not_an_object](#requirements) says, with the same message, like `artifact is a list, but …`. `every` can't go with `named by each of`, so the way to read the keys in each item is a child subject, like `test run` with `from: build.test_runs named by each of $params.kinds` and `build` read from `builds`.
+**[subjects.keyed.list_before]** A `from` line whose path meets a list before `named by each of`, at a name along it or at the value it starts at when that is `$input` or another subject, MUST fail `$min_subjects` as `unusable`, and its keys MUST still be subjects. A parent subject that is a list MUST fail as `not_an_object` instead, as [subjects.chain.not_an_object](#requirements) says. `every` can't go with `named by each of`, so the way to read the keys in each item is a child subject whose parent is read from the list.
 
-**[subjects.distinct]** A `from` line with `every distinct` makes one subject of the values at the end of its walk that are the same, as [walk.distinct](#every-and-some) says, before its conditions are read: the first one, in the order the walk reaches them, which also gives the subject its id ([ids.input](#ids)).
+The message SHOULD name the list and point to a child subject, as `<list> is a list, but named by each of reads the keys of one object: make each item a subject and read the keys in it`, where `<list>` names the list as [message.from](#messages) names the place a read stopped.
 
-**[subjects.distinct.locations]** Each location that a row of that subject, its `$applies` row or a row of one of its child and grandchild subjects reads through the subject, its parts or a child subject is listed once for each copy, in the walk's order.
+Follows from:
 
-**[subjects.distinct.input]** A path that starts at `$input` lists only the location it names, once.
+- [subjects.sentence.keys.path](#requirements): the keys stay subjects when the path doesn't end on an object.
+- [subjects.chain.not_an_object](#requirements): a parent subject that isn't an object, whose keys aren't subjects.
 
-**[subjects.distinct.copies]** `$min_subjects` lists the location of every copy, and `$unique_ids` the location of every copy's id, so subjects that share an id but differ in anything else are all kept and still fail it. Ergo never picks one of two pieces of evidence that disagree.
+**[subjects.distinct]** A `from` line with `every distinct` MUST make one subject of the values at the end of its walk that are the same, before its conditions are read: the first one, in the order the walk reaches them, which also gives the subject its id.
 
-**[subjects.distinct.expression]** The `$min_subjects` and `$unique_ids` expressions say `every distinct`, and so do those of a subject that narrows it ([subjects.every_narrowed](#requirements)).
+Follows from:
 
-**[subjects.keyed.list]** The list after `named by each of` is a list of keys read from `$params` or `$input`, like `$params.required_scans`. Its path is read as any path is and never walks a list, so a list on the way, like `$input.a` in `$input.a.k`, fails `$min_subjects` as `unusable`, and so does text, a number or true or false, with a message that names the value where the read stopped, and no subject is read.
+- [walk.distinct](#every-and-some): when two values are the same.
+- [ids.input](#ids): the id comes from the first copy.
 
-**[subjects.keyed.list.refs]** The `$refs` of `$min_subjects` and `$unique_ids` list the path as written, like `$input.a.k`, with the value `null`.
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
-**[subjects.keyed.list.start]** A path that starts anywhere else, like `artifact.keys`, `keys` or `.keys`, is written wrong, so a parent's field, or the parent itself, can't list the keys of its children.
+<!-- examples: subjects.distinct -->
 
-**[subjects.keyed.list.well_formed]** `$well_formed` lists `"named by each of" takes a list from $params or $input, so it can't start at a field or a subject` under `subjects.<name>.from`, and nothing is read from that path, so the subject has no other rows.
+**Examples**
 
-**[subjects.keyed.id]** A subject whose `from` line uses `named by each of` takes its key as its id, because the key is what names a subject the object doesn't have. So it can't have an `identified_by`. One that does is written wrong, and `$well_formed` lists `not allowed with "named by each of": the key is the id` under `subjects.<name>.identified_by`, with any other problem with that `identified_by`, like `not a string`. That holds for `its location`, `its position` and `its value` too. A subject whose parent is a keyed one can have its own `identified_by`.
+| Check                                                                                       | Input                                                                                      | Result    |
+|---------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|-----------|
+| `from: every distinct sbom.components`<br>`identified_by: its location`<br>`version exists` | `{"sbom": {"components": [{"name": "a", "version": "1"}, {"name": "a", "version": "1"}]}}` | satisfied |
 
-**[subjects.id]** A subject definition's `identified_by` is a path inside each subject, or `its location`, `its position` or `its value` ([ids.forms](#ids)), except for a subject listed by `named by each of` ([subjects.keyed.id](#requirements)).
+<!-- end examples -->
 
-**[subjects.id.start]** An `identified_by` that starts at `$input` or `$params`, like `$input.x`, is written wrong, with `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`. This doesn't apply to a subject listed by `named by each of`, which can't have an `identified_by` at all ([subjects.keyed.id](#requirements)).
+**[subjects.distinct.locations]** Each location that a row of that subject, its `$applies` row or a row of one of its child and grandchild subjects reads through the subject, its parts or a child subject MUST be listed once for each copy in the row's `inputs`, in the walk's order, and SHOULD be listed the same way in the inputs of the row's entries in `failures`.
 
-**[subjects.id.value]** The value of a path is the subject's id, or `null` when the path doesn't end `found`, so a subject that isn't an object has no id, because a path read on it ends `not_an_object` ([path.not_an_object](#reading-a-path)). The forms give their own id ([ids.forms](#ids)).
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
-**[subjects.id.none]** A subject without an id still gets its rows, and fails `$unique_ids` ([unique_ids](#requirements)).
+**[subjects.distinct.input]** A read in such a row whose path starts at `$input` MUST list only the location it names, once.
+
+**[subjects.distinct.copies]** `$min_subjects` MUST list the location of every copy, and `$unique_ids` the location of every copy's id, so subjects that share an id but differ in anything else MUST all be kept and still fail `$unique_ids`. Ergo never picks one of two pieces of evidence that disagree.
+
+**[subjects.distinct.expression]** The `$min_subjects` and `$unique_ids` expressions SHOULD say `every distinct`, and so SHOULD those of a subject that narrows it.
+
+Follows from:
+
+- [subjects.every_narrowed](#requirements): the expressions of a subject that narrows one read with `every`.
+
+**[subjects.keyed.list]** The list after `named by each of` is a list of keys read from `$params` or `$input`. Its path MUST be read as any path is and never walks a list, so a field on the way that holds a list MUST fail `$min_subjects` as `unusable`, and so MUST text, a number or true or false, and the line MUST give no subject. The message SHOULD name the value where the read stopped.
+
+Follows from:
+
+- [path.unusable](#reading-a-path), [path.not_an_object](#reading-a-path): the outcome of a path that meets a value it can't read a key in.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[subjects.keyed.list.refs]** When the path of that list meets a list on the way, the `$refs` of `$min_subjects` and `$unique_ids` MUST list the path as written, with the value `null`.
+
+**[subjects.keyed.list.start]** A path of that list that starts anywhere else, at a field written bare or with a dot, at a parent's field or at the parent itself, MUST be written wrong, so a parent's field, or the parent itself, can't list the keys of its children.
+
+**[subjects.keyed.list.well_formed]** `$well_formed` MUST list `"named by each of" takes a list from $params or $input, so it can't start at a field or a subject` under `subjects.<name>.from`, and nothing is read from that path, so the requirement MUST get no other row.
+
+**[subjects.keyed.id]** A subject whose `from` line uses `named by each of` MUST take its key as its id, because the key is what names a subject the object doesn't have. So it can't have an `identified_by`, a form included: one that does MUST be written wrong, and `$well_formed` MUST list `not allowed with "named by each of": the key is the id` under `subjects.<name>.identified_by`, with any other problem with that `identified_by`, like `not a string`. A subject whose parent is a keyed one MUST NOT be written wrong for having its own `identified_by`.
+
+Follows from:
+
+- [ids.forms](#ids): `its location`, `its position` and `its value`.
+
+<!-- examples: subjects.keyed.id -->
+
+**Examples**
+
+| Check                                                                             | Input                                                        | Result    |
+|-----------------------------------------------------------------------------------|--------------------------------------------------------------|-----------|
+| `from: suites named by each of $params.names`<br>`id exists`                      | `{"suites": {"a": {"id": 1}}}`<br>params: `{"names": ["a"]}` | satisfied |
+| `from: every suites named by $params.group`<br>`identified_by: id`<br>`id exists` | `{"suites": {"g": [{"id": 1}]}}`<br>params: `{"group": "g"}` | satisfied |
+
+<!-- end examples -->
+
+**[subjects.id]** A subject definition's `identified_by` MUST be read as a path inside each subject, or as `its location`, `its position` or `its value`, except for a subject listed by `named by each of` and a subject that narrows another, which can't have one.
+
+Follows from:
+
+- [ids.forms](#ids): the id each form gives.
+- [subjects.keyed.id](#requirements), [subjects.narrow.id](#requirements): the subjects whose `from` line gives their id.
+
+**[subjects.id.start]** An `identified_by` that starts at `$input` or `$params` MUST be written wrong, with `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"` under `subjects.<name>.identified_by`. A subject listed by `named by each of` MUST list this problem beside the one [subjects.keyed.id](#requirements) gives.
+
+**[subjects.id.value]** The value of an `identified_by` path MUST be the subject's id, or `null` when the path doesn't end `found`, so a subject that isn't an object MUST have no id, because a path read on it ends `not_an_object`. The forms MUST give their own id.
+
+Follows from:
+
+- [path.not_an_object](#reading-a-path): a path read on a value that isn't an object.
+- [ids.forms](#ids): the id each form gives.
+
+**[subjects.id.none]** A subject without an id MUST still get its rows, and MUST fail `$unique_ids`.
+
+Follows from:
+
+- [unique_ids](#requirements): a subject without an id fails the row.
 
 **[subjects.not_an_object]** An item that isn't an object is still a subject, and its checks fail as the [paths](#reading-a-path) they read say, usually `not_an_object`.
 
