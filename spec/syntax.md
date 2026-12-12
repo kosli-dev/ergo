@@ -903,40 +903,62 @@ In a `when` line, `every` or `one of` before `gets`, `goes in reverse order` or 
 
 `some` means at least one in a check, and a change takes one item at a time, which `one of` says. The input is written above the example, so one that needs other items uses another input, and items that are the same are told apart by their position, so `whose`, `that` and `distinct` aren't needed. Order belongs to the policy, so `sorted by` isn't either.
 
-**[outcome.lines]** An outcome is a non-empty list. Each item is a string or an object with one key:
+**[outcome.lines]** An outcome MUST be a non-empty list. Each item MUST be a string or an object with one key:
 
 - `compliant` or `not compliant`.
 - a requirement line, `<requirement> is met`, `<requirement> is not met` or `<requirement> is not applicable`, with the requirement's name as the policy writes it.
 - an object whose key is a heading and whose value is the list of check lines under it. The heading is a requirement line, or a requirement's name on its own. A heading with a status can have `null` or an empty list, and a heading without one needs at least one line.
 
-A heading that is the name of one requirement and also another requirement's name with a status is written wrong. So with requirements `<name>` and `<name> is met`, the heading `<name> is met` is refused, `<name> is met is met` is the status of the second, and the line `<name> is met` with the heading `<name>` gives the status of the first with its lines.
+A heading that is the name of one requirement and also another requirement's name with a status MUST be refused. So with requirements `<name>` and `<name> is met`, the heading `<name> is met` is refused, `<name> is met is met` is the status of the second, and the line `<name> is met` with the heading `<name>` gives the status of the first with its lines.
 
-**[outcome.lines.check]** A check line is `<subject> <id> passes <check>` or `<subject> <id> fails <check>`, optionally followed by ` with cause <cause>` and then by ` because <message>`:
+Follows from:
+
+- [examples.refused](#examples): a runner refuses a policy whose outcome isn't written as this rule says.
+
+**[outcome.lines.check]** A check line MUST be `<subject> <id> passes <check>` or `<subject> <id> fails <check>`, optionally followed by ` with cause <cause>` and then by ` because <message>`:
 
 - `<subject>` is the subject's name as the policy writes it, spaces included and without quotes.
 - `<check>` is the name of a check of the heading's requirement.
-- `<cause>` is a cause a failed row can have, `not_an_object`, `ambiguous`, `unusable`, `absent`, `null` or `value` ([Causes](semantics.md#causes)).
+- `<cause>` is a cause a failed row can have, `not_an_object`, `ambiguous`, `unusable`, `absent`, `null` or `value`.
 - `<message>` runs to the end of the line.
 
-A child subject's id is followed by ` in <parent> <id>` for its parent, and one more ` in <subject> <id>` for each subject above it, outermost last, every time, even when the id is unique, as its row's `in` names them. The order is the one the `from` lines give, and a subject that narrows another takes that subject's parents.
+A child subject's id MUST be followed by ` in <parent> <id>` for its parent, and one more ` in <subject> <id>` for each subject above it, outermost last, every time, even when the id is unique, as its row's `in` names them. The order is the one the `from` lines give, and a subject that narrows another takes that subject's parents.
 
-A line with ` with cause ` or ` because ` after `passes <check>` can't be read, as a `passes` line ends at its check. Nor can a word after ` with cause ` that isn't a cause. When more than one check name fits, the line names the longest check that the rest of the line is, or that ` with cause ` or ` because ` follows.
+A line with ` with cause ` or ` because ` after `passes <check>` can't be read, as a `passes` line ends at its check, and nor can a word after ` with cause ` that isn't a cause: its example MUST fail. When more than one check name fits, the line names the longest check that the rest of the line is, or that ` with cause ` or ` because ` follows.
+
+Follows from:
+
+- [Causes](semantics.md#causes): the causes a failed row can have.
+- [outcome.ids](#examples): how an id is written.
 
 **[outcome.lines.unread]** A check line whose rest, after `passes` or `fails`, starts with a check name and a space, and can't be read, and that [outcome.lines.check](#examples) doesn't already refuse with its own message (` with cause ` after `passes`, or no cause after ` with cause `), SHOULD say `after <check>, expected "with cause" or "because", found "<word>"`, or `expected the end of the line` after `passes`, naming the longest such check, and `it has nothing after because` when `because` ends a `fails` line.
 
-**[outcome.lines.scope]** A subject's `$applies` row has a scope line instead of a check line: `<subject> <id> is in scope`, `<subject> <id> is out of scope`, or `<subject> <id> is out of scope because <message>`, with ` in <subject> <id>` for each parent after the id, as [outcome.lines.check](#examples) says. `passes $applies` and `fails $applies` can't be read.
+**[outcome.lines.scope]** A subject's `$applies` row MUST have a scope line instead of a check line: `<subject> <id> is in scope`, `<subject> <id> is out of scope`, or `<subject> <id> is out of scope because <message>`, with ` in <subject> <id>` for each parent after the id, as for a check line. `passes $applies` and `fails $applies` can't be read, and their example MUST fail.
 
-**[outcome.lines.added]** A line for one of the checks Ergo adds whose rows have no id, `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids` and `$well_formed`, is a check line with that name as `<check>` and no id. When its row is for the heading's requirement's own subject and has no `in`, the line has no subject either, and starts with `passes` or `fails`. Otherwise it names the row's subject and each subject of its `in`, as a child subject's line does ([outcome.lines.check](#examples)). These can't be read: a line with an id and one of these names, a line that names the requirement's own subject with no `in`, and a line whose subjects after `in` are neither all the ones the subject is read inside nor none.
+Follows from:
 
-**[outcome.ids]** An id in a check line is written as a JSON value, and a plain word needs no quotes. A word that reads as a JSON number, `true`, `false` or `null` is that value, and any other word is a string. A string goes in double quotes, as JSON writes it, when it would read as one of those values, when it's empty, starts with a double quote or holds whitespace of any kind, like a space, a tab, a line break or U+2028, or a control character.
+- [outcome.lines.check](#examples): the subjects and ids after ` in `.
 
-An id that is an object or a list can't be written yet, apart from the id of a subject identified by its position, its own or the one of the subject it narrows ([ids.printed](semantics.md#ids)):
+**[outcome.lines.added]** A line for one of the checks Ergo adds whose rows have no id, `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids` and `$well_formed`, MUST be a check line with that name as `<check>` and no id. When its row is for the heading's requirement's own subject and has no `in`, the line has no subject either, and starts with `passes` or `fails`. Otherwise it names the row's subject and each subject of its `in`, as a child subject's line does. These can't be read, and their example MUST fail: a line with an id and one of these names, a line that names the requirement's own subject with no `in`, and a line whose subjects after `in` are neither all the ones the subject is read inside nor none.
 
-- A position of two or more parts is written as the parts joined by `.`, a number as it is and a key as [name.keys](#naming-a-path) writes a key.
+Follows from:
+
+- [outcome.lines.check](#examples): how a child subject's line names its subjects after ` in `.
+
+**[outcome.ids]** An id in a check line MUST be written as a JSON value, and a plain word needs no quotes. A word that reads as a JSON number, `true`, `false` or `null` is that value, and any other word is a string. A string goes in double quotes, as JSON writes it, when it would read as one of those values, when it's empty, starts with a double quote or holds whitespace of any kind, like a space, a tab, a line break or U+2028, or a control character.
+
+An id that is an object or a list can't be written yet, apart from the id of a subject identified by its position, its own or the one of the subject it narrows:
+
+- A position of two or more parts is written as the parts joined by `.`, a number as it is and a key as a path writes a key.
 - A one-part id that holds a `.` goes in quotes.
 - For such a subject, after its name or after ` in `, a runner reads a word with a `.` outside quotes as a list of parts, and any other word as above.
 - Each part of such a list is a number when it reads as a JSON number and a key otherwise, quoted or not. So a part that reads as `true`, `false` or `null` is a key, where a one-part id would be that value.
 
-**[outcome.ids.reading]** A runner reads the subject's name first, trying the policy's subject names longest first, every name in its `subjects` whether a requirement uses it or not. After the id, each ` in ` is followed by a subject's name, read the same way, longest first, and an id. It doesn't try a shorter name when the line then fails to read, so an id that starts with the rest of a longer name is written in quotes.
+Follows from:
 
-A line whose subjects after `in` aren't the ones its row's `in` names, in that order, can't be read. Neither can a line with no `in` for a child subject, apart from a line for a check Ergo adds whose row has no `in`, nor a line with an `in` for a subject read from the input.
+- [ids.printed](semantics.md#ids): the id of a subject identified by its position.
+- [name.keys](#naming-a-path): how a path writes a key.
+
+**[outcome.ids.reading]** A runner MUST read the subject's name first, trying the policy's subject names longest first, every name in its `subjects` whether a requirement uses it or not. After the id, each ` in ` is followed by a subject's name, read the same way, longest first, and an id. The runner MUST NOT try a shorter name when the line then fails to read, so an id that starts with the rest of a longer name is written in quotes.
+
+These lines can't be read, and their example MUST fail: a line whose subjects after `in` aren't the ones its row's `in` names, in that order, a line with no `in` for a child subject, apart from a line for a check Ergo adds whose row has no `in`, and a line with an `in` for a subject read from the input.
