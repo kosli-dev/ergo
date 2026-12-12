@@ -205,7 +205,7 @@ Follows from:
 - [walk.lists](#every-and-some), [tally.walk](#counts-and-sums-in-sentences): an empty list after the step fails a walk unless `if_any` is true, and adds nothing to a `count of` or a `sum of`.
 - [compare.fail](#compare), [tally.fail](#counts-and-sums-in-sentences): in a check that reads two paths the worse wins, in a one-line `every` or `some` and on a `for` line too.
 - [message.cause](#messages): a row names only what is in the state of its cause, so the `$applies` row of a `from` line whose condition reads the key names only that.
-- [tally.whose](#counts-and-sums-in-sentences): in the `whose` of a `count of`, the key is said once, before any item, and each item takes the cause of its own paths.
+- [tally.whose](#counts-and-sums-in-sentences): in the `whose` of a `count of`, the key is read once, before any item, and each item takes the cause of the paths the `whose` reads from it, and one it can't decide takes that cause alone.
 - [path.not_an_object.key](#reading-a-path): a ref from an input that isn't an object.
 
 <!-- examples: path.ref_step -->
@@ -1338,29 +1338,220 @@ Follows from:
 
 A side of `compare` can also be `count_of` or `sum_of`, each with a path, `whose`, a list of basic checks, and `text`, the words that wrote it, or an `elapsed` side, see [tally.elapsed](#counts-and-sums-in-sentences). `add` can take `text` too, and `count_of`, `sum_of` and `elapsed` among the sides it adds up. They're what `count of`, `sum of` and `plus` read into, see [sentence.derived.count](syntax.md#derived-values).
 
-**[tally.walk]** The path is walked as [walk.lists](#every-and-some) says, except that an empty list adds nothing instead of failing. A list that's missing, `null` or not a list fails the side as `absent`, `null` or `unusable`, and so does a path where no step walks a list, as [walk.lists](#every-and-some) says. On a subject that isn't an object or a list, with a path that starts at the subject, it fails as `not_an_object`, and so does an item that isn't an object when the path goes on into it, as [walk.flaws](#every-and-some) says for `every`. A `null` at the end of the path is a value and counts as [tally.count](#counts-and-sums-in-sentences) says; a `null` before the end fails the side as `null`, naming that step, as [path.null](#reading-a-path) says: `sum of items.m.n is 3` with `items` `[{"m": null}]` says `item 1 of items: m is null`. A subject that is a list is walked, as [walk.start](#every-and-some) says. A ref the side reads that can't be used, in its path or its `whose` checks, fails it as `unusable`, and one that's missing or `null` fails it as `absent` or `null`, even when the list is empty. So does a root name in a `whose` that the phrase reads as a list, like `pr.z` in `count of xs whose v is in pr.z is 0`, when it isn't one: the list it looks in is read before any item, so with `pr.z` `"s"` the side fails as `unusable` with `pr.z is "s", which isn't a list`, on an empty `xs` too, and a root of the wrong type for any other phrase does the same, like `pr.z is "s", which isn't a number` after `is at least`. The roots come worst cause first and then by name, as [problems.item_order](#which-problems-a-message-says) says: `count of xs whose w is in pr.l and whose v is in $params.l is 0` with neither there says `$params.l is missing; pr.l is missing`. A list that is missing, `null` or not a list is said after the roots, whatever its cause, and the side takes the worst cause of them all: with no `l` in the params and `xs` `null`, `count of xs whose v is in $params.l is 0` fails as `absent` with `$params.l is missing; xs is null`, and with `pr.l` holding `"s"` and no `xs`, `count of xs whose v is in pr.l is 0` fails as `unusable` with `pr.l is "s", which isn't a list; xs is missing`. A root on the other side of the comparison doesn't hide the list either: with no `k` in the input and no `zzs`, `count of zzs is m named by $input.k` fails as `absent` with `$input.k is missing, and zzs is missing`. The list has its `list` entry under the assertion in both ([row.parts.lists](#what-a-row-shows)). A root that the phrase walks as a list, like `pos.name` in `count of rows whose v is in pos.name is 0` with the part `pos`, fails a check that would otherwise pass when it is empty, as `value` as [walk.right.fail](#compare) says, when an item of it can't be read or when its values can't be used, on an empty `rows` too, and when a `whose` leaves no item of `rows`: with `pos` holding `[{"name": "bob"}, {}]` and `rows` `[]`, the row fails as `absent` with `item 2 of pos: name is missing`, said once, with no item of `rows` in front. The same goes for every root [for.roots](#for) names, a part, a parent, a parent's part, an alias of an earlier `for` line, a field of the subject written with a leading dot, `$params` and `$input`, wherever the check reads it: an `every` or `some` phrase, a `whose`, a `count of … that`, and a `for` line's own `whose` and its sentences.
+**[tally.walk]** The path of a `count_of` or a `sum_of` MUST be walked as [walk.lists](#every-and-some) says, but an empty list adds nothing. A path into an item that isn't an object, `null` included, or from a subject that isn't an object or a list, MUST fail the side as `not_an_object`. A `null` at the end of the path is a value, and one before the end MUST fail the side as `null`. A ref, a `named by` key or a root that the path or the `whose` reads outside the items MUST be read before any item and fail the side as [walk.flaws](#every-and-some) says, even on an empty list. A root a phrase walks as a list MUST fail the side as [walk.right.fail](#compare) says, even when no item is kept. This holds for a part, a parent, a parent's part, an alias of an earlier `for` line, the subject's own name, a subject's field with a leading dot (inside a `whose` or `that` it is the item's, as [sentence.resolve.dot](syntax.md) says), `$params` and `$input`, in an `every` or `some` phrase, a `whose`, a `that`, and a `for` line's `whose` and sentences. The side MUST take the worst cause of all it reads, and a root on the comparison's other side SHOULD NOT hide the list's problem in the message.
 
-**[tally.field]** `count of`, `sum of` and `count of distinct` over `<field> of <list> whose <conditions>` walk the list as [tally.walk](#counts-and-sums-in-sentences) says and keep its items as [tally.whose](#counts-and-sums-in-sentences) says, then count or add the field of the kept items only, read as the dot path reads it: a list along the field is walked, and a `that` before `of` keeps the field's values. The side refuses what the dot path refuses, with the same causes. The row shows the number, the kept values under the sentence's words and the whole list, as [walk.kept](#every-and-some) says for `every`.
+Follows from:
 
-**[tally.whose]** The `whose` checks read from the value the path ends at in each item of the innermost list walked, the focus, as [walk.items](#every-and-some) says. An item is left out when a `present` check finds the field missing, whatever the other conditions give, or when one of them fails with `value` and all the others can decide it, as the next sentences say. An item one of them can't decide fails the side with its cause, and its path isn't read, so only that cause counts. That holds even when another of them fails with `value`, whatever order they are written in, as [walk.items](#every-and-some) says: with `check_runs` holding `[{"name": "unit", "conclusion": "success"}, {"name": "lint", "conclusion": null}]`, `count of check_runs whose name is "unit" and whose conclusion is "success" is at least 1` fails as `null` with `item 2 of check_runs: conclusion is null`, and so does `count of check_runs whose conclusion is "success" and whose name is "unit" is at least 1`. An `exists` says which field may be missing: `count of check_runs whose name is "unit" and whose conclusion exists and whose conclusion is "success" is at least 1` passes there, because the `exists` leaves the `lint` run out, wherever it is written among the conditions. To ask for at least one, `some check_runs whose name is "unit" and whose conclusion is "success" exists` passes there, because `some` counts an item it can't decide as one that failed and needs one item that passes ([walk.some](#every-and-some)). A name one of them reads from a root, like `$params`, `$input`, a part, a parent, an alias or the subject's own name, is read once, up front, whether or not an item needs it, and so is a name on the right of the phrase after `every` or `some`. A problem with it fails the row with its cause, said once with no item named, even when the list is empty: `count of xs whose v equals $params.q is 0`, `count of xs whose v equals pr.z is 0` and `count of xs whose v equals $params.m named by $params.k is 0` fail as `absent` on an empty list, with `$params.q is missing`, `pr.z is missing` and `$params.k is missing`. A `named by` key that is missing or `null` is read once too, and it is always said, once and before any item, even beside an item that fails worse. It sits on the assertion's inputs with its own outcome, each item takes the cause of its own paths, and the row takes the worst of all: `count of rs whose zz is m named by $input.k is 1` with `$input.k` `null` and no `zz` on the items fails as `absent` with `$input.k is null; item 1 of rs: zz is missing; item 2 of rs: zz is missing`, and with a `zz` on each item, or with no items, it fails as `null` with `$input.k is null`. A key that holds anything but text fails the row as `unusable`, and an empty list doesn't excuse it, because the key is read before any item: with `es` `[]` and `$input.k` `3`, `count of es whose zz is m named by $input.k is 0` says `$input.k is 3, which isn't text`. The same goes for a `that`, like `count of es.v that is m named by $input.k is 0`, and for a list that is missing or `null`, since `unusable` is worse than `absent` and `null`: with no `es`, both say `$input.k is 3, which isn't text`. A path read from a root ends with the key's outcome too. Both engines name the key first when the root is `$input`, the key is read from `$input` and one condition of the `whose` reads it: `count of rs whose zz is $input.m named by $input.k is 1` fails as `absent` with `$input.k is null; item 1 of rs: zz is missing; item 2 of rs: zz is missing`. With a key read from `$params`, or with two conditions that read the same key, the engines differ ([OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)). A phrase that reads the path as a list, like `is in`, reads it before any item, as [tally.walk](#counts-and-sums-in-sentences) says, so the key decides when the list can be read: `count of rs whose zz is in m named by $input.k is 1` fails as `null` with `rs` there, and as `absent` with `rs is missing` with no `rs` and the key `null`. It doesn't matter which side of the phrase the name is on: with `q` holding `"s"`, `count of xs whose $params.q is at least v is 0` fails as `unusable` with `$params.q is "s", which isn't a number` on an empty list, as `count of xs whose v is at most $params.q is 0` does. A `from` line's conditions read them the same way. A name read against the focus is read for each item, and not at all when there are none. A `count of` or `sum of` in a `whose` reads its path as it does on its own ([tally.walk](#counts-and-sums)), whatever it starts at, `$input`, `$params`, the subject, a part or a parent, so a list along the path is walked and not read as a root: `count of rows whose n is count of $input.lst.name is 1` counts the names of the items of `$input.lst`, and its row lists `$input.lst[].name` as the count on its own does. Like any name read from a root, it is read once, before any item, even when the list is empty, and a problem it has on its own fails the row with its own cause and message, said once with no item named: with `$input.lst` holding `[{"name": "bob"}, {}]`, `count of rows whose n is count of $input.lst.name is 0` fails as `absent` with `item 2 of $input.lst: name is missing`, with `rows` empty or not. The same goes for a `whose` on a `for` line or under one.
+- [walk.lists](#every-and-some): a list that's missing, `null` or not a list fails as `absent`, `null` or `unusable`, and so does a path where no step walks a list.
+- [walk.start](#every-and-some): a subject that is a list is walked.
+- [path.null](#reading-a-path): a `null` before the end of the path stops the read there.
+- [tally.count](#counts-and-sums-in-sentences), [tally.sum](#counts-and-sums-in-sentences): how a `null` at the end of the path is counted or added.
+- [problems.where_said](#which-problems-a-message-says), [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): each key and root is said once, before any item, worst cause first and then by name, then the list, then each item.
+- [row.parts.lists](#what-a-row-shows): the list's own `list` entry.
 
-**[tally.member]** `count of member of <path>` and `sum of member of <path>` read the members of the object the path ends at as [walk.member](#every-and-some) says, and count or add them as the items of a list: `count of member of` counts the members that pass the `whose`, so "exactly one" is `count of member of evidence whose kind is "approval" is 1`. A member the `whose` can't read, or one `sum of` can't add, is named `member <key> of <list>`, like `member z of evidence is 3, which isn't an object`.
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule), and a part that is a list, read in a `whose` beside a list that can't be read, under [left for a later PR](OPEN.md#left-for-a-later-pr)
 
-**[tally.count]** `count_of` is the number of values the path ends at in the items left in, `null` included. A value that's missing fails the side as `absent`.
+<!-- examples: tally.walk -->
 
-**[tally.distinct]** With `distinct`, `count_of` and `sum_of` take each value once among the items left in: a value the same as one taken already, as [walk.distinct](#every-and-some) says, is left out before the values are counted or added. So `count of distinct commits.author` is the number of different authors, and `sum of distinct stages.usd` adds each different amount once. A value that's missing still fails the side, and the list's entry in `inputs` holds every value, copies included.
+**Examples**
 
-**[tally.sum]** `sum_of` adds up the values the path ends at in the items left in, and is 0 over none. A value that's missing fails the side as `absent`, `null` as `null`, and anything else that isn't a number as `unusable`. Numbers are added as decimals, so `0.1` and `0.2` add up to `0.3`, and so are the sides of an `add` with `text`. Take every number added, a count, a sum or an elapsed number included, and the result, and let p be the most decimal places any of them has, counted on the value, so `1.50` has 1, `1e2` has 0 and `1e-7` has 7. p must be at most 15, and each of them times 10^p must be a whole number below 10^15 in absolute value, the result included. If not, the side fails as `unusable` and its entry is `null`. That's stricter than 15 significant digits for big round numbers: `1e20` plus `1e20` fails, though the result has one significant digit. It fails closed, and every implementation can decide it exactly.
+| Check                                                                                 | Input                                                                               | Result                                                                                    |
+|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| `count of pull_requests.commits is 3`                                                 | `{"releases": [{"pull_requests": [{"commits": []}, {"commits": []}], "id": "r1"}]}` | value, count of pull_requests.commits is 0                                                |
+| `count of items.m.n is 3`                                                             | `{"releases": [{"items": [{"m": {"n": 1}}, {"m": null}], "id": "r1"}]}`             | null, item 2 of items: m is null                                                          |
+| `count of es whose zz is m named by $input.k and whose v is m named by $input.j is 0` | `{"things": [{"id": "t", "m": {"a": 2}}], "k": 3, "j": 3}`                          | unusable, $input.j is 3, which isn't text; $input.k is 3, which isn't text; es is missing |
 
-**[tally.elapsed]** An `elapsed` side has `unit`, which is `seconds`, `minutes`, `hours`, `days` or `weeks`, two paths, `elapsed_from` and `elapsed_to`, and `text`. It's the time from the first path to the second, in that unit: the nanoseconds between them divided by 1, 60, 3600, 86400 or 604800 times 10^9, rounded down to 6 decimal places. Working in whole nanoseconds and rounding down keeps the number the same in every runtime. Both paths must end `found` as [time.format](#compare_time) says, both RFC 3339 strings, compared as the instants they name, both dates, read as midnight UTC on that day so that the time between them is whole days, or both numbers from -9000000000 to 9000000000, read as seconds and rounded to the nearest microsecond. Two times in different formats fail the side as `unusable`, as [time.fail](#compare_time) says, and so does anything else. A path that ends anything but `found` fails the side as [tally.fail](#counts-and-sums-in-sentences) says. When `elapsed_to` is before `elapsed_from` the side has no number and the check fails as `value`. Its row shows the entry named after `text`, then one for each path, `elapsed_from` first, each filled as a path in `compare` is. An `elapsed` side can be a side of `compare`, among the sides of an `add`, or in the `whose` checks of a `count_of`, a `sum_of` or an `every`, where an item it fails for with `value` is left out.
+<!-- end examples -->
 
-**[tally.between]** `is between` after a `count_of`, `sum_of`, `add` or `elapsed` side reads the number the side works out, and passes when `min <= number <= max`, compared by value, as [range.pass](#range) says for a field. Outside the range it fails with `value`, and the bounds are as [range.bounds](#range) says. A side that fails gives the check its cause, as [tally.fail](#counts-and-sums-in-sentences) says, and the row shows what [tally.inputs](#counts-and-sums-in-sentences) says.
+**[tally.field]** `count of`, `sum of` and `count of distinct` over `<field> of <list> whose <conditions>` MUST walk the list as [tally.walk](#counts-and-sums-in-sentences) says, keep its items as [tally.whose](#counts-and-sums-in-sentences) says, and count or add the field of the kept items only, read as the dot path reads it: a list along the field is walked, and a `that` before `of` keeps the field's values. The side MUST refuse what the dot path refuses, with the same causes. The row's `inputs` MUST hold the number, the kept values under the sentence's words and the whole list, as [walk.kept](#every-and-some) says for `every`.
 
-**[tally.not_between]** `is not between` after a `count_of`, `sum_of`, `add` or `elapsed` side passes when the number the side works out is below `min` or above `max`, compared by value, and fails with `value` from `min` to `max`. A side that fails gives the check its cause, as [tally.fail](#counts-and-sums-in-sentences) says.
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
-**[tally.fail]** A side that fails gives the check its cause, as a path that ends anything but `found` does in [compare.fail](#compare), and the worst one when both sides fail. An `add` fails as its worst operand does.
+<!-- examples: tally.field -->
 
-**[tally.inputs]** For each side that's worked out, the row shows an entry named after its `text`, holding the number, or `null` when the side failed. For a `count_of` or a `sum_of`, the list it walked comes next, named and filled as [walk.inputs](#every-and-some) says. For an `add`, each side it adds up comes next, as if it stood alone. The left side's entries come before the right side's, and an entry already shown isn't shown again ([row.inputs_once](#what-a-row-shows)), so in `count of findings whose severity is "high" is at most count of findings` the right side shows only its number. The paths a `whose` reads from outside the item, a parent's, `$input`'s or the subject's own part, come after those two, sorted by name, as [walk.inputs](#every-and-some) says. A path among them whose `named by` reads a field of the item shows the part before the name and not the path it names, like `artifact.nums` for `count of rows whose n is at least artifact.nums named by key`, as [walk.inputs](#every-and-some) says.
+**Examples**
+
+| Check                                                | Input                                                                                      | Result                                     |
+|------------------------------------------------------|--------------------------------------------------------------------------------------------|--------------------------------------------|
+| `count of status of tests whose kind is "unit" is 2` | `{"builds": [{"id": "b1", "tests": [{"kind": "unit", "status": "a"}, {"kind": "unit"}]}]}` | absent, item 2 of tests: status is missing |
+| `count of status of tests whose kind is "unit" is 2` | `{"builds": [{"id": "b1", "tests": {}}]}`                                                  | unusable, tests is {}, which isn't a list  |
+
+<!-- end examples -->
+
+**[tally.whose]** The `whose` checks MUST decide each item of the innermost list walked as [walk.items](#every-and-some) says. A name they read against the focus MUST be read only for each item. A name they read from a root, like `$params`, a part, a parent, an alias or the subject's own name, or on the right of the phrase after `every` or `some`, MUST be read once, before any item, whether or not an item needs it and on either side of the phrase, and its problem MUST fail the side with its cause, even on an empty list. So MUST a `named by` key read from a root, after a `that` too, and the path read through it. Each item MUST take the cause of the paths the `whose` reads from it, and one it can't decide MUST take that cause alone: what the side counts or adds, the field after `of` included, MUST NOT be read for it. The side MUST take the worst cause of all. A key that is missing or `null` SHOULD be said even beside an item that fails worse. A `count of` or a `sum of` in a `whose` that starts at a root is such a name too, and MUST be read and listed in `inputs` as on its own. A `from` line's conditions, and a `whose` on or under a `for` line, MUST read them the same way.
+
+Follows from:
+
+- [walk.flaws](#every-and-some): a ref, a `named by` key or a root that can't be used fails the check, whatever the list holds.
+- [path.ref_step](#reading-a-path), [path.field_step](#reading-a-path): a key that is missing, `null` or not text ends the path read through it as `absent`, `null` or `unusable`.
+- [problems.where_said](#which-problems-a-message-says), [problems.all_said](#which-problems-a-message-says): what is read from a root is said once, before any item, and the side takes the worst cause of all it says.
+- [row.parts.keys](#what-a-row-shows): a key that can't be read is said once, on the assertion, with the key as its input.
+- [sentence.whose.undecided](syntax.md#every-some-and-whose): an item a condition can't decide fails a `count of` or a `sum of` with that item's cause.
+- [tally.walk](#counts-and-sums-in-sentences), [tally.inputs](#counts-and-sums-in-sentences): how a `count of` or a `sum of` reads its path, and lists it in `inputs`, on its own.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule), [differs from the general rules](OPEN.md#differs-from-the-general-rules), and, under [left for a later PR](OPEN.md#left-for-a-later-pr), a `named by` key or a root read outside the items beside items that fail on their own, a root in a `whose` beside the items it can't read, and a `named by` key that isn't text said once before any item
+
+<!-- examples: tally.whose -->
+
+**Examples**
+
+| Check                                                                                   | Input                                                                                                           | Result                                          |
+|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
+| `count of findings whose severity is "high" is 1`                                       | `{"releases": [{"findings": [{"severity": "high"}, {}], "id": "r1"}]}`                                          | absent, item 2 of findings: severity is missing |
+| `count of check_runs whose conclusion exists and whose conclusion is $params.want is 0` | `{"commits": [{"sha": "abc", "check_runs": [{"name": "lint", "conclusion": null}]}]}`<br>params: `{"other": 1}` | absent, $params.want is missing                 |
+| `count of rows whose n is count of $params.lst.k is 0`                                  | `{"objs": [{"rows": []}]}`<br>params: `{"lst": [{"k": 1}, {}]}`                                                 | absent, item 2 of $params.lst: k is missing     |
+
+<!-- end examples -->
+
+**[tally.member]** `count of member of <path>` and `sum of member of <path>` MUST read the members of the object the path ends at as [walk.member](#every-and-some) says, and count or add them as the items of a list, so `count of member of` counts the members that pass the `whose`. A member the `whose` can't read, or one `sum of` can't add, SHOULD be named `member <key> of <list>`.
+
+<!-- examples: tally.member -->
+
+**Examples**
+
+| Check                                                       | Input                                                                              | Result                                                                                                 |
+|-------------------------------------------------------------|------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `count of member of evidence whose kind is "approval" is 1` | `{"things": [{"evidence": {"x": {"kind": "scan"}, "y": {}, "z": 3}, "id": "t1"}]}` | not_an_object, member y of evidence: kind is missing; member z of evidence is 3, which isn't an object |
+| `sum of member of costs is at most 3`                       | `{"things": [{"costs": {"a": 1, "b": 5, "c": "x"}, "id": "t1"}]}`                  | unusable, member c of costs is "x", which isn't a number                                               |
+
+<!-- end examples -->
+
+**[tally.count]** `count_of` MUST be the number of values the path ends at in the items left in, `null` included. A value that's missing MUST fail the side as `absent`.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: tally.count -->
+
+**Examples**
+
+| Check                                             | Input                                                                                      | Result                                                 |
+|---------------------------------------------------|--------------------------------------------------------------------------------------------|--------------------------------------------------------|
+| `count of findings whose severity is "high" is 1` | `{"releases": [{"findings": [{"severity": "low"}], "id": "r1"}]}`                          | value, count of findings whose severity is "high" is 0 |
+| `count of items.m.n is 1`                         | `{"releases": [{"id": "r1", "items": [{"m": {"n": null}}]}]}`                              | satisfied                                              |
+| `count of status of tests is 2`                   | `{"builds": [{"id": "b1", "tests": [{"kind": "unit", "status": "a"}, {"kind": "unit"}]}]}` | absent, item 2 of tests: status is missing             |
+
+<!-- end examples -->
+
+**[tally.distinct]** With `distinct`, `count_of` and `sum_of` MUST take each value once among the items left in: a value the same as one taken already, as [walk.distinct](#every-and-some) says, is left out before the values are counted or added. A value that's missing MUST still fail the side, and the list's entry in `inputs` MUST hold every value, copies included.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: tally.distinct -->
+
+**Examples**
+
+| Check                                            | Input                                                                  | Result                                       |
+|--------------------------------------------------|------------------------------------------------------------------------|----------------------------------------------|
+| `count of distinct commits.author is at least 2` | `{"s": {"commits": [{"author": "ann"}, {"author": "ann"}]}}`           | value, count of distinct commits.author is 1 |
+| `count of distinct commits.author is at least 2` | `{"s": {"commits": [{"author": "ann"}, {"x": 1}, {"author": "bob"}]}}` | absent, item 2 of commits: author is missing |
+| `sum of distinct stages.usd is 3.5`              | `{"s": {"stages": [{"usd": 1.5}, {"usd": 2}, {"usd": 1.5}]}}`          | satisfied                                    |
+
+<!-- end examples -->
+
+**[tally.sum]** `sum_of` MUST add up the values the path ends at in the items left in, and is 0 over none. A value that's missing MUST fail the side as `absent`, `null` as `null`, and anything else that isn't a number as `unusable`. Numbers MUST be added as decimals, and so MUST the sides of an `add` with `text`. Take every number added, a count, a sum or an elapsed number included, and the result, and let p be the most decimal places any of them has, counted on the value and not on how it is written, with or without an exponent or zeros at the end. p MUST be at most 15, and each of them times 10^p MUST be a whole number below 10^15 in absolute value, the result included. If not, the side MUST fail as `unusable` and its entry MUST be `null`. That is stricter than 15 significant digits for big round numbers, but it fails closed, and every implementation can decide it exactly.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: tally.sum -->
+
+**Examples**
+
+| Check                     | Input                                                                      | Result                                                                                                                     |
+|---------------------------|----------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| `sum of items.usd is 30`  | `{"releases": [{"items": [{"usd": null}, {}, {"usd": "x"}], "id": "r1"}]}` | unusable, item 1 of items: usd is null; item 2 of items: usd is missing; item 3 of items: usd is "x", which isn't a number |
+| `sum of items.usd is 0.3` | `{"releases": [{"items": [{"usd": 0.1}, {"usd": 0.2}], "id": "r1"}]}`      | satisfied                                                                                                                  |
+| `x plus y is at least 0`  | `{"releases": [{"x": 1e+20, "y": 1e+20, "id": "r1"}]}`                     | unusable, x plus y needs more than 15 digits                                                                               |
+
+<!-- end examples -->
+
+**[tally.elapsed]** An `elapsed` side has `unit`, which is `seconds`, `minutes`, `hours`, `days` or `weeks`, two paths, `elapsed_from` and `elapsed_to`, and `text`. Its number MUST be the time from the first path to the second in that unit: the nanoseconds between them divided by 1, 60, 3600, 86400 or 604800 times 10^9, rounded down to 6 decimal places. Both paths MUST end `found` and hold two times of one format, as [time.format](#compare_time) says: two RFC 3339 strings, compared as the instants they name, two dates, read as midnight UTC on that day, or two numbers from -9000000000 to 9000000000, read as seconds and rounded to the nearest microsecond. When both paths end `found`, any other values MUST fail the side as `unusable`, as [time.fail](#compare_time) says, and a path that ends anything but `found` fails it as [tally.fail](#counts-and-sums-in-sentences) says. When `elapsed_to` is before `elapsed_from`, the side has no number and the check MUST fail as `value`. The row's `inputs` MUST have the entry named after `text`, then one for each path, `elapsed_from` first, each filled as a path in `compare` is.
+
+Follows from:
+
+- [sentence.derived.elapsed](syntax.md#derived-values): where an elapsed time goes, and that in a `whose` an item whose end is before its start is left out.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+<!-- examples: tally.elapsed -->
+
+**Examples**
+
+| Check                                              | Input                                                                                                  | Result                                                                                    |
+|----------------------------------------------------|--------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| `days elapsed from first_seen_ts to now_ts is 3.5` | `{"vulns": [{"id": "v1", "first_seen_ts": "2026-10-01T00:00:00Z", "now_ts": "2026-10-04T12:00:00Z"}]}` | satisfied                                                                                 |
+| `days elapsed from started to ended is at most 5`  | `{"vulns": [{"id": "v1", "started": 5, "ended": 4}]}`                                                  | value, started is 5, and ended is 4                                                       |
+| `days elapsed from started to ended is 17`         | `{"vulns": [{"id": "v1", "started": "2026-09-15", "ended": "2026-10-02T00:00:00Z"}]}`                  | unusable, started is "2026-09-15", which isn't a time written like "2026-10-02T00:00:00Z" |
+
+<!-- end examples -->
+
+**[tally.between]** `is between` after a `count_of`, `sum_of`, `add` or `elapsed` side MUST read the number the side works out, and pass when `min <= number <= max`, compared by value. Outside the range it MUST fail with `value`. A side that fails MUST give the check its cause, as [tally.fail](#counts-and-sums-in-sentences) says, and the row's `inputs` MUST be those [tally.inputs](#counts-and-sums-in-sentences) says.
+
+Follows from:
+
+- [range.pass](#range): a number is compared with the bounds as a field is.
+- [range.bounds](#range): the bounds.
+
+<!-- examples: tally.between -->
+
+**Examples**
+
+| Check                                                   | Input                                                     | Result                                  |
+|---------------------------------------------------------|-----------------------------------------------------------|-----------------------------------------|
+| `count of x is between 1 and 3`                         | `{"releases": [{"id": "r1", "x": [1, 2, 3]}]}`            | satisfied                               |
+| `count of x is between 1 and 3`                         | `{"releases": [{"id": "r1", "x": [1, 2, 3, 4]}]}`         | value, count of x is 4                  |
+| `days elapsed from started to ended is between 1 and 2` | `{"vulns": [{"id": "v1", "started": 86400, "ended": 0}]}` | value, started is 86400, and ended is 0 |
+
+<!-- end examples -->
+
+**[tally.not_between]** `is not between` after a `count_of`, `sum_of`, `add` or `elapsed` side MUST pass when the number the side works out is below `min` or above `max`, compared by value, and MUST fail with `value` from `min` to `max`. A side that fails MUST give the check its cause, as [tally.fail](#counts-and-sums-in-sentences) says.
+
+<!-- examples: tally.not_between -->
+
+**Examples**
+
+| Check                               | Input                                        | Result                 |
+|-------------------------------------|----------------------------------------------|------------------------|
+| `count of l is not between 2 and 3` | `{"things": [{"id": "t1", "l": [1]}]}`       | satisfied              |
+| `count of l is not between 2 and 3` | `{"things": [{"id": "t1", "l": [1, 2, 3]}]}` | value, count of l is 3 |
+| `count of l is not between 2 and 3` | `{"things": [{"id": "t1"}]}`                 | absent, l is missing   |
+
+<!-- end examples -->
+
+**[tally.fail]** A side that fails MUST give the check its cause, as a path that ends anything but `found` does in [compare.fail](#compare), and the worst one when both sides fail. An `add` MUST fail as its worst operand does.
+
+Known gaps: in OPEN.md, rows of a `count`, `sum` or `plus` whose two sides fail in different ways, under [left for a later PR](OPEN.md#left-for-a-later-pr)
+
+<!-- examples: tally.fail -->
+
+**Examples**
+
+| Check                  | Input                                                      | Result                                       |
+|------------------------|------------------------------------------------------------|----------------------------------------------|
+| `base plus extra is 5` | `{"releases": [{"base": null, "extra": "x", "id": "r1"}]}` | unusable, extra is "x", which isn't a number |
+| `base plus extra is 5` | `{"releases": [{"base": null, "id": "r1"}]}`               | absent, extra is missing, and base is null   |
+| `total is base plus 2` | `{"releases": [{"total": 5, "id": "r1"}]}`                 | absent, base is missing                      |
+
+<!-- end examples -->
+
+**[tally.inputs]** For each side that's worked out, the row's `inputs` MUST have an entry named after its `text`, holding the number, or `null` when the side failed. For a `count_of` or a `sum_of`, the list it walked MUST come next, named and filled as [walk.inputs](#every-and-some) says, and for an `add`, each side it adds up, as if it stood alone. The left side's entries MUST come before the right side's, and an entry already shown isn't shown again, so the right side of a comparison that counts the same list as the left side shows only its number. The paths a `whose` reads from outside the item, a parent's, `$input`'s or the subject's own part, MUST come after those two, sorted by name, as [walk.inputs](#every-and-some) says, and a path among them whose `named by` reads a field of the item MUST show the part before the name and not the path it names.
+
+Follows from:
+
+- [row.inputs_once](#what-a-row-shows): an entry already shown isn't shown again.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: tally.inputs -->
+
+**Examples**
+
+| Check                                                                     | Input                                                                                         | Result                                                                                                                    |
+|---------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| `count of findings is 2`                                                  | `{"releases": [{"findings": [{"id": 1}, {"id": 2}], "id": "r1"}]}`                            | satisfied<br>inputs: `count of findings`, `findings[]`                                                                    |
+| `count of findings whose severity is "high" is at most count of findings` | `{"releases": [{"id": "r1", "findings": [{"severity": "high"}, {"severity": "low"}]}]}`       | satisfied<br>inputs: `count of findings whose severity is "high"`, `findings[]`, `count of findings`                      |
+| `count of xs.v whose v does not equal $input.m named by key is 0`         | `{"things": [{"id": "t", "xs": [{"v": {"key": "a", "v": 1}}, {"v": {"key": "b", "v": 2}}]}]}` | absent, $input.m is missing<br>inputs: `count of xs.v whose v does not equal $input.m named by key`, `xs[].v`, `$input.m` |
+
+<!-- end examples -->
 
 ## `compare_time`
 
@@ -2323,29 +2514,31 @@ Follows from:
 
 **[well_formed]** The `$well_formed` row passes when the requirement can be read into the model, names a subject definition that can be read too, and has at least one check. Otherwise it fails with `value`, and the requirement is never met. Its inputs start with `count(checks)` and `require`, and `require` stays second when it is what's wrong, listing its problem. A requirement that's written wrong gets only that row: Ergo doesn't read its subjects, so it has no `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids`, `$applies` or check rows, and its `subjects` counts are 0. The policy alone decides whether it's written wrong, so it fails on every input, and any other row would be checked against a policy Ergo couldn't read as written. Its entry in `requirements` still lists every check, the ones Ergo adds included, so the report shows what the policy wrote. Other requirements of the policy still get their rows.
 
-**[names.dollar]** A name written in a policy that starts with `$` is written wrong, with `a name can't start with $`, so a name can't be mistaken for one of Ergo's own, like `$well_formed`, `$refs` or `$policy`. Only `$input` and `$params` can also be read, and a sentence path that starts with `$policy` is written wrong. That holds for the name of a subject, a requirement, a check, an `any_of` option and a part, and `$input` and `$params` aren't names, so they keep working at the start of a path. The problem is listed under `subjects.<name>`, `checks.<name>`, `subjects.<subject>.has.<alias>`, or `requirement name` for a requirement, and `option <name>: a name can't start with $` for an option, in the `$well_formed` row of each requirement it touches. A `$` after the first character, like `a$b`, is fine. A check with such a name has no entry of its own in `requirements`, so no name ever stands for two checks. A `for` alias can't be written with a `$`, because the line doesn't parse.
+**[names.dollar]** A name written in a policy that starts with `$` MUST be written wrong, with `a name can't start with $`, so a name can't be mistaken for one of Ergo's own, like `$well_formed`, `$refs` or `$policy`. That holds for the name of a subject, a requirement, a check, an `any_of` option and a part. Only `$input` and `$params` can also be read: they aren't names, so they keep working at the start of a path, and a sentence path that starts with `$policy` MUST be written wrong. The problem MUST be listed under `subjects.<name>`, `checks.<name>`, `subjects.<subject>.has.<alias>`, or `requirement name` for a requirement, and as `option <name>: a name can't start with $` for an option, in the `$well_formed` row of each requirement it touches. A `$` after the first character MUST NOT make a name written wrong as this rule says. A check with such a name MUST NOT have an entry of its own in `requirements`, so no name ever stands for two checks. A `for` alias can't be written with a `$`, because the line doesn't parse.
 
-**[names.edge]** A name of the kinds [names.dollar](#requirements) lists is also written wrong when its first or last character is a space or an invisible character: one that Unicode gives the property White_Space or the general category Cf. So a name that starts or ends with one is refused, whatever else it holds, and a name that is only spaces is too.
+**[names.edge]** A name of the kinds [names.dollar](#requirements) lists MUST also be written wrong when its first or last character is a space or an invisible character: one that Unicode gives the property White_Space or the general category Cf. So a name that starts or ends with one is refused, whatever else it holds, and so is a name that is only spaces, apart from a subject's, as [names.empty.subject](#requirements) says.
 
-**[names.edge.space]** The property White_Space is U+0009 to U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F and U+3000.
+**[names.edge.space]** The spaces of [names.edge](#requirements) MUST be exactly the characters with the property White_Space: U+0009 to U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F and U+3000.
 
-**[names.edge.invisible]** The general category Cf is U+00AD, U+0600 to U+0605, U+061C, U+06DD, U+070F, U+0890 and U+0891, U+08E2, U+180E, U+200B to U+200F, U+202A to U+202E, U+2060 to U+2064, U+2066 to U+206F, U+FEFF, U+FFF9 to U+FFFB, U+110BD, U+110CD, U+13430 to U+1343F, U+1BCA0 to U+1BCA3, U+1D173 to U+1D17A, U+E0001 and U+E0020 to U+E007F.
+**[names.edge.invisible]** The invisible characters of [names.edge](#requirements) MUST be exactly those of the general category Cf: U+00AD, U+0600 to U+0605, U+061C, U+06DD, U+070F, U+0890 and U+0891, U+08E2, U+180E, U+200B to U+200F, U+202A to U+202E, U+2060 to U+2064, U+2066 to U+206F, U+FEFF, U+FFF9 to U+FFFB, U+110BD, U+110CD, U+13430 to U+1343F, U+1BCA0 to U+1BCA3, U+1D173 to U+1D17A, U+E0001 and U+E0020 to U+E007F.
 
-**[names.edge.problem]** The problem is `a name can't start or end with a space or an invisible character`, listed where [names.dollar] lists its own, and for an `any_of` option as `option <name>: a name can't start or end with a space or an invisible character`.
+**[names.edge.problem]** The problem MUST be `a name can't start or end with a space or an invisible character`, listed where [names.dollar](#requirements) lists its own, and for an `any_of` option as `option <name>: a name can't start or end with a space or an invisible character`.
 
-**[names.edge.both]** A name with both problems lists both, sorted by their text, so the one about spaces comes first. For a part, these problems come in place of `invalid alias`, as the problem about `$` does.
+**[names.edge.both]** A name with both problems MUST list both, sorted by their text, so the one about spaces comes first. For a part, these problems MUST come in place of `invalid alias`, as the problem about `$` does.
 
-**[names.edge.inside]** Spaces inside a name, like `x y`, are fine, and so is a full-width `＄x`, which doesn't start with `$`.
+**[names.edge.inside]** A space inside a name MUST NOT make it written wrong as [names.edge](#requirements) says, and a full-width dollar sign, U+FF04, at its start MUST NOT make it written wrong as [names.dollar](#requirements) says, because it isn't `$`.
 
-**[names.edge.for]** A `for` alias can't start or end with a space either, because the line doesn't parse.
+**[names.edge.for]** A `for` alias that starts or ends with a space MUST be written wrong too, because the line doesn't parse.
 
-**[names.empty]** An empty name is written wrong, with `a name can't be empty`, for the name of a requirement, a check, an `any_of` option and a part, listed where [names.dollar](#requirements) lists its own, and for an `any_of` option as `option : a name can't be empty`.
+**[names.empty]** An empty name MUST be written wrong, with `a name can't be empty`, for the name of a requirement, a check, an `any_of` option and a part, listed where [names.dollar](#requirements) lists its own, and for an `any_of` option as `option : a name can't be empty`.
 
-**[names.empty.part]** For a part, `a name can't be empty` comes in place of `invalid alias`.
+**[names.empty.part]** For a part, `a name can't be empty` MUST come in place of `invalid alias`.
 
-**[names.empty.subject]** A subject with an empty name can't be named by a requirement, because a requirement whose `subject` is an empty string is written wrong with `empty or not a string`, followed by what [written_wrong.what_to_write](syntax.md#written-wrong) says to write, under `subject`, so such a subject is never read and adds no problem of its own, as a subject starting with `$` that no requirement names adds none.
+**[names.empty.subject]** A subject whose name is empty, or only the spaces of [names.edge.space](#requirements), can't be named by a requirement, because a requirement whose `subject` is such a string MUST be written wrong with `empty or not a string` under `subject`, and the problem SHOULD go on with what [written_wrong.what_to_write](syntax.md#written-wrong) says to write. So such a subject is never read, and it MUST NOT add a problem of its own, the one of [names.edge](#requirements) included, as a subject starting with `$` that no requirement names adds none.
 
-**[names.empty.for]** A `for` alias can't be empty, because the line doesn't parse.
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+**[names.empty.for]** An empty `for` alias MUST be written wrong, because the line doesn't parse.
 
 ## Ids
 

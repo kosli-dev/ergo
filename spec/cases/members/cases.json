@@ -3043,6 +3043,7 @@
           "tally.member",
           "message.items"
         ],
+        "shown": ["tally.member"],
         "input": {
           "things": [
             {
@@ -3337,6 +3338,7 @@
         "rules": [
           "tally.member"
         ],
+        "shown": ["tally.member"],
         "input": {
           "things": [
             {

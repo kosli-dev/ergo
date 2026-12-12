@@ -25747,7 +25747,8 @@
           "message.items",
           "row.parts",
           "tally.field"
-        ]
+        ],
+        "shown": ["tally.field"]
       },
       {
         "description": "nothing kept: a count over no item is 0",
@@ -29826,7 +29827,8 @@
           "message.items",
           "row.parts",
           "tally.field"
-        ]
+        ],
+        "shown": ["tally.field"]
       }
     ]
   },
@@ -30605,7 +30607,8 @@
           "sentence.derived.fail",
           "message.items",
           "row.parts"
-        ]
+        ],
+        "shown": ["tally.count"]
       }
     ]
   },

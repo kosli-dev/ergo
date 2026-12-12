@@ -13559,6 +13559,7 @@
       {
         "description": "fails as absent on an empty list",
         "rules": ["tally.whose", "tally.walk"],
+        "shown": ["tally.whose"],
         "input": {"objs": [{"rows": []}]},
         "results": [
           {
