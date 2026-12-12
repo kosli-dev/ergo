@@ -2398,11 +2398,13 @@ Follows from:
 
 - [ids.unique](#ids): under a parent subject, ids are only compared inside that parent.
 
-**[subjects.chain.not_an_object]** A child subject whose parent isn't an object, `null` included, can't read its `from` path in that parent, so its `$min_subjects` row for that parent MUST fail as `not_an_object`, with `in` up to the parent, even with `min_subjects: 0`. That holds unless its path has a position right after the parent's name, as [subjects.chain.not_an_object.position](#requirements) says, or it reads a parent that is a list with `every`, as [subjects.every.child](#requirements) says.
+**[subjects.chain.not_an_object]** A child subject whose parent isn't an object, `null` included, can't read its `from` path in that parent, so its `$min_subjects` row for that parent MUST fail as `not_an_object`, with `in` up to the parent, even with `min_subjects: 0`. That holds unless its path has a position right after the parent's name, as [subjects.chain.not_an_object.position](#requirements) says, it reads a parent that is a list with `every`, as [subjects.every.child](#requirements) says, or a `named by` key in its path can't be read, when the row takes the key's outcome, `absent` or `null`.
 
 Follows from:
 
-- [subjects.chain.levels](#requirements): `in` holds every ancestor up to the parent.
+- [subjects.chain.levels.in](#requirements): `in` holds every ancestor up to the parent.
+
+Known gaps: in OPEN.md, a key that can't be read, under [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[subjects.chain.not_an_object.below]** An engine MUST NOT read anything below a parent that isn't an object, so a `named by each of` in the child's `from` line MUST NOT make a subject of its keys there, unlike a path before it that can't be read. This holds for a child of a child and for a child of a subject that narrows another.
 
@@ -2416,6 +2418,8 @@ Follows from:
 
 - [subjects.from.unreadable](#requirements): the cause of a path that ends missing or `null`, or that can't be read.
 
+Known gaps: in OPEN.md, a path that meets `null` before its end, under [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
+
 **[subjects.chain.not_an_object.position]** A child subject whose path has a position right after the parent's name, `first of` included, MUST read the parent as a list, so a parent that isn't an object fails `$min_subjects` with the cause [subjects.from.unreadable](#requirements) gives, and not as `not_an_object`. A position further along the path MUST be read too, before `named by each of` included, and never dropped.
 
 Follows from:
@@ -2423,7 +2427,7 @@ Follows from:
 - [path.not_an_object](#reading-a-path): a path whose first step is a position reads its start as a list.
 - [subjects.from.unreadable](#requirements): the cause of a path that can't be read.
 
-Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
 
 **[subjects.chain.not_an_object.keys]** When a position right after the parent's name comes before `named by each of`, each key MUST still be a subject, even when the parent isn't an object, and `$min_subjects` MUST fail as [subjects.sentence.keys.path](#requirements) says.
 
@@ -2431,6 +2435,8 @@ Follows from:
 
 - [subjects.chain.not_an_object.position](#requirements): a position right after the parent's name reads the parent as a list.
 - [subjects.sentence.keys.path](#requirements): the keys stay subjects, and the cause of the path before them.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), and a parent that is `null`, under [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[subjects.chain.levels]** A chain MAY be three subjects deep, when a parent is itself a child subject. Each level MUST pick its subjects within each subject of the level above, so a subject out of scope at any level leaves out everything below it.
 
@@ -2451,7 +2457,7 @@ Follows from:
 
 **[subjects.chain.levels.narrow]** A subject that narrows another MUST be at the level of the subject it narrows, so narrowing doesn't count as a level. A child of a subject that narrows a child subject is at the third level of its chain, and its rows MUST carry under `in` the narrowing subject, by its own name, and the parent of the subject it narrows.
 
-**[subjects.chain.levels.limit]** A chain of four subjects or more MUST be written wrong, with `a chain of more than three subjects isn't supported yet`, because `ergo.rego` writes out each level and Rego can't recurse.
+**[subjects.chain.levels.limit]** In a chain of more than three subjects, the subject at the fourth level MUST be written wrong, with `a chain of more than three subjects isn't supported yet` listed under `subjects.<name>.from` in the `$well_formed` row of a requirement on it, where `<name>` is that subject's name. The subjects above it MUST NOT be written wrong because of it, so a requirement on the subject at the third level is checked as usual.
 
 **[subjects.every]** A `from` line with `every` MUST read its path in these steps:
 
@@ -2496,7 +2502,7 @@ Follows from:
 
 Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
-**[subjects.every_narrowed]** A subject that narrows a subject read with `every`, directly or through other subjects that narrow, MUST take that subject's subjects, as [subjects.every](#requirements) reads them, and keep those that pass its own conditions. So it MUST have the same subjects and the same `total`, and its `$min_subjects` and `$unique_ids` expressions SHOULD start with `every`, like those of the subject it narrows.
+**[subjects.every_narrowed]** A subject that narrows a subject read with `every`, directly or through other subjects that narrow, MUST take that subject's subjects, as [subjects.every](#requirements) reads them, and keep those that pass its own conditions. So the subjects it starts from, and its `total`, MUST be those of the subject it narrows, and its `$min_subjects` and `$unique_ids` expressions SHOULD start with `every`, like those of the subject it narrows.
 
 Follows from:
 
@@ -2540,9 +2546,9 @@ Follows from:
 - the clause the message says about it as its `message`, without the item's name, apart from an item that isn't an object, which keeps its name
 - the read as its input, named by the path with the item's place in brackets, counted from 0, with the `value` it read, or `null` when that is missing or can't be read, the `locations` where the read stopped and its `outcome`
 
-**[subjects.every.broken.input]** When the read breaks on the input itself, as for `every $input` on an input that is an object or `null`, the place MUST be named `$input` in the row's `inputs`, and SHOULD be in the message and under `failures`. A path from the input SHOULD start at `$input`, with an item's place in brackets, and an item of the input that is itself the place the read broke SHOULD be named `item <n> of $input`.
+**[subjects.every.broken.input]** When the read of a line that starts at the input breaks on the input itself, the place MUST be named `$input` in the row's `inputs`, and SHOULD be in the message and under `failures`. A path from the input SHOULD start at `$input`, with an item's place in brackets, and an item of the input that is itself the place the read broke SHOULD be named `item <n> of $input`.
 
-**[subjects.every.broken.child]** For a child subject read with `every`, the read of a list in the row's `inputs` MUST be named by the rest of the path, after the parent's name, and so SHOULD the places the message and the entries under `failures` name.
+**[subjects.every.broken.child]** For a child subject read with `every`, the read of a list in a parent MUST be named in the row's `inputs` by the rest of the path, after the parent's name, and SHOULD be named so in the message and under `failures`. In a parent that is itself a list, which [subjects.every.child](#requirements) walks, an item where the read breaks SHOULD be named `item <n> of <parent>`, with the parent's name, and its read SHOULD be named from the parent's name, with the item's place in brackets.
 
 **[subjects.every.broken.position]** A position that isn't there is a place where the read breaks, as `absent`. The message SHOULD say `item <n> of <list> is missing`, and its `list` entry, named `item <n> of <list>`, SHOULD hold the read named as the path is written, with the `outcome` `absent`.
 
@@ -2577,7 +2583,7 @@ Follows from:
 
 **[subjects.every.member.expression]** The `$min_subjects` and `$unique_ids` expressions SHOULD write the path with `every member of` in front, and so SHOULD those of a subject that narrows it.
 
-**[subjects.every.member.not_an_object]** A value the path of `every member of` ends at that is there but isn't an object, a list, text, a number or true or false included, MUST fail `$min_subjects` as `unusable`, even with `min_subjects: 0`. So MUST a value that is an object in one item of a list along the path and a list in another.
+**[subjects.every.member.not_an_object]** A value the path of `every member of` ends at that is there but isn't an object, a list, text, a number or true or false included, MUST fail `$min_subjects` as `unusable`, even with `min_subjects: 0`.
 
 **[subjects.every.member.not_an_object.message]** Each such value SHOULD be named in the message with what a check says where it needs an object, and SHOULD have an entry under `failures`, sorted by path.
 
