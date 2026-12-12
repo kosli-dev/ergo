@@ -29,13 +29,36 @@ PY
 "$root/.github/build-ergo.sh" "$dir"
 
 cd "$dir"
-ran=0
+jobs=${PARALLEL:-3}
+mkdir -p "$dir/out"
+printf '%s\n' "${opa[@]}" >"$dir/out/opa"
 for batch in $(seq 0 $((batches - 1))); do
-  pattern=$(awk -v b="$batches" -v k="$batch" '(NR - 1) % b == k' <<<"$tests" | "$root/.github/test-pattern.sh")
-  out=$("${opa[@]}" test engines/rego dist spec:spec examples:examples --ignore src --timeout 240s -r "$pattern") || { echo "$out"; exit 1; }
+  awk -v b="$batches" -v k="$batch" '(NR - 1) % b == k' <<<"$tests" | "$root/.github/test-pattern.sh" >"$dir/out/$batch.pattern"
+done
+export dir
+seq 0 $((batches - 1)) | xargs -P "$jobs" -n 1 bash -c '
+  batch=$1
+  opa=()
+  while IFS= read -r word; do opa+=("$word"); done <"$dir/out/opa"
+  if "${opa[@]}" test engines/rego dist spec:spec examples:examples --ignore src --timeout 240s -r "$(cat "$dir/out/$batch.pattern")" >"$dir/out/$batch.txt" 2>&1; then
+    echo ok >"$dir/out/$batch.status"
+  else
+    echo failed >"$dir/out/$batch.status"
+  fi
+' _ || true
+
+ran=0
+failed=0
+for batch in $(seq 0 $((batches - 1))); do
+  out=$(cat "$dir/out/$batch.txt" 2>/dev/null || true)
   echo "$out"
+  if [ "$(cat "$dir/out/$batch.status" 2>/dev/null || echo failed)" != ok ]; then
+    failed=1
+    continue
+  fi
   ran=$((ran + $(sed -nE 's/^PASS: ([0-9]+)\/[0-9]+$/\1/p' <<<"$out")))
 done
+[ "$failed" -eq 0 ] || exit 1
 
 echo "Ran $ran of $total tests compiled"
 [ "$ran" -eq "$total" ]
