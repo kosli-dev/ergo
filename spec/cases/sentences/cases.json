@@ -264,6 +264,7 @@
       {
         "description": "fails as value on another string",
         "rules": ["sentence.phrase.is", "sentence.value.scalar", "value.equal"],
+        "shown": ["sentence.phrase.is"],
         "input": {"things": [{"id": "t1", "x": "b"}]},
         "results": [
           {
@@ -314,6 +315,7 @@
       {
         "description": "fails as unusable on a number, which has another type than the text",
         "rules": ["sentence.phrase.is", "sentence.value.scalar", "value.equal"],
+        "shown": ["sentence.phrase.is"],
         "input": {"things": [{"id": "t1", "x": 5}]},
         "results": [
           {
@@ -896,6 +898,7 @@
       {
         "description": "fails as value on any other value",
         "rules": ["sentence.phrase.is", "sentence.value.scalar", "value.equal"],
+        "shown": ["sentence.phrase.is"],
         "input": {"things": [{"id": "t1", "x": 0}]},
         "results": [
           {
@@ -2262,6 +2265,7 @@
       {
         "description": "fails as value when further apart",
         "rules": ["sentence.phrase.within", "sentence.value.scalar"],
+        "shown": ["sentence.phrase.within"],
         "input": {"things": [{"id": "t1", "x": 100.6}]},
         "results": [
           {
@@ -3407,6 +3411,7 @@
       {
         "description": "fails as null when the field is null, even though null is listed",
         "rules": ["sentence.phrase.one_of", "sentence.value.list", "sentence.value.scalar", "path.null"],
+        "shown": ["sentence.phrase.one_of"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {
@@ -4017,6 +4022,7 @@
       {
         "description": "fails as value, because nothing is in an empty list",
         "rules": ["sentence.phrase.one_of", "in.fail", "value.refs"],
+        "shown": ["sentence.phrase.one_of"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -4104,6 +4110,7 @@
       {
         "description": "fails as unusable",
         "rules": ["sentence.phrase.one_of", "in.values", "value.refs"],
+        "shown": ["sentence.phrase.one_of"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -4540,6 +4547,7 @@
       {
         "description": "passes on false",
         "rules": ["sentence.phrase.exists", "present.pass", "present.missing"],
+        "shown": ["sentence.phrase.exists"],
         "input": {"things": [{"id": "t1", "x": false}]},
         "results": [
           {
@@ -4668,6 +4676,7 @@
       {
         "description": "fails as value when the field is null",
         "rules": ["sentence.phrase.exists", "present.pass", "present.missing", "path.null"],
+        "shown": ["sentence.phrase.exists"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {
@@ -4724,6 +4733,7 @@
       {
         "description": "fails as unusable when x is a string",
         "rules": ["sentence.phrase.exists", "present.other", "path.unusable"],
+        "shown": ["sentence.phrase.exists"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -5151,6 +5161,7 @@
       {
         "description": "fails as unusable on a number",
         "rules": ["sentence.phrase.type", "non_empty_string.pass"],
+        "shown": ["sentence.phrase.type"],
         "input": {"things": [{"id": "t1", "x": 5}]},
         "results": [
           {
@@ -5255,6 +5266,7 @@
       {
         "description": "fails as absent when the field is missing",
         "rules": ["sentence.phrase.type", "non_empty_string.pass", "path.absent"],
+        "shown": ["sentence.phrase.type"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -5495,6 +5507,7 @@
       {
         "description": "fails as unusable when the field is a string",
         "rules": ["sentence.phrase.contains", "sentence.value.scalar", "contains.pass"],
+        "shown": ["sentence.phrase.contains"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -5680,6 +5693,7 @@
       {
         "description": "fails as unusable on the string \"1\" in the list",
         "rules": ["sentence.phrase.contains", "sentence.value.scalar", "value.equal"],
+        "shown": ["sentence.phrase.contains"],
         "input": {"things": [{"id": "t1", "x": ["1"]}]},
         "results": [
           {
@@ -6082,6 +6096,7 @@
       {
         "description": "passes on an empty list",
         "rules": ["sentence.phrase.contains", "contains.pass"],
+        "shown": ["sentence.phrase.contains"],
         "input": {"things": [{"id": "t1", "x": []}]},
         "results": [
           {
@@ -6490,6 +6505,7 @@
       {
         "description": "fails as value when one is missing",
         "rules": ["sentence.phrase.contains_all", "sentence.value.list", "contains.pass"],
+        "shown": ["sentence.phrase.contains_all"],
         "input": {"things": [{"id": "t1", "x": ["a"]}]},
         "results": [
           {
@@ -6909,6 +6925,7 @@
       {
         "description": "fails as unusable, because an empty list would pass every field",
         "rules": ["sentence.phrase.contains_all", "contains.value", "value.refs"],
+        "shown": ["sentence.phrase.contains_all"],
         "input": {"things": [{"id": "t1", "x": ["a"]}]},
         "results": [
           {
@@ -7119,6 +7136,7 @@
       {
         "description": "passes on an empty list",
         "rules": ["sentence.phrase.contains_all", "sentence.value.list", "contains.pass"],
+        "shown": ["sentence.phrase.contains_all"],
         "input": {"things": [{"id": "t1", "x": []}]},
         "results": [
           {
@@ -7590,6 +7608,7 @@
       {
         "description": "fails as unusable on a number",
         "rules": ["sentence.phrase.matches", "sentence.value.scalar", "patterns.pass"],
+        "shown": ["sentence.phrase.matches"],
         "input": {"things": [{"id": "t1", "x": 5}]},
         "results": [
           {
@@ -7773,6 +7792,7 @@
       {
         "description": "fails as value when none matches",
         "rules": ["sentence.phrase.matches", "sentence.value.list", "patterns.pass"],
+        "shown": ["sentence.phrase.matches"],
         "input": {"things": [{"id": "t1", "x": "cde"}]},
         "results": [
           {
@@ -7829,6 +7849,7 @@
       {
         "description": "passes in the middle of a string",
         "rules": ["sentence.phrase.matches", "patterns.syntax"],
+        "shown": ["sentence.phrase.matches"],
         "input": {"things": [{"id": "t1", "x": "my_svc_account"}]},
         "results": [
           {
@@ -8785,6 +8806,7 @@
       {
         "description": "fails as value on 4",
         "rules": ["sentence.phrase.order", "sentence.value.scalar"],
+        "shown": ["sentence.phrase.order"],
         "input": {"things": [{"id": "t1", "x": 4}]},
         "results": [
           {
@@ -8835,6 +8857,7 @@
       {
         "description": "fails as unusable on the string \"5\"",
         "rules": ["sentence.phrase.order", "sentence.value.scalar"],
+        "shown": ["sentence.phrase.order"],
         "input": {"things": [{"id": "t1", "x": "5"}]},
         "results": [
           {
@@ -9863,6 +9886,7 @@
       {
         "description": "fails as value on \"a\" itself",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
+        "shown": ["sentence.phrase.alphabetical"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -9913,7 +9937,7 @@
       {
         "description": "fails as unusable on a number",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
-        "shown": ["compare.alphabetical"],
+        "shown": ["compare.alphabetical", "sentence.phrase.alphabetical"],
         "input": {"things": [{"id": "t1", "x": 5}]},
         "results": [
           {
@@ -10070,6 +10094,7 @@
       {
         "description": "passes on \"Z\" before \"a\", since uppercase comes first",
         "rules": ["sentence.phrase.alphabetical", "compare.alphabetical"],
+        "shown": ["sentence.phrase.alphabetical"],
         "input": {"things": [{"id": "t1", "x": "Z", "y": "a"}]},
         "results": [
           {
@@ -11469,6 +11494,7 @@
       {
         "description": "fails as unusable on two strings, so numbers held as strings aren't ordered as text",
         "rules": ["sentence.phrase.order", "sentence.value.path", "compare.fail"],
+        "shown": ["sentence.phrase.order"],
         "input": {"things": [{"id": "t1", "x": "9", "y": "80"}]},
         "results": [
           {
@@ -11669,6 +11695,7 @@
       {
         "description": "passes on the upper bound",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "range.pass"],
+        "shown": ["sentence.phrase.between"],
         "input": {"things": [{"id": "t1", "x": 5.0}]},
         "results": [
           {
@@ -11795,6 +11822,7 @@
       {
         "description": "fails as unusable on a string",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "range.pass"],
+        "shown": ["sentence.phrase.between"],
         "input": {"things": [{"id": "t1", "x": "3"}]},
         "results": [
           {
@@ -15039,6 +15067,7 @@
       {
         "description": "compares with the field called empty and prints equals",
         "rules": ["sentence.path.argument", "sentence.words", "sentence.value.path", "sentence.print.canonical"],
+        "shown": ["sentence.words"],
         "input": {"things": [{"id": "t1", "x": 1, "empty": 1}]},
         "results": [
           {
@@ -15139,6 +15168,7 @@
       {
         "description": "fails as absent when there is no field called empty",
         "rules": ["sentence.path.argument", "sentence.words", "sentence.value.path", "sentence.print.canonical", "path.absent"],
+        "shown": ["sentence.words"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {
@@ -15503,6 +15533,7 @@
       {
         "description": "needs no dot",
         "rules": ["sentence.words", "sentence.path.string"],
+        "shown": ["sentence.words"],
         "input": {"things": [{"id": "t1", "review": {"count": 2}}]},
         "results": [
           {
@@ -15536,6 +15567,7 @@
       {
         "description": "prints as x is \"a\"",
         "rules": ["sentence.phrase.aliases", "sentence.phrase.is", "sentence.print.canonical"],
+        "shown": ["sentence.phrase.aliases"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -15569,6 +15601,7 @@
       {
         "description": "prints as x equals y",
         "rules": ["sentence.phrase.aliases", "sentence.phrase.is", "sentence.print.canonical"],
+        "shown": ["sentence.phrase.aliases"],
         "input": {"things": [{"id": "t1", "x": 1, "y": 1}]},
         "results": [
           {
@@ -19544,6 +19577,7 @@
       {
         "description": "fails as value on a string with a character",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["sentence.phrase.empty"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -19744,6 +19778,7 @@
       {
         "description": "fails as unusable on an object, even an empty one",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["sentence.phrase.empty"],
         "input": {"things": [{"id": "t1", "x": {}}]},
         "results": [
           {
@@ -19906,6 +19941,7 @@
       {
         "description": "fails as value on an empty list",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["sentence.phrase.empty"],
         "input": {"things": [{"id": "t1", "x": []}]},
         "results": [
           {
@@ -23361,6 +23397,7 @@
       {
         "description": "fails as null when the field on the right is null",
         "rules": ["sentence.phrase.starts", "compare.text", "compare.fail"],
+        "shown": ["sentence.phrase.starts"],
         "input": {"things": [{"id": "t1", "x": "ab", "p": null}]},
         "results": [
           {
@@ -23493,6 +23530,7 @@
       {
         "description": "passes on an empty string on the right",
         "rules": ["sentence.phrase.starts", "compare.text"],
+        "shown": ["sentence.phrase.starts"],
         "input": {"things": [{"id": "t1", "x": "ab", "p": ""}]},
         "results": [
           {
@@ -23526,6 +23564,7 @@
       {
         "description": "fails as value when the right side is longer",
         "rules": ["sentence.phrase.starts", "compare.text"],
+        "shown": ["sentence.phrase.starts"],
         "input": {"things": [{"id": "t1", "x": "ab", "p": "abc"}]},
         "results": [
           {
@@ -33108,6 +33147,7 @@
       {
         "description": "fails as value on the same instant written in another offset",
         "rules": ["sentence.phrase.time", "sentence.value.scalar", "time.pass"],
+        "shown": ["sentence.phrase.time"],
         "input": {
           "things": [
             {
@@ -33165,6 +33205,7 @@
       {
         "description": "fails as unusable when the field is text that is not a time",
         "rules": ["sentence.phrase.time", "sentence.value.scalar", "time.fail"],
+        "shown": ["sentence.phrase.time"],
         "input": {
           "things": [
             {
@@ -33452,6 +33493,7 @@
       {
         "description": "fails as unusable when the field is a string, because the written time is a number",
         "rules": ["sentence.phrase.time", "sentence.value.scalar", "time.fail"],
+        "shown": ["sentence.phrase.time"],
         "input": {
           "things": [
             {
@@ -43177,6 +43219,7 @@
       {
         "description": "fails as value on the lower bound",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "outside_range.fail"],
+        "shown": ["sentence.phrase.between"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {
@@ -43987,6 +44030,7 @@
       {
         "description": "fails as unusable on a string",
         "rules": ["sentence.phrase.within", "compare.within", "sentence.value.scalar"],
+        "shown": ["sentence.phrase.within"],
         "input": {"things": [{"id": "t1", "x": "3"}]},
         "results": [
           {
@@ -44038,6 +44082,7 @@
       {
         "description": "fails as absent when the field is missing",
         "rules": ["sentence.phrase.within", "compare.within", "sentence.value.scalar", "path.absent"],
+        "shown": ["sentence.phrase.within"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -92901,7 +92946,7 @@
       }
     }
   ]}]},
-  {"description": "distinct with a bare name on the right, read from the subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every distinct items.b is at least lo"}}}}, "cases": [{"description": "passes, with lo read as the subject's, whichever copy is dropped", "rules": ["sentence.distinct", "walk.distinct", "sentence.resolve.root"], "shown": ["walk.distinct"], "input": {"prs": [{"id": "p", "lo": 3, "items": [{"b": 5, "lo": 1}, {"b": 5, "lo": 9}]}]}, "results": [
+  {"description": "distinct with a bare name on the right, read from the subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every distinct items.b is at least lo"}}}}, "cases": [{"description": "passes, with lo read as the subject's, whichever copy is dropped", "rules": ["sentence.distinct", "walk.distinct", "sentence.resolve.root"], "shown": ["walk.distinct", "sentence.distinct"], "input": {"prs": [{"id": "p", "lo": 3, "items": [{"b": 5, "lo": 1}, {"b": 5, "lo": 9}]}]}, "results": [
     {
       "cause": "satisfied",
       "check": "c",
