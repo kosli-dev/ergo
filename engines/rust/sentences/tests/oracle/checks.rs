@@ -9344,6 +9344,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("number is at least 1", "number is at least 1", &[], &[]),
     ("passed is true", "passed is true", &[], &[]),
     ("tag exists", "tag exists", &[], &[]),
+    ("scan exists", "scan exists", &[], &[]),
     (
         "tag matches \"^[a-z]+$\"",
         "tag matches \"^[a-z]+$\"",

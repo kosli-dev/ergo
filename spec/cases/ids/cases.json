@@ -2706,6 +2706,7 @@
           "ids.forms",
           "ids.forms.location"
         ],
+        "shown": ["subjects.distinct"],
         "input": {
           "sbom": {
             "components": [

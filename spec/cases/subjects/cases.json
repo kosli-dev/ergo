@@ -9538,6 +9538,7 @@
           "unique_ids.keyed",
           "subjects.sentence.keys"
         ],
+        "shown": ["subjects.keyed.id", "subjects.sentence.keys"],
         "input": {
           "suites": {
             "a": {
@@ -9601,6 +9602,7 @@
           "subjects.keyed.id",
           "subjects.sentence"
         ],
+        "shown": ["subjects.keyed.id"],
         "input": {
           "suites": {
             "g": [
@@ -49303,6 +49305,74 @@
           }
         },
         "results": []
+      }
+    ]
+  },
+  {
+    "description": "subjects listed by named by each of whose values are of more than one type",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"scan": {"from": "scans named by each of $params.required"}}, "requirements": {"s": {"subject": "scan", "min_subjects": 0, "checks": {"c": "scan exists"}}}},
+    "params": {"required": ["sast", "sca"]},
+    "cases": [
+      {
+        "description": "fail min_subjects as unusable even with min_subjects 0, as the items of a list do, and are still listed and checked",
+        "rules": [
+          "subjects.one_type",
+          "subjects.sentence.keys",
+          "subjects.keyed.id"
+        ],
+        "input": {
+          "scans": {
+            "sast": {
+              "x": 1
+            },
+            "sca": "done"
+          }
+        },
+        "compliant": false,
+        "status": {"s": "not_met"},
+        "requirements": {"s": {"causes": [{"cause": "unusable", "rows": 1}]}},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/scans/sast"
+                ],
+                "name": "scan",
+                "value": {
+                  "x": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "sast",
+              "type": "scan"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/scans/sca"
+                ],
+                "name": "scan",
+                "value": "done"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "sca",
+              "type": "scan"
+            }
+          }
+        ]
       }
     ]
   }
