@@ -2682,6 +2682,7 @@
       {
         "description": "reads the subject, not its field region",
         "rules": ["sentence.words", "sentence.path.subject"],
+        "shown": ["sentence.path.subject"],
         "input": {"xs": [{"id": "a", "region": 1}]},
         "results": [
           {
@@ -6769,6 +6770,7 @@
       {
         "description": "the quotes do not make it a field",
         "rules": ["sentence.path.subject"],
+        "shown": ["sentence.path.subject"],
         "input": {"xs": [{"id": "a", "region": 1}]},
         "results": [
           {
@@ -10587,6 +10589,7 @@
       {
         "description": "the subject isn't equal to its field",
         "rules": ["name.dot", "sentence.path.subject.name"],
+        "shown": ["sentence.path.subject.name"],
         "input": {"releases": [{"id": "a", "item": 1, "name": "b", "xs": [{"item": 1, "v": 1}]}]},
         "results": [
           {

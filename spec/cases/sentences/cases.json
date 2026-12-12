@@ -497,6 +497,7 @@
       {
         "description": "fails as unusable on the string \"1\"",
         "rules": ["sentence.phrase.is", "sentence.value.scalar", "value.equal"],
+        "shown": ["sentence.value.scalar"],
         "input": {"things": [{"id": "t1", "x": "1"}]},
         "results": [
           {
@@ -1435,6 +1436,7 @@
       {
         "description": "fails as value on two different strings",
         "rules": ["sentence.phrase.is", "sentence.value.path", "value.equal"],
+        "shown": ["sentence.value.path"],
         "input": {"things": [{"id": "t1", "x": "a", "y": "b"}]},
         "results": [
           {
@@ -3201,6 +3203,7 @@
       {
         "description": "fails as value on another string",
         "rules": ["sentence.phrase.one_of", "sentence.value.list", "sentence.value.scalar"],
+        "shown": ["sentence.value.list"],
         "input": {"things": [{"id": "t1", "x": "c"}]},
         "results": [
           {
@@ -7746,6 +7749,7 @@
       {
         "description": "passes when the second matches",
         "rules": ["sentence.phrase.matches", "sentence.value.list", "patterns.pass"],
+        "shown": ["sentence.value.list"],
         "input": {"things": [{"id": "t1", "x": "bcd"}]},
         "results": [
           {
@@ -7862,6 +7866,7 @@
       {
         "description": "passes on a string with the comma",
         "rules": ["sentence.phrase.matches", "sentence.value.list", "sentence.print.same"],
+        "shown": ["sentence.value.list"],
         "input": {"things": [{"id": "t1", "x": "fix, y"}]},
         "results": [
           {
@@ -7971,6 +7976,7 @@
       {
         "description": "keeps the backslash as written",
         "rules": ["sentence.phrase.matches", "sentence.value.scalar", "sentence.print.same", "sentence.print.canonical"],
+        "shown": ["sentence.value.scalar"],
         "input": {"things": [{"id": "t1", "x": "  FROM alpine"}]},
         "results": [
           {
@@ -13928,6 +13934,7 @@
       {
         "description": "fails as absent when the key is missing",
         "rules": ["sentence.path.string", "sentence.phrase.is", "name.keys", "path.absent"],
+        "shown": ["sentence.path.string"],
         "input": {"things": [{"id": "t1", "metadata": {"app": "web"}}]},
         "results": [
           {
@@ -13984,6 +13991,7 @@
       {
         "description": "reads the key with the dash",
         "rules": ["sentence.path.string", "sentence.phrase.is", "name.keys"],
+        "shown": ["sentence.path.string"],
         "input": {"things": [{"id": "t1", "pull-request": {"state": "OPEN"}}]},
         "results": [
           {
@@ -14017,6 +14025,7 @@
       {
         "description": "reads the key $schema, named as syntax.md names it",
         "rules": ["sentence.path.string", "sentence.phrase.is", "name.keys", "path.inputs", "sentence.print.same"],
+        "shown": ["sentence.path.string"],
         "input": {"things": [{"id": "t1", "$schema": "v1"}]},
         "results": [
           {
@@ -14100,6 +14109,7 @@
       {
         "description": "reads the input",
         "rules": ["sentence.path.start", "sentence.phrase.is", "path.start", "path.inputs", "sentence.print.same"],
+        "shown": ["sentence.path.start"],
         "input": {"things": [{"id": "t1"}], "flag": true},
         "results": [
           {
@@ -14133,6 +14143,7 @@
       {
         "description": "fails as absent when the input has no such key",
         "rules": ["sentence.path.start", "path.start", "path.absent"],
+        "shown": ["sentence.path.start"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -14190,6 +14201,7 @@
       {
         "description": "reads the params",
         "rules": ["sentence.path.start", "sentence.phrase.is", "path.start", "path.inputs"],
+        "shown": ["sentence.path.start"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -14265,6 +14277,7 @@
       {
         "description": "fails as value when the other key holds another value",
         "rules": ["sentence.path.dynamic", "sentence.phrase.is", "path.ref_step", "name.ref_step", "value.refs"],
+        "shown": ["sentence.path.dynamic"],
         "input": {"things": [{"id": "t1", "obj": {"b": 2}}]},
         "results": [
           {
@@ -14400,6 +14413,7 @@
       {
         "description": "reads the keys after it",
         "rules": ["sentence.path.dynamic", "path.ref_step", "name.ref_step", "value.refs"],
+        "shown": ["sentence.path.dynamic"],
         "input": {"things": [{"id": "t1", "obj": {"b": {"v": 1}}}]},
         "results": [
           {
@@ -14527,6 +14541,7 @@
       {
         "description": "fails as unusable when the param is a list",
         "rules": ["sentence.path.dynamic", "path.ref_step", "value.refs"],
+        "shown": ["sentence.path.dynamic"],
         "input": {"things": [{"id": "t1", "obj": {"b": 1}}]},
         "results": [
           {
@@ -14610,6 +14625,7 @@
       {
         "description": "reads the key the param holds and prints named by",
         "rules": ["sentence.path.brackets", "sentence.path.dynamic", "path.ref_step", "name.ref_step", "value.refs", "sentence.print.canonical"],
+        "shown": ["sentence.path.brackets"],
         "input": {"things": [{"id": "t1", "obj": {"b": 1}}]},
         "results": [
           {
@@ -14657,6 +14673,7 @@
       {
         "description": "counts from 1",
         "rules": ["sentence.path.index", "sentence.phrase.is", "name.keys", "path.inputs", "sentence.print.same", "name.index"],
+        "shown": ["sentence.path.index"],
         "input": {"things": [{"id": "t1", "xs": ["obj", "b", "c"]}]},
         "results": [
           {
@@ -14784,6 +14801,7 @@
       {
         "description": "fails as unusable when xs is a string",
         "rules": ["sentence.path.index", "sentence.phrase.is", "name.keys", "name.index"],
+        "shown": ["sentence.path.index"],
         "input": {"things": [{"id": "t1", "xs": "ab"}]},
         "results": [
           {
@@ -14867,6 +14885,7 @@
       {
         "description": "fails as absent on an empty list",
         "rules": ["sentence.path.index", "sentence.phrase.is", "path.absent", "name.index"],
+        "shown": ["sentence.path.index"],
         "input": {"things": [{"id": "t1", "xs": []}]},
         "results": [
           {
@@ -14950,6 +14969,7 @@
       {
         "description": "fails as absent when the list is too short",
         "rules": ["sentence.path.brackets", "sentence.path.index", "sentence.phrase.is", "sentence.print.canonical", "path.absent", "name.index"],
+        "shown": ["sentence.path.brackets"],
         "input": {"things": [{"id": "t1", "xs": ["a"]}]},
         "results": [
           {
@@ -15006,6 +15026,7 @@
       {
         "description": "keeps the brackets when a key follows",
         "rules": ["sentence.path.brackets", "sentence.path.index", "sentence.print.canonical", "sentence.print.same", "name.index"],
+        "shown": ["sentence.path.brackets"],
         "input": {"things": [{"id": "t1", "xs": [{"k": 2}, {"k": 1}]}]},
         "results": [
           {
@@ -15073,6 +15094,7 @@
       {
         "description": "fails as value when the field holds another value",
         "rules": ["sentence.path.argument", "sentence.words", "sentence.value.path", "sentence.print.canonical"],
+        "shown": ["sentence.path.argument"],
         "input": {"things": [{"id": "t1", "x": 1, "empty": 2}]},
         "results": [
           {
@@ -15317,6 +15339,7 @@
       {
         "description": "compares with the text, not with a field called y",
         "rules": ["sentence.path.argument", "sentence.value.scalar"],
+        "shown": ["sentence.path.argument"],
         "input": {"things": [{"id": "t1", "x": "y", "y": "z"}]},
         "results": [
           {
@@ -15350,6 +15373,7 @@
       {
         "description": "compares with the field $schema",
         "rules": ["sentence.path.argument", "sentence.value.path", "sentence.print.canonical"],
+        "shown": ["sentence.path.argument"],
         "input": {"things": [{"id": "t1", "x": "v1", "$schema": "v1"}]},
         "results": [
           {
@@ -15708,6 +15732,7 @@
       {
         "description": "prints as x is \"a\\\"b\"",
         "rules": ["sentence.value.scalar", "sentence.phrase.is", "sentence.print.canonical"],
+        "shown": ["sentence.value.scalar"],
         "input": {"things": [{"id": "t1", "x": "a\"b"}]},
         "results": [
           {
@@ -15866,6 +15891,7 @@
       {
         "description": "prints as x equals y",
         "rules": ["sentence.value.path", "sentence.phrase.is", "sentence.print.canonical"],
+        "shown": ["sentence.value.path"],
         "input": {"things": [{"id": "t1", "x": 1, "y": 1}]},
         "results": [
           {
@@ -88924,6 +88950,7 @@
           "sentence.path.subject.step",
           "tally.whose"
         ],
+        "shown": ["sentence.path.subject.step"],
         "input": {
           "prs": [
             {
@@ -92180,7 +92207,7 @@
       }
     }
   ]}]},
-  {"description": "the subject's field read by name inside a relative clause, when it isn't usable", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of approvers whose username does not equal pr.author is 1"}}}}, "cases": [{"description": "fails as null when the subject's field is null", "rules": ["sentence.path.subject.step", "sentence.resolve.clause"], "input": {"prs": [{"id": "p", "author": null, "approvers": [{"username": "bob"}]}]}, "results": [
+  {"description": "the subject's field read by name inside a relative clause, when it isn't usable", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of approvers whose username does not equal pr.author is 1"}}}}, "cases": [{"description": "fails as null when the subject's field is null", "rules": ["sentence.path.subject.step", "sentence.resolve.clause"], "shown": ["sentence.resolve.clause"], "input": {"prs": [{"id": "p", "author": null, "approvers": [{"username": "bob"}]}]}, "results": [
     {
       "cause": "null",
       "check": "c",
@@ -92250,7 +92277,7 @@
         "type": "pr"
       }
     }
-  ]}, {"description": "fails as absent when the subject has no such field", "rules": ["sentence.path.subject.step", "sentence.resolve.clause"], "input": {"prs": [{"id": "p", "approvers": [{"username": "bob"}]}]}, "results": [
+  ]}, {"description": "fails as absent when the subject has no such field", "rules": ["sentence.path.subject.step", "sentence.resolve.clause"], "shown": ["sentence.path.subject.step"], "input": {"prs": [{"id": "p", "approvers": [{"username": "bob"}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
@@ -92670,7 +92697,7 @@
       }
     }
   ]}]},
-  {"description": "a count whose focus is missing for one item and null for another", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of approvers.username whose state is \"APPROVED\" is 1"}}}}, "cases": [{"description": "names every item that failed, whatever its cause", "rules": ["message.items", "tally.whose", "sentence.resolve.focus"], "input": {"prs": [{"id": "p", "approvers": [{"state": "APPROVED"}, {"username": null}]}]}, "results": [{"cause": "not_an_object", "check": "c", "failures": [{"cause": "not_an_object", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/approvers/0"], "name": "approvers[0].username", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/prs/0/approvers/0"], "message": "username is missing", "name": "item 1 of approvers", "value": {"state": "APPROVED"}}, {"cause": "not_an_object", "failures": [], "inputs": [{"locations": ["/prs/0/approvers/1/username"], "name": "approvers[1].username.state", "outcome": "not_an_object", "value": null}], "kind": "item", "locations": ["/prs/0/approvers/1"], "message": "username is null, which isn't an object", "name": "item 2 of approvers", "value": {"username": null}}], "inputs": [{"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "count of approvers.username whose state is \"APPROVED\"", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c"], "message": "", "name": "count of approvers.username whose state is \"APPROVED\" is 1"}], "inputs": [{"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "count of approvers.username whose state is \"APPROVED\"", "value": null}, {"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "approvers[].username", "outcome": "usable", "value": [null, null]}], "message": "item 1 of approvers: username is missing; item 2 of approvers: username is null, which isn't an object", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
+  {"description": "a count whose focus is missing for one item and null for another", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of approvers.username whose state is \"APPROVED\" is 1"}}}}, "cases": [{"description": "names every item that failed, whatever its cause", "rules": ["message.items", "tally.whose", "sentence.resolve.focus"], "shown": ["sentence.resolve.focus"], "input": {"prs": [{"id": "p", "approvers": [{"state": "APPROVED"}, {"username": null}]}]}, "results": [{"cause": "not_an_object", "check": "c", "failures": [{"cause": "not_an_object", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/prs/0/approvers/0"], "name": "approvers[0].username", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/prs/0/approvers/0"], "message": "username is missing", "name": "item 1 of approvers", "value": {"state": "APPROVED"}}, {"cause": "not_an_object", "failures": [], "inputs": [{"locations": ["/prs/0/approvers/1/username"], "name": "approvers[1].username.state", "outcome": "not_an_object", "value": null}], "kind": "item", "locations": ["/prs/0/approvers/1"], "message": "username is null, which isn't an object", "name": "item 2 of approvers", "value": {"username": null}}], "inputs": [{"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "count of approvers.username whose state is \"APPROVED\"", "value": null}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c"], "message": "", "name": "count of approvers.username whose state is \"APPROVED\" is 1"}], "inputs": [{"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "count of approvers.username whose state is \"APPROVED\"", "value": null}, {"locations": ["/prs/0/approvers/0", "/prs/0/approvers/1/username"], "name": "approvers[].username", "outcome": "usable", "value": [null, null]}], "message": "item 1 of approvers: username is missing; item 2 of approvers: username is null, which isn't an object", "passed": false, "requirement": "r", "subject": {"id": "p", "type": "pr"}}]}]},
   {"description": "a whose that reads only the params, after a path that goes past the list", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every xs.b whose $params.z is 1 exists"}}}}, "cases": [{"description": "names each item without the rest of the path, since the whose doesn't read the focus", "rules": ["message.items", "walk.items", "message.items.not_an_object"], "input": {"prs": [{"id": "p", "xs": [{"b": {"k": 1}}, {"b": null}, {}, null, {"b": 3}]}]}, "results": [
     {
       "cause": "absent",
@@ -92901,7 +92928,7 @@
       }
     }
   ]}]},
-  {"description": "distinct with a bare name on the right, read from the subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every distinct items.b is at least lo"}}}}, "cases": [{"description": "passes, with lo read as the subject's, whichever copy is dropped", "rules": ["sentence.distinct", "walk.distinct", "sentence.resolve.root"], "shown": ["walk.distinct"], "input": {"prs": [{"id": "p", "lo": 3, "items": [{"b": 5, "lo": 1}, {"b": 5, "lo": 9}]}]}, "results": [
+  {"description": "distinct with a bare name on the right, read from the subject", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "every distinct items.b is at least lo"}}}}, "cases": [{"description": "passes, with lo read as the subject's, whichever copy is dropped", "rules": ["sentence.distinct", "walk.distinct", "sentence.resolve.root"], "shown": ["walk.distinct", "sentence.resolve.root"], "input": {"prs": [{"id": "p", "lo": 3, "items": [{"b": 5, "lo": 1}, {"b": 5, "lo": 9}]}]}, "results": [
     {
       "cause": "satisfied",
       "check": "c",
