@@ -35,6 +35,8 @@ What a rule decides gives its class, so no rule repeats it:
 
 [AGENTS.md](../AGENTS.md#differences-between-the-engines) sorts the differences between two engines into three types, and its type 2 covers a row's `cause` and `inputs`. A type 1 or type 2 difference is a failure of the verdicts class, and a type 3 difference is a failure of the full report class only.
 
+The text of each problem in a `$well_formed` row's `inputs` is in the verdicts class, so an engine MUST give the text the cases pin for it, like `neither every nor some` under `require` for `require: all`. [written_wrong.quotes](syntax.md#written-wrong) and [written_wrong.what_to_write](syntax.md#written-wrong) say SHOULD, because they say how to word a problem that no case pins, and a text a case pins wins over them. [OPEN.md](OPEN.md) lists, as type 2, each known problem that no case pins whose text differs between the engines.
+
 Neither engine meets both classes in full today. The [nightly status page](https://github.com/finos-labs/ergo/issues/573) says where each one stands against the cases, and [OPEN.md](OPEN.md) lists every known difference.
 
 ## Terms
@@ -2534,7 +2536,7 @@ Follows from:
 
 **[names.empty.part]** For a part, `a name can't be empty` MUST come in place of `invalid alias`.
 
-**[names.empty.subject]** A subject whose name is empty, or only the spaces of [names.edge.space](#requirements), can't be named by a requirement, because a requirement whose `subject` is such a string MUST be written wrong with `empty or not a string` under `subject`, and the problem MUST go on with what [written_wrong.what_to_write](syntax.md#written-wrong) says to write. So such a subject is never read, and it MUST NOT add a problem of its own, the one of [names.edge](#requirements) included, as a subject starting with `$` that no requirement names adds none.
+**[names.empty.subject]** A subject whose name is empty, or only the spaces of [names.edge.space](#requirements), can't be named by a requirement, because a requirement whose `subject` is such a string MUST be written wrong with `empty or not a string` under `subject`, and the problem SHOULD go on with what [written_wrong.what_to_write](syntax.md#written-wrong) says to write. So such a subject is never read, and it MUST NOT add a problem of its own, the one of [names.edge](#requirements) included, as a subject starting with `$` that no requirement names adds none.
 
 Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
