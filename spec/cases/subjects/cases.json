@@ -26654,6 +26654,7 @@
           "report.subjects.from",
           "report.subjects.identified_by"
         ],
+        "shown": ["subjects.chain"],
         "input": {
           "things": [
             {
