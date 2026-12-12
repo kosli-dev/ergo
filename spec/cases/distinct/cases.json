@@ -1182,6 +1182,7 @@
       {
         "description": "copies count once, and the list in inputs holds every value",
         "rules": ["tally.distinct", "sentence.distinct"],
+        "shown": ["sentence.distinct"],
         "input": {"s": {"commits": [{"author": "ann"}, {"author": "ann"}, {"author": "bob"}]}},
         "results": [
           {
@@ -8209,6 +8210,7 @@
       {
         "description": "it reads, because the alias is outside the item",
         "rules": ["sentence.distinct.place", "walk.distinct"],
+        "shown": ["sentence.distinct.place"],
         "input": {"s": {"ts": [{"fs": [{"k": 5}, {"k": 5}], "lo": 1}]}},
         "results": [
           {
@@ -9229,6 +9231,7 @@
       {
         "description": "the subject's name reads the subject, outside the item, so it reads",
         "rules": ["sentence.distinct.place", "walk.distinct"],
+        "shown": ["sentence.distinct.place"],
         "input": {"los": [{"xs": [{"k": 5, "lo": [1]}, {"k": 5, "lo": [5]}]}]},
         "results": [
           {
