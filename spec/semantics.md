@@ -448,6 +448,8 @@ Follows from:
 - [for.failure_inputs](#for), [compare.inputs](#compare), [tally.inputs](#counts-and-sums-in-sentences): the order of a part's own inputs.
 - [for.roots](#for): roots are read once, before any item, even on an empty list.
 
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
+
 **[row.parts.lists]** The list a sentence walks SHOULD NOT be an input of its assertion, in any form. When the list fails, its read is on its `list` entry, and when it reads fine, what was read on its items shows in the row's own `inputs`.
 
 A `count of` or a `sum of` whose list fails before any item is read has a `list` entry under its assertion, as `every` and `some` do. It fails that way when the list is missing, `null`, not a list or an object, or a value before a `named by` key that can't take a key. A `list` entry's input is the list's own read, as an `every` over the same list gives it: the value it read, or `null` when the list is missing, with the locations where the read stopped. The same goes for a list under the item of a `for` line. This holds in a plain check, in a sentence of an `assert` list or of an `any_of` option, and in an `$applies` row.
@@ -505,10 +507,11 @@ Follows from:
 
 ## Messages
 
-**[message.row]** Every failed row SHOULD have a `message`, a line of plain text that says what Ergo found, never what the check expected, so someone who doesn't read policies can follow it. A row that passed SHOULD have no `message`. The message SHOULD be worked out from the policy, the input and the params only, so the same policy, input and params always give the same messages.
+**[message.row]** Every failed row SHOULD have a `message`, a line of plain text that says what Ergo found, never what the check expected, so someone who doesn't read policies can follow it. A row that passed MUST have no `message`. The message SHOULD be worked out from the policy, the input and the params only, so the same policy, input and params always give the same messages.
 
 Follows from:
 
+- [row.parts](#what-a-row-shows): a row that passed has no `message`.
 - [problems.all_said](#which-problems-a-message-says): what the message says, and in which order.
 
 <!-- examples: message.row -->
@@ -529,7 +532,7 @@ Follows from:
 - [message.print](#messages): how a value prints.
 - [message.worked_out](#messages), [message.followed_by](#messages): how a side that Ergo works out prints.
 
-Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- examples: message.value -->
 
@@ -543,20 +546,21 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 <!-- end examples -->
 
-**[message.cause]** A row that failed with any other cause SHOULD name only the inputs that end in that cause. A check's own row that fails as `absent` or `null` SHOULD name every input read from the subject or an item that is missing or `null`, so `c.z is d.z` with `c` `{}` and `d` `null` says `c.z is missing, and d is null`. Each input SHOULD be named this way:
+**[message.cause]** A row that failed with any other cause SHOULD name only the inputs that couldn't be used, whatever state each ended in, and every one of them. So a check's own row that fails as `absent` or `null` names every input read from the subject or an item that is missing or `null`, and `c.z is d.z` with `c` `{}` and `d` `null` says `c.z is missing, and d is null`. Each input SHOULD be named by the state it ended in:
 
 - `absent`: `<name> is missing`.
 - `null`: `<name> is null`.
 - `unusable`: `<name> is <value>, which isn't <kind>`.
 - `not_an_object`: `<name> is <value>, which isn't an object`, where `<name>` for the subject itself is the subject's name, and `the subject` where the report has no name for it.
-- `ambiguous`: `item <N> and item <M> of <list> tie on <key>`, naming the items that tie and the key they were sorted by. On a `for` line with two items, a tie in the first list names the key of the first item, and a tie in the second list the key of the second item, like `item 1 and item 2 of p.items tie on hi` under `first of ws sorted by w as p, first of p.items sorted by hi as q`.
+- `ambiguous`: each item that ties as `item <N>`, joined with ` and `, then ` of <list> tie on <key>`, naming the key they were sorted by. On a `for` line with two items, a tie in the first list names the key of the first item, and a tie in the second list the key of the second item, like `item 1 and item 2 of p.items tie on hi` under `first of ws sorted by w as p, first of p.items sorted by hi as q`.
 
 Follows from:
 
+- [problems.all_said](#which-problems-a-message-says): a message says every problem Ergo finds.
 - [message.print](#messages): how a value prints.
 - [message.items](#messages): how an item is named.
 
-Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- examples: message.cause -->
 
@@ -589,13 +593,13 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- end examples -->
 
-**[message.worked_out]** A value Ergo works out, like a `count of`, a `sum of`, a `plus` or an elapsed time, SHOULD be printed as the number it gave, under the name of that side, not as the values it came from, like `count of tests is 1` or `sum of items.n plus extra is 12`.
+**[message.worked_out]** A value Ergo works out, like a `count of`, a `sum of`, a `plus` or an elapsed time, SHOULD be printed as the number it gave, under the name of that side, not as the values it came from.
 
 Follows from:
 
 - [tally.inputs](#counts-and-sums-in-sentences): the name and the number of a side Ergo works out.
 
-**[message.followed_by]** A side written with `followed by` SHOULD be printed as the text it joins to, under the name of that side, like `"v" followed by version is "v0.4.1"`.
+**[message.followed_by]** A side written with `followed by` SHOULD be printed as the text it joins to, under the name of that side.
 
 Follows from:
 
@@ -725,13 +729,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[message.part]** A path through a part that breaks before the part is reached SHOULD say so, as `<part> can't be read: <name> is <value>, which isn't <kind>`, naming the part and then the value that stopped the read, where `<kind>` is `an object`, or `a list or an object` under an `every`, a `some` or a `count of`. When the part is reached and what it holds can't take the next step, the message SHOULD name the part as the value, as `<part> is <value>, which isn't an object`.
+**[message.part]** A path through a part that breaks before the part is reached SHOULD say so, as `<part> can't be read: ` and then the value that stopped the read, named by the state it ended in as [message.cause](#messages) says. When it reads as `unusable`, its `<kind>` is `an object`, or `a list or an object` under an `every`, a `some`, a `count of` or a `sum of`. When the part is reached and what it holds can't take the next step, the message SHOULD name the part as the value, as `<part> is <value>, which isn't an object`.
 
 Follows from:
 
 - [parts.swap](#parts): a path that starts with a part's alias reads the part's path inside the subject.
 - [name.part](syntax.md#naming-a-path): a path that starts with a part's alias is named with the alias.
-- [message.cause](#messages): how `unusable` reads.
+- [message.cause](#messages): how a value that couldn't be used is named.
 
 <!-- examples: message.part -->
 
@@ -815,7 +819,7 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- end examples -->
 
-**[message.applies]** An `$applies` row that rules a subject out SHOULD say what its filter found, as a check would, like `env is "staging"` for a subject that the filter `whose env is "prod"` rules out.
+**[message.applies]** An `$applies` row that rules a subject out SHOULD say what its filter found, as a check would.
 
 Follows from:
 
@@ -912,6 +916,8 @@ Follows from:
 - [for.roots](#for): which names are roots on a `for` line.
 - [message.join](#messages): how the parts of several sentences are joined.
 
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [differs from the general rules](OPEN.md#differs-from-the-general-rules) and [differs from the decisions](OPEN.md#differs-from-the-decisions)
+
 <!-- examples: problems.all_said -->
 
 **Examples**
@@ -944,7 +950,7 @@ A field of the subject, a `$params` or `$input` path, a part, and a key after `n
 
 ## Where a value was read
 
-**[location]** Every entry in a row's `inputs` MUST have `locations`, and every entry in a check's `$refs`, every entry in the `inputs` of an entry of `failures` and every `item` entry in `failures` SHOULD have them: a list of where Ergo read the value or where the item sits. In a row's `inputs` a location MUST, and everywhere else it SHOULD, be a JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) from the root of the input, like `/deployments/3/approved`, or, for a value read from the params, `$params:` followed by a pointer from the root of the params, like `$params:/max_days/high`. List positions count from 0, and a key is escaped as RFC 6901 says, `~` as `~0` and `/` as `~1`. An `option` or an `assertion` entry SHOULD have one location, which points into the policy: `$policy:` followed by a pointer from the root of the policy. Locations MUST NOT change `passed`, `cause` or a value. `[]` means no location could be given, like for a read that starts at a name nothing holds.
+**[location]** Every entry in a row's `inputs` MUST have `locations`, and every entry in a check's `$refs`, every entry in the `inputs` of an entry of `failures` and every `item` entry in `failures` SHOULD have them: a list of where Ergo read the value or where the item sits. In a row's `inputs` a location MUST, and in the other places above it SHOULD, be a JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) from the root of the input, or, for a value read from the params, `$params:` followed by a pointer from the root of the params. List positions count from 0, and a key is escaped as RFC 6901 says, `~` as `~0` and `/` as `~1`. An `option` or an `assertion` entry SHOULD have one location, which points into the policy: `$policy:` followed by a pointer from the root of the policy. Locations MUST NOT change `passed`, `cause` or a value. `[]` means no location could be given, like for a read that starts at a name nothing holds.
 
 Follows from:
 
@@ -953,7 +959,7 @@ Follows from:
 
 **[location.start]** In a row's `inputs` these locations MUST be as follows, and everywhere else they SHOULD:
 
-- A subject's location is where it is in the input, like `/deployments/3`, or `/services/web` for a subject read from an object's values.
+- A subject's location points at where it is in the input, whether it is read from a list or from an object's values.
 - A subject listed by `named by each of` whose key isn't in the object points at the object.
 - A child subject's location starts at its parent's.
 - A path starts at the location of the value it starts at: the subject, a part, an alias or a parent's name, the root of the input for `$input`, and the root of the params for `$params`.
@@ -975,12 +981,13 @@ Follows from:
 
 - [location.each](#where-a-value-was-read): an entry that holds one value for each item of a list, like a walk or a `count of` on a list that is missing, follows that rule instead, so it can have no location at all.
 
-**[location.one]** An entry that shows the value of one path, like the entry of [path.inputs](#what-a-row-shows) or of a field step, MUST have one location in a row's `inputs`, and SHOULD everywhere else, apart from a path read through a subject read with `every distinct`.
+**[location.one]** An entry that shows the value of one path, like the entry of [path.inputs](#what-a-row-shows) or of a field step, MUST have one location in a row's `inputs`, and SHOULD everywhere else, `failures` included. A path read through a subject read with `every distinct`, and a path read inside an item `distinct` kept, have one location for each copy instead.
 
 Follows from:
 
 - [location.read](#where-a-value-was-read): where that location points.
 - [subjects.distinct.locations](#requirements): a location read through a subject read with `every distinct` is listed once for each copy.
+- [walk.distinct](#every-and-some): an item `distinct` kept lists the location of every copy.
 
 **[location.refs]** An entry in `$refs` SHOULD have its ref's location, and SHOULD keep it when [violations](#violations) adds the entry to a violation's `inputs`.
 
@@ -1012,19 +1019,19 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 Follows from:
 
-- [path.field_step](#reading-a-path): the path's own entry leaves out the field a field step reads.
+- [location.read](#where-a-value-was-read): a field step adds the key it read, so the path's own entry doesn't point at the field.
 - [tally.inputs](#counts-and-sums-in-sentences): the entries shown for a side Ergo works out.
 - [subjects.distinct.copies](#requirements): the `$min_subjects` and `$unique_ids` entries of a subject read with `every distinct`.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
-**[location.failed_items]** An `item` entry in `failures`, of a check's row or of an `$applies` row, SHOULD have `locations`: where the item sits, like `/pull_requests/1`, and for an item `distinct` kept, every copy, in the order the walk reads them. Its `value` SHOULD be the item, or what its alias stands for. What was read inside the item, like the title in `every pull_requests.title as t`, or the sort key that tied in `first of owners sorted by name`, SHOULD be one of its `inputs`, with its own `locations`, which stop where the read stopped, like `/pull_requests/1/title` or `/teams/0/owners/0/name`. A walk that stopped before it walked anything SHOULD give where it stopped. An alias holds the value it was read as, so `m.commits` after `every prs.meta as m` starts at `/prs/0/meta`.
+**[location.failed_items]** An `item` entry in `failures`, of a check's row or of an `$applies` row, SHOULD have `locations`: where the item sits, and for an item `distinct` kept, every copy, in the order the walk reads them. Its `value` SHOULD be the item, or what its alias stands for. What was read inside the item, like the title in `every pull_requests.title as t`, or the sort key that tied in `first of owners sorted by name`, SHOULD be one of its `inputs`, with its own `locations`, which stop where the read stopped. A walk that stopped before it walked anything SHOULD give where it stopped. An alias holds the value it was read as, so a path that starts with an alias starts at that value's location.
 
 Follows from:
 
 - [location.read](#where-a-value-was-read): where a read stopped.
 - [walk.distinct](#every-and-some): an item `distinct` kept lists the location of every copy.
-- [row.parts](#what-a-row-shows), [location](#where-a-value-was-read): an `option` and an `assertion` entry have `locations` in the policy.
+- [row.parts.locations](#what-a-row-shows), [location](#where-a-value-was-read): an `option` and an `assertion` entry have `locations` in the policy.
 
 ## `present`
 
@@ -3087,13 +3094,15 @@ So `becomes` and `goes missing` need the place to be there, and an input that ne
 
 **[when.outcome]** For an example with a `when` line, a runner builds one report for each variation, with the example's params, and checks the example's outcome on each one with [outcome.match](#examples) and [outcome.coverage](#examples). It builds no report for the input as written and never checks the outcome on it, so an outcome that already holds there is fine. The example passes when its outcome passes on every variation. A message after `because` must equal the row's whole message on every variation, so when the message changes from one variation to the next, the example fails. A cause after `with cause` must equal the row's cause on every variation too. For [outcome.missing](#examples), a check line of an example that passed shows its check, as in any example.
 
-**[outcome.print]** The outcome a runner prints for a report MUST be `compliant` or `not compliant`, then each requirement as a heading with its status and a line for each row of its own checks, and SHOULD list the requirements in name order and the lines in the order of `results`:
+**[outcome.print]** The outcome a runner prints for a report MUST be `compliant` or `not compliant`, then each requirement as a heading with its status and a line for each row of its own checks, and its lines MUST be these:
 
 - A requirement with no such row is a requirement line on its own.
 - A row of a check Ergo adds that passed has no line, and one that failed has the line [outcome.lines.added](syntax.md#examples) gives it.
 - An `$applies` row has a line only when it failed with `value`, `<subject> <id> is out of scope because <message>`, and one that failed with another cause can't be written.
 - An id is written as [outcome.ids](syntax.md#examples) says, and a number as the report writes it, not as the input does.
 - A child subject's line names each subject of its row's `in` after its id, parent first, as [outcome.lines.check](syntax.md#examples) says.
+
+The runner SHOULD list the requirements in name order and the lines in the order of `results`.
 
 A row whose `in` doesn't name the subjects its `from` line is read inside can't be written, apart from a row of a check Ergo adds with no `in` at all, which a child subject with no parent has, and whose line names no parent.
 

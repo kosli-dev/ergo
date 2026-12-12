@@ -2610,7 +2610,7 @@ Passing and failing rows have the same fields, and a failing row also has a [`me
 
 ### Messages
 
-A failed row has a `message`: one line of plain text that says what Ergo found, so a reader who doesn't read policies can follow it. A passed row has none. The message says what was found, never what was expected, because the check's `expression` already says that. It comes from the policy and the input only, so the same report always has the same messages.
+A failed row has a `message`: one line of plain text that says what Ergo found, so a reader who doesn't read policies can follow it. A passed row has none. The message says what was found, never what was expected, because the check's `expression` already says that. It comes from the policy, the input and the params only, so the same policy, input and params always give the same messages.
 
 | Cause           | Message                                     | Example                                      |
 | --------------- | ------------------------------------------- | -------------------------------------------- |
