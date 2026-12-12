@@ -119,6 +119,8 @@ jobs:
           .github/release-version-check_test.sh
       - name: Check the compiled-policy tests run in batches
         run: .github/compiled-tests_test.sh
+      - name: Check the strict-builtin-errors parts cover every test
+        run: .github/strict-part-tests_test.sh
       - name: Check the tests-rego step fails when it can't build its test pattern
         run: .github/rego-part-tests_test.sh
       - name: Check the property check
@@ -142,6 +144,12 @@ jobs:
     if: github.event.action != 'edited'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      PART: ${{ matrix.part }}
+      PARTS: ${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@v7
       - uses: open-policy-agent/setup-opa@v2
@@ -149,8 +157,8 @@ jobs:
           version: 1.22.0
       - name: Build dist/ergo.rego from its parts
         run: .github/build-ergo.sh
-      - name: Check the tests give the same results with --strict-builtin-errors
-        run: opa eval --strict-builtin-errors -d engines/rego -d dist -d spec:spec -d examples:examples --ignore src --format raw 'count(data) > 0'
+      - name: Check this part of the tests gives the same results with --strict-builtin-errors
+        run: .github/strict-part-tests.sh
 
   tests-rego:
     runs-on: ubuntu-latest
@@ -280,7 +288,14 @@ jobs:
       - run: cargo test --locked -p ergo-policy-engine --features serde_json/preserve_order --test key_order
       - name: Check ergo-policy-sentences builds for Wasm
         run: cargo build --locked -p ergo-policy-sentences --target wasm32-unknown-unknown
+      - name: Restore the wasm-bindgen tool, built at the version of the crate
+        id: wasm-bindgen
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/wasm-bindgen
+          key: wasm-bindgen-${{ runner.os }}-0.2.130
       - name: Install the wasm-bindgen tool, at the version of the crate
+        if: steps.wasm-bindgen.outputs.cache-hit != 'true'
         run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - name: Install Binaryen
         run: |
