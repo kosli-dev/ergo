@@ -357,7 +357,7 @@ Follows from:
 - [subjects.chain.count](semantics.md#requirements): `min_subjects` counts per parent.
 - [subjects.chain.dot](semantics.md#requirements): a first key written with a dot is the input field, never the parent.
 
-**[sentence.subject.chain.parent]** In a condition of a child subject's own `from` line, the parent's name MUST read the parent as the parent's name does in a check of the child, like `from: artifact.pull_requests whose base is artifact.branch`: on the left of the condition the name is a field of the candidate, a `some`, `every`, `count of` or `sum of` path there included, and the key after `named by` reads the parent there too. A grandchild's `from` line MUST read every ancestor by its name the same way.
+**[sentence.subject.chain.parent]** In a condition of a child subject's own `from` line, the parent's name MUST read the parent as it does in a check of the child, like `from: artifact.pull_requests whose base is artifact.branch`, except on the left of the condition, where the name is a field of the candidate, a `some`, `every`, `count of` or `sum of` path there included. The key written after `named by` in that line reads the parent by its name too. A grandchild's `from` line MUST read every ancestor by its name the same way.
 
 Follows from:
 
@@ -365,12 +365,14 @@ Follows from:
 - [subjects.chain.parent](semantics.md#requirements), [subjects.chain.levels.read](semantics.md#requirements): a sentence reads the parent, and any ancestor, by its name, except where it is a field of the focus.
 - [subjects.chain.dot](semantics.md#requirements): `.artifact` is always the field.
 
-**[sentence.subject.quoted]** A subject whose name has a space or is a word of the grammar MUST start a chain with its name in double quotes, as a key with a space is written, because a bare word of the grammar would read a field. A row's `inputs` MUST name a path that starts at such a subject with the name quoted the same way, and the report SHOULD write the name so everywhere else, in a `from` line and in a sentence that starts with that name. YAML takes no plain value that starts with a quote and goes on after it, so such a line goes in single quotes, like `from: '"production deployment".pull_requests'`, and so does any sentence that starts with a quoted key. A subject MUST NOT be named `$input` or `$params`, because those start a path at the input and at the params, so a requirement that uses one, directly or through a chain, MUST be written wrong.
+**[sentence.subject.quoted]** A subject whose name has a space or is a word of the grammar MUST start a chain with its name in double quotes, as a key with a space is written, because a bare word of the grammar is written wrong, see [sentence.words](#words-a-field-cant-be-called). A row's `inputs` MUST name a path that starts at such a parent subject's name and goes on after it, like a chain, with the name quoted the same way, and the report SHOULD write the name so everywhere else, in a `from` line and in a sentence that starts with that name. YAML takes no plain value that starts with a quote and goes on after it, so such a line goes in single quotes, like `from: '"production deployment".pull_requests'`, and so does any sentence that starts with a quoted key. A subject MUST NOT be named `$input` or `$params`, because those start a path at the input and at the params, so a requirement that uses one, directly or through a chain, MUST be written wrong.
 
 Follows from:
 
 - [sentence.words](#words-a-field-cant-be-called): the words of the grammar.
 - [names.dollar](semantics.md#requirements): a name that starts with `$` is written wrong, with the problem it gives.
+
+Known gaps: [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet), a subject's name in double quotes on the right side of a phrase. `n is "x y".k` in a child of `x y` doesn't parse in either engine.
 
 **[sentence.subject.narrow]** A `from` line whose path is another subject's name and nothing more narrows that subject, and its rows MUST carry the id and the `in` of the subject it narrows, so a subject that narrows a child subject keeps the child's parent under `in`.
 
@@ -443,7 +445,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.every.empty]** `every` over an empty list MUST fail with cause `value`, an inner list of nested lists included, because no items isn't proof that every item passes.
+**[sentence.every.empty]** `every` over an empty list MUST fail with cause `value`, also when the empty list is the inner one of nested lists, because no items isn't proof that every item passes.
 
 Follows from:
 
@@ -519,7 +521,7 @@ Follows from:
 
 **[sentence.that.name]** In a check, a `that` names a list it walks as a `whose` does: `count of ws that starts with "b" is 2` lists `count of ws that starts with "b"` and `ws[]` in its `inputs`.
 
-**[sentence.whose.item]** `whose` MUST keep the items that pass every one of its conditions, and the phrase after the conditions MUST be asked of the same value they read, the focus, and not of a field of it. To filter on one field and check another, the item goes on a `for` line, and an assertion under it checks the other field through the item's alias.
+**[sentence.whose.item]** `whose` MUST keep the items that pass every one of its conditions, and the phrase after the conditions MUST be asked of the focus, the value the conditions are about, and not of a field of it. To filter on one field and check another, the item goes on a `for` line, and an assertion under it checks the other field through the item's alias.
 
 Follows from:
 

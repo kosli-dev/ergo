@@ -47455,6 +47455,294 @@
     ]
   },
   {
+    "description": "contains, contains all of and contains none of after every",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"a": "every l contains \"a\"", "b": "some l contains all of \"a\"", "c": "every l contains none of \"a\""}}}},
+    "cases": [
+      {
+        "description": "is written wrong, with the walk to put on a for line",
+        "rules": [
+          "sentence.every.walk",
+          "written_wrong",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "l": [
+                "a"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.a",
+                "value": [
+                  "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.b",
+                "value": [
+                  "\"contains all of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
+                ]
+              }
+            ],
+            "message": "checks.a: \"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line; checks.b: \"contains all of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line; checks.c: \"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field called member after every",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "every member.x", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "id is \"a\""}}}},
+    "cases": [
+      {
+        "description": "reads the field called member",
+        "rules": [
+          "sentence.subject.member"
+        ],
+        "input": {
+          "member": {
+            "x": [
+              {
+                "id": "a"
+              }
+            ],
+            "k1": {
+              "id": "b"
+            },
+            "k2": {
+              "id": "c"
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/member/x/0"
+                ],
+                "name": "in-scope thing count",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated thing ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/member/x/0/id"
+                ],
+                "name": "id",
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "a",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field called member after every member of",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "every member of member", "identified_by": "its position"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "id exists"}}}},
+    "cases": [
+      {
+        "description": "reads the field called member",
+        "rules": [
+          "sentence.subject.member"
+        ],
+        "input": {"member": {"k1": {"id": "b"}, "k2": {"id": "c"}}},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/member/k1",
+                  "/member/k2"
+                ],
+                "name": "in-scope thing count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated thing ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/member/k1/id"
+                ],
+                "name": "id",
+                "value": "b"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "k1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/member/k2/id"
+                ],
+                "name": "id",
+                "value": "c"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "k2",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "contains some of with nothing after it",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"a": "l contains some of", "b": "l does not contain all of"}}}},
     "cases": [
