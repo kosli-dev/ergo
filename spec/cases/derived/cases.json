@@ -10504,7 +10504,7 @@
           "walk.every",
           "row.parts.kinds"
         ],
-        "shown": ["row.parts.kinds", "walk.every"],
+        "shown": ["row.parts.kinds", "walk.every", "sentence.whose.every"],
         "input": {
           "releases": [
             {
@@ -10885,6 +10885,7 @@
           "walk.every",
           "path.unusable"
         ],
+        "shown": ["sentence.whose.undecided"],
         "input": {
           "releases": [
             {
@@ -20402,6 +20403,7 @@
           "sentence.whose.undecided",
           "path.absent"
         ],
+        "shown": ["sentence.whose.undecided"],
         "input": {
           "releases": [
             {

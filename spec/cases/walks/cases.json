@@ -202,6 +202,7 @@
       {
         "description": "fails as value on an empty list, and lists the list",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.every.empty"],
+        "shown": ["sentence.every.empty"],
         "input": {"releases": [{"id": "r1", "commits": []}]},
         "results": [
           {
@@ -1609,6 +1610,7 @@
       {
         "description": "fails as value for a string that does not match, named by its position",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.phrase.matches"],
+        "shown": ["sentence.every.walk"],
         "input": {"releases": [{"id": "r1", "branches": ["release/1", "main"]}]},
         "results": [
           {
@@ -1903,6 +1905,7 @@
       {
         "description": "fails as value for an empty label, named by its position in that pull request's labels",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.phrase.empty"],
+        "shown": ["sentence.every.walk"],
         "input": {"releases": [{"id": "r1", "pull_requests": [{"labels": ["bug"]}, {"labels": ["a", ""]}]}]},
         "results": [
           {
@@ -1990,6 +1993,7 @@
       {
         "description": "fails as value for a pull request with no labels, because the inner list is empty",
         "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.phrase.empty", "sentence.every.empty"],
+        "shown": ["sentence.every.empty"],
         "input": {"releases": [{"id": "r1", "pull_requests": [{"labels": ["bug"]}, {"labels": []}]}]},
         "results": [
           {
@@ -2154,6 +2158,7 @@
       {
         "description": "passes when the list is empty",
         "rules": ["sentence.every.if_any", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items"],
+        "shown": ["sentence.every.if_any"],
         "input": {"releases": [{"id": "r1", "pull_requests": [{"commits": []}]}]},
         "results": [
           {
@@ -2320,6 +2325,7 @@
       {
         "description": "fails as absent when an inner list is missing",
         "rules": ["sentence.every.if_any", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent"],
+        "shown": ["sentence.every.if_any"],
         "input": {"releases": [{"id": "r1", "pull_requests": [{"commits": [{"signed": true}]}, {}]}]},
         "results": [
           {
@@ -2882,7 +2888,7 @@
       {
         "description": "fails as value on an empty list",
         "rules": ["sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.failed_items", "sentence.phrase.is"],
-        "shown": ["walk.some"],
+        "shown": ["walk.some", "sentence.some.walk"],
         "input": {"releases": [{"id": "r1", "approvers": []}]},
         "results": [
           {
@@ -3111,6 +3117,7 @@
       {
         "description": "passes when an item has no such field and another item passes",
         "rules": ["sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.failed_items", "sentence.phrase.is", "path.absent"],
+        "shown": ["sentence.some.walk"],
         "input": {"releases": [{"id": "r1", "approvers": [{}, {"state": "APPROVED"}]}]},
         "results": [
           {

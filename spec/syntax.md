@@ -250,16 +250,17 @@ Names that choose their own root, anywhere but where [sentence.resolve.clause](#
 
 ## Subjects
 
-**[sentence.subject.from]** A subject's `from` takes the shape of a `for` item without `as`, and with `every` when its path has more than one name and reads a list ([sentence.subject.every](#subjects)): a path, optionally `named by each of` a list, optionally conditions joined by `and`, each starting with `whose` or `that`. The conditions read the subject, as a `whose` reads its item:
+**[sentence.subject.from]** A subject's `from` line MUST be read as a `for` item without `as`: a path, then optionally `named by each of` a list, then optionally conditions joined by `and`, each starting with `whose` or `that`.
 
-```yaml
-subjects:
-  emergency change:
-    from: deployments whose environment is "prod" and whose change_type is "emergency"
-    identified_by: id
-```
+Follows from:
 
-**[sentence.subject.every]** A `from` line can start with `every`, in front of its path, and then reads its path as [subjects.every](semantics.md#requirements) says.
+- [sentence.for.line](#the-for-line): the shape of a `for` item.
+- [sentence.subject.every](#subjects), [sentence.subject.member](#subjects), [sentence.distinct](#every-some-and-whose): what can go in front of the path.
+- [subjects.from.list](semantics.md#requirements): a line whose path has more than one name needs `every` to read a list.
+- [sentence.subject.condition](#subjects): what a condition can be.
+- [sentence.resolve.clause](#where-a-name-resolves): each condition is a relative clause about each candidate subject, as a `whose` of a `for` item is about its item.
+
+**[sentence.subject.every]** A `from` line MAY start with `every`, in front of its path, and then MUST read its path as [subjects.every](semantics.md#requirements) says.
 
 Follows from:
 
@@ -272,33 +273,46 @@ Follows from:
 - [subjects.chain.dot](semantics.md#requirements): a path that starts with a dot reads the input field, never a parent.
 - [sentence.walk.steps](#every-some-and-whose): the path takes ten steps at most, and the message for an eleventh.
 
-**[sentence.subject.every.keys]** `every` with `named by each of` is written wrong, with `every can't go with named by each of: start the from line at a subject to read its names one subject at a time`. The names would be read under every list item, with no `in` to tell them apart. A child subject reads them one parent at a time.
+**[sentence.subject.every.keys]** A `from` line with `every` and `named by each of` MUST be written wrong, with `"every" can't go with "named by each of": start the from line at a subject to read its names one subject at a time`, because the names would be read under every list item, with no `in` to tell them apart.
 
 Follows from:
 
-- [subjects.keyed.list_before](semantics.md#requirements): the way to read the keys in each item is a child subject.
+- [subjects.keyed.list_before](semantics.md#requirements): the way to read the keys in each item is a child subject, which reads them one parent at a time.
 
-**[sentence.subject.member]** `every member of` in front of a `from` line's path reads each member of the object the path ends at, whatever its key, as [subjects.every.member](semantics.md#requirements) says. `member` isn't a word of the grammar, but `of` is, so `every member of` can't start a path, and a field called `member` is still written bare, like `every member.x` or `every member of member`.
+**[sentence.subject.member]** `every member of` MAY stand in front of a `from` line's path, and the line then MUST read each member of the object the path ends at, whatever its key. `member` isn't a word of the grammar, but `of` is, so `every member of` can't start a path, and a field called `member` MUST still be read when written bare, as in `every member.x` or `every member of member`.
 
 Follows from:
 
 - [subjects.every.member](semantics.md#requirements): the path is read as after `every`, and no list is read at its end.
 
-**[sentence.subject.member.place]** On a `from` line, `member of` goes right after `every`. These are written wrong:
+**[sentence.subject.member.place]** On a `from` line, `member of` MUST go right after `every`, and each of these lines MUST be written wrong, with its problem:
 
-| Line                                     | Problem                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------ |
-| `member of` without `every`              | `on a from line, member of goes after every, like "every member of record.evidence"` |
-| `distinct` with `member of`              | `distinct can't go with every member of`                                             |
-| `every member of` and `named by each of` | the problem of [sentence.subject.every.keys](#subjects)                              |
+| Line                                     | Problem                                                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `member of` without `every`              | `on a from line, "member of" goes after "every", like "every member of record.evidence"` |
+| `distinct` with `member of`              | `"distinct" can't go with "every member of"`                                             |
+| `every member of` and `named by each of` | the problem of [sentence.subject.every.keys](#subjects)                                  |
 
-**[sentence.subject.member.elsewhere]** `member of` also goes after `every`, `some`, `count of` and `sum of` everywhere they go: in a check, in a `whose`, on the right side, after `plus` and on a `for` line. `distinct` with it is written wrong everywhere, with `distinct can't go with every member of`.
+**[sentence.subject.member.elsewhere]** `member of` MAY also go after `every`, `some`, `count of` and `sum of` everywhere they go: in a check, in a `whose`, on the right side, after `plus` and on a `for` line. `distinct` with it MUST be written wrong everywhere, with `"distinct" can't go with "every member of"`.
 
 Follows from:
 
 - [walk.member](semantics.md#every-and-some), [tally.member](semantics.md#counts-and-sums-in-sentences): what it reads there.
+- [sentence.for.line](#the-for-line): a problem of a `for` line has `for: ` in front.
 
-**[sentence.subject.condition]** A condition of a `from` line comes after `whose` or after `that`, and is one line with no `whose` of its own. It is one of:
+<!-- examples: sentence.subject.member.elsewhere -->
+
+**Examples**
+
+Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a part, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, the `has` line of a parent its `from` line names, its `for` line and the names of its `any_of` options.
+
+| Check                                | Input                                                                             | Result                                         |
+|--------------------------------------|-----------------------------------------------------------------------------------|------------------------------------------------|
+| `every member of statuses is "DONE"` | `{"things": [{"statuses": {"build": "DONE", "sign-off": "FAILED"}, "id": "t1"}]}` | value, member sign-off of statuses is "FAILED" |
+
+<!-- end examples -->
+
+**[sentence.subject.condition]** A condition of a `from` line comes after `whose` or after `that`, and MUST be one line with no `whose` of its own, and one of these:
 
 - `whose`, a path and a phrase
 - `that` and a phrase, about the item itself
@@ -312,9 +326,9 @@ Follows from:
 - [sentence.resolve.nested](#where-a-name-resolves): a `some` or `every` condition reads the candidate's list, and a bare name in its phrase is the candidate's field.
 - [sentence.every.if_any](#every-some-and-whose): `every` takes `, if any,` and `some` doesn't, with the message that says so.
 
-**[sentence.subject.condition.whose]** A `some`, `every`, `count of` or `sum of` condition with a `whose` of its own is written wrong, with `a condition after whose can't have a whose of its own`.
+**[sentence.subject.condition.whose]** A `some`, `every`, `count of` or `sum of` condition with a `whose` of its own MUST be written wrong, with `a condition after "whose" can't have a "whose" of its own`.
 
-**[sentence.subject.applies]** A subject gets an `$applies` row when its definition has filters: the conditions of its `from` line, and those of the subjects it narrows. Its `expression` prints each condition without its `whose` or `that`.
+**[sentence.subject.applies]** A subject's filters MUST be the conditions of its `from` line and those of the subjects it narrows, and its `$applies` expression SHOULD print each condition without its `whose` or `that`.
 
 Follows from:
 
@@ -326,21 +340,16 @@ Follows from:
 - [scope.unreadable](semantics.md#scope): a subject a condition can't decide fails the requirement as `absent`, `null` or `unusable`, and doesn't drop out of it.
 - [scope.failures](semantics.md#scope): the row has the `failures` that a check row of the same conditions has.
 
-**[sentence.subject.applies.that]** A `that` condition is about the item the subject is, so the row names the item by the subject's name:
+**[sentence.subject.applies.that]** A `that` condition is about the candidate subject itself, so the `$applies` row MUST name the candidate by the subject's name in its entry in `inputs`, plain, never quoted and never with a dot, because the name there is a label. The message SHOULD name the candidate the same way and start with `<name> is`. The `$applies` expression SHOULD write the name as a check has to: in double quotes when the name has a space or is a word of the grammar, bare otherwise.
 
-| Where                                 | The name is written                                                                                                |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| the entry in `inputs` and its message | plain, never quoted and never with a dot, because they are labels, and the message starts with `<name> is`         |
-| the `expression`                      | as a check has to write it: in double quotes when the name has a space or is a word of the grammar, bare otherwise |
-
-**[sentence.subject.applies.walk]** A `some`, `every`, `count of` or `sum of` condition gives the cause that the same sentence gives as a check row, and the same entries in `inputs`, sorted as [applies.inputs](semantics.md#present) says, a path it reads outside its list included, like `artifact.owner` in `some files.owner is artifact.owner`.
+**[sentence.subject.applies.walk]** A `some`, `every`, `count of` or `sum of` condition MUST give the cause that the same sentence gives as a check row, and the same entries in `inputs`, a path it reads outside its list included, like `artifact.owner` in `some files.owner is artifact.owner`, sorted as [applies.inputs](semantics.md#present) says.
 
 Follows from:
 
 - [walk.inputs](semantics.md#every-and-some), [tally.inputs](semantics.md#counts-and-sums-in-sentences): the entries in `inputs` of that check row.
 - [sentence.every.empty](#every-some-and-whose), [sentence.every.if_any](#every-some-and-whose): an `every` over an empty list gives `value`, so the subject is out of scope, unless it has `, if any,`.
 
-**[sentence.subject.chain]** A `from` line whose path starts at another subject's name makes a child subject of it, as [subjects.chain](semantics.md#requirements) says, like `from: artifact.attestations_statuses named by $params.pr_attestation_name.pull_requests` with `artifact` a subject of the same policy. [sentences-findings.md](sentences-findings.md) lists the chains of the corpus.
+**[sentence.subject.chain]** A `from` line whose path starts at another subject's name and goes on MUST make a child subject of that subject, as [subjects.chain](semantics.md#requirements) says, like `from: artifact.attestations_statuses named by $params.pr_attestation_name.pull_requests` with `artifact` a subject of the same policy. [sentences-findings.md](sentences-findings.md) lists the chains of the corpus.
 
 Follows from:
 
@@ -348,7 +357,7 @@ Follows from:
 - [subjects.chain.count](semantics.md#requirements): `min_subjects` counts per parent.
 - [subjects.chain.dot](semantics.md#requirements): a first key written with a dot is the input field, never the parent.
 
-**[sentence.subject.chain.parent]** The parent's name reads the parent in a condition of the child's own `from` line, as it does in a check, like `from: artifact.pull_requests whose base is artifact.branch`. On the left of a condition there it is the candidate's field, as [sentence.resolve.clause](#where-a-name-resolves) says, so the `from` line `every artifact.releases whose some artifact.files is "C"` reads each release's own `artifact.files`, and a `named by artifact` there reads the parent. A grandchild's `from` line reads every ancestor by its name the same way.
+**[sentence.subject.chain.parent]** In a condition of a child subject's own `from` line, the parent's name MUST read the parent as the parent's name does in a check of the child, like `from: artifact.pull_requests whose base is artifact.branch`: on the left of the condition the name is a field of the candidate, a `some`, `every`, `count of` or `sum of` path there included, and the key after `named by` reads the parent there too. A grandchild's `from` line MUST read every ancestor by its name the same way.
 
 Follows from:
 
@@ -356,13 +365,34 @@ Follows from:
 - [subjects.chain.parent](semantics.md#requirements), [subjects.chain.levels.read](semantics.md#requirements): a sentence reads the parent, and any ancestor, by its name, except where it is a field of the focus.
 - [subjects.chain.dot](semantics.md#requirements): `.artifact` is always the field.
 
-**[sentence.subject.quoted]** A subject whose name has a space starts a chain with the name quoted, like any key with a space: `from: "production deployment".pull_requests`. YAML won't take a plain value that starts with a quote and goes on after it, so the whole line goes in single quotes: `from: '"production deployment".pull_requests'`. The same goes for any sentence that starts with a quoted key. A subject named like a word of the grammar (see [sentence.words](#words-a-field-cant-be-called)) starts a chain quoted the same way, like `from: '"empty".items'`, because bare it would read a field, and the report prints it so, `"empty".items`, and so does a sentence that starts with it. A subject can't be named `$input` or `$params`, because those start a path at the input and at the params, so a requirement that uses one, directly or through a chain, is written wrong and `$well_formed` says `a subject can't be named $input` (or `$params`) under `subjects.$input` (or `subjects.$params`). No policy in the corpus needs it, though 19 of its subject names have a space. The tokenizer reads `"production deployment".pull_requests` one way, as a chain from that subject.
+**[sentence.subject.quoted]** A subject whose name has a space or is a word of the grammar MUST start a chain with its name in double quotes, as a key with a space is written, because a bare word of the grammar would read a field. A row's `inputs` MUST name a path that starts at such a subject with the name quoted the same way, and the report SHOULD write the name so everywhere else, in a `from` line and in a sentence that starts with that name. YAML takes no plain value that starts with a quote and goes on after it, so such a line goes in single quotes, like `from: '"production deployment".pull_requests'`, and so does any sentence that starts with a quoted key. A subject MUST NOT be named `$input` or `$params`, because those start a path at the input and at the params, so a requirement that uses one, directly or through a chain, MUST be written wrong.
 
-**[sentence.subject.narrow]** A chain can narrow instead of descending: `from: defect whose severity is "critical" and whose status is one of "open", "in_progress"` is a `defect` with two more conditions. Its rows are rows of the subject it narrows, with that subject's id and `in`, so a subject that narrows a child subject keeps the child's parent under `in`. DEV-0409 and DEV-0410 use it.
+Follows from:
 
-**[sentence.subject.depth]** A chain can be three subjects deep, one more than the corpus needs, see [subjects.chain.levels](semantics.md#requirements). No chain in the corpus is more than two subjects deep.
+- [sentence.words](#words-a-field-cant-be-called): the words of the grammar.
+- [names.dollar](semantics.md#requirements): a name that starts with `$` is written wrong, with the problem it gives.
 
-**[sentence.subject.own]** A subject's own name at the start of its own `from` path is the input field, so sdlc-policies 0004's `lockfile` subject can have `from: lockfile whose status is "COMPLETE"`. On the left of a condition there it is the candidate's field, as [sentence.resolve.clause](#where-a-name-resolves) says. Anywhere else on that line, like the right side of a `whose`, it is the candidate itself, as it is in a check: with subject `d`, `from: every ds whose x equals d` compares each candidate's `x` with the whole candidate, and `from: every ds whose x equals .d` with its field `d`. Any other subject's name starts a chain. `$input.artifact` reaches the input field `artifact` even when a subject named `artifact` exists. The tokenizer applied these two rules to every `from` line in the corpus and found exactly the six chains it has.
+**[sentence.subject.narrow]** A `from` line whose path is another subject's name and nothing more narrows that subject, and its rows MUST carry the id and the `in` of the subject it narrows, so a subject that narrows a child subject keeps the child's parent under `in`.
+
+Follows from:
+
+- [subjects.sentence.narrow](semantics.md#requirements): which subjects a narrowing line keeps.
+- [subjects.narrow.id](semantics.md#requirements), [subjects.chain.narrow](semantics.md#requirements): the id and the `in` it keeps.
+- [subjects.chain.levels.narrow](semantics.md#requirements): narrowing doesn't count as a level of a chain.
+
+**[sentence.subject.depth]** A chain MAY be three subjects deep, and a fourth subject MUST be written wrong.
+
+Follows from:
+
+- [subjects.chain.levels](semantics.md#requirements), [subjects.chain.levels.limit](semantics.md#requirements): how a chain of three subjects is read, and the problem of a fourth.
+
+**[sentence.subject.own]** A subject's own name at the start of its own `from` path MUST read the input field of that name. On the left of a condition of that line the name is the candidate's field. Anywhere else on that line, like the right side of a `whose`, it MUST read the candidate itself, as it does in a check, and with a leading dot the candidate's field of that name. Any other subject's name MUST start a chain, and `$input` followed by a field MUST read the input field even when a subject has that field's name.
+
+Follows from:
+
+- [sentence.resolve.clause](#where-a-name-resolves): on the left of a condition, every path is a field of the focus.
+- [sentence.resolve.dot](#where-a-name-resolves): a leading dot escapes the subject's own name.
+- [sentence.subject.chain](#subjects): another subject's name starts a child subject.
 
 **[sentence.id.forms]** An `identified_by` that is `its`, one or more spaces and `location`, `position` or `value` is that form ([ids.forms](semantics.md#ids)). Anything else is read as a path, so `its` and `its.value` are paths, and a form written in double quotes is the field with that name. An `identified_by` that is neither is written wrong with `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`. `its position` needs a `from` line that can read a list or members as written, with `every` or with at most one name ([subjects.from.names](semantics.md#requirements)). A line with more than one name and no `every` can't ([subjects.from.list](semantics.md#requirements)), so `its position` there is written wrong, with `"its position" needs a from line that reads a list: write "its location"` under `subjects.<name>.identified_by`. A line that can read a list but reaches its subject through none gives the position `[]`. On a subject listed by `named by each of`, or on one that narrows another, a form has only that subject's own problem ([subjects.keyed.id](semantics.md#requirements), [subjects.narrow.id](semantics.md#requirements)).
 
@@ -372,18 +402,13 @@ Follows from:
 - [report.subjects.identified_by](semantics.md#statuses): the report prints a form with one space between its words.
 - [parts.syntax](#parts): a part's `identified_by` is a path, so a form there is written wrong.
 
-**[sentence.subject.short]** A subject with no `from` reads the input field of its own name. It still needs `identified_by`:
+**[sentence.subject.short]** A subject definition MAY leave out `from`, and then MUST read the input field named like the subject, and the subject still needs `identified_by`. A map from each subject's name to its definition is the only way to write `subjects`.
 
-```yaml
-subjects:
-  artifact:
-    identified_by: artifact_fingerprint
-  lockfile:
-    from: lockfile whose status exists and whose status is "COMPLETE"
-    identified_by: name
-```
+Follows from:
 
-The map is the only way to write `subjects`.
+- [subjects.no_from](semantics.md#requirements): what a definition without `from` reads.
+- [ids.source](semantics.md#ids): which subjects need `identified_by`.
+- [policy.shape](#policies): `subjects` maps each subject's name to its definition.
 
 ## Values
 
@@ -399,31 +424,148 @@ The map is the only way to write `subjects`.
 
 ## `every`, `some` and `whose`
 
-**[sentence.every.walk]** `every <path>` walks into every list along the path, the first and the last included, and the assertion applies to each value it ends at. The first is the value the path starts at, so on a subject that is a list, `every name is "a"` reads the `name` of each item ([walk.start](semantics.md#every-and-some)). `every pull_requests.commits.author` reads the author of every commit of every pull request, and `every branches matches "^release/"` reads each branch of a list of strings. It passes when every value passes. Because the last list is walked too, `every pull_requests.labels is not empty` checks each label, not that each pull request has labels. So `contains`, `does not contain`, `contains all of` and `contains none of` after `every` or `some` would ask each label whether it holds a value, which a string never does, and they're written wrong, with a message that says to put the walk on a `for` line. No policy in the corpus puts them there. A bare name on the right of the phrase is the subject's field ([sentence.resolve.root](#where-a-name-resolves)), so `every $input.artifact.developers does not equal tested_by` compares each developer with the subject's `tested_by`. `$input.artifact.developers does not contain tested_by` looks like the same check, but it isn't: it passes an empty list, which `every` fails.
+**[sentence.every.walk]** `every <path> <phrase>` MUST be read as an `every` check whose basic check is the phrase, and the check walks every list along the path, the first and the last included, so the phrase is asked of each value the path ends at. Because the last list is walked too, the phrase is asked of each item of that list, not of the list. So `contains`, `does not contain`, `contains all of`, `contains none of`, `contains some of` and `does not contain all of` after `every` or `some` MUST be written wrong, with `"<phrase>" after "every" or "some" would check each item of the last list, not the list: put the walk on a for line`. `every <list> does not equal <name>` and `<list> does not contain <name>` differ on an empty list, which `every` fails and `does not contain` passes.
 
-**[sentence.every.empty]** `every` over an empty list fails with cause `value`, because no commits isn't proof that every commit is signed. Over nested lists, each inner list must have an item too.
+Follows from:
 
-**[sentence.every.if_any]** `every <path>, if any, <assertion>` passes over empty lists, at every level it walks. A list that's missing, `null` or not a list still fails as `absent`, `null` or `unusable`. `if any` goes after the path and its `whose`, between commas, right before the phrase: `every items whose kind is "a", if any, is at least 2`. That's where it reads as "every item, if there are any left", and a parser can't take it for a value, because a value is never `if any`. On a `for` line it goes before `as`: `every commits, if any, as commit`. With `some`, it's written wrong, with `"if any" can't go with "some"`, since "some approver, if any" would let an empty list pass a check that asks for at least one.
+- [walk.lists](semantics.md#every-and-some), [walk.start](semantics.md#every-and-some): how the path is walked, the value it starts at included.
+- [walk.every](semantics.md#every-and-some): when `every` passes.
+- [sentence.resolve.root](#where-a-name-resolves): a bare name on the right of the phrase is the subject's field.
 
-**[sentence.some.walk]** `some <path>` walks the same way, and passes when at least one value passes. An empty list fails with `value`.
+<!-- examples: sentence.every.walk -->
+
+**Examples**
+
+| Check                                     | Input                                                                                         | Result                                                 |
+|-------------------------------------------|-----------------------------------------------------------------------------------------------|--------------------------------------------------------|
+| `every branches matches "^release/"`      | `{"releases": [{"id": "r1", "branches": ["release/1", "main"]}]}`                             | value, item 2 of branches is "main"                    |
+| `every pull_requests.labels is not empty` | `{"releases": [{"id": "r1", "pull_requests": [{"labels": ["bug"]}, {"labels": ["a", ""]}]}]}` | value, item 2 of pull_requests: item 2 of labels is "" |
+
+<!-- end examples -->
+
+**[sentence.every.empty]** `every` over an empty list MUST fail with cause `value`, an inner list of nested lists included, because no items isn't proof that every item passes.
+
+Follows from:
+
+- [walk.lists](semantics.md#every-and-some): an empty list along the path fails as `value` unless `if_any` is true.
+- [sentence.every.if_any](#every-some-and-whose): the words that set `if_any`.
+
+<!-- examples: sentence.every.empty -->
+
+**Examples**
+
+| Check                                     | Input                                                                                  | Result                                       |
+|-------------------------------------------|----------------------------------------------------------------------------------------|----------------------------------------------|
+| `every commits.signed is true`            | `{"releases": [{"id": "r1", "commits": []}]}`                                          | value, commits is []                         |
+| `every pull_requests.labels is not empty` | `{"releases": [{"id": "r1", "pull_requests": [{"labels": ["bug"]}, {"labels": []}]}]}` | value, item 2 of pull_requests: labels is [] |
+
+<!-- end examples -->
+
+**[sentence.every.if_any]** `, if any,` MAY go after the path of `every` and its `whose`, right before the phrase, and on a `for` line right before `as`, and then empty lists MUST pass at every level the walk reads, while a list that's missing, `null` or not a list still fails. There it reads as every item, if there are any left, and a parser can't take it for a value, because a value is never `if any`. With `some` it MUST be written wrong, with `"if any" can't go with "some"`, since an empty list would then pass a check that asks for at least one.
+
+Follows from:
+
+- [walk.lists](semantics.md#every-and-some): with `if_any` true, an empty list is skipped, and a list that's missing, `null` or not a list fails as `absent`, `null` or `unusable`.
+- [sentence.for.line](#the-for-line): a problem of a `for` line has `for: ` in front.
+
+<!-- examples: sentence.every.if_any -->
+
+**Examples**
+
+| Check                                                 | Input                                                                                  | Result                                              |
+|-------------------------------------------------------|----------------------------------------------------------------------------------------|-----------------------------------------------------|
+| `every pull_requests.commits.signed, if any, is true` | `{"releases": [{"id": "r1", "pull_requests": [{"commits": []}]}]}`                     | satisfied                                           |
+| `every pull_requests.commits.signed, if any, is true` | `{"releases": [{"id": "r1", "pull_requests": [{"commits": [{"signed": true}]}, {}]}]}` | absent, item 2 of pull_requests: commits is missing |
+
+<!-- end examples -->
+
+**[sentence.some.walk]** `some <path> <phrase>` MUST walk its path as `every` does and be read as a `some` check, so an empty list fails with `value`.
+
+Follows from:
+
+- [sentence.every.walk](#every-some-and-whose): how the path is walked.
+- [walk.some](semantics.md#every-and-some): when `some` passes, and the cause when it fails.
+
+<!-- examples: sentence.some.walk -->
+
+**Examples**
+
+| Check                                | Input                                                                    | Result                 |
+|--------------------------------------|--------------------------------------------------------------------------|------------------------|
+| `some approvers.state is "APPROVED"` | `{"releases": [{"id": "r1", "approvers": []}]}`                          | value, approvers is [] |
+| `some approvers.state is "APPROVED"` | `{"releases": [{"id": "r1", "approvers": [{}, {"state": "APPROVED"}]}]}` | satisfied              |
+
+<!-- end examples -->
 
 **[sentence.distinct]** `distinct` goes right after `every`, `some`, `count of` or `sum of`, before the path, wherever they stand: in a check, in a `whose`, on the right side, after `plus`, on a `for` line and on a `from` line. `every distinct commits.author is "ann"`, `count of distinct commits.author is at least 2`, `for: every distinct deployments as d` and `from: every distinct sbom.components` each drop the items that are exactly the same as an earlier one, see [walk.distinct](semantics.md#every-and-some), [tally.distinct](semantics.md#counts-and-sums-in-sentences), [for.distinct](semantics.md#for) and [subjects.distinct](semantics.md#requirements). A row names the check by its text, as for any walk, so `count of distinct commits.author` lists `count of distinct commits.author` and `commits[].author` in its `inputs`. There is no `distinct by` a field: items that share an id but differ in anything else are evidence that disagrees, and Ergo keeps them all.
 
 **[sentence.distinct.place]** `distinct` anywhere else is written wrong. After a position or in the middle of a sentence, like `for: every xs as x, distinct first of ys as y` or `every xs whose distinct y is 1`, the message is `"distinct" goes after "every", "some", "count of" or "sum of"`. On a `from` line it goes after `every`, so `from: distinct sbom.components` is written wrong with `on a from line, "distinct" goes after "every", like "every distinct sbom.components"`. A sentence that starts with `distinct`, like `distinct commits.author is "ann"`, doesn't parse, and a `for` line that starts with it says that an item starts with `every`, `some` or a position. `distinct` has a scope: the value its path points at. A phrase after `every distinct` or `some distinct` can read anything: a bare name or a name written with a dot resolves from the subject ([sentence.resolve.root](#where-a-name-resolves)), so it reads the same for every copy. With `{"lo": 3, "items": [{"b": 5, "lo": 1}, {"b": 5, "lo": 9}]}`, `every distinct items.b is at least lo` passes, with `lo` read as the subject's 3. `distinct` being a word of the grammar, a bare field called `distinct`, like `distinct is 1`, `x is distinct`, `distinct.a is 1` or `from: every xs whose distinct is 1`, is written wrong too, as [sentence.words](#words-a-field-cant-be-called) says.
 
-**[sentence.walk.steps]** The path after `every`, `some`, `count of` or `sum of` takes ten steps at most, and an eleventh is written wrong. The limit holds wherever the path stands: in a check, on a `for` line, in a `whose`, in an `any_of` option, on either side of a phrase (`n is count of <path>` as much as `count of <path> is n`), after `plus`, and in a `from` line's `every` and `whose`, see [sentence.subject.every](#subjects). The message is `"every" and "some" over more than ten steps aren't supported yet`, or `"every" over more than ten steps isn't supported yet` for a `from` line's `every`. Each name in the path is a step, whether or not it walks a list, and so is a `for` alias it starts at, so with `for: every pull_requests as pr`, `every pr.commits.author` is three steps. A position like `first of` or `item 2 of` is a step too, so `every first of k1.k2.k3.k4.k5.k6.k7.k8.k9` reads and `every first of k1.k2.k3.k4.k5.k6.k7.k8.k9.k10` is written wrong. `$input` and `$params` aren't steps, in a check or in a `from` line, so `from: every $input.k1.k2.k3.k4.k5.k6.k7.k8.k9.k10` reads. A walk that starts at a part counts the part's own path in place of its alias ([sentence.path.part](#paths)): with the part `x` set to `k1.k2.k3.k4.k5.k6.k7.k8.k9`, `every x.z is 1` is ten steps and reads, and with a part of ten names it is eleven and is written wrong. A part's position counts as a step of its path, and a part of a parent subject counts in place of the parent's name and the alias. A part counts only where the path reads the part: on the left side of a `whose`, a name like `b.x.z` in `count of xs whose count of b.x.z is 1` is read on the item, so no part is counted there, and a name written with a dot is read on the item too. On the right side the part counts, a parent's part included, as it does in a `whose` of `every` and `some`. A part that isn't walked, like `x.z is 1`, has no limit. An item picked on a `for` line, like `first of reviews as review`, isn't a walk: its path takes ten names at most, and its position isn't counted.
+**[sentence.walk.steps]** The path after `every`, `some`, `count of` or `sum of` MUST take ten steps at most, and an eleventh MUST be written wrong, with `"every" over more than ten steps isn't supported yet` for a `from` line's `every` and `"every" and "some" over more than ten steps aren't supported yet` everywhere else. The limit holds wherever the path is: in a check, on a `for` line, in a `whose`, in an `any_of` option, on either side of a phrase, after `plus`, and in a `from` line's `every` and `whose`. Steps are counted like this:
+
+1. Each name is a step, whether or not it walks a list, and so is a `for` alias the path starts at and a position, like `first of`.
+2. `$input` and `$params` aren't steps, in a `from` line too.
+3. A part the path reads counts its own path, its position included, in place of its alias, and a parent's part in place of the parent's name and the alias.
+4. On the left side of a `whose`, a name is the item's field, with a dot or not, so no part counts there. On the right side a part counts, a parent's part included.
+
+A part that isn't walked has no limit. A `for` line's pick isn't a walk: its path takes ten names at most, and its position isn't counted.
+
+Follows from:
+
+- [sentence.path.part](#paths): a path that starts at a part reads the part's own path.
+- [sentence.resolve.clause](#where-a-name-resolves): on the left of a condition, every path is a field of the focus.
 
 **[sentence.condition.word]** Every condition of a `whose` chain starts with its own word, and the word is required after each `and`. After `whose` comes the path of a field and a phrase, like `whose state is "APPROVED"`. After `that` comes only a phrase, and it is about the item itself, whatever the item holds, like `every ws that starts with "b"` for a list of strings. The two mix: `every ws that starts with "b" and that ends with "y"`, and `deployments whose environment is "prod" and whose change_type is "emergency"`. An `and` followed by `whose` or `that` adds a condition, and an `and` followed by a path starts a new assertion. An `and` followed by a bare phrase, like `whose a is 1 and b is 2`, is written wrong, and so is a `whose` or `that` that has no phrase after it. A `that` goes everywhere a `whose` goes: a `from` line, a check with `every`, `some`, `count of` or `sum of`, and a `for` line.
 
 **[sentence.that.name]** In a check, a `that` names a list it walks as a `whose` does: `count of ws that starts with "b" is 2` lists `count of ws that starts with "b"` and `ws[]` in its `inputs`.
 
-**[sentence.whose.item]** `whose` keeps the items that pass every one of its conditions. Its paths start at the focus, the value the quantified path ends at ([sentence.resolve.focus](#where-a-name-resolves)), and the assertion is about that value too. In `some approvers whose state is "APPROVED" is in $params.staff`, `state` is read on each approver and the approver is what's checked. To filter on one field and check another, put the item on a `for` line: `for: some approvers whose state is "APPROVED" as approver` with `assert: approver.username is in $params.internal_staff`.
+**[sentence.whose.item]** `whose` MUST keep the items that pass every one of its conditions, and the phrase after the conditions MUST be asked of the same value they read, the focus, and not of a field of it. To filter on one field and check another, the item goes on a `for` line, and an assertion under it checks the other field through the item's alias.
 
-**[sentence.whose.undecided]** An item that a condition can't decide, because a field it reads is missing, `null` or the wrong type, isn't left out. Under `every`, `count of` and `sum of`, the check fails with that item's cause. Under `some`, it counts as an item that failed: another item can still pass the check, and if none does, the check fails with the first cause among the items. `exists` and `does not exist` are the exception, because a missing field is their answer. An `exists` that finds its field missing or `null` leaves the item out, even when another condition can't decide it.
+Follows from:
 
-**[sentence.whose.every]** Under `every`, an item that `whose` leaves out isn't checked. When `whose` leaves no items, the check fails with `value`, unless it has `if any`. No policy in the corpus uses `every ... whose` yet.
+- [sentence.resolve.focus](#where-a-name-resolves): the focus is the value the quantified path ends at.
+- [walk.items](semantics.md#every-and-some): how the conditions decide each item, and what the phrase reads.
+- [sentence.for.scope](#the-for-line), [for.try](semantics.md#for): an assertion under a `for` line reads an item through its alias.
 
-**[sentence.argument.subject]** After `count of` and `sum of`, the assertion is about one number for the subject, so a path in the argument starts at the subject: in `sum of stages.usd equals total_usd`, `total_usd` is the subject's.
+**[sentence.whose.undecided]** An item that a condition can't decide, because a field it reads is missing, `null` or the wrong type, MUST NOT be left out: the item is undecided. `exists` and `does not exist` are the exception, because a missing field is their answer, and an `exists` that finds its field missing or `null` MUST leave the item out, even when another condition can't decide it. So an undecided item fails `every`, `count of` and `sum of` with its cause, and under `some` it counts as an item that failed, so another item can still pass the check.
+
+Follows from:
+
+- [walk.items](semantics.md#every-and-some): the order in which the conditions decide an item.
+- [walk.every](semantics.md#every-and-some), [walk.some](semantics.md#every-and-some), [tally.whose](semantics.md#counts-and-sums-in-sentences): the cause a check takes from undecided items.
+
+<!-- examples: sentence.whose.undecided -->
+
+**Examples**
+
+| Check                                                             | Input                                                                                | Result                                                                                |
+|-------------------------------------------------------------------|--------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| `every pull_requests whose count of reviews is at least 2 exists` | `{"releases": [{"pull_requests": [{"title": "x", "reviews": "none"}], "id": "r1"}]}` | unusable, item 1 of pull_requests: reviews is "none", which isn't a list or an object |
+| `count of prs whose count of reviews is at least 2 is 1`          | `{"releases": [{"id": "r1", "prs": [{"reviews": [1, 2]}, {}]}]}`                     | absent, item 2 of prs: reviews is missing                                             |
+
+<!-- end examples -->
+
+**[sentence.whose.every]** Under `every`, an item that `whose` leaves out MUST NOT be checked, and when `whose` leaves no items, the check MUST fail with `value`, unless it has `if any`.
+
+Follows from:
+
+- [walk.every](semantics.md#every-and-some): `every` passes only when an item is left in, or `if_any` is true.
+
+<!-- examples: sentence.whose.every -->
+
+**Examples**
+
+| Check                                                             | Input                                                                                       | Result                                                             |
+|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| `every pull_requests whose count of reviews is at least 2 exists` | `{"releases": [{"pull_requests": [{"title": "x", "reviews": [{"by": "a"}]}], "id": "r1"}]}` | value, pull_requests is [{"reviews": [{"by": "a"}], "title": "x"}] |
+
+<!-- end examples -->
+
+**[sentence.argument.subject]** After `count of` and `sum of`, the assertion is about one number for the subject, so a path in the argument MUST resolve as any name on the right side of the phrase does, and outside a relative clause a bare name there is the subject's field, like `total_usd` in `sum of stages.usd equals total_usd`.
+
+Follows from:
+
+- [sentence.resolve.root](#where-a-name-resolves), [sentence.resolve.nested](#where-a-name-resolves): a name on the right side of the phrase resolves from its root outside a relative clause, and against the focus inside one.
 
 ## A field in front of a list
 
