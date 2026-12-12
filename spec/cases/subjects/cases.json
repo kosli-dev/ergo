@@ -49316,7 +49316,8 @@
         "description": "fail min_subjects as unusable even with min_subjects 0, as the items of a list do, and are still listed and checked",
         "rules": [
           "subjects.one_type",
-          "subjects.sentence.keys"
+          "subjects.sentence.keys",
+          "subjects.keyed.id"
         ],
         "input": {
           "scans": {
