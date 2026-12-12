@@ -546,7 +546,7 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 <!-- end examples -->
 
-**[message.cause]** A row that failed with any other cause SHOULD name only the inputs that couldn't be used, whatever state each ended in, and every one of them. So a check's own row that fails as `absent` or `null` names every input read from the subject or an item that is missing or `null`, and `c.z is d.z` with `c` `{}` and `d` `null` says `c.z is missing, and d is null`. Each input SHOULD be named by the state it ended in:
+**[message.cause]** A row that failed with any other cause SHOULD name only the inputs in that state, except that a check's own row that fails as `absent` or `null` SHOULD name every input read from the subject or an item that is missing or `null`: `c.z is d.z` with `c` `{}` and `d` `null` says `c.z is missing, and d is null`. Each input SHOULD be named by the state it ended in:
 
 - `absent`: `<name> is missing`.
 - `null`: `<name> is null`.
@@ -556,7 +556,6 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 Follows from:
 
-- [problems.all_said](#which-problems-a-message-says): a message says every problem Ergo finds.
 - [message.print](#messages): how a value prints.
 - [message.items](#messages): how an item is named.
 
@@ -1001,6 +1000,8 @@ Follows from:
 Follows from:
 
 - [row.inputs_once](#what-a-row-shows): a check that reads the same value twice keeps the order of its other entries.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[location.each]** An entry that holds a value for each item, like a walk's or a list's on a `for` line, MUST have one location per value, in the same order, in a row's `inputs`, and SHOULD everywhere else. A walk that stopped before it walked anything holds `[]` and has no locations.
 
