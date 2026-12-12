@@ -2534,7 +2534,7 @@ Follows from:
 
 **[names.empty.part]** For a part, `a name can't be empty` MUST come in place of `invalid alias`.
 
-**[names.empty.subject]** A subject whose name is empty, or only the spaces of [names.edge.space](#requirements), can't be named by a requirement, because a requirement whose `subject` is such a string MUST be written wrong with `empty or not a string` under `subject`, and the problem SHOULD go on with what [written_wrong.what_to_write](syntax.md#written-wrong) says to write. So such a subject is never read, and it MUST NOT add a problem of its own, the one of [names.edge](#requirements) included, as a subject starting with `$` that no requirement names adds none.
+**[names.empty.subject]** A subject whose name is empty, or only the spaces of [names.edge.space](#requirements), can't be named by a requirement, because a requirement whose `subject` is such a string MUST be written wrong with `empty or not a string` under `subject`, and the problem MUST go on with what [written_wrong.what_to_write](syntax.md#written-wrong) says to write. So such a subject is never read, and it MUST NOT add a problem of its own, the one of [names.edge](#requirements) included, as a subject starting with `$` that no requirement names adds none.
 
 Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
