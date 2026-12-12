@@ -88950,7 +88950,6 @@
           "sentence.path.subject.step",
           "tally.whose"
         ],
-        "shown": ["sentence.path.subject.step"],
         "input": {
           "prs": [
             {
@@ -92207,7 +92206,7 @@
       }
     }
   ]}]},
-  {"description": "the subject's field read by name inside a relative clause, when it isn't usable", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of approvers whose username does not equal pr.author is 1"}}}}, "cases": [{"description": "fails as null when the subject's field is null", "rules": ["sentence.path.subject.step", "sentence.resolve.clause"], "shown": ["sentence.resolve.clause"], "input": {"prs": [{"id": "p", "author": null, "approvers": [{"username": "bob"}]}]}, "results": [
+  {"description": "the subject's field read by name inside a relative clause, when it isn't usable", "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "min_subjects": 0, "checks": {"c": "count of approvers whose username does not equal pr.author is 1"}}}}, "cases": [{"description": "fails as null when the subject's field is null", "rules": ["sentence.path.subject.step", "sentence.resolve.clause"], "input": {"prs": [{"id": "p", "author": null, "approvers": [{"username": "bob"}]}]}, "results": [
     {
       "cause": "null",
       "check": "c",
@@ -92277,7 +92276,7 @@
         "type": "pr"
       }
     }
-  ]}, {"description": "fails as absent when the subject has no such field", "rules": ["sentence.path.subject.step", "sentence.resolve.clause"], "shown": ["sentence.path.subject.step"], "input": {"prs": [{"id": "p", "approvers": [{"username": "bob"}]}]}, "results": [
+  ]}, {"description": "fails as absent when the subject has no such field", "rules": ["sentence.path.subject.step", "sentence.resolve.clause"], "input": {"prs": [{"id": "p", "approvers": [{"username": "bob"}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",

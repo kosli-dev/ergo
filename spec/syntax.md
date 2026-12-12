@@ -182,16 +182,16 @@ Examples leave out the subject when it is the default one: one subject for each 
 
 <!-- end examples -->
 
-**[sentence.path.start]** The first key of a path MUST be read as the first of these that fits it:
+**[sentence.path.start]** Outside three places, the first key of a path MUST be read as the first of these that fits it:
 
 1. `$params` is the params, and `$input` the input.
-2. A key written with a dot in front is a field, read where [sentence.resolve.dot](#where-a-name-resolves) says. It is never a word of the grammar, the subject's own name or an alias, whether a `for` alias, a part's or a parent subject's name.
+2. A key written with a dot in front is a field, read where [sentence.resolve.dot](#where-a-name-resolves) says. It is never a word of the grammar, nor a name items 4 and 5 read.
 3. Inside a relative clause, a key is what [sentence.resolve.clause](#where-a-name-resolves) says, and a name in double quotes there is a field of the focus, even a word of the grammar.
 4. The subject's own name is the subject.
 5. An alias given by `as` on a `for` line, a part's alias or a parent subject's name is what it stands for, and shadows a field with the same name, the subject's or an item's.
 6. Any other key is a field of the subject.
 
-Any other `$<word>` MUST be read as a start is, after `named by` and in brackets too, and MUST make the line written wrong with `unknown name $<word>`, next to any other problem the line has. A line that doesn't parse MUST say so, and not `unknown name`.
+The three are the field after `sorted by`, a `from` line's path and a part's own path, which the last three rules under Follows from decide. Any other `$<word>` MUST be read as a start is, after `named by` and in brackets too, and MUST make the line written wrong with `unknown name $<word>`, next to any other problem the line has. A line that doesn't parse MUST say so, and not `unknown name`.
 
 Follows from:
 
@@ -199,6 +199,9 @@ Follows from:
 - [sentence.for.scope](#the-for-line), [parts.shadow](semantics.md#parts), [parts.where](semantics.md#parts): where a `for` alias and a part's alias are read.
 - [subjects.chain.parent](semantics.md#requirements): a parent subject's name reads the parent.
 - [sentence.words](#words-a-field-cant-be-called): the words of the grammar.
+- [sentence.resolve.clause](#where-a-name-resolves): the field after `sorted by` is the item's.
+- [sentence.subject.own](#subjects), [subjects.chain](semantics.md#requirements): where a `from` line's path starts.
+- [parts.path](#parts): a part's own path starts inside the subject.
 
 <!-- examples: sentence.path.start -->
 
@@ -212,7 +215,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.path.subject]** The subject's name, as the requirement's `subject` gives it, MUST read the subject itself, whatever the subject holds, `null` included, where an assertion starts: on the left of a check, after an `and` between assertions, at the start of an `any_of` option, and after `every`, `some`, `count of` and `sum of`, on the lines under a `for` line too. A check on the name MUST read the subject as a check on a field reads the value there. A row's `inputs`, an `$applies` row's included, MUST name the subject by its name, and an item of it as an item of a field's list is named, with the subject's name in place of the path, and a message SHOULD do the same. A name with a space, or one that is a word of the grammar, is written in double quotes there and MUST still read the subject. The name MUST win over a field of the same name, which is written with a dot in front, and a row's `inputs` MUST print the dot. On the left of a `whose` and after `sorted by`, the name is the item's field, as [sentence.resolve.clause](#where-a-name-resolves) says.
+**[sentence.path.subject]** The subject's name, as the requirement's `subject` gives it, MUST read the subject itself, whatever the subject holds, `null` included, where an assertion starts: on the left of a check, after an `and` between assertions, at the start of an `any_of` option, and after `every`, `some`, `count of` and `sum of`, on the lines under a `for` line too. A check on the name MUST read the subject as a check on a field reads the value there. A row's `inputs`, an `$applies` row's included, MUST name the subject by its name, and an item of it as an item of a field's list is named, with the subject's name in place of the path, and a message SHOULD do the same. A name that [sentence.path.string](#paths) doesn't write bare, or that is a word of the grammar, is written there as a JSON string and MUST still read the subject. The name MUST win over a field of the same name, which is written with a dot in front, and a row's `inputs` MUST print the dot: with subject `region`, `region is an object` reads the subject, not a field `region`. On the left of a `whose` and after `sorted by`, the name is the item's field, as [sentence.resolve.clause](#where-a-name-resolves) says.
 
 Follows from:
 
@@ -220,35 +223,14 @@ Follows from:
 
 Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
-<!-- examples: sentence.path.subject -->
+**[sentence.path.subject.name]** A subject MAY have any name. A subject called `it`, `It` or `items` MUST be read as any other subject, and `it` is an ordinary word: a field, an alias, a part and a `for` alias MAY all be called `it`. A subject called `item`, a word of the grammar, is written in double quotes, and its field as `.item`, as [sentence.path.subject](#paths) says.
 
-**Examples**
+**[sentence.path.subject.step]** The subject's name followed by a step, a position in brackets or `named by` MUST read the subject inside a relative clause, unless the path is a field of the focus there. Elsewhere the line MUST be written wrong with `<path>: nothing can follow <name>, which means the subject: for a field called <name>, write ".<field>"`, `<path>` as written and `<field>` the name as a key with the steps after it, escaped as in a JSON string. But `named by <name>`, and `named by <name>.<key>` outside a relative clause, MUST give `named by <name>: <name> is the whole subject, so it can't name a key`. Inside a relative clause:
 
-| Check                 | Input                                | Result                                                             |
-|-----------------------|--------------------------------------|--------------------------------------------------------------------|
-| `region is an object` | `{"xs": [{"id": "a", "region": 1}]}` | satisfied                                                          |
-| `"region" is 1`       | `{"xs": [{"id": "a", "region": 1}]}` | unusable, region is {"id": "a", "region": 1}, which isn't a number |
+1. A bare key of `<name> named by <key>` is the focus's, as a bare name is. A focus without the key, or a key that names no field of the subject, MUST fail as `absent`, and the message SHOULD name the item.
+2. A key written `<name>.<key>`, after any path, MUST read the subject's field, and a step after it belongs to the path. A key that is missing, `null` or not text MUST fail as in a plain check.
 
-<!-- end examples -->
-
-**[sentence.path.subject.name]** A subject MAY have any name. A subject called `it`, `It` or `items` MUST be read as any other subject, and `it` is an ordinary word: a field, an alias, a part and a `for` alias MAY all be called `it`.
-
-<!-- examples: sentence.path.subject.name -->
-
-**Examples**
-
-| Check               | Input                                                                              | Result                                                                                                   |
-|---------------------|------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------|
-| `"item" is ."item"` | `{"releases": [{"id": "a", "item": 1, "name": "b", "xs": [{"item": 1, "v": 1}]}]}` | unusable, item is {"id": "a", "item": 1, "name": "b", "xs": [{"item": 1, "v": 1}]}, which isn't a number |
-
-<!-- end examples -->
-
-**[sentence.path.subject.step]** The subject's name followed by a step, a position in brackets or `named by` MUST read the subject inside a relative clause, except where the path is a field of the focus there. Anywhere else, the path MUST make the line written wrong with `<path>: nothing can follow <name>, which means the subject: for a field called <name>, write ".<field>"`, where `<path>` is the path as written and `<field>` the name, written as a key, with the steps after it. `named by <name>` MUST be written wrong with `named by <name>: <name> is the whole subject, so it can't name a key`. Inside a relative clause:
-
-1. The key of `<name> named by <key>` is the focus's, as a bare name is. A focus without the key, or a key that names no field of the subject, MUST fail as `absent`, and the message SHOULD name the item.
-2. A key written `<name>.<key>`, after any path, MUST read the subject's field, and a step after it belongs to the path. A key that is missing, `null` or not text MUST fail the row as in a plain check.
-
-A position in words before the name, like `first of <name>`, MUST read one item of a subject that is a list as on a field's list, wherever a field takes a position.
+A position in words before the name, like `first of <name>`, MUST read an item of a subject that is a list wherever it reads one of a field's list.
 
 Follows from:
 
@@ -257,17 +239,6 @@ Follows from:
 - [sentence.path.dynamic](#paths): how a `named by` key is read.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
-
-<!-- examples: sentence.path.subject.step -->
-
-**Examples**
-
-| Check                                                             | Input                                                        | Result                       |
-|-------------------------------------------------------------------|--------------------------------------------------------------|------------------------------|
-| `count of tests whose m named by pr.key is 1 is 0`                | `{"prs": [{"id": "p", "tests": []}]}`                        | absent, pr.key is missing    |
-| `count of approvers whose username does not equal pr.author is 1` | `{"prs": [{"id": "p", "approvers": [{"username": "bob"}]}]}` | absent, pr.author is missing |
-
-<!-- end examples -->
 
 **[sentence.path.subject.right]** The subject's name MUST read the subject on the right side of a phrase too, as a term of `plus`, after a `count of` or a `sum of` there, and on the right of a `whose`, where a name written with a dot is the item's own field. A name in double quotes on the right side is a value, as any quoted string is, and MUST NOT read the subject. As the key of a `named by`, the name is written wrong, as [sentence.path.subject.step](#paths) says.
 
@@ -443,7 +414,7 @@ Known gaps: [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet)
 
 <!-- end examples -->
 
-**[sentence.resolve.focus]** `every`, `some`, `count of` and `sum of` MUST put in focus each value their path ends at, and so does an item of a `for` line and of a `from` line. The path is taken as written, so in `count of approvers.username whose …`, the focus is each username. A condition that reads a field of a focus that isn't an object, `null` included, MUST fail as `not_an_object`, and its message SHOULD name the value after its item. A focus that is missing MUST fail a condition that reads it as `absent`, and one the path couldn't reach MUST fail as the path does.
+**[sentence.resolve.focus]** `every`, `some`, `count of` and `sum of` MUST put in focus each value their path ends at, and so does an item of a `for` line and of a `from` line. The path is taken as written, so in `count of approvers.username whose …`, the focus is each username. A condition that reads a field of a focus that isn't an object, `null` included, MUST fail as `not_an_object`, and its message SHOULD name the value after its item. A focus that is missing MUST fail a condition that reads it as `absent`, and one the path couldn't reach MUST fail as the path does. A `count of` or a `sum of` then takes the worst cause of its items, as [tally.walk](semantics.md#counts-and-sums-in-sentences) says.
 
 Follows from:
 
@@ -459,7 +430,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.resolve.clause]** A relative clause MUST resolve both sides of its condition against the focus, and `that` is the focus itself. On the left of the condition, every path MUST be a field of the focus, even when its first name is an alias, a part, a parent's name or the subject's own name. The left is the path after `whose`, the path after a `some`, `every`, `count of` or `sum of` there, and both paths of `<unit> elapsed from … to …` there. Only `$input` and `$params` keep their root there, and so does a part in its subject's own `from` line, read on each candidate. The field after `sorted by` is the item's too, and one named like a `for` alias takes a dot. Elsewhere, on the right side and as the key after `named by`, a name that chooses its own root MUST read that root. The conditions of a `from` line are relative clauses about each candidate, and so is a `for` item's `whose`.
+**[sentence.resolve.clause]** A relative clause MUST resolve both sides of its condition against the focus, and `that` is the focus itself. On the left of the condition, every path MUST be a field of the focus, even when its first name is an alias, a part, a parent's name or the subject's own name. The left is the path after `whose`, the path after a `some`, `every`, `count of` or `sum of` there, and both paths of `<unit> elapsed from … to …` there. Only `$input` and `$params` keep their root there, and so does a part in its subject's own `from` line, read on each candidate. The field after `sorted by` is the item's too, and one named like a `for` alias takes a dot. Elsewhere, on the right side and as the key after `named by`, a name that chooses its own root MUST read that root, so with subject `pr`, `pr.author` on the right of a `whose` is the subject's `author`. The conditions of a `from` line are relative clauses about each candidate, and so is a `for` item's `whose`.
 
 Follows from:
 
@@ -474,7 +445,6 @@ Follows from:
 | Check                                                                  | Input                                                                                        | Result                                                                    |
 |------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
 | `every status that is not k of tests whose kind is "unit" is "passed"` | `{"builds": [{"id": "b", "tests": [{"kind": "unit", "status": "passed", "k": "skipped"}]}]}` | not_an_object, item 1 of tests: status is "passed", which isn't an object |
-| `count of approvers whose username does not equal pr.author is 1`      | `{"prs": [{"id": "p", "author": null, "approvers": [{"username": "bob"}]}]}`                 | null, pr.author is null                                                   |
 
 <!-- end examples -->
 
@@ -631,7 +601,7 @@ The map is the only way to write `subjects`.
 
 ## Values
 
-**[sentence.value.scalar]** A value MUST be read as JSON reads a scalar: a string in double quotes, a number, `true`, `false` or `null`. A string MAY also be in single quotes, which keep every backslash as written apart from `\'`, a quote, and `\\`, a backslash, so a regular expression doesn't need them doubled. A number MUST be `0` or have a magnitude between `2.2250738585072014e-308` and `1.7976931348623157e308`, as a number in a policy does, and MUST have at most 15 significant digits, counted on the value without leading or trailing zeros. Any other number MUST make the line written wrong, and one with too many digits with `number with more than 15 significant digits: <number>`. A longer number can only come from the input or the params.
+**[sentence.value.scalar]** A value MUST be read as JSON reads a scalar: a string in double quotes, a number, `true`, `false` or `null`. A string MAY also be in single quotes, which keep every backslash as written apart from `\'`, a quote, and `\\`, a backslash, so a regular expression doesn't need them doubled. A number MUST be `0` or have a magnitude between `2.2250738585072014e-308` and `1.7976931348623157e308`, as a number in a policy does, and MUST have at most 15 significant digits, counted on the value without leading or trailing zeros. Any other number MUST make the line written wrong, one out of that range with `number out of range: <number>` and one with too many digits with `number with more than 15 significant digits: <number>`. A longer number can only come from the input or the params.
 
 Follows from:
 
