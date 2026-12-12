@@ -2316,6 +2316,8 @@ Follows from:
 - [subjects.from.names](#requirements): the names of a line.
 - [subjects.chain.not_an_object](#requirements): a parent subject that isn't an object.
 
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
 **[subjects.from.value]** A `from` line without `every` that ends at text, a number or true or false MUST give that value as one subject, whatever the number of names, and a check MUST read it by the subject's name.
 
 Follows from:
@@ -2335,7 +2337,7 @@ Follows from:
 
 - [subjects.failed_items](#requirements): the entries of the values the message names.
 
-Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[subjects.one_type.children]** A line whose subjects mix types MUST still have its child subjects read one parent at a time, and the mix MUST fail only the `$min_subjects` row of the line that mixes them.
 
@@ -2343,7 +2345,7 @@ Follows from:
 
 - [subjects.chain](#requirements): a child subject is read from each subject of its parent in turn.
 
-**[subjects.one_type.children.rows]** The requirements on a child subject of such a line MUST get a `$min_subjects` row for each parent. A parent that is an object MUST get the row it would get anyway, a parent that isn't one MUST fail its row as [subjects.chain.not_an_object](#requirements) says, apart from a list parent that the line reads with `every`, and the child's own rows MUST be kept. The message of a row that fails SHOULD say what the parent is.
+**[subjects.one_type.children.rows]** The requirements on a child subject of a line whose subjects mix types ([subjects.one_type.children](#requirements)) MUST get a `$min_subjects` row for each parent. A parent that is an object MUST get the row it would get anyway, a parent that isn't one MUST fail its row as [subjects.chain.not_an_object](#requirements) says, apart from a list parent that the child's own `from` line reads with `every`, and the child's own rows MUST be kept. The message of a row that fails SHOULD say what the parent is.
 
 Follows from:
 
@@ -2367,7 +2369,7 @@ Follows from:
 
 **[subjects.failed_items.empty]** Every failed `$min_subjects` row SHOULD have `failures`, `[]` when it has no entries, whatever its `from` line, and a row that fails only for too few subjects too.
 
-**[subjects.failed_items.root]** A line without `every` walks nothing, so a path it can't read SHOULD NOT be an entry in `failures`. The read of that path MUST be one of the row's `inputs` after the count, named as written, with its `outcome` and the `locations` where it stopped, and so MUST the read of a key the line reads with `named by` that can't be read.
+**[subjects.failed_items.root]** A line without `every` walks nothing, so the read of its path SHOULD NOT be an entry in `failures` when the line can't use it: when it ends missing, `null` or can't be read ([subjects.from.unreadable](#requirements)), reads a whole input that isn't a list or an object ([subjects.from.value.input](#requirements)), or meets a list ([subjects.from.list](#requirements), [subjects.keyed.list_before](#requirements)). That read MUST be one of the row's `inputs` after the count, with its `outcome` and the `locations` where it stopped, and so MUST the read of a key the line reads with `named by` that can't be read. A path before `named by each of` that is only `$input` or the parent subject's name MUST NOT add a read. The read MUST be named as [Naming a path](syntax.md#naming-a-path) names a path, starting at the input: a key after `$input` is named without it, and the whole input is `$input`.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
@@ -2411,7 +2413,7 @@ Follows from:
 
 Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
 
-**[subjects.sentence.keys.list]** When the list is read but isn't a list of strings, there MUST be no subjects, and `$min_subjects` MUST fail as `unusable`, even with `min_subjects: 0`. When the path of the list ends anything but `found`, `$min_subjects` MUST fail with that outcome, as a ref does.
+**[subjects.sentence.keys.list]** When the list is read but isn't a list of strings, there MUST be no subjects, and `$min_subjects` MUST fail as `unusable`, even with `min_subjects: 0`. When the path of the list ends anything but `found`, missing or `null` included, there MUST be no subjects either, and `$min_subjects` MUST fail with that outcome, as a ref does, even with `min_subjects: 0`.
 
 Follows from:
 
@@ -2440,7 +2442,7 @@ Follows from:
 
 - [subjects.chain.not_an_object.position](#requirements): how a position after the parent's name is read.
 
-**[subjects.sentence.loop]** A `from` line whose chain of narrowed subjects comes back to its own subject MUST be written wrong, with its problem listed under `subjects.<name>.from`.
+**[subjects.sentence.loop]** A `from` line whose chain of narrowed subjects leads to a loop, whether or not the loop comes back to its own subject, MUST be written wrong, with its problem listed under `subjects.<name>.from`.
 
 Follows from:
 
@@ -2588,11 +2590,11 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 <!-- end examples -->
 
-**[subjects.distinct.locations]** Each location that a row of that subject, its `$applies` row or a row of one of its child and grandchild subjects reads through the subject, its parts or a child subject MUST be listed once for each copy in the row's `inputs`, in the walk's order, and SHOULD be listed the same way in the inputs of the row's entries in `failures`.
+**[subjects.distinct.locations]** Each location that a row of a subject made by `every distinct` ([subjects.distinct](#requirements)), its `$applies` row or a row of one of its child and grandchild subjects reads through the subject, its parts or a child subject MUST be listed once for each copy in the row's `inputs`, in the walk's order, and SHOULD be listed the same way in the inputs of the row's entries in `failures`.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
-**[subjects.distinct.input]** A read in such a row whose path starts at `$input` MUST list only the location it names, once.
+**[subjects.distinct.input]** A read in one of the rows of [subjects.distinct.locations](#requirements) whose path starts at `$input` MUST list only the location it names, once.
 
 **[subjects.distinct.copies]** `$min_subjects` MUST list the location of every copy, and `$unique_ids` the location of every copy's id, so subjects that share an id but differ in anything else MUST all be kept and still fail `$unique_ids`. Ergo never picks one of two pieces of evidence that disagree.
 
@@ -2610,11 +2612,11 @@ Follows from:
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
-**[subjects.keyed.list.refs]** When the path of that list meets a list on the way, the `$refs` of `$min_subjects` and `$unique_ids` MUST list the path as written, with the value `null`.
+**[subjects.keyed.list.refs]** When the path of the list after `named by each of` fails as [subjects.keyed.list](#requirements) says, at a list, text, a number or true or false on the way, the `$refs` of `$min_subjects` and `$unique_ids` MUST list the path as written, with the value `null`.
 
-**[subjects.keyed.list.start]** A path of that list that starts anywhere else, at a field written bare or with a dot, at a parent's field or at the parent itself, MUST be written wrong, so a parent's field, or the parent itself, can't list the keys of its children.
+**[subjects.keyed.list.start]** A path of the list after `named by each of` that starts anywhere but `$params` or `$input` ([subjects.keyed.list](#requirements)), at a field written bare or with a dot, at a parent's field or at the parent itself, MUST be written wrong, so a parent's field, or the parent itself, can't list the keys of its children.
 
-**[subjects.keyed.list.well_formed]** `$well_formed` MUST list `"named by each of" takes a list from $params or $input, so it can't start at a field or a subject` under `subjects.<name>.from`, and nothing is read from that path, so the requirement MUST get no other row.
+**[subjects.keyed.list.well_formed]** For such a path ([subjects.keyed.list.start](#requirements)), `$well_formed` MUST list `"named by each of" takes a list from $params or $input, so it can't start at a field or a subject` under `subjects.<name>.from`, and nothing is read from that path, so the requirement MUST get no other row.
 
 **[subjects.keyed.id]** A subject whose `from` line uses `named by each of` MUST take its key as its id, because the key is what names a subject the object doesn't have. So it can't have an `identified_by`, a form included: one that does MUST be written wrong, and `$well_formed` MUST list `not allowed with "named by each of": the key is the id` under `subjects.<name>.identified_by`, with any other problem with that `identified_by`, like `not a string`. A subject whose parent is a keyed one MUST NOT be written wrong for having its own `identified_by`.
 

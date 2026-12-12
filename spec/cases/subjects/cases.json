@@ -49327,68 +49327,9 @@
           }
         },
         "compliant": false,
+        "status": {"s": "not_met"},
+        "requirements": {"s": {"causes": [{"cause": "unusable", "rows": 1}]}},
         "results": [
-          {
-            "cause": "satisfied",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
-            "inputs": [
-              {
-                "locations": [
-                  "/scans/sast",
-                  "/scans/sca"
-                ],
-                "name": "in-scope scan count",
-                "value": 2
-              }
-            ],
-            "message": "scans.sast is an object, scans.sca is text",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "$unique_ids",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "repeated scan ids",
-                "value": []
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
           {
             "cause": "satisfied",
             "check": "c",
