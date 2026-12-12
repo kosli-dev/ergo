@@ -43481,6 +43481,7 @@
       {
         "description": "passes below the range",
         "rules": ["sentence.phrase.between", "tally.not_between"],
+        "shown": ["tally.not_between"],
         "input": {"things": [{"id": "t1", "l": [1]}]},
         "results": [
           {
@@ -43625,6 +43626,7 @@
       {
         "description": "fails as value on the upper bound",
         "rules": ["sentence.phrase.between", "tally.not_between"],
+        "shown": ["tally.not_between"],
         "input": {"things": [{"id": "t1", "l": [1, 2, 3]}]},
         "results": [
           {
@@ -43692,6 +43694,7 @@
       {
         "description": "fails as absent when the list is missing",
         "rules": ["sentence.phrase.between", "tally.not_between", "tally.fail"],
+        "shown": ["tally.not_between"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {

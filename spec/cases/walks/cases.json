@@ -20134,6 +20134,7 @@
       {
         "description": "the list is missing",
         "rules": ["tally.whose", "tally.walk", "message.cause"],
+        "shown": ["tally.walk"],
         "input": {"things": [{"id": "t", "m": {"a": 2}}], "k": 3, "j": 3},
         "results": [
           {

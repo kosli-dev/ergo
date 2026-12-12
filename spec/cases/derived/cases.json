@@ -28,6 +28,7 @@
           "tally.inputs",
           "sentence.phrase.is"
         ],
+        "shown": ["tally.inputs"],
         "input": {
           "releases": [
             {
@@ -830,6 +831,7 @@
           "tally.whose",
           "sentence.phrase.is"
         ],
+        "shown": ["tally.count"],
         "input": {
           "releases": [
             {
@@ -1085,6 +1087,7 @@
           "sentence.phrase.is",
           "path.absent"
         ],
+        "shown": ["tally.whose"],
         "input": {
           "releases": [
             {
@@ -2398,6 +2401,7 @@
           "tally.inputs",
           "sentence.phrase.is"
         ],
+        "shown": ["tally.walk"],
         "input": {
           "releases": [
             {
@@ -3886,6 +3890,7 @@
           "sentence.phrase.is",
           "path.unusable"
         ],
+        "shown": ["tally.sum"],
         "input": {
           "releases": [
             {
@@ -4067,6 +4072,7 @@
           "path.null",
           "location.read"
         ],
+        "shown": ["tally.walk"],
         "input": {
           "releases": [
             {
@@ -4333,6 +4339,7 @@
           "sentence.phrase.is",
           "location.read"
         ],
+        "shown": ["tally.count"],
         "input": {
           "releases": [
             {
@@ -4531,6 +4538,7 @@
           "tally.inputs",
           "sentence.phrase.is"
         ],
+        "shown": ["tally.sum"],
         "input": {
           "releases": [
             {
@@ -5388,6 +5396,7 @@
           "tally.inputs",
           "sentence.phrase.order"
         ],
+        "shown": ["tally.sum"],
         "input": {
           "releases": [
             {
@@ -7169,6 +7178,7 @@
           "tally.walk",
           "sentence.phrase.is"
         ],
+        "shown": ["tally.fail"],
         "input": {
           "releases": [
             {
@@ -7265,6 +7275,7 @@
           "tally.walk",
           "sentence.phrase.is"
         ],
+        "shown": ["tally.fail"],
         "input": {
           "releases": [
             {
@@ -8331,6 +8342,7 @@
           "tally.walk",
           "sentence.phrase.is"
         ],
+        "shown": ["tally.fail"],
         "input": {
           "releases": [
             {
@@ -12646,6 +12658,7 @@
           "tally.count",
           "tally.inputs"
         ],
+        "shown": ["tally.between"],
         "input": {
           "releases": [
             {
@@ -12705,6 +12718,7 @@
           "tally.count",
           "tally.inputs"
         ],
+        "shown": ["tally.between"],
         "input": {
           "releases": [
             {
@@ -14897,6 +14911,7 @@
           "time.format",
           "sentence.phrase.is"
         ],
+        "shown": ["tally.elapsed"],
         "input": {
           "vulns": [
             {
@@ -16048,6 +16063,7 @@
           "sentence.derived.compare",
           "sentence.phrase.order"
         ],
+        "shown": ["tally.elapsed"],
         "input": {
           "vulns": [
             {
@@ -20729,6 +20745,7 @@
           "tally.between",
           "tally.inputs"
         ],
+        "shown": ["tally.between"],
         "input": {
           "vulns": [
             {
@@ -21209,6 +21226,7 @@
           "tally.elapsed",
           "time.fail"
         ],
+        "shown": ["tally.elapsed"],
         "input": {
           "vulns": [
             {
@@ -21853,6 +21871,7 @@
       {
         "description": "shows the list once, after the left side's number, and the right side's number",
         "rules": ["row.inputs_once", "tally.inputs"],
+        "shown": ["tally.inputs"],
         "input": {"releases": [{"id": "r1", "findings": [{"severity": "high"}, {"severity": "low"}]}]},
         "results": [
           {
@@ -39636,6 +39655,7 @@
           "tally.whose",
           "tally.inputs"
         ],
+        "shown": ["tally.inputs"],
         "input": {
           "things": [
             {
@@ -43380,6 +43400,7 @@
           "walk.items",
           "present.missing"
         ],
+        "shown": ["tally.whose"],
         "input": {
           "commits": [
             {

@@ -185,3 +185,30 @@ test_the_entry_of_the_kept_fields_takes_the_part_of_its_list_and_not_of_its_cond
 	ergo._tag_source({"name": "pa.ok"}, check) == "pa.ok"
 	ergo._tag_source({"name": `count of items whose w is pa.w`}, {}) == "count of items"
 }
+
+test_a_name_mentions_a_part_only_where_no_letter_digit_or_name_sign_touches_it if {
+	ergo._mentions("count of d is 2", ["d"])
+	ergo._mentions("d", ["d"])
+	ergo._mentions("(d)", ["d"])
+	ergo._mentions("d[] is 2", ["d[]"])
+	ergo._mentions("count of d.x is 2", ["d"])
+	ergo._mentions("count of éd", ["d"])
+	not ergo._mentions("count of xd is 2", ["d"])
+	not ergo._mentions("count of dx is 2", ["d"])
+	not ergo._mentions("count of s.d is 2", ["d"])
+	not ergo._mentions("count of d-x is 2", ["d"])
+	not ergo._mentions("count of d_x is 2", ["d"])
+	not ergo._mentions("count of $d is 2", ["d"])
+	not ergo._mentions(`count of "d is 2`, ["d"])
+}
+
+test_a_name_mentions_a_part_by_its_exact_text_at_any_place_it_appears if {
+	ergo._mentions("s.d is 2", ["s.d"])
+	not ergo._mentions("sxd is 2", ["s.d"])
+	ergo._mentions("count of a+b", ["a+b"])
+	not ergo._mentions("count of aab", ["a+b"])
+	ergo._mentions("xd d", ["d"])
+	not ergo._mentions("xd yd", ["d"])
+	ergo._mentions("nothing here", ["x", "here"])
+	not ergo._mentions("d", ["dd"])
+}

@@ -1223,6 +1223,7 @@
       {
         "description": "one author twice isn't two authors",
         "rules": ["tally.distinct"],
+        "shown": ["tally.distinct"],
         "input": {"s": {"commits": [{"author": "ann"}, {"author": "ann"}]}},
         "results": [
           {
@@ -1285,6 +1286,7 @@
       {
         "description": "a missing author fails as absent",
         "rules": ["tally.distinct", "tally.count"],
+        "shown": ["tally.distinct"],
         "input": {"s": {"commits": [{"author": "ann"}, {"x": 1}, {"author": "bob"}]}},
         "results": [
           {
@@ -1963,6 +1965,7 @@
       {
         "description": "each amount is added once",
         "rules": ["tally.distinct", "tally.sum"],
+        "shown": ["tally.distinct"],
         "input": {"s": {"stages": [{"usd": 1.5}, {"usd": 2}, {"usd": 1.5}]}},
         "results": [
           {
